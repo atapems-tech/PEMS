@@ -68,8 +68,8 @@
         "table": "def:related-table",
         "columns": [
           { "key": "nTPNumber" },
-          { "key": "issuedDate", "header": { "en": "Issued", "fa": "صدور" }, "width": 120, "type": "date" },
-          { "key": "effectiveStartDate", "header": { "en": "Effective from", "fa": "شروع مؤثر" }, "width": 130, "type": "date" },
+          { "key": "issuedDate", "width": 120, "type": "date" },
+          { "key": "effectiveStartDate", "width": 130, "type": "date" },
           { "key": "status", "width": 100 }
         ],
         "args": { "id": "ntps", "idField": "contractNTPId" },

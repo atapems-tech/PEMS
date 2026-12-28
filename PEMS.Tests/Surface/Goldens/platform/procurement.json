@@ -18,7 +18,7 @@
                 "en": "The package was not found.",
                 "fa": "Package یافت نشد."
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             }
           },
           {
@@ -33,7 +33,7 @@
                 "type": "type",
                 "vendorId": "vendor"
               },
-              "recordType": "core.procurement-communication"
+              "recordType": "supply.procurement-communication"
             }
           },
           {
@@ -44,7 +44,7 @@
                 "stage": "stage",
                 "status": "package-status"
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             },
             "values": {
               "id": "field:packageId",
@@ -61,7 +61,7 @@
                 "stage": "stage",
                 "status": "package-status"
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             },
             "values": {
               "id": "field:packageId",
@@ -78,7 +78,7 @@
                 "stage": "stage",
                 "status": "package-status"
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             },
             "values": {
               "id": "field:packageId",
@@ -142,7 +142,7 @@
                 "newStage": "stage",
                 "status": "package-status"
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             },
             "values": {
               "id": "field:packageId",
@@ -187,7 +187,7 @@
                 "en": "The package was not found.",
                 "fa": "Package یافت نشد."
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             }
           },
           {
@@ -200,7 +200,7 @@
                 "decision": "decision",
                 "packageId": "package"
               },
-              "recordType": "core.procurement-approval"
+              "recordType": "supply.procurement-approval"
             }
           },
           {
@@ -211,7 +211,7 @@
                 "stage": "stage",
                 "status": "package-status"
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             },
             "values": {
               "id": "field:packageId",
@@ -273,7 +273,7 @@
                 "stage": "stage",
                 "status": "package-status"
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             },
             "values": {
               "closedDate": "literal:$now",
@@ -310,7 +310,7 @@
                 "en": "The clarification was not found in this package.",
                 "fa": "شفاف‌سازی در این بسته یافت نشد."
               },
-              "recordType": "core.procurement-communication"
+              "recordType": "supply.procurement-communication"
             }
           },
           {
@@ -320,7 +320,7 @@
               "map": {
                 "actionStatus": "action-status"
               },
-              "recordType": "core.procurement-communication"
+              "recordType": "supply.procurement-communication"
             },
             "values": {
               "id": "field:communicationId"
@@ -354,7 +354,7 @@
                 "projectId": "project",
                 "title": "title"
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             }
           },
           {
@@ -395,7 +395,7 @@
                 "en": "The package was not found.",
                 "fa": "Package یافت نشد."
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             }
           },
           {
@@ -440,7 +440,7 @@
                 "en": "The clarification was not found in this package.",
                 "fa": "شفاف‌سازی در این بسته یافت نشد."
               },
-              "recordType": "core.procurement-communication"
+              "recordType": "supply.procurement-communication"
             }
           },
           {
@@ -452,7 +452,7 @@
                 "communicationId": "communication",
                 "responseText": "response-text"
               },
-              "recordType": "core.procurement-communication-response"
+              "recordType": "supply.procurement-communication-response"
             }
           },
           {
@@ -466,7 +466,7 @@
                 "responseDate": "response-date",
                 "responseText": "response-text"
               },
-              "recordType": "core.procurement-communication"
+              "recordType": "supply.procurement-communication"
             },
             "values": {
               "actionStatus": "literal:Answered",
@@ -501,7 +501,7 @@
           "comment",
           "approval-date"
         ],
-        "recordType": "core.procurement-approval",
+        "recordType": "supply.procurement-approval",
         "sort": [
           "-approval-date"
         ]
@@ -546,7 +546,7 @@
             "name": "vendorName"
           }
         ],
-        "recordType": "core.procurement-communication",
+        "recordType": "supply.procurement-communication",
         "sort": [
           "-raised-date",
           "-id"
@@ -601,7 +601,7 @@
           {
             "name": "openCommunications",
             "parent": "package",
-            "recordType": "core.procurement-communication",
+            "recordType": "supply.procurement-communication",
             "where": {
               "action-status": {
                 "ne": "Closed"
@@ -631,7 +631,7 @@
             "name": "disciplineText"
           }
         ],
-        "recordType": "core.procurement-package"
+        "recordType": "supply.procurement-package"
       },
       "permission": "ProcurementPackage.View",
       "provider": "record",
@@ -745,7 +745,7 @@
           "value": "Closed"
         },
         "field": "stage",
-        "recordType": "core.procurement-package",
+        "recordType": "supply.procurement-package",
         "steps": [
           "MR",
           "VendorInquiry",
@@ -790,7 +790,7 @@
             "name": "awardedBid"
           }
         ],
-        "recordType": "core.tender",
+        "recordType": "supply.tender",
         "where": {
           "package": "param:id"
         }
@@ -823,7 +823,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "core.vendor"
+        "recordType": "supply.vendor"
       },
       "permission": "ProcurementPackage.Edit",
       "provider": "record-options",
@@ -861,7 +861,7 @@
           {
             "name": "openCommunications",
             "parent": "package",
-            "recordType": "core.procurement-communication",
+            "recordType": "supply.procurement-communication",
             "where": {
               "action-status": {
                 "ne": "Closed"
@@ -891,7 +891,7 @@
             "name": "disciplineText"
           }
         ],
-        "recordType": "core.procurement-package",
+        "recordType": "supply.procurement-package",
         "sort": [
           "-created-at"
         ],
@@ -1364,7 +1364,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "decision",
-          "optionsFrom": "core.procurement-approval.decision.options",
+          "optionsFrom": "supply.procurement-approval.decision.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1455,7 +1455,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "decision",
-          "optionsFrom": "core.procurement-approval.decision.options",
+          "optionsFrom": "supply.procurement-approval.decision.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,

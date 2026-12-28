@@ -11,28 +11,11 @@
   "payload": {
     "model": { "module": "work", "slug": "order-task", "titleField": "title" },
     "shared": {
-      "check-phase": {
-        "handler": "phase.check",
-        "recordType": "work.work-order",
-        "part": "JobPlanTasks",
-        "action": "Edit",
-        "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderTaskId" }
-      },
-      "log-phase": {
-        "handler": "phase.record",
-        "recordType": "work.work-order",
-        "part": "JobPlanTasks",
-        "action": "Edit",
-        "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderTaskId" }
-      },
+      "check-phase": { "use": "work.part-check", "with": { "part": "JobPlanTasks", "action": "Edit", "row": "workOrderTaskId" } },
+      "log-phase": { "use": "work.part-note", "with": { "part": "JobPlanTasks", "action": "Edit", "row": "workOrderTaskId" } },
       "change": {
         "permission": "WorkOrder.Edit",
-        "deny": [
-          {
-            "when": "row['work-order'] != number(values.workOrderId)",
-            "message": { "fa": "این ردیف به این Work Order تعلق ندارد.", "en": "This row does not belong to this work order." }
-          }
-        ],
+        "deny": [{ "use": "work.of-another-order" }],
         "map": { "done": "is-completed", "by": "completed-by", "at": "completed-at" }
       },
       "fields": [

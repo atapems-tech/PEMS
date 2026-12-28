@@ -163,7 +163,8 @@
             "inventoryTransactionId": "inventory-transaction"
           }
         }
-      }
+      },
+      "event": { "kind": "create-record", "model": "production.event", "values": { "event-type": "'{event}'", "employee": "user.employee" } }
     },
     "permissions": {
       "production-defaults": {

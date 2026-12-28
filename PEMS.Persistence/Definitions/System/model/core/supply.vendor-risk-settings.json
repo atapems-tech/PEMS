@@ -1,6 +1,6 @@
 {
   "kind": "model",
-  "key": "core.vendor-risk-settings",
+  "key": "supply.vendor-risk-settings",
   "appKey": "core",
   "version": 1,
   "title": { "fa": "تنظیمات ریسک فروشنده", "en": "Vendor risk settings" },
@@ -9,7 +9,7 @@
     "en": "The weights of the risk score of a vendor and the limits of its level; the weights add up to one. One row; until it is saved these defaults apply."
   },
   "payload": {
-    "model": { "module": "core", "slug": "vendor-risk-settings", "singleton": true },
+    "model": { "module": "supply", "slug": "vendor-risk-settings", "singleton": true },
     "menu": { "in": "admin.sub.settings", "order": 70 },
     "fields": [
       {

@@ -46,19 +46,17 @@
       "placed": {
         "as": "assignment",
         "handler": "record.create",
-        "parameters": {
-          "deny": [
-            {
-              "when": "values.positionActive == 'false'",
-              "message": { "en": "This position is inactive and cannot take a new assignment.", "fa": "این سمت غیرفعال است و نمی‌تواند تخصیص جدید بگیرد." }
-            },
-            {
-              "when": "values.personActive == 'false'",
-              "message": { "en": "This employee is inactive and cannot be assigned to a position.", "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد." }
-            }
-          ],
-          "map": { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "notes": "notes" }
-        },
+        "deny": [
+          {
+            "when": "values.positionActive == 'false'",
+            "message": { "en": "This position is inactive and cannot take a new assignment.", "fa": "این سمت غیرفعال است و نمی‌تواند تخصیص جدید بگیرد." }
+          },
+          {
+            "when": "values.personActive == 'false'",
+            "message": { "en": "This employee is inactive and cannot be assigned to a position.", "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد." }
+          }
+        ],
+        "map": { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "notes": "notes" },
         "values": { "step:kind": ["primary", "type"], "id": "literal:", "positionActive": "step:to.is-active", "personActive": "step:person.is-active" }
       },
       "ends-before-start": {
@@ -239,11 +237,11 @@
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "record": "returnTeamId",
         "fields": [
           { "field": "position", "label": { "en": "Position id", "fa": "شناسه سمت" }, "kind": "number" },
-          { "use": "organization.team-id" },
           { "field": "employee", "optionsFrom": "team-employees", "searched": true },
-          { "field": "notes", "label": { "en": "Notes", "fa": "یادداشت" }, "span": 2 }
+          { "field": "notes", "span": 2 }
         ]
       },
       "team-position-move-employee": {
@@ -279,9 +277,8 @@
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "record": ["fromPositionId", "returnTeamId"],
         "fields": [
-          { "name": "fromPositionId", "kind": "number", "label": { "en": "From position id", "fa": "از سمت" }, "required": true },
-          { "use": "organization.team-id" },
           {
             "name": "toPositionId",
             "kind": "select",
@@ -289,7 +286,7 @@
             "optionsFrom": "team-vacant-positions",
             "required": true
           },
-          { "field": "notes", "label": { "en": "Notes", "fa": "یادداشت" }, "span": 2 }
+          { "field": "notes", "span": 2 }
         ]
       }
     },

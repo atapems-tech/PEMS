@@ -98,7 +98,7 @@
         "title": { "en": "Outputs", "fa": "خروجی‌ها" },
         "table": "def:related-table",
         "columns": [
-          { "key": "material", "header": { "en": "Material", "fa": "ماده" } },
+          { "key": "material" },
           "batchNumber",
           { "key": "quantity", "width": 100 },
           { "key": "uom", "width": 70 },
@@ -171,8 +171,8 @@
           ]
         },
         "columns": 1,
+        "record": "productionRunId",
         "fields": [
-          { "use": "production.run-id" },
           { "use": "production.material-choice" },
           { "name": "productionBatchId", "kind": "number", "label": { "en": "Existing batch id (empty = new batch)", "fa": "شناسه‌ی بچ موجود (خالی = بچ جدید)" } },
           "quantity",
@@ -195,9 +195,7 @@
             {
               "as": "before",
               "handler": "record.measure",
-              "parameters": {
-                "measures": [{ "name": "count", "recordType": "warehouse.movement", "where": { "reference-type": "ProductionOutput", "reference-id": "param:productionOutputId" } }]
-              },
+              "measures": [{ "name": "count", "recordType": "warehouse.movement", "where": { "reference-type": "ProductionOutput", "reference-id": "param:productionOutputId" } }],
               "values": {}
             },
             {
@@ -244,10 +242,8 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "productionOutputId", "kind": "number", "label": { "en": "Line id", "fa": "شناسه‌ی ردیف" }, "required": true },
-          { "use": "production.run-and-place" }
-        ]
+        "record": "productionOutputId",
+        "fields": [{ "use": "production.run-and-place" }]
       }
     }
   }

@@ -101,7 +101,7 @@
                 { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 160 },
                 { "field": "requesterName", "width": 220 },
                 { "key": "reason", "width": 360 },
-                { "key": "submittedDate", "header": { "en": "Submitted", "fa": "ارسال" }, "width": 150, "type": "datetime" }
+                { "key": "submittedDate", "header": { "en": "Submitted", "fa": "ثبت" }, "width": 150, "type": "datetime" }
               ]
             },
             {
@@ -157,14 +157,7 @@
             "roles": ["SystemAdmin"],
             "recordType": "organization.position",
             "fields": ["id", "title", "department"],
-            "where": {
-              "exists": {
-                "model": "organization.assignment",
-                "match": { "position": "id" },
-                "where": { "is-active": true, "is-primary": true },
-                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-              }
-            },
+            "where": { "exists": { "use": "organization.held-now-by", "where": { "is-primary": true } } },
             "sort": ["id"],
             "lookups": { "positionDepartment": "department.name" },
             "counts": [

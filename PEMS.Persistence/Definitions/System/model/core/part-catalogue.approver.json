@@ -106,7 +106,7 @@
           "handler": "record.delete",
           "deactivate": true
         },
-        "fields": ["id"],
+        "record": "id",
         "columns": 1
       }
     }

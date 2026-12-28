@@ -285,8 +285,8 @@ public sealed class ContractOnDefinitionsShippedTests
         Assert.Equal("supply.contract", head["recordType"]!.GetValue<string>());
         // the flags the page shows its commands by, the purchase order count and the tender the contract came from
         Assert.Equal(new[] { "canSubmit", "canDecide", "canSign", "canMarkEffective", "canComplete", "canTerminate", "canExecute" }, head["computed"]!.AsArray().Select(c => c!["name"]!.GetValue<string>()).Skip(1).ToArray());
-        Assert.Equal("core.purchase-order", head["counts"]![0]!["recordType"]!.GetValue<string>());
-        Assert.All(head["counts"]!.AsArray().Skip(1), t => Assert.Equal(("core.tender", "contract"), (t!["recordType"]!.GetValue<string>(), t["parent"]!.GetValue<string>())));
+        Assert.Equal("supply.purchase-order", head["counts"]![0]!["recordType"]!.GetValue<string>());
+        Assert.All(head["counts"]!.AsArray().Skip(1), t => Assert.Equal(("supply.tender", "contract"), (t!["recordType"]!.GetValue<string>(), t["parent"]!.GetValue<string>())));
         // a contract document: the contract is read, the document row is written, the editor event is kept
         var add = ShippedDefinitions.Payload("action", "contract-add-document")["parameters"]!["steps"]!.AsArray();
         Assert.Equal(new[] { "record.read", "record.create", "access.record" }, add.Select(s => s!["handler"]!.GetValue<string>()).ToArray());

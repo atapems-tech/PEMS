@@ -30,7 +30,7 @@
         "columns": [
           { "key": "skill", "width": 220 },
           { "key": "minimumProficiencyLevel", "header": { "en": "Minimum proficiency", "fa": "حداقل تسلط" }, "width": 160 },
-          { "key": "plannedHours", "header": { "en": "Planned hours", "fa": "ساعت" }, "width": 100 }
+          { "key": "plannedHours", "width": 100 }
         ],
         "buttons": [
           {

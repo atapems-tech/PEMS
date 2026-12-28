@@ -1105,7 +1105,7 @@
             "on": "id",
             "parent": "contract-id",
             "permission": "PurchaseOrder.View",
-            "recordType": "core.purchase-order"
+            "recordType": "supply.purchase-order"
           },
           {
             "field": "id",
@@ -1113,7 +1113,7 @@
             "name": "tenderId",
             "on": "id",
             "parent": "contract",
-            "recordType": "core.tender"
+            "recordType": "supply.tender"
           },
           {
             "field": "tender-number",
@@ -1121,7 +1121,7 @@
             "name": "tenderNumber",
             "on": "id",
             "parent": "contract",
-            "recordType": "core.tender"
+            "recordType": "supply.tender"
           },
           {
             "field": "package",
@@ -1129,7 +1129,7 @@
             "name": "packageId",
             "on": "id",
             "parent": "contract",
-            "recordType": "core.tender"
+            "recordType": "supply.tender"
           },
           {
             "labelAccess": "grid",
@@ -1137,7 +1137,7 @@
             "name": "packageNumber",
             "on": "id",
             "parent": "contract",
-            "recordType": "core.tender",
+            "recordType": "supply.tender",
             "text": "{package.package-number}"
           }
         ],
@@ -1252,7 +1252,7 @@
             "on": "id",
             "parent": "contract-id",
             "permission": "PurchaseOrder.View",
-            "recordType": "core.purchase-order"
+            "recordType": "supply.purchase-order"
           }
         ],
         "fields": [

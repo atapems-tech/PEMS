@@ -1150,7 +1150,7 @@
               "unit": "unit",
               "warehouse": "warehouse-id"
             },
-            "model": "core.po-line"
+            "model": "supply.po-line"
           },
           "ordered": {
             "add": {

@@ -58,10 +58,7 @@
       "pc-request-equipment": {
         "title": { "en": "Part Catalogue request: Equipment", "fa": "درخواست کاتالوگ قطعه: Equipment" },
         "table": "data-grid",
-        "columns": [
-          { "key": "text", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 320 },
-          { "key": "installedQuantity", "header": { "en": "Installed quantity", "fa": "تعداد نصب" }, "width": 130 }
-        ],
+        "columns": [{ "key": "text", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 320 }, { "key": "installedQuantity", "width": 130 }],
         "buttons": [
           {
             "key": "remove",

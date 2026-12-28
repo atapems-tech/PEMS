@@ -363,20 +363,14 @@
             }
           ]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Recommendation id", "fa": "شناسه‌ی توصیه" }, "required": true },
-          { "name": "reason", "kind": "textArea", "required": true, "maxLength": 500 }
-        ]
+        "fields": [{ "name": "reason", "kind": "textArea", "required": true, "maxLength": 500 }]
       },
       "replenishment-reopen": {
         "title": { "en": "Reopen a recommendation", "fa": "بازگشایی توصیه" },
         "submitLabel": { "en": "Reopen", "fa": "بازگشایی" },
         "step": { "take": "reopen", "comment": "note", "values": { "note": "field:note" } },
         "save": { "permission": "ReplenishmentRecommendation.Edit", "success": { "en": "The recommendation was reopened.", "fa": "توصیه دوباره باز شد." } },
-        "fields": [
-          { "name": "id", "label": { "en": "Recommendation id", "fa": "شناسه‌ی توصیه" }, "kind": "number", "required": true },
-          { "name": "note", "label": { "en": "Note", "fa": "یادداشت" }, "kind": "textArea", "maxLength": 500 }
-        ]
+        "fields": [{ "name": "note", "label": { "en": "Note", "fa": "یادداشت" }, "kind": "textArea", "maxLength": 500 }]
       },
       "pre-procurement-send-recommendation": {
         "title": { "en": "Send a shortage to procurement", "fa": "ارسال کمبود به خرید" },
@@ -419,7 +413,7 @@
             { "handler": "workflow.transition", "id": "field:recommendationId", "values": { "transition": "literal:send" } }
           ]
         },
-        "fields": [{ "name": "recommendationId", "label": { "en": "Recommendation id", "fa": "شناسه‌ی توصیه" }, "kind": "number", "required": true }],
+        "record": "recommendationId",
         "columns": 1,
         "reads": {
           "replenishment-demand-line": {
@@ -1009,7 +1003,7 @@
               },
               "orders": { "entity": "PurchaseOrder", "fields": { "id": "PoId", "status": "Status", "active": "IsActive" }, "where": { "Status": { "in": ["Issued", "Closed"] } } },
               "orderLines": {
-                "model": "core.po-line",
+                "model": "supply.po-line",
                 "fields": [
                   "id",
                   "order",

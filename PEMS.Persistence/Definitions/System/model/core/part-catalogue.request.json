@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "part-catalogue", "slug": "request", "titleField": "request-number" },
     "shared": {
-      "request": { "name": "id", "kind": "number", "label": { "en": "Request", "fa": "درخواست" }, "required": true, "hidden": true },
       "parts-like-this": {
         "name": "CatalogueRequest",
         "recordType": "part-catalogue.request",
@@ -1121,8 +1120,8 @@
             "as": { "commodityGroup1Id": "commodity-group-1", "commodityGroup2Id": "commodity-group-2" }
           }
         },
+        "record": "id",
         "fields": [
-          { "use": "request" },
           { "name": "rowVersion", "label": { "en": "Version", "fa": "نسخه" }, "hidden": true },
           { "field": "request-type", "label": { "en": "Type", "fa": "نوع" }, "kind": "text", "hidden": true },
           { "field": "urgent", "kind": "switch" },
@@ -1443,8 +1442,8 @@
             }
           ]
         },
+        "record": "id",
         "fields": [
-          { "use": "request" },
           {
             "field": "existing-part-number",
             "required": true,
@@ -1491,8 +1490,8 @@
             { "as": "move", "handler": "workflow.transition", "values": { "transition": "step:v.transition", "partNumber": "step:v.number" } }
           ]
         },
+        "record": "id",
         "fields": [
-          { "use": "part-catalogue.request-id" },
           {
             "name": "action",
             "label": { "en": "Decision", "fa": "تصمیم" },
@@ -1535,7 +1534,8 @@
             }
           ]
         },
-        "fields": [{ "use": "request" }, { "name": "rowVersion", "label": { "en": "Version", "fa": "نسخه" }, "hidden": true }]
+        "record": "id",
+        "fields": [{ "name": "rowVersion", "label": { "en": "Version", "fa": "نسخه" }, "hidden": true }]
       },
       "pc-request-retry-routing": {
         "title": { "en": "Retry the routing", "fa": "تلاش مجدد مسیریابی" },
@@ -1545,8 +1545,7 @@
         "save": {
           "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "success": { "en": "The routing was retried.", "fa": "مسیریابی دوباره انجام شد." }
-        },
-        "fields": [{ "use": "part-catalogue.request-id" }]
+        }
       }
     },
     "detail": {
@@ -1602,11 +1601,7 @@
                   "label": { "en": "Definition (draft only)", "fa": "تعریف (فقط پیش‌نویس)" },
                   "section": { "en": "Request Information", "fa": "اطلاعات درخواست" }
                 },
-                {
-                  "key": "freeFormatText",
-                  "label": { "en": "FREE FORMAT TEXT", "fa": "FREE FORMAT TEXT" },
-                  "section": { "en": "Request Information", "fa": "اطلاعات درخواست" }
-                },
+                { "key": "freeFormatText", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                 { "key": "assetType", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                 {
                   "key": "commodityGroup1",
@@ -1618,11 +1613,7 @@
                   "label": { "en": "Commodity group 2", "fa": "گروه کالا ۲" },
                   "section": { "en": "Request Information", "fa": "اطلاعات درخواست" }
                 },
-                {
-                  "key": "productFamily",
-                  "label": { "en": "Product family", "fa": "خانواده‌ی محصول" },
-                  "section": { "en": "Request Information", "fa": "اطلاعات درخواست" }
-                },
+                { "key": "productFamily", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                 { "key": "unit", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                 { "key": "manufacturer", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                 {
@@ -1637,11 +1628,7 @@
                   "section": { "en": "Request Information", "fa": "اطلاعات درخواست" }
                 },
                 { "key": "price", "label": { "en": "Price", "fa": "قیمت" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
-                {
-                  "key": "typeDesignation",
-                  "label": { "en": "Type designation", "fa": "نوع تعیین" },
-                  "section": { "en": "Request Information", "fa": "اطلاعات درخواست" }
-                },
+                { "key": "typeDesignation", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                 { "key": "isCritical", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                 { "key": "isCapital", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                 {
@@ -1659,7 +1646,7 @@
                   "label": { "en": "Manufacturer drawing", "fa": "نقشه‌ی سازنده" },
                   "section": { "en": "Request Information", "fa": "اطلاعات درخواست" }
                 },
-                { "key": "documentNo", "label": { "en": "Document no", "fa": "شماره سند" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
+                { "key": "documentNo", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                 {
                   "key": "existingPartNumber",
                   "label": { "en": "Existing part number (change)", "fa": "شماره‌ی قطعه‌ی موجود (تغییر)" },
@@ -1673,8 +1660,8 @@
                   "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" }
                 },
                 { "key": "firstPurchaseQuantity", "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } },
-                { "key": "issuedQty", "label": { "en": "Issued quantity", "fa": "مقدار صادره" }, "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } },
-                { "key": "stockGrade", "label": { "en": "Stock grade", "fa": "درجه‌ی موجودی" }, "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } },
+                { "key": "issuedQty", "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } },
+                { "key": "stockGrade", "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } },
                 { "key": "wantedReceiptDate", "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } },
                 { "key": "storageVolume", "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } }
               ],

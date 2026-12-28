@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "assets", "slug": "equipment", "titleField": "tag-number" },
     "shared": {
-      "batch": { "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true },
       "read-equipment": {
         "as": "now",
         "handler": "record.read",
@@ -61,7 +60,27 @@
         "discard": "EquipmentImport.Delete",
         "reject": "EquipmentImport.Approve",
         "read": "EquipmentImport.View"
-      }
+      },
+      "group-top": {
+        "title": { "en": "{en}", "fa": "{fa}" },
+        "permission": "MaintenanceMasterData.View",
+        "source": "classification-{of}",
+        "maxRows": 50000,
+        "stages": [
+          { "compute": { "key": "{key}", "group": "'{en}'" } },
+          { "sort": ["-count"] },
+          { "limit": "{top}" },
+          { "select": { "group": "group", "key": "key", "count": "count" } }
+        ]
+      },
+      "group-all": {
+        "title": { "en": "{en}", "fa": "{fa}" },
+        "permission": "MaintenanceMasterData.View",
+        "source": "classification-{of}",
+        "maxRows": 50000,
+        "stages": [{ "compute": { "key": "{key}", "group": "'{en}'" } }, { "sort": ["-count"] }, { "select": { "group": "group", "key": "key", "count": "count" } }]
+      },
+      "counted": { "title": { "en": "{en} (counts)", "fa": "{fa} (شمارش)" }, "permission": "MaintenanceMasterData.View", "measures": [{ "name": "count", "fn": "count" }] }
     },
     "menu": {
       "links": [
@@ -483,8 +502,8 @@
             ]
           }
         },
+        "record": "equipmentId",
         "fields": [
-          { "name": "equipmentId", "label": { "en": "Equipment ID", "fa": "شناسه تجهیز" }, "kind": "number", "required": true },
           { "field": "tag-number" },
           { "field": "name", "label": null },
           { "field": "equipment-type", "label": null },
@@ -557,22 +576,22 @@
         "openIn": "dialog",
         "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
         "submitLabel": { "en": "Commit the selected assignments", "fa": "ثبت تخصیص‌های انتخاب‌شده" },
-        "fields": [{ "use": "batch" }]
+        "record": "id"
       },
       "efla-discard": {
         "columns": 1,
         "openIn": "dialog",
         "title": { "en": "Discard the batch", "fa": "حذف دسته" },
         "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "fields": [{ "use": "batch" }]
+        "record": "id"
       },
       "efla-reject": {
         "columns": 1,
         "openIn": "dialog",
         "title": { "en": "Reject assignment rows", "fa": "رد ردیف‌های تخصیص" },
         "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
+        "record": "id",
         "fields": [
-          { "use": "batch" },
           { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
           { "name": "status", "kind": "text", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60 }
         ]
@@ -599,8 +618,8 @@
             { "handler": "record.update", "id": "field:equipmentId", "writes": ["functional-location", "parent-equipment", "installation-date"] }
           ]
         },
+        "record": "equipmentId",
         "fields": [
-          { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "kind": "number", "required": true },
           { "field": "functional-location", "optionsFrom": "asset-location-options", "searched": true },
           { "field": "parent-equipment", "optionsFrom": "equipment-options", "searched": true },
           { "field": "installation-date", "kind": "date" }
@@ -1554,85 +1573,40 @@
             ]
           },
           "classification-group-confidence": {
-            "title": { "en": "By confidence", "fa": "به تفکیک اطمینان" },
-            "permission": "MaintenanceMasterData.View",
-            "source": "classification-count-confidence",
-            "maxRows": 50000,
-            "stages": [
-              { "compute": { "key": "isEmpty(row['classification-confidence']) ? 'UNKNOWN' : row['classification-confidence']", "group": "'By confidence'" } },
-              { "sort": ["-count"] },
-              { "select": { "group": "group", "key": "key", "count": "count" } }
-            ]
+            "use": "group-all",
+            "with": {
+              "en": "By confidence",
+              "fa": "به تفکیک اطمینان",
+              "of": "count-confidence",
+              "key": "isEmpty(row['classification-confidence']) ? 'UNKNOWN' : row['classification-confidence']"
+            }
           },
           "classification-group-source": {
-            "title": { "en": "By source", "fa": "به تفکیک منبع" },
-            "permission": "MaintenanceMasterData.View",
-            "source": "classification-count-source",
-            "maxRows": 50000,
-            "stages": [
-              { "compute": { "key": "isEmpty(row['classification-source']) ? 'UNKNOWN' : row['classification-source']", "group": "'By source'" } },
-              { "sort": ["-count"] },
-              { "select": { "group": "group", "key": "key", "count": "count" } }
-            ]
+            "use": "group-all",
+            "with": { "en": "By source", "fa": "به تفکیک منبع", "of": "count-source", "key": "isEmpty(row['classification-source']) ? 'UNKNOWN' : row['classification-source']" }
           },
-          "classification-group-class": {
-            "title": { "en": "By equipment class", "fa": "به تفکیک کلاس تجهیز" },
-            "permission": "MaintenanceMasterData.View",
-            "source": "classification-count-class",
-            "maxRows": 50000,
-            "stages": [
-              { "compute": { "key": "row.className", "group": "'By equipment class'" } },
-              { "sort": ["-count"] },
-              { "limit": 20 },
-              { "select": { "group": "group", "key": "key", "count": "count" } }
-            ]
-          },
+          "classification-group-class": { "use": "group-top", "with": { "en": "By equipment class", "fa": "به تفکیک کلاس تجهیز", "of": "count-class", "key": "row.className", "top": 20 } },
           "classification-group-pending": {
-            "title": { "en": "Pending suggestions by confidence", "fa": "پیشنهادهای در انتظار به تفکیک اطمینان" },
-            "permission": "MaintenanceMasterData.View",
-            "source": "classification-pending-by-confidence",
-            "maxRows": 50000,
-            "stages": [
-              { "compute": { "key": "row.confidence", "group": "'Pending suggestions by confidence'" } },
-              { "sort": ["-count"] },
-              { "select": { "group": "group", "key": "key", "count": "count" } }
-            ]
+            "use": "group-all",
+            "with": { "en": "Pending suggestions by confidence", "fa": "پیشنهادهای در انتظار به تفکیک اطمینان", "of": "pending-by-confidence", "key": "row.confidence" }
           },
           "classification-group-discipline": {
-            "title": { "en": "Unclassified by discipline", "fa": "طبقه‌بندی‌نشده به تفکیک دیسیپلین" },
-            "permission": "MaintenanceMasterData.View",
-            "source": "classification-count-discipline",
-            "maxRows": 50000,
-            "stages": [
-              { "compute": { "key": "isEmpty(row.disciplineName) ? 'UNKNOWN' : row.disciplineName", "group": "'Unclassified by discipline'" } },
-              { "sort": ["-count"] },
-              { "limit": 20 },
-              { "select": { "group": "group", "key": "key", "count": "count" } }
-            ]
+            "use": "group-top",
+            "with": {
+              "en": "Unclassified by discipline",
+              "fa": "طبقه‌بندی‌نشده به تفکیک دیسیپلین",
+              "of": "count-discipline",
+              "key": "isEmpty(row.disciplineName) ? 'UNKNOWN' : row.disciplineName",
+              "top": 20
+            }
           },
           "classification-group-type": {
-            "title": { "en": "Top unclassified equipment types", "fa": "پرتکرارترین نوع‌های طبقه‌بندی‌نشده" },
-            "permission": "MaintenanceMasterData.View",
-            "source": "classification-count-type",
-            "maxRows": 50000,
-            "stages": [
-              { "compute": { "key": "row['equipment-type']", "group": "'Top unclassified equipment types'" } },
-              { "sort": ["-count"] },
-              { "limit": 50 },
-              { "select": { "group": "group", "key": "key", "count": "count" } }
-            ]
+            "use": "group-top",
+            "with": { "en": "Top unclassified equipment types", "fa": "پرتکرارترین نوع‌های طبقه‌بندی‌نشده", "of": "count-type", "key": "row['equipment-type']", "top": 50 }
           },
           "classification-group-name": {
-            "title": { "en": "Top unclassified equipment names", "fa": "پرتکرارترین نام‌های طبقه‌بندی‌نشده" },
-            "permission": "MaintenanceMasterData.View",
-            "source": "classification-count-name",
-            "maxRows": 50000,
-            "stages": [
-              { "compute": { "key": "row.name", "group": "'Top unclassified equipment names'" } },
-              { "sort": ["-count"] },
-              { "limit": 50 },
-              { "select": { "group": "group", "key": "key", "count": "count" } }
-            ]
+            "use": "group-top",
+            "with": { "en": "Top unclassified equipment names", "fa": "پرتکرارترین نام‌های طبقه‌بندی‌نشده", "of": "count-name", "key": "row.name", "top": 50 }
           },
           "classification-group-tag": {
             "title": { "en": "Top unclassified tag patterns", "fa": "پرتکرارترین الگوهای تگ طبقه‌بندی‌نشده" },
@@ -1664,48 +1638,42 @@
             "sort": ["tag-number"]
           },
           "classification-count-confidence": {
-            "title": { "en": "By confidence (counts)", "fa": "به تفکیک اطمینان (شمارش)" },
-            "permission": "MaintenanceMasterData.View",
+            "use": "counted",
+            "with": { "en": "By confidence", "fa": "به تفکیک اطمینان" },
             "groupBy": ["classification-confidence"],
-            "where": { "is-active": true, "equipment-class": { "null": false } },
-            "measures": [{ "name": "count", "fn": "count" }]
+            "where": { "is-active": true, "equipment-class": { "null": false } }
           },
           "classification-count-source": {
-            "permission": "MaintenanceMasterData.View",
+            "use": "counted",
+            "with": { "en": "By source", "fa": "به تفکیک منبع" },
             "where": { "is-active": true, "equipment-class": { "null": false } },
-            "measures": [{ "name": "count", "fn": "count" }],
-            "title": { "en": "By source (counts)", "fa": "به تفکیک منبع (شمارش)" },
             "groupBy": ["classification-source"]
           },
           "classification-count-class": {
-            "permission": "MaintenanceMasterData.View",
+            "use": "counted",
+            "with": { "en": "By equipment class", "fa": "به تفکیک کلاس تجهیز" },
             "where": { "is-active": true, "equipment-class": { "null": false } },
-            "measures": [{ "name": "count", "fn": "count" }],
-            "title": { "en": "By equipment class (counts)", "fa": "به تفکیک کلاس تجهیز (شمارش)" },
             "groupBy": ["equipment-class"],
             "lookups": { "className": "equipment-class.name" }
           },
           "classification-count-discipline": {
-            "title": { "en": "Unclassified by discipline (counts)", "fa": "طبقه‌بندی‌نشده به تفکیک دیسیپلین (شمارش)" },
-            "permission": "MaintenanceMasterData.View",
+            "use": "counted",
+            "with": { "en": "Unclassified by discipline", "fa": "طبقه‌بندی‌نشده به تفکیک دیسیپلین" },
             "groupBy": ["discipline"],
             "where": { "is-active": true, "equipment-class": null },
-            "measures": [{ "name": "count", "fn": "count" }],
             "lookups": { "disciplineName": "discipline.name" }
           },
           "classification-count-type": {
-            "title": { "en": "Top unclassified equipment types (counts)", "fa": "پرتکرارترین نوع‌های طبقه‌بندی‌نشده (شمارش)" },
-            "permission": "MaintenanceMasterData.View",
+            "use": "counted",
+            "with": { "en": "Top unclassified equipment types", "fa": "پرتکرارترین نوع‌های طبقه‌بندی‌نشده" },
             "groupBy": ["equipment-type"],
-            "where": { "is-active": true, "equipment-class": null },
-            "measures": [{ "name": "count", "fn": "count" }]
+            "where": { "is-active": true, "equipment-class": null }
           },
           "classification-count-name": {
-            "title": { "en": "Top unclassified equipment names (counts)", "fa": "پرتکرارترین نام‌های طبقه‌بندی‌نشده (شمارش)" },
-            "permission": "MaintenanceMasterData.View",
+            "use": "counted",
+            "with": { "en": "Top unclassified equipment names", "fa": "پرتکرارترین نام‌های طبقه‌بندی‌نشده" },
             "groupBy": ["name"],
-            "where": { "is-active": true, "equipment-class": null },
-            "measures": [{ "name": "count", "fn": "count" }]
+            "where": { "is-active": true, "equipment-class": null }
           }
         }
       },

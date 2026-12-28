@@ -172,7 +172,7 @@ public class ProcurementApprovalBreakGlassTests
         Assert.True(approveOther.Allowed);
     }
 
-    // The purchase order itself (Draft on create, issue only when approved) is the model core.purchase-order and its flow: PurchaseOrderShippedTests.
+    // The purchase order itself (Draft on create, issue only when approved) is the model supply.purchase-order and its flow: PurchaseOrderShippedTests.
 
     [Fact]
     public async Task Entity_DefaultStatus_StaysIssued_ForLegacyAndImportCallers()

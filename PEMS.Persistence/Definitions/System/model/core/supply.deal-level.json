@@ -22,9 +22,9 @@
     "list": {
       "page": "/p/supply-deal-levels",
       "supply-deal-levels": {
+        "use": "supply.code-list",
+        "with": { "page": "supply-deal-level", "en": "Deal level", "fa": "سطح معامله" },
         "title": { "fa": "سطوح معامله", "en": "Deal levels" },
-        "description": null,
-        "permission": "Supply.View",
         "columns": [
           { "key": "code" },
           { "key": "title" },
@@ -38,18 +38,7 @@
           { "key": "sortOrder", "width": 160 },
           { "key": "isActive", "width": 90 }
         ],
-        "width": 200,
-        "buttons": [{ "key": "edit", "url": "/f/supply-deal-level/{id}" }, { "key": "toggle", "url": "/a/supply-deal-level-toggle" }],
-        "buttonsWidth": 240,
-        "args": { "newUrl": "/f/supply-deal-level", "newLabel": { "fa": "جدید", "en": "New" } },
-        "rows": {
-          "key": "supply-deal-level-grid",
-          "title": { "fa": "فهرست سطح معامله", "en": "Deal level list" },
-          "description": null,
-          "search": ["code", "title", "title-fa"],
-          "sort": ["-code"],
-          "as": ["titleFa", "upperLimit", "minQuotations", "sealedOpening", "routeFa", "leadTimeDays", "sortOrder", "isActive"]
-        }
+        "rows": { "search": ["code", "title", "title-fa"], "as": ["titleFa", "upperLimit", "minQuotations", "sealedOpening", "routeFa", "leadTimeDays", "sortOrder", "isActive"] }
       }
     },
     "form": {

@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "organization", "slug": "position", "titleField": "title" },
     "shared": {
-      "fields-of-batch": [{ "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true }],
       "held-now": {
         "is-active": true,
         "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
@@ -426,14 +425,14 @@
         "openIn": "dialog",
         "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
         "submitLabel": { "en": "Save the validated organization structure", "fa": "ذخیره‌ی ساختار سازمانی اعتبارسنجی‌شده" },
-        "fields": { "use": "fields-of-batch" }
+        "record": "id"
       },
       "organization-import-discard": {
         "columns": 1,
         "openIn": "dialog",
         "title": { "en": "Discard the batch", "fa": "حذف دسته" },
         "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "fields": { "use": "fields-of-batch" }
+        "record": "id"
       },
       "team-position-create": {
         "openIn": "dialog",
@@ -454,12 +453,8 @@
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          { "field": "team", "label": { "en": "Team id", "fa": "شناسه تیم" }, "kind": "number", "required": true },
-          "title",
-          { "field": "sort-order", "required": true },
-          { "field": "description", "span": 2 }
-        ]
+        "record": "team",
+        "fields": ["title", { "field": "sort-order", "required": true }, { "field": "description", "span": 2 }]
       },
       "team-position-move": {
         "openIn": "dialog",
@@ -476,11 +471,8 @@
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          { "name": "positionId", "label": { "en": "Position id", "fa": "شناسه سمت" }, "kind": "number", "required": true },
-          { "name": "returnTeamId", "kind": "number", "label": { "en": "Current team id", "fa": "شناسه تیم فعلی" }, "required": true },
-          { "name": "newTeamId", "kind": "select", "label": { "en": "New team", "fa": "تیم جدید" }, "optionsFrom": "team-team-nodes", "required": true }
-        ]
+        "record": ["positionId", "returnTeamId"],
+        "fields": [{ "name": "newTeamId", "kind": "select", "label": { "en": "New team", "fa": "تیم جدید" }, "optionsFrom": "team-team-nodes", "required": true }]
       },
       "team-position-update": {
         "openIn": "dialog",
@@ -500,13 +492,8 @@
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          { "name": "positionId", "label": { "en": "Position id", "fa": "شناسه سمت" }, "kind": "number", "required": true },
-          { "use": "organization.team-id" },
-          "title",
-          { "field": "sort-order", "required": true },
-          { "field": "description", "span": 2 }
-        ]
+        "record": ["positionId", "returnTeamId"],
+        "fields": ["title", { "field": "sort-order", "required": true }, { "field": "description", "span": 2 }]
       }
     },
     "import": {
@@ -648,17 +635,15 @@
       "organization-readiness-rows": {
         "title": { "en": "Organization readiness", "fa": "آمادگی ساختار سازمانی" },
         "roles": ["SystemAdmin"],
-        "parameters": {
-          "source": "organization-readiness-positions-rows",
-          "stages": [
-            {
-              "join": {
-                "source": "organization-readiness-employees-rows",
-                "columns": ["activeEmployees", "activeEmployeesWithPrimaryPosition", "activeEmployeesWithoutPersonnelCode", "activeUsersWithoutPrimaryPosition"]
-              }
+        "source": "organization-readiness-positions-rows",
+        "stages": [
+          {
+            "join": {
+              "source": "organization-readiness-employees-rows",
+              "columns": ["activeEmployees", "activeEmployeesWithPrimaryPosition", "activeEmployeesWithoutPersonnelCode", "activeUsersWithoutPrimaryPosition"]
             }
-          ]
-        }
+          }
+        ]
       },
       "organization-readiness-positions-rows": {
         "title": { "en": "Organization readiness: positions", "fa": "آمادگی سازمان: سمت‌ها" },
@@ -668,18 +653,7 @@
           { "name": "activePositions", "fn": "count" },
           { "name": "positionsWithParent", "fn": "count", "where": { "parent-position": { "null": false } } },
           { "name": "rootPositions", "fn": "count", "where": { "parent-position": null } },
-          {
-            "name": "vacantPositions",
-            "fn": "count",
-            "where": {
-              "notExists": {
-                "model": "organization.assignment",
-                "match": { "position": "id" },
-                "where": { "is-active": true },
-                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-              }
-            }
-          },
+          { "name": "vacantPositions", "fn": "count", "where": { "notExists": { "use": "organization.held-now-by" } } },
           { "name": "activePositionsWithoutDepartment", "fn": "count", "where": { "department": null } }
         ]
       },
@@ -760,16 +734,7 @@
             "fa": "سمت ریشه: معتبر است، ولی دارنده‌ی آن مدیر مستقیم ندارد (درخواست‌های این سمت نیازمند تعیین تکلیف سازمانی‌اند)."
           }
         },
-        "where": {
-          "is-active": true,
-          "parent-position": null,
-          "exists": {
-            "model": "organization.assignment",
-            "match": { "position": "id" },
-            "where": { "is-active": true },
-            "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-          }
-        }
+        "where": { "is-active": true, "parent-position": null, "exists": { "use": "organization.held-now-by" } }
       },
       "organization-positions-base": {
         "title": { "en": "Positions, unsorted", "fa": "سمت‌ها، پایه" },

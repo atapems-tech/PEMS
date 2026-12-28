@@ -14,7 +14,7 @@ namespace PEMS.Tests.Definitions;
 /// own.</summary>
 public sealed class ReadOnlyBasicsTests
 {
-    private const string User = "tester", Platform = "core.role", Erp = "core.purchase-order", Other = "correspondence.letter";
+    private const string User = "tester", Platform = "core.role", Erp = "supply.purchase-order", Other = "correspondence.letter";
 
     private static async Task<DefinitionService> PublishedAsync(string kind, string key)
     {

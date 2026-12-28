@@ -57,7 +57,7 @@
           "risk-score",
           "is-active"
         ],
-        "recordType": "core.vendor",
+        "recordType": "supply.vendor",
         "search": [
           "name",
           "vendor-code",

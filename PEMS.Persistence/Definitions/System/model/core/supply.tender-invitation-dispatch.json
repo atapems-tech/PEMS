@@ -1,6 +1,6 @@
 {
   "kind": "model",
-  "key": "core.tender-invitation-dispatch",
+  "key": "supply.tender-invitation-dispatch",
   "appKey": "core",
   "version": 1,
   "title": { "fa": "ایمیل دعوت مناقصه", "en": "Tender invitation email" },
@@ -9,7 +9,7 @@
     "en": "The outbox of the invitation emails of a tender, on the table TenderInvitationDispatches: one row per vendor with the text exactly as sent, the result, the attempts and the last error. Rows are never deleted; a resend adds a new row."
   },
   "payload": {
-    "model": { "module": "core", "slug": "tender-invitation-dispatch", "titleField": "to-address" },
+    "model": { "module": "supply", "slug": "tender-invitation-dispatch", "titleField": "to-address" },
     "storage": {
       "adopt": {
         "entity": "TenderInvitationDispatch",
@@ -21,8 +21,8 @@
       }
     },
     "fields": [
-      { "slug": "tender", "type": "lookup", "target": "core.tender", "required": true },
-      { "slug": "vendor", "type": "lookup", "required": true, "target": "core.vendor", "targetLabel": "name", "labelWith": "model" },
+      { "slug": "tender", "type": "lookup", "target": "supply.tender", "required": true },
+      { "slug": "vendor", "type": "lookup", "required": true, "target": "supply.vendor", "targetLabel": "name", "labelWith": "model" },
       { "slug": "to-address", "title": { "fa": "به", "en": "To" }, "required": true, "maxLength": 256 },
       { "slug": "to-name", "title": { "fa": "نام گیرنده", "en": "Recipient name" }, "maxLength": 256 },
       { "slug": "subject", "required": true, "maxLength": 400 },
@@ -107,13 +107,13 @@
             {
               "as": "tender",
               "handler": "record.read",
-              "recordType": "core.tender",
+              "recordType": "supply.tender",
               "match": { "id": "tenderKey" },
               "where": { "is-active": true },
               "missing": { "fa": "مناقصه پیدا نشد.", "en": "Tender not found." },
               "values": { "tenderKey": "field:tenderId" }
             },
-            { "as": "package", "handler": "record.read", "recordType": "core.procurement-package", "id": "step:tender.package", "permission": "Tender.Edit" },
+            { "as": "package", "handler": "record.read", "recordType": "supply.procurement-package", "id": "step:tender.package", "permission": "Tender.Edit" },
             {
               "as": "x",
               "handler": "values.compute",
@@ -191,17 +191,17 @@
               "as": "rows",
               "handler": "record.createFrom",
               "source": {
-                "recordType": "core.vendor",
+                "recordType": "supply.vendor",
                 "order": "name",
                 "where": {
-                  "exists": { "model": "core.tender-invited-vendor", "match": { "vendor": "id" }, "where": { "tender": "param:tenderId", "is-active": true } },
+                  "exists": { "model": "supply.tender-invited-vendor", "match": { "vendor": "id" }, "where": { "tender": "param:tenderId", "is-active": true } },
                   "$when": [
                     { "param": "one", "where": { "id": "param:vendorIds" } },
                     {
                       "param": "all",
                       "where": {
                         "notExists": {
-                          "model": "core.tender-invitation-dispatch",
+                          "model": "supply.tender-invitation-dispatch",
                           "match": { "vendor": "id" },
                           "where": { "tender": "param:tenderId" },
                           "expr": "row['dispatch-status'] == 'Sent' or row['dispatch-status'] == 'Queued'"
@@ -209,7 +209,7 @@
                         "$or": [
                           {
                             "notExists": {
-                              "model": "core.tender-invitation-dispatch",
+                              "model": "supply.tender-invitation-dispatch",
                               "match": { "vendor": "id" },
                               "where": { "tender": "param:tenderId", "dispatch-status": "Skipped" }
                             }
@@ -264,12 +264,12 @@
               "measures": [
                 {
                   "name": "queued",
-                  "recordType": "core.tender-invitation-dispatch",
+                  "recordType": "supply.tender-invitation-dispatch",
                   "where": { "tender": "param:tenderId", "queued-at": "param:stamp", "dispatch-status": "Queued" }
                 },
                 {
                   "name": "skipped",
-                  "recordType": "core.tender-invitation-dispatch",
+                  "recordType": "supply.tender-invitation-dispatch",
                   "where": { "tender": "param:tenderId", "queued-at": "param:stamp", "dispatch-status": "Skipped" }
                 }
               ],
@@ -278,7 +278,7 @@
             {
               "as": "mail",
               "handler": "record.mail",
-              "recordType": "core.tender-invitation-dispatch",
+              "recordType": "supply.tender-invitation-dispatch",
               "where": { "tender": "param:tenderId", "queued-at": "param:stamp" },
               "fields": {
                 "to": "to-address",
@@ -297,7 +297,7 @@
             {
               "handler": "record.note",
               "when": "isEmpty(values.vendorIds)",
-              "recordType": "core.tender",
+              "recordType": "supply.tender",
               "id": "field:tenderId",
               "action": "SendInvitations",
               "text": "Queued: {queued}\nSkipped (no email): {skipped}",
@@ -306,7 +306,7 @@
             {
               "handler": "record.note",
               "when": "!isEmpty(values.vendorIds)",
-              "recordType": "core.tender",
+              "recordType": "supply.tender",
               "id": "field:tenderId",
               "action": "ResendInvitations",
               "text": "Queued: {queued}\nSkipped (no email): {skipped}\nVendor: {vendorIds}",
@@ -314,8 +314,8 @@
             }
           ]
         },
+        "record": "tenderId",
         "fields": [
-          { "name": "tenderId", "kind": "number", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "required": true },
           {
             "name": "vendorIds",
             "kind": "number",

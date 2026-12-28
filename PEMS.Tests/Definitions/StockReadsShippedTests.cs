@@ -150,7 +150,7 @@ public sealed class StockReadsShippedTests
     }
 
     [Theory]
-    [InlineData("irn-purchase-orders", "core.purchase-order")]
+    [InlineData("irn-purchase-orders", "supply.purchase-order")]
     [InlineData("irn-stock-materials", "warehouse.material-item")]   // SCRUM-1384: searched on the server, without a number
     public void The_choices_of_a_receipt_are_records_read_with_the_create_permission(string source, string model)
     {
@@ -182,7 +182,7 @@ public sealed class StockReadsShippedTests
         var rule = Assert.Single(type.Rules!);
         Assert.Equal("purchase-order", rule.Field);
         var count = Assert.Single(rule.Counts);
-        Assert.Equal("core.purchase-order", count.RecordType);
+        Assert.Equal("supply.purchase-order", count.RecordType);
         Assert.Equal(["id", "vendor-id"], count.Match!.Select(m => m.Key));
         // the create posts only what the form sends: the status and the receiver are never posted
         var map = (JsonObject)ShippedDefinitions.Payload("action", "irn-create")["parameters"]!["map"]!;

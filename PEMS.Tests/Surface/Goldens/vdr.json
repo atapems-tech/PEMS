@@ -3014,7 +3014,7 @@
         "fields": [
           "name"
         ],
-        "recordType": "core.vendor",
+        "recordType": "supply.vendor",
         "sort": [
           "name"
         ]

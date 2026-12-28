@@ -201,7 +201,7 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "name": "crewMemberId", "kind": "number", "label": { "en": "Member id", "fa": "شناسه‌ی عضو" }, "required": true }]
+        "record": "crewMemberId"
       }
     }
   }

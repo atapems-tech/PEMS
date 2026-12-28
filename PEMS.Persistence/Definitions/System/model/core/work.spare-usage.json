@@ -40,8 +40,8 @@
         "columns": [
           { "key": "material", "width": 280, "header": { "en": "Material", "fa": "ماده" } },
           "quantity",
-          { "key": "unitCost", "header": { "en": "Unit Cost", "fa": "هزینه‌ی واحد" } },
-          { "key": "totalCost", "width": 110, "header": { "en": "Total Cost", "fa": "هزینه‌ی کل" } },
+          { "key": "unitCost" },
+          { "key": "totalCost", "width": 110 },
           { "key": "returned", "width": 120, "type": "number", "header": { "en": "Returned Quantity", "fa": "مقدار برگشتی" } },
           { "key": "usageDate", "width": 120, "type": "date" }
         ],
@@ -79,13 +79,7 @@
           "success": { "en": "The spare part usage was recorded.", "fa": "مصرف قطعه ثبت شد." },
           "redirect": "/p/work-order-details?id={workOrderId}",
           "steps": [
-            {
-              "handler": "phase.check",
-              "recordType": "work.work-order",
-              "part": "SpareParts",
-              "action": "Add",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:materialItemId", "reason": "field:correctionReason" }
-            },
+            { "use": "work.part-check", "with": { "part": "SpareParts", "action": "Add", "row": "materialItemId" }, "values": { "reason": "field:correctionReason" } },
             {
               "as": "v",
               "handler": "values.compute",
@@ -170,12 +164,10 @@
               "values": { "step:v": ["total", "at"] }
             },
             {
-              "handler": "phase.record",
-              "recordType": "work.work-order",
-              "part": "SpareParts",
-              "action": "Add",
+              "use": "work.part-note",
+              "with": { "part": "SpareParts", "action": "Add", "row": "materialItemId" },
               "audit": "MaterialItemId={materialItemId}; Quantity={quantity}; UnitCost={unitCost}",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:materialItemId", "reason": "field:correctionReason" }
+              "values": { "reason": "field:correctionReason" }
             }
           ]
         },
@@ -206,13 +198,7 @@
           "success": { "en": "The spare part return was recorded.", "fa": "برگشت قطعه ثبت شد." },
           "redirect": "/p/work-order-details?id={workOrderId}",
           "steps": [
-            {
-              "handler": "phase.check",
-              "recordType": "work.work-order",
-              "part": "SpareParts",
-              "action": "Edit",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:maintenanceSpareUsageId" }
-            },
+            { "use": "work.part-check", "with": { "part": "SpareParts", "action": "Edit", "row": "maintenanceSpareUsageId" } },
             {
               "as": "v",
               "handler": "values.compute",
@@ -295,19 +281,12 @@
               ],
               "values": { "material": "step:usage.material-item", "warehouse": "step:issue.warehouse", "location": "step:issue.storage-location", "why": "step:v.why" }
             },
-            {
-              "handler": "phase.record",
-              "recordType": "work.work-order",
-              "part": "SpareParts",
-              "action": "Edit",
-              "audit": "ReturnQuantity={returnQuantity}",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:maintenanceSpareUsageId" }
-            }
+            { "use": "work.part-note", "with": { "part": "SpareParts", "action": "Edit", "row": "maintenanceSpareUsageId" }, "audit": "ReturnQuantity={returnQuantity}" }
           ]
         },
+        "record": "maintenanceSpareUsageId",
         "fields": [
           { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
-          { "name": "maintenanceSpareUsageId", "kind": "number", "label": { "en": "Usage id", "fa": "شناسه مصرف" }, "required": true },
           { "name": "returnQuantity", "kind": "number", "label": { "en": "Quantity", "fa": "تعداد" }, "required": true, "step": "0.01" },
           { "name": "reason", "label": { "en": "Correction reason", "fa": "دلیل اصلاح" }, "required": true, "maxLength": 500 }
         ]

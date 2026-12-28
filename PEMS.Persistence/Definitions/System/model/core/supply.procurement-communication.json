@@ -1,6 +1,6 @@
 {
   "kind": "model",
-  "key": "core.procurement-communication",
+  "key": "supply.procurement-communication",
   "appKey": "core",
   "version": 1,
   "title": { "fa": "شفاف‌سازی و مکاتبه‌ی تدارکات", "en": "Procurement clarification" },
@@ -9,8 +9,7 @@
     "en": "The inquiries, clarifications and responses of a procurement package (and of its tender), on the table ProcurementCommunications; the latest response stays on the row."
   },
   "payload": {
-    "model": { "module": "core", "slug": "procurement-communication", "titleField": "subject" },
-    "shared": { "communication": { "name": "communicationId", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "kind": "number", "required": true } },
+    "model": { "module": "supply", "slug": "procurement-communication", "titleField": "subject" },
     "storage": {
       "adopt": {
         "entity": "ProcurementCommunication",
@@ -23,7 +22,7 @@
       "attachments": { "fields": ["attachment"] }
     },
     "fields": [
-      { "slug": "package", "type": "lookup", "title": { "fa": "بسته", "en": "Package" }, "target": "core.procurement-package", "required": true },
+      { "slug": "package", "type": "lookup", "title": { "fa": "بسته", "en": "Package" }, "target": "supply.procurement-package", "required": true },
       { "slug": "tender", "type": "number" },
       {
         "slug": "type",
@@ -38,7 +37,7 @@
       },
       { "slug": "subject", "required": true, "maxLength": 300 },
       { "slug": "body", "required": true, "multiline": true },
-      { "slug": "vendor", "type": "lookup", "target": "core.vendor", "targetLabel": "name", "labelWith": "model" },
+      { "slug": "vendor", "type": "lookup", "target": "supply.vendor", "targetLabel": "name", "labelWith": "model" },
       { "slug": "raised-by-name", "default": "$user" },
       { "slug": "raised-date", "type": "datetime", "title": { "fa": "تاریخ ثبت", "en": "Raised" }, "default": "$now" },
       { "slug": "attachment", "type": "number", "title": { "fa": "پیوست", "en": "Attachment" } },
@@ -73,7 +72,7 @@
           { "key": "body", "width": 300 },
           { "key": "vendorName", "width": 160 },
           "raisedBy",
-          { "key": "raisedDate", "header": { "en": "Raised", "fa": "تاریخ" }, "width": 130, "type": "date" },
+          { "key": "raisedDate", "width": 130, "type": "date" },
           { "key": "actionStatus", "width": 110 },
           { "key": "response", "width": 260 }
         ],
@@ -141,7 +140,7 @@
             "counts": [
               {
                 "name": "responses",
-                "recordType": "core.procurement-communication-response",
+                "recordType": "supply.procurement-communication-response",
                 "parent": "communication",
                 "measure": "list",
                 "text": "{response-date} {responded-by-name}: {response-text}",
@@ -160,20 +159,17 @@
     "form": {
       "procurement-package-communication-status": {
         "title": { "en": "Set the status of a clarification", "fa": "تعیین وضعیت شفاف‌سازی" },
-        "fields": [
-          { "name": "packageId", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "kind": "number", "required": true },
-          { "use": "communication" },
-          { "name": "actionStatus", "label": { "en": "Status (Open, Responded, Closed)", "fa": "وضعیت (Open, Responded, Closed)" }, "required": true }
-        ],
+        "record": ["packageId", "communicationId"],
+        "fields": [{ "name": "actionStatus", "label": { "en": "Status (Open, Responded, Closed)", "fa": "وضعیت (Open, Responded, Closed)" }, "required": true }],
         "columns": 1
       },
       "procurement-package-respond": {
         "title": { "en": "Respond to a clarification", "fa": "پاسخ به شفاف‌سازی" },
         "submitLabel": { "en": "Respond", "fa": "پاسخ" },
         "columns": 1,
+        "record": "communicationId",
         "fields": [
           { "field": "package", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" } },
-          { "use": "communication" },
           { "field": "response-text", "kind": "textArea", "required": true, "maxLength": 2000, "span": null }
         ]
       },
@@ -182,11 +178,8 @@
         "submitLabel": { "en": "Respond", "fa": "پاسخ" },
         "warnOnLeave": true,
         "columns": 1,
-        "fields": [
-          { "name": "tenderId", "kind": "number", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "required": true },
-          { "use": "communication" },
-          { "field": "response-text", "kind": "textArea", "maxLength": 4000, "required": true, "span": null }
-        ]
+        "record": ["tenderId", "communicationId"],
+        "fields": [{ "field": "response-text", "kind": "textArea", "maxLength": 4000, "required": true, "span": null }]
       }
     }
   }

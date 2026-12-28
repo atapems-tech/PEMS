@@ -103,8 +103,6 @@
           "limit": 1
         }
       },
-      "irn-id": { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
-      "line-id": { "name": "lineId", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "kind": "number", "required": true },
       "storage-location": {
         "slug": "storage-location",
         "type": "lookup",
@@ -122,6 +120,18 @@
       "master-entity": {
         "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
         "fields": { "Code": "read-write", "Name": "read-write", "IsActive": "read-write", "CreatedDate": "read-write" }
+      },
+      "master-form": {
+        "warnOnLeave": true,
+        "create": { "openIn": "dialog", "submitLabel": { "en": "Create", "fa": "ایجاد" }, "save": { "redirect": "/p/{page}", "handler": "record.create", "gate": "create" } },
+        "edit": { "save": { "redirect": "/p/{page}", "handler": "record.update", "parameters": { "permission": "InventoryMasterData.Edit", "required": ["name"] } } },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." }
+      },
+      "status-history": {
+        "kind": "create-record",
+        "model": "{history}",
+        "field": "{of}",
+        "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()" }
       }
     },
     "contents": {
@@ -177,16 +187,17 @@
           "list": "warehouse-warehouses",
           "owner": "application",
           "table": { "entity": "Warehouse", "key": "Code", "addOnly": true },
+          "columns": ["key", "name"],
           "rows": [
-            { "key": "WH-EL", "values": { "name": "انبار الکتریکال" } },
-            { "key": "WH-CH", "values": { "name": "انبار شیمیایی" } },
-            { "key": "WH-HV", "values": { "name": "انبار عایق/HV" } },
-            { "key": "WH-SF", "values": { "name": "انبار ایمنی" } },
-            { "key": "WH-TANK", "values": { "name": "انبار تانک" } },
-            { "key": "WH-ME", "values": { "name": "انبار مکانیکال" } },
-            { "key": "WH-GEN", "values": { "name": "انبار عمومی" } },
-            { "key": "WH-CV", "values": { "name": "انبار سیویل" } },
-            { "key": "WH-IN", "values": { "name": "انبار ابزار دقیق" } }
+            ["WH-EL", "انبار الکتریکال"],
+            ["WH-CH", "انبار شیمیایی"],
+            ["WH-HV", "انبار عایق/HV"],
+            ["WH-SF", "انبار ایمنی"],
+            ["WH-TANK", "انبار تانک"],
+            ["WH-ME", "انبار مکانیکال"],
+            ["WH-GEN", "انبار عمومی"],
+            ["WH-CV", "انبار سیویل"],
+            ["WH-IN", "انبار ابزار دقیق"]
           ]
         }
       },
@@ -197,15 +208,16 @@
           "list": "warehouse-material-categories",
           "owner": "platform",
           "table": { "entity": "MaterialCategory", "key": "Code", "addOnly": true },
+          "columns": ["key", "name"],
           "rows": [
-            { "key": "MECH", "values": { "name": "Mechanical" } },
-            { "key": "ELEC", "values": { "name": "Electrical" } },
-            { "key": "INST", "values": { "name": "Instrumentation" } },
-            { "key": "SAFT", "values": { "name": "Safety" } },
-            { "key": "CHEM", "values": { "name": "Chemical" } },
-            { "key": "CIVL", "values": { "name": "Civil" } },
-            { "key": "GEN", "values": { "name": "General" } },
-            { "key": "TANK", "values": { "name": "Tank & Storage" } }
+            ["MECH", "Mechanical"],
+            ["ELEC", "Electrical"],
+            ["INST", "Instrumentation"],
+            ["SAFT", "Safety"],
+            ["CHEM", "Chemical"],
+            ["CIVL", "Civil"],
+            ["GEN", "General"],
+            ["TANK", "Tank & Storage"]
           ]
         }
       }
@@ -312,7 +324,7 @@
         "permission": "IRN.Create",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "core.vendor",
+        "recordType": "supply.vendor",
         "label": "name"
       }
     },

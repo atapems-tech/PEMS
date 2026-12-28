@@ -258,7 +258,30 @@
         "field": "request",
         "values": { "step-key": "record['current-step-key']", "actor": "user.employee", "comment": "step.comment", "from-status": "record.status", "action-date": "now()" }
       },
-      "notices-done": { "kind": "resolve-notifications", "types": ["PartCatalogueRequest", "model:part-catalogue.request"] }
+      "notices-done": { "kind": "resolve-notifications", "types": ["PartCatalogueRequest", "model:part-catalogue.request"] },
+      "approve-step": {
+        "slug": "approve-{from}",
+        "title": { "fa": "تأیید", "en": "Approve" },
+        "from": ["{from}"],
+        "to": "{to}",
+        "effects": [{ "use": "approved-step", "with": { "step": "{step}" } }]
+      },
+      "skip-step": {
+        "slug": "skip-{from}",
+        "title": { "fa": "رد شدن از گام", "en": "Skip the step" },
+        "from": ["{from}"],
+        "to": "{to}",
+        "inbox": false,
+        "effects": [{ "use": "skipped-step", "with": { "step": "{step}" } }]
+      },
+      "tell-the-requester": {
+        "kind": "notify",
+        "to": [{ "employee": "requester" }],
+        "exceptActor": true,
+        "title": { "fa": "{what}", "en": "{what}" },
+        "text": { "fa": "{text}", "en": "{text}" },
+        "link": "/p/pc-request-details?id={id}"
+      }
     },
     "facts": {
       "SectionNeedsSpareReview": { "lookup": "section", "field": "requires-spare-parts-review", "none": true },
@@ -274,15 +297,8 @@
         "enter": [
           { "use": "notices-done" },
           {
-            "kind": "notify",
-            "to": [{ "employee": "requester" }],
-            "exceptActor": true,
-            "title": {
-              "fa": "درخواست کاتالوگ قطعه برای اصلاح برگشت خورد / Part catalogue request returned for correction",
-              "en": "درخواست کاتالوگ قطعه برای اصلاح برگشت خورد / Part catalogue request returned for correction"
-            },
-            "text": { "fa": "{request-number}", "en": "{request-number}" },
-            "link": "/p/pc-request-details?id={id}"
+            "use": "tell-the-requester",
+            "with": { "what": "درخواست کاتالوگ قطعه برای اصلاح برگشت خورد / Part catalogue request returned for correction", "text": "{request-number}", "id": "{id}" }
           }
         ]
       },
@@ -346,12 +362,8 @@
         "enter": [
           { "use": "step-starts", "with": { "step": "InventoryControl" } },
           {
-            "kind": "notify",
-            "to": [{ "employee": "requester" }],
-            "exceptActor": true,
-            "title": { "fa": "قطعه در IFS ثبت شد / Part registered in IFS", "en": "قطعه در IFS ثبت شد / Part registered in IFS" },
-            "text": { "fa": "{request-number} - {assigned-part-number}", "en": "{request-number} - {assigned-part-number}" },
-            "link": "/p/pc-request-details?id={id}"
+            "use": "tell-the-requester",
+            "with": { "what": "قطعه در IFS ثبت شد / Part registered in IFS", "text": "{request-number} - {assigned-part-number}", "id": "{id}" }
           }
         ]
       },
@@ -372,12 +384,8 @@
           },
           { "use": "notices-done" },
           {
-            "kind": "notify",
-            "to": [{ "employee": "requester" }],
-            "exceptActor": true,
-            "title": { "fa": "درخواست کاتالوگ قطعه تکمیل شد / Part catalogue request completed", "en": "درخواست کاتالوگ قطعه تکمیل شد / Part catalogue request completed" },
-            "text": { "fa": "{request-number} - {assigned-part-number}", "en": "{request-number} - {assigned-part-number}" },
-            "link": "/p/pc-request-details?id={id}"
+            "use": "tell-the-requester",
+            "with": { "what": "درخواست کاتالوگ قطعه تکمیل شد / Part catalogue request completed", "text": "{request-number} - {assigned-part-number}", "id": "{id}" }
           }
         ]
       },
@@ -387,14 +395,7 @@
         "final": true,
         "enter": [
           { "use": "notices-done" },
-          {
-            "kind": "notify",
-            "to": [{ "employee": "requester" }],
-            "exceptActor": true,
-            "title": { "fa": "درخواست کاتالوگ قطعه لغو شد / Part catalogue request cancelled", "en": "درخواست کاتالوگ قطعه لغو شد / Part catalogue request cancelled" },
-            "text": { "fa": "{request-number}", "en": "{request-number}" },
-            "link": "/p/pc-request-details?id={id}"
-          }
+          { "use": "tell-the-requester", "with": { "what": "درخواست کاتالوگ قطعه لغو شد / Part catalogue request cancelled", "text": "{request-number}", "id": "{id}" } }
         ]
       }
     ],
@@ -469,96 +470,18 @@
           { "kind": "set-field", "field": "status", "value": "InApproval" }
         ]
       },
-      {
-        "slug": "approve-direct-manager",
-        "title": { "fa": "تأیید", "en": "Approve" },
-        "from": ["direct-manager"],
-        "to": "superior-manager",
-        "effects": [{ "use": "approved-step", "with": { "step": "DirectManager" } }]
-      },
-      {
-        "slug": "skip-direct-manager",
-        "title": { "fa": "رد شدن از گام", "en": "Skip the step" },
-        "from": ["direct-manager"],
-        "to": "superior-manager",
-        "inbox": false,
-        "effects": [{ "use": "skipped-step", "with": { "step": "DirectManager" } }]
-      },
-      {
-        "slug": "approve-superior-manager",
-        "title": { "fa": "تأیید", "en": "Approve" },
-        "from": ["superior-manager"],
-        "to": "maintenance-supervisor",
-        "effects": [{ "use": "approved-step", "with": { "step": "SuperiorManager" } }]
-      },
-      {
-        "slug": "skip-superior-manager",
-        "title": { "fa": "رد شدن از گام", "en": "Skip the step" },
-        "from": ["superior-manager"],
-        "to": "maintenance-supervisor",
-        "inbox": false,
-        "effects": [{ "use": "skipped-step", "with": { "step": "SuperiorManager" } }]
-      },
-      {
-        "slug": "approve-maintenance-supervisor",
-        "title": { "fa": "تأیید", "en": "Approve" },
-        "from": ["maintenance-supervisor"],
-        "to": "spare-parts-specialist",
-        "effects": [{ "use": "approved-step", "with": { "step": "MaintenanceSupervisor" } }]
-      },
-      {
-        "slug": "skip-maintenance-supervisor",
-        "title": { "fa": "رد شدن از گام", "en": "Skip the step" },
-        "from": ["maintenance-supervisor"],
-        "to": "spare-parts-specialist",
-        "inbox": false,
-        "effects": [{ "use": "skipped-step", "with": { "step": "MaintenanceSupervisor" } }]
-      },
-      {
-        "slug": "approve-spare-parts-specialist",
-        "title": { "fa": "تأیید", "en": "Approve" },
-        "from": ["spare-parts-specialist"],
-        "to": "sourcing-unit",
-        "effects": [{ "use": "approved-step", "with": { "step": "SparePartsSpecialist" } }]
-      },
-      {
-        "slug": "skip-spare-parts-specialist",
-        "title": { "fa": "رد شدن از گام", "en": "Skip the step" },
-        "from": ["spare-parts-specialist"],
-        "to": "sourcing-unit",
-        "inbox": false,
-        "effects": [{ "use": "skipped-step", "with": { "step": "SparePartsSpecialist" } }]
-      },
-      {
-        "slug": "approve-sourcing-unit",
-        "title": { "fa": "تأیید", "en": "Approve" },
-        "from": ["sourcing-unit"],
-        "to": "commodity-group-review",
-        "effects": [{ "use": "approved-step", "with": { "step": "SourcingUnit" } }]
-      },
-      {
-        "slug": "skip-sourcing-unit",
-        "title": { "fa": "رد شدن از گام", "en": "Skip the step" },
-        "from": ["sourcing-unit"],
-        "to": "commodity-group-review",
-        "inbox": false,
-        "effects": [{ "use": "skipped-step", "with": { "step": "SourcingUnit" } }]
-      },
-      {
-        "slug": "approve-commodity-group-review",
-        "title": { "fa": "تأیید", "en": "Approve" },
-        "from": ["commodity-group-review"],
-        "to": "part-cataloguer",
-        "effects": [{ "use": "approved-step", "with": { "step": "CommodityGroupReview" } }]
-      },
-      {
-        "slug": "skip-commodity-group-review",
-        "title": { "fa": "رد شدن از گام", "en": "Skip the step" },
-        "from": ["commodity-group-review"],
-        "to": "part-cataloguer",
-        "inbox": false,
-        "effects": [{ "use": "skipped-step", "with": { "step": "CommodityGroupReview" } }]
-      },
+      { "use": "approve-step", "with": { "from": "direct-manager", "to": "superior-manager", "step": "DirectManager" } },
+      { "use": "skip-step", "with": { "from": "direct-manager", "to": "superior-manager", "step": "DirectManager" } },
+      { "use": "approve-step", "with": { "from": "superior-manager", "to": "maintenance-supervisor", "step": "SuperiorManager" } },
+      { "use": "skip-step", "with": { "from": "superior-manager", "to": "maintenance-supervisor", "step": "SuperiorManager" } },
+      { "use": "approve-step", "with": { "from": "maintenance-supervisor", "to": "spare-parts-specialist", "step": "MaintenanceSupervisor" } },
+      { "use": "skip-step", "with": { "from": "maintenance-supervisor", "to": "spare-parts-specialist", "step": "MaintenanceSupervisor" } },
+      { "use": "approve-step", "with": { "from": "spare-parts-specialist", "to": "sourcing-unit", "step": "SparePartsSpecialist" } },
+      { "use": "skip-step", "with": { "from": "spare-parts-specialist", "to": "sourcing-unit", "step": "SparePartsSpecialist" } },
+      { "use": "approve-step", "with": { "from": "sourcing-unit", "to": "commodity-group-review", "step": "SourcingUnit" } },
+      { "use": "skip-step", "with": { "from": "sourcing-unit", "to": "commodity-group-review", "step": "SourcingUnit" } },
+      { "use": "approve-step", "with": { "from": "commodity-group-review", "to": "part-cataloguer", "step": "CommodityGroupReview" } },
+      { "use": "skip-step", "with": { "from": "commodity-group-review", "to": "part-cataloguer", "step": "CommodityGroupReview" } },
       {
         "slug": "approve-part-cataloguer",
         "title": { "fa": "ثبت شماره قطعه", "en": "Register the part number" },
@@ -590,29 +513,9 @@
           }
         ]
       },
-      {
-        "slug": "skip-part-cataloguer",
-        "title": { "fa": "رد شدن از گام", "en": "Skip the step" },
-        "from": ["part-cataloguer"],
-        "to": "inventory-control",
-        "inbox": false,
-        "effects": [{ "use": "skipped-step", "with": { "step": "PartCataloguer" } }]
-      },
-      {
-        "slug": "approve-inventory-control",
-        "title": { "fa": "تأیید", "en": "Approve" },
-        "from": ["inventory-control"],
-        "to": "completed",
-        "effects": [{ "use": "approved-step", "with": { "step": "InventoryControl" } }]
-      },
-      {
-        "slug": "skip-inventory-control",
-        "title": { "fa": "رد شدن از گام", "en": "Skip the step" },
-        "from": ["inventory-control"],
-        "to": "completed",
-        "inbox": false,
-        "effects": [{ "use": "skipped-step", "with": { "step": "InventoryControl" } }]
-      },
+      { "use": "skip-step", "with": { "from": "part-cataloguer", "to": "inventory-control", "step": "PartCataloguer" } },
+      { "use": "approve-step", "with": { "from": "inventory-control", "to": "completed", "step": "InventoryControl" } },
+      { "use": "skip-step", "with": { "from": "inventory-control", "to": "completed", "step": "InventoryControl" } },
       {
         "slug": "return",
         "title": { "fa": "برگشت برای اصلاح", "en": "Return for correction" },

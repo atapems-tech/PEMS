@@ -706,6 +706,88 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | ET19 | Improvement | Eleven read-only pages of master data and the list "Organization readiness" opened only by typing their address | They are gone. The lists and edit forms of the same data show every field; the readiness figures stay on "Organization issues" | Departments, maintenance groups, material categories, qualifications, skills, spare parts, storage locations, units, warehouses, purchase order limits, contract approval rules; Organization issues |
 | ET20 | Improvement | The history of a part catalogue request showed the new status as a code word ("InApproval") in both languages | It shows the name of the status in the language of the reader; a word that is no status is shown as it is | Part catalogue request, history |
 
+## One word for a field, no record number (SCRUM-1494)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| EF1 | Improvement | 176 forms showed the number of the record (and often of its parent) as a box one could change | The form carries the number itself; nobody sees or types it. Opened without a record such a form is refused, as before with an empty box | The forms in the first list below |
+| EF2 | Improvement | "Set the priority of a condition" asked for the number of the record | The condition is chosen by its name | Maintenance master data, condition to priority |
+| EF3 | Improvement | The same field had two Persian words (sometimes also two English ones) on two pages | Every page says the word of the field | The second list below |
+| EF4 | Improvement | The files of tenders, bids, vendors, purchase orders and the other sixteen procurement models were exported with the name "core-…", and the module "Procurement" could be switched off without closing them | The name is "supply-…"; the switch of the module closes them too | Export of these lists; Settings, modules |
+| EF5 | Limitation | The derived read page of seven models showed a field no form fills: inspection notes of a package, date of a negotiation, photo path of an employee, work order of a downtime, reorder quantity of a stock, single row key of the part catalogue settings, serialized and batch controlled of a material item | The field is gone from the page; the column and its data stay in the database | Read pages the engine derives for these seven models |
+
+Forms without the record number:
+
+- assets: `efla-commit`, `efla-discard`, `efla-reject`, `equipment`, `equipment-assign-foundation`, `instrument-add-calibration`, `instrument-add-cause-effect`, `instrument-assign-control-loop`, `mmd-toggle-equipment-class-active`
+- barcode: `barcode-disable`, `barcode-print`, `barcode-replace`, `barcode-revoke`
+- maintenance: `mmd-toggle-certification-active`, `mmd-toggle-condition-priority-mapping-active`, `mmd-toggle-evaluation-limit-active`, `mmd-toggle-evaluation-profile-active`, `mmd-toggle-failure-mode-active`, `mmd-toggle-maintenance-activity-active`, `mmd-toggle-maintenance-strategy-type-active`, `mmd-toggle-maintenance-type-active`, `mmd-toggle-p-m-template-active`, `mmd-toggle-qualification-active`, `mmd-toggle-skill-active`, `mmd-toggle-standard-reference-active`, `strategy-activate`, `strategy-override-request`, `strategy-retire`, `strategy-review-approve`, `strategy-review-reject`
+- organization: `crew-remove-member`, `employee-position`, `mmd-toggle-group-active`, `organization-import-commit`, `organization-import-discard`, `team-member-move`, `team-node-move`, `team-position-assign`, `team-position-create`, `team-position-move`, `team-position-move-employee`, `team-position-update`, `team-sub-create`
+- part-catalogue: `pc-admin-remove-commodity-responsible`, `pc-request-add-note`, `pc-request-execute`, `pc-request-retry-routing`
+- production: `production-batch-block`, `production-batch-reject`, `production-batch-release`, `production-batch-submit-qc`, `production-batch-unblock`, `production-order-cancel`, `production-order-close`, `production-order-complete`, `production-order-hold`, `production-order-plan`, `production-order-release`, `production-order-resume`, `production-run-cancel`, `production-run-complete`, `production-run-create`, `production-run-hold`, `production-run-pause`, `production-run-post-input`, `production-run-post-output`, `production-run-record-input`, `production-run-record-loss`, `production-run-record-output`, `production-run-resume`, `production-run-start`
+- quality: `qc-itp-approve`, `qc-itp-perform-inspection`, `qc-ncr-approve`, `qc-ncr-close`, `qc-ncr-disposition`
+- supply: `avl-import-commit`, `avl-import-discard`, `contract-approve`, `contract-approve-revision`, `contract-complete`, `contract-mark-effective`, `contract-record-discipline-review`, `contract-reject`, `contract-schedule-kickoff`, `contract-sign`, `contract-submit-for-review`, `contract-terminate`, `mr-add-quotation`, `mr-change-status`, `mr-update-quotation`, `po-add-lines`, `po-approve`, `po-issue`, `po-reject`, `po-remove-line`, `po-route`, `po-submit`, `po-update-line`, `pre-procurement-accept`, `pre-procurement-convert-existing`, `pre-procurement-convert-new`, `pre-procurement-dismiss`, `procurement-package-add-communication`, `procurement-package-advance`, `procurement-package-approve`, `procurement-package-closeout`, `procurement-package-communication-status`, `procurement-package-link-mr`, `procurement-package-respond`, `tender-approve-negotiation`, `tender-close-bidding`, `tender-create`, `tender-create-contract`, `tender-open-for-bidding`, `tender-raise-clarification`, `tender-record-evaluation`, `tender-request-negotiation`, `tender-respond-clarification`, `tender-select-winner`, `tender-send-invitations`, `vendor-qualification`, `vendor-recalculate-risk`
+- warehouse: `irn-add-line`, `irn-approve`, `irn-cancel`, `irn-decide-rejection`, `irn-disposition`, `irn-disposition-line`, `irn-disposition-lines`, `irn-receive-from-po`, `irn-resolve-hold`, `irn-submit`, `mrs-import-commit`, `mrs-import-discard`, `mrs-import-reject`, `po-release-inspection`, `pre-procurement-send-recommendation`, `replenishment-dismiss`, `replenishment-reopen`, `store-requisition-advance`, `store-requisition-cancel`, `store-requisition-close-short`, `store-requisition-issue-all`, `store-requisition-issue-line`, `store-requisition-reject`, `store-requisition-set-approved`, `warehouse-intake-source-all`, `warehouse-intake-source-line`
+- work: `instrument-generate-calibration-work-order`, `job-plan`, `maintenance-plan-generate-wo`, `maintenance-plan-record-meter`, `shift-handover-acknowledge`, `shift-handover-complete`, `shift-handover-prepare`, `work-order-assign-executor`, `work-order-complete`, `work-order-create-crew`, `work-order-legacy-assign`, `work-order-release`, `work-order-remove-required-material`, `work-order-remove-required-skill`, `work-order-reopen`, `work-order-request-materials`, `work-order-request-review`, `work-order-return-spare-usage`, `work-order-set-planning`, `work-order-set-schedule`, `work-order-set-supply-code`, `work-order-workflow-action`, `work-order-workflow-reason`, `work-request-cancel`, `work-request-convert`, `work-request-reject`, `work-request-workflow-action`
+
+Words that changed (page or form: before → now):
+
+- `avl`: "گروه تجهیز / کالا" → "نام گروه تجهیز / کالا"; "شرکت / سازنده" → "نام شرکت / سازنده"
+- `avl-entry`: "وضعیت تطبیق" → "وضعیت تطبیق با فروشندگان"
+- `barcodes`: "نوع" → "نوع بارکد"; "شناسه" → "شناسه‌ی هدف"; "چاپ" → "تعداد چاپ"
+- `contract-approval-authority`: "از مبلغ" → "از ارزش"; "تا مبلغ" → "تا ارزش"
+- `contract-approval-authority`: "از مبلغ" → "از ارزش"; "تا مبلغ" → "تا ارزش"
+- `contract-details`: "محدوده" → "شرح کار"; "صدور" → "تاریخ صدور"; "شروع مؤثر" → "شروع اثر"
+- `contract-request-revision`: "مبلغ جدید" → "ارزش جدید"
+- `contracts`: "شماره قرارداد" → "شماره‌ی قرارداد"
+- `employee-certification-add`: "شماره گواهی" → "شماره گواهینامه"
+- `employee-skill-add`: "سطح تسلط" → "سطح"
+- `equipment-criticality-assess`: "کلاس بحرانی‌بودن" → "کلاس بحرانیت"
+- `functional-location`: "واحد" → "کارخانه"
+- `functional-locations`: "واحد" → "کارخانه"
+- `instrument-edit`: "ارتباط" → "پروتکل ارتباطی"; "اقدام خرابی" → "وضعیت Fail-Safe"; "کانال کارت IO" / "IO card channel" → "کارت / کانال IO" / "IO card / channel"
+- `instrument-passport`: "ارتباط" → "پروتکل ارتباطی"; "اتصال فرآیندی" → "اتصال فرآیند"; "عملکرد در خرابی" → "وضعیت Fail-Safe"; "جعبه تقسیم" → "جانکشن باکس"; "تابلو مارشالینگ" → "کابینت مارشالینگ"; "کارت / کانال I/O" / "I/O card / channel" → "کارت / کانال IO" / "IO card / channel"; "تابلو سیستم" → "کابینت سیستم"
+- `inventory`: "موجودی" → "موجود"; "نقطه سفارش" → "نقطه‌ی سفارش"
+- `job-plan-details`: "نیازمند مجوز" → "نیازمند مجوز کار"; "ساعت" → "ساعت برنامه‌ریزی‌شده"
+- `maintenance-groups`: "توضیحات" → "شرح"
+- `material-item`: "فروشنده" → "تأمین‌کننده"; "شماره قطعه‌ی سازنده" → "شماره‌ی قطعه‌ی سازنده"; "کالای انباری" → "قلم انباری"
+- `material-item-details`: "شماره قطعه‌ی سازنده" → "شماره‌ی قطعه‌ی سازنده"; "کالای انباری" → "قلم انباری"; "نقطه سفارش" → "نقطه‌ی سفارش"
+- `mmd-update-condition-priority-mapping`: "رکورد" / "Record" → "وضعیت" / "Condition"
+- `mr-add-quotation`: "فروشنده" → "تأمین‌کننده"
+- `mrs-import`: "شیت" → "برگه"
+- `organization-issues`: "ارسال" → "ثبت"
+- `pc-report`: "مرحله" → "گام"
+- `pc-report-export`: "شماره قطعه‌ی سازنده" → "شماره قطعه سازنده"; "شماره قطعه‌ی تأمین‌کننده" → "شماره قطعه تأمین‌کننده"; "گروه کالایی" → "گروه کالا"
+- `pc-request-details`: "FREE FORMAT TEXT" / "FREE FORMAT TEXT" → "شرح آزاد" / "Free format text"; "خانواده‌ی محصول" → "خانواده محصول"; "نوع تعیین" → "تعیین نوع"; "شماره سند" / "Document no" → "شماره مدرک" / "Document no."; "مقدار صادره" → "مقدار صادرشده"; "درجه‌ی موجودی" → "درجه موجودی"; "تعداد نصب" → "تعداد نصب‌شده"; "اندازه" → "حجم"
+- `procurement-package-details`: "تاریخ" → "تاریخ انتخاب برنده"; "فروشنده" → "تأمین‌کننده"; "تاریخ" → "تاریخ ثبت"
+- `production-batch-details`: "ماده" → "متریال / محصول"; "تولید" → "تاریخ تولید"
+- `production-dashboard`: "تولید" → "تاریخ تولید"
+- `production-order-create`: "مقدار برنامه‌ریزی‌شده" → "مقدار برنامه"
+- `production-order-details`: "ماده" → "متریال / محصول"
+- `production-recipe-add-item`: "شناسه فرمول" → "فرمول"
+- `purchase-order-details`: "ارسال" → "زمان ارسال"; "تأیید" → "زمان تأیید"
+- `qc`: "ثبت" → "تاریخ ثبت"; "بسته‌شدن" → "تاریخ بستن"
+- `qc-itp-add-line-item`: "دسته بازرسی" → "نوع بازرسی"
+- `qc-itp-details`: "تأیید" → "تاریخ تأیید"; "اعلان" → "تاریخ اعلان"
+- `qc-itp-perform-inspection`: "توضیحات" → "شرح"
+- `qc-ncr-details`: "ثبت" → "تاریخ ثبت"; "تعیین تکلیف" → "تاریخ تعیین تکلیف"; "بسته‌شدن" → "تاریخ بستن"
+- `qc-ncrs`: "ثبت" → "تاریخ ثبت"; "بسته‌شدن" → "تاریخ بستن"
+- `qualifications`: "توضیحات" → "شرح"
+- `report-procurement`: "فروشنده" → "تأمین‌کننده"
+- `skills`: "توضیحات" → "شرح"
+- `spare-parts`: "نقطه‌ی سفارش مجدد" → "نقطه‌ی سفارش"
+- `strategy`: "خرابی عملکردی" → "خرابی کارکردی"; "دیسیپلین مسئول" → "رشته‌ی مسئول"; "دوره" → "تناوب"; "فاصله پیش‌فرض (روز)" → "بازه‌ی پیش‌فرض (روز)"; "ساعت تخمینی" → "ساعت برآوردی"; "فاصله P-F (روز)" → "فاصله‌ی P-F (روز)"; "فاصله بازرسی (روز)" → "بازه‌ی بازرسی (روز)"
+- `strategy-tag`: "وضعیت استثنا" / "Override Status" → "وضعیت بازه‌ی جایگزین" / "Override status"
+- `team-position-assign`: "یادداشت" → "توضیحات"
+- `team-position-move-employee`: "یادداشت" → "توضیحات"
+- `tender-create`: "الزامات بازرگانی" → "الزامات تجاری"
+- `tenders`: "انتشار" → "تاریخ انتشار"
+- `vendor-details`: "ارزیابی ریسک" → "تاریخ ارزیابی ریسک"
+- `work-order-add-labor`: "اضافه‌کار" → "ساعت اضافه‌کاری"
+- `work-order-details`: "اضافه‌کار (ساعت)" / "Overtime Hours" → "ساعت اضافه‌کاری" / "Overtime hours"; "هزینه‌ی واحد" / "Unit Cost" → "هزینه واحد" / "Unit cost"; "هزینه‌ی کل" / "Total Cost" → "هزینه کل" / "Total cost"
+- `work-order-legacy-assign`: "گروه کاری" → "تیم"
+- `work-request-create`: "ساعت توقف" → "ساعت توقف گزارش‌شده"
+- `work-request-details`: "توضیحات" → "شرح"
+
 ## Shorter definitions, group tasks (SCRUM-1468)
 
 | ID | Kind | Before | Now | Where |

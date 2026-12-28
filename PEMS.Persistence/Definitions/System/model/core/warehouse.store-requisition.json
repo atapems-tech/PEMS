@@ -64,7 +64,6 @@
         "optionsFrom": "warehouse-intake-warehouses",
         "placeholder": { "en": "Pick a warehouse", "fa": "انبار را انتخاب کنید" }
       },
-      "id-and-reason": [{ "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true }, { "name": "reason", "maxLength": 500 }],
       "only-employees": [{ "use": "employee-needed" }, { "use": "separate-duties" }],
       "finish-intake": {
         "as": "finish",
@@ -273,7 +272,7 @@
             }
           },
           { "key": "warehouseCode", "width": 110 },
-          { "key": "requestedBy", "header": { "en": "Requested by", "fa": "درخواست‌کننده" }, "width": 200 },
+          { "key": "requestedBy", "width": 200 },
           { "key": "requestedDate", "header": { "en": "Requested", "fa": "تاریخ" }, "width": 150, "type": "date" },
           { "key": "purpose", "width": 300 }
         ],
@@ -360,7 +359,8 @@
             "order": "code"
           }
         },
-        "fields": [{ "field": "work-order", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه‌ی دستور کار" }, "required": true }, { "use": "warehouse" }]
+        "record": "work-order",
+        "fields": [{ "use": "warehouse" }]
       },
       "warehouse-intake-source-line": {
         "title": { "en": "Source one line", "fa": "تأمین یک قلم" },
@@ -399,9 +399,8 @@
           ]
         },
         "columns": 1,
+        "record": ["work-order", "workOrderMaterialId"],
         "fields": [
-          { "field": "work-order", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه‌ی دستور کار" }, "required": true },
-          { "name": "workOrderMaterialId", "kind": "number", "label": { "en": "Material line id", "fa": "شناسه‌ی قلم" }, "required": true },
           { "use": "warehouse" },
           {
             "name": "quantity",
@@ -470,7 +469,8 @@
             }
           ]
         },
-        "fields": { "use": "id-and-reason" }
+        "record": "id",
+        "fields": [{ "name": "reason", "maxLength": 500 }]
       },
       "store-requisition-cancel": {
         "title": { "en": "Cancel a requisition", "fa": "لغو درخواست" },
@@ -481,7 +481,7 @@
           "permission": "StoreRequisition.View",
           "success": { "fa": "درخواست لغو شد.", "en": "The requisition was cancelled." }
         },
-        "fields": { "use": "id-and-reason" }
+        "fields": [{ "name": "reason", "maxLength": 500 }]
       },
       "store-requisition-close-short": {
         "title": { "en": "Close with a shortage", "fa": "بستن با کسری" },
@@ -492,21 +492,21 @@
           "permission": "StoreRequisition.View",
           "success": { "fa": "درخواست با کسری بسته شد.", "en": "The requisition was closed with a shortage." }
         },
-        "fields": { "use": "id-and-reason" }
+        "fields": [{ "name": "reason", "maxLength": 500 }]
       },
       "store-requisition-issue-all": {
         "title": { "en": "Issue everything reserved", "fa": "تحویل همه‌ی رزرو" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "issue", "comment": "reason", "deny": { "use": "only-employees" }, "values": { "reason": "field:reason" } },
         "save": { "title": { "fa": "تحویل همه", "en": "IssueAll" }, "permission": "StoreRequisition.View", "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." } },
-        "fields": { "use": "id-and-reason" }
+        "fields": [{ "name": "reason", "maxLength": 500 }]
       },
       "store-requisition-reject": {
         "title": { "en": "Reject a requisition", "fa": "رد درخواست" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "use": "refuse-with-reason", "take": "reject" },
         "save": { "title": { "fa": "رد", "en": "Reject" }, "permission": "StoreRequisition.View", "success": { "fa": "درخواست رد شد.", "en": "The requisition was rejected." } },
-        "fields": { "use": "id-and-reason" }
+        "fields": [{ "name": "reason", "maxLength": 500 }]
       }
     },
     "detail": {

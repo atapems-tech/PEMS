@@ -22,7 +22,7 @@ public sealed class MaterialRequisitionDefinitionTests
 
     private static JsonObject Section(string key, string section, string name) => (JsonObject)File("model", key)[section]![name]!["payload"]!;
 
-    private static RecordType Type(string key) => ModelRecords.Parse("core", key[(key.IndexOf('.') + 1)..], ShippedDefinitions.Payload("model", key));
+    private static RecordType Type(string key) => ModelRecords.Parse(key[..key.IndexOf('.')], key[(key.IndexOf('.') + 1)..], ShippedDefinitions.Payload("model", key));
 
     // ---------------------------------------------------------------- the shipped models
 

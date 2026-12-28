@@ -55,7 +55,7 @@
                 "vendorCode": "vendor-code"
               },
               "permission": "VDR.Edit",
-              "recordType": "core.vendor"
+              "recordType": "supply.vendor"
             },
             "values": {
               "id": "step:item.vendor",

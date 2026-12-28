@@ -1,6 +1,6 @@
 {
   "kind": "model",
-  "key": "core.procurement-communication-response",
+  "key": "supply.procurement-communication-response",
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پاسخ شفاف‌سازی", "en": "Clarification response" },
@@ -9,7 +9,7 @@
     "en": "Each response to a clarification, on the table ProcurementCommunicationResponses; rows are only added."
   },
   "payload": {
-    "model": { "module": "core", "slug": "procurement-communication-response", "titleField": "response-text" },
+    "model": { "module": "supply", "slug": "procurement-communication-response", "titleField": "response-text" },
     "storage": {
       "adopt": {
         "entity": "ProcurementCommunicationResponse",
@@ -21,7 +21,7 @@
       }
     },
     "fields": [
-      { "slug": "communication", "type": "lookup", "title": { "fa": "شفاف‌سازی", "en": "Clarification" }, "target": "core.procurement-communication", "required": true },
+      { "slug": "communication", "type": "lookup", "title": { "fa": "شفاف‌سازی", "en": "Clarification" }, "target": "supply.procurement-communication", "required": true },
       { "slug": "response-text", "required": true, "multiline": true },
       { "slug": "responded-by-name", "title": { "fa": "پاسخ‌دهنده", "en": "Responded by" }, "default": "$user" },
       { "slug": "response-date", "type": "datetime", "title": { "fa": "تاریخ پاسخ", "en": "Responded" }, "default": "$now" }

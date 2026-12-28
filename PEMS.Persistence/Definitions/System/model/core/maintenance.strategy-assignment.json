@@ -259,7 +259,7 @@
         "columns": [
           { "key": "maintenanceStrategyId", "width": 110, "type": "number", "header": { "en": "Strategy", "fa": "استراتژی" } },
           { "key": "strategyVersion", "type": "number", "header": { "en": "Strategy Version", "fa": "نسخه‌ی استراتژی" }, "sortable": false, "filterable": false },
-          { "key": "overrideStatus", "width": 130, "header": { "en": "Override Status", "fa": "وضعیت استثنا" } },
+          { "key": "overrideStatus", "width": 130 },
           { "key": "planCount", "type": "number", "header": { "en": "Plan Count", "fa": "تعداد برنامه" }, "sortable": false, "filterable": false }
         ],
         "width": 90,

@@ -71,7 +71,7 @@ public sealed class TypedSearchTests
     /// <summary>The searched models with their type, and the permission without which none of their rows is found (null: every signed-in user, within the row scope).</summary>
     public static readonly TheoryData<string, string, string?> Searched = new()
     {
-        { "core.vendor", "Vendor", "Vendors.View" }, { "core.project", "Project", null }, { "supply.contract", "Contract", "Contracts.View" }, { "warehouse.spare-part", "SparePart", null },
+        { "supply.vendor", "Vendor", "Vendors.View" }, { "core.project", "Project", null }, { "supply.contract", "Contract", "Contracts.View" }, { "warehouse.spare-part", "SparePart", null },
         { "documents.technical-query", "TechnicalQuery", null }, { "work.work-order", "WorkOrder", "WorkOrder.View" }, { "supply.material-requisition", "MaterialRequisition", "MaterialRequisition.View" },
         { "organization.discipline", "Discipline", "DisciplineWorkspace.View" }, { "documents.item", "EngineeringDocument", "EngineeringDocuments.View" }, { "documents.revision", "DocumentRevision", "EngineeringDocuments.View" },
         { "ai.file", "Attachment", "AIExtraction.View" }, { "assets.equipment", "Equipment", null }, { "assets.equipment-tag", "EquipmentTag", null }, { "correspondence.letter", "Letter", null }, { "workspace.notification", "Notification", null },

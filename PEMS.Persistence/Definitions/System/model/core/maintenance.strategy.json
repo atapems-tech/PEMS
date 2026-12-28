@@ -147,10 +147,7 @@
         "modeCode": "failure-mode-code",
         "typeRef": "type-ref"
       },
-      "id-and-comment": [
-        { "name": "id", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "required": true },
-        { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" } }
-      ],
+      "comment": [{ "name": "comment", "label": { "en": "Comment", "fa": "توضیح" } }],
       "saved": {
         "strategyType": "step:c.strategyType",
         "consequenceCategory": "step:c.consequenceCategory",
@@ -1097,8 +1094,8 @@
             "lookups": [{ "name": "tag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }]
           }
         },
+        "record": "id",
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "required": true },
           {
             "name": "moveAssignments",
             "kind": "checkbox",
@@ -1126,16 +1123,15 @@
             "update": {
               "as": "u",
               "handler": "record.update",
-              "parameters": {
-                "permission": "MaintenanceStrategy.Approve",
-                "gate": "review",
-                "map": { "toStatus": "status", "by": "approved-by-employee", "byName": "approved-by", "at": "approved-at" }
-              },
+              "permission": "MaintenanceStrategy.Approve",
+              "gate": "review",
+              "map": { "toStatus": "status", "by": "approved-by-employee", "byName": "approved-by", "at": "approved-at" },
               "values": { "toStatus": "literal:Approved", "by": "context:employeeId", "byName": "context:userName", "at": "step:v.now" }
             }
           }
         },
-        "fields": { "use": "id-and-comment" }
+        "record": "id",
+        "fields": { "use": "comment" }
       },
       "strategy-review-reject": {
         "title": { "en": "Reject the strategy", "fa": "رد استراتژی" },
@@ -1157,12 +1153,15 @@
             "update": {
               "as": "u",
               "handler": "record.update",
-              "parameters": { "permission": "MaintenanceStrategy.Approve", "gate": "review", "map": { "toStatus": "status" } },
+              "permission": "MaintenanceStrategy.Approve",
+              "gate": "review",
+              "map": { "toStatus": "status" },
               "values": { "toStatus": "literal:Draft" }
             }
           }
         },
-        "fields": { "use": "id-and-comment" }
+        "record": "id",
+        "fields": { "use": "comment" }
       },
       "strategy": {
         "actionKey": "strategy-save",
@@ -1280,26 +1279,26 @@
             "dependsSource": "strategy-form-causes",
             "dependsArg": "modeId"
           },
-          { "field": "functional-failure", "label": { "en": "Functional failure", "fa": "خرابی عملکردی" } },
+          { "field": "functional-failure", "label": { "en": "Functional failure", "fa": "خرابی کارکردی" } },
           { "field": "failure-effect" },
           { "field": "consequence-category", "required": true, "default": "Operational", "maxLength": null },
           { "field": "is-hidden-failure" },
           { "field": "strategy-type", "maxLength": null },
           { "field": "source", "maxLength": null },
           { "field": "task-type" },
-          { "field": "owner-discipline", "label": { "en": "Owner discipline", "fa": "دیسیپلین مسئول" }, "optionsFrom": "letter-compose-disciplines-opts" },
-          { "field": "frequency", "label": { "en": "Frequency", "fa": "دوره" }, "maxLength": null },
-          { "field": "default-interval-days", "label": { "en": "Default interval (days)", "fa": "فاصله پیش‌فرض (روز)" }, "min": 1 },
+          { "field": "owner-discipline", "optionsFrom": "letter-compose-disciplines-opts" },
+          { "field": "frequency", "maxLength": null },
+          { "field": "default-interval-days", "min": 1 },
           { "field": "recommended-trigger-type", "label": { "en": "Recommended trigger", "fa": "محرک پیشنهادی" }, "default": "Calendar", "maxLength": null },
           { "field": "required-skills" },
-          { "field": "estimated-duration-hours", "label": { "en": "Estimated hours", "fa": "ساعت تخمینی" }, "step": "0.25", "min": 0 },
+          { "field": "estimated-duration-hours", "step": "0.25", "min": 0 },
           { "field": "review-date", "kind": "date" },
           { "field": "cbm-parameter", "maxLength": 100 },
           { "field": "threshold-unit", "maxLength": 30 },
           { "field": "alarm-threshold", "step": "any" },
           { "field": "trip-threshold", "step": "any" },
-          { "field": "pf-interval-days", "label": { "en": "P-F interval (days)", "fa": "فاصله P-F (روز)" }, "min": 1 },
-          { "field": "inspection-interval-days", "label": { "en": "Inspection interval (days)", "fa": "فاصله بازرسی (روز)" }, "min": 1 },
+          { "field": "pf-interval-days", "min": 1 },
+          { "field": "inspection-interval-days", "min": 1 },
           { "field": "start-date", "kind": "date" },
           {
             "field": "justification",

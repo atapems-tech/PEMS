@@ -6,6 +6,16 @@
   "title": { "fa": "کد تأمین", "en": "Procurement code" },
   "payload": {
     "model": { "module": "supply", "slug": "code", "titleField": "title", "legacy": true },
+    "shared": {
+      "options-of": {
+        "title": { "fa": "گزینه‌های {fa}", "en": "{en} options" },
+        "description": null,
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "where": { "list-key": "{list}" }
+      }
+    },
     "menu": { "in": "sourcing", "order": 19 },
     "fields": [
       { "slug": "list-key", "title": { "fa": "فهرست", "en": "List" }, "maxLength": 40, "required": true },
@@ -17,22 +27,11 @@
     "list": {
       "page": "/p/supply-codes",
       "supply-codes": {
+        "use": "supply.code-list",
+        "with": { "page": "supply-code", "en": "Procurement code", "fa": "کد تأمین" },
         "title": { "fa": "کدهای تأمین", "en": "Procurement codes" },
-        "description": null,
-        "permission": "Supply.View",
         "columns": ["listKey", { "key": "code" }, { "key": "title" }, "titleFa", { "key": "sortOrder", "width": 160 }, { "key": "isActive", "width": 90 }],
-        "width": 200,
-        "buttons": [{ "key": "edit", "url": "/f/supply-code/{id}" }, { "key": "toggle", "url": "/a/supply-code-toggle" }],
-        "buttonsWidth": 240,
-        "args": { "newUrl": "/f/supply-code", "newLabel": { "fa": "جدید", "en": "New" } },
-        "rows": {
-          "key": "supply-code-grid",
-          "title": { "fa": "فهرست کد تأمین", "en": "Procurement code list" },
-          "description": null,
-          "search": ["list-key", "code", "title"],
-          "sort": ["-code"],
-          "as": ["listKey", "titleFa", "sortOrder", "isActive"]
-        }
+        "rows": { "search": ["list-key", "code", "title"], "as": ["listKey", "titleFa", "sortOrder", "isActive"] }
       }
     },
     "form": {
@@ -44,78 +43,15 @@
       }
     },
     "sources": {
-      "supply-code-bottleneck-options": {
-        "title": { "fa": "گزینه‌های گلوگاه", "en": "Bottleneck options" },
-        "description": null,
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "id",
-        "where": { "list-key": "bottleneck" }
-      },
-      "supply-code-committee-decision-options": {
-        "title": { "fa": "گزینه‌های تصمیم کمیسیون", "en": "Committee decision options" },
-        "description": null,
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "id",
-        "where": { "list-key": "committee-decision" }
-      },
-      "supply-code-evaluation-kind-options": {
-        "title": { "fa": "گزینه‌های نوع ارزیابی", "en": "Evaluation kind options" },
-        "description": null,
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "id",
-        "where": { "list-key": "evaluation-kind" }
-      },
-      "supply-code-finding-severity-options": {
-        "title": { "fa": "گزینه‌های شدت یافته", "en": "Finding severity options" },
-        "description": null,
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "id",
-        "where": { "list-key": "finding-severity" }
-      },
-      "supply-code-guarantee-state-options": {
-        "title": { "fa": "گزینه‌های وضعیت ضمانت‌نامه", "en": "Guarantee state options" },
-        "description": null,
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "id",
-        "where": { "list-key": "guarantee-state" }
-      },
-      "supply-code-guarantee-type-options": {
-        "title": { "fa": "گزینه‌های نوع ضمانت‌نامه", "en": "Guarantee type options" },
-        "description": null,
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "id",
-        "where": { "list-key": "guarantee-type" }
-      },
-      "supply-code-level-reason-options": {
-        "title": { "fa": "گزینه‌های دلیل تغییر سطح", "en": "Level change reason options" },
-        "description": null,
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "id",
-        "where": { "list-key": "level-reason" }
-      },
-      "supply-code-overall-status-options": {
-        "title": { "fa": "گزینه‌های وضعیت کلی", "en": "Overall status options" },
-        "description": null,
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "id",
-        "where": { "list-key": "overall-status" }
-      },
-      "supply-code-supplier-level-options": {
-        "title": { "fa": "گزینه‌های سطح تأمین‌کننده", "en": "Supplier level options" },
-        "description": null,
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "id",
-        "where": { "list-key": "supplier-level" }
-      }
+      "supply-code-bottleneck-options": { "use": "options-of", "with": { "fa": "گلوگاه", "en": "Bottleneck", "list": "bottleneck" } },
+      "supply-code-committee-decision-options": { "use": "options-of", "with": { "fa": "تصمیم کمیسیون", "en": "Committee decision", "list": "committee-decision" } },
+      "supply-code-evaluation-kind-options": { "use": "options-of", "with": { "fa": "نوع ارزیابی", "en": "Evaluation kind", "list": "evaluation-kind" } },
+      "supply-code-finding-severity-options": { "use": "options-of", "with": { "fa": "شدت یافته", "en": "Finding severity", "list": "finding-severity" } },
+      "supply-code-guarantee-state-options": { "use": "options-of", "with": { "fa": "وضعیت ضمانت‌نامه", "en": "Guarantee state", "list": "guarantee-state" } },
+      "supply-code-guarantee-type-options": { "use": "options-of", "with": { "fa": "نوع ضمانت‌نامه", "en": "Guarantee type", "list": "guarantee-type" } },
+      "supply-code-level-reason-options": { "use": "options-of", "with": { "fa": "دلیل تغییر سطح", "en": "Level change reason", "list": "level-reason" } },
+      "supply-code-overall-status-options": { "use": "options-of", "with": { "fa": "وضعیت کلی", "en": "Overall status", "list": "overall-status" } },
+      "supply-code-supplier-level-options": { "use": "options-of", "with": { "fa": "سطح تأمین‌کننده", "en": "Supplier level", "list": "supplier-level" } }
     }
   }
 }

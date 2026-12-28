@@ -106,7 +106,8 @@
           ]
         },
         "columns": 1,
-        "fields": ["id", { "field": "step-order", "name": "order" }, { "name": "isActive", "kind": "checkbox" }, { "field": "condition-key", "maxLength": 100 }]
+        "record": "id",
+        "fields": [{ "field": "step-order", "name": "order" }, { "name": "isActive", "kind": "checkbox" }, { "field": "condition-key", "maxLength": 100 }]
       }
     }
   }

@@ -83,22 +83,14 @@
               "handler": "record.create",
               "writes": ["employee", "rate-type", "rate", "currency", "effective-from"],
               "deny": [
-                {
-                  "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                  "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                },
+                { "use": "organization.not-an-engineering-manager" },
                 { "when": "number(values.rate) < 0", "message": { "fa": "نرخ نمی‌تواند منفی باشد.", "en": "The rate cannot be negative." } }
               ]
             }
           ]
         },
         "fields": [
-          {
-            "field": "employee",
-            "label": { "en": "Employee id", "fa": "شناسه کارمند" },
-            "kind": "number",
-            "messages": { "required": { "en": "Employee id is required.", "fa": "شناسه کارمند الزامی است." } }
-          },
+          { "use": "organization.employee-of-the-form", "messages": { "required": { "en": "Employee id is required.", "fa": "شناسه کارمند الزامی است." } } },
           { "field": "rate-type" },
           { "field": "rate", "messages": { "required": { "en": "Rate is required.", "fa": "نرخ الزامی است." } } },
           {

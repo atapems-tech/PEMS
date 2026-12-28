@@ -1,6 +1,6 @@
 {
   "kind": "model",
-  "key": "core.bid",
+  "key": "supply.bid",
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پیشنهاد", "en": "Bid" },
@@ -9,11 +9,8 @@
     "en": "The bids of a tender on the table Bids: the original value (never rewritten), the negotiated value, the final value and the status."
   },
   "payload": {
-    "model": { "module": "core", "slug": "bid", "titleField": "bid-number" },
-    "shared": {
-      "bid": { "name": "bidId", "label": { "en": "Bid id", "fa": "شناسه‌ی پیشنهاد" }, "kind": "number", "required": true },
-      "tender-and-comment": [{ "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true }, { "use": "bid" }]
-    },
+    "model": { "module": "supply", "slug": "bid", "titleField": "bid-number" },
+    "shared": { "bid": { "name": "bidId", "label": { "en": "Bid id", "fa": "شناسه‌ی پیشنهاد" }, "kind": "number", "required": true } },
     "storage": {
       "adopt": {
         "entity": "Bid",
@@ -37,8 +34,8 @@
     },
     "fields": [
       { "slug": "bid-number", "title": { "fa": "شماره پیشنهاد", "en": "Bid number" }, "maxLength": 50, "numbering": "BID-{yyyy}-{counter:Bid:{yyyy}:4}" },
-      { "slug": "tender", "type": "lookup", "target": "core.tender", "required": true },
-      { "slug": "vendor", "type": "lookup", "required": true, "target": "core.vendor", "targetLabel": "name", "labelWith": "model" },
+      { "slug": "tender", "type": "lookup", "target": "supply.tender", "required": true },
+      { "slug": "vendor", "type": "lookup", "required": true, "target": "supply.vendor", "targetLabel": "name", "labelWith": "model" },
       { "slug": "submitted-date", "type": "datetime", "title": { "fa": "تاریخ ثبت", "en": "Submitted" }, "default": "$now" },
       { "slug": "original-value", "type": "decimal", "title": { "fa": "مبلغ اولیه", "en": "Original value" } },
       { "slug": "currency", "maxLength": 10, "default": "USD" },
@@ -128,9 +125,9 @@
           "sort": ["id"],
           "lookups": { "vendorName": "vendor.name", "tenderStatus": "tender.tender-status" },
           "counts": [
-            { "name": "technicalPassed", "recordType": "core.bid-evaluation", "parent": "bid", "where": { "evaluation-type": "Technical", "decision": "Passed" } },
-            { "name": "commercialPassed", "recordType": "core.bid-evaluation", "parent": "bid", "where": { "evaluation-type": "Commercial", "decision": "Passed" } },
-            { "name": "waiting", "recordType": "core.bid-negotiation", "parent": "bid", "where": { "negotiation-status": "Proposed" } }
+            { "name": "technicalPassed", "recordType": "supply.bid-evaluation", "parent": "bid", "where": { "evaluation-type": "Technical", "decision": "Passed" } },
+            { "name": "commercialPassed", "recordType": "supply.bid-evaluation", "parent": "bid", "where": { "evaluation-type": "Commercial", "decision": "Passed" } },
+            { "name": "waiting", "recordType": "supply.bid-negotiation", "parent": "bid", "where": { "negotiation-status": "Proposed" } }
           ],
           "computed": [
             { "name": "technical", "expression": "row.technicalPassed > 0 ? 'Passed' : 'Pending'" },
@@ -149,7 +146,8 @@
         "title": { "en": "Approve the negotiation", "fa": "تأیید مذاکره" },
         "submitLabel": { "en": "Approve", "fa": "تأیید" },
         "warnOnLeave": true,
-        "fields": { "use": "tender-and-comment" },
+        "record": "tenderId",
+        "fields": [{ "use": "bid" }],
         "columns": 1
       },
       "tender-record-evaluation": {
@@ -157,17 +155,17 @@
         "submitLabel": { "en": "Record evaluation", "fa": "ثبت ارزیابی" },
         "warnOnLeave": true,
         "columns": 1,
+        "record": "bidId",
         "fields": [
           { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number" },
-          { "use": "bid" },
           {
             "name": "evaluationType",
             "kind": "select",
             "label": { "en": "Evaluation", "fa": "ارزیابی" },
-            "optionsFrom": "core.bid-evaluation.evaluation-type.options",
+            "optionsFrom": "supply.bid-evaluation.evaluation-type.options",
             "required": true
           },
-          { "name": "decision", "kind": "select", "optionsFrom": "core.bid-evaluation.decision.options", "required": true },
+          { "name": "decision", "kind": "select", "optionsFrom": "supply.bid-evaluation.decision.options", "required": true },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
         ]
       },
@@ -176,9 +174,9 @@
         "submitLabel": { "en": "Propose", "fa": "پیشنهاد" },
         "warnOnLeave": true,
         "columns": 1,
+        "record": "bidId",
         "fields": [
           { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number" },
-          { "use": "bid" },
           { "field": "negotiated-value", "label": { "en": "New value", "fa": "مبلغ جدید" }, "required": true },
           { "name": "justification", "maxLength": 1000 }
         ]
@@ -187,7 +185,8 @@
         "title": { "en": "Select the winner", "fa": "انتخاب برنده" },
         "submitLabel": { "en": "Select as winner", "fa": "انتخاب به‌عنوان برنده" },
         "warnOnLeave": true,
-        "fields": { "use": "tender-and-comment" },
+        "record": "tenderId",
+        "fields": [{ "use": "bid" }],
         "columns": 1
       },
       "tender-submit-bid": {
@@ -204,10 +203,10 @@
               "as": "m",
               "handler": "record.measure",
               "measures": [
-                { "name": "invited", "recordType": "core.tender-invited-vendor", "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey" } },
+                { "name": "invited", "recordType": "supply.tender-invited-vendor", "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey" } },
                 {
                   "name": "confirmed",
-                  "recordType": "core.tender-invited-vendor",
+                  "recordType": "supply.tender-invited-vendor",
                   "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey", "qualification-confirmed": true }
                 }
               ],

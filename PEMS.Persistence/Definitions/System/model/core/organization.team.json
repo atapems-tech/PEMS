@@ -22,7 +22,9 @@
           "where": { "is-active": true, "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } } },
           "everyRow": true
         }
-      ]
+      ],
+      "code-and-name": { "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))", "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." } },
+      "group-in-scope": { "as": "group", "handler": "record.read", "recordType": "organization.maintenance-group", "id": "field:maintenanceGroupId", "gate": "scope" }
     },
     "menu": { "in": "sec.cmms", "order": 90, "key": "cmms.team", "title": { "en": "Teams", "fa": "تیم‌ها" }, "icon": "bi-people", "page": "teams" },
     "storage": {
@@ -155,20 +157,7 @@
           "permission": "Team.Create",
           "success": { "en": "Team created.", "fa": "تیم ساخته شد." },
           "redirect": "/p/teams",
-          "steps": [
-            { "as": "group", "handler": "record.read", "recordType": "organization.maintenance-group", "id": "field:maintenanceGroupId", "gate": "scope" },
-            {
-              "as": "team",
-              "handler": "record.create",
-              "id": "literal:",
-              "deny": [
-                {
-                  "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
-                  "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." }
-                }
-              ]
-            }
-          ]
+          "steps": [{ "use": "group-in-scope" }, { "as": "team", "handler": "record.create", "id": "literal:", "deny": [{ "use": "code-and-name" }] }]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
@@ -231,8 +220,8 @@
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "record": "teamId",
         "fields": [
-          { "name": "teamId", "label": { "en": "Team id", "fa": "شناسه تیم" }, "kind": "number", "required": true },
           {
             "name": "newParentTeamId",
             "kind": "select",
@@ -256,17 +245,14 @@
           "success": { "en": "Created.", "fa": "ساخته شد." },
           "redirect": "/p/team-details?teamId={parentTeamId}",
           "steps": [
-            { "as": "group", "handler": "record.read", "recordType": "organization.maintenance-group", "id": "field:maintenanceGroupId", "gate": "scope" },
+            { "use": "group-in-scope" },
             { "as": "parent", "handler": "record.read", "when": "!isEmpty(values.parentTeamId)", "id": "field:parentTeamId" },
             {
               "as": "team",
               "handler": "record.create",
               "id": "literal:",
               "deny": [
-                {
-                  "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
-                  "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." }
-                },
+                { "use": "code-and-name" },
                 {
                   "when": "!isEmpty(values.parentTeamId) and values.parentGroup != values.maintenanceGroupId",
                   "message": { "en": "The parent team belongs to another maintenance group.", "fa": "تیم والد متعلق به گروه تعمیراتی دیگری است." }
@@ -277,8 +263,8 @@
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "record": "parent-team",
         "fields": [
-          { "field": "parent-team", "label": { "en": "Parent team id", "fa": "شناسه تیم والد" }, "kind": "number", "required": true },
           { "field": "maintenance-group", "optionsFrom": "team-groups" },
           "code",
           "name",

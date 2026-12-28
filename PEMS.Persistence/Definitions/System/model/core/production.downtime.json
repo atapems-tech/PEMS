@@ -14,7 +14,7 @@
       "adopt": {
         "entity": "ProductionDowntimeEvent",
         "table": { "name": "ProductionDowntimeEvents", "key": "ProductionDowntimeEventId" },
-        "same": ["equipment", "start-time", "end-time", "description", "source-work-request", "source-work-order"],
+        "same": ["equipment", "start-time", "end-time", "description", "source-work-request"],
         "columns": { "run": "ProductionRunId", "work-center": "ProductionWorkCenterId", "cause": "CauseCategory" },
         "write": true,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
@@ -35,8 +35,7 @@
       { "slug": "end-time", "type": "datetime", "title": { "fa": "پایان", "en": "End" } },
       { "slug": "cause", "title": { "fa": "علت", "en": "Cause" }, "maxLength": 30, "required": true },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 1000, "multiline": true },
-      { "slug": "source-work-request", "type": "lookup", "title": { "fa": "درخواست کار", "en": "Work request" }, "target": "work.work-request" },
-      { "slug": "source-work-order", "type": "lookup", "title": { "fa": "دستور کار", "en": "Work order" }, "target": "work.work-order" }
+      { "slug": "source-work-request", "type": "lookup", "title": { "fa": "درخواست کار", "en": "Work request" }, "target": "work.work-request" }
     ],
     "rules": {
       "validation": [

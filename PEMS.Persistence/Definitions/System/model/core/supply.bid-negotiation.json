@@ -1,6 +1,6 @@
 {
   "kind": "model",
-  "key": "core.bid-negotiation",
+  "key": "supply.bid-negotiation",
   "appKey": "core",
   "version": 1,
   "title": { "fa": "مذاکره‌ی پیشنهاد", "en": "Bid negotiation" },
@@ -9,7 +9,7 @@
     "en": "The negotiation rounds of a bid, on the table BidNegotiations: the value before, the negotiated value and its approval."
   },
   "payload": {
-    "model": { "module": "core", "slug": "bid-negotiation", "titleField": "negotiation-status" },
+    "model": { "module": "supply", "slug": "bid-negotiation", "titleField": "negotiation-status" },
     "storage": {
       "adopt": {
         "entity": "BidNegotiation",
@@ -17,7 +17,6 @@
         "same": [
           "bid",
           "round-no",
-          "negotiation-date",
           "participants",
           "previous-value",
           "negotiated-value",
@@ -35,9 +34,8 @@
       }
     },
     "fields": [
-      { "slug": "bid", "type": "lookup", "title": { "fa": "پیشنهاد", "en": "Bid" }, "target": "core.bid", "required": true },
+      { "slug": "bid", "type": "lookup", "title": { "fa": "پیشنهاد", "en": "Bid" }, "target": "supply.bid", "required": true },
       { "slug": "round-no", "type": "number", "title": { "fa": "دور", "en": "Round" }, "required": true },
-      { "slug": "negotiation-date", "type": "datetime", "title": { "fa": "تاریخ مذاکره", "en": "Negotiated" }, "default": "$now" },
       { "slug": "participants", "title": { "fa": "شرکت‌کنندگان", "en": "Participants" } },
       { "slug": "previous-value", "type": "decimal", "title": { "fa": "مبلغ پیشین", "en": "Previous value" } },
       { "slug": "negotiated-value", "type": "decimal", "title": { "fa": "مبلغ مذاکره‌شده", "en": "Negotiated value" } },

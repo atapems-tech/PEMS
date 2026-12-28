@@ -58,7 +58,7 @@
         "slug": "package",
         "type": "lookup",
         "title": { "en": "Procurement package", "fa": "پکیج" },
-        "target": "core.procurement-package",
+        "target": "supply.procurement-package",
         "targetLabel": "package-number",
         "labelWith": "model"
       },
@@ -153,7 +153,7 @@
             "title": { "fa": "بسته‌های خرید", "en": "Procurement packages" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "core.procurement-package",
+            "recordType": "supply.procurement-package",
             "permission": "Inspection.View",
             "label": "package-number",
             "model": "quality.itp",
@@ -175,13 +175,7 @@
         "fields": [
           { "field": "itp-number" },
           { "field": "project", "optionsFrom": "qc-project-options" },
-          {
-            "name": "qcDisciplineId",
-            "kind": "select",
-            "label": { "en": "QC discipline", "fa": "دیسیپلین QC" },
-            "required": true,
-            "optionsFrom": "qc-discipline-options"
-          },
+          { "use": "quality.qc-discipline" },
           { "field": "equipment", "optionsFrom": "qc-equipment-options", "searched": true },
           {
             "name": "procurementPackageId",
@@ -202,8 +196,7 @@
         "permission": "Inspection.Create|Inspection.Approve",
         "warnOnLeave": true,
         "step": "approve",
-        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "ITP تایید و فعال شد.", "en": "ITP approved and activated." } },
-        "fields": [{ "use": "quality.record-id" }]
+        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "ITP تایید و فعال شد.", "en": "ITP approved and activated." } }
       }
     },
     "detail": {
@@ -226,7 +219,7 @@
                 { "key": "package", "hrefTemplate": "/p/procurement-package-details?id={{packageId}}" },
                 { "key": "contract", "hrefTemplate": "/p/contract-details?id={{contractId}}" },
                 "referenceCodeStandard",
-                { "key": "approvedDate", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },
+                { "key": "approvedDate", "type": "date" },
                 { "key": "description" }
               ]
             },

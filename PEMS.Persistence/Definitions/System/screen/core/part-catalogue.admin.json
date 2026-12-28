@@ -11,14 +11,18 @@
   "payload": {
     "screen": { "module": "part-catalogue", "slug": "admin" },
     "shared": {
-      "reference-file": { "handler": "record.import", "parameters": { "maxFileMb": 15, "maxRows": 100000 }, "values": {} },
+      "reference-file": { "handler": "record.import", "maxFileMb": 15, "maxRows": 100000, "values": {} },
       "by-code": {
         "use": "reference-file",
         "parameters": { "columns": ["code", "description"], "required": ["code", "description"], "key": "code", "restore": { "is-active": true } }
       },
       "by-name": {
         "use": "reference-file",
-        "parameters": { "columns": ["name"], "required": ["name"], "key": "name", "skipRows": 0, "header": ["Name", "Manufacturer", "Supplier", "Supplier Name", "Manufacturer Name"] }
+        "columns": ["name"],
+        "required": ["name"],
+        "key": "name",
+        "skipRows": 0,
+        "header": ["Name", "Manufacturer", "Supplier", "Supplier Name", "Manufacturer Name"]
       },
       "row-count": {
         "description": { "en": "The number of rows of the reference list", "fa": "تعداد ردیف‌های فهرست مرجع" },
@@ -223,15 +227,17 @@
               "use": "by-code",
               "as": "technicalclass",
               "when": "values.kind == 'TechnicalClass'",
-              "parameters": { "recordType": "part-catalogue.technical-class", "columns": ["code", "description", "long-description"] }
+              "recordType": "part-catalogue.technical-class",
+              "columns": ["code", "description", "long-description"]
             },
             {
               "use": "by-code",
               "as": "commoditygroup",
               "when": "values.kind == 'CommodityGroup'",
-              "parameters": { "recordType": "part-catalogue.commodity-group", "settle": { "needs-confirmation": false } }
+              "recordType": "part-catalogue.commodity-group",
+              "settle": { "needs-confirmation": false }
             },
-            { "use": "by-code", "as": "productfamily", "when": "values.kind == 'ProductFamily'", "parameters": { "recordType": "part-catalogue.product-family" } },
+            { "use": "by-code", "as": "productfamily", "when": "values.kind == 'ProductFamily'", "recordType": "part-catalogue.product-family" },
             {
               "use": "by-name",
               "as": "manufacturer",

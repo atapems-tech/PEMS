@@ -1,6 +1,6 @@
 {
   "kind": "model",
-  "key": "core.bid-evaluation",
+  "key": "supply.bid-evaluation",
   "appKey": "core",
   "version": 1,
   "title": { "fa": "ارزیابی پیشنهاد", "en": "Bid evaluation" },
@@ -9,7 +9,7 @@
     "en": "The technical and commercial evaluations of a bid, on the table BidEvaluations; rows are only added."
   },
   "payload": {
-    "model": { "module": "core", "slug": "bid-evaluation", "titleField": "decision" },
+    "model": { "module": "supply", "slug": "bid-evaluation", "titleField": "decision" },
     "storage": {
       "adopt": {
         "entity": "BidEvaluation",
@@ -20,7 +20,7 @@
       }
     },
     "fields": [
-      { "slug": "bid", "type": "lookup", "title": { "fa": "پیشنهاد", "en": "Bid" }, "target": "core.bid", "required": true },
+      { "slug": "bid", "type": "lookup", "title": { "fa": "پیشنهاد", "en": "Bid" }, "target": "supply.bid", "required": true },
       {
         "slug": "evaluation-type",
         "type": "choice",

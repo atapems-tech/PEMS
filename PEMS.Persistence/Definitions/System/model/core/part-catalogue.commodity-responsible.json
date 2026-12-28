@@ -164,7 +164,7 @@
           "handler": "record.delete",
           "deactivate": true
         },
-        "fields": [{ "name": "id", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }],
+        "record": "id",
         "columns": 1
       }
     }

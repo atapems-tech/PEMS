@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "تأیید سفارش خرید", "en": "Purchase order approval" },
   "payload": {
-    "flow": { "slug": "purchase-order-approval", "of": "core.purchase-order" },
+    "flow": { "slug": "purchase-order-approval", "of": "supply.purchase-order" },
     "statuses": [
       {
         "slug": "approval",

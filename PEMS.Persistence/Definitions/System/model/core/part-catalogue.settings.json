@@ -14,12 +14,11 @@
       "adopt": {
         "entity": "PartCatalogueSettings",
         "table": { "name": "PartCatalogueSettings", "key": "PartCatalogueSettingsId" },
-        "same": ["singleton-key", "part-no-generation-method", "part-no-format"],
+        "same": ["part-no-generation-method", "part-no-format"],
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" }
       }
     },
     "fields": [
-      { "slug": "singleton-key", "type": "number", "title": { "fa": "کلید تک‌ردیفی", "en": "Single row key" }, "default": 1 },
       {
         "slug": "part-no-generation-method",
         "title": { "fa": "روش تولید", "en": "Generation method" },

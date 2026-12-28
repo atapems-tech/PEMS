@@ -16,7 +16,21 @@
         { "slug": "low", "value": "Low", "title": { "en": "Low", "fa": "کم" } },
         { "slug": "medium", "value": "Medium", "title": { "en": "Medium", "fa": "متوسط" } },
         { "slug": "high", "value": "High", "title": { "en": "High", "fa": "زیاد" } }
-      ]
+      ],
+      "classify": {
+        "title": { "en": "Classify as {kind} equipment", "fa": "ثبت زیررده {Kind}" },
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Classify as {kind}", "fa": "ثبت زیررده {Kind}" },
+          "success": { "en": "{Kind} sub-class recorded.", "fa": "زیررده‌ی {Kind} Equipment ثبت شد." },
+          "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}",
+          "handler": "record.save",
+          "key": ["mechanical-equipment"],
+          "onExisting": "update",
+          "map": ["*", "mechanicalEquipmentId"]
+        }
+      }
     },
     "contents": {
       "models": [

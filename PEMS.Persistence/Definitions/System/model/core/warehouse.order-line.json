@@ -71,7 +71,14 @@
             "where": { "is-active": true, "irn.is-active": true, "irn.state": "closed" },
             "everyRow": true
           },
-          { "name": "inspectedTenders", "recordType": "core.tender", "parent": "id", "on": "tender", "where": { "package.requires-inspection": true }, "everyRow": true }
+          {
+            "name": "inspectedTenders",
+            "recordType": "supply.tender",
+            "parent": "id",
+            "on": "tender",
+            "where": { "package.requires-inspection": true },
+            "everyRow": true
+          }
         ],
         "computed": [
           { "name": "outstanding", "expression": "max(0, row.quantity - row.received + row.replaced)" },
@@ -95,7 +102,7 @@
       }
     },
     "fields": [
-      { "slug": "order", "type": "lookup", "title": { "en": "Purchase order", "fa": "سفارش خرید" }, "target": "core.purchase-order" },
+      { "slug": "order", "type": "lookup", "title": { "en": "Purchase order", "fa": "سفارش خرید" }, "target": "supply.purchase-order" },
       { "slug": "line-no", "type": "number", "title": { "en": "Line", "fa": "ردیف" } },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" } },
       { "slug": "quantity", "type": "decimal", "title": { "en": "Ordered", "fa": "سفارش" } },
@@ -115,7 +122,7 @@
         "targetLabel": "code",
         "labelWith": "model"
       },
-      { "slug": "tender", "type": "lookup", "target": "core.tender" },
+      { "slug": "tender", "type": "lookup", "target": "supply.tender" },
       { "slug": "inspection-plan", "type": "lookup", "title": { "en": "Inspection test plan", "fa": "طرح بازرسی" }, "target": "quality.itp" },
       { "slug": "inspection-released-at", "type": "datetime", "title": { "en": "Released", "fa": "آزادسازی" } }
     ],
@@ -201,11 +208,8 @@
       "po-release-inspection": {
         "title": { "en": "Release the inspection before shipment", "fa": "آزادسازی بازرسی پیش از حمل" },
         "submitLabel": { "en": "Release", "fa": "آزادسازی" },
-        "fields": [
-          { "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true },
-          { "use": "warehouse.line-id" },
-          { "name": "inspectionTestPlanId", "label": { "en": "Inspection test plan id", "fa": "شناسه‌ی ITP" }, "kind": "number" }
-        ],
+        "record": ["id", "lineId"],
+        "fields": [{ "name": "inspectionTestPlanId", "label": { "en": "Inspection test plan id", "fa": "شناسه‌ی ITP" }, "kind": "number" }],
         "columns": 1
       }
     }

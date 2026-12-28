@@ -73,14 +73,8 @@
           "handler": "record.create",
           "required": ["instrument"]
         },
-        "fields": [
-          { "field": "instrument", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "required": true },
-          { "field": "loop-number" },
-          "description",
-          { "field": "process-area" },
-          { "field": "controller-type" },
-          { "field": "controller-system" }
-        ]
+        "record": "instrument",
+        "fields": [{ "field": "loop-number" }, "description", { "field": "process-area" }, { "field": "controller-type" }, { "field": "controller-system" }]
       }
     }
   }

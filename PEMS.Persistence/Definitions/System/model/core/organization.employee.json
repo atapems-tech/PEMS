@@ -20,14 +20,12 @@
       "placed": {
         "as": "assignment",
         "handler": "record.create",
-        "parameters": {
-          "recordType": "organization.assignment",
-          "map": { "positionId": "position", "assignedEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "assignmentNote": "notes" },
-          "deny": [
-            { "when": "values.positionActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
-            { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } }
-          ]
-        },
+        "recordType": "organization.assignment",
+        "map": { "positionId": "position", "assignedEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "assignmentNote": "notes" },
+        "deny": [
+          { "when": "values.positionActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
+          { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } }
+        ],
         "values": {
           "id": "literal:",
           "primary": "literal:true",
@@ -59,8 +57,7 @@
           "hire-date",
           "location",
           "shift",
-          "home-address",
-          "photo-path"
+          "home-address"
         ],
         "columns": { "legacy-position": "PositionId", "job-title": "Position", "signature": "SignaturePath" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
@@ -128,7 +125,7 @@
       {
         "slug": "vendor",
         "type": "lookup",
-        "target": "core.vendor",
+        "target": "supply.vendor",
         "targetLabel": "name",
         "labelWith": "model",
         "mustExist": { "message": { "en": "The vendor was not found.", "fa": "فروشنده یافت نشد." } },
@@ -151,8 +148,7 @@
         "read": ["SystemAdmin", "EngineeringManager"],
         "write": ["SystemAdmin", "EngineeringManager"]
       },
-      { "slug": "signature", "title": { "fa": "تصویر امضا", "en": "Signature image" }, "maxLength": 500, "write": ["SystemAdmin"] },
-      { "slug": "photo-path", "title": { "en": "Photo", "fa": "عکس" }, "multiline": true }
+      { "slug": "signature", "title": { "fa": "تصویر امضا", "en": "Signature image" }, "maxLength": 500, "write": ["SystemAdmin"] }
     ],
     "rules": {
       "unique": [
@@ -420,7 +416,7 @@
           }
         },
         "reads": {
-          "employee-vendors": { "title": { "en": "Vendors", "fa": "فروشندگان" }, "kind": "provider", "provider": "record-options", "recordType": "core.vendor", "label": "name" }
+          "employee-vendors": { "title": { "en": "Vendors", "fa": "فروشندگان" }, "kind": "provider", "provider": "record-options", "recordType": "supply.vendor", "label": "name" }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
@@ -503,10 +499,8 @@
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          { "name": "employeeId", "label": { "en": "Employee id", "fa": "شناسه کارمند" }, "kind": "number", "required": true },
-          { "name": "positionId", "kind": "select", "optionsFrom": "employee-vacant-positions", "searched": true }
-        ]
+        "record": "employeeId",
+        "fields": [{ "name": "positionId", "kind": "select", "optionsFrom": "employee-vacant-positions", "searched": true }]
       },
       "employee-import": {
         "columns": 1,

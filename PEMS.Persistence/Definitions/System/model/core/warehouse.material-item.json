@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "warehouse", "slug": "material-item", "titleField": "material-code" },
     "shared": {
-      "batch": { "name": "id", "kind": "number", "label": { "fa": "شناسه‌ی دسته‌ی ورود", "en": "Import batch ID" }, "required": true, "readonly": true },
       "columns": {
         "materialCode": "material-code",
         "materialType": "material-type",
@@ -58,8 +57,6 @@
           "model",
           "size",
           "material-grade",
-          "is-serialized",
-          "is-batch-controlled",
           "is-stock-item",
           "is-critical"
         ],
@@ -82,15 +79,13 @@
       },
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model" },
       { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
-      { "slug": "vendor", "type": "lookup", "title": { "fa": "تأمین‌کننده", "en": "Vendor" }, "target": "core.vendor", "targetLabel": "name", "labelWith": "model" },
+      { "slug": "vendor", "type": "lookup", "title": { "fa": "تأمین‌کننده", "en": "Vendor" }, "target": "supply.vendor", "targetLabel": "name", "labelWith": "model" },
       { "slug": "manufacturer", "multiline": true },
       { "slug": "manufacturer-part-number", "title": { "fa": "شماره‌ی قطعه‌ی سازنده", "en": "Manufacturer part number" }, "multiline": true },
       { "slug": "specification", "title": { "fa": "مشخصات", "en": "Specification" }, "multiline": true },
       { "slug": "model", "multiline": true },
       { "slug": "size", "multiline": true },
       { "slug": "material-grade", "title": { "fa": "گرید", "en": "Grade" }, "multiline": true },
-      { "slug": "is-serialized", "type": "bool", "title": { "fa": "سریال‌دار", "en": "Serialized" } },
-      { "slug": "is-batch-controlled", "type": "bool", "title": { "fa": "کنترل بچ", "en": "Batch controlled" } },
       { "slug": "is-stock-item", "type": "bool", "title": { "fa": "قلم انباری", "en": "Stock item" }, "default": true },
       { "slug": "is-critical", "type": "bool" }
     ],
@@ -308,7 +303,7 @@
             "permission": "MaterialItem.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "core.vendor",
+            "recordType": "supply.vendor",
             "label": "name",
             "activeOnly": false
           }
@@ -321,14 +316,14 @@
           { "field": "category", "optionsFrom": "material-item-categories" },
           { "field": "discipline", "optionsFrom": "material-item-disciplines" },
           { "field": "uom", "label": { "en": "Unit of measure", "fa": "واحد" }, "optionsFrom": "material-item-uoms" },
-          { "field": "vendor", "label": { "en": "Vendor", "fa": "فروشنده" }, "optionsFrom": "material-item-vendors", "searched": true },
+          { "field": "vendor", "label": { "en": "Vendor", "fa": "تأمین‌کننده" }, "optionsFrom": "material-item-vendors", "searched": true },
           { "field": "manufacturer", "kind": "text", "maxLength": 200, "span": null },
-          { "name": "manufacturerPartNumber", "label": { "en": "Manufacturer part number", "fa": "شماره قطعه‌ی سازنده" }, "maxLength": 100 },
+          { "name": "manufacturerPartNumber", "label": { "en": "Manufacturer part number", "fa": "شماره‌ی قطعه‌ی سازنده" }, "maxLength": 100 },
           { "field": "model", "kind": "text", "maxLength": 100, "span": null },
           { "field": "size", "kind": "text", "maxLength": 100, "span": null },
           { "field": "material-grade", "kind": "text", "label": { "en": "Material grade", "fa": "گرید" }, "maxLength": 100, "span": null },
           { "field": "specification", "kind": "text", "maxLength": 500, "span": null },
-          { "field": "is-stock-item", "kind": "switch", "label": { "en": "Stock item", "fa": "کالای انباری" } },
+          { "field": "is-stock-item", "kind": "switch" },
           { "field": "is-critical", "kind": "switch" }
         ]
       },
@@ -347,8 +342,8 @@
         "openIn": "dialog",
         "title": { "fa": "ثبت نهایی ردیف‌های ورود MRS", "en": "Commit MRS import rows" },
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های انتخاب‌شده", "en": "Commit the chosen rows" },
+        "record": "id",
         "fields": [
-          { "use": "batch" },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)", "en": "Row ids (separated by commas)" }, "maxLength": 4000 },
           {
             "name": "status",
@@ -362,15 +357,15 @@
         "openIn": "dialog",
         "title": { "fa": "لغو دسته‌ی ورود MRS", "en": "Discard MRS import batch" },
         "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
-        "fields": [{ "use": "batch" }]
+        "record": "id"
       },
       "mrs-import-reject": {
         "columns": 1,
         "openIn": "dialog",
         "title": { "fa": "رد ردیف‌های ورود MRS", "en": "Reject MRS import rows" },
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
+        "record": "id",
         "fields": [
-          { "use": "batch" },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)", "en": "Row ids (separated by commas)" }, "maxLength": 4000 },
           {
             "name": "status",
@@ -405,12 +400,12 @@
                 { "key": "uomCode", "label": { "en": "Unit", "fa": "واحد" } },
                 "vendorName",
                 { "key": "manufacturer", "wide": null },
-                { "key": "manufacturerPartNumber", "label": { "en": "Manufacturer part number", "fa": "شماره قطعه‌ی سازنده" }, "wide": null },
+                { "key": "manufacturerPartNumber", "wide": null },
                 { "key": "model", "wide": null },
                 { "key": "size", "wide": null },
                 { "key": "materialGrade", "wide": null },
                 "specification",
-                { "key": "isStockItem", "label": { "en": "Stock item", "fa": "کالای انباری" } },
+                { "key": "isStockItem" },
                 { "key": "isCritical" },
                 "isActive"
               ]
