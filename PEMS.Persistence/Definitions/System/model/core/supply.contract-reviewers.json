@@ -22,25 +22,25 @@
     "rules": {
       "validation": [
         {
-          "each": [{ "of": "engineering" }, { "of": "technical-inspection" }, { "of": "legal" }, { "of": "finance" }, { "of": "procurement" }, { "of": "hse" }],
+          "each": [{ "discipline": "engineering" }, { "discipline": "technical-inspection" }, { "discipline": "legal" }, { "discipline": "finance" }, { "discipline": "procurement" }, { "discipline": "hse" }],
           "part": {
             "when": "counts.role == 0",
-            "field": "{of}",
+            "field": "{discipline}",
             "message": { "en": "This role is not known in the system.", "fa": "این نقش در سیستم شناخته‌شده نیست." },
-            "counts": { "role": { "recordType": "core.role", "match": { "name": "{of}" } } }
+            "counts": { "role": { "recordType": "core.role", "match": { "name": "{discipline}" } } }
           }
         },
         {
           "each": [
-            { "of": "technical-inspection", "before": "values.engineering" },
-            { "of": "legal", "before": "values.engineering, values['technical-inspection']" },
-            { "of": "finance", "before": "values.engineering, values['technical-inspection'], values.legal" },
-            { "of": "procurement", "before": "values.engineering, values['technical-inspection'], values.legal, values.finance" },
-            { "of": "hse", "before": "values.engineering, values['technical-inspection'], values.legal, values.finance, values.procurement" }
+            { "discipline": "technical-inspection", "before": "values.engineering" },
+            { "discipline": "legal", "before": "values.engineering, values['technical-inspection']" },
+            { "discipline": "finance", "before": "values.engineering, values['technical-inspection'], values.legal" },
+            { "discipline": "procurement", "before": "values.engineering, values['technical-inspection'], values.legal, values.finance" },
+            { "discipline": "hse", "before": "values.engineering, values['technical-inspection'], values.legal, values.finance, values.procurement" }
           ],
           "part": {
-            "when": "values['{of}'] in [{before}]",
-            "field": "{of}",
+            "when": "values['{discipline}'] in [{before}]",
+            "field": "{discipline}",
             "message": { "en": "Another discipline already has this role. Each discipline needs a role of its own.", "fa": "این نقش از قبل برای رشته‌ی دیگری است. هر رشته نقش جداگانه می‌خواهد." }
           }
         },

@@ -212,8 +212,8 @@
                   "message": { "fa": "گذار به «Acknowledged» از این وضعیت مجاز نیست.", "en": "The step to «Acknowledged» is not allowed from this status." }
                 }
               ],
-              "map": ["status", { "at": "acknowledged-date" }],
-              "values": { "status": "literal:Acknowledged", "employeeId": "context:employeeId", "at": "step:at.time" }
+              "map": ["status", "acknowledgedDate"],
+              "values": { "status": "literal:Acknowledged", "employeeId": "context:employeeId", "acknowledgedDate": "step:at.time" }
             },
             { "use": "log", "with": { "gate": "acknowledge" }, "values": { "reason": { "fa": "تایید دریافت توسط کارمند ورودی", "en": "Receipt confirmed by the incoming employee" } } }
           ]
@@ -262,8 +262,8 @@
                   "message": { "fa": "گذار به «Completed» از این وضعیت مجاز نیست.", "en": "The step to «Completed» is not allowed from this status." }
                 }
               ],
-              "map": ["status", { "at": "completed-date" }],
-              "values": { "status": "literal:Completed", "employeeId": "context:employeeId", "at": "step:at.time" }
+              "map": ["status", "completedDate"],
+              "values": { "status": "literal:Completed", "employeeId": "context:employeeId", "completedDate": "step:at.time" }
             },
             { "use": "log", "with": { "gate": "complete" }, "values": { "reason": { "fa": "بستن نهایی توسط کارمند خروجی", "en": "Closed by the outgoing employee" } } }
           ]
@@ -312,8 +312,8 @@
                   "message": { "fa": "گذار به «Prepared» از این وضعیت مجاز نیست.", "en": "The step to «Prepared» is not allowed from this status." }
                 }
               ],
-              "map": ["status", { "at": "prepared-date" }],
-              "values": { "status": "literal:Prepared", "employeeId": "context:employeeId", "at": "step:at.time" }
+              "map": ["status", "preparedDate"],
+              "values": { "status": "literal:Prepared", "employeeId": "context:employeeId", "preparedDate": "step:at.time" }
             },
             {
               "as": "items",
