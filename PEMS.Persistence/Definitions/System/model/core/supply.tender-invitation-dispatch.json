@@ -151,8 +151,8 @@
                 "one": "isEmpty(values.vendorIds) ? '' : 'true'",
                 "stamp": "now()",
                 "company": "site.name",
-                "issueDate": "isEmpty(values.issue) ? '-' : (values.lang == 'fa' ? let.solar-issue : left(values.issue, 10))",
-                "deadline": "isEmpty(values.due) ? '-' : (values.lang == 'fa' ? let.solar-due : left(values.due, 10))",
+                "issueDate": "isEmpty(values.issue) ? '-' : (values.lang == 'fa' ? let.solar-issue : dateOf(values.issue))",
+                "deadline": "isEmpty(values.due) ? '-' : (values.lang == 'fa' ? let.solar-due : dateOf(values.due))",
                 "requirements": "let.technical + let.commercial + let.inspection + let.contractual"
               },
               "values": {

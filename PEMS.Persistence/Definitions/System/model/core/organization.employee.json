@@ -692,7 +692,7 @@
             ],
             "computed": [
               { "name": "status", "expression": "row['is-active'] ? 'Active' : 'Inactive'" },
-              { "name": "hireDate", "expression": "row['hire-date'] == null ? '' : left(text(row['hire-date']), 10)" },
+              { "name": "hireDate", "expression": "dateOf(row['hire-date'])" },
               {
                 "name": "personnelType",
                 "expression": "row['personnel-type'] + (row['personnel-type'] != 'Internal' and !isEmpty(row.vendorName) ? ' (' + row.vendorName + ')' : '')"

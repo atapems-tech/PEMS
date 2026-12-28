@@ -166,7 +166,7 @@
               "parameters": { "use": "output" },
               "values": { "id": "literal:", "employeeId": "context:employeeId", "batchId": "step:made.id" }
             },
-            { "use": "production.logged", "with": { "event": "OutputRecorded", "details": "text:{quantity} به بچ {given.batch-number}{made.batch-number}" } }
+            { "use": "production.logged", "with": { "event": "OutputRecorded", "details": { "fa": "{quantity} به بچ {given.batch-number}{made.batch-number}", "en": "{quantity} to batch {given.batch-number}{made.batch-number}" } } }
           ]
         },
         "columns": 1,
@@ -216,6 +216,7 @@
                 },
                 { "when": "isEmpty(posted.warehouseId)", "message": { "fa": "انبار باید مشخص شود.", "en": "A warehouse is required." } }
               ],
+              "texts": { "why": { "fa": "دریافت تولید - بچ {{batch}}", "en": "Production receipt - batch {{batch}}" } },
               "legs": [
                 {
                   "balance": "warehouse.stock",
@@ -224,7 +225,7 @@
                   "stamp": "last-updated",
                   "ledger": {
                     "use": "production.stock-movement",
-                    "with": { "type": "Receipt", "reference": "ProductionOutput", "reason": "'دریافت تولید - بچ ' + coalesce(posted.batchNumber, '')", "batch": "record.batch" }
+                    "with": { "type": "Receipt", "reference": "ProductionOutput", "reason": "fillTokens(step.texts.why, 'batch', coalesce(posted.batchNumber, ''))", "batch": "record.batch" }
                   },
                   "create": true
                 }

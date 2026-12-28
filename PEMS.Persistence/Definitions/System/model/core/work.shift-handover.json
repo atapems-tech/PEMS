@@ -151,7 +151,7 @@
               "recordType": "work.shift-handover-history",
               "gate": "create",
               "map": ["reason", { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by" }],
-              "values": { "handoverId": "step:h.id", "to": "literal:Draft", "by": "field:outgoingEmployeeId", "reason": "literal:ایجاد اولیه" }
+              "values": { "handoverId": "step:h.id", "to": "literal:Draft", "by": "field:outgoingEmployeeId", "reason": { "fa": "ایجاد اولیه", "en": "Created" } }
             }
           ]
         },
@@ -215,7 +215,7 @@
               "map": ["status", { "at": "acknowledged-date" }],
               "values": { "status": "literal:Acknowledged", "employeeId": "context:employeeId", "at": "step:at.time" }
             },
-            { "use": "log", "with": { "gate": "acknowledge" }, "values": { "reason": "literal:تایید دریافت توسط کارمند ورودی" } }
+            { "use": "log", "with": { "gate": "acknowledge" }, "values": { "reason": { "fa": "تایید دریافت توسط کارمند ورودی", "en": "Receipt confirmed by the incoming employee" } } }
           ]
         },
         "record": "id"
@@ -265,7 +265,7 @@
               "map": ["status", { "at": "completed-date" }],
               "values": { "status": "literal:Completed", "employeeId": "context:employeeId", "at": "step:at.time" }
             },
-            { "use": "log", "with": { "gate": "complete" }, "values": { "reason": "literal:بستن نهایی توسط کارمند خروجی" } }
+            { "use": "log", "with": { "gate": "complete" }, "values": { "reason": { "fa": "بستن نهایی توسط کارمند خروجی", "en": "Closed by the outgoing employee" } } }
           ]
         },
         "record": "id"
@@ -385,7 +385,7 @@
               ],
               "values": { "notes": "step:before.notes" }
             },
-            { "use": "log", "with": { "gate": "prepare" }, "values": { "reason": "literal:آماده‌سازی و ثبت وضعیت لحظه‌ای عملیات" } }
+            { "use": "log", "with": { "gate": "prepare" }, "values": { "reason": { "fa": "آماده‌سازی و ثبت وضعیت لحظه‌ای عملیات", "en": "Prepared, with the state of the operation at that moment" } } }
           ]
         },
         "record": "id"

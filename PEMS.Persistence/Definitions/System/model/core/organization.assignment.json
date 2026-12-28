@@ -191,8 +191,8 @@
             "sort": ["id"],
             "limit": 1,
             "computed": [
-              { "name": "startDate", "expression": "left(text(row['start-date']), 10)" },
-              { "name": "endDate", "expression": "row['end-date'] == null ? '' : left(text(row['end-date']), 10)" }
+              { "name": "startDate", "expression": "dateOf(row['start-date'])" },
+              { "name": "endDate", "expression": "dateOf(row['end-date'])" }
             ]
           }
         },
@@ -308,7 +308,7 @@
         "computed": [
           { "name": "severity", "expression": "'P2'" },
           { "name": "code", "expression": "'ASSIGNMENT_EXPIRED'" },
-          { "name": "day", "expression": "left(text(row['end-date']), 10)" },
+          { "name": "day", "expression": "dateOf(row['end-date'])" },
           {
             "name": "message",
             "expression": "'ASSIGNMENT_EXPIRED'",
@@ -323,7 +323,7 @@
         "computed": [
           { "name": "severity", "expression": "'P3'" },
           { "name": "code", "expression": "'ASSIGNMENT_NOT_YET_EFFECTIVE'" },
-          { "name": "day", "expression": "left(text(row['start-date']), 10)" },
+          { "name": "day", "expression": "dateOf(row['start-date'])" },
           {
             "name": "message",
             "expression": "'ASSIGNMENT_NOT_YET_EFFECTIVE'",
@@ -354,8 +354,8 @@
         "sort": ["-start-date"],
         "lookups": { "positionTitle": "position.title", "employeeName": "employee.{first-name} {last-name}" },
         "computed": [
-          { "name": "started", "expression": "left(text(row['start-date']), 10)" },
-          { "name": "ended", "expression": "row['end-date'] == null ? '' : left(text(row['end-date']), 10)" }
+          { "name": "started", "expression": "dateOf(row['start-date'])" },
+          { "name": "ended", "expression": "dateOf(row['end-date'])" }
         ],
         "as": { "position": "positionTitle", "employee": "employeeName" }
       },

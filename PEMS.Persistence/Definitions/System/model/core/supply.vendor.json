@@ -277,7 +277,7 @@
                   "message": { "fa": "وضعیت صلاحیت نامعتبر است.", "en": "The qualification status is not valid." }
                 },
                 {
-                  "when": "!isEmpty(values.effectiveDate) and !isEmpty(values.expiryDate) and left(text(values.expiryDate), 10) < left(text(values.effectiveDate), 10)",
+                  "when": "!isEmpty(values.effectiveDate) and !isEmpty(values.expiryDate) and dateOf(values.expiryDate) < dateOf(values.effectiveDate)",
                   "message": { "fa": "تاریخ انقضا پیش از تاریخ اعتبار است.", "en": "The expiry date is before the effective date." }
                 }
               ],

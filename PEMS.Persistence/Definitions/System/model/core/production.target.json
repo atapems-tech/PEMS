@@ -38,7 +38,7 @@
     "rules": {
       "validation": [
         {
-          "when": "diffHours(values['target-date'], left(values['target-date'], 10)) != 0",
+          "when": "diffHours(values['target-date'], dateOf(values['target-date'])) != 0",
           "field": "target-date",
           "message": { "fa": "هدف برای یک روز کامل است و ساعت ندارد.", "en": "A target is for a whole day, without a time." }
         },

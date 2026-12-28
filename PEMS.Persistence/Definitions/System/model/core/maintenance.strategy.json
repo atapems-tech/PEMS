@@ -409,7 +409,7 @@
         },
         {
           "set": "content",
-          "when": "not isEmpty(values['start-date']) and diffDays(values['start-date'], today()) < 0 and left(coalesce(values['start-date'], ''), 10) != left(coalesce(row['start-date'], ''), 10) and counts.held == 0",
+          "when": "not isEmpty(values['start-date']) and diffDays(values['start-date'], today()) < 0 and coalesce(dateOf(values['start-date']), '') != coalesce(dateOf(row['start-date']), '') and counts.held == 0",
           "message": { "en": "The start date cannot be in the past.", "fa": "تاریخ شروع نمی‌تواند در گذشته باشد." },
           "field": "start-date",
           "counts": { "held": { "recordType": "maintenance.strategy", "match": { "family-id": "family-id", "start-date": "start-date" } } }
@@ -810,7 +810,7 @@
               "name": "thresholds",
               "expression": "row['strategy-type'] in ['CBM', 'Predictive'] ? coalesce(text(row['alarm-threshold']), '') + ' / ' + coalesce(text(row['trip-threshold']), '') : null"
             },
-            { "name": "approved", "expression": "isEmpty(row['approved-by']) ? null : trim(row['approved-by'] + ' ' + coalesce(left(text(row['approved-at']), 10), ''))" },
+            { "name": "approved", "expression": "isEmpty(row['approved-by']) ? null : trim(row['approved-by'] + ' ' + coalesce(dateOf(row['approved-at']), ''))" },
             { "name": "canEdit", "gate": "edit" },
             { "name": "canSubmit", "gate": "submit" },
             { "name": "canReview", "gate": "review" },
@@ -998,12 +998,13 @@
               "source": "strategy-active-tags",
               "args": { "strategyId": "param:previous" },
               "all": true,
+              "texts": { "moved": { "fa": "{{tag}} (منتقل‌شده از نسخه‌ی {{version}})", "en": "{{tag}} (moved from v{{version}})" } },
               "compute": {
                 "strategy": "values.id",
                 "version-number": "values.version",
                 "action": "'Assigned'",
                 "assignment": "row.id",
-                "comment": "coalesce(row.tag, '') + ' (moved from v' + values.before + ')'"
+                "comment": "fillTokens(step.texts.moved, 'tag', coalesce(row.tag, ''), 'version', text(values.before))"
               },
               "values": { "previous": "step:p.id", "version": "step:s.version-number", "before": "step:p.version-number" }
             },
@@ -1330,8 +1331,8 @@
             "asStored": true,
             "versionAs": "rowVersion",
             "computed": [
-              { "name": "reviewDate", "expression": "isEmpty(row['review-date']) ? null : left(text(row['review-date']), 10)" },
-              { "name": "startDate", "expression": "isEmpty(row['start-date']) ? null : left(text(row['start-date']), 10)" },
+              { "name": "reviewDate", "expression": "dateOf(row['review-date'])" },
+              { "name": "startDate", "expression": "dateOf(row['start-date'])" },
               { "name": "isHiddenFailure", "expression": "row['is-hidden-failure'] ? 'true' : 'false'" }
             ]
           },

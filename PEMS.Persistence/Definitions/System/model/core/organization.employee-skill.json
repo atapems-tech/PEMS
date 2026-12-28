@@ -45,7 +45,7 @@
           "where": { "employee": "param:id", "is-active": true },
           "sort": ["skill.name"],
           "lookups": { "skillName": "skill.name" },
-          "computed": [{ "name": "certifiedDate", "expression": "row['certified-date'] == null ? '' : left(text(row['certified-date']), 10)" }],
+          "computed": [{ "name": "certifiedDate", "expression": "dateOf(row['certified-date'])" }],
           "as": { "skill": "skillName", "proficiency": "proficiency-level" }
         },
         "actions": {

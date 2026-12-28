@@ -94,7 +94,7 @@
             "success": { "en": "The input was recorded.", "fa": "ورودی ثبت شد." },
             "map": ["*", "employeeId", { "productionRunId": "run", "materialItemId": "material", "sourceProductionBatchId": "source-batch" }],
             "event": "InputConsumed",
-            "details": "text:{quantity} از متریال #{materialItemId}"
+            "details": { "fa": "{quantity} از متریال #{materialItemId}", "en": "{quantity} of material #{materialItemId}" }
           }
         },
         "columns": 1,
@@ -136,6 +136,7 @@
                 },
                 { "when": "isEmpty(posted.warehouseId)", "message": { "fa": "انبار باید مشخص شود.", "en": "A warehouse is required." } }
               ],
+              "texts": { "why": { "fa": "مصرف تولید - اجرای {{run}}", "en": "Production use - run {{run}}" } },
               "legs": [
                 {
                   "balance": "warehouse.stock",
@@ -147,7 +148,7 @@
                     "with": {
                       "type": "Adjustment",
                       "reference": "ProductionInput",
-                      "reason": "'مصرف تولید - اجرای ' + coalesce(posted.runNumber, '')",
+                      "reason": "fillTokens(step.texts.why, 'run', coalesce(posted.runNumber, ''))",
                       "batch": "record['source-batch']"
                     }
                   },

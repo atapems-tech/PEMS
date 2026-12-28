@@ -341,7 +341,7 @@
             },
             {
               "use": "production.logged",
-              "with": { "event": "OrderPlanned", "details": "text:سفارش {new.order-number} ایجاد شد." },
+              "with": { "event": "OrderPlanned", "details": { "fa": "سفارش {new.order-number} ایجاد شد.", "en": "Order {new.order-number} was created." } },
               "map": ["eventType", "details", { "employeeId": "employee", "orderId": "order" }],
               "values": { "runId": null, "orderId": "step:new.id" }
             }
@@ -601,8 +601,8 @@
               "window": { "rows": [{}], "add": { "fromDay": "addDays(posted.from, 0)", "toDay": "addDays(posted.to, 0)" } },
               "orders": {
                 "let": {
-                  "ends-later": "isEmpty(sets.window.first.fromDay) or isEmpty(row.finish) or left(row.finish, 10) >= sets.window.first.fromDay",
-                  "starts-earlier": "isEmpty(sets.window.first.toDay) or isEmpty(row.start) or left(row.start, 10) <= sets.window.first.toDay"
+                  "ends-later": "isEmpty(sets.window.first.fromDay) or isEmpty(row.finish) or dateOf(row.finish) >= sets.window.first.fromDay",
+                  "starts-earlier": "isEmpty(sets.window.first.toDay) or isEmpty(row.start) or dateOf(row.start) <= sets.window.first.toDay"
                 },
                 "model": "production.order",
                 "fields": [
@@ -642,7 +642,7 @@
                   "uomCode": "coalesce(unit.code, '')",
                   "plannedStartDate": "row.start",
                   "plannedFinishDate": "row.finish",
-                  "scheduleHealth": "isEmpty(row.start) ? 'Unscheduled' : not isEmpty(row.finish) and left(row.finish, 10) < today() ? 'Delayed' : row.state == 'on-hold' ? 'AtRisk' : 'OnTrack'"
+                  "scheduleHealth": "isEmpty(row.start) ? 'Unscheduled' : not isEmpty(row.finish) and dateOf(row.finish) < today() ? 'Delayed' : row.state == 'on-hold' ? 'AtRisk' : 'OnTrack'"
                 },
                 "sort": ["plannedStartDate", "orderNumber"],
                 "limit": 500
@@ -684,11 +684,11 @@
                 "fields": { "center": "work-center", "quantity": "planned-quantity", "start": "planned-start", "finish": "planned-finish" },
                 "where": { "status": { "in": ["draft", "planned", "released", "in-progress", "on-hold"] }, "planned-start": { "lt": "expr:addDays(sets.window.first.endDay, 1)" } },
                 "add": {
-                  "firstDay": "max(left(row.start, 10), sets.window.first.startDay)",
-                  "lastDay": "max(row.firstDay, min(left(coalesce(row.finish, row.start), 10), sets.window.first.endDay))",
+                  "firstDay": "max(dateOf(row.start), sets.window.first.startDay)",
+                  "lastDay": "max(row.firstDay, min(dateOf(coalesce(row.finish, row.start)), sets.window.first.endDay))",
                   "hours": "(diffDays(row.lastDay, row.firstDay) + 1) * sets.window.first.hours"
                 },
-                "when": "isEmpty(row.finish) or left(row.finish, 10) >= sets.window.first.startDay",
+                "when": "isEmpty(row.finish) or dateOf(row.finish) >= sets.window.first.startDay",
                 "group": { "by": ["center"], "measures": { "orders": "count", "quantity": "sum", "hours": "sum" } }
               },
               "centers": { "model": "production.work-center", "fields": ["id", "code", "name"], "where": { "is-active": true } },

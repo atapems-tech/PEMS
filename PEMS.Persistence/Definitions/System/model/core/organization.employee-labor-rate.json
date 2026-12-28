@@ -55,8 +55,8 @@
           "where": { "employee": "param:id" },
           "sort": ["-effective-from"],
           "computed": [
-            { "name": "effectiveFrom", "expression": "row['effective-from'] == null ? '' : left(text(row['effective-from']), 10)" },
-            { "name": "effectiveTo", "expression": "row['effective-to'] == null ? '' : left(text(row['effective-to']), 10)" }
+            { "name": "effectiveFrom", "expression": "dateOf(row['effective-from'])" },
+            { "name": "effectiveTo", "expression": "dateOf(row['effective-to'])" }
           ]
         }
       }

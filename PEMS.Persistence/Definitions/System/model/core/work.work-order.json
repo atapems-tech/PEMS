@@ -1687,13 +1687,15 @@
                 },
                 { "use": "equipment-not-found" }
               ],
-              "map": {
-                "equipment": "equipment",
-                "type": "work-order-type",
-                "organization": "originating-organization",
-                "discipline": "originating-discipline",
-                "requestedBy": "originating-requested-by"
-              },
+              "map": [
+                "equipment",
+                {
+                  "type": "work-order-type",
+                  "organization": "originating-organization",
+                  "discipline": "originating-discipline",
+                  "requestedBy": "originating-requested-by"
+                }
+              ],
               "values": {
                 "equipment": "field:equipmentId",
                 "type": "field:workOrderType",
@@ -1719,8 +1721,7 @@
         "fields": [
           { "name": "code", "label": { "en": "Crew code", "fa": "کد Crew" }, "required": true, "maxLength": 50 },
           { "name": "name", "label": { "en": "Crew name", "fa": "نام Crew" }, "required": true, "maxLength": 200 }
-        ],
-        "actions": {}
+        ]
       },
       "work-order-request-review": {
         "title": { "en": "Request a multi-discipline review", "fa": "درخواست بازبینی چند-دیسیپلینه" },
@@ -2025,16 +2026,18 @@
               "writes": ["root-cause"],
               "key": ["work-order"],
               "onExisting": "update",
-              "map": {
-                "order": "work-order",
-                "equipment": "equipment",
-                "date": "failure-date",
-                "mode": "failure-mode",
-                "cause": "failure-cause",
-                "effect": "failure-effect",
-                "action": "corrective-action",
-                "downtime": "downtime-hours"
-              },
+              "map": [
+                "equipment",
+                {
+                  "order": "work-order",
+                  "date": "failure-date",
+                  "mode": "failure-mode",
+                  "cause": "failure-cause",
+                  "effect": "failure-effect",
+                  "action": "corrective-action",
+                  "downtime": "downtime-hours"
+                }
+              ],
               "values": {
                 "order": "field:id",
                 "equipment": "step:order.equipment",
@@ -2260,7 +2263,7 @@
             "sets": {
               "orders": {
                 "model": "work.work-order",
-                "fields": { "id": "id", "number": "work-order-number" },
+                "fields": ["id", { "number": "work-order-number" }],
                 "where": { "id": "param:id", "is-active": true, "status": { "in": ["Assigned", "InProgress", "OnHold"] } }
               },
               "needs": {
@@ -2277,7 +2280,7 @@
               },
               "raised": {
                 "model": "supply.demand",
-                "fields": { "id": "id", "source": "source-row" },
+                "fields": ["id", { "source": "source-row" }],
                 "where": { "source-type": "WorkOrderDirectPurchase", "status": { "in": ["Open", "Converted", "Accepted"] } },
                 "by": { "source-row": "needs" }
               },

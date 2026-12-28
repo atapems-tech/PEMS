@@ -97,7 +97,7 @@
           "where": { "team": "param:teamId", "is-active": true },
           "sort": ["employee.first-name"],
           "lookups": { "employeeName": "employee.{first-name} {last-name}", "roleName": "role.name" },
-          "computed": [{ "name": "joined", "expression": "left(text(row['joined-date']), 10)" }]
+          "computed": [{ "name": "joined", "expression": "dateOf(row['joined-date'])" }]
         },
         "actions": {
           "team-member-remove": {
@@ -197,8 +197,8 @@
           { "name": "supervisor", "via": "team", "field": "supervisor", "label": "{first-name} {last-name}" }
         ],
         "computed": [
-          { "name": "joinedDate", "expression": "row['joined-date'] == null ? '' : left(text(row['joined-date']), 10)" },
-          { "name": "leftDate", "expression": "row['left-date'] == null ? '' : left(text(row['left-date']), 10)" },
+          { "name": "joinedDate", "expression": "dateOf(row['joined-date'])" },
+          { "name": "leftDate", "expression": "dateOf(row['left-date'])" },
           { "name": "status", "expression": "row['is-active'] ? 'Active' : 'Left'" }
         ],
         "as": { "team": "teamName", "role": "roleName" }

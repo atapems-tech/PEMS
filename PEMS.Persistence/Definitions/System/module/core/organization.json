@@ -35,10 +35,10 @@
         }
       },
       "expiry-values": [
-        { "name": "issueDate", "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)" },
-        { "name": "expiryDate", "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)" },
+        { "name": "issueDate", "expression": "dateOf(row['issue-date'])" },
+        { "name": "expiryDate", "expression": "dateOf(row['expiry-date'])" },
         {
-          "let": { "day": "left(text(row['expiry-date']), 10)", "soon-until": "addDays(today(), settings['organization.settings']['certificate-soon-days'])" },
+          "let": { "day": "dateOf(row['expiry-date'])", "soon-until": "addDays(today(), settings['organization.settings']['certificate-soon-days'])" },
           "name": "expiry",
           "expression": "row['expiry-date'] == null ? 'Unknown' : (let.day < today() ? 'Overdue' : (let.day <= let.soon-until ? 'Due soon' : 'OK'))"
         }
