@@ -45,50 +45,17 @@
         { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
         { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
       ],
-      "system-columns": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-    },
-    "permissions": {
-      "ai-defaults": {
-        "version": 1,
-        "title": { "en": "Default access of AI extraction", "fa": "دسترسی پیش‌فرض استخراج هوشمند" },
-        "payload": {
-          "module": "Ai",
-          "matrix": [
-            { "role": "EngineeringManager", "module": "AIExtraction", "create": true, "approve": true },
-            { "role": "EngineeringSupervisor", "module": "AIExtraction", "create": true, "approve": true },
-            { "role": "DisciplineEngineer", "module": "AIExtraction", "create": true },
-            { "role": "MaintenanceEngineer", "module": "AIExtraction", "create": true, "approve": true },
-            { "role": "Viewer", "module": "AIExtraction" },
-            { "role": "EngineeringManager", "module": "TableExtraction", "create": true, "approve": true },
-            { "role": "EngineeringSupervisor", "module": "TableExtraction", "create": true, "approve": true },
-            { "role": "DisciplineEngineer", "module": "TableExtraction", "create": true, "approve": true },
-            { "role": "MaintenanceEngineer", "module": "TableExtraction", "create": true, "approve": true },
-            { "role": "Viewer", "module": "TableExtraction" },
-            { "role": "EngineeringManager", "module": "Relationship", "create": true, "approve": true },
-            { "role": "EngineeringSupervisor", "module": "Relationship", "create": true, "approve": true },
-            { "role": "DisciplineEngineer", "module": "Relationship", "create": true, "approve": true },
-            { "role": "MaintenanceEngineer", "module": "Relationship", "create": true, "approve": true },
-            { "role": "DocumentController", "module": "Relationship", "create": true },
-            { "role": "Viewer", "module": "Relationship" }
-          ]
-        }
-      }
-    },
-    "menu": { "title": { "en": "AI & Knowledge", "fa": "هوش مصنوعی و دانش" }, "icon": "bi-robot", "order": 200, "hidden": true },
-    "contents": {
-      "models": [
-        "ai.chat-message",
-        "ai.classification",
-        "ai.confidence-setting",
-        "ai.extracted-spec",
-        "ai.extracted-tag",
-        "ai.file",
-        "ai.routing-rule",
-        "ai.settings",
-        "ai.table-batch",
-        "ai.table-row"
-      ],
-      "screens": ["ai.insights", "ai.knowledge-base", "ai.relationship-explorer", "ai.relationship-gap-report"]
+      "system-columns": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+      "columns-of-a-relationship": [
+        { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" } },
+        { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
+        { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
+        { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+        { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
+        { "key": "isConfirmed", "type": "bool" },
+        { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+        "priority"
+      ]
     },
     "access": {
       "extracted-from-files": {
@@ -102,6 +69,77 @@
         "everyone": ["read", "create", "edit"],
         "derived": "none",
         "rowAccess": { "default": "none", "rules": [{ "permission": "TableExtraction.View" }] }
+      }
+    },
+    "permissions": {
+      "ai-defaults": {
+        "title": { "en": "Default access of AI extraction", "fa": "دسترسی پیش‌فرض استخراج هوشمند" },
+        "payload": {
+          "module": "Ai",
+          "resources": ["AIExtraction", "Relationship", "TableExtraction"],
+          "grants": [
+            { "permission": "AIExtraction.Approve", "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"] },
+            {
+              "roles": ["DisciplineEngineer", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"],
+              "permissions": ["AIExtraction.Create", "Relationship.Approve", "TableExtraction.Approve", "TableExtraction.Create"]
+            },
+            {
+              "roles": ["DisciplineEngineer", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer"],
+              "permissions": ["AIExtraction.View", "TableExtraction.View"]
+            },
+            {
+              "permission": "Relationship.Create",
+              "roles": ["DisciplineEngineer", "DocumentController", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"]
+            },
+            {
+              "permission": "Relationship.View",
+              "roles": ["DisciplineEngineer", "DocumentController", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer"]
+            }
+          ]
+        }
+      }
+    },
+    "seed": {
+      "ai-confidence-settings": {
+        "title": { "en": "AI confidence thresholds", "fa": "آستانه‌های اطمینان هوش مصنوعی" },
+        "payload": {
+          "list": "ai-confidence-settings",
+          "owner": "platform",
+          "recordType": "ai.confidence-setting",
+          "addMissing": ["high"],
+          "onlyEmpty": true,
+          "rows": [{ "key": "default", "values": { "high": 0.85, "medium": 0.5 } }]
+        }
+      },
+      "ai-routing-rules": {
+        "title": { "en": "AI routing rules", "fa": "قواعد مسیریابی هوش مصنوعی" },
+        "payload": {
+          "list": "ai-routing-rules",
+          "owner": "platform",
+          "recordType": "ai.routing-rule",
+          "addMissing": ["category"],
+          "onlyEmpty": true,
+          "columns": ["key", "category", "target-module", "auto-route"],
+          "rows": [
+            ["Engineering-Drawing", "Engineering Drawing", "MDR", true],
+            ["Calculation", "Calculation", "MDR", true],
+            ["Specification", "Specification", "MDR", true],
+            ["Vendor-Drawing", "Vendor Drawing", "VDR", true],
+            ["Vendor-Datasheet", "Vendor Datasheet", "VDR", true],
+            ["Vendor-Manual", "Vendor Manual", "VDR", true],
+            ["Material-Requisition", "Material Requisition", "MR", false],
+            ["Material-Requisition-Query", "Material Requisition Query", "MRQ", false],
+            ["Technical-Bid", "Technical Bid", "MRQ", false],
+            ["Purchase-Order", "Purchase Order", "MR", false],
+            ["Contract", "Contract", "Contract", false],
+            ["Inspection-Report", "Inspection Report", "CMMS", false],
+            ["Commissioning-Report", "Commissioning Report", "CMMS", false],
+            ["Construction-Package", "Construction Package", "CMMS", false],
+            ["Correspondence", "Correspondence", "Unrouted", false],
+            ["Meeting-Minutes", "Meeting Minutes", "Unrouted", false],
+            ["Other", "Other", "Unrouted", false]
+          ]
+        }
       }
     },
     "sources": {

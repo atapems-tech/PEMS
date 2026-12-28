@@ -624,7 +624,6 @@
           }
         }
       },
-      "route": "routing-confidence",
       "template": "entity-list",
       "title": {
         "en": "AI confidence thresholds",
@@ -831,7 +830,6 @@
           "component": "content-blocks"
         }
       },
-      "route": "routing-rules",
       "template": "entity-list",
       "title": {
         "en": "AI routing rules",
@@ -918,27 +916,6 @@
         "en": "AI routing rules details",
         "fa": "جزئیات قواعد مسیریابی هوش مصنوعی"
       }
-    },
-    "redirect /Admin/RoutingRules/{*rest}": {
-      "declared": "/p/routing-rules",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/routing-rules",
-      "kind": "redirect",
-      "sample": "/Admin/RoutingRules"
-    },
-    "redirect /routing-confidence": {
-      "declared": "/p/routing-confidence",
-      "definition": "routing-confidence",
-      "goesTo": "/p/routing-confidence",
-      "kind": "redirect",
-      "sample": "/routing-confidence"
-    },
-    "redirect /routing-rules": {
-      "declared": "/p/routing-rules",
-      "definition": "routing-rules",
-      "goesTo": "/p/routing-rules",
-      "kind": "redirect",
-      "sample": "/routing-rules"
     }
   },
   "appliers": {},

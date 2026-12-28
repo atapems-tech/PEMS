@@ -1,9 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
@@ -29,21 +27,10 @@ public class QuickSetupAuthorizationTests
 
         var accessControl = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, accessControl);
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
-
-        var services = new ServiceCollection();
-        services.AddSingleton(ctx);
-        await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
+        await ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
         var currentUser = new FakeCurrentUserService { Roles = role != null ? new List<string> { role } : new List<string>() };
         return (ctx, permissionService, currentUser);
-    }
-
-    private static IServiceProvider BuildProvider(PEMSDbContext ctx)
-    {
-        var services = new ServiceCollection();
-        services.AddSingleton(ctx);
-        return services.BuildServiceProvider();
     }
 
     // ================= Regression: Quick Setup does not bypass domain import authorization =================
@@ -54,15 +41,7 @@ public class QuickSetupAuthorizationTests
         // اثبات صریح بند ۱۰: کاربری که Setup/View دارد ولی EquipmentImport ندارد، اگر مستقیماً
         // URL کنترلر Import را هم صدا بزند، باز رد می‌شود - Setup هیچ Bypass ای ایجاد نمی‌کند.
         var (ctx, perms, user) = await CreateInfra(nameof(SetupPermission_DoesNotGrantEquipmentImportController_DirectAccessStillForbidden), role: SystemRoles.QAManager);
-        ctx.RolePermissions.Add(new PEMS.Domain.Entities.RolePermission
-        {
-            RoleName = SystemRoles.QAManager,
-            ModuleName = "Setup",
-            CanView = true,
-            CreatedDate = DateTime.Now
-        });
-        await ctx.SaveChangesAsync();
-        await AccessControlSeeder.SeedFromLegacyAsync(BuildProvider(ctx));
+        await StoredRights.SetAsync(ctx, SystemRoles.QAManager, held: true, "Setup.View");
 
         // SCRUM-1250 (ERP round 1): the batches page and its rows are read under the read permission of the import profile of the model assets.equipment (EquipmentImport.View)
         Assert.False(await perms.HasPermissionAsync(user.Roles, "EquipmentImport", "View"));

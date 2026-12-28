@@ -11,7 +11,7 @@ T = {"en": "Order", "fa": "سفارش"}
 def screen(*parts, **head) -> dict:
     page = {"version": 1, "title": T, "payload": {"layout": "dashboard-page", "regions": {"content": list(parts)}}}
     return {"kind": "screen", "key": "shop.report", "appKey": "core", "version": 1, "title": T,
-            "payload": {"screen": {"module": "shop", "slug": "report", "origin": {"kind": "page", "key": "shop-report"}, **head},
+            "payload": {"screen": {"module": "shop", "slug": "report", **head},
             "pages": {"shop-report": page}}}
 
 
@@ -28,7 +28,6 @@ class SpareTests(unittest.TestCase):
             {"key": "_actions", "type": "actions",
             "actions": [{"key": "open", "url": "/p/x", "method": "get"}, {"key": "stop", "url": "/a/x", "method": "post"}]}]}}
         new, saved = spare.without_spare(screen(grid))
-        self.assertNotIn("origin", new["payload"]["screen"])
         inputs = parts(new)[0]["inputs"]
         self.assertNotIn("idField", inputs)
         self.assertEqual(inputs["columns"], [{"key": "status"}, {"key": "code", "width": 90, "header": {"en": "Order code", "fa": "کد سفارش"}},
@@ -36,7 +35,7 @@ class SpareTests(unittest.TestCase):
                                              {"key": "projectText", "header": {"en": "Project", "fa": "پروژه"}},
                                              {"key": "_actions", "type": "actions",
                                              "actions": [{"key": "open", "url": "/p/x"}, {"key": "stop", "url": "/a/x", "method": "post"}]}])
-        self.assertEqual(sum(saved.values()), 3 + 1 + 1 + 1 + 3 + 1)
+        self.assertEqual(sum(saved.values()), 1 + 1 + 1 + 3 + 1)
         self.assertEqual(spare.without_spare(new), (new, {}))
 
     def test_a_block_is_what_it_holds(self):
@@ -82,20 +81,6 @@ class SpareTests(unittest.TestCase):
             "buttons": [{"key": "toggle", "url": "/f/x?id={id}", "method": "get"}]}}}}
         self.assertEqual([d["kind"] for d in cv.unpack(rd.lengthened(model)) if d["key"] == "shop-orders"], ["component"])
         self.assertEqual(spare.without_spare(model), (model, {}))
-
-    def test_an_origin_stays_when_the_head_would_be_another_document(self):
-        self.assertTrue(cv.origin_is_spare(screen()))
-        self.assertFalse(cv.origin_is_spare(screen(purpose="list")))   # without its origin it would be a screen of its own
-        record = {"kind": "model", "key": "shop.order",
-            "payload": {"model": {"module": "shop", "slug": "order", "origin": {"kind": "record-type", "key": "shop-order", "props": ["fields"]}},
-            "fields": []}}
-        self.assertFalse(cv.origin_is_spare(record))
-        flow = {"kind": "flow", "key": "shop.approval",
-            "payload": {"flow": {"name": "Approval", "origin": {"kind": "workflow", "key": "shop.approval", "props": ["name", "stages"]}},
-            "statuses": [{"slug": "a"}]}}
-        self.assertTrue(cv.origin_is_spare(flow))
-        # the stage map of a record workflow is not part of the old document
-        self.assertFalse(cv.origin_is_spare({**flow, "payload": {**flow["payload"], "legacy": {"a": 1}}}))
 
     def test_the_shipped_containers_say_nothing_spare(self):
         for path, doc in list(rd.files().items())[::40]:

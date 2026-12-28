@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>A check of one definition that needs its key and other definitions, which <see cref="IDefinitionKind.Validate"/> does not get (the fields a screen
+/// <summary>A check of one definition that needs its key and other definitions, which <see cref="IDefinitionPart.Validate"/> does not get (the fields a screen
 /// names against its model).</summary>
 public interface IDefinitionKeyedCheck
 {
@@ -62,35 +62,34 @@ public static partial class ScreenFields
         foreach (var (pointer, path) in References(screen, null))
         {
             if (!IsPath(path)) continue;   // Validate reports it
-            var steps = path.Split('.');
-            var at = modelKey;
-            for (var i = 0; i < steps.Length; i++)
-            {
-                var model = await Model(at);
-                if (model is null) { errors.Add(new(pointer, "unknown-model", "Def_Err_UnknownField", $"'{path}': the model {at} does not exist.")); break; }
-                var last = i == steps.Length - 1;
-                if (last && Slug.SystemColumns.Contains(steps[i], StringComparer.Ordinal)) break;
-                var field = (model["fields"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(f => Str(f["slug"]) == steps[i]);
-                if (field is null)
-                    { errors.Add(new(pointer, "unknown-field", "Def_Err_UnknownField",
-                        $"'{steps[i]}' is not a field of the model {at}" + (i > 0 ? $" (in '{path}')." : "."))); break; }
-                if (On(field["retired"]))
-                {
-                    errors.Add(new(pointer, "retired-field", "Def_Err_UnknownField",
-                        $"The field '{steps[i]}' of the model {at} is retired; a screen no longer shows it."));
-                    break;
-                }
-                if (last) break;
-                if (Str(field["type"]) != "lookup" || Str(field["target"]) is not { } target)
-                {
-                    errors.Add(new(pointer, "not-a-lookup", "Def_Err_UnknownField",
-                        $"'{steps[i]}' of the model {at} is not a lookup, so '{path}' cannot go on from it."));
-                    break;
-                }
-                at = target;
-            }
+            if (await PathProblemAsync(pointer, path, modelKey, Model) is { } problem) errors.Add(problem);
         }
         return errors;
+    }
+
+    /// <summary>The first step of <paramref name="path"/> that is wrong, else null.</summary>
+    private static async Task<DefinitionFieldError?> PathProblemAsync(string pointer, string path, string modelKey, Func<string, Task<JsonObject?>> modelOf)
+    {
+        DefinitionFieldError Problem(string code, string message) => new(pointer, code, "Def_Err_UnknownField", message);
+        var steps = path.Split('.');
+        var at = modelKey;
+        for (var i = 0; i < steps.Length; i++)
+        {
+            var model = await modelOf(at);
+            if (model is null) return Problem("unknown-model", $"'{path}': the model {at} does not exist.");
+            var last = i == steps.Length - 1;
+            if (last && Slug.SystemColumns.Contains(steps[i], StringComparer.Ordinal)) return null;
+            var field = (model["fields"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(f => Str(f["slug"]) == steps[i]);
+            if (field is null)
+                return Problem("unknown-field", $"'{steps[i]}' is not a field of the model {at}" + (i > 0 ? $" (in '{path}')." : "."));
+            if (On(field["retired"]))
+                return Problem("retired-field", $"The field '{steps[i]}' of the model {at} is retired; a screen no longer shows it.");
+            if (last) return null;
+            if (Str(field["type"]) != "lookup" || Str(field["target"]) is not { } target)
+                return Problem("not-a-lookup", $"'{steps[i]}' of the model {at} is not a lookup, so '{path}' cannot go on from it.");
+            at = target;
+        }
+        return null;
     }
 
     /// <summary>A field of a screen's whole form that names a choice field of the model (<paramref name="model"/>, its payload) lists no options of its own, in

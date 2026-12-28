@@ -24,7 +24,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "FailureModes", "key": "FailureModeId" },
-        "same": ["code", "name", "name-fa", "description", "equipment-class", "display-order"],
         "columns": {
           "system-default": "IsSystemDefault",
           "causes": { "links": "FailureModeCause", "key": "FailureModeId", "value": "FailureCauseId", "table": "FailureModeCauses" },
@@ -174,9 +173,9 @@
         }
       },
       "mmd-failure-modes": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "failure-mode", "tab": "failure-modes", "id": "failureModeId" },
         "title": { "en": "Failure modes", "fa": "حالت‌های خرابی" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": [
           { "key": "code", "width": 130 },
           { "key": "name", "width": 260 },
@@ -185,17 +184,6 @@
           { "key": "failureConsequence", "header": { "en": "Consequence", "fa": "پیامد" } },
           { "key": "isActive", "width": 80 }
         ],
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-failure-mode-active?id={failureModeId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-failure-modes", "idField": "failureModeId" },
         "rows": {
           "permission": "MaintenanceMasterData.View",
           "fields": [

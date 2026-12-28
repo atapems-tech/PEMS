@@ -376,7 +376,7 @@
               "id": "access-of",
               "component": "button",
               "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Access of another model", "fa": "دسترسی مدلی دیگر" }, "icon": "bi-link-45deg", "href": "/p/designer" },
+              "inputs": { "label": { "en": "Access of another model", "fa": "دسترسی مدلی دیگر" }, "icon": "bi-link-45deg", "href": "/p/designer-model" },
               "visible": "params.part == 'access'",
               "bindings": {
                 "each": {
@@ -980,6 +980,18 @@
         "permission": "Definitions.View",
         "provider": "definition-lines",
         "url": "/p/designer-model?key={module}.{model}&module={module}&part=form&view={view}"
+      },
+      "designer-model-state": {
+        "title": { "en": "Designer: state of a model", "fa": "طراح: وضع یک مدل" },
+        "description": {
+          "en": "As designer-state, with the parts of the model designer and the page of the users.",
+          "fa": "مانند designer-state، با بخش‌های طراح مدل و صفحه‌ی کاربران."
+        },
+        "permission": "Definitions.View",
+        "provider": "definition-state",
+        "problemsUrl": "/p/designer-model?key={module}.{model}&module={module}&part=advanced",
+        "olderUrl": "/p/definition-editor?ref={ref}&pointer=%2F",
+        "page": "core:model:{module}.{model}@stored"
       }
     },
     "actions": {

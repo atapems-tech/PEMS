@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "DocumentTagLinks", "key": "DocumentTagLinkId" },
-        "same": ["review-status", "confidence"],
         "columns": { "document": "DocumentId", "tag": "EquipmentTagId", "ai-proposed": "IsAIProposed" },
         "write": true,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
@@ -78,10 +77,8 @@
           "redirect": "/p/eng-intel-review?id={documentId}",
           "steps": [{ "handler": "record.update", "id": "field:tagLinkId", "map": { "status": "review-status" }, "values": { "status": "literal:Approved" } }]
         },
-        "fields": [
-          { "field": "document", "name": "documentId", "required": true, "hidden": true },
-          { "name": "tagLinkId", "kind": "number", "label": { "en": "Tag link", "fa": "پیوند تگ" }, "required": true, "hidden": true }
-        ]
+        "record": "tagLinkId",
+        "fields": [{ "field": "document", "name": "documentId", "required": true, "hidden": true }]
       },
       "eng-intel-reject-tag-link": {
         "title": { "en": "Reject the tag link", "fa": "رد پیوند تگ" },
@@ -93,10 +90,8 @@
           "redirect": "/p/eng-intel-review?id={documentId}",
           "steps": [{ "handler": "record.update", "id": "field:tagLinkId", "map": { "status": "review-status" }, "values": { "status": "literal:Rejected" } }]
         },
-        "fields": [
-          { "field": "document", "name": "documentId", "required": true, "hidden": true },
-          { "name": "tagLinkId", "kind": "number", "label": { "en": "Tag link", "fa": "پیوند تگ" }, "required": true, "hidden": true }
-        ]
+        "record": "tagLinkId",
+        "fields": [{ "field": "document", "name": "documentId", "required": true, "hidden": true }]
       }
     }
   }

@@ -51,7 +51,7 @@ public sealed partial class KindDesigner
     {
         if (Clean(module) is not { } m || Clean(permission) is not { } right || (await ModuleRightsAsync(m, right)).Count == 0)
             return (false, $"The module has no right '{permission}'.");
-        return await EditAsync(Stored(m), actor, "Designer: right " + right, root => InSections(m, root) ?? SetGrant(m, root, right, roles));
+        return await EditAsync(Stored(m), actor, "Designer: right " + right, root => SetGrant(m, root, right, roles));
     }
 
     private static string Stored(string module) => $"core:{SlugKinds.Module}:{module}{ServedDefinitions.StoredMark}";
@@ -62,16 +62,6 @@ public sealed partial class KindDesigner
         .Select(s => s.Value?["payload"]).OfType<JsonObject>();
 
     private static IEnumerable<JsonObject> GrantsOf(JsonObject set) => (set[Grants] as JsonArray ?? []).OfType<JsonObject>();
-
-    /// <summary>A module that still is its settings alone becomes a module with sections, with the same settings, so it has a place for its rights.</summary>
-    private static string? InSections(string module, JsonObject root)
-    {
-        if (DefinitionSections.IsSectioned(SlugKinds.Module, root)) return null;
-        var settings = (JsonObject)root.DeepClone();
-        root.Clear();
-        root[SlugKinds.Module] = new JsonObject { ["slug"] = module };
-        return DefinitionSections.Replace(SlugKinds.Module, root, NoHead(module), settings);
-    }
 
     /// <summary>The roles of a right: written where the module gives it already, else in its first set of model rights, else in a new set; no role takes
     /// the right out of the module.</summary>

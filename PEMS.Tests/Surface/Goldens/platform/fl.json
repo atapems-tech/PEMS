@@ -259,17 +259,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -298,17 +298,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -337,17 +337,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -376,17 +376,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -417,17 +417,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -508,17 +508,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -887,39 +887,10 @@
         }
       },
       "permission": "FunctionalLocationImport.View",
-      "route": "fl-import",
       "title": {
         "en": "Functional location import",
         "fa": "ورود مکان‌های عملیاتی"
       }
-    },
-    "redirect /FunctionalLocationImport": {
-      "declared": "/p/fl-import",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/fl-import",
-      "kind": "redirect",
-      "sample": "/FunctionalLocationImport"
-    },
-    "redirect /FunctionalLocationImport/Index": {
-      "declared": "/p/fl-import",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/fl-import",
-      "kind": "redirect",
-      "sample": "/FunctionalLocationImport/Index"
-    },
-    "redirect /FunctionalLocationImport/Upload": {
-      "declared": "/p/fl-import",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/fl-import",
-      "kind": "redirect",
-      "sample": "/FunctionalLocationImport/Upload"
-    },
-    "redirect /fl-import": {
-      "declared": "/p/fl-import",
-      "definition": "fl-import",
-      "goesTo": "/p/fl-import",
-      "kind": "redirect",
-      "sample": "/fl-import"
     }
   },
   "appliers": {},

@@ -256,7 +256,7 @@
           "kind": "text",
           "label": {
             "en": "Plant",
-            "fa": "واحد"
+            "fa": "کارخانه"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -452,7 +452,7 @@
           "kind": "text",
           "label": {
             "en": "Plant",
-            "fa": "واحد"
+            "fa": "کارخانه"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -700,7 +700,7 @@
               "filterable": true,
               "header": {
                 "en": "Plant",
-                "fa": "واحد"
+                "fa": "کارخانه"
               },
               "hidden": false,
               "hideZero": false,
@@ -747,19 +747,11 @@
         }
       },
       "permission": "FunctionalLocation.View",
-      "route": "functional-locations",
       "template": "entity-list",
       "title": {
         "en": "Functional locations",
         "fa": "محل‌های عملکردی"
       }
-    },
-    "redirect /functional-locations": {
-      "declared": "/p/functional-locations",
-      "definition": "functional-locations",
-      "goesTo": "/p/functional-locations",
-      "kind": "redirect",
-      "sample": "/functional-locations"
     }
   },
   "appliers": {},

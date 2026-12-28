@@ -217,8 +217,8 @@ public sealed record DataGridOptions : FrameOptions
     /// <summary>The general look of the list: <c>minimal</c> (icon tools, the filter row behind a button, the page's filters, counts and create button in
     /// the list), <c>embedded</c> (the same tools in a small list beside other parts), <c>collapsible</c> (a one-row strip that starts folded behind the
     /// counts button), <c>toolbar</c> (a one-row bar of actions as wide as its place), <c>facets</c> (a one-row strip whose counts look clickable);
-    /// null or <c>default</c> is the plain list with text buttons.</summary>
-    public string? Variant { get; init; }
+    /// <c>default</c> is the plain list with text buttons.</summary>
+    public string? Variant { get; init; } = "embedded";
     /// <summary>Typed Baseline shared size (<c>sm</c>, <c>md</c> or <c>lg</c>; null keeps default <c>md</c>).</summary>
     public string? Size { get; init; }
     public bool Selectable { get; init; }
@@ -233,8 +233,9 @@ public sealed record DataGridOptions : FrameOptions
     /// <summary>SCRUM-845: keyboard shortcuts of the grid (see <see cref="GridKey"/>); none by default.</summary>
     public IReadOnlyList<GridKey> Keys { get; init; } = [];
     /// <summary>SCRUM-937 (Typed Baseline, audit row G-04): <c>viewport</c> fits the grid to the window (height to the bottom of the window, columns scaled
-    /// to the width); null keeps the baseline: the declared <see cref="Height"/> and column widths.</summary>
-    public string? Fit { get; init; }
+    /// to the width), as every list page does; <c>content</c> keeps the declared <see cref="Height"/> and column widths, as every other look does.</summary>
+    public string? Fit { get => _fit ?? (Variant == Minimal ? "viewport" : null); init => _fit = value; }
+    private readonly string? _fit;
     /// <summary>SCRUM-937 (G-07): clickable count pills in the footer that filter one column; null shows none.</summary>
     public GridFacets? Facets { get; init; }
     /// <summary>The links of the page that stand in the toolbar of this list; null leaves them where the page has them.</summary>

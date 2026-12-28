@@ -76,7 +76,7 @@ public static partial class RecordPosting
         if (leg["stamp"] is { } stamp && !RecordSql.IsName(Str(stamp)))
             errors.InvalidName(l + "/stamp", "stamp is a date field of the balance model.");
         if (leg["refuse"] is { } legRefuse) Refusals(legRefuse, l + "/refuse", legRoots, errors);
-        if (leg["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, l + "/missing", errors);
+        if (leg["missing"] is { } missing) DataSourceDefinitionPart.CheckLabel(missing, l + "/missing", errors);
         if (leg["ledger"] is { } ledger) CheckLedger(ledger, l + "/ledger", legRoots, errors);
     }
 

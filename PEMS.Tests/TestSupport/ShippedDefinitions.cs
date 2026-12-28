@@ -92,7 +92,7 @@ public static class ShippedDefinitions
 
     /// <summary>The payload (the sections) of a sectioned container file, with its shared pieces, named expressions, short members, steps, parts, sources and grants, the titles of its fields and the columns of its adoption written out (SCRUM-1429, SCRUM-1443, SCRUM-1444, SCRUM-1446).</summary>
     public static JsonObject ContainerPayload(string kind, string key, string? folder = null)
-        => Lengthened(kind, key, WithWholeParts(GrantShapes.Whole(StepShapes.Whole(FilteredParts.WholeLists(SharedPieces.Whole((JsonObject)JsonNode.Parse(ContainerText(kind, key, folder))!["payload"]!, [], ShippedDefinitionFiles.Pieces(folder ?? Folder)))))));
+        => Lengthened(kind, key, WithWholeParts(SeedRows.Whole(GrantShapes.Whole(StepShapes.Whole(FilteredParts.WholeLists(SharedPieces.Whole((JsonObject)JsonNode.Parse(ContainerText(kind, key, folder))!["payload"]!, [], ShippedDefinitionFiles.Pieces(folder ?? Folder))))))));
 
     // SCRUM-1446: every short part of the pages written out
     private static JsonObject WithWholeParts(JsonObject node)
@@ -108,9 +108,7 @@ public static class ShippedDefinitions
     {
         Write(payload, DefinitionSections.Expand(kind, key, payload).Definitions.Where(d => d.Made && DefinitionSections.Contained.ContainsKey(d.Pointer.Split('/')[1])).ToList());
         if (kind == DefinitionSections.Model) StandardTexts.WriteOut(payload["fields"]);
-        AdoptedColumns.WriteOut(payload["storage"]?["adopt"] as JsonObject, payload["fields"]);
-        if (kind == DefinitionSections.Model && payload["model"]?["legacy"] is { } model)
-            payload["model"]!["legacy"] = LegacyShapes.OfModel(model.DeepClone(), payload["fields"], key);
+        AdoptedColumns.WriteOut(payload["storage"]?["adopt"] as JsonObject, payload["fields"], payload["storage"]?["changed"]);
         if (kind == DefinitionSections.Flow && payload["legacy"] is { } flow) payload["legacy"] = LegacyShapes.OfFlow(flow.DeepClone(), key);
         return payload;
     }

@@ -334,7 +334,6 @@
       ],
       "letters-to-a-file": {
         "title": { "fa": "خروجی CSV مکاتبات", "en": "Correspondence export (csv)" },
-        "description": { "fa": "ردیف‌های فهرست نامه‌ها با همان فیلترها.", "en": "The rows of the letter list with the same filters." },
         "permission": "Correspondence.View",
         "handler": "file.export",
         "dataSource": "letter-list",
@@ -402,7 +401,6 @@
         "userId": "user",
         "expr": "row.trashed == true or row.purged == true or row.archived == true"
       },
-      "letter-id": { "name": "letterId", "kind": "number", "required": true, "hidden": true },
       "sent-back-with-a-reason": {
         "openIn": "dialog",
         "step": { "id": "letterId", "comment": "reason" },
@@ -437,48 +435,6 @@
       "adopt": {
         "entity": "Letter",
         "table": { "name": "Letters", "key": "LetterId" },
-        "same": [
-          "letter-number",
-          "letter-type",
-          "letter-date",
-          "subject",
-          "status",
-          "priority",
-          "sender",
-          "registered-by",
-          "project",
-          "discipline",
-          "parent-letter",
-          "response-required",
-          "response-due-date",
-          "receiver",
-          "body",
-          "related-document",
-          "receiver-employee",
-          "category",
-          "reference-number",
-          "signed-date",
-          "approved-by",
-          "approved-date",
-          "returned-date",
-          "return-reason",
-          "rejected-date",
-          "reject-reason",
-          "revision-count",
-          "issued-date",
-          "closed-date",
-          "archived-date",
-          "sender-employee",
-          "sender-title",
-          "sender-department",
-          "related-department",
-          "approval-required",
-          "sender-reference",
-          "document-date",
-          "received-date",
-          "receipt-channel",
-          "is-referral"
-        ],
         "columns": {
           "confidentiality": "ConfidentialityLevel",
           "related-mr": "RelatedMRId",
@@ -2395,7 +2351,7 @@
           { "field": "priority", "required": true, "default": "Normal", "maxLength": null },
           { "field": "confidentiality", "name": "confidentialityLevel", "required": true, "default": "Internal", "maxLength": null },
           { "field": "project", "optionsFrom": "letter-compose-projects-opts" },
-          { "field": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "optionsFrom": "letter-compose-disciplines-opts" },
+          { "field": "discipline", "optionsFrom": "letter-compose-disciplines-opts" },
           {
             "field": "related-document",
             "label": { "en": "Related engineering document", "fa": "مدرک مهندسی مرتبط" },
@@ -2477,7 +2433,7 @@
             "visible": "isEmpty(values.returnReason) == false"
           },
           { "field": "subject", "required": true },
-          { "field": "body", "label": { "en": "Body", "fa": "متن نامه" }, "kind": "richText", "uploadUrl": "/a/letter-editor-image", "span": null }
+          { "field": "body", "kind": "richText", "uploadUrl": "/a/letter-editor-image", "span": null }
         ]
       },
       "letter-add-recipient": {
@@ -2501,8 +2457,8 @@
             }
           ]
         },
+        "record": "letterId",
         "fields": [
-          { "use": "letter-id" },
           {
             "name": "recipientType",
             "kind": "select",
@@ -2612,8 +2568,8 @@
             "order": "name"
           }
         },
+        "record": "letterId",
         "fields": [
-          { "use": "letter-id" },
           { "name": "tagId", "label": { "en": "Existing tag", "fa": "برچسب موجود" }, "kind": "select", "optionsFrom": "letter-tag-options-opts" },
           { "name": "newTagName", "label": { "en": "Or a new tag", "fa": "یا برچسب جدید" } },
           {
@@ -2674,11 +2630,8 @@
             }
           ]
         },
-        "fields": [
-          { "use": "letter-id" },
-          { "name": "referralId", "kind": "number", "label": { "en": "Referral", "fa": "ارجاع" }, "required": true, "hidden": true },
-          { "name": "responseNote", "kind": "textArea", "label": { "en": "Response note", "fa": "یادداشت پاسخ" } }
-        ]
+        "record": ["letterId", "referralId"],
+        "fields": [{ "name": "responseNote", "kind": "textArea", "label": { "en": "Response note", "fa": "یادداشت پاسخ" } }]
       },
       "letter-detach-tag": {
         "title": { "en": "Remove the tag", "fa": "حذف برچسب" },
@@ -2701,7 +2654,8 @@
             { "as": "off", "handler": "record.delete", "when": "steps.link.found == 'true'", "recordType": "correspondence.letter-tag", "id": "step:link.id" }
           ]
         },
-        "fields": [{ "use": "letter-id" }, { "name": "tagId", "label": { "en": "Tag", "fa": "برچسب" }, "kind": "number", "required": true, "hidden": true }]
+        "record": ["letterId", "tagId"],
+        "fields": []
       },
       "letter-reassign-approver": {
         "title": { "en": "Reassign the approver", "fa": "تغییر تأییدکننده" },
@@ -2775,8 +2729,8 @@
             "firstWithPermission": "Correspondence.Approve"
           }
         },
+        "record": "letterId",
         "fields": [
-          { "use": "letter-id" },
           { "name": "stepOrder", "kind": "number", "label": { "en": "Step", "fa": "مرحله" }, "required": true, "hidden": true },
           {
             "name": "newApproverUserId",
@@ -2849,10 +2803,10 @@
             }
           ]
         },
+        "record": "letterId",
         "fields": [
-          { "use": "letter-id" },
           { "field": "response-required", "label": { "en": "A response is required", "fa": "نیاز به پاسخ" }, "kind": "switch" },
-          { "field": "response-due-date", "label": { "en": "Response due date", "fa": "سررسید پاسخ" }, "kind": "date" }
+          { "field": "response-due-date", "kind": "date" }
         ]
       },
       "letter-return-revision": {
@@ -2882,10 +2836,8 @@
             }
           ]
         },
-        "fields": [
-          { "use": "letter-id" },
-          { "name": "signedByName", "label": { "en": "Type your full name to sign", "fa": "نام کامل خود را برای امضا بنویسید" }, "required": true }
-        ]
+        "record": "letterId",
+        "fields": [{ "name": "signedByName", "label": { "en": "Type your full name to sign", "fa": "نام کامل خود را برای امضا بنویسید" }, "required": true }]
       },
       "letter-upload-attachment": {
         "title": { "en": "Upload an attachment", "fa": "بارگذاری پیوست" },
@@ -2917,7 +2869,8 @@
             }
           ]
         },
-        "fields": [{ "use": "letter-id" }, { "name": "file", "kind": "file", "required": true }]
+        "record": "letterId",
+        "fields": [{ "name": "file", "kind": "file", "required": true }]
       },
       "letter-refer": {
         "title": { "en": "Refer the letter", "fa": "ارجاع نامه" },
@@ -2949,8 +2902,8 @@
             }
           ]
         },
+        "record": "letterId",
         "fields": [
-          { "use": "letter-id" },
           { "name": "referredToEmployeeId", "kind": "select", "label": { "en": "To (employee)", "fa": "به (کارمند)" }, "searchSource": "Employee" },
           { "name": "referredToDepartmentId", "kind": "select", "label": { "en": "Or to a department", "fa": "یا به واحد" }, "optionsFrom": "letter-departments-opts" },
           { "name": "instructions", "kind": "textArea", "label": { "en": "Instructions", "fa": "دستورالعمل" }, "span": 2 },
@@ -3828,7 +3781,7 @@
         "fields": [
           { "name": "letterId", "kind": "number", "hidden": true },
           { "name": "rowVersion", "label": { "en": "Version", "fa": "نسخه" }, "hidden": true },
-          { "field": "parent-letter", "kind": "number", "label": { "en": "Parent letter", "fa": "نامه‌ی اصلی" }, "hidden": true, "optionsFrom": null },
+          { "field": "parent-letter", "kind": "number", "hidden": true, "optionsFrom": null },
           { "field": "is-referral", "kind": "text", "label": { "en": "Referral", "fa": "ارجاع" }, "hidden": true },
           { "name": "autoSave", "label": { "en": "Saved automatically", "fa": "ذخیره‌ی خودکار" }, "hidden": true },
           { "name": "canManualNumber", "label": { "en": "May set the number", "fa": "مجاز به شماره‌ی دستی" }, "hidden": true },
@@ -3850,7 +3803,6 @@
           },
           {
             "field": "category",
-            "label": { "en": "Category", "fa": "دسته‌بندی" },
             "span": 2,
             "visible": "values.isReferral != 'true'",
             "placeholder": { "en": "Choose a category", "fa": "یک دسته انتخاب کنید" },
@@ -3950,7 +3902,6 @@
           },
           {
             "field": "body",
-            "label": { "en": "Body", "fa": "متن نامه" },
             "kind": "richText",
             "uploadUrl": "/a/letter-editor-image",
             "helpText": { "en": "For a referral, write the instruction to the recipients here.", "fa": "در ارجاع، دستور ارجاع را برای گیرندگان این‌جا بنویسید." }
@@ -3967,14 +3918,13 @@
           { "field": "letter-date", "kind": "date", "span": 2 },
           {
             "field": "reference-number",
-            "label": { "en": "Reference number", "fa": "شماره‌ی ارجاع" },
             "span": 2,
             "helpText": { "en": "The number of the counterparty letter, if any.", "fa": "شماره‌ی نامه‌ی طرف مقابل، در صورت وجود." }
           },
-          { "field": "related-department", "label": { "en": "Related department", "fa": "واحد مرتبط" }, "optionsFrom": "letter-departments-opts", "span": 2 },
+          { "field": "related-department", "optionsFrom": "letter-departments-opts", "span": 2 },
           { "field": "sender-department", "label": { "en": "Sender department", "fa": "واحد فرستنده" }, "optionsFrom": "letter-departments-opts", "span": 2 },
           { "field": "project", "optionsFrom": "letter-compose-projects-opts", "span": 2 },
-          { "field": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "optionsFrom": "letter-compose-disciplines-opts", "span": 2 },
+          { "field": "discipline", "optionsFrom": "letter-compose-disciplines-opts", "span": 2 },
           {
             "field": "related-document",
             "label": { "en": "Related engineering document", "fa": "مدرک مهندسی مرتبط" },
@@ -4558,12 +4508,12 @@
           { "field": "project", "optionsFrom": "dcc-incoming-projects-opts" },
           { "field": "contract", "name": "contractId", "kind": "select", "searchSource": "Contract" },
           { "field": "sender-reference", "label": { "en": "Sender reference number", "fa": "شماره ارجاع فرستنده" }, "maxLength": null },
-          { "field": "receipt-channel", "label": { "en": "Receipt channel", "fa": "کانال دریافت" }, "required": true, "default": "OfficialLetter", "maxLength": null },
+          { "field": "receipt-channel", "required": true, "default": "OfficialLetter", "maxLength": null },
           { "field": "subject", "maxLength": 300, "required": true, "span": 2 },
           { "field": "letter-date", "name": "documentDate", "kind": "date" },
           { "field": "received-date", "label": { "en": "Received date", "fa": "تاریخ دریافت" }, "kind": "date" },
           { "field": "priority", "default": "Normal", "maxLength": null },
-          { "field": "category", "label": { "en": "Category", "fa": "دسته" }, "kind": "text", "optionsFrom": null, "maxLength": null },
+          { "field": "category", "kind": "text", "optionsFrom": null, "maxLength": null },
           {
             "name": "confidentialityLevel",
             "kind": "select",
@@ -4571,7 +4521,7 @@
             "default": "Internal",
             "options": { "of": "correspondence.letter.confidentiality", "only": ["public", "internal", "confidential"] }
           },
-          { "field": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "optionsFrom": "dcc-incoming-disciplines-opts" },
+          { "field": "discipline", "optionsFrom": "dcc-incoming-disciplines-opts" },
           {
             "field": "parent-letter",
             "label": { "en": "In reply to (letter id)", "fa": "در پاسخ به (شناسه نامه)" },
@@ -4581,13 +4531,7 @@
           },
           { "name": "summary", "kind": "textArea", "span": 2 },
           { "field": "response-required", "label": { "en": "A response is required", "fa": "نیاز به پاسخ" }, "kind": "switch" },
-          {
-            "field": "response-due-date",
-            "label": { "en": "Response due date", "fa": "سررسید پاسخ" },
-            "kind": "date",
-            "requiredWhen": "values.responseRequired == 'true'",
-            "visible": "values.responseRequired == 'true'"
-          },
+          { "field": "response-due-date", "kind": "date", "requiredWhen": "values.responseRequired == 'true'", "visible": "values.responseRequired == 'true'" },
           { "name": "ownerEmployeeId", "kind": "select", "label": { "en": "Owner", "fa": "مسئول" }, "searchSource": "Employee" },
           {
             "name": "ccEmployeeIds",
@@ -4766,15 +4710,9 @@
                   "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" }
                 },
                 { "key": "project", "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" } },
-                { "key": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" } },
-                { "key": "category", "label": { "en": "Category", "fa": "دسته‌بندی" }, "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" } },
-                {
-                  "key": "responseRequired",
-                  "type": "bool",
-                  "section": { "en": "Response & signature", "fa": "پاسخ و امضا" },
-                  "sectionIcon": "bi-clock",
-                  "label": { "en": "Response required", "fa": "نیازمند پاسخ" }
-                },
+                { "key": "discipline", "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" } },
+                { "key": "category", "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" } },
+                { "key": "responseRequired", "type": "bool", "section": { "en": "Response & signature", "fa": "پاسخ و امضا" }, "sectionIcon": "bi-clock" },
                 {
                   "key": "responseDue",
                   "type": "date",
@@ -4802,7 +4740,6 @@
                 },
                 {
                   "key": "relatedDocument",
-                  "label": { "en": "Related document", "fa": "مدرک مرتبط" },
                   "hrefTemplate": "/p/eng-doc-details?id={{relatedDocumentId}}",
                   "section": { "en": "Links & tags", "fa": "پیوندها و برچسب‌ها" },
                   "sectionIcon": "bi-link-45deg"
@@ -5174,12 +5111,7 @@
               "id": "head",
               "record": "/d/letter-history-head",
               "inputId": "letter-history-head",
-              "fields": [
-                { "key": "number", "label": { "en": "Letter no.", "fa": "شماره نامه" } },
-                { "key": "subject", "wide": true },
-                "status",
-                { "key": "confidentiality", "label": { "en": "Confidentiality", "fa": "محرمانگی" } }
-              ]
+              "fields": [{ "key": "number", "label": { "en": "Letter no.", "fa": "شماره نامه" } }, { "key": "subject", "wide": true }, "status", "confidentiality"]
             },
             { "id": "h-viewed", "blocks": [{ "level": 6, "text": { "en": "Who viewed the letter", "fa": "چه کسانی نامه را دیده‌اند" } }] },
             { "id": "viewed", "component": "def:letter-history-viewed", "inputs": { "asked": "?f.id={{params.id|url}}" } },
@@ -5208,7 +5140,6 @@
         "permission": "Correspondence.View",
         "args": {
           "url": "/d/letter-report",
-          "idField": "id",
           "rowId": "1",
           "tiles": [
             { "key": "received", "label": { "en": "Received", "fa": "دریافت‌شده" }, "icon": "bi-inbox" },
@@ -5218,7 +5149,7 @@
             { "key": "overdueReferrals", "label": { "en": "Overdue referrals", "fa": "ارجاع‌های عقب‌افتاده" }, "icon": "bi-exclamation-triangle", "tone": "danger" },
             { "key": "completedReferrals", "label": { "en": "Completed referrals", "fa": "ارجاع‌های انجام‌شده" }, "icon": "bi-check-circle", "tone": "success" },
             { "key": "avgReferralDays", "label": { "en": "Average referral time (days)", "fa": "میانگین زمان ارجاع (روز)" }, "icon": "bi-clock" },
-            { "key": "responseRequired", "label": { "en": "Response required", "fa": "نیازمند پاسخ" }, "icon": "bi-reply" },
+            { "key": "responseRequired", "label": { "en": "Response required", "fa": "نیاز به پاسخ" }, "icon": "bi-reply" },
             { "key": "avgResponseDays", "label": { "en": "Average response time (days)", "fa": "میانگین زمان پاسخ (روز)" }, "icon": "bi-hourglass-split" },
             { "key": "openOverdue", "label": { "en": "Open and overdue", "fa": "بی‌پاسخ و معوق" }, "icon": "bi-alarm", "tone": "danger" },
             { "key": "onTimePercent", "label": { "en": "On-time rate (%)", "fa": "درصد به‌موقع" }, "icon": "bi-speedometer2", "tone": "success" }
@@ -6202,6 +6133,12 @@
               "groupBy": "sender",
               "measures": [{ "name": "count", "fn": "count" }]
             }
+          },
+          "report-correspondence-top-tags": {
+            "title": { "en": "Top Tags", "fa": "برچسب‌های پرکاربرد" },
+            "source": "report-correspondence-top-tags-counts",
+            "args": { "use": "correspondence.asked" },
+            "stages": [{ "sort": ["-count"] }, { "limit": 10 }, { "select": { "name": "tagName", "number": "count" } }]
           }
         }
       }
@@ -6425,64 +6362,6 @@
           { "select": { "id": "id", "when": "when", "actor": "actor", "category": "categoryText", "event": "eventText", "detail": "detail" } }
         ]
       },
-      "letter-print": {
-        "title": { "fa": "نامه برای چاپ", "en": "Letter to print" },
-        "description": { "fa": "یک ردیف با متن‌های PDF نامه.", "en": "One row with the texts of the letter's PDF." },
-        "permission": "Correspondence.View",
-        "fields": [
-          "id",
-          "letter-number",
-          "letter-date",
-          "reference-number",
-          "category",
-          "subject",
-          "body",
-          "sender",
-          "receiver",
-          "sender-employee",
-          "senderTitle",
-          "sender-department",
-          "signed-by",
-          "signed-date",
-          "confidentiality",
-          "priority"
-        ],
-        "where": { "id": "param:id", "is-active": true },
-        "lookups": { "senderName": "sender-employee.{first-name} {last-name}", "senderDepartment": "sender-department.{name}" },
-        "counts": [
-          {
-            "name": "toNames",
-            "recordType": "correspondence.letter-recipient",
-            "parent": "letter",
-            "measure": "list",
-            "text": "{employee.first-name} {employee.last-name} {department.name} {external-name}",
-            "separator": "، ",
-            "where": { "type": "To" }
-          },
-          {
-            "name": "cc",
-            "recordType": "correspondence.letter-recipient",
-            "parent": "letter",
-            "measure": "list",
-            "text": "{employee.first-name} {employee.last-name} {department.name} {external-name}",
-            "separator": "، ",
-            "where": { "type": "Cc" }
-          }
-        ],
-        "computed": [
-          { "name": "to", "expression": "given(row.toNames, row.receiver)" },
-          {
-            "name": "from",
-            "expression": "if(isEmpty(row.senderName), row.sender, row.senderName + if(isEmpty(row['sender-title']), '', ' - ' + row['sender-title']) + if(isEmpty(row.senderDepartment), '', ' (' + row.senderDepartment + ')'))"
-          },
-          {
-            "name": "signed",
-            "expression": "if(isEmpty(row['signed-by']), null, row['signed-by'] + ' ' + if(isEmpty(row['signed-date']), '', left(row['signed-date'], 10)))"
-          },
-          { "name": "printed", "expression": "now()" }
-        ],
-        "as": { "number": "letter-number", "date": "letter-date", "reference": "reference-number" }
-      },
       "letter-compose-user": {
         "title": { "fa": "نویسنده‌ی نامه", "en": "Author of the letter" },
         "description": { "fa": "نام، سمت و واحد کاربر برای سربرگ فرم نگارش.", "en": "The name, position and department of the user for the head of the compose form." },
@@ -6544,6 +6423,190 @@
         "provider": "record-options",
         "recordType": "organization.department",
         "label": "name"
+      },
+      "letter-pdf": {
+        "title": { "en": "Letter PDF", "fa": "PDF نامه" },
+        "description": { "en": "PDF layout of a letter (the PDF engine)", "fa": "قالب PDF نامه (موتور PDF)" },
+        "kind": "provider",
+        "provider": "pdf",
+        "datasets": { "letter": { "source": "letter-print", "args": { "id": "param:id" }, "required": true } },
+        "layout": {
+          "page": { "size": "A4", "margin": 2, "fontSize": 11 },
+          "direction": "auto",
+          "header": [
+            {
+              "type": "row",
+              "items": [
+                {
+                  "width": 3,
+                  "blocks": [
+                    { "type": "heading", "text": "{{site.name}}", "size": 16 },
+                    { "type": "text", "text": "{{site.address}}", "size": 9 },
+                    { "type": "text", "text": "{{site.contact}}", "size": 9 }
+                  ]
+                },
+                {
+                  "fixedWidth": 190,
+                  "align": "end",
+                  "blocks": [
+                    { "type": "text", "text": { "en": "No: {{letter.number}}", "fa": "شماره: {{letter.number}}" }, "bold": true },
+                    { "type": "text", "text": { "en": "Date: {{letter.date}}", "fa": "تاریخ: {{letter.date}}" } },
+                    { "type": "text", "text": { "en": "Ref: {{letter.reference}}", "fa": "ارجاع: {{letter.reference}}" }, "showWhen": "letter.reference" },
+                    { "type": "text", "text": { "en": "Category: {{letter.category}}", "fa": "دسته: {{letter.category}}" }, "showWhen": "letter.category" }
+                  ]
+                }
+              ]
+            },
+            { "type": "line", "thickness": 1.5, "paddingTop": 6 }
+          ],
+          "body": [
+            {
+              "type": "keyValue",
+              "labelWidth": 1,
+              "valueWidth": 7,
+              "rows": [
+                { "label": { "en": "From:", "fa": "از:" }, "value": "{{letter.from}}" },
+                { "label": { "en": "To:", "fa": "به:" }, "value": "{{letter.to}}" },
+                { "label": { "en": "Cc:", "fa": "رونوشت:" }, "value": "{{letter.cc}}" }
+              ]
+            },
+            {
+              "type": "text",
+              "text": { "en": "Subject: {{letter.subject}}", "fa": "موضوع: {{letter.subject}}" },
+              "bold": true,
+              "size": 12,
+              "paddingTop": 8,
+              "paddingBottom": 8
+            },
+            { "type": "html", "text": "{{letter.body}}", "paddingTop": 4 },
+            { "type": "spacer", "height": 28 },
+            { "type": "text", "text": "{{letter.senderName}}", "bold": true },
+            { "type": "text", "text": "{{letter.senderTitle}}" },
+            { "type": "text", "text": "{{letter.senderDepartment}}" },
+            { "type": "text", "text": { "en": "Signed: {{letter.signed}}", "fa": "امضا: {{letter.signed}}" }, "size": 9, "paddingTop": 4, "showWhen": "letter.signed" }
+          ],
+          "footer": [
+            {
+              "type": "row",
+              "items": [
+                {
+                  "width": 1,
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "Confidentiality: {{letter.confidentiality}}  |  Priority: {{letter.priority}}",
+                        "fa": "محرمانگی: {{letter.confidentiality}}  |  اولویت: {{letter.priority}}"
+                      },
+                      "size": 8
+                    }
+                  ]
+                },
+                { "width": 1, "align": "end", "blocks": [{ "type": "text", "text": "{{letter.printed}}", "size": 8 }, { "type": "pageNumber", "size": 8 }] }
+              ]
+            }
+          ]
+        },
+        "fileName": "{{letter.number}}",
+        "disposition": "attachment"
+      },
+      "eng-doc-letters": {
+        "title": { "en": "Related letters", "fa": "مکاتبات مرتبط" },
+        "permission": "EngineeringDocuments.View",
+        "opensRows": true,
+        "fields": ["id", "letter-type", "letter-number", "subject", "letter-date", "status"],
+        "where": {
+          "related-document": "param:id",
+          "is-active": true,
+          "$when": [
+            {
+              "without": "EngineeringDocuments.ViewAllDisciplines",
+              "where": {
+                "$or": [
+                  { "related-document.discipline": "$userDisciplines" },
+                  { "related-document.discipline": null },
+                  { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
+                ]
+              }
+            }
+          ]
+        },
+        "sort": ["-letter-date"],
+        "computed": [
+          { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
+          { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
+        ],
+        "as": { "type": "letter-type", "number": "letter-number", "date": "letter-date" }
+      },
+      "vdr-letters": {
+        "title": { "en": "Related letters", "fa": "مکاتبات مرتبط" },
+        "permission": "VDR.View",
+        "opensRows": true,
+        "fields": ["letter-type", "letter-number", "subject", "letter-date", "status"],
+        "where": { "related-document": "param:id", "is-active": true },
+        "sort": ["-letter-date"],
+        "computed": [
+          { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
+          { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
+        ]
+      },
+      "letter-print": {
+        "title": { "fa": "نامه برای چاپ", "en": "Letter to print" },
+        "description": { "fa": "یک ردیف با متن‌های PDF نامه.", "en": "One row with the texts of the letter's PDF." },
+        "permission": "Correspondence.View",
+        "fields": [
+          "id",
+          "letter-number",
+          "letter-date",
+          "reference-number",
+          "category",
+          "subject",
+          "body",
+          "sender",
+          "receiver",
+          "sender-employee",
+          "senderTitle",
+          "sender-department",
+          "signed-by",
+          "signed-date",
+          "confidentiality",
+          "priority"
+        ],
+        "where": { "id": "param:id", "is-active": true },
+        "lookups": { "senderName": "sender-employee.{first-name} {last-name}", "senderDepartment": "sender-department.{name}" },
+        "counts": [
+          {
+            "name": "toNames",
+            "recordType": "correspondence.letter-recipient",
+            "parent": "letter",
+            "measure": "list",
+            "text": "{employee.first-name} {employee.last-name} {department.name} {external-name}",
+            "separator": "، ",
+            "where": { "type": "To" }
+          },
+          {
+            "name": "cc",
+            "recordType": "correspondence.letter-recipient",
+            "parent": "letter",
+            "measure": "list",
+            "text": "{employee.first-name} {employee.last-name} {department.name} {external-name}",
+            "separator": "، ",
+            "where": { "type": "Cc" }
+          }
+        ],
+        "computed": [
+          { "name": "to", "expression": "given(row.toNames, row.receiver)" },
+          {
+            "name": "from",
+            "expression": "if(isEmpty(row.senderName), row.sender, row.senderName + if(isEmpty(row['sender-title']), '', ' - ' + row['sender-title']) + if(isEmpty(row.senderDepartment), '', ' (' + row.senderDepartment + ')'))"
+          },
+          {
+            "name": "signed",
+            "expression": "if(isEmpty(row['signed-by']), null, row['signed-by'] + ' ' + if(isEmpty(row['signed-date']), '', left(row['signed-date'], 10)))"
+          },
+          { "name": "printed", "expression": "now()" }
+        ],
+        "as": { "number": "letter-number", "date": "letter-date", "reference": "reference-number" }
       }
     },
     "actions": {
@@ -6593,7 +6656,7 @@
         "columns": [
           { "field": "when", "header": { "en": "Timestamp", "fa": "زمان" }, "format": "yyyy-MM-dd HH:mm:ss" },
           { "field": "actor", "header": { "en": "Actor", "fa": "عامل" } },
-          { "field": "category", "header": { "en": "Category", "fa": "دسته" } },
+          "category",
           { "field": "event", "header": { "en": "Event", "fa": "رویداد" } },
           { "field": "detail", "header": { "en": "Detail", "fa": "جزئیات" } }
         ]
@@ -6604,86 +6667,6 @@
         "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." },
         "redirect": "/p/letter-details?id={id}",
         "step": "submit"
-      },
-      "letter-mark-recipient-read": {
-        "title": { "en": "Mark a recipient as read", "fa": "علامت خوانده‌شدن گیرنده" },
-        "permission": "Correspondence.View",
-        "success": { "en": "Done.", "fa": "انجام شد." },
-        "redirect": "/p/letter-details?id={letterId}",
-        "steps": [
-          {
-            "as": "mine",
-            "handler": "record.read",
-            "recordType": "correspondence.letter-recipient",
-            "match": { "id": "recipientId" },
-            "where": { "employee": "$userEmployee" },
-            "optional": true,
-            "values": { "recipientId": "field:letterRecipientId" }
-          },
-          {
-            "as": "read",
-            "handler": "record.update",
-            "when": "steps.mine.found == 'true'",
-            "recordType": "correspondence.letter-recipient",
-            "id": "step:mine.id",
-            "map": ["isRead"],
-            "defaults": { "read-date": "$now" },
-            "values": { "isRead": "literal:true" }
-          }
-        ]
-      },
-      "letter-mark-referral-read": {
-        "title": { "en": "Mark a referral as read", "fa": "علامت خوانده‌شدن ارجاع" },
-        "permission": "Correspondence.View",
-        "success": { "en": "Done.", "fa": "انجام شد." },
-        "redirect": "/p/letter-details?id={letterId}",
-        "steps": [
-          {
-            "as": "ref",
-            "handler": "record.read",
-            "recordType": "correspondence.letter-referral",
-            "id": "field:referralId",
-            "missing": { "fa": "ارجاع یافت نشد.", "en": "The referral was not found." }
-          },
-          {
-            "as": "read",
-            "handler": "record.update",
-            "recordType": "correspondence.letter-referral",
-            "id": "field:referralId",
-            "map": ["isRead"],
-            "defaults": { "read-date": "$now" },
-            "values": { "isRead": "literal:true" }
-          },
-          {
-            "as": "begun",
-            "handler": "record.update",
-            "when": "steps.ref.status == 'Pending'",
-            "recordType": "correspondence.letter-referral",
-            "id": "field:referralId",
-            "map": ["status"],
-            "values": { "status": "literal:InProgress" }
-          },
-          { "as": "told", "handler": "notification.read", "id": "step:ref.letter", "relatedType": ["Letter", "model:correspondence.letter"] }
-        ]
-      },
-      "letter-remove-attachment": {
-        "title": { "en": "Remove a file from the letter", "fa": "حذف پیوست نامه" },
-        "description": { "en": "Remove a file from a letter that is still being written", "fa": "حذف پیوست از نامه‌ای که هنوز در حال نگارش است" },
-        "permission": "Correspondence.Create",
-        "success": { "en": "The file was removed.", "fa": "پیوست حذف شد." },
-        "redirect": "/p/letter-details?id={letterId}",
-        "steps": [
-          {
-            "as": "file",
-            "handler": "record.read",
-            "recordType": "correspondence.letter-attachment",
-            "match": { "id": "attachmentId", "letter": "letterId" },
-            "where": { "is-active": true },
-            "missing": { "fa": "پیوست یافت نشد.", "en": "The attachment was not found." },
-            "values": { "attachmentId": "field:attachmentId", "letterId": "field:letterId" }
-          },
-          { "as": "off", "handler": "record.delete", "recordType": "correspondence.letter-attachment", "id": "field:attachmentId", "deactivate": true, "gate": "remove" }
-        ]
       }
     }
   }

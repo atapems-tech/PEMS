@@ -1337,18 +1337,10 @@
         "Instance \"t-transmittals\": the record cannot be read here.": true,
         "Instance \"t-work-orders\": the record cannot be read here.": true
       },
-      "route": "home",
       "title": {
         "en": "Dashboard",
         "fa": "داشبورد"
       }
-    },
-    "redirect /home": {
-      "declared": "/p/home",
-      "definition": "home",
-      "goesTo": "/p/home",
-      "kind": "redirect",
-      "sample": "/home"
     }
   },
   "appliers": {},

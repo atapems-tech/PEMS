@@ -5,15 +5,7 @@
   "version": 1,
   "title": { "fa": "ثبت‌نام مسابقات و کلاس‌ها", "en": "Contest and class registration" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "sport-registration",
-      "titleField": "person-name",
-      "legacy": {
-        "choices": [{ "column": "disciplineId", "field": "discipline", "recordType": "services-sport-discipline", "value": "code" }],
-        "views": [{ "key": "services-sport-registration", "columns": { "disciplineName": "discipline" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "sport-registration", "titleField": "person-name" },
     "fields": [
       { "slug": "activity", "type": "lookup", "required": true, "target": "services.sport-activity-plan" },
       { "slug": "person-name", "title": { "fa": "شرکت‌کننده", "en": "Participant" }, "maxLength": 100, "required": true },
@@ -99,12 +91,6 @@
         "map": ["accepted", "note"]
       },
       "services.sport-registration.create": { "title": { "fa": "افزودن ردیف: ثبت‌نام مسابقات و کلاس‌ها", "en": "Add a row: Contest and class registration" }, "description": null, "redirectBack": true },
-      "services.sport-registration.delete": {
-        "title": { "fa": "حذف ردیف: ثبت‌نام مسابقات و کلاس‌ها", "en": "Delete a row: Contest and class registration" },
-        "description": null,
-        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
-        "redirectBack": true
-      },
       "services.sport-registration.edit": { "title": { "fa": "ویرایش ردیف: ثبت‌نام مسابقات و کلاس‌ها", "en": "Edit a row: Contest and class registration" }, "description": null, "redirectBack": true }
     }
   }

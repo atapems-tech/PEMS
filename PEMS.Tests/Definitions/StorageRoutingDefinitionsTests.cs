@@ -77,12 +77,4 @@ public sealed class StorageRoutingDefinitionsTests
         var refused = await new OperationInvokeAction(scopes, Operations).ExecuteAsync(Run("storage-routing-create", ["Planner"], ("module", "VDR"), ("storageProviderId", "3"), ("isEnabled", "true")), CancellationToken.None);
         Assert.False(refused.Ok);
     }
-
-    [Theory]
-    [InlineData("Admin/StorageRouting")]
-    [InlineData("Admin/StorageRouting/Edit/4")]
-    public void The_address_of_the_deleted_controller_still_reaches_the_page(string oldAddress)
-    {
-        Assert.Equal("/p/storage-routing", ShippedRouteTable.Resolve(oldAddress));   // SCRUM-1231
-    }
 }

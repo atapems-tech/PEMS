@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "پاسخ پرسش‌ها", "en": "Survey answers" },
   "payload": {
-    "model": {
-      "module": "survey",
-      "slug": "answer",
-      "titleField": "comment",
-      "legacy": { "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }] }
-    },
+    "model": { "module": "survey", "slug": "answer", "titleField": "comment" },
     "shared": {
       "score-measures": [
         { "name": "answers", "fn": "count" },

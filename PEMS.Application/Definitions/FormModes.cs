@@ -29,8 +29,8 @@ public static class FormModes
         return parameters is not null && parameters.TryGetValue("id", out var id) && !string.IsNullOrWhiteSpace(id) ? Edit : Create;
     }
 
-    /// <summary>The merged key and the mode an old <c>{base}-create</c> / <c>{base}-edit</c> key stands for; false for any other key.</summary>
-    public static bool TryOldKey(string key, out string mergedKey, out string mode)
+    /// <summary>The form and the mode the key <c>{form}-create</c> or <c>{form}-edit</c> of a link stands for; false for any other key.</summary>
+    public static bool TryModeKey(string key, out string mergedKey, out string mode)
     {
         var m = OldKey.Match(key ?? "");
         mergedKey = m.Success ? m.Groups["base"].Value : "";

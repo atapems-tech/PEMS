@@ -24,7 +24,6 @@
       "adopt": {
         "entity": "Discipline",
         "table": { "name": "Disciplines", "key": "DisciplineId" },
-        "same": ["name", "code", "description", "import-aliases", "transmittal-code"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -202,7 +201,6 @@
       "disciplines-details": {
         "title": { "en": "Disciplines details", "fa": "جزئیات دیسیپلین‌ها" },
         "template": "entity-details",
-        "route": null,
         "args": {
           "id": "disciplines-record",
           "url": "/d/disciplines-grid",
@@ -233,6 +231,15 @@
       "label": "name",
       "subLabel": ["code"],
       "url": "/p/disciplines-details?id={id}"
+    },
+    "sources": {
+      "skills-discipline-id-options": {
+        "title": { "en": "Discipline options", "fa": "گزینه‌های دیسیپلین" },
+        "description": { "en": "Choices for discipline", "fa": "گزینه‌ها برای دیسیپلین" },
+        "kind": "provider",
+        "provider": "record-options",
+        "label": "name"
+      }
     }
   }
 }

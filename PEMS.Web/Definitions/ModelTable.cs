@@ -56,7 +56,7 @@ public sealed record ModelTable(string Module, string Slug, IReadOnlyList<ModelF
             .Where(i => i.Fields.Count > 0).ToList();
         return new ModelTable(module, slug, fields, indexes, version)
         {
-            Legacy = ModelLegacy.Parse(payload["legacy"]), Adopted = payload["adopt"] is JsonObject, Changed = FieldChange.Of(payload), Payload = payload,
+            Adopted = payload["adopt"] is JsonObject, Changed = FieldChange.Of(payload), Payload = payload,
         };
     }
 
@@ -81,9 +81,6 @@ public sealed record ModelTable(string Module, string Slug, IReadOnlyList<ModelF
 
     /// <summary>The name (no brackets) of the column of a field: its slug, in an adopted table <see cref="ModelSql.OwnColumn"/>.</summary>
     public string ColumnOf(string field) => Adopted ? ModelSql.OwnColumn(field) : field;
-
-    /// <summary>The record type table this model takes over once, or null.</summary>
-    public ModelLegacy? Legacy { get; init; }
 
     /// <summary>The model adopts a table that is not its own; <see cref="Fields"/> then holds only the fields with a column of their own in it.</summary>
     public bool Adopted { get; init; }

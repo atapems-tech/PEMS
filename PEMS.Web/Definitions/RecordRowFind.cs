@@ -48,7 +48,7 @@ public static class RecordRowFind
         {
             object? result;
             try { result = ExpressionCompiler.Compile(Str(node) ?? "", ParamRoots).Evaluate(context); }
-            catch (ExpressionException) { return null; }
+            catch (ExpressionException broken) { BrokenConditions.Told(broken); return null; }
             if (RecordPosting.Text(result) is { Length: > 0 } text) asked.Add(new(name, text));
         }
         return asked;

@@ -151,14 +151,12 @@ public sealed class ModelWorkflowRuntimeTests
     }
 
     [Fact]
-    public void A_workflow_of_the_old_shape_is_no_definition_any_more_and_does_not_run()
+    public void A_workflow_of_the_old_shape_is_no_definition_any_more()
     {
         const string old = """{ "module": "Desk", "context": "Review", "stages": [] }""";
-        var kind = new WorkflowDefinitionKind();
+        var kind = new WorkflowDefinitionPart();
         Assert.Empty(kind.Validate(Workflow, new DefinitionLimits()));   // the engine reads what the kind accepts
         Assert.Contains(kind.Validate(old, new DefinitionLimits()), e => e.Pointer == "/statuses" && e.Code == "required");
-        Assert.True(kind.Runs("desk.ticket", Workflow));
-        Assert.False(kind.Runs("desk-review", old));
     }
 
     private sealed class Store(params PublishedDefinition[] definitions) : IDefinitionStore

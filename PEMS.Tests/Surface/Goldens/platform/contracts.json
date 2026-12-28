@@ -60,7 +60,7 @@
               "filterable": true,
               "header": {
                 "en": "Contract no",
-                "fa": "شماره قرارداد"
+                "fa": "شماره‌ی قرارداد"
               },
               "hidden": false,
               "hideZero": false,
@@ -296,7 +296,7 @@
               "filterable": true,
               "header": {
                 "en": "Contract no",
-                "fa": "شماره قرارداد"
+                "fa": "شماره‌ی قرارداد"
               },
               "hidden": false,
               "hideZero": false,
@@ -493,18 +493,10 @@
         }
       },
       "permission": "Contracts.View",
-      "route": "contracts",
       "title": {
         "en": "Contracts",
         "fa": "قراردادها"
       }
-    },
-    "redirect /contracts": {
-      "declared": "/p/contracts",
-      "definition": "contracts",
-      "goesTo": "/p/contracts",
-      "kind": "redirect",
-      "sample": "/contracts"
     }
   },
   "appliers": {},

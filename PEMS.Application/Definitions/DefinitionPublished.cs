@@ -9,7 +9,7 @@ public interface IDefinitionPublished
 }
 
 /// <summary>What follows a publish, a rollback or an undo once it is final, told once with everything that differs (<see cref="DefinitionMembers.Changed"/>),
-/// by old kind and key. A change set tells it after its transaction committed, never inside it (a hook may open its own connection) and not at all when the set
+/// by kind and key. A change set tells it after its transaction committed, never inside it (a hook may open its own connection) and not at all when the set
 /// failed.</summary>
 public interface IDefinitionsChanged
 {

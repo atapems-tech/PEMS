@@ -13,27 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "TableExtractionRows", "key": "TableExtractionRowId" },
-        "same": [
-          "tag-number",
-          "description",
-          "junction-box",
-          "terminal",
-          "cable-no",
-          "marshalling-cabinet",
-          "marshalling-terminal",
-          "system-cabinet",
-          "io-card",
-          "io-channel",
-          "io-address",
-          "dcs-tag-no",
-          "loop-no",
-          "system",
-          "signal-class",
-          "remarks",
-          "match-status",
-          "review-comment",
-          "reviewed-by"
-        ],
         "columns": {
           "batch": "TableExtractionBatchId",
           "raw-extra": "RawExtraJson",
@@ -92,9 +71,9 @@
         "columns": [
           { "key": "tag", "width": null },
           { "key": "description", "width": 260 },
-          { "key": "junctionBox", "width": 120, "header": { "en": "Junction Box", "fa": "جانکشن باکس" } },
+          { "key": "junctionBox", "width": 120 },
           { "key": "cableNo", "header": { "en": "Cable No", "fa": "شماره کابل" } },
-          { "key": "dcsTagNo", "header": { "en": "Dcs Tag", "fa": "تگ DCS" } },
+          "dcsTagNo",
           { "key": "matchStatusText", "width": 160, "header": { "en": "Status", "fa": "وضعیت" } },
           { "key": "equipment", "sortable": false, "filterable": false, "width": null },
           { "key": "instrument", "sortable": false, "filterable": false }
@@ -137,6 +116,34 @@
           ],
           "bulkPosition": "bottom",
           "viewsKey": null
+        }
+      }
+    },
+    "sources": {
+      "table-extraction-batch-rows": {
+        "title": { "en": "Review rows", "fa": "ردیف‌های بازبینی" },
+        "permission": "TableExtraction.View",
+        "opensRows": true,
+        "fields": ["id", "tag-number", "description", "junctionBox", "cableNo", "dcsTagNo", "matchStatus", "equipment", "instrument"],
+        "search": ["tag-number", "description", "junction-box", "cable-no", "dcs-tag-no"],
+        "where": { "batch": "param:batchId" },
+        "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }],
+        "orderBy": [{ "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'" }],
+        "sort": ["tag-number"],
+        "computed": [
+          { "name": "reviewed", "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'" },
+          { "name": "instrumentNo", "expression": "if(isEmpty(row.instrument), '', '#' + text(row.instrument))" },
+          { "name": "canConfirm", "expression": "row['match-status'] == 'MatchedNoInstrument' or row['match-status'] == 'MatchedHasInstrument'" },
+          { "name": "canLink", "expression": "row['match-status'] == 'Unmatched'" },
+          { "name": "matchStatusText", "expression": "row['match-status']", "texts": "ai.table-row.match-status" }
+        ],
+        "as": {
+          "tableExtractionRowId": "id",
+          "tag": "tag-number",
+          "matchedEquipmentId": "equipment",
+          "equipment": "equipmentTag",
+          "resultInstrumentId": "instrument",
+          "instrument": "instrumentNo"
         }
       }
     }

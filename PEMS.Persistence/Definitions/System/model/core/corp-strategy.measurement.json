@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "measurement", "titleField": "indicator-code", "legacy": true },
+    "model": { "module": "corp-strategy", "slug": "measurement", "titleField": "indicator-code" },
     "shared": {
       "scores-of-the-year": {
         "measures": [{ "name": "achievement", "fn": "avg", "field": "achievement" }, { "name": "score", "fn": "avg", "field": "weighted-score" }],
@@ -142,7 +142,7 @@
           { "key": "indicatorCode", "header": { "fa": "شاخص", "en": "Indicator" } },
           { "key": "periodYear", "width": 80 },
           { "key": "quarter", "width": 70 },
-          { "key": "achievement", "header": { "fa": "تحقق (درصد)", "en": "Achievement (%)" } }
+          "achievement"
         ],
         "width": 110,
         "args": { "id": "corp-strategy-proposals" },
@@ -259,7 +259,7 @@
             { "id": "corrective-action", "component": "def:corp-strategy-corrective-action-grid", "inputs": { "asked": "?f.measurementId={{params.id|url}}" } },
             {
               "id": "corrective-action-new",
-              "blocks": [{ "href": "/f/corp-strategy-corrective-action?measurementId={{params.id|url}}", "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" } }]
+              "blocks": [{ "href": "/f/corp-strategy-corrective-action?measurement={{params.id|url}}", "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" } }]
             }
           ]
         }

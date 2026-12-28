@@ -42,7 +42,7 @@ public sealed partial class DefinitionService
         for (var i = 0; i < items.Count; i++)
         {
             var row = rows.GetValueOrDefault((items[i].AppKey, items[i].Kind, items[i].Key));
-            if (await IsHereAsync(row, items[i], shipped, ct)) continue;
+            if (IsHere(row, items[i], shipped)) continue;
             if (row != null && OpenDraft(row) != null)
                 errors.Add(Err($"/items/{i}/key", "draft-exists", "Def_Err_DraftExists",
                     "This definition has an open draft; publish or discard it first.", "این تعریف پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید."));
@@ -104,19 +104,13 @@ public sealed partial class DefinitionService
     /// True when an import of <paramref name="item"/> would bring nothing: the open draft or what is served already is as the item, or (for the
     /// product's own package) the item is the shipped version the customer changed.
     /// </summary>
-    private async Task<bool> IsHereAsync(Definition? row, DefinitionPackageItem item, bool shipped, CancellationToken ct)
+    private static bool IsHere(Definition? row, DefinitionPackageItem item, bool shipped)
     {
         var hash = Hash(item.PayloadJson);
         bool Is(DefinitionVersion? v) => v?.ContentHash == hash
             && (v.TitleJson is null || SameTexts(v.TitleJson, v.DescriptionJson, item.TitleJson, item.DescriptionJson));
         if (row != null && OpenDraft(row) is { } draft) return Is(draft) || Is(ProductOf(row, draft));
         if (row != null && shipped && row.IsCustomized && Is(ShippedOf(row))) return true;
-        if (await HolderAsync(item.AppKey, item.Kind, item.Key, ct) is { } held)
-        {
-            var now = (await ExportHeldAsync(held, null, ct)).Value?.Items[0];
-            if (now?.ContentHash == hash && SameTexts(now.TitleJson, now.DescriptionJson, item.TitleJson, item.DescriptionJson)) return true;
-            if (!held.SameRow) return false;   // what is served is in the container, not in the row
-        }
         return row?.PublishedVersion?.ContentHash == hash && SameTexts(row.TitleJson, row.DescriptionJson, item.TitleJson, item.DescriptionJson);
     }
 
@@ -127,7 +121,7 @@ public sealed partial class DefinitionService
     {
         var item = items[i];
         var at = $"/items/{i}";
-        if (!Known(item.Kind)) errors.Add(UnknownKind(at + "/kind", item.Kind));
+        if (!DefinitionSections.IsContainerKind(item.Kind)) errors.Add(UnknownKind(at + "/kind", item.Kind));
         if (item.Key.Length is 0 or > 200 || !KeyPattern.IsMatch(item.Key))
             errors.Add(Err(at + "/key", "invalid-key", "Def_Err_InvalidKey", "The key is not valid.", "کلید معتبر نیست."));
         if (item.AppKey.Length is 0 or > 100 || !AppKeyPattern.IsMatch(item.AppKey))
@@ -140,7 +134,7 @@ public sealed partial class DefinitionService
         if (!string.Equals(Hash(canonical!), item.ContentHash, StringComparison.OrdinalIgnoreCase))
             errors.Add(Err(at + "/contentHash", "hash-mismatch", "Def_Err_Hash",
                 "The payload does not match its content hash; the package was changed.", "محتوا با اثر انگشت آن هم‌خوان نیست؛ بسته تغییر کرده است."));
-        if (Known(item.Kind)) errors.AddRange(Check(item.Kind, canonical!).Select(e => e with { Pointer = at + "/payload" + e.Pointer }));
+        if (DefinitionSections.IsContainerKind(item.Kind)) errors.AddRange(Check(item.Kind, canonical!).Select(e => e with { Pointer = at + "/payload" + e.Pointer }));
         if (items.Take(i).Any(o => o.AppKey == item.AppKey && o.Kind == item.Kind && o.Key == item.Key))
             errors.Add(Err(at + "/key", "duplicate-in-package", "Def_Err_Duplicate",
                 "The same definition appears twice in the package.", "یک تعریف دو بار در بسته آمده است."));

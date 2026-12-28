@@ -1,74 +1,36 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>The permission matrix. The matrix rows are only its input: <see cref="Seed.AccessControlSeeder"/> copies them to the grants, and what a role may
-/// do, a flag of the matrix or a named action, is one question to <see cref="IAccessControlService"/>.</summary>
-public class PermissionService(PEMSDbContext context, IAccessControlService access) : IPermissionService, IRoleModuleActionService
+/// <summary>The rights of a role are its grants. What a role may do is one question to <see cref="IAccessControlService"/>.</summary>
+public class PermissionService(PEMSDbContext context, IAccessControlService access) : IPermissionService
 {
-    public async Task<List<RolePermissionDto>> GetMatrixAsync()
-    {
-        return await context.RolePermissions
-            .OrderBy(x => x.RoleName).ThenBy(x => x.ModuleName)
-            .Select(x => new RolePermissionDto
-            {
-                RolePermissionId = x.RolePermissionId,
-                RoleName = x.RoleName,
-                ModuleName = x.ModuleName,
-                CanView = x.CanView,
-                CanCreate = x.CanCreate,
-                CanEdit = x.CanEdit,
-                CanDelete = x.CanDelete,
-                CanApprove = x.CanApprove,
-                CanManualNumber = x.CanManualNumber,
-                CanFreeze = x.CanFreeze,
-                CanUnfreeze = x.CanUnfreeze,
-                CanHold = x.CanHold,
-                CanReleaseHold = x.CanReleaseHold
-            })
-            .ToListAsync();
-    }
-
-    public async Task SetPermissionsAsync(string roleName, IEnumerable<ModulePermissionInput> permissions)
-    {
-        var inputs = permissions.ToList();
-        var moduleNames = inputs.Select(p => p.ModuleName).ToList();
-
-        var existingByModule = await context.RolePermissions
-            .Where(x => x.RoleName == roleName && moduleNames.Contains(x.ModuleName))
-            .ToDictionaryAsync(x => x.ModuleName);
-
-        foreach (var input in inputs)
-        {
-            if (!existingByModule.TryGetValue(input.ModuleName, out var existing))
-            {
-                existing = new RolePermission { RoleName = roleName, ModuleName = input.ModuleName };
-                context.RolePermissions.Add(existing);
-            }
-
-            existing.CanView = input.CanView;
-            existing.CanCreate = input.CanCreate;
-            existing.CanEdit = input.CanEdit;
-            existing.CanDelete = input.CanDelete;
-            existing.CanApprove = input.CanApprove;
-            existing.CanManualNumber = input.CanManualNumber;
-            existing.CanFreeze = input.CanFreeze;
-            existing.CanUnfreeze = input.CanUnfreeze;
-            existing.CanHold = input.CanHold;
-            existing.CanReleaseHold = input.CanReleaseHold;
-        }
-
-        await context.SaveChangesAsync();
-
-        await Seed.AccessControlSeeder.SyncRoleFromRolePermissionsAsync(context, roleName);
-    }
-
     public async Task<bool> HasPermissionAsync(IEnumerable<string> userRoles, string moduleName, string action)
         => (await access.AuthorizeForRolesAsync(userRoles, moduleName, action)).Allowed;
 
-    public Task<bool> HasActionAsync(IEnumerable<string> userRoles, string module, string action) => HasPermissionAsync(userRoles, module, action);
+    public async Task<IReadOnlyList<string>> HeldAsync(string roleName, IReadOnlyCollection<string> rights)
+        => await context.RolePermissionGrants
+            .Where(g => g.IsActive && rights.Contains(g.Permission!.Name) && context.Roles.Any(r => r.Id == g.RoleId && r.Name == roleName))
+            .Select(g => g.Permission!.Name).ToListAsync();
+
+    /// <summary>A right that is taken back keeps its row, switched off, so no install gives it again.</summary>
+    public async Task<bool> SetAsync(string roleName, IReadOnlyCollection<string> rights, IReadOnlySet<string> held)
+    {
+        if (await context.Roles.Where(r => r.Name == roleName).Select(r => (int?)r.Id).FirstOrDefaultAsync() is not { } roleId) return false;
+        var permissions = await context.Permissions.Where(p => rights.Contains(p.Name)).ToDictionaryAsync(p => p.Name, StringComparer.OrdinalIgnoreCase);
+        var stored = await context.RolePermissionGrants.Where(g => g.RoleId == roleId && rights.Contains(g.Permission!.Name))
+            .ToDictionaryAsync(g => g.PermissionId);
+        foreach (var name in rights)
+        {
+            var permission = permissions.GetValueOrDefault(name);
+            if (permission is not null && stored.TryGetValue(permission.PermissionId, out var grant)) grant.IsActive = held.Contains(name);
+            else if (held.Contains(name))
+                context.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = roleId, Permission = permission ?? Permission.Of(name) });
+        }
+        await context.SaveChangesAsync();
+        return true;
+    }
 }

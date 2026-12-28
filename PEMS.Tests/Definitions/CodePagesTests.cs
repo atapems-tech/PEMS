@@ -30,7 +30,7 @@ public sealed class CodePagesTests
     public void Every_file_of_the_folder_is_valid_for_its_kind()
     {
         var registry = new PemsComponentRegistry();
-        var kinds = new IDefinitionKind[] { new LayoutDefinitionKind(), new PageDefinitionKind(registry, new ComponentManifestCatalog(registry)), new ScreenDefinitionKind() };
+        var kinds = new IDefinitionPart[] { new LayoutDefinitionPart(), new PageDefinitionPart(registry, new ComponentManifestCatalog(registry)), new ScreenDefinitionKind() };
         var limits = new DefinitionLimits();
         foreach (var (name, json) in CodeDefinitions.Files())
         {
@@ -114,7 +114,7 @@ public sealed class CodePagesTests
     public void The_frame_of_a_page_is_one_of_the_known_frames(string frame, bool valid)
     {
         var registry = new PemsComponentRegistry();
-        var errors = new PageDefinitionKind(registry, new ComponentManifestCatalog(registry)).Validate($$$"""{"layout":"x","frame":{{{frame}}},"regions":{"main":[]}}""", new DefinitionLimits());
+        var errors = new PageDefinitionPart(registry, new ComponentManifestCatalog(registry)).Validate($$$"""{"layout":"x","frame":{{{frame}}},"regions":{"main":[]}}""", new DefinitionLimits());
         Assert.Equal(valid, errors.All(e => e.Pointer != "/frame"));
     }
 }

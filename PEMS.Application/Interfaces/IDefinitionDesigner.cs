@@ -21,30 +21,14 @@ public interface IDefinitionDesigner
     [PEMS.Application.Common.PemsOperation("Designer", "MoveRow", "Definitions.Edit")]
     Task<(bool Success, string? Error)> MoveRowAsync(string rowId, string direction, string actor);
 
-    [PEMS.Application.Common.PemsOperation("Designer", "AddFormField", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> AddFormFieldAsync(string reference, string name, string kind, string titleEn, string titleFa, string required,
-        string actor);
-
     [PEMS.Application.Common.PemsOperation("Designer", "AddPageInstance", "Definitions.Edit")]
     Task<(bool Success, string? Error)> AddPageInstanceAsync(string reference, string region, string id, string component, string? optionsJson, string actor);
-
-    /// <summary>An item of a menu: <c>{ key, parent, kind: link, order, title: { en, fa }, page }</c> at the end of <c>/items</c>.</summary>
-    [PEMS.Application.Common.PemsOperation("Designer", "AddMenuItem", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> AddMenuItemAsync(string reference, string itemKey, string? parent, string titleEn, string titleFa, string page,
-        int order, string actor);
 
     /// <summary>A new action definition that runs an operation: handler operation.invoke with model, action and the arguments; created as a definition,
     /// published through the workbench.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "CreateAction", "Definitions.Create")]
     Task<(bool Success, string? Error)> CreateActionAsync(string key, string? appKey, string model, string action, string? argsJson, string successEn,
         string successFa, string? redirect, string actor);
-
-    // ---- the menu designer moves an item under another parent
-
-    /// <summary>Moves the item <paramref name="itemKey"/> of a menu draft under <paramref name="parent"/> (empty = the top level) at the order
-    /// <paramref name="order"/>.</summary>
-    [PEMS.Application.Common.PemsOperation("Designer", "MoveMenuItem", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> MoveMenuItemAsync(string reference, string itemKey, string? parent, int order, string actor);
 
     // ---- the page designer edits a component instance by its id, wherever it is
 

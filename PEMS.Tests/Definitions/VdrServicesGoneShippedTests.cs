@@ -74,7 +74,7 @@ public sealed class VdrServicesGoneShippedTests
         Assert.Equal(new[] { "items", "overdue", "closed", "reviewed", "resub" }, new RecordMeasureAction(null!).ReturnedKeys(measure["parameters"]!.AsObject()));
         Assert.Equal("field:id", measure["values"]!["vendorId"]!.GetValue<string>());
         Assert.Equal("record.update", update["handler"]!.GetValue<string>());
-        Assert.Equal(("core.vendor", "Vendors.Edit"), (update["parameters"]!["recordType"]!.GetValue<string>(), update["parameters"]!["permission"]!.GetValue<string>()));
+        Assert.Equal(("supply.vendor", "Vendors.Edit"), (update["parameters"]!["recordType"]!.GetValue<string>(), update["parameters"]!["permission"]!.GetValue<string>()));
         // every count the formula reads is a value of the step before
         foreach (var (name, source) in steps[1]!["values"]!.AsObject()) Assert.Equal("step:m." + name, source!.GetValue<string>());
     }

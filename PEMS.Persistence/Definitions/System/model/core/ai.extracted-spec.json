@@ -30,7 +30,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "AIExtractedSpecifications", "key": "ExtractedSpecificationId" },
-        "same": ["field-name", "field-value", "unit", "confidence", "review-status", "review-comment", "reviewed-by"],
         "columns": { "file": "AttachmentId", "related-tag": "RelatedTagNumber", "reviewed-at": "ReviewedDate" },
         "system": { "use": "ai.system-columns" },
         "write": true

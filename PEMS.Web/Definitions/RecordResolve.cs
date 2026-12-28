@@ -38,7 +38,7 @@ public static class RecordResolve
                     + "property: own field }, message }.");
                 continue;
             }
-            if (o["message"] is { } message) DataSourceDefinitionKind.CheckLabel(message, at + "/message", errors);
+            if (o["message"] is { } message) DataSourceDefinitionPart.CheckLabel(message, at + "/message", errors);
             if (o["create"] is { } create) CheckCreate(create, at + "/create", errors);
         }
     }

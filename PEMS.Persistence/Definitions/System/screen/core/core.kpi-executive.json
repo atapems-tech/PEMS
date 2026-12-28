@@ -1468,6 +1468,29 @@
             }
           ]
         }
+      },
+      "rel-repeat-summary": {
+        "title": { "en": "Number of repeated failures", "fa": "تعداد خرابی‌های تکراری" },
+        "permission": "Reliability.View",
+        "source": "failure-repeats",
+        "args": { "from": "param:from?", "to": "param:to?" },
+        "maxRows": 50000,
+        "stages": [{ "group": { "by": [], "measures": { "groupCount": { "calc": "count" } } } }]
+      },
+      "rel-critical-coverage": {
+        "title": { "en": "Strategy cover of the most critical equipment", "fa": "پوشش استراتژی بحرانی‌ترین تجهیزها" },
+        "permission": "Reliability.View",
+        "opensRows": true,
+        "source": "equipment-figures-base",
+        "maxRows": 50000,
+        "stages": [
+          { "join": { "source": "equipment-published-criticality", "match": { "id": "equipmentId" }, "columns": ["criticalityClass"] } },
+          { "where": "row.criticalityClass == 'A'" },
+          { "join": { "source": "equipment-strategy-counts", "match": { "id": "equipmentId" }, "columns": ["strategies"], "default": 0 } },
+          {
+            "group": { "by": ["criticalityClass"], "measures": { "equipmentCount": { "calc": "count" }, "uncoveredCount": { "calc": "count", "when": "row.strategies == 0" } } }
+          }
+        ]
       }
     }
   }

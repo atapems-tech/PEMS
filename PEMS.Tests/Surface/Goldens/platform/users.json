@@ -1193,7 +1193,6 @@
           }
         }
       },
-      "route": "users",
       "title": {
         "en": "Users",
         "fa": "کاربران"
@@ -2110,32 +2109,10 @@
         "Instance \"user-organization\": the record cannot be read here.": true,
         "Instance \"user-roles\": the record cannot be read here.": true
       },
-      "route": "users-details",
       "title": {
         "en": "User access",
         "fa": "دسترسی کاربر"
       }
-    },
-    "redirect /Admin/Users/{*rest}": {
-      "declared": "/p/users",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/users",
-      "kind": "redirect",
-      "sample": "/Admin/Users"
-    },
-    "redirect /users": {
-      "declared": "/p/users",
-      "definition": "users",
-      "goesTo": "/p/users",
-      "kind": "redirect",
-      "sample": "/users"
-    },
-    "redirect /users-details": {
-      "declared": "/p/users-details",
-      "definition": "users-details",
-      "goesTo": "/p/users-details",
-      "kind": "redirect",
-      "sample": "/users-details"
     }
   },
   "appliers": {},

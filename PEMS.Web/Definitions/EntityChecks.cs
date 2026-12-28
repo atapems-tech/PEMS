@@ -3,11 +3,9 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>What the parameter checks of the entity providers and handlers share, beside <see cref="DefinitionChecks"/>.</summary>
+/// <summary>What the parameter checks of the entity handlers share, beside <see cref="DefinitionChecks"/>.</summary>
 internal static class EntityChecks
 {
-    public static void NotReadable(this List<DefinitionFieldError> errors, string at, string message)
-        => errors.Add(new(at, "not-readable", "Def_Err_NotReadable", message));
     public static void NotWritable(this List<DefinitionFieldError> errors, string at, string message)
         => errors.Add(new(at, "not-writable", "Def_Err_NotWritable", message));
 

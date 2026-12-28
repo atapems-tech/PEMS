@@ -137,51 +137,66 @@ public static class GridQueryExtensions
         var under = Nullable.GetUnderlyingType(type) ?? type;
         Expression Const(string text) => Expression.Constant(Parse(text, under, f.Field), type);
 
-        if (f.Op == "" && under == typeof(string)) f = f with { Op = "contains" };
-        if (f.Op == "") f = f with { Op = "eq" };
-        Expression body;
-        if (f.Op == "in")
+        if (f.Op == "") f = f with { Op = under == typeof(string) ? "contains" : "eq" };
+        var body = f.Op switch
         {
-            var parts = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            if (parts.Length > MaxListed) throw new GridQueryException($"in takes at most {MaxListed} values.");   // a longer list is refused, never cut
-            var values = Array.CreateInstance(type, parts.Length);
-            for (var i = 0; i < parts.Length; i++) values.SetValue(Parse(parts[i], under, f.Field), i);
-            body = Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [type], Expression.Constant(values), member);
-        }
-        else if (under == typeof(string) && f.Op is "contains" or "startsWith" or "endsWith")
-        {
-            var method = f.Op switch { "contains" => nameof(string.Contains), "startsWith" => nameof(string.StartsWith), _ => nameof(string.EndsWith) };
-            var lowered = Expression.Call(member, nameof(string.ToLower), null);
-            body = Expression.AndAlso(Expression.NotEqual(member, Expression.Constant(null, typeof(string))),
-                Expression.Call(lowered, method, null, Expression.Constant(f.Value.ToLowerInvariant())));
-        }
-        else if (f.Op == "range")
-        {
-            if (under == typeof(string) || under == typeof(bool)) throw new GridQueryException($"\"range\" cannot be used on the column \"{f.Field}\".");
-            var cut = f.Value.IndexOf("..", StringComparison.Ordinal);
-            if (cut < 0) throw new GridQueryException("A range is written from..to.");
-            var from = f.Value[..cut].Trim(); var to = f.Value[(cut + 2)..].Trim();
-            Expression? both = null;
-            if (from.Length > 0) both = Expression.GreaterThanOrEqual(member, Const(from));
-            if (to.Length > 0) { var upper = Expression.LessThan(member, Const(to)); both = both is null ? upper : Expression.AndAlso(both, upper); }
-            body = both ?? Expression.Constant(true);
-        }
-        else if (f.Op is "eq" or "ne")
-        {
-            body = under == typeof(string)
-                ? Expression.Equal(Expression.Call(member, nameof(string.ToLower), null), Expression.Constant(f.Value.ToLowerInvariant()))
-                : Expression.Equal(member, Const(f.Value));
-            if (f.Op == "ne") body = Expression.Not(body);
-        }
-        else if (f.Op is "gt" or "gte" or "lt" or "lte")
-        {
-            if (under == typeof(string) || under == typeof(bool)) throw new GridQueryException($"\"{f.Op}\" cannot be used on the column \"{f.Field}\".");
-            var constant = Const(f.Value);
-            body = f.Op switch { "gt" => Expression.GreaterThan(member, constant), "gte" => Expression.GreaterThanOrEqual(member, constant),
-                "lt" => Expression.LessThan(member, constant), _ => Expression.LessThanOrEqual(member, constant) };
-        }
-        else throw new GridQueryException($"\"{f.Op}\" is not a filter operator.");
+            "in" => OneOf(member, type, under, f),
+            "contains" or "startsWith" or "endsWith" when under == typeof(string) => HasText(member, f),
+            "range" => Between(member, under, f, Const),
+            "eq" => IsSame(member, under, f, Const),
+            "ne" => Expression.Not(IsSame(member, under, f, Const)),
+            "gt" or "gte" or "lt" or "lte" => Compared(member, under, f, Const),
+            _ => throw new GridQueryException($"\"{f.Op}\" is not a filter operator."),
+        };
         return Expression.Lambda<Func<T, bool>>(body, param);
+    }
+
+    private static Expression OneOf(Expression member, Type type, Type under, GridFilter f)
+    {
+        var parts = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length > MaxListed) throw new GridQueryException($"in takes at most {MaxListed} values.");   // a longer list is refused, never cut
+        var values = Array.CreateInstance(type, parts.Length);
+        for (var i = 0; i < parts.Length; i++) values.SetValue(Parse(parts[i], under, f.Field), i);
+        return Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [type], Expression.Constant(values), member);
+    }
+
+    private static Expression HasText(Expression member, GridFilter f)
+    {
+        var method = f.Op switch { "contains" => nameof(string.Contains), "startsWith" => nameof(string.StartsWith), _ => nameof(string.EndsWith) };
+        var lowered = Expression.Call(member, nameof(string.ToLower), null);
+        return Expression.AndAlso(Expression.NotEqual(member, Expression.Constant(null, typeof(string))),
+            Expression.Call(lowered, method, null, Expression.Constant(f.Value.ToLowerInvariant())));
+    }
+
+    private static Expression IsSame(Expression member, Type under, GridFilter f, Func<string, Expression> constant)
+        => under == typeof(string)
+            ? Expression.Equal(Expression.Call(member, nameof(string.ToLower), null), Expression.Constant(f.Value.ToLowerInvariant()))
+            : Expression.Equal(member, constant(f.Value));
+
+    private static Expression Between(Expression member, Type under, GridFilter f, Func<string, Expression> constant)
+    {
+        RefuseUnordered(under, f);
+        var cut = f.Value.IndexOf("..", StringComparison.Ordinal);
+        if (cut < 0) throw new GridQueryException("A range is written from..to.");
+        var from = f.Value[..cut].Trim(); var to = f.Value[(cut + 2)..].Trim();
+        Expression? both = null;
+        if (from.Length > 0) both = Expression.GreaterThanOrEqual(member, constant(from));
+        if (to.Length > 0) { var upper = Expression.LessThan(member, constant(to)); both = both is null ? upper : Expression.AndAlso(both, upper); }
+        return both ?? Expression.Constant(true);
+    }
+
+    private static Expression Compared(Expression member, Type under, GridFilter f, Func<string, Expression> constant)
+    {
+        RefuseUnordered(under, f);
+        var value = constant(f.Value);
+        return f.Op switch { "gt" => Expression.GreaterThan(member, value), "gte" => Expression.GreaterThanOrEqual(member, value),
+            "lt" => Expression.LessThan(member, value), _ => Expression.LessThanOrEqual(member, value) };
+    }
+
+    // a text or a yes/no has no order to compare by
+    private static void RefuseUnordered(Type under, GridFilter f)
+    {
+        if (under == typeof(string) || under == typeof(bool)) throw new GridQueryException($"\"{f.Op}\" cannot be used on the column \"{f.Field}\".");
     }
 
     /// <summary>The selector's body with its own parameter replaced by <paramref name="param"/> (inlined, so a provider such as EF translates it as if it were

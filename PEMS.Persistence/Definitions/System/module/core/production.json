@@ -164,27 +164,58 @@
           }
         }
       },
-      "run-line-entity": {
-        "permissions": { "read": "Production.View" },
-        "fields": { "ProductionRunId": "read", "Quantity": "read", "UomId": "read", "EmployeeId": "read", "TransactionDate": "read", "Notes": "read" }
+      "event": { "kind": "create-record", "model": "production.event", "values": { "event-type": "'{event}'", "employee": "user.employee" } }
+    },
+    "access": {
+      "runs": {
+        "models": [
+          "production.batch",
+          "production.downtime",
+          "production.input",
+          "production.loss",
+          "production.order",
+          "production.output",
+          "production.run",
+          "production.target"
+        ],
+        "everyone": ["read", "create", "edit", "steps"],
+        "derived": "read",
+        "rowAccess": { "use": "production.rows-of-production" },
+        "gates": {
+          "create": { "permission": "Production.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+          "edit": { "permission": "Production.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+          "approve": { "permission": "Production.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+          "hold": { "permission": "Production.Hold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+          "release-hold": { "permission": "Production.ReleaseHold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+          "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
+        }
+      },
+      "master-data": {
+        "models": ["production.product", "production.recipe", "production.work-center"],
+        "everyone": ["read", "create"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
+        "gates": { "create": { "permission": "Production.Create" } }
       }
     },
     "permissions": {
       "production-defaults": {
-        "version": 1,
         "title": { "en": "Default access of production", "fa": "دسترسی پیش‌فرض تولید" },
         "payload": {
           "module": "Production",
-          "matrix": [
-            { "role": "MaintenanceEngineer", "module": "Production", "create": true, "edit": true, "hold": true, "releaseHold": true },
-            { "role": "QAManager", "module": "Production", "approve": true },
-            { "role": "EngineeringManager", "module": "Production", "create": true, "edit": true, "delete": true, "approve": true, "hold": true, "releaseHold": true },
-            { "role": "Viewer", "module": "Production" }
+          "resources": ["Production"],
+          "grants": [
+            { "permission": "Production.Approve", "roles": ["EngineeringManager", "QAManager"] },
+            {
+              "roles": ["EngineeringManager", "MaintenanceEngineer"],
+              "permissions": ["Production.Create", "Production.Edit", "Production.Hold", "Production.ReleaseHold"]
+            },
+            { "permission": "Production.Delete", "roles": ["EngineeringManager"] },
+            { "permission": "Production.View", "roles": ["EngineeringManager", "MaintenanceEngineer", "QAManager", "Viewer"] }
           ]
         }
       },
       "production-entities": {
-        "version": 1,
         "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Production",
@@ -216,27 +247,6 @@
                 "CreatedDate": "read"
               }
             },
-            "ProductionTarget": {
-              "key": "ProductionTargetId",
-              "permissions": { "read": "Production.View" },
-              "fields": {
-                "TargetDate": "read",
-                "ProductionOrderId": "read",
-                "MaterialItemId": "read",
-                "ProductionWorkCenterId": "read",
-                "ShiftDefinitionId": "read",
-                "TargetQuantity": "read",
-                "UomId": "read",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              }
-            },
-            "ProductionOutput": {
-              "use": "run-line-entity",
-              "key": "ProductionOutputId",
-              "fields": { "MaterialItemId": "read", "ProductionBatchId": "read", "OutputClassification": "read", "InventoryTransactionId": "read" }
-            },
-            "ProductionLoss": { "use": "run-line-entity", "key": "ProductionLossId", "fields": { "LossCategory": "read" } },
             "ProductionRecipeItem": {
               "key": "ProductionRecipeItemId",
               "permissions": { "read": "Production.View", "create": "Production.Edit" },
@@ -252,81 +262,6 @@
                 "IsCritical": "read-write",
                 "Notes": "read-write"
               }
-            },
-            "ProductionOrder": {
-              "key": "ProductionOrderId",
-              "permissions": { "read": "Production.View" },
-              "fields": {
-                "OrderNumber": "read",
-                "MaterialItemId": "read",
-                "ProductionProductId": "read",
-                "PlannedQuantity": "read",
-                "UomId": "read",
-                "PlannedStartDate": "read",
-                "PlannedFinishDate": "read",
-                "ActualStartDate": "read",
-                "ActualFinishDate": "read",
-                "Status": "read",
-                "PreHoldStatus": "read",
-                "ProductionWorkCenterId": "read",
-                "EquipmentId": "read",
-                "ResponsibleEmployeeId": "read",
-                "Notes": "read",
-                "CancellationReason": "read",
-                "HoldReason": "read",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              }
-            },
-            "ProductionRun": {
-              "key": "ProductionRunId",
-              "permissions": { "read": "Production.View" },
-              "fields": {
-                "ProductionOrderId": "read",
-                "RunNumber": "read",
-                "StartDate": "read",
-                "EndDate": "read",
-                "Status": "read",
-                "PreHoldStatus": "read",
-                "ProductionWorkCenterId": "read",
-                "EquipmentId": "read",
-                "OperatorEmployeeId": "read",
-                "ShiftDefinitionId": "read",
-                "Notes": "read",
-                "HoldReason": "read",
-                "CancellationReason": "read",
-                "CreatedDate": "read"
-              }
-            },
-            "ProductionBatch": {
-              "key": "ProductionBatchId",
-              "permissions": { "read": "Production.View" },
-              "fields": {
-                "BatchNumber": "read",
-                "ProductionOrderId": "read",
-                "ProductionRunId": "read",
-                "MaterialItemId": "read",
-                "Quantity": "read",
-                "UomId": "read",
-                "ProducedDate": "read",
-                "QualityStatus": "read",
-                "QualityStatusReason": "read",
-                "QualityStatusChangedDate": "read",
-                "QualityStatusChangedById": "read",
-                "Notes": "read",
-                "CreatedDate": "read"
-              }
-            },
-            "ShiftDefinition": { "key": "ShiftDefinitionId", "permissions": { "read": "Production.View" }, "fields": { "Code": "read", "Name": "read", "IsActive": "read" } },
-            "ProductionEvent": {
-              "key": "ProductionEventId",
-              "permissions": { "read": "Production.View" },
-              "fields": { "ProductionOrderId": "read", "ProductionRunId": "read", "EventType": "read", "EventDate": "read", "EmployeeId": "read", "Details": "read" }
-            },
-            "ProductionInput": {
-              "use": "run-line-entity",
-              "key": "ProductionInputId",
-              "fields": { "MaterialItemId": "read", "SourceProductionBatchId": "read", "InventoryTransactionId": "read" }
             },
             "ProductionRecipe": {
               "key": "ProductionRecipeId",
@@ -349,7 +284,6 @@
         }
       },
       "production-governance": {
-        "version": 1,
         "title": { "fa": "تولید: تفکیک وظایف", "en": "Production: separation of duties" },
         "payload": {
           "module": "Production",
@@ -392,66 +326,22 @@
         "label": "{first-name} {last-name}",
         "order": "first-name"
       },
-      "production-work-centers": {
-        "title": { "en": "Work centers", "fa": "مراکز کاری" },
+      "production-materials": {
+        "title": { "en": "Materials", "fa": "مواد" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "production.work-center",
+        "recordType": "warehouse.material-item",
+        "label": "{material-code} {description}",
+        "order": "material-code"
+      },
+      "production-uoms": { "title": { "en": "Units", "fa": "واحدها" }, "kind": "provider", "provider": "record-options", "recordType": "warehouse.unit", "label": "code" },
+      "production-warehouses": {
+        "title": { "en": "Warehouses", "fa": "انبارها" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "warehouse.warehouse",
         "label": "{code} {name}",
         "order": "code"
-      }
-    },
-    "contents": {
-      "models": [
-        "production.batch",
-        "production.downtime",
-        "production.event",
-        "production.input",
-        "production.loss",
-        "production.order",
-        "production.output",
-        "production.product",
-        "production.recipe",
-        "production.recipe-item",
-        "production.run",
-        "production.settings",
-        "production.shift",
-        "production.target",
-        "production.work-center"
-      ],
-      "flows": ["production.batch", "production.order", "production.run"],
-      "screens": ["production.dashboard", "production.report"]
-    },
-    "access": {
-      "runs": {
-        "models": [
-          "production.batch",
-          "production.downtime",
-          "production.input",
-          "production.loss",
-          "production.order",
-          "production.output",
-          "production.run",
-          "production.target"
-        ],
-        "everyone": ["read", "create", "edit", "steps"],
-        "derived": "read",
-        "rowAccess": { "use": "production.rows-of-production" },
-        "gates": {
-          "create": { "permission": "Production.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-          "edit": { "permission": "Production.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-          "approve": { "permission": "Production.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-          "hold": { "permission": "Production.Hold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-          "release-hold": { "permission": "Production.ReleaseHold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-          "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
-        }
-      },
-      "master-data": {
-        "models": ["production.product", "production.recipe", "production.work-center"],
-        "everyone": ["read", "create"],
-        "derived": "none",
-        "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
-        "gates": { "create": { "permission": "Production.Create" } }
       }
     }
   }

@@ -17,18 +17,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "ProductionRecipes", "key": "ProductionRecipeId" },
-        "same": [
-          "code",
-          "name",
-          "production-product",
-          "product-code",
-          "product-name",
-          "version-number",
-          "manufacturing-mode",
-          "base-output-quantity",
-          "base-output-unit",
-          "notes"
-        ],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -109,7 +97,7 @@
                 { "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
               ]
             },
-            { "id": "recipes", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded" } }
+            { "id": "recipes", "list": "data-grid", "settings": { "pageSize": 25, "height": 560 } }
           ]
         },
         "rows": {
@@ -203,17 +191,6 @@
             "more": { "fields": ["productionProductId", "notes"], "computed": [{ "name": "createdDate", "expression": "today()" }] }
           }
         }
-      }
-    },
-    "sources": {
-      "production-product-choices": {
-        "title": { "en": "Production product choices", "fa": "انتخاب محصول تولیدی" },
-        "description": { "en": "Dropdown choices of active operations-owned production products", "fa": "لیست انتخاب محصولات تولیدی فعال بهره‌برداری" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "production.product",
-        "label": "{code} - {name}",
-        "order": "code"
       }
     }
   }

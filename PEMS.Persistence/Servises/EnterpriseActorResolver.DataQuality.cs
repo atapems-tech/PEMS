@@ -56,7 +56,8 @@ public partial class EnterpriseActorResolver
             return;
         }
         if (string.IsNullOrWhiteSpace(c.RequiredModule) || string.IsNullOrWhiteSpace(c.RequiredAction)) return;
-        if (roles.GetValueOrDefault(holder.EmployeeId) is not { Count: > 0 } held || !await actions.HasActionAsync(held, c.RequiredModule, c.RequiredAction))
+        if (roles.GetValueOrDefault(holder.EmployeeId) is not { Count: > 0 } held
+            || !await permissions.HasPermissionAsync(held, c.RequiredModule, c.RequiredAction))
             add("P2", "POSITION_WITHOUT_PERMISSION", T($"دارنده‌ی سمت «{title}» مجوز {c.RequiredModule}.{c.RequiredAction} را ندارد.",
                 $"The holder of '{title}' lacks {c.RequiredModule}.{c.RequiredAction}."));
     }

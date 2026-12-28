@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "درخواست نیروی روزمزد", "en": "Day-labour request" },
   "payload": {
-    "model": { "module": "services", "slug": "day-labour-request", "titleField": "number", "workflow": "approval", "legacy": { "views": ["services-day-labour-request"] } },
+    "model": { "module": "services", "slug": "day-labour-request", "titleField": "number" },
     "menu": { "in": "services", "order": 53, "key": "services-day-labour-request" },
     "fields": [
       { "slug": "number", "maxLength": 30, "numbering": "DL-{jyyyy}-{seq:4}" },
@@ -32,9 +32,9 @@
           { "key": "request-date", "header": { "fa": "تاریخ", "en": "Date" } },
           { "key": "unit", "header": { "en": "Unit", "fa": "واحد" }, "width": 140 },
           { "key": "worker-count", "header": { "fa": "نیرو", "en": "Workers" }, "width": 80 },
-          { "key": "from-date", "header": { "fa": "از", "en": "From" } },
-          { "key": "to-date", "header": { "fa": "تا", "en": "To" } },
-          { "key": "days", "header": { "fa": "روز", "en": "Days" }, "width": 70 },
+          "from-date",
+          "to-date",
+          { "key": "days", "width": 70 },
           { "key": "requester", "width": 130 },
           { "key": "status", "width": 140 }
         ],

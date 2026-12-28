@@ -719,7 +719,7 @@
       "parameters": {
         "activeOnly": false,
         "label": "name",
-        "recordType": "core.vendor"
+        "recordType": "supply.vendor"
       },
       "permission": "MaterialItem.View",
       "provider": "record-options",
@@ -1263,7 +1263,7 @@
           "kind": "switch",
           "label": {
             "en": "Stock item",
-            "fa": "کالای انباری"
+            "fa": "قلم انباری"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1338,7 +1338,7 @@
           "kind": "text",
           "label": {
             "en": "Manufacturer part number",
-            "fa": "شماره قطعه‌ی سازنده"
+            "fa": "شماره‌ی قطعه‌ی سازنده"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -1538,7 +1538,7 @@
           "kind": "select",
           "label": {
             "en": "Vendor",
-            "fa": "فروشنده"
+            "fa": "تأمین‌کننده"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1693,7 +1693,7 @@
           "kind": "switch",
           "label": {
             "en": "Stock item",
-            "fa": "کالای انباری"
+            "fa": "قلم انباری"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1768,7 +1768,7 @@
           "kind": "text",
           "label": {
             "en": "Manufacturer part number",
-            "fa": "شماره قطعه‌ی سازنده"
+            "fa": "شماره‌ی قطعه‌ی سازنده"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -1968,7 +1968,7 @@
           "kind": "select",
           "label": {
             "en": "Vendor",
-            "fa": "فروشنده"
+            "fa": "تأمین‌کننده"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2911,7 +2911,6 @@
           }
         }
       },
-      "route": "material-categories",
       "template": "entity-list",
       "title": {
         "en": "Material categories",
@@ -3283,7 +3282,7 @@
               "key": "isStockItem",
               "label": {
                 "en": "Stock item",
-                "fa": "کالای انباری"
+                "fa": "قلم انباری"
               },
               "type": "bool"
             },
@@ -3306,7 +3305,7 @@
               "key": "manufacturerPartNumber",
               "label": {
                 "en": "Manufacturer part number",
-                "fa": "شماره قطعه‌ی سازنده"
+                "fa": "شماره‌ی قطعه‌ی سازنده"
               }
             },
             "materialCode": {
@@ -3475,7 +3474,7 @@
               "filterable": true,
               "header": {
                 "en": "Reorder point",
-                "fa": "نقطه سفارش"
+                "fa": "نقطه‌ی سفارش"
               },
               "hidden": false,
               "hideZero": false,
@@ -3651,7 +3650,7 @@
               "filterable": true,
               "header": {
                 "en": "Reorder point",
-                "fa": "نقطه سفارش"
+                "fa": "نقطه‌ی سفارش"
               },
               "hidden": false,
               "hideZero": false,
@@ -4011,7 +4010,6 @@
         "Instance \"barcode-record\": the record cannot be read here.": true,
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "material-item-details",
       "title": {
         "en": "Material",
         "fa": "ماده"
@@ -4361,7 +4359,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "material-items",
       "title": {
         "en": "Material Master",
         "fa": "اقلام مواد"
@@ -4792,53 +4789,10 @@
         }
       },
       "permission": "MaterialRequisition.View",
-      "route": "material-requisitions",
       "title": {
         "en": "Material requisitions",
         "fa": "درخواست‌های خرید کالا (MR)"
       }
-    },
-    "redirect /Warehouse/MaterialItem/Details/{id}": {
-      "declared": "/p/material-item-details?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/material-item-details?id=1",
-      "kind": "redirect",
-      "sample": "/Warehouse/MaterialItem/Details/1"
-    },
-    "redirect /Warehouse/MaterialItem/{*rest}": {
-      "declared": "/p/material-items",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/material-items",
-      "kind": "redirect",
-      "sample": "/Warehouse/MaterialItem"
-    },
-    "redirect /material-categories": {
-      "declared": "/p/material-categories",
-      "definition": "material-categories",
-      "goesTo": "/p/material-categories",
-      "kind": "redirect",
-      "sample": "/material-categories"
-    },
-    "redirect /material-item-details": {
-      "declared": "/p/material-item-details",
-      "definition": "material-item-details",
-      "goesTo": "/p/material-item-details",
-      "kind": "redirect",
-      "sample": "/material-item-details"
-    },
-    "redirect /material-items": {
-      "declared": "/p/material-items",
-      "definition": "material-items",
-      "goesTo": "/p/material-items",
-      "kind": "redirect",
-      "sample": "/material-items"
-    },
-    "redirect /material-requisitions": {
-      "declared": "/p/material-requisitions",
-      "definition": "material-requisitions",
-      "goesTo": "/p/material-requisitions",
-      "kind": "redirect",
-      "sample": "/material-requisitions"
     }
   },
   "appliers": {},

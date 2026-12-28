@@ -19,7 +19,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "MaterialCategories", "key": "MaterialCategoryId" },
-        "same": ["code", "name", "description", "parent-category"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -60,29 +59,20 @@
     },
     "form": {
       "material-categories": {
+        "use": "warehouse.master-form",
+        "with": { "page": "material-categories" },
         "name": { "en": "Create material category", "fa": "ایجاد دسته‌بندی مواد" },
-        "warnOnLeave": true,
         "create": {
-          "openIn": "dialog",
           "title": { "en": "New material category", "fa": "دسته‌بندی مواد جدید" },
-          "submitLabel": { "en": "Create", "fa": "ایجاد" },
           "pageTitle": { "en": "Create material category", "fa": "ایجاد دسته‌بندی مواد" },
-          "save": {
-            "success": { "en": "Material category created.", "fa": "دسته‌بندی مواد ایجاد شد." },
-            "redirect": "/p/material-categories",
-            "handler": "record.create",
-            "gate": "create"
-          }
+          "save": { "success": { "en": "Material category created.", "fa": "دسته‌بندی مواد ایجاد شد." } }
         },
         "edit": {
           "title": { "en": "Edit material category", "fa": "ویرایش دسته‌بندی مواد" },
           "fields": { "code": { "readOnly": true } },
           "save": {
             "title": { "en": "Edit material category", "fa": "ویرایش دسته‌بندی مواد" },
-            "success": { "en": "Material category saved.", "fa": "دسته‌بندی مواد ذخیره شد." },
-            "redirect": "/p/material-categories",
-            "handler": "record.update",
-            "parameters": { "permission": "InventoryMasterData.Edit", "required": ["name"] }
+            "success": { "en": "Material category saved.", "fa": "دسته‌بندی مواد ذخیره شد." }
           }
         },
         "reads": {
@@ -94,7 +84,6 @@
             "label": "name"
           }
         },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
           "code",
           { "field": "name", "maxLength": 100 },

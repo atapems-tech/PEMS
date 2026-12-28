@@ -37,5 +37,4 @@ public class ProcurementPackage : BaseEntity
 
     public ICollection<MaterialRequisition> MaterialRequisitions { get; set; } = new List<MaterialRequisition>();
     public ICollection<MaterialRequisitionQuotation> Quotations { get; set; } = new List<MaterialRequisitionQuotation>();
-    public ICollection<ProcurementApproval> Approvals { get; set; } = new List<ProcurementApproval>();
 }

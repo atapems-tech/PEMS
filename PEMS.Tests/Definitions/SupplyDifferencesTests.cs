@@ -64,7 +64,7 @@ public sealed class SupplyDifferencesTests
         var count = Source("tender-clarifications")["counts"]![0]!.AsObject();
         Assert.Equal(("list", "{response-date} {responded-by-name}: {response-text}", "response-date", "\n"),
             ((string)count["measure"]!, (string)count["text"]!, (string)count["order"]!, (string)count["separator"]!));
-        var type = ModelRecords.Parse("core", "procurement-communication-response", ShippedDefinitions.Payload("model", "core.procurement-communication-response").ToJsonString());
+        var type = ModelRecords.Parse("supply", "procurement-communication-response", ShippedDefinitions.Payload("model", "supply.procurement-communication-response").ToJsonString());
         Assert.All(RecordListTexts.Fields((string)count["text"]!), n => Assert.NotNull(type.Field(n)));
         Assert.True(type.Field("response-text") is { Type: "text", MaxLength: null, Multiline: true });   // a long text, so an answer is never cut
         Assert.Equal("datetime", type.Field("response-date")!.Type);

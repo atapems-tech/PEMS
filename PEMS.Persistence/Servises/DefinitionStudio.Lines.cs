@@ -110,8 +110,8 @@ public sealed partial class DefinitionStudio
     /// model, which does not have the field. Of several records it writes, the new record of the model itself gets the field.</summary>
     private static bool Saves(JsonObject owner, string key, string field, string model)
     {
-        // a converted model may still be named as before: shop-order
-        bool OfModel(JsonObject write) => Str(write["recordType"]) is not { } written || written == model || written == model.Replace('.', '-');
+        // a write that takes a shared piece, or that is of a class of the product, says elsewhere what it saves
+        bool OfModel(JsonObject write) => write[SharedPieces.Use] is null && write["entity"] is null && (Str(write["recordType"]) ?? model) == model;
         List<JsonObject> Kept(JsonObject way)
         {
             var all = Writes(way).ToList();

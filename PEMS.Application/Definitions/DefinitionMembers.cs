@@ -3,25 +3,25 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>What <see cref="DefinitionMembers.Upgrade"/> made: the container to publish, and the members that stay the customer's (by old kind and key; the
-/// head as its container kind and key).</summary>
+/// <summary>What <see cref="DefinitionMembers.Upgrade"/> made: the container to publish, and the members that stay the customer's (by kind and key; the
+/// head as its definition's kind and key).</summary>
 public sealed record MemberUpgrade(string PayloadJson, IReadOnlyList<string> Kept);
 
-/// <summary>One definition that differs between two payloads of a row, by old kind and key: <c>Before</c> null when it is added, <c>After</c> null when it is
+/// <summary>One definition that differs between two payloads of a row, by kind and key: <c>Before</c> null when it is added, <c>After</c> null when it is
 /// removed.</summary>
 public sealed record ChangedDefinition(string Kind, string Key, SectionedDefinition? Before, SectionedDefinition? After);
 
-/// <summary>A stored container holds many old definitions, so a customer who changed one of them must not stop the product upgrades of the others. Pure: the
-/// definition store calls it when it ships a container over a customized row.</summary>
+/// <summary>A definition holds many parts, so a customer who changed one of them must not stop the product upgrades of the others. Pure: the definition
+/// store calls it when it ships over a customized row.</summary>
 public static class DefinitionMembers
 {
-    /// <summary>One unit of a container: a member (<c>Section</c> = its member section, <c>Key</c> = its old key) or the head (<c>Section</c> empty).</summary>
+    /// <summary>One unit of a container: a member (<c>Section</c> = its member section, <c>Key</c> = its key) or the head (<c>Section</c> empty).</summary>
     public readonly record struct Unit(string Section, string Key)
     {
         public bool IsHead => Section.Length == 0;
     }
 
-    /// <summary>The units of a sectioned container: each member entry, each page or form of a readable section, and the head as one object of every section
+    /// <summary>The units of a definition: each member entry, each page or form of a readable section, and the head as one object of every section
     /// that is not a member section (absent when there is none). A module's <c>menu</c> section is a unit of its own (<c>Section</c> = menu, <c>Key</c> empty),
     /// so a customer who changed the module's settings still gets the product's menu, and the other way round.</summary>
     public static IReadOnlyDictionary<Unit, JsonNode> Units(string kind, JsonObject payload)
@@ -34,8 +34,8 @@ public static class DefinitionMembers
             if (IsWholeSection(kind, name)) units[new Unit(name, "")] = value.DeepClone();
             else if (IsMemberSection(kind, name) && value is JsonObject entries)
             {
-                foreach (var (oldKey, entry) in entries)
-                    if (entry is not null) units[new Unit(name, oldKey)] = entry;
+                foreach (var (key, entry) in entries)
+                    if (entry is not null) units[new Unit(name, key)] = entry;
             }
             else if (ModelSections.Is(kind, name))   // a page or form of a readable section, with the sources and actions written in it
             {
@@ -49,11 +49,11 @@ public static class DefinitionMembers
     }
 
     /// <summary>The members of <paramref name="published"/> a customer changed against <paramref name="shippedBefore"/> (the version shipped before it), by
-    /// unit. With no sectioned version shipped before, every member that differs from <paramref name="shippedNow"/> counts as changed (nothing tells otherwise;
+    /// unit. With no version shipped before, every member that differs from <paramref name="shippedNow"/> counts as changed (nothing tells otherwise;
     /// the customer's stays).</summary>
     public static IReadOnlyList<Unit> Customized(string kind, JsonObject? shippedBefore, JsonObject published, JsonObject shippedNow)
     {
-        var before = shippedBefore is not null && DefinitionSections.IsSectioned(kind, shippedBefore) ? Units(kind, shippedBefore) : null;
+        var before = shippedBefore is null ? null : Units(kind, shippedBefore);
         var mine = Units(kind, published);
         var now = Units(kind, shippedNow);
         var found = new List<Unit>();
@@ -68,21 +68,11 @@ public static class DefinitionMembers
         return found;
     }
 
-    /// <summary>The product upgrade of a customized container row: <paramref name="shippedNow"/> with the customer's members of <paramref name="published"/>
-    /// kept (<see cref="Customized"/>; a member the customer removed stays removed). A published version of today's flat shape under the same kind and key (a
-    /// model, screen or module customized before the move) is the head.</summary>
-    public static MemberUpgrade? Upgrade(string kind, string key, JsonObject? shippedBefore, JsonObject published, JsonObject shippedNow, bool additions = true)
+    /// <summary>The product upgrade of a customized row: <paramref name="shippedNow"/> with the customer's members of <paramref name="published"/>
+    /// kept (<see cref="Customized"/>; a member the customer removed stays removed).</summary>
+    public static MemberUpgrade Upgrade(string kind, string key, JsonObject? shippedBefore, JsonObject published, JsonObject shippedNow, bool additions = true)
     {
-        if (!DefinitionSections.IsContainerKind(kind) || !DefinitionSections.IsSectioned(kind, shippedNow)) return null;
         var result = (JsonObject)shippedNow.DeepClone();
-        if (!DefinitionSections.IsSectioned(kind, published))
-        {
-            if (shippedBefore is not null && !DefinitionSections.IsSectioned(kind, shippedBefore) && JsonNode.DeepEquals(shippedBefore, published))
-                return new(result.ToJsonString(), []);
-            if (DefinitionSections.Head(kind, key, result) is not { } head || head.Kind != kind || head.Key != key) return null;
-            if (DefinitionSections.Replace(kind, result, head, (JsonObject)published.DeepClone()) is not null) return null;
-            return new(result.ToJsonString(), [kind + " " + key]);
-        }
         var mine = Units(kind, published);
         var kept = new List<string>();
         var customized = Customized(kind, shippedBefore, published, shippedNow);
@@ -91,10 +81,10 @@ public static class DefinitionMembers
             var value = mine.GetValueOrDefault(unit)?.DeepClone();
             if (unit.IsHead)
             {
-                var was = kind == "module" && shippedBefore is not null && DefinitionSections.IsSectioned(kind, shippedBefore) ? shippedBefore : null;
+                var was = kind == DefinitionSections.Module ? shippedBefore : null;
                 // a module that is only switched off still gets the product's settings
                 TakeHead(kind, result, published, name => was is not null && JsonNode.DeepEquals(published[name], was[name]));
-                if (additions && shippedBefore is not null && DefinitionSections.IsSectioned(kind, shippedBefore))
+                if (additions && shippedBefore is not null)
                     TakeAdditions(kind, result, shippedBefore, shippedNow);
                 // a model whose whole access the customer took away stays closed when its module gives one now: an empty access is an access of its own
                 if (kind == DefinitionSections.Model && shippedBefore?[ModulePieces.Access] is not null && published[ModulePieces.Access] is null)
@@ -178,12 +168,13 @@ public static class DefinitionMembers
         foreach (var (name, value) in head) target[name] = value?.DeepClone();
     }
 
-    /// <summary>The findings of a sectioned container, checked as the loader checks its file: its sections, then every definition it gives by its old kind,
-    /// each problem at its place in the container. Null when the payload is not a sectioned container (its kind's own check is the one to ask).</summary>
-    public static IReadOnlyList<DefinitionFieldError>? ContainerErrors(string kind, string payloadJson, IReadOnlyDictionary<string, IDefinitionKind> kinds,
+    /// <summary>The findings of a definition, checked as the loader checks its file: its sections, then every part it gives by the check of its kind, each
+    /// problem at its place in the definition.</summary>
+    public static IReadOnlyList<DefinitionFieldError> ContainerErrors(string kind, string payloadJson, IReadOnlyDictionary<string, IDefinitionPart> kinds,
         DefinitionLimits limits, ModulePieces? modules = null)
     {
-        if (Sectioned(kind, payloadJson) is not { } payload) return null;
+        if (Payload(payloadJson) is not { } payload)
+            return [new("", "invalid", "Def_Err_Invalid", "The payload is not a JSON object.")];
         var container = DefinitionSections.Expand(kind, "", payload, modules);
         var errors = container.Problems.ToList();
         foreach (var held in container.Definitions)
@@ -197,69 +188,60 @@ public static class DefinitionMembers
         return errors;
     }
 
-    /// <summary>The findings of the keyed checks (<see cref="IDefinitionKeyedCheck"/>) on a payload; A container's are those of every definition it gives, each
-    /// at its place. the store and the definition editor ask it.</summary>
+    /// <summary>The findings of the keyed checks (<see cref="IDefinitionKeyedCheck"/>) on every part a definition gives, each at its place in it. The store
+    /// and the definition editor ask it.</summary>
     public static async Task<IReadOnlyList<DefinitionFieldError>> KeyedErrorsAsync(string appKey, string kind, string key, string payloadJson,
         IReadOnlyCollection<IDefinitionKeyedCheck> checks, CancellationToken ct)
     {
         var found = new List<DefinitionFieldError>();
-        if (Sectioned(kind, payloadJson) is { } container)
-        {
-            foreach (var held in DefinitionSections.Expand(kind, key, container).Definitions)
-                foreach (var check in checks.Where(c => c.Kind == held.Kind))
-                    found.AddRange((await check.CheckAsync(held.AppKey ?? appKey, held.Key, held.PayloadJson, ct))
-                        .Select(e => e with { Pointer = held.At(e.Pointer) }));
-            if (kind == DefinitionSections.Module)   // the pieces it shares with other containers
-                foreach (var check in checks.Where(c => c.Kind == SharedPieces.Section)) found.AddRange(await check.CheckAsync(appKey, key, payloadJson, ct));
-            return found;
-        }
-        foreach (var check in checks.Where(c => c.Kind == kind))
-            found.AddRange(await check.CheckAsync(appKey, key, payloadJson, ct));
+        foreach (var held in Expanded(kind, key, payloadJson))
+            found.AddRange((await PartErrorsAsync(held.AppKey ?? appKey, held.Kind, held.Key, held.PayloadJson, checks, ct))
+                .Select(e => e with { Pointer = held.At(e.Pointer) }));
+        if (kind == DefinitionSections.Module)   // the pieces it shares with others
+            found.AddRange(await PartErrorsAsync(appKey, SharedPieces.Section, key, payloadJson, checks, ct));
         return found;
     }
 
-    /// <summary>The references of a payload of <paramref name="kind"/>: a sectioned container's are those of every definition it gives, each by its old kind's
-    /// handler; any other payload's are its kind's.</summary>
-    public static IReadOnlyList<DefinitionRef> References(string kind, string payloadJson, IReadOnlyDictionary<string, IDefinitionKind> kinds)
+    /// <summary>The findings of the keyed checks on one part, or on the head, by its own document.</summary>
+    public static async Task<IReadOnlyList<DefinitionFieldError>> PartErrorsAsync(string appKey, string kind, string key, string payloadJson,
+        IReadOnlyCollection<IDefinitionKeyedCheck> checks, CancellationToken ct)
     {
-        if (Sectioned(kind, payloadJson) is not { } container)
-            return kinds.TryGetValue(kind, out var handler) ? handler.References(payloadJson).Distinct().ToList() : [];
-        return DefinitionSections.Expand(kind, "", container).Definitions.Where(d => kinds.ContainsKey(d.Kind))
-            .SelectMany(d => kinds[d.Kind].References(d.PayloadJson)).Distinct().ToList();
+        var found = new List<DefinitionFieldError>();
+        foreach (var check in checks.Where(c => c.Kind == kind)) found.AddRange(await check.CheckAsync(appKey, key, payloadJson, ct));
+        return found;
     }
+
+    /// <summary>The references of a definition: those of every part it gives.</summary>
+    public static IReadOnlyList<DefinitionRef> References(string kind, string payloadJson, IReadOnlyDictionary<string, IDefinitionPart> kinds)
+        => Expanded(kind, "", payloadJson).Where(d => kinds.ContainsKey(d.Kind)).SelectMany(d => kinds[d.Kind].References(d.PayloadJson)).Distinct().ToList();
 
     /// <summary>The compatibility findings (<see cref="DefinitionCompatibility.Analyze"/>) between two payloads of <paramref name="kind"/>.</summary>
     public static IReadOnlyList<ImpactItem> Compatibility(string kind, string key, string fromJson, string toJson)
     {
-        if (Sectioned(kind, fromJson) is not { } from || Sectioned(kind, toJson) is not { } to) return DefinitionCompatibility.Analyze(kind, fromJson, toJson);
-        var before = DefinitionSections.Expand(kind, key, from).Definitions.GroupBy(d => (d.Kind, d.Key)).ToDictionary(g => g.Key, g => g.First());
+        var before = Given(kind, key, fromJson);
         var items = new List<ImpactItem>();
-        foreach (var now in DefinitionSections.Expand(kind, key, to).Definitions)
+        foreach (var now in Expanded(kind, key, toJson))
             if (before.TryGetValue((now.Kind, now.Key), out var old))
                 items.AddRange(DefinitionCompatibility.Analyze(now.Kind, old.PayloadJson, now.PayloadJson).Select(i => i with { Path = now.At(i.Path) }));
         return items;
     }
 
-    /// <summary>The definitions (by old kind and key) that differ between two payloads of one row: changed, added (<c>Before</c> null) or removed (<c>After</c>
-    /// null); an envelope text of a member counts too. A flat document over a container that is its own head goes into that head when it is published (the
-    /// members stay), so only the head is compared.</summary>
+    /// <summary>The parts (by kind and key) that differ between two payloads of one row: changed, added (<c>Before</c> null) or removed (<c>After</c> null);
+    /// an envelope text of a member counts too.</summary>
     public static IReadOnlyList<ChangedDefinition> Changed(string kind, string key, string? fromJson, string toJson)
     {
         var after = Given(kind, key, toJson);
         var before = fromJson is null ? new() : Given(kind, key, fromJson);
-        if (fromJson is not null && before.ContainsKey((kind, key)) && Sectioned(kind, fromJson) is not null && Sectioned(kind, toJson) is null)
-            foreach (var member in before.Keys.Where(k => k != (kind, key)).ToList()) before.Remove(member);
         return before.Keys.Union(after.Keys)
             .Select(id => new ChangedDefinition(id.Kind, id.Key, before.GetValueOrDefault(id), after.GetValueOrDefault(id)))
             .Where(c => !Same(c.Before, c.After)).ToList();
     }
 
     /// <summary>The container <paramref name="currentJson"/> with only the definition (<paramref name="kind"/>, <paramref name="key"/>) as
-    /// <paramref name="sourceJson"/>, another payload of the same container, holds it. Null when one of them is not sectioned or the source does not hold the
-    /// definition.</summary>
+    /// <paramref name="sourceJson"/>, another payload of the same container, holds it. Null when the source does not hold it.</summary>
     public static string? WithMember(string containerKind, string containerKey, string currentJson, string sourceJson, string kind, string key)
     {
-        if (Sectioned(containerKind, currentJson) is not { } current || Sectioned(containerKind, sourceJson) is not { } source) return null;
+        if (Payload(currentJson) is not { } current || Payload(sourceJson) is not { } source) return null;
         if (DefinitionSections.Locate(containerKind, containerKey, source, kind, key) is not { } held) return null;
         if (held.Own)
         {
@@ -286,9 +268,10 @@ public static class DefinitionMembers
         => Changed(kind, key, fromJson, toJson).Where(c => c.After is null).Select(c => c.Before!).ToList();
 
     private static Dictionary<(string Kind, string Key), SectionedDefinition> Given(string kind, string key, string payloadJson)
-        => Sectioned(kind, payloadJson) is { } container
-            ? DefinitionSections.Expand(kind, key, container).Definitions.GroupBy(d => (d.Kind, d.Key)).ToDictionary(g => g.Key, g => g.First())
-            : new() { [(kind, key)] = new SectionedDefinition(kind, key, payloadJson, null, null, null, "") };
+        => Expanded(kind, key, payloadJson).GroupBy(d => (d.Kind, d.Key)).ToDictionary(g => g.Key, g => g.First());
+
+    private static IReadOnlyList<SectionedDefinition> Expanded(string kind, string key, string payloadJson)
+        => Payload(payloadJson) is { } payload && DefinitionSections.IsContainerKind(kind) ? DefinitionSections.Expand(kind, key, payload).Definitions : [];
 
     public static void Retitle(JsonObject container, SectionedDefinition held, string titleJson, string? descriptionJson)
     {
@@ -317,12 +300,7 @@ public static class DefinitionMembers
         => held.Own ? "/" + containerKind : MenuSection.Holds(held) ? MenuSection.Place : held.Made ? held.Pointer
             : held.Pointer[..held.Pointer.LastIndexOf('/')];
 
-    private static JsonObject? Sectioned(string kind, string payloadJson)
-    {
-        if (!DefinitionSections.IsContainerKind(kind)) return null;
-        try { return JsonNode.Parse(payloadJson) is JsonObject payload && DefinitionSections.IsSectioned(kind, payload) ? payload : null; }
-        catch (System.Text.Json.JsonException) { return null; }
-    }
+    private static JsonObject? Payload(string payloadJson) => ServedDefinitions.Parse(payloadJson);
 
     private static bool IsWholeSection(string kind, string name) => name == MenuSection.Name && MenuSection.In(kind);
 

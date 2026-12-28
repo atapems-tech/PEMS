@@ -6,16 +6,7 @@
   "title": { "fa": "برنامه‌ی تحول", "en": "Transformation program" },
   "description": { "en": "Charter and portfolio of transformation programs with Kotter's steps (form F19).", "fa": "منشور و سبد برنامه‌های تحول با گام‌های کاتر (فرم F19)." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "program",
-      "titleField": "program-title",
-      "workflow": "program",
-      "legacy": {
-        "choices": [{ "column": "programType", "field": "program-type", "recordType": "productivity-option", "value": "code" }],
-        "views": [{ "key": "productivity-programs", "columns": { "programTypeName": "program-type", "programType": "program-type" } }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "program", "titleField": "program-title" },
     "menu": { "in": "productivity", "order": 12, "key": "productivity-programs", "title": { "en": "Transformation programs", "fa": "برنامه‌های تحول" } },
     "fields": [
       { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "TP-{seq:2}" },
@@ -134,7 +125,7 @@
               "table": "/d/productivity.readiness?f.program={{params.id|url}}",
               "title": { "en": "Readiness", "fa": "آمادگی" },
               "columns": [
-                { "key": "code", "header": { "en": "Number", "fa": "شماره" }, "width": 160 },
+                { "key": "code", "width": 160 },
                 { "key": "assess-date", "header": { "en": "Date", "fa": "تاریخ" }, "width": 160 },
                 { "key": "main-gap_label", "header": { "en": "Main gap", "fa": "شکاف اصلی" }, "width": 160 }
               ]

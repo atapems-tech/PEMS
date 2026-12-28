@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "آمار غذای واحد", "en": "Meal count of a unit" },
   "payload": {
-    "model": { "module": "services", "slug": "meal-count-line", "titleField": "unit", "legacy": { "views": ["services-meal-count-line"] } },
+    "model": { "module": "services", "slug": "meal-count-line", "titleField": "unit" },
     "fields": [
       { "slug": "count", "type": "lookup", "title": { "fa": "آمار روزانه", "en": "Daily meal count" }, "required": true, "target": "services.meal-count" },
       { "slug": "unit", "maxLength": 100, "required": true },
@@ -39,7 +39,7 @@
           "fields": { "count": null }
         },
         "fields": [
-          { "name": "count", "label": { "fa": "آمار روزانه‌ی غذا", "en": "Daily meal count" }, "kind": "number", "hidden": true, "optionsFrom": null },
+          { "name": "count", "kind": "number", "hidden": true, "optionsFrom": null },
           "unit",
           "headcount",
           "site-breakfast",
@@ -82,12 +82,6 @@
     },
     "actions": {
       "services.meal-count-line.create": { "title": { "fa": "افزودن ردیف: آمار غذای واحد", "en": "Add a row: Meal count of a unit" }, "description": null, "redirectBack": true },
-      "services.meal-count-line.delete": {
-        "title": { "fa": "حذف ردیف: آمار غذای واحد", "en": "Delete a row: Meal count of a unit" },
-        "description": null,
-        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
-        "redirectBack": true
-      },
       "services.meal-count-line.edit": { "title": { "fa": "ویرایش ردیف: آمار غذای واحد", "en": "Edit a row: Meal count of a unit" }, "description": null, "redirectBack": true }
     }
   }

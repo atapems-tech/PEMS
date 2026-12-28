@@ -1,8 +1,6 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
-using PEMS.Application.Uploads;
-using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -45,87 +43,5 @@ public static class RecordHtml
             if (!row.TryGetValue(field, out var value)) continue;
             if (value is null or string) row[field] = Clean(sanitizer, (string?)value);
         }
-    }
-}
-
-/// <summary><c>editor.image</c>, the picture button of a rich-text field with <c>images: true</c> (the derived <c>m.x.image</c>, <c>{ "upload": { "profile":
-/// "image", "maxFileMb": 10 } }</c>).</summary>
-public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore images, IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey),
-    IActionHandler, IAccessGate<ActionInvocation>
-{
-    public const string HandlerKey = "editor.image";
-
-    /// <summary>The form field the editor posts the picture in.</summary>
-    public const string Field = "file";
-
-    /// <summary>The size limit when the definition names none, and the largest it may name (the letter editor's 10 MB).</summary>
-    public const int MaxFileMb = 10;
-
-    /// <summary>The derived action <c>m.x.image</c> of a model with a rich-text field with <c>images: true</c> (the field's <c>uploadUrl</c> is
-    /// <c>/a/m.x.image</c>).</summary>
-    public static JsonObject Definition(ModelInfo model) => Definition(model.Module, model.Slug, model.Rights, model.NamedPermissions);
-
-    /// <summary>The derived <c>m.x.image</c> of the model <c>module.model</c> with the verbs it gives their own permission (<see cref="ModelRights"/>; none:
-    /// <c>m.x.write</c>).</summary>
-    public static JsonObject Definition(string module, string model, IReadOnlyList<string>? rights = null, IReadOnlyDictionary<string, string>? named = null)
-        => new()
-    {
-        ["kind"] = "handler",
-        ["handler"] = HandlerKey,
-        ["permission"] = ModelRights.Shared(module, model, rights ?? [], named),
-        ["parameters"] = new JsonObject { ["recordType"] = Slug.Address(module, model),
-            ["upload"] = new JsonObject { ["profile"] = "image", ["maxFileMb"] = MaxFileMb } },
-        ["success"] = EngineJson("record.pictureStored"),
-    };
-
-    /// <summary>No picture was posted.</summary>
-    public static TranslatableText NoPicture => EngineText("record.choosePicture");
-
-    /// <summary>The posted file is not a picture the editor can show (or its content does not match its type, or the scan refused it).</summary>
-    public static TranslatableText NotAPicture => EngineText("record.fileNotPictureCanShown");
-
-    /// <summary>The user holds neither the create nor the edit permission of the model.</summary>
-    public static TranslatableText NotAllowed => EngineText("record.youMayNotAddPictures");
-
-    /// <summary>The posted picture is larger than the limit.</summary>
-    public static TranslatableText TooLarge(int mb) => EngineText("record.pictureLargerThanMb", mb);
-
-    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
-    {
-        if (parameters?["recordType"] is { } recordType && !IsModelName(recordType))
-            errors.WrongType("/recordType", "recordType is the address of the model (m.x) whose create or edit permission adds a picture.");
-        if (parameters?["upload"] is not { } upload) return;
-        if (upload is not JsonObject u) { errors.WrongType("/upload", "upload is { \"profile\": \"image\", \"maxFileMb\": 10 }."); return; }
-        if (u.ContainsKey("profile") && Str(u["profile"]) != "image")
-            errors.Add(new("/upload/profile", "unknown-profile", "Def_Err_Type", "profile is image: the editor shows pictures only."));
-        if (u.ContainsKey("maxFileMb") && WholeNumber(u["maxFileMb"]) is not (>= 1 and <= MaxFileMb))
-            errors.OutOfRange("/upload/maxFileMb", $"maxFileMb is a whole number from 1 to {MaxFileMb}.");
-    }
-
-    private async Task<bool> MayCreateOrEditAsync(string recordType, IReadOnlyCollection<string> roles, CancellationToken ct)
-    {
-        using var scope = ActionScope.Open(scopes);
-        var services = scope.ServiceProvider;
-        return await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct) is { } type
-            && (await RecordAccess.CanWriteAsync(services, type, type.CreatePermission, roles, ct)
-                || await RecordAccess.CanWriteAsync(services, type, type.EditPermission, roles, ct));
-    }
-
-    /// <summary>The one access decision of the run (the surface asks it too): with a recordType, the create or the edit permission of that model.</summary>
-    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
-        => Str(invocation.Parameters?["recordType"]) is not { } recordType || await MayCreateOrEditAsync(recordType, invocation.Roles, ct);
-
-    public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
-    {
-        if (!await MayAsync(invocation, ct)) return ActionOutcome.Refused(NotAllowed);
-        var file = invocation.Files?.FirstOrDefault(f => f.Field == Field);
-        if (file is null || file.Length == 0) return ActionOutcome.Refused(Field, NoPicture);
-        var limitMb = WholeNumber(invocation.Parameters?["upload"]?["maxFileMb"]) ?? MaxFileMb;
-        if (file.Length > limitMb * 1024L * 1024L) return ActionOutcome.Refused(Field, TooLarge(limitMb));
-        var check = await guard.CheckAsync(UploadProfile.Image, file.FileName, file.ContentType, file.Length, file.Open, ct);
-        if (!check.Ok) return ActionOutcome.Refused(Field, check.Error == UploadErrors.TooLarge ? TooLarge(limitMb) : NotAPicture);
-        await using var content = file.Open();
-        var address = await images.SaveAsync(ProtectedImageStore.LetterImages, check.FileName ?? file.FileName, content);
-        return ActionOutcome.Done(returned: new Dictionary<string, string?> { ["result"] = address });
     }
 }

@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "امتیاز معیار ارزیابی", "en": "Evaluation criterion score" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "staff-evaluation-line",
-      "titleField": "note",
-      "legacy": { "views": [{ "key": "services-staff-evaluation-line", "columns": { "criterionName": "criterion" } }] }
-    },
+    "model": { "module": "services", "slug": "staff-evaluation-line", "titleField": "note" },
     "fields": [
       { "slug": "evaluation", "type": "lookup", "title": { "fa": "ارزیابی", "en": "Evaluation" }, "required": true, "target": "services.staff-evaluation" },
       { "slug": "criterion", "type": "lookup", "required": true, "target": "services.staff-criterion" },
@@ -79,12 +74,6 @@
         "description": null,
         "redirectBack": true,
         "required": ["score"]
-      },
-      "services.staff-evaluation-line.delete": {
-        "title": { "fa": "حذف ردیف: امتیاز معیار ارزیابی", "en": "Delete a row: Evaluation criterion score" },
-        "description": null,
-        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
-        "redirectBack": true
       },
       "services.staff-evaluation-line.edit": {
         "title": { "fa": "ویرایش ردیف: امتیاز معیار ارزیابی", "en": "Edit a row: Evaluation criterion score" },

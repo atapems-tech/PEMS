@@ -14,7 +14,7 @@ namespace PEMS.Tests.Definitions;
 /// own.</summary>
 public sealed class ReadOnlyBasicsTests
 {
-    private const string User = "tester", Platform = "core.role", Erp = "core.purchase-order", Other = "correspondence.letter";
+    private const string User = "tester", Platform = "core.role", Erp = "supply.purchase-order", Other = "correspondence.letter";
 
     private static async Task<DefinitionService> PublishedAsync(string kind, string key)
     {
@@ -127,7 +127,7 @@ public sealed class ReadOnlyBasicsTests
     // ---------------------------------------------------------------- choices and access of another model (synthetic)
 
     private const string Borrowing = """
-        { "accessOf": "shop.customer",
+        { "access": { "of": "shop.customer" },
           "fields": [ { "slug": "size", "type": "choice", "title": { "en": "Size", "fa": "اندازه" }, "choices": "shop.item.size" } ] }
         """;
 

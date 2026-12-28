@@ -219,7 +219,7 @@ public sealed class StagedImportSqlTests
 /// </summary>
 internal sealed class StagedImportSqlHarness : IAsyncDisposable
 {
-    private const string Batches = "core." + StagedImportStageAction.BatchRecordType, Rows = "core." + StagedImportStageAction.RowRecordType;   // the models
+    public const string Batches = "core.staged-import-batch", Rows = "core.staged-import-row";
 
     private readonly List<PublishedDefinition> _definitions = [];
     private readonly ServiceProvider _provider;
@@ -279,7 +279,7 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
             h._definitions.Add(new PublishedDefinition("model", shipped, "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.Load("model", shipped)["payload"]!.ToJsonString(), "h-" + shipped));
         h._definitions.Add(new PublishedDefinition("model", h.Target, "core", 1, targetPayload, "h-target"));
         using var scope = h.Scopes.CreateScope();
-        foreach (var module in new[] { "admin", "core", h.Module })   // the ledger, the staged-import tables (an old one is moved, as at a start), the target
+        foreach (var module in new[] { "admin", "core", h.Module })   // the ledger, the staged-import tables, the target
             Assert.Empty(await ModelSchemaApplier.ApplyModuleAsync(scope.ServiceProvider, module, "tester"));
         return h;
     }

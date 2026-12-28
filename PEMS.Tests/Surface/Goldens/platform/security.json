@@ -222,7 +222,6 @@
           }
         }
       },
-      "route": "security-events",
       "template": "entity-list",
       "title": {
         "en": "Security events",
@@ -329,20 +328,6 @@
         "en": "Security events details",
         "fa": "جزئیات رویدادهای امنیتی"
       }
-    },
-    "redirect /Admin/SecurityEvents/{*rest}": {
-      "declared": "/p/security-events",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/security-events",
-      "kind": "redirect",
-      "sample": "/Admin/SecurityEvents"
-    },
-    "redirect /security-events": {
-      "declared": "/p/security-events",
-      "definition": "security-events",
-      "goesTo": "/p/security-events",
-      "kind": "redirect",
-      "sample": "/security-events"
     }
   },
   "appliers": {},

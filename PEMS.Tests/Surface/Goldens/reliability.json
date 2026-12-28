@@ -2281,19 +2281,19 @@
     },
     "/f/reliability-cbm-strategy-create": {
       "fieldOrder": [
-        "equipmentId",
         "conditionMonitoringPointId",
+        "equipmentId",
         "justification"
       ],
       "fields": {
         "conditionMonitoringPointId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Monitoring point id",
-            "fa": "شناسه نقطه پایش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2372,19 +2372,19 @@
     },
     "/f/reliability-cbm-strategy-create/{id}": {
       "fieldOrder": [
-        "equipmentId",
         "conditionMonitoringPointId",
+        "equipmentId",
         "justification"
       ],
       "fields": {
         "conditionMonitoringPointId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Monitoring point id",
-            "fa": "شناسه نقطه پایش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2527,7 +2527,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 1000,
@@ -2721,7 +2721,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 1000,
@@ -2882,11 +2882,11 @@
         "pointId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Point id",
-            "fa": "شناسه نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2946,11 +2946,11 @@
         "pointId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Point id",
-            "fa": "شناسه نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4854,7 +4854,7 @@
               "filterable": true,
               "header": {
                 "en": "Repeat failures",
-                "fa": "تکرار"
+                "fa": "خرابی تکراری"
               },
               "hidden": false,
               "hideZero": false,
@@ -5622,7 +5622,6 @@
         }
       },
       "permission": "Reliability.View",
-      "route": "reliability",
       "title": {
         "en": "Reliability analysis",
         "fa": "تحلیل قابلیت اطمینان"
@@ -5792,7 +5791,7 @@
               "filterable": true,
               "header": {
                 "en": "Generated",
-                "fa": "تولید"
+                "fa": "تاریخ تولید"
               },
               "hidden": false,
               "hideZero": false,
@@ -5982,7 +5981,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "reliability-ai-insights",
       "title": {
         "en": "AI reliability insights",
         "fa": "بینش‌های هوشمند قابلیت اطمینان"
@@ -6441,7 +6439,6 @@
         }
       },
       "permission": "Reliability.View",
-      "route": "reliability-cbm-dashboard",
       "title": {
         "en": "CBM dashboard",
         "fa": "داشبورد CBM"
@@ -6563,7 +6560,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "reliability-class",
       "title": {
         "en": "Class reliability",
         "fa": "قابلیت اطمینان کلاس"
@@ -6741,7 +6737,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "reliability-class-intelligence",
       "title": {
         "en": "Class intelligence",
         "fa": "هوشمندی کلاس"
@@ -7202,7 +7197,6 @@
         }
       },
       "permission": "Reliability.View",
-      "route": "reliability-condition-monitoring",
       "title": {
         "en": "Condition monitoring",
         "fa": "پایش وضعیت"
@@ -7385,7 +7379,7 @@
               "filterable": true,
               "header": {
                 "en": "Repeat failures",
-                "fa": "تکرار"
+                "fa": "خرابی تکراری"
               },
               "hidden": false,
               "hideZero": false,
@@ -9081,7 +9075,7 @@
               "filterable": true,
               "header": {
                 "en": "Window (days)",
-                "fa": "پنجره (روز)"
+                "fa": "بازه (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -9219,7 +9213,6 @@
         }
       },
       "permission": "Reliability.View",
-      "route": "reliability-dashboard",
       "title": {
         "en": "Enterprise reliability dashboard",
         "fa": "داشبورد قابلیت اطمینان سازمانی"
@@ -9692,7 +9685,6 @@
         }
       },
       "permission": "Reliability.View",
-      "route": "reliability-data-quality",
       "title": {
         "en": "Reliability data quality",
         "fa": "کیفیت داده قابلیت اطمینان"
@@ -10156,7 +10148,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "reliability-equipment",
       "title": {
         "en": "Equipment reliability",
         "fa": "قابلیت اطمینان تجهیز"
@@ -10431,7 +10422,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "reliability-equipment-profile",
       "title": {
         "en": "Equipment intelligence",
         "fa": "هوشمندی تجهیز"
@@ -11499,7 +11489,7 @@
               "filterable": true,
               "header": {
                 "en": "Window (days)",
-                "fa": "پنجره (روز)"
+                "fa": "بازه (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -11643,7 +11633,6 @@
         "Instance \"k-pm\": the record cannot be read here.": true,
         "Instance \"k-repeat\": the record cannot be read here.": true
       },
-      "route": "reliability-intelligence",
       "title": {
         "en": "Maintenance intelligence",
         "fa": "هوشمندی نگهداری"
@@ -11778,7 +11767,7 @@
               "filterable": true,
               "header": {
                 "en": "Training data",
-                "fa": "داده آموزش"
+                "fa": "داده‌ی آموزش"
               },
               "hidden": false,
               "hideZero": false,
@@ -11933,7 +11922,6 @@
         }
       },
       "permission": "Reliability.View",
-      "route": "reliability-predictive",
       "title": {
         "en": "Predictive maintenance",
         "fa": "نگهداری پیش‌بینانه"
@@ -12428,7 +12416,6 @@
         }
       },
       "permission": "Reliability.View",
-      "route": "reliability-ram",
       "title": {
         "en": "RAM and Weibull",
         "fa": "RAM و وایبول"
@@ -12630,7 +12617,7 @@
               "filterable": true,
               "header": {
                 "en": "Generated",
-                "fa": "تولید"
+                "fa": "تاریخ تولید"
               },
               "hidden": false,
               "hideZero": false,
@@ -12681,7 +12668,7 @@
               "filterable": true,
               "header": {
                 "en": "Repeat failures",
-                "fa": "تکرار"
+                "fa": "خرابی تکراری"
               },
               "hidden": false,
               "hideZero": false,
@@ -12783,7 +12770,7 @@
               "filterable": true,
               "header": {
                 "en": "Window (days)",
-                "fa": "پنجره"
+                "fa": "بازه (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -12806,7 +12793,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "reliability-rcm-feedback",
       "title": {
         "en": "RCM feedback",
         "fa": "بازخورد RCM"
@@ -13143,7 +13129,6 @@
         }
       },
       "permission": "Reliability.View",
-      "route": "reliability-simulation",
       "title": {
         "en": "Monte Carlo simulation",
         "fa": "شبیه‌سازی مونت‌کارلو"
@@ -13488,7 +13473,6 @@
       "problems": {
         "Instance \"trend-chart.chart\": the chart cannot be read here.": true
       },
-      "route": "reliability-trend",
       "title": {
         "en": "Condition monitoring trend",
         "fa": "روند پایش وضعیت"
@@ -19383,216 +19367,6 @@
     "PUT /api/reliability/settings/{id}": {
       "kind": "api",
       "runs": "/a/reliability.settings.save"
-    },
-    "redirect /Reliability/AiInsights": {
-      "declared": "/p/reliability-ai-insights",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/reliability-ai-insights",
-      "kind": "redirect",
-      "sample": "/Reliability/AiInsights"
-    },
-    "redirect /Reliability/CBMDashboard": {
-      "declared": "/p/reliability-cbm-dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/reliability-cbm-dashboard",
-      "kind": "redirect",
-      "sample": "/Reliability/CBMDashboard"
-    },
-    "redirect /Reliability/ClassDetail/{id}": {
-      "declared": "/p/reliability-class?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/reliability-class?id=1",
-      "kind": "redirect",
-      "sample": "/Reliability/ClassDetail/1"
-    },
-    "redirect /Reliability/ClassIntelligence/{id}": {
-      "declared": "/p/reliability-class-intelligence?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/reliability-class-intelligence?id=1",
-      "kind": "redirect",
-      "sample": "/Reliability/ClassIntelligence/1"
-    },
-    "redirect /Reliability/ConditionMonitoring": {
-      "declared": "/p/reliability-condition-monitoring",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/reliability-condition-monitoring",
-      "kind": "redirect",
-      "sample": "/Reliability/ConditionMonitoring"
-    },
-    "redirect /Reliability/Dashboard": {
-      "declared": "/p/reliability-dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/reliability-dashboard",
-      "kind": "redirect",
-      "sample": "/Reliability/Dashboard"
-    },
-    "redirect /Reliability/DataQuality": {
-      "declared": "/p/reliability-data-quality",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/reliability-data-quality",
-      "kind": "redirect",
-      "sample": "/Reliability/DataQuality"
-    },
-    "redirect /Reliability/Details/{id}": {
-      "declared": "/p/reliability-equipment?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/reliability-equipment?id=1",
-      "kind": "redirect",
-      "sample": "/Reliability/Details/1"
-    },
-    "redirect /Reliability/EquipmentProfile/{id}": {
-      "declared": "/p/reliability-equipment-profile?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/reliability-equipment-profile?id=1",
-      "kind": "redirect",
-      "sample": "/Reliability/EquipmentProfile/1"
-    },
-    "redirect /Reliability/Intelligence": {
-      "declared": "/p/reliability-intelligence",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/reliability-intelligence",
-      "kind": "redirect",
-      "sample": "/Reliability/Intelligence"
-    },
-    "redirect /Reliability/PredictiveMaintenance": {
-      "declared": "/p/reliability-predictive",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/reliability-predictive",
-      "kind": "redirect",
-      "sample": "/Reliability/PredictiveMaintenance"
-    },
-    "redirect /Reliability/Ram/{id}": {
-      "declared": "/p/reliability-ram?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/reliability-ram?id=1",
-      "kind": "redirect",
-      "sample": "/Reliability/Ram/1"
-    },
-    "redirect /Reliability/RcmFeedback": {
-      "declared": "/p/reliability-rcm-feedback",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/reliability-rcm-feedback",
-      "kind": "redirect",
-      "sample": "/Reliability/RcmFeedback"
-    },
-    "redirect /Reliability/Trend": {
-      "declared": "/p/reliability-trend",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/reliability-trend",
-      "kind": "redirect",
-      "sample": "/Reliability/Trend"
-    },
-    "redirect /reliability": {
-      "declared": "/p/reliability",
-      "definition": "reliability",
-      "goesTo": "/p/reliability",
-      "kind": "redirect",
-      "sample": "/reliability"
-    },
-    "redirect /reliability-ai-insights": {
-      "declared": "/p/reliability-ai-insights",
-      "definition": "reliability-ai-insights",
-      "goesTo": "/p/reliability-ai-insights",
-      "kind": "redirect",
-      "sample": "/reliability-ai-insights"
-    },
-    "redirect /reliability-cbm-dashboard": {
-      "declared": "/p/reliability-cbm-dashboard",
-      "definition": "reliability-cbm-dashboard",
-      "goesTo": "/p/reliability-cbm-dashboard",
-      "kind": "redirect",
-      "sample": "/reliability-cbm-dashboard"
-    },
-    "redirect /reliability-class": {
-      "declared": "/p/reliability-class",
-      "definition": "reliability-class",
-      "goesTo": "/p/reliability-class",
-      "kind": "redirect",
-      "sample": "/reliability-class"
-    },
-    "redirect /reliability-class-intelligence": {
-      "declared": "/p/reliability-class-intelligence",
-      "definition": "reliability-class-intelligence",
-      "goesTo": "/p/reliability-class-intelligence",
-      "kind": "redirect",
-      "sample": "/reliability-class-intelligence"
-    },
-    "redirect /reliability-condition-monitoring": {
-      "declared": "/p/reliability-condition-monitoring",
-      "definition": "reliability-condition-monitoring",
-      "goesTo": "/p/reliability-condition-monitoring",
-      "kind": "redirect",
-      "sample": "/reliability-condition-monitoring"
-    },
-    "redirect /reliability-dashboard": {
-      "declared": "/p/reliability-dashboard",
-      "definition": "reliability-dashboard",
-      "goesTo": "/p/reliability-dashboard",
-      "kind": "redirect",
-      "sample": "/reliability-dashboard"
-    },
-    "redirect /reliability-data-quality": {
-      "declared": "/p/reliability-data-quality",
-      "definition": "reliability-data-quality",
-      "goesTo": "/p/reliability-data-quality",
-      "kind": "redirect",
-      "sample": "/reliability-data-quality"
-    },
-    "redirect /reliability-equipment": {
-      "declared": "/p/reliability-equipment",
-      "definition": "reliability-equipment",
-      "goesTo": "/p/reliability-equipment",
-      "kind": "redirect",
-      "sample": "/reliability-equipment"
-    },
-    "redirect /reliability-equipment-profile": {
-      "declared": "/p/reliability-equipment-profile",
-      "definition": "reliability-equipment-profile",
-      "goesTo": "/p/reliability-equipment-profile",
-      "kind": "redirect",
-      "sample": "/reliability-equipment-profile"
-    },
-    "redirect /reliability-intelligence": {
-      "declared": "/p/reliability-intelligence",
-      "definition": "reliability-intelligence",
-      "goesTo": "/p/reliability-intelligence",
-      "kind": "redirect",
-      "sample": "/reliability-intelligence"
-    },
-    "redirect /reliability-predictive": {
-      "declared": "/p/reliability-predictive",
-      "definition": "reliability-predictive",
-      "goesTo": "/p/reliability-predictive",
-      "kind": "redirect",
-      "sample": "/reliability-predictive"
-    },
-    "redirect /reliability-ram": {
-      "declared": "/p/reliability-ram",
-      "definition": "reliability-ram",
-      "goesTo": "/p/reliability-ram",
-      "kind": "redirect",
-      "sample": "/reliability-ram"
-    },
-    "redirect /reliability-rcm-feedback": {
-      "declared": "/p/reliability-rcm-feedback",
-      "definition": "reliability-rcm-feedback",
-      "goesTo": "/p/reliability-rcm-feedback",
-      "kind": "redirect",
-      "sample": "/reliability-rcm-feedback"
-    },
-    "redirect /reliability-simulation": {
-      "declared": "/p/reliability-simulation",
-      "definition": "reliability-simulation",
-      "goesTo": "/p/reliability-simulation",
-      "kind": "redirect",
-      "sample": "/reliability-simulation"
-    },
-    "redirect /reliability-trend": {
-      "declared": "/p/reliability-trend",
-      "definition": "reliability-trend",
-      "goesTo": "/p/reliability-trend",
-      "kind": "redirect",
-      "sample": "/reliability-trend"
     }
   },
   "appliers": {},

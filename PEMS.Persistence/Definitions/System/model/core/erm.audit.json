@@ -6,7 +6,7 @@
   "title": { "fa": "ممیزی‌های ریسک", "en": "Risk audits" },
   "description": { "fa": "ممیزی‌های داخلی و بیرونی فرآیند ریسک با امتیاز و نتیجه.", "en": "Internal and external audits of the risk process with score and result." },
   "payload": {
-    "model": { "module": "erm", "slug": "audit", "titleField": "code", "workflow": "approval", "legacy": true },
+    "model": { "module": "erm", "slug": "audit", "titleField": "code" },
     "menu": { "in": "erm", "order": 19, "key": "erm-audit-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "numbering": "AUD-{jyyyy}-{seq:3}" },
@@ -192,12 +192,12 @@
             { "id": "audit-check", "component": "def:erm-audit-check-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
             {
               "id": "audit-check-new",
-              "blocks": [{ "href": "/f/erm-audit-check?auditId={{params.id|url}}", "text": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" } }]
+              "blocks": [{ "href": "/f/erm-audit-check?audit={{params.id|url}}", "text": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" } }]
             },
             { "id": "finding", "component": "def:erm-finding-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
             {
               "id": "finding-new",
-              "blocks": [{ "href": "/f/erm-finding?auditId={{params.id|url}}", "text": { "fa": "جدید: یافته‌های ممیزی", "en": "New: Audit findings" } }]
+              "blocks": [{ "href": "/f/erm-finding?audit={{params.id|url}}", "text": { "fa": "جدید: یافته‌های ممیزی", "en": "New: Audit findings" } }]
             }
           ]
         }

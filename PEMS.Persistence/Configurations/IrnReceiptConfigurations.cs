@@ -10,5 +10,5 @@ public sealed class IrnReceiptConfiguration() : Mapping<IrnReceipt>(builder =>
 
     builder.HasIndex(x => x.IrnNumber).IsUnique();
 
-    builder.Restrict(x => x.Vendor, x => x.Warehouse, x => x.PurchaseOrder, x => x.MrsImportBatch, x => x.ReceivedBy);
+    builder.Restrict(x => x.Vendor, x => x.Warehouse, x => x.PurchaseOrder, x => x.ReceivedBy);
 });

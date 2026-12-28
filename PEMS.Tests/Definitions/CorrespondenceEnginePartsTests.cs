@@ -95,7 +95,7 @@ public sealed class CorrespondenceEnginePartsTests
     }
 
     // ---------------------------------------------------------------- a row for every row of another model
-    private const string Party = """ { "slug": "name", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "code", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "kind", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "vendor", "type": "lookup", "target": "core.vendor", "title": { "fa": "م", "en": "T" } } """;
+    private const string Party = """ { "slug": "name", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "code", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "kind", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "vendor", "type": "lookup", "target": "supply.vendor", "title": { "fa": "م", "en": "T" } } """;
 
     private static List<DefinitionFieldError> Follow(string follows)
     {

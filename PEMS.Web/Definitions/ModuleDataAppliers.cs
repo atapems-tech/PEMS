@@ -13,14 +13,8 @@ public static class ModuleDataAppliers
         var problems = new List<string>();
         // the data sources and actions that name a record are checked; a problem is logged
         problems.AddRange(await RecordSchemaApplier.ApplyAsync(services, ct));
-        // The [admin] tables of the four kinds take the definitions shipped or changed in the old tables (so the applier reads current models), then the
-        // schemas and tables of the models ([module].[model], the admin module first, additive only, every change in [admin].[schema-ledger]), then once more
-        // (on the first start the [admin] tables are new)
-        problems.AddRange(await PEMS.Persistence.Definitions.AdminDefinitionSync.SyncAsync(services, ct));
+        // the schemas and tables of the models ([module].[model], the admin module first, additive only, every change in [admin].[schema-ledger])
         problems.AddRange(await ModelSchemaApplier.ApplyAsync(services, ct));
-        problems.AddRange(await PEMS.Persistence.Definitions.AdminDefinitionSync.SyncAsync(services, ct));
-        // the saved grid views of a converted module's old lists move to the lists of its models
-        problems.AddRange(await ModelLegacyViews.ApplyAsync(services, ct));
         problems.AddRange(await OfModelsAsync(services, ct));   // before the permission sets, so a set can grant the permissions to its roles
         // the permission sets of the modules (permissions, roles, default grants), additive only; a grant an administrator switched off stays off
         problems.AddRange(await PermissionSetApplier.ApplyAsync(services, ct));

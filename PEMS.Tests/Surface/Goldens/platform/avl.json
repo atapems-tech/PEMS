@@ -22,7 +22,7 @@
           "source-row": "source-row",
           "vendor-id": "vendor-id"
         },
-        "recordType": "core.avl-entry"
+        "recordType": "supply.avl-entry"
       },
       "redirect": "/p/avl",
       "success": {
@@ -51,7 +51,7 @@
           "source-row": "source-row",
           "vendor-id": "vendor-id"
         },
-        "recordType": "core.avl-entry"
+        "recordType": "supply.avl-entry"
       },
       "redirect": "/p/avl",
       "success": {
@@ -73,7 +73,7 @@
           "company-name",
           "origin"
         ],
-        "recordType": "core.avl-entry",
+        "recordType": "supply.avl-entry",
         "redirect": "/p/avl-import-review?batchId={id}"
       }
     },
@@ -84,7 +84,7 @@
       "kind": "action",
       "parameters": {
         "batchField": "id",
-        "recordType": "core.avl-entry",
+        "recordType": "supply.avl-entry",
         "redirect": "/p/avl-imports"
       }
     },
@@ -182,7 +182,7 @@
         },
         "previewSubtitle": "{discipline} | {equipment-group-code} | {origin}",
         "previewTitle": "{company-name} — {equipment-group-name}",
-        "recordType": "core.avl-entry",
+        "recordType": "supply.avl-entry",
         "redirect": "/p/avl-import-review?batchId={id}",
         "required": [
           "list-version",
@@ -209,7 +209,7 @@
           "source-url": "source-url",
           "status": "status"
         },
-        "recordType": "core.avl-version"
+        "recordType": "supply.avl-version"
       },
       "redirect": "/p/avl-versions",
       "success": {
@@ -233,7 +233,7 @@
           "source-url": "source-url",
           "status": "status"
         },
-        "recordType": "core.avl-version"
+        "recordType": "supply.avl-version"
       },
       "redirect": "/p/avl-versions",
       "success": {
@@ -282,7 +282,7 @@
             "name": "listVersionIdName"
           }
         ],
-        "recordType": "core.avl-entry",
+        "recordType": "supply.avl-entry",
         "search": [
           "company-name",
           "equipment-group-name",
@@ -344,7 +344,7 @@
           "-created-at"
         ],
         "where": {
-          "target-record-type": "avl-entry"
+          "target-record-type": "supply.avl-entry"
         }
       },
       "provider": "record",
@@ -414,7 +414,7 @@
           "entry-count",
           "is-active"
         ],
-        "recordType": "core.avl-version",
+        "recordType": "supply.avl-version",
         "search": [
           "code",
           "authority",
@@ -459,7 +459,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "approval-status",
-          "optionsFrom": "core.avl-entry.approval-status.options",
+          "optionsFrom": "supply.avl-entry.approval-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -534,7 +534,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "discipline",
-          "optionsFrom": "core.avl-entry.discipline.options",
+          "optionsFrom": "supply.avl-entry.discipline.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -633,7 +633,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "list-version",
-          "optionsFrom": "core.avl-version.options",
+          "optionsFrom": "supply.avl-version.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -653,12 +653,12 @@
           "kind": "select",
           "label": {
             "en": "Vendor match status",
-            "fa": "وضعیت تطبیق"
+            "fa": "وضعیت تطبیق با فروشندگان"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "match-status",
-          "optionsFrom": "core.avl-entry.match-status.options",
+          "optionsFrom": "supply.avl-entry.match-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -832,7 +832,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "approval-status",
-          "optionsFrom": "core.avl-entry.approval-status.options",
+          "optionsFrom": "supply.avl-entry.approval-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -907,7 +907,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "discipline",
-          "optionsFrom": "core.avl-entry.discipline.options",
+          "optionsFrom": "supply.avl-entry.discipline.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1001,12 +1001,12 @@
           "kind": "select",
           "label": {
             "en": "Vendor match status",
-            "fa": "وضعیت تطبیق"
+            "fa": "وضعیت تطبیق با فروشندگان"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "match-status",
-          "optionsFrom": "core.avl-entry.match-status.options",
+          "optionsFrom": "supply.avl-entry.match-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1159,17 +1159,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -1198,17 +1198,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -1237,17 +1237,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -1276,17 +1276,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -1351,7 +1351,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "list-version",
-          "optionsFrom": "core.avl-version.options",
+          "optionsFrom": "supply.avl-version.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1444,7 +1444,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "list-version",
-          "optionsFrom": "core.avl-version.options",
+          "optionsFrom": "supply.avl-version.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1718,7 +1718,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "status",
-          "optionsFrom": "core.avl-version.status.options",
+          "optionsFrom": "supply.avl-version.status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1940,7 +1940,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "status",
-          "optionsFrom": "core.avl-version.status.options",
+          "optionsFrom": "supply.avl-version.status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2058,7 +2058,7 @@
               "filterable": true,
               "header": {
                 "en": "Company / Manufacturer",
-                "fa": "شرکت / سازنده"
+                "fa": "نام شرکت / سازنده"
               },
               "hidden": false,
               "hideZero": false,
@@ -2109,7 +2109,7 @@
               "filterable": true,
               "header": {
                 "en": "Equipment / Material group",
-                "fa": "گروه تجهیز / کالا"
+                "fa": "نام گروه تجهیز / کالا"
               },
               "hidden": false,
               "hideZero": false,
@@ -2276,7 +2276,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "avl",
       "title": {
         "en": "Oil & Gas Approved Vendor List (AVL)",
         "fa": "فهرست تأمین‌کنندگان مجاز صنعت نفت و گاز (AVL)"
@@ -2536,7 +2535,6 @@
         "Instance \"t-status\": the record cannot be read here.": true,
         "Instance \"t-valid\": the record cannot be read here.": true
       },
-      "route": "avl-import-review",
       "title": {
         "en": "Review & commit AVL import batch",
         "fa": "بازبینی و ثبت نهایی دسته‌ی ایمپورت AVL"
@@ -2763,7 +2761,6 @@
         }
       },
       "permission": "Avl.View",
-      "route": "avl-imports",
       "title": {
         "en": "AVL staged import history",
         "fa": "تاریخچه‌ی ایمپورت‌های AVL"
@@ -2985,39 +2982,10 @@
         }
       },
       "permission": "Avl.View",
-      "route": "avl-versions",
       "title": {
         "en": "AVL versions & source PDFs",
         "fa": "نسخه‌ها و منابع رسمی AVL"
       }
-    },
-    "redirect /avl": {
-      "declared": "/p/avl",
-      "definition": "avl",
-      "goesTo": "/p/avl",
-      "kind": "redirect",
-      "sample": "/avl"
-    },
-    "redirect /avl-import-review": {
-      "declared": "/p/avl-import-review",
-      "definition": "avl-import-review",
-      "goesTo": "/p/avl-import-review",
-      "kind": "redirect",
-      "sample": "/avl-import-review"
-    },
-    "redirect /avl-imports": {
-      "declared": "/p/avl-imports",
-      "definition": "avl-imports",
-      "goesTo": "/p/avl-imports",
-      "kind": "redirect",
-      "sample": "/avl-imports"
-    },
-    "redirect /avl-versions": {
-      "declared": "/p/avl-versions",
-      "definition": "avl-versions",
-      "goesTo": "/p/avl-versions",
-      "kind": "redirect",
-      "sample": "/avl-versions"
     }
   },
   "appliers": {},

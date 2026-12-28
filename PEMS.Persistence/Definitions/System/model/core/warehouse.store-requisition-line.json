@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "StoreRequisitionLine",
         "table": { "name": "StoreRequisitionLines", "key": "StoreRequisitionLineId" },
-        "same": ["store-requisition", "material-item", "requested-quantity", "approved-quantity", "issued-quantity"],
         "columns": { "uom": "UomId", "work-order-material": "WorkOrderMaterialId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
@@ -104,9 +103,8 @@
         "title": { "en": "Issue a line", "fa": "تحویل یک قلم" },
         "submitLabel": { "en": "Issue", "fa": "تحویل" },
         "columns": 1,
+        "record": ["id", "lineId"],
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true },
-          { "use": "warehouse.line-id" },
           { "name": "quantity", "kind": "number", "label": { "en": "Quantity to issue", "fa": "مقدار تحویل" }, "required": true },
           { "name": "reason", "maxLength": 500 }
         ]
@@ -114,11 +112,8 @@
       "store-requisition-set-approved": {
         "title": { "en": "Set the approved quantity of a line", "fa": "تعیین مقدار تأییدشده‌ی یک قلم" },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true },
-          { "use": "warehouse.line-id" },
-          { "field": "approved-quantity", "name": "approved", "required": true }
-        ]
+        "record": ["id", "lineId"],
+        "fields": [{ "field": "approved-quantity", "name": "approved", "required": true }]
       },
       "store-requisition-add-line": {
         "columns": 1,

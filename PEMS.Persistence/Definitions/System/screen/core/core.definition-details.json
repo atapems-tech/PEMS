@@ -61,7 +61,6 @@
     },
     "sources": {
       "definition-usages-grid": {
-        "version": 1,
         "title": { "en": "Where a definition is used", "fa": "محل استفاده از تعریف" },
         "description": { "en": "The published definitions that name this one, and in which role", "fa": "تعریف‌های منتشرشده‌ای که از این تعریف نام می‌برند، و در چه نقشی" },
         "payload": { "kind": "grid", "provider": "definition-usages", "permission": "Definitions.View", "parameters": {} }

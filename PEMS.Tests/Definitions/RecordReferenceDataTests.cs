@@ -7,7 +7,7 @@ namespace PEMS.Tests.Definitions;
 /// <summary>SCRUM-1001 (ADR-0017): reference data that goes to a record type, sample lists, and the canonical form of values the applier compares.</summary>
 public sealed class RecordReferenceDataTests
 {
-    private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new ReferenceDataKind().Validate(payload, new DefinitionLimits());
+    private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new ReferenceDataPart().Validate(payload, new DefinitionLimits());
 
     [Fact]
     public void A_list_of_a_record_type_and_a_sample_list_are_valid()
@@ -15,8 +15,8 @@ public sealed class RecordReferenceDataTests
         Assert.Empty(Check("""{ "list": "tool-loans-tool-category", "recordType": "tool-loans-tool-category", "owner": "platform", "rows": [ { "key": "HAND", "values": { "code": "HAND", "title": "Hand tools", "titleFa": "ابزار دستی" } } ] }"""));
         const string sample = """{ "list": "tool-loans-sample-loans", "recordType": "tool-loans-loan", "owner": "application", "sample": true, "rows": [ { "key": "DEMO-001", "values": { "code": "DEMO-001", "categoryId": "HAND", "quantity": 1 } } ] }""";
         Assert.Empty(Check(sample));
-        Assert.Equal(("tool-loans-loan", true), ReferenceDataKind.Target(sample));
-        Assert.Equal(((string?)null, false), ReferenceDataKind.Target("""{ "list": "material-uom", "owner": "platform", "rows": [] }"""));
+        Assert.Equal(("tool-loans-loan", true), ReferenceDataPart.Target(sample));
+        Assert.Equal(((string?)null, false), ReferenceDataPart.Target("""{ "list": "material-uom", "owner": "platform", "rows": [] }"""));
     }
 
     [Theory]
@@ -66,9 +66,9 @@ public sealed class RecordReferenceDataTests
     {
         const string list = """{ "list": "desk-ticket-seed", "recordType": "desk.ticket", "keyField": "code", "owner": "application", "rows": [ { "key": "T-1", "values": { "name": "First" } } ] }""";
         Assert.Empty(Check(list));
-        Assert.Equal(("desk.ticket", false), ReferenceDataKind.Target(list));
-        Assert.Equal("code", ReferenceDataKind.KeyField(list));
-        Assert.Null(ReferenceDataKind.KeyField("""{ "list": "a", "owner": "platform", "rows": [] }"""));
+        Assert.Equal(("desk.ticket", false), ReferenceDataPart.Target(list));
+        Assert.Equal("code", ReferenceDataPart.KeyField(list));
+        Assert.Null(ReferenceDataPart.KeyField("""{ "list": "a", "owner": "platform", "rows": [] }"""));
     }
 
     [Theory]
@@ -116,29 +116,17 @@ public sealed class RecordReferenceDataTests
     }
 
     [Fact]
-    public void New_field_names_are_no_edit_of_a_shipped_row()   // SCRUM-1420
-    {
-        var before = new Dictionary<string, string?> { ["code"] = "A", ["titleFa"] = "الف" };
-        var now = new Dictionary<string, string?> { ["code"] = "A", ["title-fa"] = "الف" };
-        var names = new Dictionary<string, string> { ["title-fa"] = "titleFa" };
-        Assert.Equal(ReferenceDataSync.Fingerprint(now), ReferenceDataSync.Renamed(now, names, ReferenceDataSync.Fingerprint(before)));
-        var edited = new Dictionary<string, string?>(now) { ["code"] = "B" };
-        Assert.Equal(ReferenceDataSync.Fingerprint(before), ReferenceDataSync.Renamed(edited, names, ReferenceDataSync.Fingerprint(before)));   // the user changed it: it stays theirs
-        Assert.Null(ReferenceDataSync.Renamed(now, names, null));
-    }
-
-    [Fact]
     public void Every_shipped_list_of_a_model_has_a_key_for_its_rows()   // SCRUM-1267
     {
-        var lists = ShippedDefinitions.All("reference-data").SelectMany(d => ReferenceDataKind.Lists(d.Key, d.PayloadJson))
-            .Select(l => (l.Key, l.PayloadJson, Model: ReferenceDataKind.Target(l.PayloadJson).RecordType)).Where(l => l.Model?.Contains('.') == true).ToList();
+        var lists = ShippedDefinitions.All("reference-data").SelectMany(d => ReferenceDataPart.Lists(d.Key, d.PayloadJson))
+            .Select(l => (l.Key, l.PayloadJson, Model: ReferenceDataPart.Target(l.PayloadJson).RecordType)).Where(l => l.Model?.Contains('.') == true).ToList();
         Assert.NotEmpty(lists);
-        Assert.Empty(lists.Where(l => ReferenceDataKind.Options(l.PayloadJson).AddMissing is null && Key(l.Model!, l.PayloadJson) is null).Select(l => $"{l.Key}: {l.Model} has no key for its rows"));
+        Assert.Empty(lists.Where(l => ReferenceDataPart.Options(l.PayloadJson).AddMissing is null && Key(l.Model!, l.PayloadJson) is null).Select(l => $"{l.Key}: {l.Model} has no key for its rows"));
 
         static string? Key(string address, string list)
         {
             var parts = address.Split('.');
-            return RecordReferenceDataApplier.KeyName(ModelRecords.Parse(parts[0], parts[1], ShippedDefinitions.Payload("model", address)), ReferenceDataKind.KeyField(list));
+            return RecordReferenceDataApplier.KeyName(ModelRecords.Parse(parts[0], parts[1], ShippedDefinitions.Payload("model", address)), ReferenceDataPart.KeyField(list));
         }
     }
 }

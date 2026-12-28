@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "LetterReminder",
         "table": { "name": "LetterReminders", "key": "LetterReminderId" },
-        "same": ["letter", "remind-at", "note", "is-done"],
         "columns": { "owner": "OwnerUserId", "notified-at": "NotifiedDate" },
         "system": { "use": "correspondence.system-columns" },
         "write": true
@@ -114,7 +113,7 @@
               }
             }
           ],
-          "content": [{ "id": "reminders", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "fit": "viewport", "height": 520 } }]
+          "content": [{ "id": "reminders", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "height": 520 } }]
         },
         "rows": {
           "key": "cartable-reminder-list",

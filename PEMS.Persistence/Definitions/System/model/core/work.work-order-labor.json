@@ -31,7 +31,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "WorkOrderLabors", "key": "WorkOrderLaborId" },
-        "same": ["work-order", "employee", "team", "work-date", "regular-hours", "overtime-hours", "rate", "overtime-rate", "labor-cost", "notes"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -63,9 +62,9 @@
         "columns": [
           { "key": "workDate", "width": 120, "type": "date" },
           { "key": "employee", "width": 180 },
-          { "key": "team", "width": 150, "header": { "en": "Team", "fa": "تیم" } },
+          { "key": "team", "width": 150 },
           "regularHours",
-          { "key": "overtimeHours", "header": { "en": "Overtime Hours", "fa": "اضافه‌کار (ساعت)" } },
+          { "key": "overtimeHours" },
           { "key": "laborCost", "width": 120, "header": { "en": "Cost", "fa": "هزینه" } },
           { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
         ],
@@ -273,7 +272,7 @@
           },
           { "field": "work-date", "kind": "date" },
           { "field": "regular-hours", "step": "0.5", "min": 0 },
-          { "field": "overtime-hours", "label": { "en": "Overtime hours", "fa": "اضافه‌کار" }, "step": "0.5", "min": 0 },
+          { "field": "overtime-hours", "step": "0.5", "min": 0 },
           { "field": "notes", "label": { "en": "Notes (optional)", "fa": "توضیحات (اختیاری)" }, "kind": "text", "maxLength": 500, "span": null }
         ]
       }

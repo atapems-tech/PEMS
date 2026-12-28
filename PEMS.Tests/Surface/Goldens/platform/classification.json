@@ -1301,7 +1301,6 @@
         }
       },
       "permission": "MaintenanceMasterData.View",
-      "route": "classification-coverage",
       "title": {
         "en": "Maintenance intelligence coverage",
         "fa": "پوشش هوشمندی نگهداری"
@@ -1530,7 +1529,6 @@
         }
       },
       "permission": "MaintenanceMasterData.View",
-      "route": "classification-dashboard",
       "title": {
         "en": "Equipment classification dashboard",
         "fa": "داشبورد طبقه‌بندی تجهیز"
@@ -1861,60 +1859,10 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "classification-review-queue",
       "title": {
         "en": "Classification review queue",
         "fa": "صف بازبینی طبقه‌بندی"
       }
-    },
-    "redirect /EquipmentClassification": {
-      "declared": "/p/classification-dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/classification-dashboard",
-      "kind": "redirect",
-      "sample": "/EquipmentClassification"
-    },
-    "redirect /EquipmentClassification/Coverage": {
-      "declared": "/p/classification-coverage",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/classification-coverage",
-      "kind": "redirect",
-      "sample": "/EquipmentClassification/Coverage"
-    },
-    "redirect /EquipmentClassification/Index": {
-      "declared": "/p/classification-dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/classification-dashboard",
-      "kind": "redirect",
-      "sample": "/EquipmentClassification/Index"
-    },
-    "redirect /EquipmentClassification/ReviewQueue": {
-      "declared": "/p/classification-review-queue",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/classification-review-queue",
-      "kind": "redirect",
-      "sample": "/EquipmentClassification/ReviewQueue"
-    },
-    "redirect /classification-coverage": {
-      "declared": "/p/classification-coverage",
-      "definition": "classification-coverage",
-      "goesTo": "/p/classification-coverage",
-      "kind": "redirect",
-      "sample": "/classification-coverage"
-    },
-    "redirect /classification-dashboard": {
-      "declared": "/p/classification-dashboard",
-      "definition": "classification-dashboard",
-      "goesTo": "/p/classification-dashboard",
-      "kind": "redirect",
-      "sample": "/classification-dashboard"
-    },
-    "redirect /classification-review-queue": {
-      "declared": "/p/classification-review-queue",
-      "definition": "classification-review-queue",
-      "goesTo": "/p/classification-review-queue",
-      "kind": "redirect",
-      "sample": "/classification-review-queue"
     }
   },
   "appliers": {},

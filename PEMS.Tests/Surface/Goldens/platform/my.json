@@ -271,7 +271,6 @@
         "Instance \"t-name\": the record cannot be read here.": true,
         "Instance \"t-position\": the record cannot be read here.": true
       },
-      "route": "my-profile",
       "title": {
         "en": "My Profile",
         "fa": "پروفایل من"
@@ -575,26 +574,11 @@
         "Instance \"kpi-total\": the record cannot be read here.": true,
         "Instance \"no-sla\": the record cannot be read here.": true
       },
-      "route": "my-work",
       "template": "entity-list",
       "title": {
         "en": "My work",
         "fa": "کارهای من"
       }
-    },
-    "redirect /my-profile": {
-      "declared": "/p/my-profile",
-      "definition": "my-profile",
-      "goesTo": "/p/my-profile",
-      "kind": "redirect",
-      "sample": "/my-profile"
-    },
-    "redirect /my-work": {
-      "declared": "/p/my-work",
-      "definition": "my-work",
-      "goesTo": "/p/my-work",
-      "kind": "redirect",
-      "sample": "/my-work"
     }
   },
   "appliers": {},

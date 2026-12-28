@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "ProductionWorkCenters", "key": "ProductionWorkCenterId" },
-        "same": ["code", "name", "functional-location", "equipment", "description"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -57,7 +56,7 @@
                 { "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
               ]
             },
-            { "id": "work-centers", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "embedded" } }
+            { "id": "work-centers", "list": "data-grid", "settings": { "pageSize": 25, "height": 540 } }
           ]
         },
         "rows": {

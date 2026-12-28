@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "supply", "slug": "demand", "titleField": "description" },
     "shared": {
-      "demand": { "name": "id", "kind": "number", "label": { "en": "Demand id", "fa": "شناسه‌ی تقاضا" }, "required": true },
       "decided": {
         "gate": "decide",
         "map": { "status": "status", "decidedAt": "decided-at", "decidedByEmployee": "decided-by-employee", "decidedByUser": "decided-by-user", "requisition": "requisition" }
@@ -89,7 +88,8 @@
       "converted": {
         "as": "line",
         "handler": "record.create",
-        "parameters": { "recordType": "supply.mr-item", "map": ["requisition", "description", "partNumber", "materialItem", "quantity", "unit", "demand", "remarks"] },
+        "recordType": "supply.mr-item",
+        "map": ["requisition", "description", "partNumber", "materialItem", "quantity", "unit", "demand", "remarks"],
         "values": {
           "step:d": ["description", "quantity"],
           "partNumber": "step:part.material-code",
@@ -112,7 +112,6 @@
       "adopt": {
         "entity": "ProcurementDemand",
         "table": { "name": "ProcurementDemands", "key": "ProcurementDemandId" },
-        "same": ["source-type", "description", "quantity", "status", "raised-at", "material-item", "work-order", "decision-reason", "decided-at"],
         "columns": {
           "source-requisition": "SourceId",
           "source-row": "SourceId",
@@ -181,7 +180,7 @@
           { "key": "source", "width": 190 },
           { "key": "sourceNumber", "header": { "en": "Source no", "fa": "شماره منبع" }, "width": 140 },
           { "key": "item", "header": { "en": "Item", "fa": "قلم" }, "width": 320 },
-          { "key": "quantity", "header": { "en": "Quantity", "fa": "مقدار" }, "width": 100 },
+          { "key": "quantity", "width": 100 },
           { "key": "unit", "width": 80 },
           { "key": "warehouse", "width": 110 },
           { "key": "status", "type": "badge", "tones": { "Open": "info" } },
@@ -255,17 +254,11 @@
               "values": { "status": "step:d.status", "source": "step:d.source-type" }
             },
             { "use": "decision-written", "values": { "status": "literal:Accepted" } },
-            {
-              "as": "review",
-              "handler": "workflow.transition",
-              "flow": "supply.pre-procurement",
-              "idle": "skip",
-              "values": { "recordId": "field:id", "actionType": "literal:Complete", "comment": "literal:Accepted" }
-            }
+            { "use": "close-review", "values": { "comment": "literal:Accepted" } }
           ]
         },
         "columns": 1,
-        "fields": [{ "use": "demand" }]
+        "record": "id"
       },
       "pre-procurement-convert-existing": {
         "title": { "en": "Add to a Draft requisition", "fa": "افزودن به MR پیش‌نویس" },
@@ -300,7 +293,7 @@
             },
             { "use": "read-part" },
             { "use": "read-unit" },
-            { "use": "converted", "parameters": { "gate": "add" }, "values": { "requisition": "field:existingMrId" } },
+            { "use": "converted", "gate": "add", "values": { "requisition": "field:existingMrId" } },
             {
               "as": "decision",
               "handler": "record.update",
@@ -331,8 +324,8 @@
             "where": { "state": "draft", "is-active": true }
           }
         },
+        "record": "id",
         "fields": [
-          { "use": "demand" },
           {
             "name": "existingMrId",
             "kind": "select",
@@ -406,8 +399,8 @@
             "order": "project-code"
           }
         },
+        "record": "id",
         "fields": [
-          { "use": "demand" },
           { "name": "mrNumber", "label": { "en": "MR number (blank = automatic)", "fa": "شماره MR (خالی = خودکار)" }, "maxLength": 50 },
           { "name": "projectId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-projects" },
           { "name": "disciplineId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-disciplines" },
@@ -459,20 +452,12 @@
               "permission": "PreProcurement.Edit",
               "values": { "transition": "literal:return" }
             },
-            {
-              "as": "review",
-              "handler": "workflow.transition",
-              "flow": "supply.pre-procurement",
-              "idle": "skip",
-              "values": { "recordId": "field:id", "actionType": "literal:Cancel", "comment": "step:c.reason" }
-            }
+            { "use": "close-review", "values": { "actionType": "literal:Cancel", "comment": "step:c.reason" } }
           ]
         },
         "columns": 1,
-        "fields": [
-          { "use": "demand" },
-          { "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true, "maxLength": 500 }
-        ]
+        "record": "id",
+        "fields": [{ "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true, "maxLength": 500 }]
       }
     },
     "detail": {

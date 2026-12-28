@@ -6,7 +6,7 @@
   "title": { "fa": "کارگروه تعالی", "en": "Excellence working group" },
   "description": { "en": "Working groups that collect the evidence of a criterion.", "fa": "کارگروه‌هایی که شواهد یک معیار را گردآوری می‌کنند." },
   "payload": {
-    "model": { "module": "productivity", "slug": "working-group", "titleField": "name", "legacy": { "views": ["productivity-working-groups"] } },
+    "model": { "module": "productivity", "slug": "working-group", "titleField": "name" },
     "menu": { "in": "productivity", "order": 4, "key": "productivity-groups", "title": { "en": "Working groups", "fa": "کارگروه‌ها" } },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },

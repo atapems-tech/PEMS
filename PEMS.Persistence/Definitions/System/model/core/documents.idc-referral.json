@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "DocumentIdcReferral",
         "table": { "name": "DocumentIdcReferrals", "key": "DocumentIdcReferralId" },
-        "same": ["document", "discipline", "status", "comment", "responded-by", "responded-date"],
         "write": true,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -46,7 +45,7 @@
           { "key": "disciplineName", "width": 200 },
           { "key": "status", "width": 120, "header": null },
           { "key": "comment", "width": 320 },
-          { "key": "respondedBy", "width": 160, "header": { "en": "Responded By", "fa": "پاسخ‌دهنده" } },
+          { "key": "respondedBy", "width": 160 },
           { "key": "responded", "type": "date", "header": { "en": "Responded", "fa": "پاسخ‌داده‌شده" } }
         ],
         "args": { "id": "idc", "title": null },

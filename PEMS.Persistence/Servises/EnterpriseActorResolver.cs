@@ -12,7 +12,7 @@ namespace PEMS.Persistence.Services;
 /// مجموعه‌ی نامرتب استفاده نمی‌شود؛ ترتیب انتخاب: Priority سمت، سپس EmployeeId. این کلاس گردش‌کار را اجرا نمی‌کند و داده‌ی سازمانی را تغییر نمی‌دهد. A kind
 /// or a scope this class does not know itself is a model that says it is a source of persons (<see cref="PersonSources"/>), so no module is named
 /// here.</summary>
-public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActionService actions, PersonSources sources, TimeProvider? clock = null)
+public partial class EnterpriseActorResolver(PEMSDbContext ctx, IPermissionService permissions, PersonSources sources, TimeProvider? clock = null)
     : IEnterpriseActorResolver
 {
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
@@ -232,7 +232,7 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
             return (ActorResolutionStates.MissingPermission, T($"نقش «{cfg.RoleName}» را ندارد.", $"Does not hold role '{cfg.RoleName}'."));
         if (string.IsNullOrWhiteSpace(cfg.RequiredModule) || string.IsNullOrWhiteSpace(cfg.RequiredAction)) return null;
         if (roles.Count == 0) return (ActorResolutionStates.MissingPermission, T("کارمند حساب کاربری یا نقش ندارد.", "Employee has no user account/roles."));
-        return await actions.HasActionAsync(roles, cfg.RequiredModule, cfg.RequiredAction) ? null
+        return await permissions.HasPermissionAsync(roles, cfg.RequiredModule, cfg.RequiredAction) ? null
             : (ActorResolutionStates.MissingPermission,
                 T($"مجوز {cfg.RequiredModule}.{cfg.RequiredAction} را ندارد.", $"Lacks permission {cfg.RequiredModule}.{cfg.RequiredAction}."));
     }

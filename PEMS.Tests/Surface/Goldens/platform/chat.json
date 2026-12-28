@@ -612,18 +612,10 @@
           "component": "content-blocks"
         }
       },
-      "route": "chat-assistant",
       "title": {
         "en": "Engineering Chat Assistant",
         "fa": "دستیار گفتگوی مهندسی"
       }
-    },
-    "redirect /chat-assistant": {
-      "declared": "/p/chat-assistant",
-      "definition": "chat-assistant",
-      "goesTo": "/p/chat-assistant",
-      "kind": "redirect",
-      "sample": "/chat-assistant"
     }
   },
   "appliers": {},

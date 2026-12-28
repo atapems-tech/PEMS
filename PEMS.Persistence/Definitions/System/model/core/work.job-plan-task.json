@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "MaintenanceTasks", "key": "MaintenanceTaskId" },
-        "same": ["job-plan", "task-number", "title", "description", "estimated-duration-minutes"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

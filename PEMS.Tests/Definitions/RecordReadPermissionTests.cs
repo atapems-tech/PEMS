@@ -15,8 +15,8 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class RecordReadPermissionTests
 {
-    private const string Requisition = "supply.material-requisition", Item = "supply.mr-item", Demand = "supply.demand", Tender = "core.tender", Rule = "core.po-authority-rule",
-        Part = "supply.material-part", Catalogue = "supply.catalogue-part", Order = "core.purchase-order";
+    private const string Requisition = "supply.material-requisition", Item = "supply.mr-item", Demand = "supply.demand", Tender = "supply.tender", Rule = "supply.po-authority-rule",
+        Part = "supply.material-part", Catalogue = "supply.catalogue-part", Order = "supply.purchase-order";
 
     private sealed class Grants(params (string Role, string Permission)[] grants) : IDefinitionAccess
     {
@@ -99,11 +99,11 @@ public sealed class RecordReadPermissionTests
     [InlineData(Item, "MaterialRequisition.View")]
     [InlineData(Demand, "PreProcurement.View")]
     [InlineData(Part, "MaterialItem.View")]
-    [InlineData("core.procurement-package", "ProcurementPackage.View")]
-    [InlineData("core.procurement-approval", "ProcurementPackage.View")]
-    [InlineData("core.procurement-communication", "ProcurementPackage.View")]
-    [InlineData("core.procurement-communication-response", "ProcurementPackage.View")]
-    [InlineData("core.vendor", "Vendors.View")]
+    [InlineData("supply.procurement-package", "ProcurementPackage.View")]
+    [InlineData("supply.procurement-approval", "ProcurementPackage.View")]
+    [InlineData("supply.procurement-communication", "ProcurementPackage.View")]
+    [InlineData("supply.procurement-communication-response", "ProcurementPackage.View")]
+    [InlineData("supply.vendor", "Vendors.View")]
     [InlineData("supply.contract", "Contracts.View")]
     [InlineData(Catalogue, "roles")]
     [InlineData(Rule, "roles")]
@@ -144,7 +144,7 @@ public sealed class RecordReadPermissionTests
     [Fact]
     public void A_model_that_names_its_permissions_names_all_four()
         => Assert.All(Directory.GetFiles(Path.Combine(ShippedDefinitions.Folder, "model", "core"), "*.json").Select(f => Path.GetFileNameWithoutExtension(f)!)
-            .Where(k => Payload(k) is var p && p["access"]?["permissions"] is not null && p["model"]?["legacy"] is null),
+            .Where(k => Payload(k) is var p && p["access"]?["permissions"] is not null),
             k => Assert.Equal(["create", "delete", "edit", "read"], Payload(k)["access"]!["permissions"]!.AsObject().Select(p => p.Key).Order(StringComparer.Ordinal)));
 
     [Theory]
@@ -152,8 +152,8 @@ public sealed class RecordReadPermissionTests
     [InlineData(Order)]
     [InlineData(Requisition)]
     [InlineData(Tender)]
-    [InlineData("core.tender-invitation-dispatch")]
-    [InlineData("core.procurement-communication")]
+    [InlineData("supply.tender-invitation-dispatch")]
+    [InlineData("supply.procurement-communication")]
     [InlineData("warehouse.irn-line")]
     public async Task A_part_that_reads_another_modules_rows_names_its_own_permission_and_only_that_part_reads_them(string model)
     {
@@ -285,14 +285,14 @@ public sealed class RecordReadPermissionTests
     [Fact]
     public async Task Releasing_an_inspection_asks_for_the_order_and_for_the_receipt_approval()
     {
-        var payload = Payload("core.po-line")["actions"]!["po-release-inspection"]!["payload"]!;
+        var payload = Payload("supply.po-line")["actions"]!["po-release-inspection"]!["payload"]!;
         Assert.Equal("PurchaseOrder.View", (string)payload["permission"]!);
         var first = payload["parameters"]!["steps"]![0]!;
         Assert.Equal("record.read", (string)first["handler"]!);
         Assert.Null(first["when"]);
         var asked = (string)first["parameters"]!["permission"]!;
         Assert.Equal("IRN.Approve", asked);
-        Assert.Null(await RecordAccess.ReaderAsync(Services, Type("core.po-line"), asked, ["Orders"], default));   // refused without it
+        Assert.Null(await RecordAccess.ReaderAsync(Services, Type("supply.po-line"), asked, ["Orders"], default));   // refused without it
     }
 
     /// <summary>The order form lists the contract numbers to everybody who may make an order, also without the right to open the contracts.</summary>

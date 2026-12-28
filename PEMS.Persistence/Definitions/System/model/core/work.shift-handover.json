@@ -8,16 +8,13 @@
   "payload": {
     "model": { "module": "work", "slug": "shift-handover", "titleField": "shift-label" },
     "shared": {
-      "id": [{ "name": "id", "kind": "number", "label": { "en": "Handover id", "fa": "شناسه‌ی تحویل" }, "required": true }],
       "item": { "handover": { "input": "id" }, "item-type": { "value": "{type}" }, "reference-type": { "value": "{of}" }, "reference": { "from": "id" } },
       "log": {
         "as": "history",
         "handler": "record.create",
-        "parameters": {
-          "recordType": "work.shift-handover-history",
-          "gate": "{gate}",
-          "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason", "from": "from-status" }
-        },
+        "recordType": "work.shift-handover-history",
+        "gate": "{gate}",
+        "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason", "from": "from-status" },
         "values": { "handoverId": "field:id", "to": "step:upd.status", "by": "context:employeeId", "from": "step:before.status" }
       },
       "row": {
@@ -31,7 +28,6 @@
       "adopt": {
         "entity": "ShiftHandover",
         "table": { "name": "ShiftHandovers", "key": "ShiftHandoverId" },
-        "same": ["shift-label", "handover-date", "status", "prepared-date", "acknowledged-date", "completed-date", "incoming-employee", "notes", "outgoing-employee"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -104,7 +100,7 @@
               "resetUrl": "/p/shift-handovers"
             },
             { "id": "new", "blocks": [{ "href": "/f/shift-handover-create", "text": { "en": "New shift handover", "fa": "تحویل شیفت جدید" } }] },
-            { "id": "handovers", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded" } }
+            { "id": "handovers", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {
@@ -222,7 +218,7 @@
             { "use": "log", "with": { "gate": "acknowledge" }, "values": { "reason": "literal:تایید دریافت توسط کارمند ورودی" } }
           ]
         },
-        "fields": { "use": "id" }
+        "record": "id"
       },
       "shift-handover-complete": {
         "columns": 1,
@@ -272,7 +268,7 @@
             { "use": "log", "with": { "gate": "complete" }, "values": { "reason": "literal:بستن نهایی توسط کارمند خروجی" } }
           ]
         },
-        "fields": { "use": "id" }
+        "record": "id"
       },
       "shift-handover-prepare": {
         "columns": 1,
@@ -392,7 +388,7 @@
             { "use": "log", "with": { "gate": "prepare" }, "values": { "reason": "literal:آماده‌سازی و ثبت وضعیت لحظه‌ای عملیات" } }
           ]
         },
-        "fields": { "use": "id" }
+        "record": "id"
       }
     },
     "detail": {
@@ -435,6 +431,17 @@
           ]
         },
         "reads": { "shift-handover-head": { "use": "row", "title": { "en": "Shift handover", "fa": "تحویل شیفت" }, "more": { "fields": ["notes"] } } }
+      }
+    },
+    "sources": {
+      "permit-handovers": {
+        "title": { "fa": "تحویل شیفت‌هایی که مجوز در آن‌هاست", "en": "Shift handovers that name the permit" },
+        "permission": "Permit.View",
+        "opensRows": true,
+        "fields": ["id", "status", "preparedDate"],
+        "where": { "exists": { "model": "work.shift-handover-item", "match": { "handover": "id" }, "where": { "reference-type": "Permit", "reference": "param:id" } } },
+        "sort": ["id"],
+        "computed": [{ "name": "handoverId", "expression": "row.id" }]
       }
     }
   }

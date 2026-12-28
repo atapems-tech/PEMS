@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "مورد نظافت هفته", "en": "Cleaning item of the week" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "cleaning-checklist-line",
-      "titleField": "remarks",
-      "legacy": { "views": [{ "key": "services-cleaning-checklist-line", "columns": { "itemName": "item" } }] }
-    },
+    "model": { "module": "services", "slug": "cleaning-checklist-line", "titleField": "remarks" },
     "fields": [
       { "slug": "checklist", "type": "lookup", "title": { "fa": "چک‌لیست نظافت", "en": "Cleaning checklist" }, "required": true, "target": "services.cleaning-checklist" },
       { "slug": "item", "type": "lookup", "title": { "fa": "مورد خدمت", "en": "Service item" }, "required": true, "target": "services.cleaning-item" },
@@ -93,12 +88,6 @@
     },
     "actions": {
       "services.cleaning-checklist-line.create": { "title": { "fa": "افزودن ردیف: مورد نظافت هفته", "en": "Add a row: Cleaning item of the week" }, "description": null, "redirectBack": true },
-      "services.cleaning-checklist-line.delete": {
-        "title": { "fa": "حذف ردیف: مورد نظافت هفته", "en": "Delete a row: Cleaning item of the week" },
-        "description": null,
-        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
-        "redirectBack": true
-      },
       "services.cleaning-checklist-line.edit": { "title": { "fa": "ویرایش ردیف: مورد نظافت هفته", "en": "Edit a row: Cleaning item of the week" }, "description": null, "redirectBack": true }
     }
   }

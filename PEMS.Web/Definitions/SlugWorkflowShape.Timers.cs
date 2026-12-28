@@ -8,56 +8,30 @@ namespace PEMS.Web.Definitions;
 /// <summary>The checks of the timers and the votes of a flow.</summary>
 public static partial class SlugWorkflowShape
 {
-    /// <summary>The timers of a flow: after <c>afterHours</c> in <c>status</c> (and again every <c>repeatHours</c>), either <c>notify</c> roles or take
-    /// <c>transition</c> (a step leaving the status) as the system, never both.</summary>
+    /// <summary>The timers of a flow: the rows of <c>where</c> take the <c>transition</c> as the system (<c>param:cutoff</c> is the day of <c>age</c>).</summary>
     private static void Timers(JsonNode node, Found found, List<DefinitionFieldError> errors)
     {
         if (node is not JsonArray { Count: > 0 and <= MaxTimers })
         {
-            errors.WrongType("/timers", $"timers is a list of 1 to {MaxTimers} {{ status, afterHours, repeatHours, notify or transition }}.");
+            errors.WrongType("/timers", $"timers is a list of 1 to {MaxTimers} {{ where, age, transition }}.");
             return;
         }
-        foreach (var (timer, at) in errors.EachObject(node, "/timers", "A timer is { status, afterHours, repeatHours, notify or transition }."))
+        foreach (var (timer, at) in errors.EachObject(node, "/timers", "A timer is { where, age, transition }."))
         {
             errors.ExpectOnly(timer, TimerProperties, at);
-            if (timer["where"] is { } rows) RowsTimer(timer, rows, at, found, errors);
-            else StatusTimer(timer, at, found, errors);
+            RowsTimer(timer, at, found, errors);
         }
     }
 
-    private static void RowsTimer(JsonObject timer, JsonNode rows, string at, Found found, List<DefinitionFieldError> errors)
+    private static void RowsTimer(JsonObject timer, string at, Found found, List<DefinitionFieldError> errors)
     {
-        if (!RecordFilter.IsWhere(rows) || rows is JsonObject { Count: 0 }) errors.WrongType(at + "/where", RecordFilter.WhereShape);
-        foreach (var name in new[] { "status", "afterHours", "repeatHours", "notify" })
-            if (timer[name] is not null) errors.Overlap($"{at}/{name}", "A timer with a where has an age and a transition only.");
+        if (timer["where"] is not JsonObject { Count: > 0 } rows || !RecordFilter.IsWhere(rows)) errors.WrongType(at + "/where", RecordFilter.WhereShape);
         var age = timer["age"] as JsonObject;
         if (age is null || CatalogInputs.Of("flow.timer.age").Unknown(age).Any() || Str(age["setting"]) is not { Length: > 0 and <= 100 }
             || Str(age["unit"]) is not ("years" or "months" or "days"))
             errors.Required(at + "/age", "age is { setting, unit }: an app setting with a whole number, and years, months or days.");
         if (Str(timer["transition"]) is not { } step || !found.Leaves.ContainsKey(step))
             UnknownStep(errors, at + "/transition", "transition is the slug of a transition of the flow.");
-    }
-
-    private static void StatusTimer(JsonObject timer, string at, Found found, List<DefinitionFieldError> errors)
-    {
-        if (timer["age"] is not null) errors.Required(at + "/age", "age belongs to a timer with a where.");
-        var status = Str(timer["status"]);
-        if (status is null || !found.Statuses.Contains(status)) UnknownStatus(errors, at + "/status", "status is the slug of a status of the workflow.");
-        foreach (var name in new[] { "afterHours", "repeatHours" })
-            if ((name == "afterHours" || timer[name] is not null) && !IsHours(timer[name]))
-                errors.OutOfRange($"{at}/{name}", $"{name} is a whole number of hours from 1 to {MaxSlaHours}.");
-        var (tells, moves) = (timer["notify"] is not null, timer["transition"] is not null);
-        if (tells == moves) errors.Required(at + (tells ? "/transition" : "/notify"), "A timer has either notify or transition, not both.");
-        if (timer["notify"] is { } node)
-        {
-            if (node is not JsonObject notify) { errors.WrongType(at + "/notify", "notify is { roles, text }."); return; }
-            errors.ExpectOnly(notify, NotifyProperties, at + "/notify");
-            if (notify["roles"] is null) errors.Required(at + "/notify/roles", "notify names the roles it tells.");
-            Roles(notify["roles"], at + "/notify/roles", errors);
-            errors.Expect(notify["text"], IsInBoth, at + "/notify/text", "text is a text in fa and en.");
-        }
-        if (moves && status is not null && !(Str(timer["transition"]) is { } step && found.Leave(step, status)))
-            UnknownStep(errors, at + "/transition", $"transition is the slug of a transition that leaves the status '{status}'.");
     }
 
     /// <summary>The strategy of a stage that is not parallel: the first vote that is cast is its outcome.</summary>

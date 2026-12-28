@@ -6,7 +6,7 @@
   "title": { "fa": "اشتهای ریسک", "en": "Risk appetite" },
   "description": { "fa": "بیانیه‌ی اشتها برای هر حوزه با سطح و شاخص پذیرش.", "en": "Appetite statement per area with level and acceptance indicator." },
   "payload": {
-    "model": { "module": "erm", "slug": "appetite", "titleField": "area", "workflow": "approval", "legacy": true },
+    "model": { "module": "erm", "slug": "appetite", "titleField": "area" },
     "menu": { "in": "erm", "order": 5, "key": "erm-appetite-link" },
     "fields": [
       { "slug": "area", "title": { "fa": "حوزه (انگلیسی)", "en": "Area (English)" }, "maxLength": 200, "required": true, "twin": "area-fa" },

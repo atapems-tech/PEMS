@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "هزینه‌ی اقدام", "en": "Action cost line" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "action-cost", "titleField": "action", "legacy": { "columns": { "costType": "cost-type" } } },
+    "model": { "module": "corp-strategy", "slug": "action-cost", "titleField": "action" },
     "menu": { "in": "corp-strategy", "order": 45, "key": "corp-strategy-action-cost-link" },
     "fields": [
       { "slug": "action", "type": "lookup", "target": "corp-strategy.action", "required": true },

@@ -2414,7 +2414,7 @@
           "kind": "textArea",
           "label": {
             "en": "Completion note",
-            "fa": "یادداشت پایان"
+            "fa": "یادداشت تکمیل"
           },
           "labelHidden": false,
           "maxLength": 2000,
@@ -2490,11 +2490,11 @@
         "taskItemId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2535,7 +2535,7 @@
           "kind": "textArea",
           "label": {
             "en": "Completion note",
-            "fa": "یادداشت پایان"
+            "fa": "یادداشت تکمیل"
           },
           "labelHidden": false,
           "maxLength": 2000,
@@ -2611,11 +2611,11 @@
         "taskItemId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2730,7 +2730,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Completion Note",
+                "en": "Completion note",
                 "fa": "یادداشت تکمیل"
               },
               "hidden": false,
@@ -2887,7 +2887,6 @@
         }
       },
       "permission": "Task.View",
-      "route": "task-actions",
       "template": "entity-list",
       "title": {
         "en": "Tasks to do",
@@ -3071,7 +3070,6 @@
         }
       },
       "permission": "Task.View",
-      "route": "task-admin",
       "template": "entity-list",
       "title": {
         "en": "Task manager administration",
@@ -3128,7 +3126,7 @@
               "key": "description",
               "label": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "wide": true
             },
@@ -3972,7 +3970,6 @@
         "Instance \"head\": the record cannot be read here.": true,
         "Instance \"transitions\": the matrix cannot be read here.": true
       },
-      "route": "task-admin-space",
       "title": {
         "en": "Space administration",
         "fa": "مدیریت فضا"
@@ -4190,7 +4187,7 @@
               "filterable": true,
               "header": {
                 "en": "Due date",
-                "fa": "مهلت"
+                "fa": "سررسید"
               },
               "hidden": false,
               "hideZero": false,
@@ -4359,7 +4356,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "task-all-work",
       "title": {
         "en": "All work",
         "fa": "همه‌ی کارها"
@@ -4394,7 +4390,7 @@
               "key": "description",
               "label": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "wide": true
             },
@@ -4556,7 +4552,7 @@
               "filterable": true,
               "header": {
                 "en": "Due date",
-                "fa": "مهلت"
+                "fa": "سررسید"
               },
               "hidden": false,
               "hideZero": false,
@@ -5150,7 +5146,6 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "task-backlog",
       "title": {
         "en": "Backlog",
         "fa": "بک‌لاگ"
@@ -5195,7 +5190,7 @@
               "key": "description",
               "label": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "wide": true
             },
@@ -5342,7 +5337,6 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "task-board",
       "title": {
         "en": "Board",
         "fa": "بُرد"
@@ -5479,7 +5473,7 @@
               "key": "completionNote",
               "label": {
                 "en": "Completion note",
-                "fa": "یادداشت پایان"
+                "fa": "یادداشت تکمیل"
               },
               "wide": true
             },
@@ -5495,7 +5489,7 @@
               "key": "description",
               "label": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "wide": true
             },
@@ -6292,7 +6286,7 @@
               "filterable": true,
               "header": {
                 "en": "Due date",
-                "fa": "مهلت"
+                "fa": "سررسید"
               },
               "hidden": false,
               "hideZero": false,
@@ -6477,7 +6471,7 @@
               "filterable": true,
               "header": {
                 "en": "Due date",
-                "fa": "مهلت"
+                "fa": "سررسید"
               },
               "hidden": false,
               "hideZero": false,
@@ -6802,7 +6796,6 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "task-details",
       "title": {
         "en": "Task",
         "fa": "وظیفه"
@@ -6895,7 +6888,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Completion Note",
+                "en": "Completion note",
                 "fa": "یادداشت تکمیل"
               },
               "hidden": false,
@@ -7042,7 +7035,6 @@
         }
       },
       "permission": "Task.View",
-      "route": "task-followup",
       "template": "entity-list",
       "title": {
         "en": "Follow-up of tasks",
@@ -7253,7 +7245,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Owner Department",
+                "en": "Owner department",
                 "fa": "واحد مالک"
               },
               "hidden": false,
@@ -7414,7 +7406,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Owner Department",
+                "en": "Owner department",
                 "fa": "واحد مالک"
               },
               "hidden": false,
@@ -7452,116 +7444,10 @@
         }
       },
       "permission": "Task.View",
-      "route": "task-manager",
       "title": {
         "en": "Task manager",
         "fa": "مدیریت وظایف"
       }
-    },
-    "redirect /Task": {
-      "declared": "/p/task-actions",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/task-actions",
-      "kind": "redirect",
-      "sample": "/Task"
-    },
-    "redirect /Task/Index": {
-      "declared": "/p/task-actions",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/task-actions",
-      "kind": "redirect",
-      "sample": "/Task/Index"
-    },
-    "redirect /TaskManager/Admin": {
-      "declared": "/p/task-admin",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/task-admin",
-      "kind": "redirect",
-      "sample": "/TaskManager/Admin"
-    },
-    "redirect /TaskManager/AdminSpace/{id}": {
-      "declared": "/p/task-admin-space?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/task-admin-space?id=1",
-      "kind": "redirect",
-      "sample": "/TaskManager/AdminSpace/1"
-    },
-    "redirect /TaskManager/AllWork": {
-      "declared": "/p/task-all-work",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/task-all-work",
-      "kind": "redirect",
-      "sample": "/TaskManager/AllWork"
-    },
-    "redirect /TaskManager/Space": {
-      "declared": "/p/task-backlog",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/task-backlog",
-      "kind": "redirect",
-      "sample": "/TaskManager/Space"
-    },
-    "redirect /task-actions": {
-      "declared": "/p/task-actions",
-      "definition": "task-actions",
-      "goesTo": "/p/task-actions",
-      "kind": "redirect",
-      "sample": "/task-actions"
-    },
-    "redirect /task-admin": {
-      "declared": "/p/task-admin",
-      "definition": "task-admin",
-      "goesTo": "/p/task-admin",
-      "kind": "redirect",
-      "sample": "/task-admin"
-    },
-    "redirect /task-admin-space": {
-      "declared": "/p/task-admin-space",
-      "definition": "task-admin-space",
-      "goesTo": "/p/task-admin-space",
-      "kind": "redirect",
-      "sample": "/task-admin-space"
-    },
-    "redirect /task-all-work": {
-      "declared": "/p/task-all-work",
-      "definition": "task-all-work",
-      "goesTo": "/p/task-all-work",
-      "kind": "redirect",
-      "sample": "/task-all-work"
-    },
-    "redirect /task-backlog": {
-      "declared": "/p/task-backlog",
-      "definition": "task-backlog",
-      "goesTo": "/p/task-backlog",
-      "kind": "redirect",
-      "sample": "/task-backlog"
-    },
-    "redirect /task-board": {
-      "declared": "/p/task-board",
-      "definition": "task-board",
-      "goesTo": "/p/task-board",
-      "kind": "redirect",
-      "sample": "/task-board"
-    },
-    "redirect /task-details": {
-      "declared": "/p/task-details",
-      "definition": "task-details",
-      "goesTo": "/p/task-details",
-      "kind": "redirect",
-      "sample": "/task-details"
-    },
-    "redirect /task-followup": {
-      "declared": "/p/task-followup",
-      "definition": "task-followup",
-      "goesTo": "/p/task-followup",
-      "kind": "redirect",
-      "sample": "/task-followup"
-    },
-    "redirect /task-manager": {
-      "declared": "/p/task-manager",
-      "definition": "task-manager",
-      "goesTo": "/p/task-manager",
-      "kind": "redirect",
-      "sample": "/task-manager"
     }
   },
   "appliers": {},

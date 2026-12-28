@@ -22,14 +22,15 @@
           "where": { "is-active": true, "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } } },
           "everyRow": true
         }
-      ]
+      ],
+      "code-and-name": { "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))", "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." } },
+      "group-in-scope": { "as": "group", "handler": "record.read", "recordType": "organization.maintenance-group", "id": "field:maintenanceGroupId", "gate": "scope" }
     },
     "menu": { "in": "sec.cmms", "order": 90, "key": "cmms.team", "title": { "en": "Teams", "fa": "تیم‌ها" }, "icon": "bi-people", "page": "teams" },
     "storage": {
       "adopt": {
         "entity": "Team",
         "table": { "name": "Teams", "key": "TeamId" },
-        "same": ["code", "name", "maintenance-group", "parent-team", "node-kind", "shift"],
         "columns": { "supervisor": "SupervisorEmployeeId" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
@@ -118,7 +119,7 @@
           "content": [
             { "id": "add", "blocks": [{ "href": "/f/team-create", "text": { "en": "Create a team", "fa": "ساخت تیم" } }] },
             { "use": "chart" },
-            { "id": "teams", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded" } }
+            { "id": "teams", "list": "data-grid", "settings": { "pageSize": 25, "height": 560 } }
           ]
         },
         "rows": {
@@ -155,20 +156,7 @@
           "permission": "Team.Create",
           "success": { "en": "Team created.", "fa": "تیم ساخته شد." },
           "redirect": "/p/teams",
-          "steps": [
-            { "as": "group", "handler": "record.read", "recordType": "organization.maintenance-group", "id": "field:maintenanceGroupId", "gate": "scope" },
-            {
-              "as": "team",
-              "handler": "record.create",
-              "id": "literal:",
-              "deny": [
-                {
-                  "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
-                  "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." }
-                }
-              ]
-            }
-          ]
+          "steps": [{ "use": "group-in-scope" }, { "as": "team", "handler": "record.create", "id": "literal:", "deny": [{ "use": "code-and-name" }] }]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
@@ -231,8 +219,8 @@
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "record": "teamId",
         "fields": [
-          { "name": "teamId", "label": { "en": "Team id", "fa": "شناسه تیم" }, "kind": "number", "required": true },
           {
             "name": "newParentTeamId",
             "kind": "select",
@@ -256,17 +244,14 @@
           "success": { "en": "Created.", "fa": "ساخته شد." },
           "redirect": "/p/team-details?teamId={parentTeamId}",
           "steps": [
-            { "as": "group", "handler": "record.read", "recordType": "organization.maintenance-group", "id": "field:maintenanceGroupId", "gate": "scope" },
+            { "use": "group-in-scope" },
             { "as": "parent", "handler": "record.read", "when": "!isEmpty(values.parentTeamId)", "id": "field:parentTeamId" },
             {
               "as": "team",
               "handler": "record.create",
               "id": "literal:",
               "deny": [
-                {
-                  "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
-                  "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." }
-                },
+                { "use": "code-and-name" },
                 {
                   "when": "!isEmpty(values.parentTeamId) and values.parentGroup != values.maintenanceGroupId",
                   "message": { "en": "The parent team belongs to another maintenance group.", "fa": "تیم والد متعلق به گروه تعمیراتی دیگری است." }
@@ -277,8 +262,8 @@
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "record": "parent-team",
         "fields": [
-          { "field": "parent-team", "label": { "en": "Parent team id", "fa": "شناسه تیم والد" }, "kind": "number", "required": true },
           { "field": "maintenance-group", "optionsFrom": "team-groups" },
           "code",
           "name",
@@ -439,6 +424,22 @@
             "sort": ["id"],
             "lookups": { "supervisorName": "supervisor.{first-name} {last-name}" },
             "as": { "teamId": "id", "kind": "node-kind", "supervisor": "supervisorName" }
+          },
+          "team-assignment-history": {
+            "title": { "en": "Assignment history", "fa": "تاریخچه تخصیص" },
+            "permission": "Team.View",
+            "provider": "rows-union",
+            "sources": ["team-assignment-history-base"],
+            "pass": ["teamId"],
+            "sort": ["-started"]
+          },
+          "team-positions": {
+            "title": { "en": "Team positions", "fa": "سمت‌های تیم" },
+            "permission": "Team.View",
+            "provider": "rows-union",
+            "sources": ["team-positions-base"],
+            "pass": ["teamId"],
+            "sort": ["sortOrder", "title"]
           }
         },
         "actions": {
@@ -514,6 +515,87 @@
         "kind": "provider",
         "provider": "record-options",
         "parameters": { "label": "{name} ({node-kind})", "order": "name", "permission": "Team.View" }
+      },
+      "team-chart-discipline-list": {
+        "title": { "en": "Chart: disciplines", "fa": "نمودار: دیسیپلین‌ها" },
+        "permission": "Team.View",
+        "provider": "rows-union",
+        "sources": ["team-chart-discipline-rows"],
+        "distinct": "value",
+        "sort": ["label"]
+      },
+      "team-chart-positions": {
+        "title": { "en": "Chart: positions of the teams", "fa": "نمودار: سمت‌های تیم‌ها" },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Team.View",
+          "parameters": {
+            "recordType": "organization.position",
+            "fields": ["title", "team", "sort-order", "is-active"],
+            "where": { "team": { "null": false } },
+            "sort": ["sort-order", "title"],
+            "counts": [
+              { "name": "holderCount", "recordType": "organization.assignment", "parent": "position", "where": { "is-active": true }, "everyRow": true },
+              {
+                "name": "employeeName",
+                "recordType": "organization.assignment",
+                "parent": "position",
+                "measure": "list",
+                "text": "{employee.first-name} {employee.last-name}",
+                "where": { "is-active": true },
+                "everyRow": true
+              }
+            ],
+            "computed": [{ "name": "isVacant", "expression": "row.holderCount == 0" }],
+            "as": { "teamId": "team", "isActive": "is-active", "positionId": "id" }
+          }
+        }
+      },
+      "team-chart-discipline-rows": {
+        "title": { "en": "Chart: disciplines of the groups", "fa": "نمودار: دیسیپلین گروه‌ها" },
+        "permission": "Team.View",
+        "fields": ["discipline"],
+        "where": { "exists": { "model": "organization.discipline", "match": { "id": "discipline" }, "where": { "is-active": true } } },
+        "sort": ["id"],
+        "lookups": { "label": "discipline.name" },
+        "as": { "value": "discipline" },
+        "recordType": "organization.maintenance-group"
+      },
+      "team-positions-base": {
+        "title": { "en": "Positions of a team, all rows", "fa": "سمت‌های تیم، همه‌ی ردیف‌ها" },
+        "permission": "Team.View",
+        "fields": ["title", "description", "sortOrder"],
+        "where": { "team": "param:teamId", "is-active": true },
+        "sort": ["sort-order", "title"],
+        "gate": "scope",
+        "counts": [
+          { "name": "holderCount", "recordType": "organization.assignment", "parent": "position", "where": { "is-active": true }, "everyRow": true },
+          {
+            "name": "occupant",
+            "recordType": "organization.assignment",
+            "parent": "position",
+            "measure": "list",
+            "text": "{employee.first-name} {employee.last-name}",
+            "where": { "is-active": true },
+            "everyRow": true
+          },
+          {
+            "name": "heldFrom",
+            "recordType": "organization.assignment",
+            "parent": "position",
+            "measure": "min",
+            "field": "start-date",
+            "where": { "is-active": true },
+            "everyRow": true
+          }
+        ],
+        "computed": [
+          { "name": "status", "expression": "row.holderCount == 0 ? 'Vacant' : 'Occupied'" },
+          { "name": "since", "expression": "row.heldFrom == null ? '' : left(text(row.heldFrom), 10)" }
+        ],
+        "as": { "positionId": "id" },
+        "recordType": "organization.position"
       }
     }
   }

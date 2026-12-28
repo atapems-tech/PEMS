@@ -5,15 +5,7 @@
   "version": 1,
   "title": { "fa": "مورد بازرسی اسکان", "en": "Accommodation inspection item" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "accommodation-inspection-line",
-      "titleField": "note",
-      "legacy": {
-        "choices": [{ "column": "resultId", "field": "result", "recordType": "services-conformity", "value": "code" }],
-        "views": [{ "key": "services-accommodation-inspection-line", "columns": { "resultName": "result", "itemName": "item" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "accommodation-inspection-line", "titleField": "note" },
     "fields": [
       { "slug": "inspection", "type": "lookup", "title": { "fa": "بازرسی", "en": "Inspection" }, "required": true, "target": "services.accommodation-inspection" },
       { "slug": "item", "type": "lookup", "required": true, "target": "services.accommodation-item" },
@@ -73,12 +65,6 @@
         "description": null,
         "redirectBack": true,
         "required": ["result"]
-      },
-      "services.accommodation-inspection-line.delete": {
-        "title": { "fa": "حذف ردیف: مورد بازرسی اسکان", "en": "Delete a row: Accommodation inspection item" },
-        "description": null,
-        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
-        "redirectBack": true
       },
       "services.accommodation-inspection-line.edit": {
         "title": { "fa": "ویرایش ردیف: مورد بازرسی اسکان", "en": "Edit a row: Accommodation inspection item" },

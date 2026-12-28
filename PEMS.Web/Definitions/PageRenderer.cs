@@ -205,7 +205,7 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
         try
         {
             if (Str(instance["visible"]) is { } visible
-                && !ExpressionCompiler.Compile(visible, PageDefinitionKind.PageExpressionRoots).EvaluateCondition(render.Expressions))
+                && !ExpressionCompiler.Compile(visible, PageDefinitionPart.PageExpressionRoots).EvaluateCondition(render.Expressions))
             {
                 Observe(render.Id, instance, null, "visible");
                 return;
@@ -229,5 +229,5 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
     }
 
     /// <summary>The roots a record binding's <c>showWhen</c> may read: the page's and <c>record</c>.</summary>
-    internal static readonly string[] RecordExpressionRoots = [.. PageDefinitionKind.PageExpressionRoots, "record"];
+    internal static readonly string[] RecordExpressionRoots = [.. PageDefinitionPart.PageExpressionRoots, "record"];
 }

@@ -29,8 +29,3 @@ public sealed class ProcurementPackageConfiguration() : Mapping<ProcurementPacka
 {
     builder.Restrict(x => x.Project, x => x.Discipline);
 });
-
-public sealed class ProcurementApprovalConfiguration() : Mapping<ProcurementApproval>(builder =>
-{
-    builder.PartOf(x => x.ProcurementPackage, x => x.Approvals);
-});

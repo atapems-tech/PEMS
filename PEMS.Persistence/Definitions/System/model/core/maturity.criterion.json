@@ -9,7 +9,7 @@
     "fa": "آنچه فرآیند یا زیرفرآیند برای رسیدن به یک سطح باید نشان دهد (۱ آغازین تا ۵ بهبود مستمر)."
   },
   "payload": {
-    "model": { "module": "maturity", "slug": "criterion", "titleField": "criterion", "legacy": { "views": ["maturity-criteria"] } },
+    "model": { "module": "maturity", "slug": "criterion", "titleField": "criterion" },
     "menu": {
       "links": [
         { "in": "erm", "order": 51, "key": "erm-maturity-criteria-link", "title": { "en": "Maturity criteria", "fa": "معیارهای بلوغ" }, "icon": "bi-list-check" },

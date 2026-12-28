@@ -40,7 +40,7 @@
       },
       "log": {
         "handler": "record.create",
-        "parameters": { "map": ["action", "assignment", { "strategyKey": "strategy", "version": "version-number", "summary": "changes-summary", "note": "comment" }] },
+        "map": ["action", "assignment", { "strategyKey": "strategy", "version": "version-number", "summary": "changes-summary", "note": "comment" }],
         "values": {
           "action": "literal:OverrideApproved",
           "version": "step:s.version-number",
@@ -84,7 +84,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "MaintenanceStrategyHistories", "key": "MaintenanceStrategyHistoryId" },
-        "same": ["version-number", "action", "from-status", "to-status", "changes-summary", "comment", "actor-name", "timestamp", "actor-employee"],
         "columns": { "strategy": "MaintenanceStrategyId", "assignment": "MaintenanceStrategyAssignmentId" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
@@ -243,8 +242,8 @@
             { "use": "log", "values": { "action": "literal:OverrideRequested", "summary": "step:v.summary", "note": "step:v.why" } }
           ]
         },
+        "record": "assignment",
         "fields": [
-          { "use": "assignment" },
           { "field": "strategy", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number" },
           { "name": "overrideIntervalDays", "kind": "number", "label": { "en": "Interval (days)", "fa": "فاصله (روز)" }, "min": 1 },
           { "name": "overrideTaskNote", "kind": "textarea", "label": { "en": "Task note", "fa": "یادداشت وظیفه" }, "maxLength": 1000, "span": 2 },
@@ -311,7 +310,8 @@
             }
           ]
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "required": true }, { "use": "comment" }]
+        "record": "id",
+        "fields": [{ "use": "comment" }]
       },
       "strategy-unassign": {
         "title": { "en": "Remove the tag from the strategy", "fa": "حذف تگ از استراتژی" },

@@ -151,26 +151,11 @@
           }
         }
       },
-      "route": "tags",
       "template": "entity-list",
       "title": {
         "en": "Tags",
         "fa": "برچسب‌ها"
       }
-    },
-    "redirect /Tag/{*rest}": {
-      "declared": "/p/tags",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/tags",
-      "kind": "redirect",
-      "sample": "/Tag"
-    },
-    "redirect /tags": {
-      "declared": "/p/tags",
-      "definition": "tags",
-      "goesTo": "/p/tags",
-      "kind": "redirect",
-      "sample": "/tags"
     }
   },
   "appliers": {},

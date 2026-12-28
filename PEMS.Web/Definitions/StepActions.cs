@@ -171,7 +171,7 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
     {
         if (parameters?["steps"] is not JsonArray steps || steps.Count == 0) { errors.Required("/steps", "steps is a list of at least one step."); return; }
         if (steps.Count > MaxSteps) errors.Add(new("/steps", "too-many", "Def_Err_Range", $"An action has at most {MaxSteps} steps."));
-        if (parameters[Failure] is { } failure) DataSourceDefinitionKind.CheckLabel(failure, "/" + Failure, errors);
+        if (parameters[Failure] is { } failure) DataSourceDefinitionPart.CheckLabel(failure, "/" + Failure, errors);
 
         var handlers = Handlers();
         // step name -> the before./after. keys it returns, null = not checked

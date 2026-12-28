@@ -12,7 +12,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>The component definition kind: <c>{ "parameters": { "id": { "type": "string", "required": true }, "texts": { "type": "object", "default": {...} }
 /// }, "regions": { "content": [ instance ], "toolbar": [ instance ] } }</c> (a page template) or <c>{ "parameters": {...}, "instances": [ instance ] }</c> (an
 /// inline component).</summary>
-public sealed class ComponentDefinitionKind(IPemsComponentRegistry registry) : IDefinitionKind
+public sealed class ComponentDefinitionPart(IPemsComponentRegistry registry) : IDefinitionPart
 {
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("component");
     private static readonly CatalogInputs AllowedInstance = CatalogInputs.Of("component.instance");
@@ -120,7 +120,7 @@ public sealed class ComponentDefinitionKind(IPemsComponentRegistry registry) : I
     public IReadOnlyList<DefinitionRef> References(string payloadJson) => ReferencesOf(payloadJson);
 
     public static IReadOnlyList<DefinitionRef> ReferencesOf(string payloadJson)
-        => JsonNode.Parse(payloadJson) is JsonObject root ? Instances(root).SelectMany(PageDefinitionKind.ReferencesOfPart).ToList() : [];
+        => JsonNode.Parse(payloadJson) is JsonObject root ? Instances(root).SelectMany(PageDefinitionPart.ReferencesOfPart).ToList() : [];
 
     internal static IEnumerable<JsonObject> Instances(JsonObject root)
     {
@@ -200,9 +200,9 @@ public static class ComponentTemplate
             case null: return null;
             case JsonValue v when v.GetValueKind() == JsonValueKind.String:
                 var text = (string)v!;
-                var whole = ComponentDefinitionKind.Placeholder.Match(text);
+                var whole = ComponentDefinitionPart.Placeholder.Match(text);
                 if (whole.Success && whole.Length == text.Length) return Resolve(values, whole.Groups[1].Value)?.DeepClone();
-                return JsonValue.Create(ComponentDefinitionKind.Placeholder.Replace(text, m =>
+                return JsonValue.Create(ComponentDefinitionPart.Placeholder.Replace(text, m =>
                 {
                     var x = Resolve(values, m.Groups[1].Value);
                     if (x is null) return "";

@@ -67,7 +67,7 @@ public static partial class StagedImportReader
                 SheetPrefer = EntityJson.Names(sheets?["prefer"]),
                 Groups = StagedImportGroups.From(p),
                 SkipSheetWords = EntityJson.Names(sheets?["skip"]),
-                HeaderRow = WholeNumber(header?["row"]) ?? WholeNumber(p["skipRows"]) ?? 1,
+                HeaderRow = WholeNumber(header?["row"]) ?? 1,
                 Detect = detect is null ? null : new HeaderDetect(
                     WholeNumber(detect["scan"]) ?? 6,
                     EntityJson.Names(detect["keys"]).Select(NormaliseHeader).Where(k => k.Length > 0).ToList(),
@@ -108,7 +108,7 @@ public static partial class StagedImportReader
                     case JsonValue v when v.TryGetValue<int>(out var index):
                         Add(key, [index.ToString(CultureInfo.InvariantCulture)]);
                         break;
-                    // the old form (AVL): source header or column number to field
+                    // the other way round: source header or column number to field
                     case JsonValue v when Str(v) is { } field:
                         Add(field, [key]);
                         break;

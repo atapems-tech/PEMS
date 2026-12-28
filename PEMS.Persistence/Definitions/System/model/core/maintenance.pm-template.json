@@ -10,24 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "PMTemplates", "key": "PMTemplateId" },
-        "same": [
-          "code",
-          "name",
-          "name-fa",
-          "description",
-          "equipment-class",
-          "maintenance-strategy-type",
-          "maintenance-type",
-          "job-plan",
-          "trigger-type",
-          "interval-days",
-          "meter-type",
-          "meter-interval",
-          "applicable-criticality-classes",
-          "standard-reference",
-          "is-system-default",
-          "display-order"
-        ],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -77,22 +59,11 @@
     },
     "list": {
       "mmd-pm-templates": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "p-m-template", "tab": "pm-templates", "id": "pMTemplateId" },
         "title": { "en": "PM templates", "fa": "قالب‌های نگهداری پیشگیرانه" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": [{ "key": "code", "width": 130 }, { "key": "name", "width": 260 }, "equipmentClass", "maintenanceStrategyType", { "key": "isActive", "width": 80 }],
         "width": 150,
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-p-m-template-active?id={pMTemplateId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-pm-templates", "idField": "pMTemplateId" },
         "rows": {
           "fields": ["code", "name", "equipmentClassId", "maintenanceStrategyTypeId", "isActive", "displayOrder"],
           "search": ["code", "name"],

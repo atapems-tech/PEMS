@@ -11,12 +11,11 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Surface;
 
 /// <summary>
-/// SCRUM-1303 (redesign C1): the conversion parity facts of a group, the <c>facts</c> section of its surface. A record module converts to models as JSON only, so the risk is a lost
-/// fact. The facts are written in one canonical form for both kinds and keyed by the legacy key, so an old module and its converted module land on the same pointers:
+/// SCRUM-1303 (redesign C1): the facts of the models and flows of a group, the <c>facts</c> section of its surface, in one canonical form:
 /// <list type="bullet">
-/// <item><c>records</c>: per record type (its key) or model (its <c>legacy.recordType</c>, else its key): the facts of each field by its old name (<c>legacy.columns</c> and
-/// <c>legacy.choices</c> read back), the unique rules, rules, row access, reminders, search, the read and write permissions and roles, and where a save goes.</item>
-/// <item><c>flows</c>: per platform workflow (its key) or model flow (its <c>legacy.workflow</c>, else its key): the actors and SLA of each status, and each transition from, to, roles,
+/// <item><c>records</c>: per model (its key): the facts of each field, the unique rules, rules, row access, reminders, search, the read and write permissions and roles, and where a save
+/// goes.</item>
+/// <item><c>flows</c>: per model flow (its <c>legacy.workflow</c>, else its key): the actors and SLA of each status, and each transition from, to, roles,
 /// permission and <c>forbidInitiator</c>. A model status is named by its old stage key through <c>legacy.stages</c>; the ends are <c>(completed)</c>, <c>(rejected)</c> and
 /// <c>(cancelled)</c>. The start and the returned end are one point, <c>(start)</c>: the old engine ended a returned instance and the initiator started it again.</item>
 /// </list>
@@ -40,7 +39,7 @@ internal static class SurfaceFacts
             if (!RecordSql.IsModelKey(definition.Key, out var m, out var x) || Parse(definition.PayloadJson) is not { } root) continue;
             var type = ModelRecords.Parse(m, x, root);
             var save = await world.Store.GetPublishedAsync("action", definition.Key + ".save", SurfaceWorld.AppKey, ct) is { } s ? Parse(s.PayloadJson) : null;
-            Put(records, Record(type, root, lists, AfterSave(type, save)));
+            Put(records, Record(type, lists, AfterSave(type, save)));
         }
         var flows = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
         foreach (var d in (await world.Store.ListPublishedAsync(SlugKinds.Workflow, SurfaceWorld.AppKey, ct)).Where(d => mine(d.Key)))
@@ -51,7 +50,7 @@ internal static class SurfaceFacts
         return new JsonObject { ["records"] = Obj(records), ["flows"] = Obj(flows) };
     }
 
-    /// <summary>One entry by its legacy key; a second entry with the same key gets <c>#2</c>.</summary>
+    /// <summary>One entry by its key; a second entry with the same key gets <c>#2</c>.</summary>
     private static void Put(SortedDictionary<string, JsonNode?> into, (string Key, JsonObject Facts) entry)
     {
         var name = entry.Key;
@@ -59,7 +58,7 @@ internal static class SurfaceFacts
         into[name] = entry.Facts;
     }
 
-    /// <summary>The codes of every value list the package ships (reference data), by the record type that holds the list: each row's <c>code</c>, else its key.</summary>
+    /// <summary>The codes of every value list the package ships (reference data), by the model that holds the list: each row's <c>code</c>, else its key.</summary>
     private static async Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> ListCodesAsync(SurfaceWorld world, CancellationToken ct)
     {
         var codes = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
@@ -82,18 +81,10 @@ internal static class SurfaceFacts
     }
 
     /// <summary>
-    /// The record facts of a record type (<paramref name="modelRoot"/> null) or a model (its payload, for <c>legacy</c>), keyed by the legacy key. <paramref name="lists"/> holds the codes of
-    /// the value lists by their record type.
+    /// The record facts of a model, keyed by its key. <paramref name="lists"/> holds the codes of the value lists by the model that holds them.
     /// </summary>
-    public static (string Key, JsonObject Facts) Record(RecordType type, JsonObject modelRoot, IReadOnlyDictionary<string, IReadOnlyList<string>> lists, string? afterSave)
+    public static (string Key, JsonObject Facts) Record(RecordType type, IReadOnlyDictionary<string, IReadOnlyList<string>> lists, string? afterSave)
     {
-        var legacy = ModelLegacy.Parse(modelRoot["legacy"]);
-        // a model field by its old name: legacy.columns read back, and a choice filled from a value list by its old column
-        var old = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var (name, slug) in legacy?.Columns ?? new Dictionary<string, string>()) old.TryAdd(slug, name);
-        foreach (var c in legacy?.Choices ?? []) old.TryAdd(c.Field, c.Column);
-        string Name(string field) => old.GetValueOrDefault(field) ?? field;
-
         var fields = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
         foreach (var f in type.Fields)
         {
@@ -111,14 +102,9 @@ internal static class SurfaceFacts
                 ["readRoles"] = f.ReadRoles is null ? null : Strings(f.ReadRoles),
                 ["writeRoles"] = f.WriteRoles is null ? null : Strings(f.WriteRoles),
             };
-            fields[Name(f.Name)] = facts;
+            fields[f.Name] = facts;
         }
-        var unique = (type.UniqueRules ?? []).Select(rule =>
-        {
-            var copy = (JsonObject)rule.DeepClone();
-            if (copy["fields"] is JsonArray names) copy["fields"] = new JsonArray(names.Select(n => (JsonNode?)(SurfaceExtractor.Str(n) is { } s ? Name(s) : null)).ToArray());
-            return (JsonNode?)copy;
-        }).ToArray();
+        var unique = (type.UniqueRules ?? []).Select(rule => (JsonNode?)rule.DeepClone()).ToArray();
         var result = new JsonObject
         {
             ["fields"] = Obj(fields),
@@ -137,10 +123,10 @@ internal static class SurfaceFacts
             },
             ["afterSave"] = afterSave,
         };
-        return (legacy?.RecordType ?? type.Key, (JsonObject)SurfaceExtractor.Canonical(result)!);
+        return (type.Key, (JsonObject)SurfaceExtractor.Canonical(result)!);
     }
 
-    /// <summary>The choices of a field as codes: a model's own choices, or the rows of the value list a record type's choice or lookup field names. Null for a field with no list.</summary>
+    /// <summary>The choices of a field as codes: a model's own choices, or the rows of the value list its choice or lookup field names. Null for a field with no list.</summary>
     private static IReadOnlyList<string>? Codes(RecordField field, IReadOnlyDictionary<string, IReadOnlyList<string>> lists)
     {
         if (field.Choices is { Count: > 0 } choices) return choices.Select(c => Code(c.Slug)).Order(StringComparer.Ordinal).ToList();
@@ -148,7 +134,7 @@ internal static class SurfaceFacts
         return list is not null && lists.TryGetValue(list, out var codes) ? codes.Select(Code).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList() : null;
     }
 
-    /// <summary>A value list code as the choice slug the conversion makes of it (ModelSchemaPlanner.FillChoices: trimmed, '_' and ' ' to '-', lower case).</summary>
+    /// <summary>A value list code as a choice slug (trimmed, '_' and ' ' to '-', lower case).</summary>
     public static string Code(string code) => code.Trim().Replace('_', '-').Replace(' ', '-').ToLowerInvariant();
 
     // ------------------------------------------------------------------ flow facts

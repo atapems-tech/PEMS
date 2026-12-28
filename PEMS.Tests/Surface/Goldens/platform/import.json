@@ -490,18 +490,10 @@
           "component": "content-blocks"
         }
       },
-      "route": "import-center",
       "title": {
         "en": "Import Center",
         "fa": "مرکز ایمپورت"
       }
-    },
-    "redirect /import-center": {
-      "declared": "/p/import-center",
-      "definition": "import-center",
-      "goesTo": "/p/import-center",
-      "kind": "redirect",
-      "sample": "/import-center"
     }
   },
   "appliers": {},

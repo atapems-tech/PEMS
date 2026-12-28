@@ -45,7 +45,6 @@ public class Equipment : BaseEntity
     public string? PIDNumber { get; set; }
 
     public int? FunctionalLocationId { get; set; }
-    public FunctionalLocation? FunctionalLocationRef { get; set; }
 
     public int? ParentEquipmentId { get; set; }
     public Equipment? ParentEquipment { get; set; }

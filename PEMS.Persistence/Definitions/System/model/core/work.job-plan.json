@@ -15,7 +15,6 @@
       "adopt": {
         "entity": "JobPlan",
         "table": { "name": "JobPlans", "key": "JobPlanId" },
-        "same": ["job-plan-number", "title", "scope", "estimated-duration-hours", "safety-requirements", "equipment-class", "permit-required"],
         "columns": { "loto-required": "LOTORequired" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
@@ -72,7 +71,7 @@
         "parts": {
           "content": [
             { "id": "new", "blocks": [{ "href": "/f/job-plan", "text": { "en": "New job plan", "fa": "طرح کار جدید" } }] },
-            { "id": "plans", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded" } }
+            { "id": "plans", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {
@@ -137,8 +136,8 @@
             "asStored": true
           }
         },
+        "record": "jobPlanId",
         "fields": [
-          { "name": "jobPlanId", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "kind": "number", "required": true },
           "title",
           { "field": "scope", "kind": "text", "span": null },
           { "field": "estimated-duration-hours" },
@@ -167,7 +166,7 @@
                 "estimatedDurationHours",
                 { "key": "safetyRequirements" },
                 "equipmentClass",
-                { "key": "permitRequired", "label": { "en": "Permit required", "fa": "نیازمند مجوز" } },
+                { "key": "permitRequired" },
                 "lOTORequired",
                 { "key": "isActive", "type": null }
               ]

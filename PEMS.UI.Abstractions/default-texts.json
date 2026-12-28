@@ -319,10 +319,6 @@
       "en": "The open draft of the {0} {1} does not change the {2} {3}: there is nothing to discard.",
       "fa": "پیش‌نویس باز {0} {1} چیزی از {2} {3} را تغییر نمی‌دهد: چیزی برای حذف نیست."
     },
-    "workbench.flatOverContainer": {
-      "en": "The {0} {1} holds other definitions and has no document of its own: a document without its sections would take them all out. Save the whole {0}, or open the definition inside it.",
-      "fa": "{0} {1} تعریف‌های دیگری را در خود دارد و سندی جدا برای خودش ندارد: سند بدون بخش‌هایش همهٔ آن‌ها را حذف می‌کند. {0} را کامل ذخیره کنید یا تعریف درون آن را باز کنید."
-    },
     "workbench.heldElsewhere": {
       "en": "The {0} {1} is already in the {2} {3}. A definition has one place: change it there, or take it out there in the same change set.",
       "fa": "{0} {1} از پیش در {2} {3} است. هر تعریف یک جا دارد: همان‌جا تغییرش دهید، یا در همین بستهٔ تغییر از آن‌جا بیرونش بیاورید."
@@ -381,10 +377,6 @@
     "migrator.draftsNote": {
       "en": "Its definitions become drafts in your open change set; nothing is published until the set is checked and published.",
       "fa": "تعریف‌های آن پیش‌نویس‌هایی در بستهٔ تغییر باز شما می‌شوند؛ تا بسته بررسی و منتشر نشود چیزی منتشر نمی‌شود."
-    },
-    "migrator.converted": {
-      "en": "{0} definition versions converted to settings and inputs.",
-      "fa": "{0} نسخهٔ تعریف به تنظیمات و ورودی‌ها تبدیل شد."
     },
 
     "account.accountNeedsPerson": { "en": "The account needs a person.", "fa": "حساب کاربری به یک فرد نیاز دارد." },
@@ -587,10 +579,6 @@
       "en": "An adopted model declares no indexes: its table is the entity's.",
       "fa": "مدلِ پذیرفته‌شده ایندکس تعریف نمی‌کند: جدول آن جدولِ موجودیت است."
     },
-    "model.adoptedModelTakesNoLegacy": {
-      "en": "An adopted model takes no legacy record type: its table is the entity's.",
-      "fa": "مدلِ پذیرفته‌شده legacy ندارد: جدول آن جدولِ موجودیت است."
-    },
     "model.atMostFilesAllowed": { "en": "At most {0} files are allowed.", "fa": "حداکثر {0} فایل مجاز است." },
     "model.automaticStageSkipLoopExceeded": {
       "en": "The automatic stage-skip loop exceeded its limit.",
@@ -648,18 +636,10 @@
     },
     "model.filterNamesFieldSlugTarget": { "en": "A filter names a field slug of the target model.", "fa": "filter نام فیلدی از مدل مقصد را می‌آورد." },
     "model.formatHtmlOnTextField": { "en": "format is html, on a text field.", "fa": "format مقدار html است، روی فیلد متنی." },
-    "model.formeroptionsKeyChoiceListChoices": {
-      "en": "formerOptions is the key of the choice list the choices of this field replaced.",
-      "fa": "formerOptions کلید فهرستی است که گزینه‌های این فیلد جای آن را گرفته‌اند."
-    },
     "model.givenOnSave": { "en": "Given on save", "fa": "هنگام ذخیره داده می‌شود" },
     "model.idWholeNumberPropertyKey": {
       "en": "id is a whole-number property of {0}, the key of the row the reference points to.",
       "fa": "id ویژگیِ عددیِ {0} است، کلیدِ ردیفی که ارجاع به آن اشاره می‌کند."
-    },
-    "model.imagesTrueOrFalseOn": {
-      "en": "images is true or false, on a field of format html.",
-      "fa": "images مقدار true یا false است، روی فیلد با format html."
     },
     "model.linkListFieldLinksMapped": {
       "en": "A link-list field is { links (a mapped entity), key (its property with the record's id), value (its property with the linked id), exceptSelf, set }.",
@@ -712,10 +692,6 @@
       "fa": "permissions برای هر یک از read، create، edit و delete یک مجوز Module.Action نام می‌برد و بدون rights می‌آید."
     },
     "model.rankBelongsDecimalField": { "en": "rank belongs to a decimal field.", "fa": "rank متعلق به فیلد اعشاری است." },
-    "model.recordBeenMoreThanHours": {
-      "en": "{0} record {1} has been in '{2}' for more than {3} hours.",
-      "fa": "رکورد {1} از {0} بیش از {3} ساعت در مرحله‌ی «{2}» مانده است."
-    },
     "model.recordNoStartOrEnd": { "en": "The record has no start or end to move.", "fa": "رکورد شروع یا پایانی برای جابه‌جایی ندارد." },
     "model.referenceMoreThanOneTarget": {
       "en": "A reference with more than one target maps the type (or module) column too.",
@@ -752,7 +728,6 @@
       "en": "A side-row field is { child (a mapped entity), key (its property with the record's id), where (fixed values), column (the property read and written) }.",
       "fa": "فیلدِ ردیفِ جانبی به شکل { child, key, where, column } است."
     },
-    "model.singletonSettingsModelNoWorkflow": { "en": "A singleton settings model has no workflow.", "fa": "مدل تنظیماتِ تک‌ردیفی گردش کار ندارد." },
     "model.singletonTrueOrFalse": { "en": "singleton is true or false.", "fa": "singleton مقدار true یا false است." },
     "model.stepBelongsOtherLifecycleRecord": {
       "en": "This step belongs to the other lifecycle of the record.",
@@ -850,7 +825,6 @@
       "fa": "این انتخاب باعث یک حلقه در ساختار درختی می‌شود: والد انتخاب‌شده زیرمجموعه‌ی همین رکورد است."
     },
     "record.chooseFileImport": { "en": "Choose a file to import.", "fa": "یک فایل انتخاب کنید." },
-    "record.choosePicture": { "en": "Choose a picture.", "fa": "یک تصویر انتخاب کنید." },
     "record.chosenTargetClosedOrBelongs": {
       "en": "The chosen target is closed or belongs to another group.",
       "fa": "مقصد انتخاب‌شده بسته است یا به گروه دیگری تعلق دارد."
@@ -877,10 +851,6 @@
     "record.fileNotAcceptedChooseXlsx": {
       "en": "This file is not accepted: choose an .xlsx spreadsheet.",
       "fa": "این فایل پذیرفته نشد؛ یک فایل اکسل (xlsx) انتخاب کنید."
-    },
-    "record.fileNotPictureCanShown": {
-      "en": "This file is not a picture that can be shown in the text.",
-      "fa": "این فایل تصویری نیست که در متن نشان داده شود."
     },
     "record.fitsSeveralRows": { "en": "\"{0}\" fits several rows", "fa": "«{0}» با چند ردیف جور است" },
     "record.ignoreemptyTrueOrFalse": { "en": "ignoreEmpty is true or false.", "fa": "ignoreEmpty درست یا نادرست است." },
@@ -912,8 +882,6 @@
       "fa": "تغییر هم‌زمان رخ داد؛ چیزی تغییر نکرد."
     },
     "record.parentRecordMissing": { "en": "The parent record is missing.", "fa": "رکورد اصلی مشخص نیست." },
-    "record.pictureLargerThanMb": { "en": "The picture is larger than {0} MB.", "fa": "حجم تصویر بیش از {0} مگابایت است." },
-    "record.pictureStored": { "en": "The picture was stored.", "fa": "تصویر ذخیره شد." },
     "record.postingMoreThanLinesRefused": { "en": "This posting has more than {0} lines; it is refused.", "fa": "این ثبت بیش از {0} ردیف دارد؛ پذیرفته نشد." },
     "record.postingNotSetUp": { "en": "The posting is not set up.", "fa": "ثبت مقدار درست تنظیم نشده است." },
     "record.recordCannotAddedHere": { "en": "A record cannot be added here.", "fa": "اینجا رکوردی افزوده نمی‌شود." },
@@ -964,7 +932,6 @@
     "record.valueStepCouldNotWorked": { "en": "A value of this step could not be worked out.", "fa": "یک مقدار این گام قابل محاسبه نبود." },
     "record.whenchangedTrueOrFalse": { "en": "whenChanged is true or false.", "fa": "whenChanged درست یا نادرست است." },
     "record.whereObjectFieldValue": { "en": "where is an object: field to value.", "fa": "where یک شیء است: فیلد به مقدار." },
-    "record.youMayNotAddPictures": { "en": "You may not add pictures to this record.", "fa": "اجازه‌ی افزودن تصویر به این رکورد را ندارید." },
     "record.youMayNotAttachRecord": { "en": "You may not attach this to that record.", "fa": "اجازه‌ی پیوست کردن به آن رکورد را ندارید." },
     "record.youMayNotChangeField": { "en": "You may not change this field.", "fa": "اجازه‌ی تغییر این فیلد را ندارید." },
     "record.youMayNotReadTemplate": { "en": "You may not read the template list.", "fa": "اجازه‌ی خواندن فهرست الگو را ندارید." },
@@ -1124,7 +1091,7 @@
     "stagedImport.checkRow": { "en": "Check this row.", "fa": "این ردیف را بررسی کنید." },
     "stagedImport.required": { "en": "{0}: required", "fa": "{0}: الزامی است" },
     "stagedImport.row": { "en": "Row", "fa": "ردیف" },
-    "stagedImport.rowCouldNotRead": { "en": "The row '{0}' could not be read: {1}", "fa": "ردیف «{0}» خوانده نشد: {1}" },
+    "stagedImport.rowCouldNotRead": { "en": "The row '{0}' could not be read.", "fa": "ردیف «{0}» خوانده نشد." },
     "stagedImport.rowFileSameKeyOther": {
       "en": "Row {0} of the file has the same key with other data.",
       "fa": "ردیف {0} فایل همین کلید را با داده‌ی دیگری دارد."
@@ -1157,7 +1124,7 @@
       "fa": "فایل بارگذاری‌شده در بررسی امنیتی رد شد."
     },
     "stagedImport.valid": { "en": "Valid", "fa": "معتبر" },
-    "stagedImport.valueCouldNotWorkedOut": { "en": "The value of '{0}' could not be worked out: {1}", "fa": "مقدار «{0}» به دست نیامد: {1}" },
+    "stagedImport.valueCouldNotWorkedOut": { "en": "The value of '{0}' could not be worked out.", "fa": "مقدار «{0}» به دست نیامد." },
     "stagedImport.valueDoesNotFit": { "en": "The value of '{0}' does not fit.", "fa": "مقدار «{0}» معتبر نیست." },
     "stagedImport.valueWorkedOutDoesNot": {
       "en": "The value worked out for '{0}' does not fit the field.",
@@ -1326,8 +1293,8 @@
     "part.nothingAt": { "en": "There is nothing at {0}.", "fa": "در {0} چیزی نیست." },
     "part.noPlaceAt": { "en": "There is no place for a value at {0}.", "fa": "در {0} جایی برای مقدار نیست." },
     "definition.filesOnlyInDevelopment": {
-      "en": "Definitions:Ownership sets {0} to files: reading definitions from files is for Development only; this environment reads them from the database. Remove Definitions__Ownership__{{kind}}=files.",
-      "fa": "خواندن تعریف‌ها ({0}) از فایل فقط در محیط توسعه مجاز است. تنظیم Definitions__Ownership__{{kind}}=files را حذف کنید."
+      "en": "Reading definitions from files is for Development only; this environment reads them from the database. Remove Definitions__Files__Serve.",
+      "fa": "خواندن تعریف‌ها از فایل فقط در محیط توسعه مجاز است. تنظیم Definitions__Files__Serve را حذف کنید."
     },
     "definitionWord.fields": { "en": "Field", "fa": "فیلد" },
     "definitionWord.statuses": "columns.status",
@@ -1420,7 +1387,6 @@
     "file.ftpUploadFailed": { "en": "The upload to the FTP server failed.", "fa": "آپلود روی FTP ناموفق بود." },
     "operation.confirmFirst": { "en": "Confirm first.", "fa": "ابتدا تأیید کنید." },
     "notification.record": { "en": "{0} record {1}: {2}", "fa": "رکورد {1} از {0}: {2}" },
-    "flow.timePassed": { "en": "The time of the step '{0}' has passed", "fa": "زمان مرحله‌ی «{0}» گذشته است" },
     "flow.noRuleFits": { "en": "No approval rule fits this record; the step is blocked until one is set up.", "fa": "هیچ قاعده‌ی تأییدی با این رکورد جور نیست؛ تا تنظیم آن این گام بسته است." },
     "flow.needsRole": { "en": "This step needs the role {0}.", "fa": "این گام به نقش «{0}» نیاز دارد." },
     "model.entityOfCatalog": { "en": "entity is one of the catalog: {0}.", "fa": "entity یکی از موجودیت‌های کاتالوگ است: {0}." },

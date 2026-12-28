@@ -108,9 +108,6 @@ public sealed record RecordField(string Name, string Type, int? MaxLength = null
     /// (<see cref="RecordHtml.Clean(PEMS.Application.Interfaces.IRichTextSanitizerService, string?)"/>).</summary>
     public string? Format { get; init; }
 
-    /// <summary>A rich-text field whose editor may embed pictures (the derived form's <c>uploadUrl</c>).</summary>
-    public bool Images { get; init; }
-
     /// <summary>The upload profile of a file field (<see cref="RecordFiles.DefaultProfile"/> when it names none) and its own size limit in MB (null: the
     /// setting's).</summary>
     public string? Profile { get; init; }
@@ -258,29 +255,6 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>Whether the roles of a step alone decide who takes it, with the right it names: a flow beside a record, and a model that names its permissions
     /// itself.</summary>
     public bool StepsByRole => Beside is not null || NamesPermissions;
-
-    /// <summary>The names the fields had in the record type the model was converted from (slug to old name, <c>legacy.columns</c>): what was kept under them
-    /// before is still understood.</summary>
-    public IReadOnlyDictionary<string, string> OldNames { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
-
-    /// <summary>The key other rows (an import batch) keep the type under: the one it had before it was converted (<c>legacy.recordType</c>), so what is stored
-    /// stays as it is.</summary>
-    public string KeptKey { get => _keptKey ?? Key; init => _keptKey = value; }
-
-    private readonly string? _keptKey;
-
-    /// <summary>Values kept by field name, under the names the fields have now (<see cref="OldNames"/>).</summary>
-    public JsonObject Renamed(JsonObject kept)
-    {
-        foreach (var (now, old) in OldNames)
-            if (kept.ContainsKey(old) && !kept.ContainsKey(now))
-            {
-                var value = kept[old];
-                kept.Remove(old);
-                kept[now] = value;
-            }
-        return kept;
-    }
 
     /// <summary>A model that names its permissions itself (<see cref="ModelRights.Named"/>), so it has none for each step.</summary>
     public bool NamesPermissions { get; init; }

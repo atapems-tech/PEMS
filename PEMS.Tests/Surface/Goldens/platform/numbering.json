@@ -55,7 +55,7 @@
                 "vendorCode": "vendor-code"
               },
               "permission": "VDR.Edit",
-              "recordType": "core.vendor"
+              "recordType": "supply.vendor"
             },
             "values": {
               "id": "step:item.vendor",
@@ -746,7 +746,7 @@
           "kind": "text",
           "label": {
             "en": "Material code",
-            "fa": "کد مواد"
+            "fa": "کد متریال"
           },
           "labelHidden": false,
           "maxLength": 20,
@@ -864,7 +864,7 @@
           "kind": "text",
           "label": {
             "en": "Material code",
-            "fa": "کد مواد"
+            "fa": "کد متریال"
           },
           "labelHidden": false,
           "maxLength": 20,
@@ -1006,7 +1006,7 @@
           "kind": "text",
           "label": {
             "en": "Typology code",
-            "fa": "کد تایپولوژی"
+            "fa": "کد تیپولوژی"
           },
           "labelHidden": false,
           "maxLength": 20,
@@ -1098,7 +1098,7 @@
           "kind": "text",
           "label": {
             "en": "Typology code",
-            "fa": "کد تایپولوژی"
+            "fa": "کد تیپولوژی"
           },
           "labelHidden": false,
           "maxLength": 20,
@@ -1575,7 +1575,6 @@
           }
         }
       },
-      "route": "numbering",
       "title": {
         "en": "Document numbering",
         "fa": "شماره‌گذاری اسناد"
@@ -1726,7 +1725,6 @@
           }
         }
       },
-      "route": "numbering-preview",
       "template": "entity-list",
       "title": {
         "en": "Numbering preview",
@@ -1797,7 +1795,7 @@
               "filterable": false,
               "header": {
                 "en": "Description",
-                "fa": "شرح"
+                "fa": "شرح مدرک"
               },
               "hidden": false,
               "hideZero": false,
@@ -1814,7 +1812,7 @@
               "filterable": false,
               "header": {
                 "en": "Document number",
-                "fa": "شماره‌ی مدرک"
+                "fa": "شماره مدرک"
               },
               "hidden": false,
               "hideZero": false,
@@ -1867,40 +1865,11 @@
           }
         }
       },
-      "route": "numbering-vdr",
       "template": "entity-list",
       "title": {
         "en": "VDR document numbers",
         "fa": "شماره‌ی مدارک VDR"
       }
-    },
-    "redirect /Admin/Numbering/{*rest}": {
-      "declared": "/p/numbering",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/numbering",
-      "kind": "redirect",
-      "sample": "/Admin/Numbering"
-    },
-    "redirect /numbering": {
-      "declared": "/p/numbering",
-      "definition": "numbering",
-      "goesTo": "/p/numbering",
-      "kind": "redirect",
-      "sample": "/numbering"
-    },
-    "redirect /numbering-preview": {
-      "declared": "/p/numbering-preview",
-      "definition": "numbering-preview",
-      "goesTo": "/p/numbering-preview",
-      "kind": "redirect",
-      "sample": "/numbering-preview"
-    },
-    "redirect /numbering-vdr": {
-      "declared": "/p/numbering-vdr",
-      "definition": "numbering-vdr",
-      "goesTo": "/p/numbering-vdr",
-      "kind": "redirect",
-      "sample": "/numbering-vdr"
     }
   },
   "appliers": {},

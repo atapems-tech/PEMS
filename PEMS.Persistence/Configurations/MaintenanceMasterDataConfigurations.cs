@@ -86,8 +86,3 @@ public sealed class EquipmentClassLinkConfiguration() : Mapping<Equipment>(build
 {
     builder.RestrictBy(x => x.EquipmentClassRef, x => x.EquipmentClassId);
 });
-
-public sealed class MaintenanceStrategyTypeLinkConfiguration() : Mapping<MaintenanceStrategy>(builder =>
-{
-    builder.RestrictBy(x => x.MaintenanceStrategyTypeRef, x => x.MaintenanceStrategyTypeId);
-});

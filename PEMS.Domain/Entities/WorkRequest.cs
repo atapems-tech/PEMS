@@ -24,7 +24,6 @@ public class WorkRequest : BaseEntity
     public Asset? Asset { get; set; }
 
     public int? FunctionalLocationId { get; set; }
-    public FunctionalLocation? FunctionalLocation { get; set; }
 
     public string? ReportedCondition { get; set; }
 

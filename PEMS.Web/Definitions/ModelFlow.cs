@@ -103,15 +103,8 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
     }
 
     private static FlowTimer? TimerOf(JsonObject t)
-    {
-        var (status, after, where) = (Str(t["status"]), WholeNumber(t["afterHours"]) ?? 0, t["where"] as JsonObject);
-        if ((status is null || after <= 0) && where is null) return null;
-        return new FlowTimer(status ?? "", after, WholeNumber(t["repeatHours"]) is { } repeat and > 0 ? repeat
-            : null, Names(t["notify"]?["roles"]), t["notify"]?["text"] as JsonObject, Str(t["transition"]))
-        {
-            Where = where, AgeSetting = Str(t["age"]?["setting"]), AgeUnit = Str(t["age"]?["unit"]) ?? "days",
-        };
-    }
+        => t["where"] is JsonObject where && Str(t["transition"]) is { } step
+            ? new(where, step) { AgeSetting = Str(t["age"]?["setting"]), AgeUnit = Str(t["age"]?["unit"]) ?? "days" } : null;
 
     internal static List<FlowEffect> EffectsOf(JsonNode? node) => Objects(node).Select(EffectOf).ToList();
 

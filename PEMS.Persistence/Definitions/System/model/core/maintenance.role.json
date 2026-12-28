@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "MaintenanceRoles", "key": "MaintenanceRoleId" },
-        "same": ["name", "discipline", "level", "is-crew-lead-role"],
         "write": false,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }

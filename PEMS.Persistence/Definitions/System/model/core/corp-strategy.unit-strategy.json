@@ -5,13 +5,7 @@
   "version": 1,
   "title": { "fa": "استراتژی واحد", "en": "Unit strategy" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "unit-strategy",
-      "titleField": "title",
-      "workflow": "approval",
-      "legacy": { "columns": { "strategyType": "strategy-type", "changeStatus": "change-status" } }
-    },
+    "model": { "module": "corp-strategy", "slug": "unit-strategy", "titleField": "title" },
     "shared": {
       "strategy-columns": [
         { "key": "code" },
@@ -155,14 +149,14 @@
             { "id": "micro-objective", "component": "def:corp-strategy-micro-objective-grid", "inputs": { "asked": "?f.unitStrategyId={{params.id|url}}" } },
             {
               "id": "micro-objective-new",
-              "blocks": [{ "href": "/f/corp-strategy-micro-objective?unitStrategyId={{params.id|url}}", "text": { "fa": "جدید: هدف خرد", "en": "New: Micro objective" } }]
+              "blocks": [{ "href": "/f/corp-strategy-micro-objective?unit-strategy={{params.id|url}}", "text": { "fa": "جدید: هدف خرد", "en": "New: Micro objective" } }]
             },
             { "id": "risk-notice", "component": "def:corp-strategy-risk-notice-grid", "inputs": { "asked": "?f.unitStrategyId={{params.id|url}}" } },
             {
               "id": "risk-notice-new",
               "blocks": [
                 {
-                  "href": "/f/corp-strategy-risk-notice?unitStrategyId={{params.id|url}}",
+                  "href": "/f/corp-strategy-risk-notice?unit-strategy={{params.id|url}}",
                   "text": { "fa": "جدید: اعلام برنامه به ریسک", "en": "New: Programme risk notice" }
                 }
               ]

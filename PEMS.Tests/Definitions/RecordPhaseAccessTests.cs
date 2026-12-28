@@ -104,7 +104,7 @@ public sealed class RecordPhaseAccessTests
             => Task.FromResult(records.Where(r => r.Id == id).Select(r => new RecordPosition(r.Status, r.Stage, true, true)).FirstOrDefault());
     }
 
-    private static RecordPhaseAccessService Service(PEMSDbContext db, Rights rights, JsonObject? payload = null, IRecordFlowPosition? positions = null) => new(db, rights, Types(payload), Catalog, positions);
+    private static RecordPhaseAccessService Service(PEMSDbContext db, Rights rights, JsonObject? payload = null, IRecordFlowPosition? positions = null) => new(db, rights, Types(payload), positions);
 
     // ---- the definition
 

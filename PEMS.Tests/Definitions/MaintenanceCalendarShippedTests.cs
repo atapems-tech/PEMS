@@ -162,7 +162,7 @@ public sealed class MaintenanceCalendarShippedTests
                 ((string?)view["inputs"]!["fields"]!["id"], (string?)view["inputs"]!["fields"]!["title"], (string?)view["inputs"]!["fields"]!["badge"], (string?)view["inputs"]!["fields"]!["date"],
                     (string?)view["inputs"]!["fields"]!["end"], (string?)view["inputs"]!["fields"]!["flags"]));
 
-        var web = typeof(EntityGridProvider).Assembly;
+        var web = typeof(RecordTypeRegistry).Assembly;
         Assert.Null(web.GetType("PEMS.Web.Functions.Work.CmmsCalendarService"));
         Assert.Null(web.GetType("PEMS.Web.Functions.Work.CalendarFunctions"));
         Assert.Null(typeof(IPermissionService).Assembly.GetType("PEMS.Application.Interfaces.ICmmsCalendarService"));

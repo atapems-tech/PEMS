@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "امتیاز خبره", "en": "Expert score" },
   "payload": {
-    "model": { "module": "km", "slug": "lesson-score", "titleField": "comment", "legacy": true },
+    "model": { "module": "km", "slug": "lesson-score", "titleField": "comment" },
     "fields": [
       { "slug": "lesson", "type": "lookup", "title": { "fa": "درس‌آموخته", "en": "Lesson learned" }, "required": true, "target": "km.lesson" },
       { "slug": "score", "type": "number", "title": { "fa": "امتیاز (۰ تا ۱۰)", "en": "Score (0-10)" }, "required": true, "min": 0, "max": 10 },
@@ -33,7 +33,6 @@
     },
     "components": {
       "km-lesson-score-grid": {
-        "version": 1,
         "title": { "fa": "امتیاز خبرگان", "en": "Expert scores" },
         "payload": {
           "parameters": { "asked": { "type": "string" } },

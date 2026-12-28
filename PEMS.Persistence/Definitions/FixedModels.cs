@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Seed;
+using PEMS.Persistence.Services;
 
 namespace PEMS.Persistence.Definitions;
 
@@ -60,7 +61,7 @@ public sealed class FixedModels
         var served = ReadOnlyParts.Over(Kind, own, package);
         if (JsonNode.DeepEquals(served, own)) return stored;
         var payload = served.ToJsonString();
-        return stored with { PayloadJson = payload, ContentHash = AdminDefinitionTables.Hash(payload) };
+        return stored with { PayloadJson = payload, ContentHash = DefinitionService.Hash(payload) };
     }
 
     private static string? Name(JsonObject? table) => table is null ? null : $"{table["schema"] ?? "dbo"}.{table["name"]}";

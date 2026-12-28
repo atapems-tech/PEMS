@@ -40,11 +40,9 @@ public sealed class DefinitionTranslationsGridProvider(IServiceScopeFactory scop
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = scopes.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var kind = WorkbenchRows.FilterValue(request, "kind");
-        // the definitions as they are served, the ones the stored containers give included (their own rows are archived), by their old kind and key
-        var published = await PEMS.Persistence.Services.DefinitionStore.PublishedOfKindsAsync(db,
-            await WorkbenchRows.SectionsAsync(scope.ServiceProvider, db, ct), kind == "" ? new[] { "form", "page", "menu" } : new[] { kind }, ct);
+        var published = (await WorkbenchRows.SectionsAsync(scope.ServiceProvider, scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), ct))
+            .OfKinds(kind == "" ? ["form", "page", "menu"] : [kind]);
         var rows = new List<object>();
         foreach (var d in published)
         {
@@ -101,13 +99,12 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
         using var scope = scopes.CreateScope();
         var (served, version) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
         if (served is null || version?.OwnJson is not { } document || DefinitionEditorPayload.Parse(document) is not { } root) return ([], 0);
-        var problems = await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, served.Summary, document, ct);
+        var problems = await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, served.Summary, document, ct, stored: served.Held is null);
         var rows = Rows(reference, pointer, JsonPointer.Resolve(root, pointer), problems,
-            at => DefinitionParts.ShortOf(served.Summary.Kind, root, at) is not null, ReadOnlyPlaces.Of(served, version));
-        // the sections of a stored container come in the catalog's order, whatever order the row keeps them in (a name the catalog does not know comes last)
-        if (JsonPointer.Segments(pointer).Count == 0 && root is JsonObject sections
-            && DefinitionCatalog.Sections.TryGetValue(served.Summary.Kind, out var order)
-            && DefinitionSections.IsSectioned(served.Summary.Kind, sections))
+            at => DefinitionParts.ShortOf(served.Summary.Kind, root, at, served.Held is null) is not null, ReadOnlyPlaces.Of(served, version));
+        // the sections of a definition come in the catalog's order, whatever order the row keeps them in (a name the catalog does not know comes last)
+        if (JsonPointer.Segments(pointer).Count == 0 && served.Held is null
+            && DefinitionCatalog.Sections.TryGetValue(served.Summary.Kind, out var order))
         {
             var places = order.Select((name, at) => (name, at)).ToDictionary(p => p.name, p => p.at, StringComparer.Ordinal);
             rows = rows.OrderBy(r => places.GetValueOrDefault((string)((Dictionary<string, object?>)r)["index"]!, int.MaxValue)).ToList();
@@ -196,72 +193,6 @@ public sealed class OperationArgumentsGridProvider(OperationCatalog catalog) : D
         IReadOnlyList<object> rows = operation.Arguments.Select(a => (object)new Dictionary<string, object?> { ["argument"] = a, ["source"] = Suggest(a),
             ["json"] = json }).ToList();
         return Task.FromResult((rows, rows.Count));
-    }
-}
-
-/// <summary>The items of a menu definition as an indented tree: filter <c>ref</c> = <c>appKey:menu:key</c> (the published version, or the draft with
-/// <c>draft</c> = <c>1</c>).</summary>
-public sealed class MenuTreeGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("menu-tree"), IGridDataProvider
-{
-    /// <summary>The items in tree order (children after their parent, siblings by order then key) with their depth; an item whose parent does not exist is
-    /// shown at the top level. Pure.</summary>
-    public static IReadOnlyList<(int Index, JsonElement Item, int Depth)> Walk(JsonElement items)
-    {
-        var list = items.EnumerateArray().Select((e, i) => (Index: i, Item: e)).ToList();
-        string? KeyOf(JsonElement e) => e.TryGetProperty("key", out var k) && k.ValueKind == JsonValueKind.String ? k.GetString() : null;
-        string? ParentOf(JsonElement e) => e.TryGetProperty("parent", out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() : null;
-        int OrderOf(JsonElement e) => e.TryGetProperty("order", out var o) && o.TryGetInt32(out var n) ? n : 0;
-        var keys = list.Select(x => KeyOf(x.Item)).Where(k => k != null).ToHashSet(StringComparer.Ordinal);
-        var result = new List<(int, JsonElement, int)>();
-        var seen = new HashSet<int>();
-        void Add(string? parent, int depth)
-        {
-            foreach (var x in list.Where(x => (parent is null ? ParentOf(x.Item) is null || !keys.Contains(ParentOf(x.Item)!) : ParentOf(x.Item) == parent))
-                .OrderBy(x => OrderOf(x.Item)).ThenBy(x => KeyOf(x.Item), StringComparer.Ordinal))
-            {
-                if (!seen.Add(x.Index) || depth > 8) continue;
-                result.Add((x.Index, x.Item, depth));
-                if (KeyOf(x.Item) is { } k) Add(k, depth + 1);
-            }
-        }
-        Add(null, 0);
-        return result;
-    }
-
-    public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
-    {
-        var reference = WorkbenchRows.FilterValue(request, "ref");
-        if (reference.Length == 0) return ([], 0);
-        using var scope = scopes.CreateScope();
-        var definitions = scope.ServiceProvider.GetRequiredService<IDefinitionService>();
-        var id = await HistoryRows.FindAsync(definitions, reference, ct);
-        if (id is null) return ([], 0);
-        var payload = WorkbenchRows.FilterValue(request, "draft") == "1" ? await definitions.GetDraftAsync(id.Value, ct) : null;
-        if (payload is null || !payload.Success)
-        {
-            var detail = await definitions.GetAsync(id.Value, ct);
-            if (!detail.Success || detail.Value!.Summary.PublishedVersion is not { } published) return ([], 0);
-            payload = await definitions.GetVersionAsync(id.Value, published, ct);
-            if (!payload.Success) return ([], 0);
-        }
-        using var doc = JsonDocument.Parse(payload.Value!.PayloadJson);
-        if (!doc.RootElement.TryGetProperty("items", out var items) || items.ValueKind != JsonValueKind.Array) return ([], 0);
-        string Text(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
-        var rows = Walk(items).Select(w =>
-        {
-            var title = w.Item.TryGetProperty("title", out var t) && t.ValueKind == JsonValueKind.Object
-                ? (t.TryGetProperty(request.Culture, out var tl) && tl.ValueKind == JsonValueKind.String ? tl.GetString() : t.TryGetProperty("en", out var te)
-                ? te.GetString() : "") : Text(w.Item, "titleKey");
-            var target = Text(w.Item, "page") is { Length: > 0 } pg ? "/p/" + pg : Text(w.Item, "form") is { Length: > 0 } fm ? "/f/" + fm
-                : Text(w.Item, "url");
-            return (object)new Dictionary<string, object?>
-            {
-                ["id"] = reference + "|/items|" + w.Index, ["key"] = Text(w.Item, "key"), ["title"] = new string('\u00A0', w.Depth * 4) + title,
-                    ["parent"] = Text(w.Item, "parent"),
-                ["order"] = w.Item.TryGetProperty("order", out var o) && o.TryGetInt32(out var n) ? n : 0, ["target"] = target, ["depth"] = w.Depth,
-            };
-        }).ToList();
-        return (rows, rows.Count);
     }
 }
 

@@ -9,16 +9,7 @@
     "fa": "برنامه و گزارش هم‌طرازی (فرم F16). داده‌ی محرمانه‌ی میزبان ثبت نمی‌شود."
   },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "benchmark",
-      "titleField": "subject",
-      "workflow": "benchmark",
-      "legacy": {
-        "choices": [{ "column": "benchmarkType", "field": "benchmark-type", "recordType": "productivity-option", "value": "code" }],
-        "views": [{ "key": "productivity-benchmarks", "columns": { "benchmarkTypeName": "benchmark-type", "benchmarkType": "benchmark-type" } }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "benchmark", "titleField": "subject" },
     "menu": { "in": "productivity", "order": 6, "key": "productivity-benchmarks" },
     "fields": [
       { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "BM-{seq:3}" },

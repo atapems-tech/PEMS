@@ -110,8 +110,7 @@
                   { "key": "error", "header": { "en": "Error", "fa": "خطا" }, "width": 300 }
                 ],
                 "newUrl": "/f/database-update-apply",
-                "newLabel": { "en": "Apply pending updates", "fa": "اعمال به‌روزرسانی‌های در انتظار" },
-                "fit": "viewport"
+                "newLabel": { "en": "Apply pending updates", "fa": "اعمال به‌روزرسانی‌های در انتظار" }
               }
             }
           ]

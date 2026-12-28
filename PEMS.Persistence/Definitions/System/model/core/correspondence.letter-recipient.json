@@ -10,7 +10,6 @@
       "adopt": {
         "entity": "LetterRecipient",
         "table": { "name": "LetterRecipients", "key": "LetterRecipientId" },
-        "same": ["letter", "employee", "department", "external-name", "is-read", "read-date"],
         "columns": { "type": "RecipientType" },
         "system": { "use": "correspondence.system-columns" },
         "write": true
@@ -119,6 +118,35 @@
         "measures": [
           { "name": "received", "fn": "countDistinct", "field": "letter" },
           { "name": "unread", "fn": "countDistinct", "field": "letter", "where": { "is-read": false } }
+        ]
+      }
+    },
+    "actions": {
+      "letter-mark-recipient-read": {
+        "title": { "en": "Mark a recipient as read", "fa": "علامت خوانده‌شدن گیرنده" },
+        "permission": "Correspondence.View",
+        "success": { "en": "Done.", "fa": "انجام شد." },
+        "redirect": "/p/letter-details?id={letterId}",
+        "steps": [
+          {
+            "as": "mine",
+            "handler": "record.read",
+            "recordType": "correspondence.letter-recipient",
+            "match": { "id": "recipientId" },
+            "where": { "employee": "$userEmployee" },
+            "optional": true,
+            "values": { "recipientId": "field:letterRecipientId" }
+          },
+          {
+            "as": "read",
+            "handler": "record.update",
+            "when": "steps.mine.found == 'true'",
+            "recordType": "correspondence.letter-recipient",
+            "id": "step:mine.id",
+            "map": ["isRead"],
+            "defaults": { "read-date": "$now" },
+            "values": { "isRead": "literal:true" }
+          }
         ]
       }
     }

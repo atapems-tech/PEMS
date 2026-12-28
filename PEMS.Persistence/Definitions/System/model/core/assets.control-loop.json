@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "ControlLoop",
         "table": { "name": "ControlLoops", "key": "LoopId" },
-        "same": ["loop-number", "description", "process-area", "controller-type", "controller-system", "instrument"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -73,14 +72,8 @@
           "handler": "record.create",
           "required": ["instrument"]
         },
-        "fields": [
-          { "field": "instrument", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "required": true },
-          { "field": "loop-number" },
-          "description",
-          { "field": "process-area" },
-          { "field": "controller-type" },
-          { "field": "controller-system" }
-        ]
+        "record": "instrument",
+        "fields": [{ "field": "loop-number" }, "description", { "field": "process-area" }, { "field": "controller-type" }, { "field": "controller-system" }]
       }
     }
   }

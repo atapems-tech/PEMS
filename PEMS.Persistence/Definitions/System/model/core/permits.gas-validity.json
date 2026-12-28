@@ -11,7 +11,6 @@
       "adopt": {
         "entity": "GasTestValidityRule",
         "table": { "name": "GasTestValidityRules", "key": "GasTestValidityRuleId" },
-        "same": ["permit-type", "validity-minutes"],
         "write": true,
         "system": { "use": "permits.system-columns" }
       }

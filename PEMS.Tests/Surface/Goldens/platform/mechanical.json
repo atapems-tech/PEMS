@@ -2620,7 +2620,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "mechanical-equipment-passport",
       "title": {
         "en": "Mechanical equipment passport",
         "fa": "شناسنامه تجهیز مکانیکی"
@@ -3076,32 +3075,10 @@
         "Instance \"k-total\": the record cannot be read here.": true,
         "Instance \"k-unclassified\": the record cannot be read here.": true
       },
-      "route": "mechanical-equipments",
       "title": {
         "en": "Mechanical equipment",
         "fa": "تجهیزات مکانیکی"
       }
-    },
-    "redirect /MechanicalEquipment/Passport/{id}": {
-      "declared": "/p/mechanical-equipment-passport?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/mechanical-equipment-passport?id=1",
-      "kind": "redirect",
-      "sample": "/MechanicalEquipment/Passport/1"
-    },
-    "redirect /mechanical-equipment-passport": {
-      "declared": "/p/mechanical-equipment-passport",
-      "definition": "mechanical-equipment-passport",
-      "goesTo": "/p/mechanical-equipment-passport",
-      "kind": "redirect",
-      "sample": "/mechanical-equipment-passport"
-    },
-    "redirect /mechanical-equipments": {
-      "declared": "/p/mechanical-equipments",
-      "definition": "mechanical-equipments",
-      "goesTo": "/p/mechanical-equipments",
-      "kind": "redirect",
-      "sample": "/mechanical-equipments"
     }
   },
   "appliers": {},

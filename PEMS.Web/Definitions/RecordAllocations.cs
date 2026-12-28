@@ -131,8 +131,7 @@ public static partial class RecordAllocations
                 _ => NotSetUp,
             };
         }
-        catch (ExpressionException) { return ActionOutcome.Refused(EngineText("record.valueStepCouldNotWorked"));
-            }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return ActionOutcome.Refused(EngineText("record.valueStepCouldNotWorked")); }
         catch (GridQueryException) { return NotSetUp; }
     }
 

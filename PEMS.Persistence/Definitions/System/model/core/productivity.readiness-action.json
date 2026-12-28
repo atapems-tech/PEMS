@@ -6,29 +6,7 @@
   "title": { "fa": "اقدام آمادگی", "en": "Readiness action" },
   "description": { "en": "Actions that close the main readiness gap.", "fa": "اقدام‌هایی که شکاف اصلی آمادگی را می‌بندند." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "readiness-action",
-      "titleField": "action",
-      "legacy": {
-        "choices": [
-          { "column": "component", "field": "component-choice", "recordType": "productivity-option", "value": "code" },
-          { "column": "stepStatus", "field": "step-status", "recordType": "productivity-option", "value": "code" }
-        ],
-        "views": [
-          {
-            "key": "productivity-readiness-actions",
-            "columns": {
-              "readinessIdName": "readiness",
-              "componentName": "component-choice",
-              "component": "component-choice",
-              "stepStatusName": "step-status",
-              "stepStatus": "step-status"
-            }
-          }
-        ]
-      }
-    },
+    "model": { "module": "productivity", "slug": "readiness-action", "titleField": "action" },
     "fields": [
       { "slug": "readiness", "type": "lookup", "title": { "en": "Readiness assessment", "fa": "ارزیابی آمادگی" }, "required": true, "target": "productivity.readiness" },
       { "slug": "action", "maxLength": 300, "required": true },

@@ -203,7 +203,6 @@
           }
         }
       },
-      "route": "audit-log",
       "template": "entity-list",
       "title": {
         "en": "Audit log",
@@ -312,20 +311,6 @@
         "en": "Audit log details",
         "fa": "جزئیات گزارش ممیزی"
       }
-    },
-    "redirect /Admin/AuditLog/{*rest}": {
-      "declared": "/p/audit-log",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/audit-log",
-      "kind": "redirect",
-      "sample": "/Admin/AuditLog"
-    },
-    "redirect /audit-log": {
-      "declared": "/p/audit-log",
-      "definition": "audit-log",
-      "goesTo": "/p/audit-log",
-      "kind": "redirect",
-      "sample": "/audit-log"
     }
   },
   "appliers": {},

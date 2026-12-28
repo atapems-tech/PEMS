@@ -47,7 +47,7 @@ public static class LegacyFlowChanges
 
     /// <summary>What is wrong with a flow, as its kind checks it; null when nothing is.</summary>
     public static string? ProblemOf(JsonObject flow)
-        => new WorkflowDefinitionKind().Validate(flow.ToJsonString(), new DefinitionLimits()).Select(e => $"{e.Pointer} {e.Message}").FirstOrDefault();
+        => new WorkflowDefinitionPart().Validate(flow.ToJsonString(), new DefinitionLimits()).Select(e => $"{e.Pointer} {e.Message}").FirstOrDefault();
 
     /// <summary>The version of the old workflow new approvals ran on: the one its active binding names, else the newest published one; null when there is
     /// none.</summary>

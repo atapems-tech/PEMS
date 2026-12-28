@@ -15,7 +15,6 @@
       "adopt": {
         "entity": "Crew",
         "table": { "name": "Crews", "key": "CrewId" },
-        "same": ["code", "name", "work-order"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

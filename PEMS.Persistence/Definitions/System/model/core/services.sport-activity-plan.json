@@ -5,20 +5,7 @@
   "version": 1,
   "title": { "fa": "برنامه و گزارش فعالیت ورزشی", "en": "Sport activity plan and log" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "sport-activity-plan",
-      "titleField": "number",
-      "workflow": "approval",
-      "legacy": {
-        "choices": [
-          { "column": "activityId", "field": "activity", "recordType": "services-sport-activity", "value": "code" },
-          { "column": "disciplineId", "field": "discipline", "recordType": "services-sport-discipline", "value": "code" },
-          { "column": "venueId", "field": "venue", "recordType": "services-sport-venue", "value": "code" }
-        ],
-        "views": [{ "key": "services-sport-activity-plan", "columns": { "activityName": "activity", "disciplineName": "discipline", "venueName": "venue" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "sport-activity-plan", "titleField": "number" },
     "menu": { "in": "services", "order": 61, "key": "services-sport-activity-plan" },
     "fields": [
       { "slug": "number", "maxLength": 30, "numbering": "SP-{jyyyy}-{seq:4}" },

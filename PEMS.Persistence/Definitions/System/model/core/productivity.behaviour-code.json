@@ -6,12 +6,7 @@
   "title": { "fa": "کد رفتاری", "en": "Behaviour code" },
   "description": { "en": "Behaviour codes of a value.", "fa": "کدهای رفتاری یک ارزش." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "behaviour-code",
-      "titleField": "statement",
-      "legacy": { "views": [{ "key": "productivity-behaviour-codes", "columns": { "valueIdName": "value" } }] }
-    },
+    "model": { "module": "productivity", "slug": "behaviour-code", "titleField": "statement" },
     "fields": [
       { "slug": "value", "type": "lookup", "title": { "en": "Value", "fa": "ارزش" }, "required": true, "target": "productivity.value" },
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },

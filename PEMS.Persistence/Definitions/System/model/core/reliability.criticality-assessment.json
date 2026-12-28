@@ -9,7 +9,7 @@
     "fa": "ارزیابی مهندسی بحرانی‌بودن یک تجهیز روی جدول CriticalityAssessments: سه امتیاز از ۱ تا ۵، شواهد، بازبینی؛ ارزیابی تاییدشده کلاس بحرانیت تجهیز را منتشر می‌کند و جای ارزیابی تاییدشده‌ی پیشین را می‌گیرد."
   },
   "payload": {
-    "model": { "module": "reliability", "slug": "criticality-assessment", "workflow": "criticality-assessment" },
+    "model": { "module": "reliability", "slug": "criticality-assessment" },
     "shared": {
       "assessment-as-stored": {
         "permission": "CriticalityAssessment.View",
@@ -40,7 +40,6 @@
         { "slug": "major", "value": "4", "title": { "fa": "۴ - عمده", "en": "4 - Major" } },
         { "slug": "severe", "value": "5", "title": { "fa": "۵ - شدید", "en": "5 - Severe" } }
       ],
-      "chosen-assessment": [{ "name": "id", "kind": "number", "label": { "en": "Assessment id", "fa": "شناسه‌ی ارزیابی" }, "required": true }],
       "the-assessment": { "as": "a", "handler": "record.read", "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." } }
     },
     "menu": {
@@ -54,20 +53,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "CriticalityAssessments", "key": "CriticalityAssessmentId" },
-        "same": [
-          "equipment",
-          "framework-version",
-          "assessment-date",
-          "prepared-by",
-          "reviewed-by",
-          "approved-by",
-          "approved-at",
-          "safety-score",
-          "production-score",
-          "environment-score",
-          "rationale",
-          "reason-for-change"
-        ],
         "columns": {
           "state": { "column": "Status", "values": { "draft": "DRAFT", "under-review": "UNDER_REVIEW", "approved": "APPROVED", "superseded": "SUPERSEDED" } },
           "superseded-by": "SupersededByAssessmentId"
@@ -141,7 +126,7 @@
                 { "href": "/p/criticality-assessment-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
               ]
             },
-            { "id": "queue", "list": "data-grid", "settings": { "variant": "minimal", "pageSize": 50, "height": 560, "fit": "viewport" } }
+            { "id": "queue", "list": "data-grid", "settings": { "variant": "minimal", "pageSize": 50, "height": 560 } }
           ]
         },
         "rows": {
@@ -279,8 +264,8 @@
           ]
         },
         "columns": 1,
+        "record": "id",
         "fields": [
-          { "use": "chosen-assessment" },
           {
             "name": "sourceType",
             "kind": "select",
@@ -400,7 +385,8 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "use": "chosen-assessment" }]
+        "record": "id",
+        "fields": []
       },
       "criticality-assessment-reject": {
         "title": { "en": "Reject to draft", "fa": "بازگشت به پیش‌نویس" },
@@ -419,7 +405,7 @@
           ]
         },
         "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." },
-        "fields": [{ "use": "chosen-assessment" }]
+        "fields": []
       },
       "criticality-assessment-set-scores": {
         "title": { "en": "Set dimension scores", "fa": "ثبت امتیازها" },
@@ -472,8 +458,8 @@
           ]
         },
         "columns": 1,
+        "record": "id",
         "fields": [
-          { "use": "chosen-assessment" },
           { "field": "safety-score", "label": { "en": "Safety (1 negligible to 5 severe)", "fa": "ایمنی (۱ ناچیز تا ۵ شدید)" } },
           { "field": "production-score", "label": { "en": "Production / availability", "fa": "تولید / دسترس‌پذیری" } },
           { "field": "environment-score", "label": { "en": "Environment", "fa": "محیط‌زیست" } },
@@ -544,7 +530,7 @@
             }
           ]
         },
-        "fields": [{ "use": "chosen-assessment" }]
+        "fields": []
       }
     },
     "detail": {
@@ -566,7 +552,7 @@
                 "preparedBy",
                 "reviewedBy",
                 "approvedBy",
-                { "key": "approvedAt", "label": { "en": "Approved at", "fa": "تاریخ تأیید" }, "type": "date" },
+                { "key": "approvedAt", "type": "date" },
                 { "key": "reasonForChange", "wide": true }
               ]
             },
@@ -742,17 +728,6 @@
             }
           }
         ]
-      },
-      "criticality-assessment-evidence": {
-        "title": { "en": "Criticality assessment evidence", "fa": "شواهد ارزیابی بحرانی‌بودن" },
-        "description": { "en": "The evidence recorded on a criticality assessment, oldest first", "fa": "شواهد ثبت‌شده برای یک ارزیابی بحرانی‌بودن، به ترتیب از قدیمی‌ترین" },
-        "permission": "CriticalityAssessment.View",
-        "recordType": "reliability.criticality-evidence",
-        "fields": ["sourceType", "sourceIdentifier", "reference", "description", "createdBy", "created-at", "assessment"],
-        "search": ["source-type", "source-identifier", "reference", "description"],
-        "sort": ["created-at"],
-        "computed": [{ "name": "sourceTypeText", "expression": "row['source-type']", "texts": "reliability.criticality-evidence.source-type" }],
-        "as": { "criticalityAssessmentEvidenceId": "id", "criticalityAssessmentId": "assessment", "createdDate": "created-at" }
       }
     }
   }

@@ -22,7 +22,6 @@
       "adopt": {
         "entity": "ProductionLoss",
         "table": { "name": "ProductionLosses", "key": "ProductionLossId" },
-        "same": ["quantity", "uom", "employee", "transaction-date", "notes"],
         "columns": { "run": "ProductionRunId", "category": "LossCategory" },
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
@@ -119,8 +118,8 @@
           }
         },
         "columns": 1,
+        "record": "productionRunId",
         "fields": [
-          { "use": "production.run-id" },
           "quantity",
           { "field": "uom", "optionsFrom": "production-uoms" },
           { "field": "category", "name": "lossCategory" },

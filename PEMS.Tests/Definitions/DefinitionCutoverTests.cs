@@ -38,7 +38,7 @@ public sealed class DefinitionCutoverTests
         private readonly string _database = "cutover-" + Guid.NewGuid();
         private readonly IMemoryCache _cache = new MemoryCache(new MemoryCacheOptions());
         public IServiceProvider Ui { get; } = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
-        public IDefinitionKind[] Kinds { get; }
+        public IDefinitionPart[] Kinds { get; }
 
         public Fixture()
         {
@@ -56,13 +56,18 @@ public sealed class DefinitionCutoverTests
             return (new DefinitionService(db, Kinds, new DefinitionLimits(), store), store, db);
         }
 
-        // these tests ship, customise and upgrade a definition with a row of its own: the layouts, without the module that holds them
-        public IReadOnlyList<ShippedDefinition> PackageItems() =>
-        [
-            .. SystemDefinitionSeeder.LoadContainers(Package).Where(p => (p.Kind, p.Key) != ("module", "admin")),
-            .. TestSupport.ShippedDefinitions.All("layout", Package)
-                .Select(d => new ShippedDefinition(d.Kind, d.Key, d.AppKey, d.Envelope["title"]!.ToJsonString(), d.Envelope["description"]?.ToJsonString(), d.PayloadJson)),
-        ];
+        public IReadOnlyList<ShippedDefinition> PackageItems() => SystemDefinitionSeeder.LoadContainers(Package);
+    }
+
+    /// <summary>The module that holds the layouts of the pages.</summary>
+    private static bool IsLayouts(ShippedDefinition item) => (item.Kind, item.Key) == ("module", "admin");
+
+    /// <summary>The module with another style of its layout list-page.</summary>
+    private static string Styled(string payloadJson, string css)
+    {
+        var payload = JsonNode.Parse(payloadJson)!;
+        payload["layouts"]!["list-page"]!["payload"]!["root"]!["css"] = css;
+        return payload.ToJsonString();
     }
 
     private sealed class Recording : IActionHandler
@@ -86,7 +91,6 @@ public sealed class DefinitionCutoverTests
     {
         var f = new Fixture();
         var items = f.PackageItems();
-        Assert.True(items.Count >= 7);   // four layouts and the three pilot definitions
         var (service, store, db) = f.NewService();
         var result = await service.ShipAsync(items, "system");
         Assert.True(result.Ok, string.Join("; ", result.Problems));
@@ -101,9 +105,8 @@ public sealed class DefinitionCutoverTests
             Assert.False(d.IsCustomized);
             Assert.Equal(DefinitionStatus.Published, d.Versions.Single().Status);
         });
-        // a container without a head is served as the definitions it holds
-        foreach (var item in items.SelectMany(i => JsonNode.Parse(i.PayloadJson) is JsonObject payload && DefinitionSections.IsSectioned(i.Kind, payload)
-            ? DefinitionSections.Expand(i.Kind, i.Key, payload).Definitions.Select(d => (d.Kind, d.Key, i.AppKey)) : [(i.Kind, i.Key, i.AppKey)]).Distinct())
+        // each one is served as the parts it holds
+        foreach (var item in items.SelectMany(i => DefinitionSections.Expand(i.Kind, i.Key, (JsonObject)JsonNode.Parse(i.PayloadJson)!).Definitions.Select(d => (d.Kind, d.Key, i.AppKey))).Distinct())
         {
             var read = await store.GetPublishedAsync(item.Kind, item.Key, item.AppKey);
             Assert.NotNull(read);
@@ -133,14 +136,12 @@ public sealed class DefinitionCutoverTests
         var (service, store, db) = f.NewService();
         await service.ShipAsync(items, "system");
 
-        var i = items.FindIndex(x => x.Kind == "layout" && x.Key == "list-page");
-        var payload = JsonNode.Parse(items[i].PayloadJson)!.AsObject();
-        payload["root"]!["css"] = "lp-page lp-page--upgraded";
-        items[i] = items[i] with { PayloadJson = payload.ToJsonString() };
+        var i = items.FindIndex(IsLayouts);
+        items[i] = items[i] with { PayloadJson = Styled(items[i].PayloadJson, "lp-page lp-page--upgraded") };
 
         var result = await f.NewService().Service.ShipAsync(items, "system");
         Assert.Equal((0, 1, items.Count - 1), (result.Created, result.Upgraded, result.Unchanged));
-        var row = await f.NewDb().Definitions.Include(d => d.Versions).SingleAsync(d => d.Kind == "layout" && d.Key == "list-page");   // a fresh context: the first one still tracks the old state
+        var row = await f.NewDb().Definitions.Include(d => d.Versions).SingleAsync(d => d.Kind == "module" && d.Key == "admin");   // a fresh context: the first one still tracks the old state
         Assert.Equal(2, row.Versions.Count);
         Assert.Equal(row.Versions.Single(v => v.VersionNumber == 2).DefinitionVersionId, row.PublishedVersionId);
         Assert.Equal(row.PublishedVersionId, row.ShippedVersionId);
@@ -152,16 +153,14 @@ public sealed class DefinitionCutoverTests
     public async Task A_definition_a_customer_changed_is_never_overwritten_by_an_upgrade()
     {
         var f = new Fixture();
-        var items = f.PackageItems().Where(x => x.Kind == "layout").ToList();   // the test is about one layout; shipping the whole package (thousands of definitions, one save each) exhausts the test host
+        var items = f.PackageItems().Where(IsLayouts).ToList();   // the test is about one layout; shipping the whole package (thousands of definitions, one save each) exhausts the test host
         var (service, store, db) = f.NewService();
         await service.ShipAsync(items, "system");
 
-        // the customer opens a draft of the shipped layout, changes it and publishes
-        var def = await db.Definitions.AsNoTracking().SingleAsync(d => d.Kind == "layout" && d.Key == "list-page");
+        // the customer opens a draft of the shipped module, changes its layout and publishes
+        var def = await db.Definitions.AsNoTracking().SingleAsync(d => d.Kind == "module" && d.Key == "admin");
         var draft = (await service.CreateDraftAsync(def.DefinitionId, null, def.Revision, "customer")).Value!;
-        var custom = JsonNode.Parse(draft.PayloadJson)!.AsObject();
-        custom["root"]!["css"] = "customer-page";
-        var saved = (await service.SaveDraftAsync(def.DefinitionId, custom.ToJsonString(), "mine", draft.Info.Revision, "customer")).Value!;
+        var saved = (await service.SaveDraftAsync(def.DefinitionId, Styled(draft.PayloadJson, "customer-page"), "mine", draft.Info.Revision, "customer")).Value!;
         var validated = await service.ValidateAsync(def.DefinitionId, saved.Info.Revision, "customer");
         Assert.True(validated.Success, string.Join(",", validated.Errors?.Select(e => e.Message) ?? []));
         var published = await service.PublishAsync(def.DefinitionId, validated.Value!.Info.Revision, "customer");
@@ -169,15 +168,13 @@ public sealed class DefinitionCutoverTests
         Assert.True(published.Value!.Summary.IsCustomized);
 
         // the product ships a new version of that layout
-        var i = items.FindIndex(x => x.Kind == "layout" && x.Key == "list-page");
-        var next = JsonNode.Parse(items[i].PayloadJson)!.AsObject();
-        next["root"]!["css"] = "lp-page lp-page--v2";
-        items[i] = items[i] with { PayloadJson = next.ToJsonString() };
+        var i = items.FindIndex(IsLayouts);
+        items[i] = items[i] with { PayloadJson = Styled(items[i].PayloadJson, "lp-page lp-page--v2") };
         var result = await f.NewService().Service.ShipAsync(items, "system");
 
         Assert.Equal((0, 0, 1), (result.Upgraded, result.Created, result.KeptCustomized));
         Assert.Contains("customer-page", (await store.GetPublishedAsync("layout", "list-page"))!.PayloadJson);   // still the customer's
-        var row = await db.Definitions.Include(d => d.Versions).AsNoTracking().SingleAsync(d => d.Kind == "layout" && d.Key == "list-page");
+        var row = await db.Definitions.Include(d => d.Versions).AsNoTracking().SingleAsync(d => d.Kind == "module" && d.Key == "admin");
         Assert.True(row.IsCustomized);
         var shipped = row.Versions.Single(v => v.DefinitionVersionId == row.ShippedVersionId);
         Assert.Equal(DefinitionStatus.Retired, shipped.Status);            // kept to compare with or roll back to
@@ -191,19 +188,15 @@ public sealed class DefinitionCutoverTests
         var items = f.PackageItems().ToList();
         var (service, _, db) = f.NewService();
         await service.ShipAsync(items, "system");
-        var def = await db.Definitions.AsNoTracking().SingleAsync(d => d.Kind == "layout" && d.Key == "list-page");
+        var def = await db.Definitions.AsNoTracking().SingleAsync(d => d.Kind == "module" && d.Key == "admin");
         var draft = (await service.CreateDraftAsync(def.DefinitionId, null, def.Revision, "customer")).Value!;
-        var custom = JsonNode.Parse(draft.PayloadJson)!.AsObject();
-        custom["root"]!["css"] = "customer-page";
-        var saved = (await service.SaveDraftAsync(def.DefinitionId, custom.ToJsonString(), "mine", draft.Info.Revision, "customer")).Value!;
+        var saved = (await service.SaveDraftAsync(def.DefinitionId, Styled(draft.PayloadJson, "customer-page"), "mine", draft.Info.Revision, "customer")).Value!;
         var validated = await service.ValidateAsync(def.DefinitionId, saved.Info.Revision, "customer");
         Assert.True((await service.PublishAsync(def.DefinitionId, validated.Value!.Info.Revision, "customer")).Success);
         if (shipUpgrade)
         {
-            var i = items.FindIndex(x => x.Kind == "layout" && x.Key == "list-page");
-            var next = JsonNode.Parse(items[i].PayloadJson)!.AsObject();
-            next["root"]!["css"] = "lp-page lp-page--v2";
-            items[i] = items[i] with { PayloadJson = next.ToJsonString() };
+            var i = items.FindIndex(IsLayouts);
+            items[i] = items[i] with { PayloadJson = Styled(items[i].PayloadJson, "lp-page lp-page--v2") };
             await f.NewService().Service.ShipAsync(items, "system");
         }
         return (f, items, def.DefinitionId);
@@ -219,7 +212,7 @@ public sealed class DefinitionCutoverTests
         Assert.Equal(1, upstream.BasedOnShippedVersion);
         Assert.Equal(3, upstream.ShippedVersion);                      // v1 shipped, v2 the customer's, v3 shipped again
         var d = Assert.Single(upstream.Diff);
-        Assert.Equal(("/root/css", "changed"), (d.Pointer, d.Change));
+        Assert.Equal(("/layouts/list-page/payload/root/css", "changed"), (d.Pointer, d.Change));
         Assert.Contains("customer-page", d.Published);
         Assert.Contains("lp-page--v2", d.Shipped);
     }
@@ -240,7 +233,7 @@ public sealed class DefinitionCutoverTests
         var f = new Fixture();
         var (service, _, db) = f.NewService();
         await service.ShipAsync(f.PackageItems(), "system");
-        var id = (await db.Definitions.AsNoTracking().FirstAsync(d => d.Kind == "layout")).DefinitionId;
+        var id = (await db.Definitions.AsNoTracking().FirstAsync(d => d.Kind == "module")).DefinitionId;
         var upstream = (await service.GetUpstreamAsync(id)).Value!;
         Assert.False(upstream.Customized);
         Assert.Empty(upstream.Diff);
@@ -268,7 +261,7 @@ public sealed class DefinitionCutoverTests
         var (f, _, id) = await CustomisedLayoutAsync(shipUpgrade: false);
         var (service, _, _) = f.NewService();
         Assert.Equal(DefinitionFailure.Concurrency, (await service.ResetToShippedAsync(id, 1, "admin")).Failure);
-        var created = await service.CreateAsync(new CreateDefinition("data-source", "mine.list", "core", """{"en":"x","fa":"x"}""", null, """{"kind":"static","items":[{"value":"1","label":{"en":"a","fa":"a"}}]}""", null), "customer");
+        var created = await service.CreateAsync(DefinitionTestWorld.Create("data-source", "mine.list", """{"kind":"static","items":[{"value":"1","label":{"en":"a","fa":"a"}}]}"""), "customer");
         Assert.True(created.Success);
         Assert.Equal("not-shipped", (await service.ResetToShippedAsync(created.Value!.Summary.Id, created.Value.Summary.Revision, "admin")).Code);
     }
@@ -279,33 +272,13 @@ public sealed class DefinitionCutoverTests
         var f = new Fixture();
         var items = f.PackageItems();
         var (service, store, _) = f.NewService();
-        var layout = items.First(x => x.Kind == "layout");
-        var created = await service.CreateAsync(new CreateDefinition(layout.Kind, layout.Key, layout.AppKey, layout.TitleJson, null, layout.PayloadJson, "mine"), "customer");
+        var layouts = items.Single(IsLayouts);
+        var created = await service.CreateAsync(new CreateDefinition(layouts.Kind, layouts.Key, layouts.AppKey, layouts.TitleJson, null, layouts.PayloadJson, "mine"), "customer");
         Assert.True(created.Success);
-        var result = await f.NewService().Service.ShipAsync(items.Where(x => x.Kind == layout.Kind && x.Key == layout.Key).ToList(), "system");
+        var result = await f.NewService().Service.ShipAsync([layouts], "system");
         Assert.Equal((0, 0, 1), (result.Created, result.Upgraded, result.CustomerOwned));
         // the customer's draft stays unpublished, nothing was shipped over it
-        Assert.Null(await store.GetPublishedAsync(layout.Kind, layout.Key, layout.AppKey));
-    }
-
-    [Fact]
-    public async Task What_was_keyed_after_a_record_type_a_shipped_model_replaces_is_retired_whatever_the_key_starts_with()
-    {
-        const string titles = """{"en":"x","fa":"x"}""";
-        ShippedDefinition Old(string key) => new("form", key, "core", titles, null, DefinitionTestWorld.Form);
-        var f = new Fixture();
-        var (service, store, _) = f.NewService();
-        Assert.Empty((await service.ShipAsync([Old("goods-item-edit"), Old("goods-kept-edit")], "system")).Problems);
-
-        var model = new ShippedDefinition("model", "shop.item", "core", titles, null, """
-            { "legacy": { "recordType": "goods-item" }, "fields": [ { "slug": "code", "type": "text", "maxLength": 20, "title": { "en": "Code", "fa": "کد" } } ] }
-            """);
-        IReadOnlyList<ShippedDefinition> package = [model, Old("goods-kept-edit")];
-        Assert.Empty((await service.ShipAsync(package, "system")).Problems);
-        Assert.Equal(1, await service.RetireSupersededAsync(package, "system"));
-        Assert.Equal(0, await service.RetireSupersededAsync(package, "system"));
-        Assert.Null(await store.GetPublishedAsync("form", "goods-item-edit"));
-        Assert.NotNull(await store.GetPublishedAsync("form", "goods-kept-edit"));
+        Assert.Null(await store.GetPublishedAsync("layout", "list-page"));
     }
 
     [Fact]
@@ -314,7 +287,7 @@ public sealed class DefinitionCutoverTests
         var f = new Fixture();
         var (service, _, db) = f.NewService();
         var bad = new ShippedDefinition("ghost-kind", "x", "core", """{"en":"x","fa":"x"}""", null, "{}");
-        var badAction = new ShippedDefinition("action", "a", "core", """{"en":"x","fa":"x"}""", null, """{"kind":"handler","handler":"drop.database"}""");
+        var badAction = new ShippedDefinition("screen", "a", "core", """{"en":"x","fa":"x"}""", null, DefinitionTestWorld.Holding("action", "a", """{"kind":"handler","handler":"drop.database"}"""));
         var result = await service.ShipAsync([bad, badAction], "system");
         Assert.False(result.Ok);
         Assert.Equal(2, result.Problems.Count);
@@ -335,13 +308,13 @@ public sealed class DefinitionCutoverTests
         var f = new Fixture();
         var (service, dbStore, _) = f.NewService();
         await service.ShipAsync(f.PackageItems(), "system");
-        using var files = new FileDefinitionStore(f.Kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Package, Watch = false }, FilesOwnership.For(f.Kinds));
+        using var files = new FileDefinitionStore(f.Kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Package, Watch = false });
         var renderer = f.Ui.GetRequiredService<IPemsComponentRenderer>();
         var catalog = f.Ui.GetRequiredService<ComponentManifestCatalog>();
         var fromFiles = new PageRenderer(renderer, catalog, files);
         var fromDb = new PageRenderer(renderer, catalog, dbStore);
 
-        foreach (var layout in new[] { "list-page", "form-page", "detail-page", "dashboard-page" })
+        foreach (var layout in new[] { "list-page", "detail-page", "dashboard-page" })
         {
             var known = new[] { "messages", "header", "toolbar", "filters", "content", "footer", "main", "aside", "actions", "summary", "tabs", "kpis", "charts" };
             var regions = new JsonObject();
@@ -404,7 +377,7 @@ public sealed class DefinitionCutoverTests
         var f = new Fixture();
         var (service, dbStore, _) = f.NewService();
         await service.ShipAsync(f.PackageItems(), "system");
-        using var files = new FileDefinitionStore(f.Kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Package, Watch = false }, FilesOwnership.For(f.Kinds));
+        using var files = new FileDefinitionStore(f.Kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Package, Watch = false });
         foreach (var culture in new[] { "en", "fa" })
         {
             var a = Html(await Host(f, files, culture).Index("departments-create", null, CancellationToken.None));
@@ -422,7 +395,7 @@ public sealed class DefinitionCutoverTests
         var f = new Fixture();
         var (service, store, db) = f.NewService();
 
-        var created = await service.CreateAsync(new CreateDefinition("form", "note", "core", """{"en":"Note","fa":"یادداشت"}""", null, NoteForm, "first"), "designer");
+        var created = await service.CreateAsync(DefinitionTestWorld.CreateForm("note", NoteForm), "designer");
         Assert.True(created.Success, string.Join(",", created.Errors?.Select(e => e.Message) ?? []));
         var id = created.Value!.Summary.Id;
         var draft = await service.ValidateAsync(id, created.Value.Versions.Single().Revision, "designer");
@@ -438,7 +411,7 @@ public sealed class DefinitionCutoverTests
         var row = await db.Definitions.AsNoTracking().SingleAsync(d => d.Key == "note");
         var next = await service.CreateDraftAsync(row.DefinitionId, null, row.Revision, "designer");
         var changed = JsonNode.Parse(next.Value!.PayloadJson)!.AsObject();
-        changed["fields"]![0]!["label"]!["fa"] = "متن یادداشت";
+        changed["forms"]!["note"]!["payload"]!["fields"]![0]!["label"]!["fa"] = "متن یادداشت";
         var saved = await service.SaveDraftAsync(row.DefinitionId, changed.ToJsonString(), "label", next.Value.Info.Revision, "designer");
         var validated = await service.ValidateAsync(row.DefinitionId, saved.Value!.Info.Revision, "designer");
         Assert.True((await service.PublishAsync(row.DefinitionId, validated.Value!.Info.Revision, "designer")).Success);

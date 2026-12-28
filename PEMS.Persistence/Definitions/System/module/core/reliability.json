@@ -33,7 +33,7 @@
         { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" },
         { "key": "mtbfHours", "header": { "en": "MTBF (h)", "fa": "MTBF" }, "width": 100, "type": "number" },
         { "key": "mttrHours", "header": { "en": "MTTR (h)", "fa": "MTTR" }, "width": 100, "type": "number" },
-        { "key": "repeatFailureCount", "header": { "en": "Repeat failures", "fa": "تکرار" }, "width": 110, "type": "number" },
+        { "key": "repeatFailureCount", "header": { "en": "Repeat failures", "fa": "خرابی تکراری" }, "width": 110, "type": "number" },
         { "key": "rankScore", "header": { "en": "Rank score", "fa": "امتیاز" }, "width": 100, "type": "number" },
         { "key": "primaryFailureMode", "header": { "en": "Main failure mode", "fa": "حالت خرابی اصلی" }, "width": 180 },
         { "key": "primaryFailureCause", "header": { "en": "Main cause", "fa": "علت اصلی" }, "width": 180 }
@@ -52,7 +52,7 @@
         { "key": "occurrenceCount", "header": { "en": "Occurrences", "fa": "تکرار" }, "width": 100, "type": "number" },
         { "key": "firstOccurrence", "header": { "en": "First", "fa": "اولین" }, "width": 120, "type": "date" },
         { "key": "lastOccurrence", "header": { "en": "Last", "fa": "آخرین" }, "width": 120, "type": "date" },
-        { "key": "windowDays", "header": { "en": "Window (days)", "fa": "پنجره (روز)" }, "width": 120, "type": "number" }
+        { "key": "windowDays", "header": { "en": "Window (days)", "fa": "بازه (روز)" }, "width": 120, "type": "number" }
       ],
       "columns-criticality-and-failures": [
         { "key": "criticalityClass", "header": { "en": "Class", "fa": "کلاس" }, "width": 90 },
@@ -130,136 +130,6 @@
         "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." }
       }
     },
-    "permissions": {
-      "reliability-defaults": {
-        "version": 1,
-        "title": { "en": "Default access of reliability", "fa": "دسترسی پیش‌فرض قابلیت اطمینان" },
-        "payload": {
-          "module": "Reliability",
-          "matrix": [
-            { "role": "MaintenanceEngineer", "module": "EquipmentCriticality", "create": true },
-            { "role": "QAManager", "module": "EquipmentCriticality", "create": true },
-            { "role": "EngineeringSupervisor", "module": "EquipmentCriticality", "create": true },
-            { "role": "EngineeringManager", "module": "EquipmentCriticality", "create": true },
-            { "role": "Viewer", "module": "EquipmentCriticality" },
-            { "role": "MaintenanceEngineer", "module": "CriticalityAssessment", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "CriticalityAssessment", "create": true, "edit": true, "approve": true },
-            { "role": "EngineeringManager", "module": "CriticalityAssessment", "create": true, "edit": true, "approve": true },
-            { "role": "Viewer", "module": "CriticalityAssessment" },
-            { "role": "MaintenanceEngineer", "module": "RCMFMEA", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "RCMFMEA", "create": true, "edit": true, "approve": true },
-            { "role": "EngineeringManager", "module": "RCMFMEA", "create": true, "edit": true, "approve": true },
-            { "role": "Viewer", "module": "RCMFMEA" },
-            { "role": "MaintenanceEngineer", "module": "Reliability", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "Reliability", "create": true, "edit": true, "approve": true },
-            { "role": "EngineeringManager", "module": "Reliability", "create": true, "edit": true, "approve": true },
-            { "role": "Viewer", "module": "Reliability" },
-            { "role": "MaintenanceEngineer", "module": "MaintenanceStrategy", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "MaintenanceStrategy", "create": true, "edit": true, "approve": true },
-            { "role": "EngineeringManager", "module": "MaintenanceStrategy", "create": true, "edit": true, "approve": true },
-            { "role": "Viewer", "module": "MaintenanceStrategy" }
-          ]
-        }
-      },
-      "reliability-entities": {
-        "version": 1,
-        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
-        "payload": {
-          "module": "Reliability",
-          "entities": {
-            "Finding": {
-              "key": "FindingId",
-              "permissions": { "read": "CMFinding.View", "create": "CMFinding.Create", "edit": "CMFinding.Create" },
-              "fields": {
-                "EquipmentId": "read",
-                "ConditionReadingId": "read-write",
-                "InspectionRecordId": "read-write",
-                "ObservedAt": "read",
-                "Description": "read-write",
-                "RecommendedAction": "read-write",
-                "Condition": "read",
-                "FailureModeId": "read-write",
-                "FailureCauseId": "read-write",
-                "WorkRequestId": "read-write",
-                "Status": "read-write",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              },
-              "grants": [{ "permission": "Equipment.View", "fields": ["EquipmentId", "Status", "IsActive"] }]
-            },
-            "FailureCause": {
-              "key": "FailureCauseId",
-              "permissions": { "read": "CMFinding.View" },
-              "fields": { "Code": "read", "Name": "read", "NameFa": "read", "IsActive": "read", "DisplayOrder": "read" },
-              "grants": [
-                { "permission": "MaintenanceMasterData.View", "fields": ["Name", "NameFa", "IsActive"] },
-                { "permission": "WorkOrder.View", "fields": ["Code", "Name", "DisplayOrder", "IsActive"] }
-              ]
-            },
-            "ConditionReading": {
-              "key": "ConditionReadingId",
-              "permissions": { "read": "CMFinding.Create" },
-              "fields": { "ConditionMonitoringPointId": "read", "ReadingDate": "read", "EvaluationStatus": "read" }
-            },
-            "ConditionMonitoringPoint": {
-              "key": "ConditionMonitoringPointId",
-              "permissions": { "read": "CMFinding.Create" },
-              "fields": { "EquipmentId": "read", "Tag": "read", "IsActive": "read", "AlarmThresholdLow": "read", "AlarmThresholdHigh": "read", "EvaluationProfileId": "read" }
-            },
-            "FunctionalRequirement": {
-              "key": "FunctionalRequirementId",
-              "permissions": { "read": "RCMFMEA.View", "create": "RCMFMEA.Edit" },
-              "fields": {
-                "EquipmentClassId": "read-write",
-                "Code": "read-write",
-                "Title": "read-write",
-                "Description": "read-write",
-                "RequiredFunction": "read-write",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              }
-            },
-            "FunctionalFailure": {
-              "key": "FunctionalFailureId",
-              "permissions": { "read": "RCMFMEA.View", "create": "RCMFMEA.Edit" },
-              "fields": {
-                "FunctionalRequirementId": "read-write",
-                "Code": "read-write",
-                "Title": "read-write",
-                "FailureDefinition": "read-write",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              }
-            }
-          }
-        }
-      }
-    },
-    "contents": {
-      "models": [
-        "reliability.ai-insight",
-        "reliability.condition-point",
-        "reliability.condition-reading",
-        "reliability.criticality-assessment",
-        "reliability.criticality-evidence",
-        "reliability.engineering-relationship",
-        "reliability.failure-record",
-        "reliability.finding",
-        "reliability.fmea-analysis",
-        "reliability.fmea-item",
-        "reliability.functional-failure",
-        "reliability.functional-requirement",
-        "reliability.kpi-target",
-        "reliability.predictive-model",
-        "reliability.predictive-result",
-        "reliability.rcm-analysis",
-        "reliability.rcm-decision",
-        "reliability.rcm-recommendation",
-        "reliability.settings"
-      ],
-      "flows": ["reliability.criticality-assessment", "reliability.fmea-analysis", "reliability.rcm-analysis", "reliability.rcm-decision"],
-      "screens": ["reliability.rcm-fmea", "reliability.rcm-fmea-class", "reliability.dashboard"]
-    },
     "access": {
       "functions-of-an-asset": {
         "models": ["reliability.functional-failure", "reliability.functional-requirement"],
@@ -292,6 +162,126 @@
           "approve": { "permission": "RCMFMEA.Approve" },
           "reject": { "permission": "RCMFMEA.Approve" }
         }
+      }
+    },
+    "permissions": {
+      "reliability-defaults": {
+        "title": { "en": "Default access of reliability", "fa": "دسترسی پیش‌فرض قابلیت اطمینان" },
+        "payload": {
+          "module": "Reliability",
+          "resources": ["CriticalityAssessment", "EquipmentCriticality", "MaintenanceStrategy", "RCMFMEA", "Reliability"],
+          "grants": [
+            {
+              "roles": ["EngineeringManager", "EngineeringSupervisor"],
+              "permissions": ["CriticalityAssessment.Approve", "MaintenanceStrategy.Approve", "RCMFMEA.Approve", "Reliability.Approve"]
+            },
+            {
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"],
+              "permissions": [
+                "CriticalityAssessment.Create",
+                "CriticalityAssessment.Edit",
+                "MaintenanceStrategy.Create",
+                "MaintenanceStrategy.Edit",
+                "RCMFMEA.Create",
+                "RCMFMEA.Edit",
+                "Reliability.Create",
+                "Reliability.Edit"
+              ]
+            },
+            {
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer"],
+              "permissions": ["CriticalityAssessment.View", "MaintenanceStrategy.View", "RCMFMEA.View", "Reliability.View"]
+            },
+            { "permission": "EquipmentCriticality.Create", "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager"] },
+            { "permission": "EquipmentCriticality.View", "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager", "Viewer"] }
+          ]
+        }
+      },
+      "reliability-entities": {
+        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
+        "payload": {
+          "module": "Reliability",
+          "entities": {
+            "Finding": {
+              "key": "FindingId",
+              "permissions": { "read": "CMFinding.View", "create": "CMFinding.Create", "edit": "CMFinding.Create" },
+              "fields": {
+                "EquipmentId": "read",
+                "ConditionReadingId": "read-write",
+                "InspectionRecordId": "read-write",
+                "ObservedAt": "read",
+                "Description": "read-write",
+                "RecommendedAction": "read-write",
+                "Condition": "read",
+                "FailureModeId": "read-write",
+                "FailureCauseId": "read-write",
+                "WorkRequestId": "read-write",
+                "Status": "read-write",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              },
+              "grants": [{ "permission": "Equipment.View", "fields": ["EquipmentId", "Status", "IsActive"] }]
+            },
+            "FunctionalRequirement": {
+              "key": "FunctionalRequirementId",
+              "permissions": { "read": "RCMFMEA.View", "create": "RCMFMEA.Edit" },
+              "fields": {
+                "EquipmentClassId": "read-write",
+                "Code": "read-write",
+                "Title": "read-write",
+                "Description": "read-write",
+                "RequiredFunction": "read-write",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              }
+            },
+            "FunctionalFailure": {
+              "key": "FunctionalFailureId",
+              "permissions": { "read": "RCMFMEA.View", "create": "RCMFMEA.Edit" },
+              "fields": {
+                "FunctionalRequirementId": "read-write",
+                "Code": "read-write",
+                "Title": "read-write",
+                "FailureDefinition": "read-write",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "rel-fleet-summary": {
+        "title": { "en": "Fleet reliability in one row", "fa": "قابلیت اطمینان کل تجهیزها در یک ردیف" },
+        "permission": "Reliability.View",
+        "source": "equipment-failure-totals",
+        "maxRows": 50000,
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "equipmentCount": { "calc": "count" },
+                "failureCount": { "calc": "sum", "of": "failureCount" },
+                "mtbfCount": { "calc": "count", "when": "not isEmpty(row.mtbfHours)" },
+                "mtbfHours": { "calc": "avg", "of": "mtbfHours" },
+                "mttrCount": { "calc": "count", "when": "not isEmpty(row.mttrHours)" },
+                "mttrHours": { "calc": "avg", "of": "mttrHours" },
+                "availabilityCount": { "calc": "count", "when": "not isEmpty(row.availabilityPercent)" },
+                "availabilityPercent": { "calc": "avg", "of": "availabilityPercent" }
+              }
+            }
+          }
+        ]
+      },
+      "rcm-strategy-type-options": {
+        "title": { "en": "RCM strategy type choices", "fa": "گزینه‌های نوع راهبرد" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "maintenance.strategy-type",
+        "label": "name",
+        "byGrant": true
       }
     }
   }

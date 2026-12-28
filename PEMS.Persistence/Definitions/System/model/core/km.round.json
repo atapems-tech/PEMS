@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "دور شناسایی دانش", "en": "Identification round" },
   "payload": {
-    "model": { "module": "km", "slug": "round", "titleField": "code", "workflow": "approval", "legacy": true },
+    "model": { "module": "km", "slug": "round", "titleField": "code" },
     "menu": { "in": "km", "order": 30, "title": { "en": "Identification rounds", "fa": "دورهای شناسایی" }, "icon": "bi-calendar-check", "page": "km-rounds" },
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "KH-{jyyyy}-{seq:3}" },

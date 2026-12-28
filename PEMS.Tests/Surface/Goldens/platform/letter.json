@@ -507,7 +507,7 @@
             "field": "category",
             "header": {
               "en": "Category",
-              "fa": "دسته"
+              "fa": "نوع محتوا"
             }
           },
           {
@@ -9970,8 +9970,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10113,8 +10113,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10181,8 +10181,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10298,8 +10298,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10618,8 +10618,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10642,8 +10642,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Referral",
-            "fa": "ارجاع"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10707,8 +10707,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10731,8 +10731,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Referral",
-            "fa": "ارجاع"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10987,7 +10987,7 @@
           "kind": "richText",
           "label": {
             "en": "Body",
-            "fa": "متن نامه"
+            "fa": "متن"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11037,7 +11037,7 @@
           "kind": "select",
           "label": {
             "en": "Category",
-            "fa": "دسته‌بندی"
+            "fa": "نوع محتوا"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11211,7 +11211,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "دیسیپلین"
+            "fa": "رشته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11411,7 +11411,7 @@
           "kind": "number",
           "label": {
             "en": "Parent letter",
-            "fa": "نامه‌ی اصلی"
+            "fa": "نامه‌ی مرجع"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11603,7 +11603,7 @@
           "kind": "text",
           "label": {
             "en": "Reference number",
-            "fa": "شماره‌ی ارجاع"
+            "fa": "شماره‌ی مرجع"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -11629,7 +11629,7 @@
           "kind": "select",
           "label": {
             "en": "Related department",
-            "fa": "واحد مرتبط"
+            "fa": "دپارتمان مرتبط"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12253,7 +12253,7 @@
           "kind": "richText",
           "label": {
             "en": "Body",
-            "fa": "متن نامه"
+            "fa": "متن"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12303,7 +12303,7 @@
           "kind": "select",
           "label": {
             "en": "Category",
-            "fa": "دسته‌بندی"
+            "fa": "نوع محتوا"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12477,7 +12477,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "دیسیپلین"
+            "fa": "رشته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12677,7 +12677,7 @@
           "kind": "number",
           "label": {
             "en": "Parent letter",
-            "fa": "نامه‌ی اصلی"
+            "fa": "نامه‌ی مرجع"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12869,7 +12869,7 @@
           "kind": "text",
           "label": {
             "en": "Reference number",
-            "fa": "شماره‌ی ارجاع"
+            "fa": "شماره‌ی مرجع"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -12895,7 +12895,7 @@
           "kind": "select",
           "label": {
             "en": "Related department",
-            "fa": "واحد مرتبط"
+            "fa": "دپارتمان مرتبط"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13327,8 +13327,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13351,8 +13351,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Tag",
-            "fa": "برچسب"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13391,8 +13391,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13415,8 +13415,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Tag",
-            "fa": "برچسب"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13456,8 +13456,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13546,8 +13546,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13687,8 +13687,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13829,8 +13829,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13985,7 +13985,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "دیسیپلین"
+            "fa": "رشته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -14392,7 +14392,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "دیسیپلین"
+            "fa": "رشته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -14862,8 +14862,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -14887,7 +14887,7 @@
           "kind": "date",
           "label": {
             "en": "Response due date",
-            "fa": "سررسید پاسخ"
+            "fa": "مهلت پاسخ"
           },
           "labelHidden": false,
           "multiple": false,
@@ -14951,8 +14951,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -14976,7 +14976,7 @@
           "kind": "date",
           "label": {
             "en": "Response due date",
-            "fa": "سررسید پاسخ"
+            "fa": "مهلت پاسخ"
           },
           "labelHidden": false,
           "multiple": false,
@@ -15043,7 +15043,7 @@
           "kind": "richText",
           "label": {
             "en": "Body",
-            "fa": "متن نامه"
+            "fa": "متن"
           },
           "labelHidden": false,
           "multiple": false,
@@ -15186,7 +15186,7 @@
           "kind": "richText",
           "label": {
             "en": "Body",
-            "fa": "متن نامه"
+            "fa": "متن"
           },
           "labelHidden": false,
           "multiple": false,
@@ -15453,8 +15453,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -15517,8 +15517,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -15969,8 +15969,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -16033,8 +16033,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -16566,7 +16566,7 @@
           "component": "kpi-tile",
           "label": {
             "en": "Response required",
-            "fa": "نیازمند پاسخ"
+            "fa": "نیاز به پاسخ"
           }
         },
         "tile-9": {
@@ -16595,7 +16595,6 @@
         "Instance \"tile-8\": the record cannot be read here.": true,
         "Instance \"tile-9\": the record cannot be read here.": true
       },
-      "route": "letter-cartable-report",
       "template": "entity-dashboard",
       "title": {
         "en": "Cartable report",
@@ -16775,7 +16774,6 @@
         }
       },
       "permission": "Correspondence.View",
-      "route": "letter-contact-groups",
       "title": {
         "en": "Contact groups",
         "fa": "گروه‌های مخاطبین"
@@ -17234,7 +17232,6 @@
         "Instance \"tile-9\": the record cannot be read here.": true,
         "Instance \"type-chart.chart\": the chart cannot be read here.": true
       },
-      "route": "letter-dashboard",
       "template": "entity-dashboard",
       "title": {
         "en": "Correspondence dashboard",
@@ -17360,7 +17357,7 @@
               "filterable": true,
               "header": {
                 "en": "From",
-                "fa": "از"
+                "fa": "از تاریخ"
               },
               "hidden": false,
               "hideZero": false,
@@ -17456,7 +17453,7 @@
               "filterable": true,
               "header": {
                 "en": "To",
-                "fa": "تا"
+                "fa": "تا تاریخ"
               },
               "hidden": false,
               "hideZero": false,
@@ -17517,7 +17514,7 @@
               "filterable": true,
               "header": {
                 "en": "From",
-                "fa": "از"
+                "fa": "از تاریخ"
               },
               "hidden": false,
               "hideZero": false,
@@ -17582,7 +17579,7 @@
               "filterable": true,
               "header": {
                 "en": "To",
-                "fa": "تا"
+                "fa": "تا تاریخ"
               },
               "hidden": false,
               "hideZero": false,
@@ -17617,7 +17614,6 @@
         }
       },
       "permission": "Correspondence.View",
-      "route": "letter-delegations",
       "title": {
         "en": "Cartable delegation",
         "fa": "تفویض کارتابل"
@@ -18221,7 +18217,7 @@
               "key": "category",
               "label": {
                 "en": "Category",
-                "fa": "دسته‌بندی"
+                "fa": "نوع محتوا"
               },
               "section": {
                 "en": "Routing & metadata",
@@ -18244,7 +18240,7 @@
               "key": "discipline",
               "label": {
                 "en": "Discipline",
-                "fa": "دیسیپلین"
+                "fa": "رشته"
               },
               "section": {
                 "en": "Routing & metadata",
@@ -18303,7 +18299,7 @@
               "key": "relatedDocument",
               "label": {
                 "en": "Related document",
-                "fa": "مدرک مرتبط"
+                "fa": "سند مرتبط"
               },
               "section": {
                 "en": "Links & tags",
@@ -18363,7 +18359,7 @@
               "key": "responseRequired",
               "label": {
                 "en": "Response required",
-                "fa": "نیازمند پاسخ"
+                "fa": "نیاز به پاسخ"
               },
               "section": {
                 "en": "Response & signature",
@@ -20006,7 +20002,6 @@
         "Instance \"hero\": the record cannot be read here.": true,
         "Instance \"letter-body\": the record cannot be read here.": true
       },
-      "route": "letter-details",
       "title": {
         "en": "Letter",
         "fa": "نامه"
@@ -20275,7 +20270,7 @@
               "key": "confidentiality",
               "label": {
                 "en": "Confidentiality",
-                "fa": "محرمانگی"
+                "fa": "سطح محرمانگی"
               }
             },
             "number": {
@@ -20352,7 +20347,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Saved By",
+                "en": "Saved by",
                 "fa": "ذخیره‌کننده"
               },
               "hidden": false,
@@ -20452,7 +20447,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Saved By",
+                "en": "Saved by",
                 "fa": "ذخیره‌کننده"
               },
               "hidden": false,
@@ -20520,7 +20515,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "First Viewed",
+                "en": "First viewed",
                 "fa": "اولین مشاهده"
               },
               "hidden": false,
@@ -20537,7 +20532,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Last Viewed",
+                "en": "Last viewed",
                 "fa": "آخرین مشاهده"
               },
               "hidden": false,
@@ -20554,7 +20549,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "User Name",
+                "en": "User name",
                 "fa": "نام کاربر"
               },
               "hidden": false,
@@ -20602,7 +20597,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "First Viewed",
+                "en": "First viewed",
                 "fa": "اولین مشاهده"
               },
               "hidden": false,
@@ -20619,7 +20614,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Last Viewed",
+                "en": "Last viewed",
                 "fa": "آخرین مشاهده"
               },
               "hidden": false,
@@ -20636,7 +20631,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "User Name",
+                "en": "User name",
                 "fa": "نام کاربر"
               },
               "hidden": false,
@@ -20677,7 +20672,6 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "letter-history",
       "title": {
         "en": "Letter history",
         "fa": "تاریخچه‌ی نامه"
@@ -21008,7 +21002,6 @@
         }
       },
       "permission": "Correspondence.View",
-      "route": "letter-my-referrals",
       "title": {
         "en": "My referrals",
         "fa": "ارجاع‌های من"
@@ -21227,7 +21220,6 @@
         }
       },
       "permission": "Correspondence.View",
-      "route": "letter-reminders",
       "title": {
         "en": "Reminders",
         "fa": "یادآورها"
@@ -21423,7 +21415,7 @@
               "filterable": true,
               "header": {
                 "en": "Matches",
-                "fa": "تطبیق"
+                "fa": "تعداد تطبیق"
               },
               "hidden": false,
               "hideZero": false,
@@ -21594,7 +21586,6 @@
         }
       },
       "permission": "Correspondence.View",
-      "route": "letter-rules",
       "title": {
         "en": "Routing rules",
         "fa": "قوانین مسیریابی"
@@ -21651,7 +21642,6 @@
         }
       },
       "permission": "Correspondence.View",
-      "route": "letter-settings",
       "title": {
         "en": "Cartable settings",
         "fa": "تنظیمات کارتابل"
@@ -21887,7 +21877,6 @@
         }
       },
       "permission": "Correspondence.View",
-      "route": "letter-tags",
       "title": {
         "en": "Correspondence tags",
         "fa": "برچسب‌های مکاتبات"
@@ -21986,7 +21975,6 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "letter-template-preview",
       "title": {
         "en": "Letter template preview",
         "fa": "پیش‌نمایش قالب نامه"
@@ -22235,179 +22223,10 @@
         }
       },
       "permission": "Correspondence.Approve",
-      "route": "letter-templates",
       "title": {
         "en": "Letter Templates",
         "fa": "قالب‌های نامه"
       }
-    },
-    "redirect /Letter/Create": {
-      "declared": "/f/letter-register-incoming",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/letter-register-incoming",
-      "kind": "redirect",
-      "sample": "/Letter/Create"
-    },
-    "redirect /Letter/Dashboard": {
-      "declared": "/p/letter-dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/letter-dashboard",
-      "kind": "redirect",
-      "sample": "/Letter/Dashboard"
-    },
-    "redirect /Letter/Export": {
-      "declared": "/a/letter-export-xlsx",
-      "definition": "legacy-redirects",
-      "goesTo": "/a/letter-export-xlsx",
-      "kind": "redirect",
-      "sample": "/Letter/Export"
-    },
-    "redirect /Letter/MyReferrals": {
-      "declared": "/p/letter-my-referrals",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/letter-my-referrals",
-      "kind": "redirect",
-      "sample": "/Letter/MyReferrals"
-    },
-    "redirect /Letter/Reply/{id}": {
-      "declared": "/f/letter-compose?replyTo={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/letter-compose?replyTo=1",
-      "kind": "redirect",
-      "sample": "/Letter/Reply/1"
-    },
-    "redirect /LetterCartable/Report": {
-      "declared": "/p/letter-cartable-report",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/letter-cartable-report",
-      "kind": "redirect",
-      "sample": "/LetterCartable/Report"
-    },
-    "redirect /LetterCompose/ComplianceExport?id={id}": {
-      "declared": "/a/letter-compliance-csv?f.id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/a/letter-compliance-csv?f.id=1",
-      "kind": "redirect",
-      "sample": "/LetterCompose/ComplianceExport?id=1"
-    },
-    "redirect /LetterCompose/Compose": {
-      "declared": "/f/letter-compose",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/letter-compose",
-      "kind": "redirect",
-      "sample": "/LetterCompose/Compose"
-    },
-    "redirect /LetterCompose/History/{id}": {
-      "declared": "/p/letter-history?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/letter-history?id=1",
-      "kind": "redirect",
-      "sample": "/LetterCompose/History/1"
-    },
-    "redirect /LetterTemplate/Edit": {
-      "declared": "/f/letter-template",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/letter-template",
-      "kind": "redirect",
-      "sample": "/LetterTemplate/Edit"
-    },
-    "redirect /LetterTemplate/Preview/{id}": {
-      "declared": "/p/letter-template-preview?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/letter-template-preview?id=1",
-      "kind": "redirect",
-      "sample": "/LetterTemplate/Preview/1"
-    },
-    "redirect /letter-cartable-report": {
-      "declared": "/p/letter-cartable-report",
-      "definition": "letter-cartable-report",
-      "goesTo": "/p/letter-cartable-report",
-      "kind": "redirect",
-      "sample": "/letter-cartable-report"
-    },
-    "redirect /letter-contact-groups": {
-      "declared": "/p/letter-contact-groups",
-      "definition": "letter-contact-groups",
-      "goesTo": "/p/letter-contact-groups",
-      "kind": "redirect",
-      "sample": "/letter-contact-groups"
-    },
-    "redirect /letter-dashboard": {
-      "declared": "/p/letter-dashboard",
-      "definition": "letter-dashboard",
-      "goesTo": "/p/letter-dashboard",
-      "kind": "redirect",
-      "sample": "/letter-dashboard"
-    },
-    "redirect /letter-delegations": {
-      "declared": "/p/letter-delegations",
-      "definition": "letter-delegations",
-      "goesTo": "/p/letter-delegations",
-      "kind": "redirect",
-      "sample": "/letter-delegations"
-    },
-    "redirect /letter-details": {
-      "declared": "/p/letter-details",
-      "definition": "letter-details",
-      "goesTo": "/p/letter-details",
-      "kind": "redirect",
-      "sample": "/letter-details"
-    },
-    "redirect /letter-history": {
-      "declared": "/p/letter-history",
-      "definition": "letter-history",
-      "goesTo": "/p/letter-history",
-      "kind": "redirect",
-      "sample": "/letter-history"
-    },
-    "redirect /letter-my-referrals": {
-      "declared": "/p/letter-my-referrals",
-      "definition": "letter-my-referrals",
-      "goesTo": "/p/letter-my-referrals",
-      "kind": "redirect",
-      "sample": "/letter-my-referrals"
-    },
-    "redirect /letter-reminders": {
-      "declared": "/p/letter-reminders",
-      "definition": "letter-reminders",
-      "goesTo": "/p/letter-reminders",
-      "kind": "redirect",
-      "sample": "/letter-reminders"
-    },
-    "redirect /letter-rules": {
-      "declared": "/p/letter-rules",
-      "definition": "letter-rules",
-      "goesTo": "/p/letter-rules",
-      "kind": "redirect",
-      "sample": "/letter-rules"
-    },
-    "redirect /letter-settings": {
-      "declared": "/p/letter-settings",
-      "definition": "letter-settings",
-      "goesTo": "/p/letter-settings",
-      "kind": "redirect",
-      "sample": "/letter-settings"
-    },
-    "redirect /letter-tags": {
-      "declared": "/p/letter-tags",
-      "definition": "letter-tags",
-      "goesTo": "/p/letter-tags",
-      "kind": "redirect",
-      "sample": "/letter-tags"
-    },
-    "redirect /letter-template-preview": {
-      "declared": "/p/letter-template-preview",
-      "definition": "letter-template-preview",
-      "goesTo": "/p/letter-template-preview",
-      "kind": "redirect",
-      "sample": "/letter-template-preview"
-    },
-    "redirect /letter-templates": {
-      "declared": "/p/letter-templates",
-      "definition": "letter-templates",
-      "goesTo": "/p/letter-templates",
-      "kind": "redirect",
-      "sample": "/letter-templates"
     }
   },
   "appliers": {},

@@ -14,19 +14,6 @@
       "adopt": {
         "entity": "ConditionReading",
         "table": { "name": "ConditionReadings", "key": "ConditionReadingId" },
-        "same": [
-          "reading-date",
-          "value",
-          "source",
-          "provenance",
-          "is-alarm",
-          "evaluation-profile",
-          "evaluation-profile-version",
-          "evaluation-status",
-          "notes",
-          "instrument",
-          "recorded-by"
-        ],
         "columns": { "point": "ConditionMonitoringPointId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

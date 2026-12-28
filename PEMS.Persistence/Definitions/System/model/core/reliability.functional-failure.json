@@ -10,14 +10,7 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "functional-failure", "titleField": "title" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "FunctionalFailures", "key": "FunctionalFailureId" },
-        "same": ["functional-requirement", "code", "title", "failure-definition"],
-        "write": true,
-        "system": { "use": "reliability.system-columns" }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "FunctionalFailures", "key": "FunctionalFailureId" }, "write": true, "system": { "use": "reliability.system-columns" } } },
     "fields": [
       {
         "slug": "functional-requirement",
@@ -73,8 +66,8 @@
             "where": { "equipment-class": "param:equipmentClassId" }
           }
         },
+        "record": "equipmentClassId",
         "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
           { "field": "functional-requirement", "optionsFrom": "rcm-functional-requirement-options", "optionsArgs": { "equipmentClassId": "equipmentClassId" } },
           "code",
           "title",

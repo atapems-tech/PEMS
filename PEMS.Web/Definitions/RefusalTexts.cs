@@ -22,7 +22,7 @@ public static class RefusalTexts
     /// <summary>The definition check of a refusal text: fa and en, and every expression and root of its slots is one the refusal has.</summary>
     public static void Check(JsonNode? message, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
     {
-        DataSourceDefinitionKind.CheckLabel(message, at, errors);
+        DataSourceDefinitionPart.CheckLabel(message, at, errors);
         foreach (var slot in (message as JsonObject ?? []).Select(t => Str(t.Value)).OfType<string>().SelectMany(t => Slot.Matches(t)))
             if (slot.Groups["expression"] is { Success: true } expression)
             {
@@ -65,7 +65,7 @@ public static class RefusalTexts
                 if (names.Count > 0 && (compiled.Reads(root, out var whole).Any(names.Contains) || whole)) return "";
             return Show(compiled.Evaluate(new ExpressionContext(roots, now)));
         }
-        catch (ExpressionException) { return ""; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return ""; }
     }
 
     /// <summary>The text filled for the signed-in user; <paramref name="type"/> is the model of the roots row and values.</summary>

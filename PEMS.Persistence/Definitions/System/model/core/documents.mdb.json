@@ -9,13 +9,19 @@
     "en": "A manufacturer data book (MDB) of one equipment, vendor and project on the table ManufacturerDataBooks: its three parts, the index of contents and the hard and soft copies; the lifecycle is the flow documents.mdb."
   },
   "payload": {
-    "model": { "module": "documents", "slug": "mdb", "titleField": "notes", "workflow": "mdb" },
+    "model": { "module": "documents", "slug": "mdb", "titleField": "notes" },
+    "shared": {
+      "state-and-index": [
+        { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
+        { "name": "indexDue", "expression": "addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days'])" },
+        { "name": "indexOverdue", "expression": "row['index-submitted-date'] == null and row.indexDue < now()" }
+      ]
+    },
     "menu": { "in": "sec.eng", "order": 90, "key": "eng.mdb", "title": { "en": "MDB", "fa": "MDB" }, "icon": "bi-collection" },
     "storage": {
       "adopt": {
         "entity": "ManufacturerDataBook",
         "table": { "name": "ManufacturerDataBooks", "key": "MDBId" },
-        "same": ["planned-final-issue-date", "hard-copy-count", "hard-copy-shipped-date", "soft-copy-delivered-date", "notes"],
         "columns": {
           "equipment-id": "EquipmentId",
           "vendor-id": "VendorId",
@@ -30,12 +36,12 @@
     },
     "fields": [
       { "slug": "equipment-id", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model", "required": true },
-      { "slug": "vendor-id", "type": "lookup", "target": "core.vendor", "targetLabel": "name", "labelWith": "model", "required": true },
+      { "slug": "vendor-id", "type": "lookup", "target": "supply.vendor", "targetLabel": "name", "labelWith": "model", "required": true },
       {
         "slug": "po-id",
         "type": "lookup",
         "title": { "fa": "سفارش خرید", "en": "Purchase order" },
-        "target": "core.purchase-order",
+        "target": "supply.purchase-order",
         "targetLabel": "po-number",
         "labelWith": "model"
       },
@@ -124,7 +130,7 @@
           "mdb-vendors": {
             "title": { "en": "Vendors", "fa": "فروشندگان" },
             "permission": "MDB.View",
-            "recordType": "core.vendor",
+            "recordType": "supply.vendor",
             "fields": ["name"],
             "where": { "is-active": true },
             "as": { "vendorId": "id" }
@@ -278,8 +284,8 @@
             "where": { "is-active": true, "exists": { "model": "documents.mdb", "match": { "project-id": "project" }, "where": { "id": "param:id" } } }
           }
         },
+        "record": "mdbId",
         "fields": [
-          { "name": "mdbId", "kind": "number", "label": { "en": "Data book", "fa": "کتاب اطلاعات" }, "required": true, "hidden": true },
           { "name": "part", "label": { "en": "Part", "fa": "بخش" }, "required": true, "hidden": true },
           {
             "name": "documentId",
@@ -308,7 +314,7 @@
             "title": { "en": "MDB purchase orders", "fa": "سفارش‌های خرید MDB" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "core.purchase-order",
+            "recordType": "supply.purchase-order",
             "label": "po-number",
             "model": "documents.mdb",
             "field": "po-id",
@@ -318,7 +324,7 @@
         "fields": [
           { "field": "project-id", "name": "projectId", "optionsFrom": "report-projects" },
           { "field": "equipment-id", "name": "equipmentId", "optionsFrom": "mdb-equipment-options", "searched": true },
-          { "name": "vendorId", "label": { "en": "Vendor", "fa": "وندور" }, "kind": "select", "required": true, "optionsFrom": "mdb-vendor-options", "searched": true },
+          { "name": "vendorId", "kind": "select", "required": true, "optionsFrom": "mdb-vendor-options", "searched": true },
           {
             "name": "poId",
             "kind": "select",
@@ -350,10 +356,8 @@
             }
           ]
         },
-        "fields": [
-          { "name": "mdbId", "kind": "number", "label": { "en": "Data book", "fa": "کتاب اطلاعات" }, "required": true, "hidden": true },
-          { "field": "hard-copy-count", "label": { "en": "Number of volumes", "fa": "تعداد جلد" }, "min": null }
-        ]
+        "record": "mdbId",
+        "fields": [{ "field": "hard-copy-count", "label": { "en": "Number of volumes", "fa": "تعداد جلد" }, "min": null }]
       }
     },
     "detail": {
@@ -432,41 +436,11 @@
         "title": { "en": "MDB vendors", "fa": "وندورهای MDB" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "core.vendor",
+        "recordType": "supply.vendor",
         "label": "name",
         "model": "documents.mdb",
         "field": "vendor-id"
-      },
-      "mdb-documents": {
-        "title": { "fa": "مدارک کتاب اطلاعات سازنده", "en": "Manufacturer data book documents" },
-        "description": {
-          "fa": "مدارک یک کتاب اطلاعات سازنده؛ یک بخش (A، B یا C) وقتی بخش داده شود.",
-          "en": "The documents of a manufacturer data book, one part (A, B or C) when the part is given."
-        },
-        "permission": "MDB.View",
-        "recordType": "documents.mdb-document",
-        "fields": ["id", "part", "title", "notes", "dvd-volume-no", "is-not-applicable", { "name": "document", "hidden": true }, { "name": "created-at", "hidden": true }],
-        "where": { "mdb": "param:id", "part": "param:part?" },
-        "sort": ["created-at"],
-        "lookups": { "documentNo": "document.document-no" },
-        "computed": [{ "name": "notApplicable", "expression": "if(row['is-not-applicable'] == true, 'x', null)", "texts": { "x": { "fa": "نامرتبط", "en": "Not applicable" } } }],
-        "as": { "dvdVolume": "dvd-volume-no" }
       }
-    },
-    "actions": {
-      "mdb-remove-document": {
-        "title": { "fa": "حذف مدرک", "en": "Remove a document" },
-        "success": { "fa": "مدرک از MDB حذف شد.", "en": "Document removed from the MDB." },
-        "redirect": "/p/mdb",
-        "steps": [{ "as": "gone", "handler": "record.delete", "recordType": "documents.mdb-document" }]
-      }
-    },
-    "shared": {
-      "state-and-index": [
-        { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
-        { "name": "indexDue", "expression": "addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days'])" },
-        { "name": "indexOverdue", "expression": "row['index-submitted-date'] == null and row.indexDue < now()" }
-      ]
     }
   }
 }

@@ -977,11 +977,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Demand id",
-            "fa": "شناسه‌ی تقاضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1016,11 +1016,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Demand id",
-            "fa": "شناسه‌ی تقاضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1081,11 +1081,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Demand id",
-            "fa": "شناسه‌ی تقاضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1146,11 +1146,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Demand id",
-            "fa": "شناسه‌ی تقاضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1240,11 +1240,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Demand id",
-            "fa": "شناسه‌ی تقاضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1408,11 +1408,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Demand id",
-            "fa": "شناسه‌ی تقاضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1522,11 +1522,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Demand id",
-            "fa": "شناسه‌ی تقاضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1587,11 +1587,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Demand id",
-            "fa": "شناسه‌ی تقاضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1651,11 +1651,11 @@
         "recommendationId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Recommendation id",
-            "fa": "شناسه‌ی توصیه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1690,11 +1690,11 @@
         "recommendationId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Recommendation id",
-            "fa": "شناسه‌ی توصیه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1836,7 +1836,7 @@
               "filterable": true,
               "header": {
                 "en": "Quantity",
-                "fa": "مقدار"
+                "fa": "تعداد"
               },
               "hidden": false,
               "hideZero": false,
@@ -2060,7 +2060,7 @@
               "filterable": true,
               "header": {
                 "en": "Quantity",
-                "fa": "مقدار"
+                "fa": "تعداد"
               },
               "hidden": false,
               "hideZero": false,
@@ -2222,7 +2222,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "pre-procurement",
       "title": {
         "en": "Procurement cartable",
         "fa": "کارتابل تدارکات"
@@ -2376,25 +2375,10 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "pre-procurement-details",
       "title": {
         "en": "Procurement demand",
         "fa": "تقاضای خرید"
       }
-    },
-    "redirect /pre-procurement": {
-      "declared": "/p/pre-procurement",
-      "definition": "pre-procurement",
-      "goesTo": "/p/pre-procurement",
-      "kind": "redirect",
-      "sample": "/pre-procurement"
-    },
-    "redirect /pre-procurement-details": {
-      "declared": "/p/pre-procurement-details",
-      "definition": "pre-procurement-details",
-      "goesTo": "/p/pre-procurement-details",
-      "kind": "redirect",
-      "sample": "/pre-procurement-details"
     }
   },
   "appliers": {},

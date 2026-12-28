@@ -4148,7 +4148,6 @@
         "Instance \"kpi-TotalWorkOrdersInPeriod\": the record cannot be read here.": true,
         "Instance \"kpi-WorkOrderAgingDays\": the record cannot be read here.": true
       },
-      "route": "kpi",
       "title": {
         "en": "KPI dashboard",
         "fa": "داشبورد KPI"
@@ -4539,32 +4538,10 @@
         "Instance \"tiles-production\": the rows cannot be read here.": true,
         "Instance \"tiles-reliability\": the rows cannot be read here.": true
       },
-      "route": "kpi-executive",
       "title": {
         "en": "Executive KPI dashboard",
         "fa": "داشبورد مدیریتی KPI"
       }
-    },
-    "redirect /Kpi/Executive": {
-      "declared": "/p/kpi-executive",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/kpi-executive",
-      "kind": "redirect",
-      "sample": "/Kpi/Executive"
-    },
-    "redirect /kpi": {
-      "declared": "/p/kpi",
-      "definition": "kpi",
-      "goesTo": "/p/kpi",
-      "kind": "redirect",
-      "sample": "/kpi"
-    },
-    "redirect /kpi-executive": {
-      "declared": "/p/kpi-executive",
-      "definition": "kpi-executive",
-      "goesTo": "/p/kpi-executive",
-      "kind": "redirect",
-      "sample": "/kpi-executive"
     }
   },
   "appliers": {},

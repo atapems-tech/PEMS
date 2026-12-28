@@ -16,6 +16,10 @@ public interface IPemsLocale
     /// <summary>Resolves a translatable text for <see cref="Culture"/> (null gives an empty string).</summary>
     string Text(TranslatableText? text);
 
+    /// <summary>The same for what a record holds (its name as a choice, a status): a word that is stored in one language is shown in the reader's when
+    /// the host knows it (<see cref="IStoredWords"/>), otherwise as it is stored.</summary>
+    string Stored(TranslatableText? text);
+
     /// <summary>Formats a data value for display: dates (Jalali for Persian), numbers, other values as text. Never translates.</summary>
     string Format(object? value, ValueKind kind = ValueKind.Auto);
 

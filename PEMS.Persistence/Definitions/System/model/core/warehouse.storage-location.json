@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "StorageLocations", "key": "StorageLocationId" },
-        "same": ["code", "name", "warehouse", "parent-location"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -59,30 +58,18 @@
     },
     "form": {
       "storage-locations": {
+        "use": "warehouse.master-form",
+        "with": { "page": "storage-locations" },
         "name": { "en": "Create storage location", "fa": "ایجاد محل نگهداری" },
-        "warnOnLeave": true,
         "create": {
-          "openIn": "dialog",
           "title": { "en": "New storage location", "fa": "محل نگهداری جدید" },
-          "submitLabel": { "en": "Create", "fa": "ایجاد" },
           "pageTitle": { "en": "Create storage location", "fa": "ایجاد محل نگهداری" },
-          "save": {
-            "success": { "en": "Storage location created.", "fa": "محل نگهداری ایجاد شد." },
-            "redirect": "/p/storage-locations",
-            "handler": "record.create",
-            "gate": "create"
-          }
+          "save": { "success": { "en": "Storage location created.", "fa": "محل نگهداری ایجاد شد." } }
         },
         "edit": {
           "title": { "en": "Edit storage location", "fa": "ویرایش محل نگهداری" },
           "fields": { "code": { "readOnly": true }, "warehouseId": { "readOnly": true } },
-          "save": {
-            "title": { "en": "Edit storage location", "fa": "ویرایش محل نگهداری" },
-            "success": { "en": "Storage location saved.", "fa": "محل نگهداری ذخیره شد." },
-            "redirect": "/p/storage-locations",
-            "handler": "record.update",
-            "parameters": { "permission": "InventoryMasterData.Edit", "required": ["name"] }
-          }
+          "save": { "title": { "en": "Edit storage location", "fa": "ویرایش محل نگهداری" }, "success": { "en": "Storage location saved.", "fa": "محل نگهداری ذخیره شد." } }
         },
         "reads": {
           "storage-locations-parent-location-id-options": {
@@ -101,7 +88,6 @@
             "label": "name"
           }
         },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
           "code",
           { "field": "name", "maxLength": 100 },

@@ -10,11 +10,26 @@
   },
   "payload": {
     "model": { "module": "documents", "slug": "mdb-document", "titleField": "title" },
+    "shared": {
+      "documents-of-a-part": {
+        "title": { "fa": "مدارک کتاب اطلاعات سازنده", "en": "Manufacturer data book documents" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
+          { "key": "title", "width": 280 },
+          { "key": "dvdVolume", "width": 100, "type": "number", "header": { "en": "DVD volume", "fa": "حجم DVD" } },
+          { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
+          { "key": "notes", "width": 240 }
+        ],
+        "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger", "method": "post" }],
+        "buttonsWidth": 120,
+        "args": { "url": "/d/mdb-documents", "id": "{part}", "title": null }
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "MDBDocument",
         "table": { "name": "MDBDocuments", "key": "MDBDocumentId" },
-        "same": ["document", "title", "dvd-volume-no", "is-not-applicable", "notes"],
         "columns": { "mdb": "MDBId", "part": { "column": "Part", "values": { "a": "A", "b": "B", "c": "C" } } },
         "write": true,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
@@ -63,20 +78,28 @@
       "mdb-details-part-b": { "use": "documents-of-a-part", "with": { "part": "part-b" } },
       "mdb-details-part-c": { "use": "documents-of-a-part", "with": { "part": "part-c" } }
     },
-    "shared": {
-      "documents-of-a-part": {
+    "sources": {
+      "mdb-documents": {
         "title": { "fa": "مدارک کتاب اطلاعات سازنده", "en": "Manufacturer data book documents" },
-        "table": "def:related-table",
-        "columns": [
-          { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
-          { "key": "title", "width": 280 },
-          { "key": "dvdVolume", "width": 100, "type": "number", "header": { "en": "DVD volume", "fa": "حجم DVD" } },
-          { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
-          { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
-        ],
-        "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger", "method": "post" }],
-        "buttonsWidth": 120,
-        "args": { "url": "/d/mdb-documents", "id": "{part}", "title": null }
+        "description": {
+          "fa": "مدارک یک کتاب اطلاعات سازنده؛ یک بخش (A، B یا C) وقتی بخش داده شود.",
+          "en": "The documents of a manufacturer data book, one part (A, B or C) when the part is given."
+        },
+        "permission": "MDB.View",
+        "fields": ["id", "part", "title", "notes", "dvd-volume-no", "is-not-applicable", { "name": "document", "hidden": true }, { "name": "created-at", "hidden": true }],
+        "where": { "mdb": "param:id", "part": "param:part?" },
+        "sort": ["created-at"],
+        "lookups": { "documentNo": "document.document-no" },
+        "computed": [{ "name": "notApplicable", "expression": "if(row['is-not-applicable'] == true, 'x', null)", "texts": { "x": { "fa": "نامرتبط", "en": "Not applicable" } } }],
+        "as": { "dvdVolume": "dvd-volume-no" }
+      }
+    },
+    "actions": {
+      "mdb-remove-document": {
+        "title": { "fa": "حذف مدرک", "en": "Remove a document" },
+        "success": { "fa": "مدرک از MDB حذف شد.", "en": "Document removed from the MDB." },
+        "redirect": "/p/mdb",
+        "steps": [{ "as": "gone", "handler": "record.delete", "recordType": "documents.mdb-document" }]
       }
     }
   }

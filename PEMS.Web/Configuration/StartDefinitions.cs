@@ -33,32 +33,28 @@ public static class StartDefinitions
         services.AddSingleton(configuration.GetSection("Definitions:Budgets").Get<PipelineBudgets>() ?? new PipelineBudgets());
         services.AddSingleton<RenderPlanCache>();
         services.AddSingleton<HydrationCache>();
-        services.AddPemsDefinitionKinds();
+        services.AddPemsDefinitionParts();
         services.AddScoped<DefinitionStore>();
-        services.AddSingleton(configuration.GetSection("Definitions:Files").Get<DefinitionFileOptions>() ?? new DefinitionFileOptions());
+        var files = configuration.GetSection("Definitions:Files").Get<DefinitionFileOptions>() ?? new DefinitionFileOptions();
+        if (files.Serve && !development)
+        {
+            var (en, fa) = InBoth("definition.filesOnlyInDevelopment");
+            throw new InvalidOperationException($"{en} | {fa}");
+        }
+        services.AddSingleton(files);
         services.AddSingleton<FileDefinitionStore>();
-        services.AddSingleton<IDefinitionFiles>(sp => sp.GetRequiredService<FileDefinitionStore>());
-
-        var ownership = new DefinitionOwnership(configuration.GetSection("Definitions:Ownership").Get<Dictionary<string, string>>());
-        ownership.EnsureAllowedIn(development);   // reading the definitions from files (hot reload) is for development only
-        services.AddSingleton(ownership);
         // A module that is switched off in this installation is hidden from the runtime, with its definitions
         services.AddSingleton(new ModuleSwitch { Setting = name => configuration[name] });
         services.AddScoped<IDefinitionStore>(StoreOf);
     }
 
-    /// <summary>Each kind comes from its one owner (files or database), without the modules that are switched off. What is not stored is derived: the list,
-    /// detail, form, sources and actions of a model. A stored definition always wins.</summary>
+    /// <summary>The definitions of the database (in development of the files, for the hot reload), without the modules that are switched off. What is not
+    /// stored is derived: the list, detail, form, sources and actions of a model. A stored definition always wins.</summary>
     private static IDefinitionStore StoreOf(IServiceProvider sp)
     {
-        var routed = new RoutedDefinitionStore(
-            sp.GetRequiredService<DefinitionOwnership>(),
-            new Dictionary<DefinitionOwner, IDefinitionStore>
-            {
-                [DefinitionOwner.Files] = sp.GetRequiredService<FileDefinitionStore>(),
-                [DefinitionOwner.Database] = sp.GetRequiredService<DefinitionStore>()
-            });
-        var switched = new ModuleSwitchDefinitionStore(routed, sp.GetRequiredService<ModuleSwitch>());
+        IDefinitionStore stored = sp.GetRequiredService<DefinitionFileOptions>().Serve ? sp.GetRequiredService<FileDefinitionStore>()
+            : sp.GetRequiredService<DefinitionStore>();
+        var switched = new ModuleSwitchDefinitionStore(new PageDetailsStore(stored), sp.GetRequiredService<ModuleSwitch>());
         return new DerivedModelStore(
             switched, ModelTexts.FromLocalizer(sp.GetRequiredService<IStringLocalizer<SharedResource>>()));
     }
@@ -134,10 +130,10 @@ public static class StartDefinitions
     private static void AddDefinitionPublishing(this IServiceCollection services)
     {
         services.AddScoped<IDefinitionService, DefinitionService>();
-        services.AddScoped<IDefinitionPublished, AdminDefinitionWriter>();
         services.AddScoped<IDefinitionPublished, ModelSchemaOnPublish>();
         services.AddScoped<IDefinitionsChanged, ModuleDataOnPublish>();
-        services.AddScoped<IDefinitionDrafted, ChangeSetDraftTracker>();
+        services.AddScoped<IDefinitionDrafted, ChangeSetTracker>();
+        services.AddScoped<IDefinitionPublished, ChangeSetTracker>();
         services.AddSingleton<DraftSteps>();
         services.AddSingleton<IDefinitionDrafted>(sp => sp.GetRequiredService<DraftSteps>());
         services.AddScoped<IDefinitionShipper>(sp => (DefinitionService)sp.GetRequiredService<IDefinitionService>());

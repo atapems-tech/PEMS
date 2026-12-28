@@ -2384,8 +2384,8 @@
     },
     "/f/team-member-move": {
       "fieldOrder": [
-        "employeeId",
         "fromTeamId",
+        "employeeId",
         "toTeamId",
         "roleId"
       ],
@@ -2423,19 +2423,13 @@
         "fromTeamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "From team id",
-            "fa": "از تیم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "From team id is required.",
-              "fa": "از تیم الزامی است."
-            }
-          },
           "multiple": false,
           "name": "fromTeamId",
           "ordered": false,
@@ -2524,8 +2518,8 @@
     },
     "/f/team-member-move/{id}": {
       "fieldOrder": [
-        "employeeId",
         "fromTeamId",
+        "employeeId",
         "toTeamId",
         "roleId"
       ],
@@ -2563,19 +2557,13 @@
         "fromTeamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "From team id",
-            "fa": "از تیم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "From team id is required.",
-              "fa": "از تیم الزامی است."
-            }
-          },
           "multiple": false,
           "name": "fromTeamId",
           "ordered": false,
@@ -2722,19 +2710,13 @@
         "teamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Team id",
-            "fa": "شناسه تیم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Team id is required.",
-              "fa": "شناسه تیم الزامی است."
-            }
-          },
           "multiple": false,
           "name": "teamId",
           "ordered": false,
@@ -2819,19 +2801,13 @@
         "teamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Team id",
-            "fa": "شناسه تیم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Team id is required.",
-              "fa": "شناسه تیم الزامی است."
-            }
-          },
           "multiple": false,
           "name": "teamId",
           "ordered": false,
@@ -2858,8 +2834,8 @@
     },
     "/f/team-position-assign": {
       "fieldOrder": [
-        "positionId",
         "returnTeamId",
+        "positionId",
         "employeeId",
         "notes"
       ],
@@ -2902,7 +2878,7 @@
           "kind": "text",
           "label": {
             "en": "Notes",
-            "fa": "یادداشت"
+            "fa": "توضیحات"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -2954,19 +2930,13 @@
         "returnTeamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Team id",
-            "fa": "شناسه تیم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Team id is required.",
-              "fa": "شناسه تیم الزامی است."
-            }
-          },
           "multiple": false,
           "name": "returnTeamId",
           "ordered": false,
@@ -2993,8 +2963,8 @@
     },
     "/f/team-position-assign/{id}": {
       "fieldOrder": [
-        "positionId",
         "returnTeamId",
+        "positionId",
         "employeeId",
         "notes"
       ],
@@ -3037,7 +3007,7 @@
           "kind": "text",
           "label": {
             "en": "Notes",
-            "fa": "یادداشت"
+            "fa": "توضیحات"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -3089,19 +3059,13 @@
         "returnTeamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Team id",
-            "fa": "شناسه تیم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Team id is required.",
-              "fa": "شناسه تیم الزامی است."
-            }
-          },
           "multiple": false,
           "name": "returnTeamId",
           "ordered": false,
@@ -3193,19 +3157,13 @@
         "teamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Team id",
-            "fa": "شناسه تیم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Team id is required.",
-              "fa": "شناسه تیم الزامی است."
-            }
-          },
           "multiple": false,
           "name": "teamId",
           "ordered": false,
@@ -3328,19 +3286,13 @@
         "teamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Team id",
-            "fa": "شناسه تیم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Team id is required.",
-              "fa": "شناسه تیم الزامی است."
-            }
-          },
           "multiple": false,
           "name": "teamId",
           "ordered": false,
@@ -3437,19 +3389,13 @@
         "positionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Position id",
-            "fa": "شناسه سمت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Position id is required.",
-              "fa": "شناسه سمت الزامی است."
-            }
-          },
           "multiple": false,
           "name": "positionId",
           "ordered": false,
@@ -3467,19 +3413,13 @@
         "returnTeamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Current team id",
-            "fa": "شناسه تیم فعلی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Current team id is required.",
-              "fa": "شناسه تیم فعلی الزامی است."
-            }
-          },
           "multiple": false,
           "name": "returnTeamId",
           "ordered": false,
@@ -3515,19 +3455,13 @@
         "fromPositionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "From position id",
-            "fa": "از سمت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "From position id is required.",
-              "fa": "از سمت الزامی است."
-            }
-          },
           "multiple": false,
           "name": "fromPositionId",
           "ordered": false,
@@ -3549,7 +3483,7 @@
           "kind": "text",
           "label": {
             "en": "Notes",
-            "fa": "یادداشت"
+            "fa": "توضیحات"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -3571,19 +3505,13 @@
         "returnTeamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Team id",
-            "fa": "شناسه تیم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Team id is required.",
-              "fa": "شناسه تیم الزامی است."
-            }
-          },
           "multiple": false,
           "name": "returnTeamId",
           "ordered": false,
@@ -3650,19 +3578,13 @@
         "fromPositionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "From position id",
-            "fa": "از سمت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "From position id is required.",
-              "fa": "از سمت الزامی است."
-            }
-          },
           "multiple": false,
           "name": "fromPositionId",
           "ordered": false,
@@ -3684,7 +3606,7 @@
           "kind": "text",
           "label": {
             "en": "Notes",
-            "fa": "یادداشت"
+            "fa": "توضیحات"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -3706,19 +3628,13 @@
         "returnTeamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Team id",
-            "fa": "شناسه تیم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Team id is required.",
-              "fa": "شناسه تیم الزامی است."
-            }
-          },
           "multiple": false,
           "name": "returnTeamId",
           "ordered": false,
@@ -3815,19 +3731,13 @@
         "positionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Position id",
-            "fa": "شناسه سمت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Position id is required.",
-              "fa": "شناسه سمت الزامی است."
-            }
-          },
           "multiple": false,
           "name": "positionId",
           "ordered": false,
@@ -3845,19 +3755,13 @@
         "returnTeamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Current team id",
-            "fa": "شناسه تیم فعلی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Current team id is required.",
-              "fa": "شناسه تیم فعلی الزامی است."
-            }
-          },
           "multiple": false,
           "name": "returnTeamId",
           "ordered": false,
@@ -3920,19 +3824,13 @@
         "positionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Position id",
-            "fa": "شناسه سمت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Position id is required.",
-              "fa": "شناسه سمت الزامی است."
-            }
-          },
           "multiple": false,
           "name": "positionId",
           "ordered": false,
@@ -3950,19 +3848,13 @@
         "returnTeamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Team id",
-            "fa": "شناسه تیم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Team id is required.",
-              "fa": "شناسه تیم الزامی است."
-            }
-          },
           "multiple": false,
           "name": "returnTeamId",
           "ordered": false,
@@ -4086,19 +3978,13 @@
         "positionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Position id",
-            "fa": "شناسه سمت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Position id is required.",
-              "fa": "شناسه سمت الزامی است."
-            }
-          },
           "multiple": false,
           "name": "positionId",
           "ordered": false,
@@ -4116,19 +4002,13 @@
         "returnTeamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Team id",
-            "fa": "شناسه تیم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Team id is required.",
-              "fa": "شناسه تیم الزامی است."
-            }
-          },
           "multiple": false,
           "name": "returnTeamId",
           "ordered": false,
@@ -4351,19 +4231,13 @@
         "parentTeamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Parent team id",
-            "fa": "شناسه تیم والد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Parent team id is required.",
-              "fa": "شناسه تیم والد الزامی است."
-            }
-          },
           "multiple": false,
           "name": "parentTeamId",
           "ordered": false,
@@ -4550,19 +4424,13 @@
         "parentTeamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Parent team id",
-            "fa": "شناسه تیم والد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Parent team id is required.",
-              "fa": "شناسه تیم والد الزامی است."
-            }
-          },
           "multiple": false,
           "name": "parentTeamId",
           "ordered": false,
@@ -5377,7 +5245,6 @@
         "Instance \"t-supervisor\": the record cannot be read here.": true,
         "Instance \"t-vacant\": the record cannot be read here.": true
       },
-      "route": "team-details",
       "title": {
         "en": "Team",
         "fa": "تیم"
@@ -5402,32 +5269,10 @@
         }
       },
       "permission": "Team.View",
-      "route": "team-org-chart",
       "title": {
         "en": "Maintenance organization chart",
         "fa": "نمودار سازمانی تعمیرونگهداری"
       }
-    },
-    "redirect /Team/OrganizationChart": {
-      "declared": "/p/team-org-chart",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/team-org-chart",
-      "kind": "redirect",
-      "sample": "/Team/OrganizationChart"
-    },
-    "redirect /team-details": {
-      "declared": "/p/team-details",
-      "definition": "team-details",
-      "goesTo": "/p/team-details",
-      "kind": "redirect",
-      "sample": "/team-details"
-    },
-    "redirect /team-org-chart": {
-      "declared": "/p/team-org-chart",
-      "definition": "team-org-chart",
-      "goesTo": "/p/team-org-chart",
-      "kind": "redirect",
-      "sample": "/team-org-chart"
     }
   },
   "appliers": {},

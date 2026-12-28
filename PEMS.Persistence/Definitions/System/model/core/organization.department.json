@@ -11,7 +11,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "Departments", "key": "DepartmentId" },
-        "same": ["name", "description"],
         "columns": { "code": { "column": "Code", "empty": "" } },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
@@ -168,6 +167,9 @@
         "fields": [{ "name": "file", "label": { "en": "Spreadsheet", "fa": "صفحه‌گسترده" }, "kind": "file", "required": true }],
         "columns": 1
       }
+    },
+    "sources": {
+      "organization-departments": { "title": { "en": "Departments", "fa": "دپارتمان‌ها" }, "roles": ["SystemAdmin"], "kind": "provider", "provider": "record-options", "label": "name" }
     }
   }
 }

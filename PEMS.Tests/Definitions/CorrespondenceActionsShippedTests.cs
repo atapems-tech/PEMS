@@ -249,7 +249,7 @@ public sealed class CorrespondenceActionsShippedTests
         var follows = Section("model", "correspondence.party", "storage")["follows"]!;
         Assert.Equal(("vendor", "Vendor"), ((string?)follows["field"], (string?)follows["values"]!["party-type"]));
         var vendor = ShippedDefinitions.Payload("model", "correspondence.party")["fields"]!.AsArray().Single(f => (string?)f!["slug"] == "vendor")!;
-        Assert.Equal("core.vendor", (string?)vendor["target"]);   // the field says which rows are followed
+        Assert.Equal("supply.vendor", (string?)vendor["target"]);   // the field says which rows are followed
     }
 
     [Fact]

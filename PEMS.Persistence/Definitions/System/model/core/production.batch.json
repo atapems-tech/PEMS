@@ -9,20 +9,12 @@
     "en": "The production batches on the ProductionBatches table; the quantity of a batch is the sum of the outputs recorded on it, and commands move its quality status."
   },
   "payload": {
-    "model": { "module": "production", "slug": "batch", "titleField": "batch-number", "workflow": "batch" },
-    "shared": {
-      "duties": { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
-      "id": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
-      "id-and-reason": [
-        { "name": "id", "kind": "number", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "required": true },
-        { "name": "reason", "required": true, "maxLength": 500 }
-      ]
-    },
+    "model": { "module": "production", "slug": "batch", "titleField": "batch-number" },
+    "shared": { "duties": { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } } },
     "storage": {
       "adopt": {
         "entity": "ProductionBatch",
         "table": { "name": "ProductionBatches", "key": "ProductionBatchId" },
-        "same": ["batch-number", "quantity", "uom", "produced-date", "quality-status-reason", "quality-status-changed-date", "quality-status-changed-by", "notes"],
         "columns": {
           "order": "ProductionOrderId",
           "run": "ProductionRunId",
@@ -74,10 +66,10 @@
           { "key": "batchNumber", "header": { "en": "Batch", "fa": "بچ" }, "width": 140 },
           { "key": "orderNumber", "header": { "en": "Order", "fa": "سفارش" } },
           { "key": "runNumber", "header": { "en": "Run", "fa": "اجرا" }, "width": 120 },
-          { "key": "material", "header": { "en": "Material", "fa": "ماده" }, "width": 240 },
+          { "key": "material", "width": 240 },
           { "key": "quantity", "width": 100 },
           { "key": "qualityStatus", "header": { "en": "Quality", "fa": "کیفیت" }, "width": 120 },
-          { "key": "producedDate", "header": { "en": "Produced", "fa": "تولید" }, "type": "date" }
+          { "key": "producedDate", "type": "date" }
         ],
         "width": 130,
         "buttons": [{ "key": "open", "url": "/p/production-batch-details?id={id}" }],
@@ -113,15 +105,13 @@
         "title": { "en": "Submit the batch for QC", "fa": "ارسال بچ برای کنترل کیفیت" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "submit",
-        "save": { "success": { "en": "The batch was submitted for QC.", "fa": "بچ برای بازرسی کیفیت ارسال شد." }, "permission": "Production.Create" },
-        "fields": { "use": "id" }
+        "save": { "success": { "en": "The batch was submitted for QC.", "fa": "بچ برای بازرسی کیفیت ارسال شد." }, "permission": "Production.Create" }
       },
       "production-batch-release": {
         "title": { "en": "Release the batch", "fa": "Release بچ" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "release",
-        "save": { "success": { "en": "The batch was released.", "fa": "بچ Release شد." }, "permission": "Production.Approve", "steps": [{ "use": "duties" }] },
-        "fields": { "use": "id" }
+        "save": { "success": { "en": "The batch was released.", "fa": "بچ Release شد." }, "permission": "Production.Approve", "steps": [{ "use": "duties" }] }
       },
       "production-batch-block": {
         "title": { "en": "Block the batch", "fa": "توقف بچ" },
@@ -142,14 +132,13 @@
             }
           ]
         },
-        "fields": { "use": "id-and-reason" }
+        "fields": [{ "name": "reason", "required": true, "maxLength": 500 }]
       },
       "production-batch-unblock": {
         "title": { "en": "Unblock the batch", "fa": "رفع توقف بچ" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "unblock",
-        "save": { "success": { "en": "The batch was unblocked.", "fa": "توقف بچ برداشته شد." }, "permission": "Production.ReleaseHold" },
-        "fields": { "use": "id" }
+        "save": { "success": { "en": "The batch was unblocked.", "fa": "توقف بچ برداشته شد." }, "permission": "Production.ReleaseHold" }
       },
       "production-batch-reject": {
         "title": { "en": "Reject the batch", "fa": "رد بچ" },
@@ -171,7 +160,7 @@
             }
           ]
         },
-        "fields": { "use": "id-and-reason" }
+        "fields": [{ "name": "reason", "required": true, "maxLength": 500 }]
       }
     },
     "detail": {
@@ -188,10 +177,10 @@
                 { "key": "batchNumber", "label": { "en": "Batch", "fa": "بچ" } },
                 { "key": "orderNumber", "label": { "en": "Order", "fa": "سفارش" }, "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}" },
                 { "key": "runNumber", "label": { "en": "Run", "fa": "اجرا" }, "hrefTemplate": "/p/production-run-details?id={{productionRunId}}" },
-                { "key": "material", "label": { "en": "Material", "fa": "ماده" } },
+                { "key": "material" },
                 { "key": "quantity", "type": null },
                 "uom",
-                { "key": "producedDate", "label": { "en": "Produced", "fa": "تولید" }, "type": "date" },
+                { "key": "producedDate", "type": "date" },
                 { "key": "qualityStatus" },
                 { "key": "qualityStatusReason", "label": { "en": "Reason", "fa": "دلیل" } },
                 { "key": "qualityStatusChangedBy", "label": { "en": "Changed by", "fa": "تغییر توسط" } },

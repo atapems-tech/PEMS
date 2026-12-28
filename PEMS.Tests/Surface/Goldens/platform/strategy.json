@@ -5303,7 +5303,7 @@
           "kind": "number",
           "label": {
             "en": "Default interval (days)",
-            "fa": "فاصله پیش‌فرض (روز)"
+            "fa": "بازه‌ی پیش‌فرض (روز)"
           },
           "labelHidden": false,
           "min": 1,
@@ -5378,7 +5378,7 @@
           "kind": "number",
           "label": {
             "en": "Estimated hours",
-            "fa": "ساعت تخمینی"
+            "fa": "ساعت برآوردی"
           },
           "labelHidden": false,
           "min": 0,
@@ -5485,7 +5485,7 @@
           "kind": "select",
           "label": {
             "en": "Frequency",
-            "fa": "دوره"
+            "fa": "تناوب"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5510,7 +5510,7 @@
           "kind": "text",
           "label": {
             "en": "Functional failure",
-            "fa": "خرابی عملکردی"
+            "fa": "خرابی کارکردی"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -5535,7 +5535,7 @@
           "kind": "number",
           "label": {
             "en": "Inspection interval (days)",
-            "fa": "فاصله بازرسی (روز)"
+            "fa": "بازه‌ی بازرسی (روز)"
           },
           "labelHidden": false,
           "min": 1,
@@ -5610,7 +5610,7 @@
           "kind": "select",
           "label": {
             "en": "Owner discipline",
-            "fa": "دیسیپلین مسئول"
+            "fa": "رشته‌ی مسئول"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5635,7 +5635,7 @@
           "kind": "number",
           "label": {
             "en": "P-F interval (days)",
-            "fa": "فاصله P-F (روز)"
+            "fa": "فاصله‌ی P-F (روز)"
           },
           "labelHidden": false,
           "min": 1,
@@ -5921,11 +5921,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Strategy id",
-            "fa": "شناسه استراتژی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5986,11 +5986,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Strategy id",
-            "fa": "شناسه استراتژی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6180,17 +6180,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -6219,17 +6219,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -6258,17 +6258,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -6297,17 +6297,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -6338,17 +6338,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -6429,17 +6429,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -6596,17 +6596,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -6635,17 +6635,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -6674,17 +6674,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -6713,17 +6713,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -6754,17 +6754,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -6845,17 +6845,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -7372,11 +7372,11 @@
         "assignmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Assignment id",
-            "fa": "شناسه تخصیص"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7517,11 +7517,11 @@
         "assignmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Assignment id",
-            "fa": "شناسه تخصیص"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7683,11 +7683,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Strategy id",
-            "fa": "شناسه استراتژی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7747,11 +7747,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Strategy id",
-            "fa": "شناسه استراتژی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7811,11 +7811,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Strategy id",
-            "fa": "شناسه استراتژی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7875,11 +7875,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Strategy id",
-            "fa": "شناسه استراتژی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7939,11 +7939,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Strategy id",
-            "fa": "شناسه استراتژی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8003,11 +8003,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Strategy id",
-            "fa": "شناسه استراتژی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8328,7 +8328,7 @@
           "kind": "number",
           "label": {
             "en": "Default interval (days)",
-            "fa": "فاصله پیش‌فرض (روز)"
+            "fa": "بازه‌ی پیش‌فرض (روز)"
           },
           "labelHidden": false,
           "min": 1,
@@ -8403,7 +8403,7 @@
           "kind": "number",
           "label": {
             "en": "Estimated hours",
-            "fa": "ساعت تخمینی"
+            "fa": "ساعت برآوردی"
           },
           "labelHidden": false,
           "min": 0,
@@ -8510,7 +8510,7 @@
           "kind": "select",
           "label": {
             "en": "Frequency",
-            "fa": "دوره"
+            "fa": "تناوب"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8535,7 +8535,7 @@
           "kind": "text",
           "label": {
             "en": "Functional failure",
-            "fa": "خرابی عملکردی"
+            "fa": "خرابی کارکردی"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -8584,7 +8584,7 @@
           "kind": "number",
           "label": {
             "en": "Inspection interval (days)",
-            "fa": "فاصله بازرسی (روز)"
+            "fa": "بازه‌ی بازرسی (روز)"
           },
           "labelHidden": false,
           "min": 1,
@@ -8659,7 +8659,7 @@
           "kind": "select",
           "label": {
             "en": "Owner discipline",
-            "fa": "دیسیپلین مسئول"
+            "fa": "رشته‌ی مسئول"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8684,7 +8684,7 @@
           "kind": "number",
           "label": {
             "en": "P-F interval (days)",
-            "fa": "فاصله P-F (روز)"
+            "fa": "فاصله‌ی P-F (روز)"
           },
           "labelHidden": false,
           "min": 1,
@@ -9342,7 +9342,6 @@
       "problems": {
         "Instance \"strategy-bulk-filters\": the filter choices cannot be read here.": true
       },
-      "route": "strategy-bulk-assign",
       "title": {
         "en": "Bulk define a maintenance strategy",
         "fa": "تخصیص دسته‌جمعی استراتژی"
@@ -10141,7 +10140,6 @@
       "problems": {
         "Instance \"strategy-coverage-figures\": the record cannot be read here.": true
       },
-      "route": "strategy-coverage",
       "title": {
         "en": "Strategy coverage",
         "fa": "پوشش استراتژی"
@@ -11667,7 +11665,6 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "strategy-details",
       "title": {
         "en": "Maintenance strategy",
         "fa": "استراتژی نگهداری"
@@ -12094,7 +12091,6 @@
           }
         }
       },
-      "route": "strategy-import",
       "title": {
         "en": "Import strategies",
         "fa": "ورود استراتژی‌ها"
@@ -12609,7 +12605,6 @@
       "problems": {
         "Instance \"list.grid\": The options are not valid for 'data-grid': /columns/0/header type; /columns/1/header type; /columns/2/header type; /columns/2/labels type; /columns/3/header type; /columns/4/header type; /columns/4/labels type; /columns/5/header type; /columns/5/labels type; /columns/6/header type; /columns/6/labels type; /columns/7/header type; /columns/8/header type; /columns/9/header type; /columns/10/header type; /texts/search type; /texts/columns type; /texts/density type; /texts/compact type; /texts/comfortable type; /texts/export type; /texts/views type; /texts/saveView type; /texts/viewName type; /texts/loading type; /texts/empty type; /texts/error type; /texts/rows type; /texts/selected type; /texts/selectAllMatching type; /texts/clearSelection type; /texts/filter type; /texts/delete type (Parameter 'optionsJson')": true
       },
-      "route": "strategy-list",
       "title": {
         "en": "Maintenance strategies",
         "fa": "استراتژی‌های نگهداری"
@@ -12715,8 +12710,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Override Status",
-                "fa": "وضعیت استثنا"
+                "en": "Override status",
+                "fa": "وضعیت بازه‌ی جایگزین"
               },
               "hidden": false,
               "hideZero": false,
@@ -12840,8 +12835,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Override Status",
-                "fa": "وضعیت استثنا"
+                "en": "Override status",
+                "fa": "وضعیت بازه‌ی جایگزین"
               },
               "hidden": false,
               "hideZero": false,
@@ -13305,123 +13300,10 @@
       "problems": {
         "Instance \"strategy-tag-identity\": the record cannot be read here.": true
       },
-      "route": "strategy-tag",
       "title": {
         "en": "Tag maintenance",
         "fa": "نگهداری تگ"
       }
-    },
-    "redirect /MaintenanceStrategy": {
-      "declared": "/p/strategy-list",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/strategy-list",
-      "kind": "redirect",
-      "sample": "/MaintenanceStrategy"
-    },
-    "redirect /MaintenanceStrategy/BulkCreate": {
-      "declared": "/p/strategy-bulk-assign",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/strategy-bulk-assign",
-      "kind": "redirect",
-      "sample": "/MaintenanceStrategy/BulkCreate"
-    },
-    "redirect /MaintenanceStrategy/Coverage": {
-      "declared": "/p/strategy-coverage",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/strategy-coverage",
-      "kind": "redirect",
-      "sample": "/MaintenanceStrategy/Coverage"
-    },
-    "redirect /MaintenanceStrategy/Create": {
-      "declared": "/f/strategy",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/strategy",
-      "kind": "redirect",
-      "sample": "/MaintenanceStrategy/Create"
-    },
-    "redirect /MaintenanceStrategy/Details/{id}": {
-      "declared": "/p/strategy-details?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/strategy-details?id=1",
-      "kind": "redirect",
-      "sample": "/MaintenanceStrategy/Details/1"
-    },
-    "redirect /MaintenanceStrategy/Edit/{id}": {
-      "declared": "/f/strategy?formMode=edit&id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/strategy?formMode=edit&id=1",
-      "kind": "redirect",
-      "sample": "/MaintenanceStrategy/Edit/1"
-    },
-    "redirect /MaintenanceStrategy/ExportUncovered": {
-      "declared": "/a/strategy-uncovered-csv",
-      "definition": "legacy-redirects",
-      "goesTo": "/a/strategy-uncovered-csv",
-      "kind": "redirect",
-      "sample": "/MaintenanceStrategy/ExportUncovered"
-    },
-    "redirect /MaintenanceStrategy/FailureModes": {
-      "declared": "/d/strategy-form-modes",
-      "definition": "legacy-redirects",
-      "goesTo": "/d/strategy-form-modes",
-      "kind": "redirect",
-      "sample": "/MaintenanceStrategy/FailureModes"
-    },
-    "redirect /MaintenanceStrategy/Index": {
-      "declared": "/p/strategy-list",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/strategy-list",
-      "kind": "redirect",
-      "sample": "/MaintenanceStrategy/Index"
-    },
-    "redirect /MaintenanceStrategy/Tag": {
-      "declared": "/p/strategy-tag",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/strategy-tag",
-      "kind": "redirect",
-      "sample": "/MaintenanceStrategy/Tag"
-    },
-    "redirect /strategy-bulk-assign": {
-      "declared": "/p/strategy-bulk-assign",
-      "definition": "strategy-bulk-assign",
-      "goesTo": "/p/strategy-bulk-assign",
-      "kind": "redirect",
-      "sample": "/strategy-bulk-assign"
-    },
-    "redirect /strategy-coverage": {
-      "declared": "/p/strategy-coverage",
-      "definition": "strategy-coverage",
-      "goesTo": "/p/strategy-coverage",
-      "kind": "redirect",
-      "sample": "/strategy-coverage"
-    },
-    "redirect /strategy-details": {
-      "declared": "/p/strategy-details",
-      "definition": "strategy-details",
-      "goesTo": "/p/strategy-details",
-      "kind": "redirect",
-      "sample": "/strategy-details"
-    },
-    "redirect /strategy-import": {
-      "declared": "/p/strategy-import",
-      "definition": "strategy-import",
-      "goesTo": "/p/strategy-import",
-      "kind": "redirect",
-      "sample": "/strategy-import"
-    },
-    "redirect /strategy-list": {
-      "declared": "/p/strategy-list",
-      "definition": "strategy-list",
-      "goesTo": "/p/strategy-list",
-      "kind": "redirect",
-      "sample": "/strategy-list"
-    },
-    "redirect /strategy-tag": {
-      "declared": "/p/strategy-tag",
-      "definition": "strategy-tag",
-      "goesTo": "/p/strategy-tag",
-      "kind": "redirect",
-      "sample": "/strategy-tag"
     }
   },
   "appliers": {},

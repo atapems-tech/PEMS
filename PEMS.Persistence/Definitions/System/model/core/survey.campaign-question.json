@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "پرسش‌های دوره", "en": "Campaign questions" },
   "payload": {
-    "model": {
-      "module": "survey",
-      "slug": "campaign-question",
-      "titleField": "text",
-      "legacy": { "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }] }
-    },
+    "model": { "module": "survey", "slug": "campaign-question", "titleField": "text" },
     "fields": [
       { "slug": "campaign", "type": "lookup", "title": { "fa": "دوره", "en": "Campaign" }, "required": true, "target": "survey.campaign" },
       { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "target": "survey.questionnaire" },

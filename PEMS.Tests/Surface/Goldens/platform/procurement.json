@@ -18,7 +18,7 @@
                 "en": "The package was not found.",
                 "fa": "Package یافت نشد."
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             }
           },
           {
@@ -33,7 +33,7 @@
                 "type": "type",
                 "vendorId": "vendor"
               },
-              "recordType": "core.procurement-communication"
+              "recordType": "supply.procurement-communication"
             }
           },
           {
@@ -44,7 +44,7 @@
                 "stage": "stage",
                 "status": "package-status"
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             },
             "values": {
               "id": "field:packageId",
@@ -61,7 +61,7 @@
                 "stage": "stage",
                 "status": "package-status"
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             },
             "values": {
               "id": "field:packageId",
@@ -78,7 +78,7 @@
                 "stage": "stage",
                 "status": "package-status"
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             },
             "values": {
               "id": "field:packageId",
@@ -142,7 +142,7 @@
                 "newStage": "stage",
                 "status": "package-status"
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             },
             "values": {
               "id": "field:packageId",
@@ -187,7 +187,7 @@
                 "en": "The package was not found.",
                 "fa": "Package یافت نشد."
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             }
           },
           {
@@ -200,7 +200,7 @@
                 "decision": "decision",
                 "packageId": "package"
               },
-              "recordType": "core.procurement-approval"
+              "recordType": "supply.procurement-approval"
             }
           },
           {
@@ -211,7 +211,7 @@
                 "stage": "stage",
                 "status": "package-status"
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             },
             "values": {
               "id": "field:packageId",
@@ -273,7 +273,7 @@
                 "stage": "stage",
                 "status": "package-status"
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             },
             "values": {
               "closedDate": "literal:$now",
@@ -310,7 +310,7 @@
                 "en": "The clarification was not found in this package.",
                 "fa": "شفاف‌سازی در این بسته یافت نشد."
               },
-              "recordType": "core.procurement-communication"
+              "recordType": "supply.procurement-communication"
             }
           },
           {
@@ -320,7 +320,7 @@
               "map": {
                 "actionStatus": "action-status"
               },
-              "recordType": "core.procurement-communication"
+              "recordType": "supply.procurement-communication"
             },
             "values": {
               "id": "field:communicationId"
@@ -354,7 +354,7 @@
                 "projectId": "project",
                 "title": "title"
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             }
           },
           {
@@ -395,7 +395,7 @@
                 "en": "The package was not found.",
                 "fa": "Package یافت نشد."
               },
-              "recordType": "core.procurement-package"
+              "recordType": "supply.procurement-package"
             }
           },
           {
@@ -440,7 +440,7 @@
                 "en": "The clarification was not found in this package.",
                 "fa": "شفاف‌سازی در این بسته یافت نشد."
               },
-              "recordType": "core.procurement-communication"
+              "recordType": "supply.procurement-communication"
             }
           },
           {
@@ -452,7 +452,7 @@
                 "communicationId": "communication",
                 "responseText": "response-text"
               },
-              "recordType": "core.procurement-communication-response"
+              "recordType": "supply.procurement-communication-response"
             }
           },
           {
@@ -466,7 +466,7 @@
                 "responseDate": "response-date",
                 "responseText": "response-text"
               },
-              "recordType": "core.procurement-communication"
+              "recordType": "supply.procurement-communication"
             },
             "values": {
               "actionStatus": "literal:Answered",
@@ -501,7 +501,7 @@
           "comment",
           "approval-date"
         ],
-        "recordType": "core.procurement-approval",
+        "recordType": "supply.procurement-approval",
         "sort": [
           "-approval-date"
         ]
@@ -546,7 +546,7 @@
             "name": "vendorName"
           }
         ],
-        "recordType": "core.procurement-communication",
+        "recordType": "supply.procurement-communication",
         "sort": [
           "-raised-date",
           "-id"
@@ -601,7 +601,7 @@
           {
             "name": "openCommunications",
             "parent": "package",
-            "recordType": "core.procurement-communication",
+            "recordType": "supply.procurement-communication",
             "where": {
               "action-status": {
                 "ne": "Closed"
@@ -631,7 +631,7 @@
             "name": "disciplineText"
           }
         ],
-        "recordType": "core.procurement-package"
+        "recordType": "supply.procurement-package"
       },
       "permission": "ProcurementPackage.View",
       "provider": "record",
@@ -745,7 +745,7 @@
           "value": "Closed"
         },
         "field": "stage",
-        "recordType": "core.procurement-package",
+        "recordType": "supply.procurement-package",
         "steps": [
           "MR",
           "VendorInquiry",
@@ -790,7 +790,7 @@
             "name": "awardedBid"
           }
         ],
-        "recordType": "core.tender",
+        "recordType": "supply.tender",
         "where": {
           "package": "param:id"
         }
@@ -823,7 +823,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "core.vendor"
+        "recordType": "supply.vendor"
       },
       "permission": "ProcurementPackage.Edit",
       "provider": "record-options",
@@ -861,7 +861,7 @@
           {
             "name": "openCommunications",
             "parent": "package",
-            "recordType": "core.procurement-communication",
+            "recordType": "supply.procurement-communication",
             "where": {
               "action-status": {
                 "ne": "Closed"
@@ -891,7 +891,7 @@
             "name": "disciplineText"
           }
         ],
-        "recordType": "core.procurement-package",
+        "recordType": "supply.procurement-package",
         "sort": [
           "-created-at"
         ],
@@ -942,11 +942,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1086,11 +1086,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1225,11 +1225,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1289,11 +1289,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1364,7 +1364,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "decision",
-          "optionsFrom": "core.procurement-approval.decision.options",
+          "optionsFrom": "supply.procurement-approval.decision.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1380,11 +1380,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1455,7 +1455,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "decision",
-          "optionsFrom": "core.procurement-approval.decision.options",
+          "optionsFrom": "supply.procurement-approval.decision.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1471,11 +1471,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1510,11 +1510,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1549,11 +1549,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1614,11 +1614,11 @@
         "communicationId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Clarification id",
-            "fa": "شناسه‌ی شفاف‌سازی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1638,11 +1638,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1703,11 +1703,11 @@
         "communicationId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Clarification id",
-            "fa": "شناسه‌ی شفاف‌سازی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1727,11 +1727,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2082,11 +2082,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2147,11 +2147,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2180,19 +2180,19 @@
     },
     "/f/procurement-package-respond": {
       "fieldOrder": [
-        "packageId",
         "communicationId",
+        "packageId",
         "responseText"
       ],
       "fields": {
         "communicationId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Clarification id",
-            "fa": "شناسه‌ی شفاف‌سازی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2270,19 +2270,19 @@
     },
     "/f/procurement-package-respond/{id}": {
       "fieldOrder": [
-        "packageId",
         "communicationId",
+        "packageId",
         "responseText"
       ],
       "fields": {
         "communicationId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Clarification id",
-            "fa": "شناسه‌ی شفاف‌سازی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2675,7 +2675,7 @@
               "filterable": true,
               "header": {
                 "en": "Raised",
-                "fa": "تاریخ"
+                "fa": "تاریخ ثبت"
               },
               "hidden": false,
               "hideZero": false,
@@ -2876,7 +2876,7 @@
               "filterable": true,
               "header": {
                 "en": "Raised",
-                "fa": "تاریخ"
+                "fa": "تاریخ ثبت"
               },
               "hidden": false,
               "hideZero": false,
@@ -3068,7 +3068,7 @@
               "filterable": true,
               "header": {
                 "en": "Vendor",
-                "fa": "فروشنده"
+                "fa": "تأمین‌کننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -3190,7 +3190,7 @@
               "filterable": true,
               "header": {
                 "en": "Vendor",
-                "fa": "فروشنده"
+                "fa": "تأمین‌کننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -3482,7 +3482,7 @@
               "filterable": true,
               "header": {
                 "en": "Awarded",
-                "fa": "تاریخ"
+                "fa": "تاریخ انتخاب برنده"
               },
               "hidden": false,
               "hideZero": false,
@@ -3604,7 +3604,7 @@
               "filterable": true,
               "header": {
                 "en": "Awarded",
-                "fa": "تاریخ"
+                "fa": "تاریخ انتخاب برنده"
               },
               "hidden": false,
               "hideZero": false,
@@ -3810,7 +3810,6 @@
         "Instance \"record\": the record cannot be read here.": true,
         "Instance \"stages\": the steps cannot be read here.": true
       },
-      "route": "procurement-package-details",
       "title": {
         "en": "Procurement package",
         "fa": "بسته‌ی تدارکات"
@@ -4303,25 +4302,10 @@
         }
       },
       "permission": "ProcurementPackage.View",
-      "route": "procurement-packages",
       "title": {
         "en": "Procurement packages",
         "fa": "بسته‌های خرید"
       }
-    },
-    "redirect /procurement-package-details": {
-      "declared": "/p/procurement-package-details",
-      "definition": "procurement-package-details",
-      "goesTo": "/p/procurement-package-details",
-      "kind": "redirect",
-      "sample": "/procurement-package-details"
-    },
-    "redirect /procurement-packages": {
-      "declared": "/p/procurement-packages",
-      "definition": "procurement-packages",
-      "goesTo": "/p/procurement-packages",
-      "kind": "redirect",
-      "sample": "/procurement-packages"
     }
   },
   "appliers": {},

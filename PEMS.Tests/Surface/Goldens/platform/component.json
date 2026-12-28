@@ -129,7 +129,6 @@
           }
         }
       },
-      "route": "component-catalog",
       "template": "entity-list",
       "title": {
         "en": "Component catalog",
@@ -257,13 +256,6 @@
         "en": "Component details",
         "fa": "جزئیات مؤلفه"
       }
-    },
-    "redirect /component-catalog": {
-      "declared": "/p/component-catalog",
-      "definition": "component-catalog",
-      "goesTo": "/p/component-catalog",
-      "kind": "redirect",
-      "sample": "/component-catalog"
     }
   },
   "appliers": {},

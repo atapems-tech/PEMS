@@ -9,7 +9,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-767: a definition has one container. A draft that brings in a definition another container holds is refused, unless the same change set takes it out there; and a container without a document of its own never loses what it holds to a flat one. Synthetic definitions only.
+/// SCRUM-767: a definition has one container. A draft that brings in a definition another container holds is refused, unless the same change set takes it out there. Synthetic definitions only.
 /// </summary>
 public sealed class OneOwnerPerDefinitionTests
 {
@@ -58,13 +58,6 @@ public sealed class OneOwnerPerDefinitionTests
         var told = await r.Workbench.PublishAsync("core:module:desk", User);
         Assert.False(told.Success);
         Assert.Contains(found.MessageFa!, told.MessageFa, StringComparison.Ordinal);
-
-        // a head too: a model that says it comes from the record type another model holds
-        var copy = HeldMemberWorld.Model();
-        copy.Remove("forms");
-        var made = await r.Definitions.CreateAsync(new CreateDefinition("model", "desk.copy", "core", """{"en":"Copy","fa":"رونوشت"}""", null, copy.ToJsonString(), null), User);
-        var head = Assert.Single((await r.Definitions.CheckDraftAsync(made.Value!.Summary.Id)).Errors!);
-        Assert.Equal(("duplicate-key", "/model"), (head.Code, head.Pointer));
     }
 
     [Theory]
@@ -107,27 +100,5 @@ public sealed class OneOwnerPerDefinitionTests
         using var scope = DefinitionPublishScope.Begin(7);
         scope.Undoing = true;   // what an undo puts back was published before; the other container gives it up in the same transaction
         Assert.True((await r.Definitions.CheckDraftAsync(module)).Success);
-    }
-
-    [Fact]
-    public async Task A_rollback_to_a_flat_version_is_refused_for_a_shipped_container_without_a_head_and_allowed_for_an_own_one()
-    {
-        var world = new HeldMemberWorld();
-        const string title = """{"en":"Desk","fa":"میز"}""", flat = """{"enabled":true}""";
-        Assert.True((await world.New().Definitions.ShipAsync([new("module", "desk", "core", title, null, flat)], "system")).Ok);   // as before the containers
-        Assert.True((await world.New().Definitions.ShipAsync(HeldMemberWorld.Package(), "system")).Ok);
-        var r = world.New();
-        var row = await r.RowAsync("module", "desk");
-        var refused = await r.Definitions.RollbackAsync(row.Id, 1, row.Revision, User);
-        Assert.Equal("flat-over-container", Assert.Single(refused.Errors!).Code);
-        Assert.Equal("module", (await world.New().Definitions.HolderAsync("core", "form", "desk.new"))!.ContainerKind);
-
-        var made = (await r.Definitions.CreateAsync(new CreateDefinition("module", "own", "core", title, null, flat, null), User)).Value!.Summary.Id;
-        Assert.True((await PublishAsync(r, made)).Success);
-        await DraftAsync(r, "module", "own", c => { c.Clear(); c["forms"] = new JsonObject { ["own.form"] = HeldMemberWorld.Member(HeldMemberWorld.Form("Own")) }; });
-        Assert.True((await PublishAsync(r, made)).Success);
-        // the check before it names what it takes out
-        Assert.Contains((await world.New().Impact.PrecheckRollbackAsync(made, 1)).Items, i => i.Path == "/forms/own.form");
-        Assert.True((await r.Definitions.RollbackAsync(made, 1, (await r.RowAsync("module", "own")).Revision, User)).Success);
     }
 }

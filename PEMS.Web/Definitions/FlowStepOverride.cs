@@ -15,7 +15,7 @@ public static class FlowStepOverride
 {
     public const string Property = "override";
 
-    /// <summary>The decision the authorization log holds for a step taken against a rule (the word the old services wrote).</summary>
+    /// <summary>The decision the authorization log holds for a step taken against a rule.</summary>
     public const string Decision = "SoDOverride";
 
     private static bool Passes(JsonObject rule, FlowUser user)

@@ -241,7 +241,7 @@ public static class StagedImportRelations
             errors.ExpectOnly(e, ExistingProperties, at + "/existing", "a part of existing");
             if (e["where"] is { } where && (where is not JsonObject || !RecordFilter.IsWhere(where)))
                 errors.WrongType(at + "/existing/where", RecordFilter.WhereShape);
-            DataSourceDefinitionKind.CheckLabel(e["message"], at + "/existing/message", errors);
+            DataSourceDefinitionPart.CheckLabel(e["message"], at + "/existing/message", errors);
         }
         if ((p["permissions"] as JsonObject)?["roles"] is { } roles && (roles is not JsonArray || EntityJson.Names(roles).Count == 0))
             errors.WrongType("/permissions/roles", "roles is a list of role names.");

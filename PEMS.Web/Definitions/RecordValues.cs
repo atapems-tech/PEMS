@@ -109,7 +109,7 @@ public static class RecordComputed
                     { ["values"] = values, ["settings"] = settingsRow is null ? new Dictionary<string, object?>()
                         : RecordRules.Shown(settingsRow), ["choices"] = Chosen(type, row) }, now));
             }
-            catch (ExpressionException) { return field.Name; }
+            catch (ExpressionException broken) { BrokenConditions.Told(broken); return field.Name; }
             var text = result switch
             {
                 null => null,

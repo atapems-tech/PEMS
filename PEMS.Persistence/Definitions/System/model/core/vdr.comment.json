@@ -18,26 +18,6 @@
       "adopt": {
         "entity": "DocumentComment",
         "table": { "name": "DocumentComments", "key": "DocumentCommentId" },
-        "same": [
-          "comment-no",
-          "sheet",
-          "zone",
-          "reference",
-          "required-action",
-          "due-date",
-          "comment-text",
-          "action-status",
-          "attachment",
-          "response-text",
-          "response-date",
-          "reply-attachment",
-          "closed-date",
-          "page-number",
-          "pin-x",
-          "pin-y",
-          "marks-revision-required",
-          "triggered-revision"
-        ],
         "columns": {
           "vdr-item": "DocumentId",
           "submission": "VDRSubmissionId",
@@ -159,8 +139,8 @@
           { "key": "severity", "width": 100 },
           "location",
           { "key": "comment", "width": 320 },
-          { "key": "requiredAction", "width": 200, "header": { "en": "Required Action", "fa": "اقدام لازم" } },
-          { "key": "raisedBy", "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
+          { "key": "requiredAction", "width": 200 },
+          { "key": "raisedBy", "header": { "en": "Raised by", "fa": "مطرح‌کننده" } },
           { "key": "raised", "width": 110, "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
           { "key": "status", "width": 150 },
           { "key": "marksRevision", "width": 120, "type": "bool", "header": { "en": "Marks Revision", "fa": "علامت ویرایش" } },
@@ -197,8 +177,8 @@
           { "key": "severity", "width": 100 },
           "location",
           { "key": "comment", "width": 320 },
-          { "key": "requiredAction", "width": 200, "header": { "en": "Required Action", "fa": "اقدام لازم" } },
-          { "key": "raisedBy", "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
+          { "key": "requiredAction", "width": 200 },
+          "raisedBy",
           { "key": "raised", "width": 110, "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
           { "key": "status", "width": 160 },
           { "key": "response", "width": 260 }
@@ -263,7 +243,7 @@
         "table": "def:related-table",
         "columns": [
           { "key": "comment", "width": 320 },
-          { "key": "raisedBy", "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
+          "raisedBy",
           { "key": "raised", "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
           { "key": "status", "header": null },
           { "key": "response", "width": 260 }
@@ -347,8 +327,8 @@
           "raisedByName",
           { "field": "comment-category", "name": "category", "maxLength": null },
           { "field": "comment-severity", "name": "severity", "maxLength": null },
-          { "field": "sheet", "label": { "en": "Sheet", "fa": "برگه" }, "maxLength": null },
-          { "field": "zone", "label": { "en": "Zone", "fa": "ناحیه" }, "maxLength": null },
+          { "field": "sheet", "maxLength": null },
+          { "field": "zone", "maxLength": null },
           { "field": "reference", "maxLength": null },
           { "field": "comment-text", "kind": "textArea", "span": 2, "maxLength": null },
           { "field": "required-action", "maxLength": null },
@@ -479,6 +459,32 @@
         "sort": ["created-at"],
         "computed": [{ "name": "note", "expression": "row['comment-no'] + ': ' + row['comment-text']" }],
         "as": { "page": "page-number", "x": "pin-x", "y": "pin-y" }
+      },
+      "eng-doc-comments": {
+        "title": { "en": "Comments", "fa": "نظرات" },
+        "permission": "EngineeringDocuments.View",
+        "fields": [
+          "comment-no",
+          "submission",
+          "comment-category",
+          "comment-severity",
+          "sheet",
+          "zone",
+          "comment-text",
+          "requiredAction",
+          "raisedBy",
+          "created-at",
+          "action-status",
+          "response-text",
+          "attachment",
+          "reply-attachment",
+          "marks-revision-required"
+        ],
+        "where": { "vdr-item": "param:id" },
+        "sort": ["-created-at"],
+        "lookups": { "revision": "submission.revision-no" },
+        "computed": [{ "use": "vdr.words-of-a-comment" }],
+        "as": { "no": "comment-no", "comment": "comment-text", "raised": "created-at", "response": "response-text", "marksRevision": "marks-revision-required" }
       }
     },
     "actions": {

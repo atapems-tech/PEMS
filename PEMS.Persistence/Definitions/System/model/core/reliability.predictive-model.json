@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "PredictiveMaintenanceModels", "key": "PredictiveMaintenanceModelId" },
-        "same": ["target-name", "algorithm", "description", "training-data-status", "validation-status"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": false
       }
@@ -43,7 +42,7 @@
         "parts": {
           "content": [
             { "use": "reliability.pages" },
-            { "id": "readiness", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 5, "height": 130 } },
+            { "id": "readiness", "list": "data-grid", "settings": { "pageSize": 5, "height": 130 } },
             { "id": "models", "component": "def:rel-predictive-models" }
           ]
         },
@@ -103,7 +102,7 @@
           { "key": "targetName", "width": 160 },
           "algorithm",
           { "key": "description", "width": 260, "header": null },
-          { "key": "trainingDataStatus", "header": { "en": "Training data", "fa": "داده آموزش" } },
+          "trainingDataStatus",
           { "key": "validationStatus", "width": 130 },
           { "key": "resultCount", "header": { "en": "Results", "fa": "نتایج" }, "width": 90, "type": "number" }
         ],

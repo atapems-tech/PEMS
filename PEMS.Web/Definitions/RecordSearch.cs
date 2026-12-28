@@ -5,10 +5,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// A model declares that its rows are found by the existing search (the command palette and the search page, ISearchableEntityProvider), so a module made of
-// definitions reaches the search without a provider class of its own.
-
-// A search may also name the field the search's project narrows by ("project": "project", a lookup or number field: with a project chosen only its rows are
+// A model declares that its rows are found by the search (the command palette and the search page, ISearchableEntityProvider).
+// It may also name the field the search's project narrows by ("project": "project", a lookup or number field: with a project chosen only its rows are
 // found) and several sub-label fields ("subLabel": ["title", "risk-level", "status"]: their texts joined by " — ", a choice or status shown by its title).
 
 /// <summary>The search input of a model: the text fields searched, the label and sub-label of a hit, a fixed filter, the local page a hit opens ({id}) and the
@@ -124,7 +122,7 @@ public static class RecordSearch
         if (o["icon"] is { } iconNode && (Str(iconNode) is not { } icon || !System.Text.RegularExpressions.Regex.IsMatch(icon, "^bi-[a-z0-9-]{1,60}$")))
             errors.WrongType("/search/icon", "search.icon is a bootstrap-icons class, for example bi-life-preserver.");
         CheckAddress(o, type, errors);
-        if (o["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, "/search/title", errors);
+        if (o["title"] is { } title) DataSourceDefinitionPart.CheckLabel(title, "/search/title", errors);
         if (o["where"] is null) return;
         if (o["where"] is not JsonObject where) { errors.WrongType("/search/where", "search.where is an object: field to value."); return; }
         if (o["type"] is not null) { RecordSearchTyped.CheckWhere(where, type, errors); return; }   // a typed search reads the conditions of a record source

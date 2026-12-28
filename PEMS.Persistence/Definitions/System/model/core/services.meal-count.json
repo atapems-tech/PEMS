@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "آمار روزانه‌ی غذا", "en": "Daily meal count" },
   "payload": {
-    "model": { "module": "services", "slug": "meal-count", "titleField": "count-date", "legacy": { "views": ["services-meal-count"] } },
+    "model": { "module": "services", "slug": "meal-count", "titleField": "count-date" },
     "menu": { "in": "services", "order": 32, "key": "services-meal-count" },
     "fields": [
       { "slug": "count-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true, "unique": true },

@@ -1603,18 +1603,10 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "asset-details",
       "title": {
         "en": "Asset details",
         "fa": "جزئیات دارایی"
       }
-    },
-    "redirect /asset-details": {
-      "declared": "/p/asset-details",
-      "definition": "asset-details",
-      "goesTo": "/p/asset-details",
-      "kind": "redirect",
-      "sample": "/asset-details"
     }
   },
   "appliers": {},

@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "ارزیابی عملکرد تأمین‌کننده", "en": "Supplier performance evaluation" },
   "payload": {
-    "model": { "module": "supply", "slug": "supplier-evaluation", "titleField": "code", "workflow": "approval", "legacy": true },
+    "model": { "module": "supply", "slug": "supplier-evaluation", "titleField": "code" },
     "menu": { "in": "sourcing", "order": 8 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "SE-{jyyyy}-{seq:4}" },

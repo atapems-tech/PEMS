@@ -15,7 +15,6 @@
         "entity": "LetterContactGroup",
         "table": { "name": "LetterContactGroups", "key": "LetterContactGroupId" },
         "columns": {
-          "name": "Name",
           "owner": "OwnerUserId",
           "employees": {
             "links": "LetterContactGroupMember",
@@ -125,7 +124,7 @@
           ],
           "content": [
             { "id": "new", "blocks": [{ "href": "/f/cartable-group-create", "text": { "en": "New group", "fa": "گروه جدید" } }] },
-            { "id": "groups", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "fit": "viewport", "height": 520 } }
+            { "id": "groups", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "height": 520 } }
           ]
         },
         "rows": {
@@ -235,12 +234,6 @@
         "value": "id",
         "label": "name",
         "order": "owner"
-      },
-      "letter-compose-parties-opts": {
-        "title": { "en": "Correspondents (letter compose)", "fa": "طرف‌های مکاتبه (نگارش نامه)" },
-        "kind": "provider",
-        "provider": "record-options",
-        "parameters": { "recordType": "correspondence.party", "label": "name", "permission": "Correspondence.Create" }
       }
     }
   }

@@ -2,10 +2,9 @@ namespace PEMS.Application.Definitions;
 
 /// <summary>One row whose open draft is checked: the payload it is served with now (null: nothing is published) and the payload that would be
 /// published.</summary>
-public sealed record DraftedRow(string Kind, string Key, string AppKey, int Version, string? TitleJson, string? CurrentJson, string DraftJson,
-    string DraftHash = "");
+public sealed record DraftedRow(string Kind, string Key, string AppKey, int Version, string? TitleJson, string? CurrentJson, string DraftJson);
 
-/// <summary>The definitions as they will be once some drafts are published together: what the drafts give (a container's every member and head, by old kind and
+/// <summary>The definitions as they will be once some drafts are published together: what the drafts give (every member and head, by kind and
 /// key) and what they no longer give. The impact check asks "is it there" through this, so a new form and the page that uses it pass in one draft (or in two
 /// drafts of one change set), and a member the draft removed counts as missing.</summary>
 public sealed class DraftedDefinitions
@@ -22,8 +21,7 @@ public sealed class DraftedDefinitions
         foreach (var row in rows)
         {
             _rows.Add((row.AppKey, row.Kind, row.Key));
-            var given = Given(row, row.DraftJson, row.DraftHash);
-            foreach (var d in given)
+            foreach (var d in Given(row))
             {
                 _given[(d.AppKey, d.Kind, d.Key)] = d;
                 _byKey[(d.Kind, d.Key)] = d;
@@ -46,11 +44,9 @@ public sealed class DraftedDefinitions
     public bool IsRow(string kind, string key, string appKey = "core") => _rows.Contains((appKey, kind, key));
 
     /// <summary>What the payload gives, hashed as the section index hashes it, so an unchanged draft is the same definition as the published one.</summary>
-    private static IEnumerable<PublishedDefinition> Given(DraftedRow row, string payloadJson, string hash)
-        => DefinitionSections.IsStoredContainer(row.Kind, payloadJson)
-            ? DefinitionSectionIndex.Build([new StoredContainer(row.Kind, row.Key, row.AppKey, row.Version, payloadJson, row.TitleJson)])
-                .All.Select(h => h.Definition).ToList()
-            : [new PublishedDefinition(row.Kind, row.Key, row.AppKey, row.Version, payloadJson, hash, row.TitleJson)];
+    private static IEnumerable<PublishedDefinition> Given(DraftedRow row)
+        => DefinitionSectionIndex.Build([new StoredContainer(row.Kind, row.Key, row.AppKey, row.Version, row.DraftJson, row.TitleJson)])
+            .All.Select(h => h.Definition);
 }
 
 /// <summary>The read side with the drafts of <paramref name="drafts"/> standing over <paramref name="inner"/>: what they give wins, what they removed is not

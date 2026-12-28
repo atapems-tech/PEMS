@@ -4,10 +4,10 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 // The generic definition editor needs, at any JSON Pointer of any kind's payload, the properties the kind expects there. A kind may declare a JSON Schema
-// (IDefinitionKindSchema); otherwise the schema is inferred from the kind's published definitions (the database is the example).
+// (IDefinitionPartSchema); otherwise the schema is inferred from the kind's published definitions (the database is the example).
 
 /// <summary>A kind that declares the JSON Schema of its payload.</summary>
-public interface IDefinitionKindSchema
+public interface IDefinitionPartSchema
 {
     string Key { get; }
     JsonNode Schema { get; }

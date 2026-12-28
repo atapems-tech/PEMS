@@ -11,11 +11,6 @@ namespace PEMS.Tests.Definitions;
 /// <summary>SCRUM-1019 (ADR-0017): the resolver of the owner a flow names by a record field (the shape and the rows of an owner are in ModelFlowActorsTests).</summary>
 public sealed class WorkflowResponsibleTests
 {
-    private sealed class NoActions : IRoleModuleActionService
-    {
-        public Task<bool> HasActionAsync(IEnumerable<string> userRoles, string module, string action) => Task.FromResult(false);
-    }
-
     [Fact]
     public async Task A_record_field_owner_is_the_employee_of_the_user_named_in_the_field()
     {
@@ -27,7 +22,7 @@ public sealed class WorkflowResponsibleTests
         }
         db.WorkflowActorResponsibilities.Add(new WorkflowActorResponsibility { ResponsibilityKey = "record-field.receiver", DisplayName = "r", Kind = ActorResponsibilityKinds.RecordField, SelectionStrategy = ActorSelectionStrategies.SingleActor });
         await db.SaveChangesAsync();
-        var resolver = new EnterpriseActorResolver(db, new NoActions(), ShippedPersons.Over());
+        var resolver = new EnterpriseActorResolver(db, new FakePermissionService { AllowAll = false }, ShippedPersons.Over());
 
         var ok = await resolver.ResolveAsync(new ActorResolutionRequest("record-field.receiver", 1, new Dictionary<string, string?> { ["record.receiver"] = "u2" }));
         Assert.True(ok.IsUsable);

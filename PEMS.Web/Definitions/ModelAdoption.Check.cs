@@ -32,9 +32,6 @@ public static partial class ModelAdoptions
         public void Run(IReadOnlyDictionary<string, string?> fieldTypes, IReadOnlyDictionary<string, IReadOnlyList<string>>? referenceTargets)
         {
             errors.ExpectOnly(adopt, CatalogInputs.Of("model.adopt"), At, "a property of adopt");
-            if (root["legacy"] is not null)
-                errors.Add(new("/legacy", "not-applicable", "Def_Err_Type",
-                    EngineBoth("model.adoptedModelTakesNoLegacy")));
             if (root["indexes"] is not null)
                 errors.Add(new("/indexes", "not-applicable", "Def_Err_Type",
                     EngineBoth("model.adoptedModelDeclaresNoIndexes")));

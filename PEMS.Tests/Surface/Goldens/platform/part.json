@@ -1226,7 +1226,6 @@
   "appliers": {},
   "definitions": {
     "menu": [
-      "part-catalogue-menu",
       "part-catalogue.admin-screen-menu",
       "part-catalogue.limits-model-menu",
       "part-catalogue.report-screen-menu",
@@ -2858,9 +2857,6 @@
               "api",
               "manual"
             ]
-          },
-          "singleton-key": {
-            "default": 1
           }
         },
         "read": {},
@@ -3059,19 +3055,7 @@
     }
   },
   "group": "platform/part",
-  "menus": {
-    "part-catalogue": {
-      "active": false,
-      "kind": "Section",
-      "order": 505,
-      "rule": "Always",
-      "title": {
-        "en": "Part Catalogue",
-        "fa": "کاتالوگ قطعه"
-      },
-      "titleKey": "Part Catalogue"
-    }
-  },
+  "menus": {},
   "roles": {
     "(nothing)": {
       "may": {},

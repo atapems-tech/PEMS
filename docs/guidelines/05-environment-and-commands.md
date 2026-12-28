@@ -35,7 +35,7 @@ dotnet ef migrations has-pending-model-changes --project PEMS.Migrations --start
 | Table or column of a model (`[module].[model]`) | the model definition; the model schema applier adds it (additive only) | a migration for a model table |
 | Column of an adopted table (`adopt.table`, the entity left the EF model) | a hand-written, guarded migration (`IF COL_LENGTH(...) IS NULL ALTER TABLE ... ADD`): neither EF nor the applier touches that table | a field in the definition with no column behind it |
 | Definitions, permissions matrix, reference rows, settings, menus | the shipped definition files; the install (`InstallParts`) | a C# seeder for a converted module |
-| A retired screen or model | a definition rule (`replaces`, or simply no longer shipped) | deleting rows by script |
+| A retired screen or model | simply no longer shipped | deleting rows by script |
 
 **Order of a start** (`PEMS.Web/Program.cs`; every step is safe to run again, and all of them run under one start lock per database, `StartLock`):
 
@@ -46,7 +46,7 @@ dotnet ef migrations has-pending-model-changes --project PEMS.Migrations --start
 5. At host start: the two flow cut-overs (once per model, ledger row), and in the background the rows that follow what people write (`RowCatchUp`: follow-up rows, rule tables with `start`, workflow bindings); the web server listens.
 
 **The install** (`DefinitionInstall`, parts in `PEMS.Web/Definitions/InstallParts.cs`) is everything the definitions of a version bring. The start, the database update page and an install or update package run the same step:
-1. `definitions`: ship the definition files by content hash (no version number to bump), upgrade stored ones, retire and archive what is no longer shipped, held by a container, or replaced (`replaces`).
+1. `definitions`: ship the definition files by content hash (no version number to bump), upgrade stored ones, archive what is no longer shipped. Before it, definitions of an earlier version are converted once, with a kept copy ([chapter 14 section 10](14-four-kinds-structure.md)).
 2. `module data`: record tables, the admin tables of the four kinds, model tables and columns, saved views, rollups, model permissions, permission sets with the base roles, reference data, old-engine workflows.
 3. `access`: the matrix rows and user roles as the grants the access decision reads.
 4. `reference lists`: the lists that name a table of the platform.

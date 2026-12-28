@@ -43,7 +43,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "RcmReviewRecommendations", "key": "RcmReviewRecommendationId" },
-        "same": ["equipment", "evidence", "repeat-failure-count", "window-days", "status", "generated-date", "reviewed-by", "reviewed-at", "review-notes"],
         "columns": {
           "strategy": "MaintenanceStrategyId",
           "decision": "RCMDecisionId",
@@ -100,12 +99,12 @@
           { "key": "failureModeCode", "header": { "en": "Failure mode", "fa": "حالت خرابی" } },
           { "key": "reasonText", "header": { "en": "Trigger", "fa": "علت" }, "width": 180 },
           { "key": "evidence", "width": 260 },
-          { "key": "repeatFailureCount", "header": { "en": "Repeat failures", "fa": "تکرار" }, "width": 100 },
+          { "key": "repeatFailureCount", "width": 100 },
           { "key": "failureCountInWindow", "header": { "en": "Failures in the window", "fa": "خرابی در پنجره" } },
           { "key": "totalDowntimeHoursInWindow", "header": { "en": "Downtime (h)", "fa": "توقف" }, "width": 110 },
-          { "key": "windowDays", "header": { "en": "Window (days)", "fa": "پنجره" }, "width": 100 },
+          { "key": "windowDays", "width": 100 },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 },
-          { "key": "generatedDate", "header": { "en": "Generated", "fa": "تولید" }, "width": 120, "type": "date" },
+          { "key": "generatedDate", "width": 120, "type": "date" },
           { "key": "reviewedBy", "width": 120 },
           { "key": "reviewedAt", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 120, "type": "date" },
           { "key": "reviewNotes", "header": { "en": "Notes", "fa": "یادداشت" }, "width": 200 }
@@ -145,7 +144,7 @@
               "inputs": { "action": "reliability-rcm-evidence-generate", "label": { "en": "Generate evidence", "fa": "تولید شواهد" }, "icon": "bi-search" }
             },
             { "use": "reliability.pages" },
-            { "id": "recommendations", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 50, "height": 520 } }
+            { "id": "recommendations", "list": "data-grid", "settings": { "pageSize": 50, "height": 520 } }
           ]
         },
         "rows": {

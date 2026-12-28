@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>The data source definition kind: <c>{ "kind": "static", "items": [...] }</c> or <c>{ "kind": "provider", "provider": "departments", "parameters":
 /// {...}, "permission": "Module.Action" }</c>.</summary>
-public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> providers, IEnumerable<IGridDataProvider>? grids = null) : IDefinitionKind
+public sealed class DataSourceDefinitionPart(IEnumerable<IDataSourceProvider> providers, IEnumerable<IGridDataProvider>? grids = null) : IDefinitionPart
 {
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("source");
     private readonly Dictionary<string, IDataSourceProvider> _providers = providers.ToDictionary(p => p.Key, StringComparer.Ordinal);
@@ -82,7 +82,7 @@ public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> pr
 
 /// <summary>The action definition kind: <c>{ "kind": "handler", "handler": "department.create", "permission": "Module.Action", "success": {fa,en}, "redirect":
 /// "/Department" }</c>.</summary>
-public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) : IDefinitionKind
+public sealed class ActionDefinitionPart(IEnumerable<IActionHandler> handlers) : IDefinitionPart
 {
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("action");
     private readonly Dictionary<string, IActionHandler> _handlers = handlers.ToDictionary(h => h.Key, StringComparer.Ordinal);
@@ -118,8 +118,8 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
                         + "and Close).");
             }
         }
-        if (root["success"] is { } success) DataSourceDefinitionKind.CheckLabel(success, "/success", errors);
-        if (root["confirm"] is { } confirm) DataSourceDefinitionKind.CheckLabel(confirm, "/confirm", errors);
+        if (root["success"] is { } success) DataSourceDefinitionPart.CheckLabel(success, "/success", errors);
+        if (root["confirm"] is { } confirm) DataSourceDefinitionPart.CheckLabel(confirm, "/confirm", errors);
         errors.Expect(root["redirectBack"], IsYesNo, "/redirectBack",
             "redirectBack is true or false: go back to the local address the form posted as returnUrl (else to redirect).");
         var redirect = Str(root["redirect"]);
@@ -144,9 +144,4 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
         if (parameters["field"] is { } f && !Regex.IsMatch(Str(f) ?? "", "^[a-zA-Z][a-zA-Z0-9]*$"))
             errors.InvalidName("/parameters/field", "field is a bool field (isActive when omitted).");
     }
-
-    /// <summary>The shipper may retire a System action that is no longer shipped when the convention of its key says the same (a record action of the key's
-    /// verb and model).</summary>
-    public bool SupersededByConvention(string key, string payloadJson)
-        => JsonNode.Parse(payloadJson) is JsonObject root && ActionConventions.IsRecordActionOfKey(key, root);
 }

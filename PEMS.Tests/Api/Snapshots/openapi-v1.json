@@ -64,7 +64,7 @@
           "Definitions"
         ],
         "summary": "Create a definition as a draft",
-        "description": "Creates the envelope and a draft version 1. The kind must be registered; the payload may be incomplete until validation.",
+        "description": "Creates the envelope and a draft version 1. The kind is model, module, flow or screen; the payload may be incomplete until validation.",
         "operationId": "Definitions_Create",
         "parameters": [
           {

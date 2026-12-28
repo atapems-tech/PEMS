@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "IrnReceiptStatusHistory",
         "table": { "name": "IrnReceiptStatusHistories", "key": "IrnReceiptStatusHistoryId" },
-        "same": ["from-status", "to-status", "changed-by", "changed-date", "reason"],
         "columns": { "irn": "IrnReceiptId" },
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }

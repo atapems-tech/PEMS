@@ -9,7 +9,7 @@ namespace PEMS.Tests.Procurement;
 
 /// <summary>
 /// SCRUM-544, 546, 547 (Sprint 1 review bugs): every procurement decision has a page its role can open and act on.
-/// - 544: Vendor details has the qualification form (Vendor Edit) and history, posting to the record steps of the model core.vendor (SCRUM-1250).
+/// - 544: Vendor details has the qualification form (Vendor Edit) and history, posting to the record steps of the model supply.vendor (SCRUM-1250).
 /// - 546: the PO page offers "Route again" for an invalid route; the authority page offers only roles with PurchaseOrder Approve.
 /// - 547: the IRN QA buttons only for IRN Approve.
 /// </summary>
@@ -22,7 +22,7 @@ public class ProcurementDecisionPagesTests
     [Fact]
     public void SCRUM544_Vendor_details_posts_the_qualification_form_to_the_steps_of_the_vendor_model()
     {
-        // SCRUM-1250 (ERP round 1): the qualification is three record steps of the model core.vendor (the vendor is read, one history row is added, the vendor keeps the latest values)
+        // SCRUM-1250 (ERP round 1): the qualification is three record steps of the model supply.vendor (the vendor is read, one history row is added, the vendor keeps the latest values)
         var form = PEMS.Tests.TestSupport.ShippedDefinitions.Load("form", "vendor-qualification");
         var names = form["payload"]!["fields"]!.AsArray().Select(f => (string)f!["name"]!).ToList();
         foreach (var name in new[] { "newStatus", "category", "effectiveDate", "expiryDate", "evidenceReference", "reason" })
@@ -32,7 +32,7 @@ public class ProcurementDecisionPagesTests
         Assert.Equal("Vendors.Edit", (string)action["permission"]!);
         var steps = action["parameters"]!["steps"]!.AsArray();
         Assert.Equal(new[] { "record.read", "record.create", "record.update" }, steps.Select(s => (string)s!["handler"]!).ToArray());
-        Assert.Equal(new[] { "core.vendor", "core.vendor-qualification", "core.vendor" }, steps.Select(s => (string)s!["parameters"]!["recordType"]!).ToArray());
+        Assert.Equal(new[] { "supply.vendor", "supply.vendor-qualification", "supply.vendor" }, steps.Select(s => (string)s!["parameters"]!["recordType"]!).ToArray());
         Assert.Equal("step:vendor.qualification-status", (string)steps[1]!["values"]!["previousStatus"]!);   // the history row keeps the status the vendor had
         Assert.Equal("context:employeeId", (string)steps[1]!["values"]!["changedBy"]!);
         Assert.Equal("qualification-notes", (string)steps[2]!["parameters"]!["map"]!["reason"]!);
@@ -57,8 +57,8 @@ public class ProcurementDecisionPagesTests
     [InlineData("vendor-qualification", "VendorQualificationHistories")]
     public void SCRUM1250_The_vendor_models_parse_on_their_tables(string slug, string table)
     {
-        var payload = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", "core." + slug);
-        Assert.NotEmpty(PEMS.Web.Definitions.ModelRecords.Parse("core", slug, payload.ToJsonString()).Fields);
+        var payload = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", "supply." + slug);
+        Assert.NotEmpty(PEMS.Web.Definitions.ModelRecords.Parse("supply", slug, payload.ToJsonString()).Fields);
         Assert.Equal(table, (string)payload["adopt"]!["table"]!["name"]!);
     }
 
@@ -68,7 +68,7 @@ public class ProcurementDecisionPagesTests
         var source = PEMS.Tests.TestSupport.ShippedDefinitions.Load("data-source", "vendor-qualification-history")["payload"]!;
         Assert.Equal("record", (string)source["provider"]!);
         Assert.Equal("Vendors.View", (string)source["permission"]!);
-        Assert.Equal("core.vendor-qualification", (string)source["parameters"]!["recordType"]!);
+        Assert.Equal("supply.vendor-qualification", (string)source["parameters"]!["recordType"]!);
         Assert.Equal("param:id", (string)source["parameters"]!["where"]!["vendor"]!);
         Assert.Equal(new[] { "-change-date", "-id" }, source["parameters"]!["sort"]!.AsArray().Select(x => (string)x!).ToArray());
         foreach (var column in new[] { "index", "date", "from", "to", "effective", "expiry", "evidence" })   // the names the page binds

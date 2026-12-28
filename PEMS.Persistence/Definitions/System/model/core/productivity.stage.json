@@ -6,7 +6,7 @@
   "title": { "fa": "مرحله‌ی پروژه", "en": "Project stage" },
   "description": { "en": "Stages of PDCA and DMAIC.", "fa": "مراحل PDCA و DMAIC." },
   "payload": {
-    "model": { "module": "productivity", "slug": "stage", "titleField": "name", "legacy": { "views": ["productivity-stages"] } },
+    "model": { "module": "productivity", "slug": "stage", "titleField": "name" },
     "menu": { "in": "productivity", "order": 16, "key": "productivity-stages", "title": { "en": "Project stages", "fa": "مراحل پروژه" } },
     "fields": [
       { "slug": "code", "maxLength": 20, "required": true, "unique": true },

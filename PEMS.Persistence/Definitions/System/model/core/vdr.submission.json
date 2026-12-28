@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "vdr", "slug": "submission", "titleField": "vendor-transmittal-no" },
     "shared": {
-      "submission-id": { "name": "submissionId", "kind": "number", "label": { "en": "Submission", "fa": "ارسال" }, "required": true, "hidden": true },
       "item-id": { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
       "of-this-item": { "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } },
       "kept-file": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } }
@@ -20,17 +19,6 @@
       "adopt": {
         "entity": "VDRSubmission",
         "table": { "name": "VDRSubmissions", "key": "VDRSubmissionId" },
-        "same": [
-          "revision-no",
-          "vendor-transmittal-no",
-          "client-transmittal-no",
-          "client-transmittal",
-          "review-category",
-          "reply-sheet-no",
-          "reply-sheet-date",
-          "ftp-uploaded-date",
-          "ftp-remote-path"
-        ],
         "columns": {
           "vdr-item": "VDRItemId",
           "vendor-issued-date": "VendorActualIssuedDate",
@@ -152,7 +140,7 @@
           { "key": "due", "width": 220 },
           { "key": "ftp", "width": 110, "header": { "en": "Ftp", "fa": "FTP" } },
           { "key": "commentSheetNo", "header": { "en": "Comment Sheet No", "fa": "شماره برگه نظر" } },
-          { "key": "commentDate", "type": "date", "header": { "en": "Comment Date", "fa": "تاریخ نظر" } },
+          { "key": "commentDate", "type": "date" },
           { "key": "category", "width": 90, "header": null },
           { "key": "resubmission", "width": 110, "type": "bool", "header": { "en": "Resubmission", "fa": "ارسال مجدد" } }
         ],
@@ -184,14 +172,14 @@
             "url": "/Files/Download/{raw.commentSheetFile}",
             "icon": "bi-file-earmark-text",
             "showWhen": "row.canCommentSheet == false",
-            "label": { "en": "Comment sheet file", "fa": "فایل برگه‌ی نظر" }
+            "label": { "en": "Comment sheet file", "fa": "فایل برگه نظر" }
           },
           {
             "key": "reply-sheet-file",
             "url": "/Files/Download/{raw.replySheetFile}",
             "icon": "bi-file-earmark-check",
             "showWhen": "row.canReplySheet == false",
-            "label": { "en": "Reply sheet file", "fa": "فایل برگه‌ی پاسخ" }
+            "label": { "en": "Reply sheet file", "fa": "فایل برگه پاسخ" }
           }
         ],
         "buttonsWidth": 160,
@@ -342,7 +330,8 @@
             }
           ]
         },
-        "fields": [{ "use": "item-id" }, { "use": "submission-id" }, { "name": "file", "kind": "file", "required": true }]
+        "record": "submissionId",
+        "fields": [{ "use": "item-id" }, { "name": "file", "kind": "file", "required": true }]
       },
       "vdr-reply-sheet": {
         "title": { "en": "Upload the reply sheet", "fa": "بارگذاری برگه پاسخ" },
@@ -376,7 +365,8 @@
             }
           ]
         },
-        "fields": [{ "use": "item-id" }, { "use": "submission-id" }, { "name": "file", "kind": "file", "required": true }]
+        "record": "submissionId",
+        "fields": [{ "use": "item-id" }, { "name": "file", "kind": "file", "required": true }]
       },
       "vdr-submission-file": {
         "title": { "en": "Upload a file to a submission", "fa": "بارگذاری فایل برای ارسال" },
@@ -549,9 +539,9 @@
           ]
         },
         "columns": 1,
+        "record": "submissionId",
         "fields": [
           { "use": "item-id" },
-          { "use": "submission-id" },
           {
             "name": "file",
             "kind": "file",

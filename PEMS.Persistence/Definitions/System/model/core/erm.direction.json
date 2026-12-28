@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "جهت شاخص", "en": "Indicator direction" },
   "payload": {
-    "model": { "module": "erm", "slug": "direction", "titleField": "title", "options": { "use": "erm.by-code" }, "legacy": true },
+    "model": { "module": "erm", "slug": "direction", "titleField": "title", "options": { "use": "erm.by-code" } },
     "fields": [
       { "slug": "code", "maxLength": 40, "required": true, "unique": true },
       { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },

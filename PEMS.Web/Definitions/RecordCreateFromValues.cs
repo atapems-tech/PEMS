@@ -31,7 +31,7 @@ public static class RecordCreateFromValues
                 errors.ExpectExpression(expression, Roots, $"/{Values}/{name}", "A value is an expression over source and values.");
             }
         }
-        if (parameters[Empty] is { } empty) DataSourceDefinitionKind.CheckLabel(empty, "/" + Empty, errors);
+        if (parameters[Empty] is { } empty) DataSourceDefinitionPart.CheckLabel(empty, "/" + Empty, errors);
         if (parameters["source"] is JsonObject source && source[Lookups] is { } lookups && lookups is not JsonArray { Count: > 0 and <= 10 })
             errors.WrongType("/source/" + Lookups, "source.lookups is a list of 1 to 10 lookups of the source rows, as a record grid has them.");
     }
@@ -69,7 +69,7 @@ public static class RecordCreateFromValues
             if (RecordFields.Of(child, name) is not { } field) return name;
             object? result;
             try { result = ExpressionCompiler.Compile(Str(expression) ?? "", Roots).Evaluate(context); }
-            catch (ExpressionException) { return name; }
+            catch (ExpressionException broken) { BrokenConditions.Told(broken); return name; }
             var value = RecordValues.Convert(field, Text(result) is { Length: > 0 } text ? text : null, userName);
             if (value is EntityJson.NotConvertible) return name;
             row[field.Name] = value;

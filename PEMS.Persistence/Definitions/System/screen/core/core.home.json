@@ -9,7 +9,7 @@
     "fa": "داشبورد اصلی: شمارنده‌ها، کارهای من، مدارک بر اساس وضعیت، عملکرد دیسیپلین‌ها و ویجت‌های من (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "home", "replaces": ["performance", "coming-soon"] },
+    "screen": { "module": "core", "slug": "home" },
     "menu": { "order": 10, "icon": "bi-speedometer2" },
     "pages": {
       "home": {

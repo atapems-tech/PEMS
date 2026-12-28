@@ -114,19 +114,11 @@
           "component": "content-blocks"
         }
       },
-      "route": "global-search",
       "template": "entity-list",
       "title": {
         "en": "Global search",
         "fa": "جستجوی سراسری"
       }
-    },
-    "redirect /global-search": {
-      "declared": "/p/global-search",
-      "definition": "global-search",
-      "goesTo": "/p/global-search",
-      "kind": "redirect",
-      "sample": "/global-search"
     }
   },
   "appliers": {},

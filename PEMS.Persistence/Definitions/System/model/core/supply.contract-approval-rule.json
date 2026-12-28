@@ -21,7 +21,6 @@
       "adopt": {
         "entity": "ContractApprovalAuthorityRule",
         "table": { "name": "ContractApprovalAuthorityRules", "key": "ContractApprovalAuthorityRuleId" },
-        "same": ["min-value", "max-value", "criticality-class", "description", "priority"],
         "columns": { "approver-role": "RequiredApproverRole" },
         "write": true,
         "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": "CreatedDate" }
@@ -71,8 +70,8 @@
         "columns": [
           { "key": "contractApprovalAuthorityRuleId", "header": { "en": "Id", "fa": "شناسه" }, "width": 70, "type": "number" },
           { "key": "priority" },
-          { "key": "minValue", "header": { "en": "From value", "fa": "از مبلغ" }, "width": 140 },
-          { "key": "maxValue", "header": { "en": "To value", "fa": "تا مبلغ" }, "width": 140 },
+          { "key": "minValue", "width": 140 },
+          { "key": "maxValue", "width": 140 },
           { "key": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانی‌بودن" }, "width": 120 },
           { "key": "requiredApproverRole", "width": 200 },
           { "key": "description", "width": 300 },
@@ -133,8 +132,8 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "field": "min-value", "label": { "en": "From value", "fa": "از مبلغ" }, "min": 0 },
-          { "field": "max-value", "label": { "en": "To value", "fa": "تا مبلغ" }, "min": 0 },
+          { "field": "min-value", "min": 0 },
+          { "field": "max-value", "min": 0 },
           { "field": "criticality-class" },
           {
             "field": "approver-role",

@@ -21,7 +21,7 @@ public sealed class PreProcurementDefinitionTests
 
     private static List<JsonObject> Steps(string action) => ((JsonArray)Section("actions", action)["parameters"]!["steps"]!).OfType<JsonObject>().ToList();
 
-    private static RecordType Type(string key) => ModelRecords.Parse("core", key[(key.IndexOf('.') + 1)..], ShippedDefinitions.Payload("model", key));
+    private static RecordType Type(string key) => ModelRecords.Parse(key[..key.IndexOf('.')], key[(key.IndexOf('.') + 1)..], ShippedDefinitions.Payload("model", key));
 
     private static string[] Refusals(JsonObject step) => ((JsonArray?)step["parameters"]!["refuse"] ?? []).Select(r => (string)r!["when"]!).ToArray();
 

@@ -63,14 +63,9 @@ public sealed record FlowVoteEach(string Field, string Entity, string Match, str
     public const string Prefix = "each:";
 }
 
-/// <summary>A timer of a flow: after <see cref="AfterHours"/> in <see cref="Status"/> (again every <see cref="RepeatHours"/>), notify the roles or take the
-/// transition.</summary>
-public sealed record FlowTimer(string Status, int AfterHours, int? RepeatHours, IReadOnlyList<string> Roles, JsonObject? Text, string? Transition)
+/// <summary>A timer of a flow: the rows of <see cref="Where"/> take <see cref="Transition"/> (<c>param:cutoff</c>: the day of <see cref="AgeSetting"/>).</summary>
+public sealed record FlowTimer(JsonObject Where, string Transition)
 {
-    /// <summary>A timer over rows instead of a status: the rows of this where take the transition (<c>param:cutoff</c>: the day of
-    /// <see cref="AgeSetting"/>).</summary>
-    public JsonObject? Where { get; init; }
-
     /// <summary>The app setting with the age, a whole number of <see cref="AgeUnit"/>; missing or 0 turns the timer off.</summary>
     public string? AgeSetting { get; init; }
     public string AgeUnit { get; init; } = "days";
@@ -215,7 +210,7 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
         try { return EntityJson.Denied(rules, row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal),
             new Dictionary<string, string?>(), user); }
         // fail closed, as a condition
-        catch (ExpressionException) { return EngineText("flow.ruleStepCouldNotWorked"); }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return EngineText("flow.ruleStepCouldNotWorked"); }
     }
 
     /// <summary>The check of the whole route before this step (<see cref="ModelFlowRouting"/>); null for none.</summary>
@@ -232,9 +227,8 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
 
     public bool PerRoleVote { get; init; }
 
-    /// <summary><c>flow</c> when only a record started in this flow (it has a start row: a governed record of the old platform, carried over with its Start
-    /// row, or one created here) may take this step, <c>legacy</c> when only a record that never started (one the old service moved without an instance)
-    /// may.</summary>
+    /// <summary><c>flow</c> when only a record started in this flow (it has a start row) may take this step, <c>legacy</c> when only a record that never
+    /// started may.</summary>
     public string? Lifecycle { get; init; }
 
     /// <summary><c>"inbox": false</c> keeps the step out of My Work (<see cref="ModelInbox"/>).</summary>

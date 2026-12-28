@@ -18,7 +18,7 @@ public static class PermissionSetRoles
         var before = byName.Count;
         foreach (var r in declared)
         {
-            if (Str(r["name"]) is not { } name || !PermissionSetKind.RoleName.IsMatch(name)) continue;
+            if (Str(r["name"]) is not { } name || !PermissionSetPart.RoleName.IsMatch(name)) continue;
             var system = On(r["system"]);
             if (byName.TryGetValue(name.ToUpperInvariant(), out var role))
             {

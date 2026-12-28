@@ -27,7 +27,6 @@
       "adopt": {
         "entity": "LetterRoutingRule",
         "table": { "name": "LetterRoutingRules", "key": "LetterRoutingRuleId" },
-        "same": ["name", "sort-order", "apply-tag", "match-count"],
         "columns": {
           "owner": "OwnerUserId",
           "active": "IsActive",
@@ -143,7 +142,7 @@
           { "key": "applyTagName", "width": 110 },
           { "key": "starLetter", "width": 60 },
           "referToName",
-          { "key": "matchCount", "header": { "en": "Matches", "fa": "تطبیق" }, "width": 80 },
+          { "key": "matchCount", "width": 80 },
           "lastMatchedDate"
         ],
         "buttons": [
@@ -185,7 +184,7 @@
           ],
           "content": [
             { "id": "new", "blocks": [{ "href": "/f/cartable-rule-edit", "text": { "en": "New rule", "fa": "قانون جدید" } }] },
-            { "id": "rules", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "fit": "viewport", "height": 520 } }
+            { "id": "rules", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "height": 520 } }
           ]
         },
         "rows": {

@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "MrsImportRow",
         "table": { "name": "MrsImportRows", "key": "MrsImportRowId" },
-        "same": ["raw-mrs-no", "raw-supplier", "raw-po-no", "result-material-item", "match-status", "review-status"],
         "columns": { "batch": "MrsImportBatchId" },
         "write": false,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }

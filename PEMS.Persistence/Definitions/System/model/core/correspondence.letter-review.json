@@ -10,7 +10,6 @@
       "adopt": {
         "entity": "LetterReview",
         "table": { "name": "LetterReviews", "key": "LetterReviewId" },
-        "same": ["letter", "decision", "comment"],
         "columns": { "reviewer": "ReviewerUserId", "previous-subject": "PreviousSubjectSnapshot", "previous-body": "PreviousBodySnapshot" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

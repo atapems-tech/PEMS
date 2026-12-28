@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "MeetingAttendee",
         "table": { "name": "MeetingAttendees", "key": "MeetingAttendeeId" },
-        "same": ["meeting", "employee", "external-name", "is-required", "attended"],
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -35,6 +34,15 @@
         "buttons": [{ "key": "mark", "label": { "en": "Mark attendance", "fa": "ثبت حضور" }, "url": "/f/meeting-mark-attended/{id}?meetingId={{params.id}}&attended=true" }],
         "buttonsWidth": 160,
         "args": { "id": "attendees" }
+      }
+    },
+    "sources": {
+      "meeting-attendees": {
+        "title": { "fa": "حاضران یک جلسه", "en": "Attendees of a meeting" },
+        "fields": ["external-name", "isRequired", "attended", { "name": "employee", "hidden": true }],
+        "where": { "meeting": "param:id" },
+        "lookups": { "employeeName": "employee.{first-name} {last-name}" },
+        "computed": [{ "name": "name", "expression": "coalesce(row.employeeName, row['external-name'], '-')" }]
       }
     }
   }

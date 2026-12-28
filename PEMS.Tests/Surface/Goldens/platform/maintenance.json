@@ -2602,7 +2602,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -2739,7 +2739,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -3710,11 +3710,11 @@
         "planId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Plan id",
-            "fa": "شناسه‌ی برنامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3749,11 +3749,11 @@
         "planId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Plan id",
-            "fa": "شناسه‌ی برنامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3813,11 +3813,11 @@
         "planId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Plan id",
-            "fa": "شناسه‌ی برنامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3877,11 +3877,11 @@
         "planId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Plan id",
-            "fa": "شناسه‌ی برنامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5165,7 +5165,6 @@
         }
       },
       "permission": "WorkOrder.View",
-      "route": "maintenance-backlog",
       "template": "entity-list",
       "title": {
         "en": "Maintenance backlog",
@@ -5421,7 +5420,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "maintenance-calendar",
       "title": {
         "en": "Maintenance calendar",
         "fa": "تقویم نگهداری"
@@ -5594,7 +5592,6 @@
           }
         }
       },
-      "route": "maintenance-groups",
       "template": "entity-list",
       "title": {
         "en": "Maintenance groups",
@@ -7525,7 +7522,6 @@
         }
       },
       "permission": "MaintenanceMasterData.View",
-      "route": "maintenance-master-data",
       "title": {
         "en": "Maintenance Master Data",
         "fa": "داده‌های پایه‌ی نگهداری"
@@ -7671,7 +7667,6 @@
           }
         }
       },
-      "route": "maintenance-plan-assignments",
       "template": "entity-list",
       "title": {
         "en": "New maintenance plan",
@@ -7981,7 +7976,6 @@
         }
       },
       "permission": "MaintenancePlan.View",
-      "route": "maintenance-plans",
       "title": {
         "en": "Maintenance Plans",
         "fa": "برنامه‌های نگهداری"
@@ -12207,62 +12201,6 @@
     "PUT /api/maintenance/settings/{id}": {
       "kind": "api",
       "runs": "/a/maintenance.settings.save"
-    },
-    "redirect /CmmsOperations/Backlog": {
-      "declared": "/p/maintenance-backlog",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/maintenance-backlog",
-      "kind": "redirect",
-      "sample": "/CmmsOperations/Backlog"
-    },
-    "redirect /MaintenancePlan/Create": {
-      "declared": "/p/maintenance-plan-assignments",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/maintenance-plan-assignments",
-      "kind": "redirect",
-      "sample": "/MaintenancePlan/Create"
-    },
-    "redirect /maintenance-backlog": {
-      "declared": "/p/maintenance-backlog",
-      "definition": "maintenance-backlog",
-      "goesTo": "/p/maintenance-backlog",
-      "kind": "redirect",
-      "sample": "/maintenance-backlog"
-    },
-    "redirect /maintenance-calendar": {
-      "declared": "/p/maintenance-calendar",
-      "definition": "maintenance-calendar",
-      "goesTo": "/p/maintenance-calendar",
-      "kind": "redirect",
-      "sample": "/maintenance-calendar"
-    },
-    "redirect /maintenance-groups": {
-      "declared": "/p/maintenance-groups",
-      "definition": "maintenance-groups",
-      "goesTo": "/p/maintenance-groups",
-      "kind": "redirect",
-      "sample": "/maintenance-groups"
-    },
-    "redirect /maintenance-master-data": {
-      "declared": "/p/maintenance-master-data",
-      "definition": "maintenance-master-data",
-      "goesTo": "/p/maintenance-master-data",
-      "kind": "redirect",
-      "sample": "/maintenance-master-data"
-    },
-    "redirect /maintenance-plan-assignments": {
-      "declared": "/p/maintenance-plan-assignments",
-      "definition": "maintenance-plan-assignments",
-      "goesTo": "/p/maintenance-plan-assignments",
-      "kind": "redirect",
-      "sample": "/maintenance-plan-assignments"
-    },
-    "redirect /maintenance-plans": {
-      "declared": "/p/maintenance-plans",
-      "definition": "maintenance-plans",
-      "goesTo": "/p/maintenance-plans",
-      "kind": "redirect",
-      "sample": "/maintenance-plans"
     }
   },
   "appliers": {},

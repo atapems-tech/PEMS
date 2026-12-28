@@ -5,13 +5,7 @@
   "version": 1,
   "title": { "fa": "ارزیابی ماهانه‌ی نیروی خدماتی", "en": "Service-staff monthly evaluation" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "staff-evaluation",
-      "titleField": "number",
-      "workflow": "approval",
-      "legacy": { "choices": [{ "column": "positionId", "field": "position", "recordType": "services-staff-position", "value": "code" }], "views": ["services-staff-evaluation"] }
-    },
+    "model": { "module": "services", "slug": "staff-evaluation", "titleField": "number" },
     "menu": { "in": "services", "order": 54, "key": "services-staff-evaluation" },
     "fields": [
       { "slug": "number", "maxLength": 30, "numbering": "SE-{jyyyy}-{seq:4}" },

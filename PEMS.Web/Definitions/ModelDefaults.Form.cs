@@ -50,7 +50,7 @@ public static partial class ModelDefaults
                 if (Lines.OptionsOf(f.List) is { } listed) field["optionsFrom"] = listed; else field["options"] = ChoiceOptions(f);
                 break;
             case "text":
-                TextKind(field, f, model);
+                TextKind(field, f);
                 break;
             case "decimal":
                 field["kind"] = "number";
@@ -70,13 +70,11 @@ public static partial class ModelDefaults
         }
     }
 
-    private static void TextKind(JsonObject field, ModelFieldInfo f, string? model)
+    private static void TextKind(JsonObject field, ModelFieldInfo f)
     {
         if (RecordHtml.IsHtml(f.Format))
         {
-            // rich text in the shared editor; pictures go to the model's editor.image action m.x.image (an address /a/{key}) only when images is true
             field["kind"] = "richText";
-            if (f.Images && model is not null) field["uploadUrl"] = "/a/" + model + "." + ImageSuffix;
             return;
         }
         field["kind"] = f.Multiline ? "textArea" : "text";   // a multiline text with a size is a text area too (a note of 1000 characters)

@@ -1193,32 +1193,10 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "failure-mode-catalog",
       "title": {
         "en": "Failure mode catalogue",
         "fa": "کاتالوگ حالت‌های خرابی"
       }
-    },
-    "redirect /FailureModeCatalog/Edit": {
-      "declared": "/f/failure-mode",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/failure-mode",
-      "kind": "redirect",
-      "sample": "/FailureModeCatalog/Edit"
-    },
-    "redirect /FailureModeCatalog/Edit/{id}": {
-      "declared": "/f/failure-mode/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/failure-mode/1",
-      "kind": "redirect",
-      "sample": "/FailureModeCatalog/Edit/1"
-    },
-    "redirect /failure-mode-catalog": {
-      "declared": "/p/failure-mode-catalog",
-      "definition": "failure-mode-catalog",
-      "goesTo": "/p/failure-mode-catalog",
-      "kind": "redirect",
-      "sample": "/failure-mode-catalog"
     }
   },
   "appliers": {},

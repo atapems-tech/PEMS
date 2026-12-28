@@ -1267,7 +1267,6 @@
         "Instance \"t-pending\": the record cannot be read here.": true,
         "Instance \"t-vdr\": the record cannot be read here.": true
       },
-      "route": "discipline-workspace",
       "title": {
         "en": "Discipline workspace",
         "fa": "فضای کاری دیسیپلین"
@@ -1468,40 +1467,11 @@
         }
       },
       "permission": "DisciplineWorkspace.View",
-      "route": "discipline-workspaces",
       "template": "entity-list",
       "title": {
         "en": "Discipline workspaces",
         "fa": "فضای کاری دیسیپلین‌ها"
       }
-    },
-    "redirect /Discipline": {
-      "declared": "/p/discipline-workspaces",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/discipline-workspaces",
-      "kind": "redirect",
-      "sample": "/Discipline"
-    },
-    "redirect /Discipline/Details/{id}": {
-      "declared": "/p/discipline-workspace?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/discipline-workspace?id=1",
-      "kind": "redirect",
-      "sample": "/Discipline/Details/1"
-    },
-    "redirect /discipline-workspace": {
-      "declared": "/p/discipline-workspace",
-      "definition": "discipline-workspace",
-      "goesTo": "/p/discipline-workspace",
-      "kind": "redirect",
-      "sample": "/discipline-workspace"
-    },
-    "redirect /discipline-workspaces": {
-      "declared": "/p/discipline-workspaces",
-      "definition": "discipline-workspaces",
-      "goesTo": "/p/discipline-workspaces",
-      "kind": "redirect",
-      "sample": "/discipline-workspaces"
     }
   },
   "appliers": {},

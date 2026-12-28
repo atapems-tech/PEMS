@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "ConditionPriorityMappings", "key": "ConditionPriorityMappingId" },
-        "same": ["condition", "priority", "is-system-default"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -34,22 +33,11 @@
     },
     "list": {
       "mmd-condition-priorities": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "condition-priority-mapping", "tab": "condition-priorities", "id": "conditionPriorityMappingId" },
         "title": { "en": "Condition to priority mappings", "fa": "نگاشت وضعیت به اولویت" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": ["condition", { "key": "priority" }, { "key": "isActive", "width": 80 }],
         "width": 200,
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-condition-priority-mapping-active?id={conditionPriorityMappingId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-condition-priorities", "idField": "conditionPriorityMappingId" },
         "rows": { "fields": ["condition", "priority", "isActive"], "search": ["condition", "priority"], "sort": ["condition"], "as": { "conditionPriorityMappingId": "id" } }
       }
     },
@@ -77,8 +65,21 @@
           "handler": "record.update",
           "parameters": { "permission": "MaintenanceMasterData.Edit", "required": ["priority"] }
         },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }, { "name": "priority", "required": true, "maxLength": 500 }],
-        "columns": 1
+        "fields": [
+          { "name": "id", "label": { "en": "Condition", "fa": "وضعیت" }, "kind": "select", "optionsFrom": "mmd-conditions-choices", "required": true },
+          { "name": "priority", "required": true, "maxLength": 500 }
+        ],
+        "columns": 1,
+        "reads": {
+          "mmd-conditions-choices": {
+            "title": { "en": "Conditions", "fa": "وضعیت‌ها" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "maintenance.condition-priority",
+            "label": "condition",
+            "activeOnly": false
+          }
+        }
       },
       "mmd-toggle-condition-priority-mapping-active": {
         "use": "maintenance.toggle",

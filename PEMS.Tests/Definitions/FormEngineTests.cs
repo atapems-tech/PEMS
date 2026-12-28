@@ -259,7 +259,7 @@ public sealed class FormEngineTests
     [Fact]
     public void A_form_without_fields_is_valid_only_when_it_has_an_action()
     {
-        var kind = new FormDefinitionKind();
+        var kind = new FormDefinitionPart();
         var withAction = JsonSerializer.Serialize(Form() with { ActionKey = "generate" }, PemsJson.Options);
         var withoutAction = JsonSerializer.Serialize(Form(), PemsJson.Options);
 
@@ -317,7 +317,7 @@ public sealed class FormEngineTests
     [Fact]
     public void A_form_type_takes_the_same_name_check_as_a_component_type()   // SCRUM-936
     {
-        var kind = new FormDefinitionKind();
+        var kind = new FormDefinitionPart();
         string With(string? type) => JsonSerializer.Serialize(Form(F("a")) with { ActionKey = "generate", Variant = type }, PemsJson.Options);
         Assert.Empty(kind.Validate(With("compact"), new DefinitionLimits()));
         Assert.Empty(kind.Validate(With(null), new DefinitionLimits()));

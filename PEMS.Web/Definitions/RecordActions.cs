@@ -199,7 +199,7 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
                 () => EntityJson.Denied(p["deny"], (IReadOnlyDictionary<string, object?>?)null, invocation.Values, denyUser) is { } denied
                     ? ActionOutcome.Refused(RefusalTexts.Fill(denied, RefusalTexts.DenyRoots(null, invocation.Values, denyUser), "values", type: type)) : null,
                 ct, p);
-        // The seeded rows and the effects after the record, in its transaction (the steps' one, else its own); without them the create runs as before
+        // The seeded rows and the effects after the record, in its transaction (the steps' one, else its own)
         var more = RecordSeeds.Has(p) || RecordEffects.Has(p) || RecordLines.Has(p);   // lines
         if (await (more
                 ? RecordTransaction.RunAsync(db, async () => await Create() ?? await RecordSeeds.WriteAsync(services, db, type, p, row, invocation, ct)

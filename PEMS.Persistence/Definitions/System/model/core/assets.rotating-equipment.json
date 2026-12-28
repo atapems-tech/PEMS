@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "RotatingEquipment",
         "table": { "name": "RotatingEquipments", "key": "RotatingEquipmentId" },
-        "same": ["mechanical-equipment", "equipment-type", "flow-rate", "head", "driver-type", "bearing-type", "lubrication-type", "description"],
         "columns": { "speed-rpm": "SpeedRPM", "power-kw": "PowerKW" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
@@ -79,18 +78,8 @@
     },
     "form": {
       "mechanical-equipment-classify-rotating": {
-        "title": { "en": "Classify as rotating equipment", "fa": "ثبت زیررده Rotating" },
-        "openIn": "dialog",
-        "warnOnLeave": true,
-        "save": {
-          "title": { "en": "Classify as rotating", "fa": "ثبت زیررده Rotating" },
-          "success": { "en": "Rotating sub-class recorded.", "fa": "زیررده‌ی Rotating Equipment ثبت شد." },
-          "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}",
-          "handler": "record.save",
-          "key": ["mechanical-equipment"],
-          "onExisting": "update",
-          "map": ["*", "mechanicalEquipmentId"]
-        },
+        "use": "assets.classify",
+        "with": { "kind": "rotating", "Kind": "Rotating" },
         "fields": [
           { "name": "mechanicalEquipmentId", "kind": "number", "label": { "en": "Mechanical equipment id", "fa": "شناسه تجهیز مکانیکی" } },
           { "field": "equipment-type" },

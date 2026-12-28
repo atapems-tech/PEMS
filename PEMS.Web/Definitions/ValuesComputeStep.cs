@@ -62,7 +62,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
                 if (!RecordSql.IsName(name)) errors.InvalidName($"/values/{name}", "A value has a name of letters and digits.");
                 Expression(node, $"/values/{name}", errors);
             }
-        if (parameters?["message"] is { } message) DataSourceDefinitionKind.CheckLabel(message, "/message", errors);
+        if (parameters?["message"] is { } message) DataSourceDefinitionPart.CheckLabel(message, "/message", errors);
         if (parameters?["refuse"] is not { } refuseNode) return;
         if (refuseNode is not JsonArray { Count: > 0 } refuse || refuse.Count > MaxRefusals || refuse.Any(r => r is not JsonObject))
             { errors.WrongType("/refuse", $"refuse is a list of 1 to {MaxRefusals} objects with when and message."); return; }
@@ -87,7 +87,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
             else if (parameters["values"] is JsonObject named && named.ContainsKey(name))
                 errors.Duplicate($"/texts/{name}", $"'{name}' is a value and a text.");
             if (text is not JsonObject) errors.WrongType($"/texts/{name}", "A text is { fa, en }.");
-            else DataSourceDefinitionKind.CheckLabel(text, $"/texts/{name}", errors);
+            else DataSourceDefinitionPart.CheckLabel(text, $"/texts/{name}", errors);
         }
     }
 
@@ -131,7 +131,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
                     .ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal)) : null;
             return ActionOutcome.Done(shown, null, returned);
         }
-        catch (ExpressionException) { return notWorkedOut; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return notWorkedOut; }
     }
 
     private async Task<(Dictionary<string, object?> User, IReadOnlyCollection<string> Permissions)> UserAsync(IReadOnlyList<string> expressions,

@@ -32,11 +32,11 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     public async Task<ReferenceDataApplyResult> ApplyAsync<T>(string payloadJson, ReferenceListBinding<T> binding, CancellationToken ct = default) where T
         : class, new()
     {
-        var errors = new ReferenceDataKind().Validate(payloadJson, new DefinitionLimits());
+        var errors = new ReferenceDataPart().Validate(payloadJson, new DefinitionLimits());
         if (errors.Count > 0) throw new InvalidOperationException($"The reference data list '{binding.ListKey}' is not valid: "
             + string.Join("; ", errors.Select(e => $"{e.Pointer} {e.Message}")));
 
-        var rows = ReferenceDataKind.Rows(payloadJson);
+        var rows = ReferenceDataPart.Rows(payloadJson);
         var names = rows.SelectMany(r => r.Values.Keys).Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal).ToList();
         var table = ListTable<T>.Of(binding, names);
         var (shippedRaw, unresolved, skipped) = await ResolveAsync(rows, names, binding.ListKey, binding.Lookups ?? [], ct);

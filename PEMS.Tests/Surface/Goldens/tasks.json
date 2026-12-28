@@ -3553,7 +3553,6 @@
   "appliers": {},
   "definitions": {
     "menu": [
-      "tasks-menu",
       "tasks.item-model-menu",
       "tasks.meeting-model-menu",
       "tasks.work-space-model-menu"
@@ -4714,19 +4713,7 @@
     }
   },
   "group": "tasks",
-  "menus": {
-    "tasks": {
-      "active": false,
-      "kind": "Section",
-      "order": 610,
-      "rule": "Always",
-      "title": {
-        "en": "Tasks",
-        "fa": "کارها"
-      },
-      "titleKey": "Tasks"
-    }
-  },
+  "menus": {},
   "roles": {
     "(nothing)": {
       "may": {

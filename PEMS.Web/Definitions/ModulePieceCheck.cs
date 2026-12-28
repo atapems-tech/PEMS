@@ -7,7 +7,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>A module is published only while every container that uses its shared pieces or its access (<see cref="ModulePieces"/>) still says something
 /// valid.</summary>
-public sealed class ModulePieceCheck(PEMSDbContext db, IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits) : IDefinitionKeyedCheck
+public sealed class ModulePieceCheck(PEMSDbContext db, IEnumerable<IDefinitionPart> kinds, DefinitionLimits limits) : IDefinitionKeyedCheck
 {
     public string Kind => SharedPieces.Section;
 

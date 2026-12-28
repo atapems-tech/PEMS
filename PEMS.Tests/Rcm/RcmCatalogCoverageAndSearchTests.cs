@@ -26,7 +26,7 @@ public class RcmCatalogCoverageAndSearchTests
         await RcmTestFactory.AddCriticalityAsync(env.Ctx, uncoveredB.EquipmentId, "B");
         await env.AssignAsync(id, new[] { coveredA.EquipmentId }, RcmTestFactory.Actor(5));
         // استراتژی قدیمی تک‌تگی بدون تخصیص، پوشش حساب نمی‌شود (گزارش بر پایه‌ی تخصیص است)
-        env.Ctx.MaintenanceStrategies.Add(new MaintenanceStrategy { EquipmentId = unrated.EquipmentId, StrategyType = "Preventive", Status = "Active", IsActive = true });
+        env.Ctx.Set<MaintenanceStrategy>().Add(new MaintenanceStrategy { EquipmentId = unrated.EquipmentId, StrategyType = "Preventive", Status = "Active", IsActive = true });
         await env.Ctx.SaveChangesAsync();
 
         List<Dictionary<string, object?>> Read(string source) => InMemoryRecordSteps.Rows(env.Ctx, source, new Dictionary<string, string?>());
@@ -65,7 +65,7 @@ public class RcmCatalogCoverageAndSearchTests
             => InMemoryRecordSteps.Rows(env.Ctx, source, new Dictionary<string, string?> { ["equipmentId"] = equipmentId?.ToString(System.Globalization.CultureInfo.InvariantCulture) });
         Assert.Empty(Read("strategy-uncovered-rows"));
 
-        (await env.Ctx.MaintenanceStrategies.SingleAsync()).Status = "Retired";
+        (await env.Ctx.Set<MaintenanceStrategy>().SingleAsync()).Status = "Retired";
         await env.Ctx.SaveChangesAsync();
 
         var open = Assert.Single(Read("strategy-uncovered-rows"));   // an assignment to a retired strategy covers nothing

@@ -101,14 +101,13 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
+          "hidden": true,
+          "kind": "number",
           "label": {
-            "en": "Change set",
-            "fa": "بستهٔ تغییر"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "maxLength": 12,
           "multiple": false,
           "name": "id",
           "ordered": false,
@@ -200,14 +199,13 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
+          "hidden": true,
+          "kind": "number",
           "label": {
-            "en": "Change set",
-            "fa": "بستهٔ تغییر"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "maxLength": 12,
           "multiple": false,
           "name": "id",
           "ordered": false,
@@ -726,7 +724,6 @@
         "Instance \"send-back\": the record cannot be read here.": true,
         "Instance \"undo\": the record cannot be read here.": true
       },
-      "route": "change-set",
       "title": {
         "en": "Change set",
         "fa": "بستهٔ تغییر"
@@ -970,7 +967,6 @@
         }
       },
       "permission": "Definitions.Approve",
-      "route": "change-set-queue",
       "title": {
         "en": "Publish queue",
         "fa": "صف انتشار"
@@ -1344,32 +1340,10 @@
         }
       },
       "permission": "Definitions.View",
-      "route": "change-sets",
       "title": {
         "en": "Change sets",
         "fa": "بسته‌های تغییر"
       }
-    },
-    "redirect /change-set": {
-      "declared": "/p/change-set",
-      "definition": "change-set",
-      "goesTo": "/p/change-set",
-      "kind": "redirect",
-      "sample": "/change-set"
-    },
-    "redirect /change-set-queue": {
-      "declared": "/p/change-set-queue",
-      "definition": "change-set-queue",
-      "goesTo": "/p/change-set-queue",
-      "kind": "redirect",
-      "sample": "/change-set-queue"
-    },
-    "redirect /change-sets": {
-      "declared": "/p/change-sets",
-      "definition": "change-sets",
-      "goesTo": "/p/change-sets",
-      "kind": "redirect",
-      "sample": "/change-sets"
     }
   },
   "appliers": {},

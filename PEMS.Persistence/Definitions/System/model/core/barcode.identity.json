@@ -30,7 +30,6 @@
           "where": { "target-type": "Equipment", "status": "Active" }
         }
       ],
-      "id-and-reason": [{ "name": "id", "kind": "number", "label": { "en": "Barcode id", "fa": "شناسه‌ی بارکد" }, "required": true }, { "name": "reason", "maxLength": 500 }],
       "label": {
         "page": { "size": "custom", "width": 10, "height": 6, "margin": 0.4, "fontSize": 9, "contentPadding": 0 },
         "direction": "ltr",
@@ -54,7 +53,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "BarcodeIdentities", "key": "BarcodeIdentityId" },
-        "same": ["code", "symbology", "target-type", "target-id", "status", "print-count", "disabled-by", "disable-reason", "revoked-by", "revoke-reason"],
         "columns": {
           "generated-by": "CreatedById",
           "last-printed-at": "LastPrintedDate",
@@ -152,12 +150,12 @@
         "permission": "Barcode.View",
         "columns": [
           { "key": "code", "width": 200 },
-          { "key": "symbology", "header": { "en": "Symbology", "fa": "نوع" } },
+          { "key": "symbology", "header": { "en": "Symbology", "fa": "نوع بارکد" } },
           { "key": "targetType", "header": { "en": "Target", "fa": "هدف" }, "width": 130 },
-          { "key": "targetId", "header": { "en": "Target id", "fa": "شناسه" }, "width": 90 },
+          { "key": "targetId", "width": 90 },
           { "key": "status" },
           { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 140, "type": "date" },
-          { "key": "printCount", "header": { "en": "Prints", "fa": "چاپ" }, "width": 80 }
+          { "key": "printCount", "header": { "en": "Prints", "fa": "تعداد چاپ" }, "width": 80 }
         ],
         "width": 110,
         "buttons": [
@@ -176,7 +174,7 @@
                 { "href": "/p/barcode-bulk", "text": { "en": "Generate equipment barcodes in bulk", "fa": "ساخت گروهی بارکد تجهیزات" } }
               ]
             },
-            { "id": "recent", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded" } }
+            { "id": "recent", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {
@@ -236,7 +234,7 @@
                 { "href": "/p/barcodes", "text": { "en": "Back", "fa": "بازگشت" } }
               ]
             },
-            { "id": "candidates", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 50, "selectable": true } }
+            { "id": "candidates", "list": "data-grid", "settings": { "pageSize": 50, "selectable": true } }
           ]
         },
         "rows": {
@@ -329,7 +327,8 @@
             }
           ]
         },
-        "fields": { "use": "id-and-reason" }
+        "record": "id",
+        "fields": [{ "name": "reason", "maxLength": 500 }]
       },
       "barcode-generate": {
         "columns": 1,
@@ -457,7 +456,7 @@
             }
           ]
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Barcode id", "fa": "شناسه‌ی بارکد" }, "required": true }]
+        "record": "id"
       },
       "barcode-replace": {
         "columns": 1,
@@ -516,7 +515,8 @@
             }
           ]
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Barcode id", "fa": "شناسه‌ی بارکد" }, "required": true }, { "field": "symbology", "required": null }]
+        "record": "id",
+        "fields": [{ "field": "symbology", "required": null }]
       },
       "barcode-revoke": {
         "columns": 1,
@@ -540,7 +540,8 @@
             }
           ]
         },
-        "fields": { "use": "id-and-reason" }
+        "record": "id",
+        "fields": [{ "name": "reason", "maxLength": 500 }]
       },
       "barcode-bulk-generate": {
         "columns": 1,
@@ -743,14 +744,6 @@
           }
         ]
       },
-      "barcode-active": {
-        "title": { "en": "Active barcode for a record", "fa": "بارکد فعال رکورد" },
-        "description": { "en": "The active barcode for a target type and record id.", "fa": "بارکد فعال برای نوع هدف و شناسه رکورد." },
-        "permission": "Barcode.View",
-        "source": "barcode-labelled",
-        "args": { "targetType": "param:targetType", "targetId": "param:targetId", "status": "literal:Active" },
-        "stages": [{ "limit": 1 }]
-      },
       "barcode-labels": {
         "title": { "en": "Lines of the barcode labels", "fa": "سطرهای برچسب بارکد" },
         "permission": "Barcode.View",
@@ -822,37 +815,6 @@
             }
           }
         ]
-      },
-      "barcode-resolve-json": {
-        "title": { "en": "Barcode resolution (JSON for the scan fields)", "fa": "نتیجه‌ی بارکد (JSON برای فیلدهای اسکن)" },
-        "permission": "Barcode.View",
-        "kind": "provider",
-        "provider": "rows-json",
-        "source": "barcode-resolution",
-        "args": { "code": "param:code?" },
-        "first": true
-      },
-      "barcode-svg": {
-        "title": { "en": "Barcode image (SVG)", "fa": "تصویر بارکد (SVG)" },
-        "permission": "Barcode.View",
-        "kind": "provider",
-        "provider": "code-image",
-        "source": "barcode-labelled",
-        "args": { "ids": "param:id" },
-        "code": "code",
-        "symbology": "symbology",
-        "format": "svg"
-      },
-      "barcode-png": {
-        "title": { "en": "Barcode image (PNG)", "fa": "تصویر بارکد (PNG)" },
-        "permission": "Barcode.View",
-        "kind": "provider",
-        "provider": "code-image",
-        "source": "barcode-labelled",
-        "args": { "ids": "param:id" },
-        "code": "code",
-        "symbology": "symbology",
-        "format": "png"
       },
       "barcode-label-pdf": {
         "title": { "en": "Barcode label (PDF)", "fa": "برچسب بارکد (PDF)" },

@@ -136,8 +136,7 @@ public static class ModelArrangements
             var columns = Lines.Lines(entry["columns"], n => fields.ListColumn(n, Label(n), entry["width"]), "key");
             if (entry["buttons"] is { } buttons)
                 columns.Add((JsonNode)Lines.ButtonsColumn(entry["buttonsWidth"] ?? 220, Lines.Lines(buttons, Button, "key")));
-            var args = new JsonObject { ["url"] = "/d/" + model, ["viewsKey"] = model, ["columns"] = columns, ["variant"] = "minimal", ["fit"] = "viewport",
-                ["density"] = "compact" };
+            var args = new JsonObject { ["url"] = "/d/" + model, ["viewsKey"] = model, ["columns"] = columns };
             if (entry["new"] is { } label) (args["newUrl"], args["newLabel"]) = (_address + "/new", label.DeepClone());
             return Lines.Over(args, entry["args"] as JsonObject ?? []);
         }

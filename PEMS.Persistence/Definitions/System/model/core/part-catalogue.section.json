@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueSection",
         "table": { "name": "PartCatalogueSections", "key": "SectionId" },
-        "same": ["code", "name-fa", "sort-order", "requires-spare-parts-review", "routing-needs-confirmation"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -74,7 +73,16 @@
           ]
         },
         "columns": 1,
-        "fields": ["id", { "field": "requires-spare-parts-review" }, { "name": "isActive", "kind": "checkbox" }]
+        "record": "id",
+        "fields": [{ "field": "requires-spare-parts-review" }, { "name": "isActive", "kind": "checkbox" }]
+      }
+    },
+    "sources": {
+      "pc-report-sections-filter": {
+        "title": { "en": "Sections", "fa": "بخش‌ها" },
+        "fields": ["code", { "name": "sort-order", "hidden": true }],
+        "sort": ["sort-order", "code"],
+        "where": { "is-active": true }
       }
     }
   }

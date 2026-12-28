@@ -2387,7 +2387,7 @@
           "kind": "switch",
           "label": {
             "en": "Ask before moving to trash",
-            "fa": "پرسش پیش از انتقال به سطل زباله"
+            "fa": "پرسش پیش از سطل زباله"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2628,7 +2628,7 @@
           "kind": "switch",
           "label": {
             "en": "Ask before moving to trash",
-            "fa": "پرسش پیش از انتقال به سطل زباله"
+            "fa": "پرسش پیش از سطل زباله"
           },
           "labelHidden": false,
           "multiple": false,

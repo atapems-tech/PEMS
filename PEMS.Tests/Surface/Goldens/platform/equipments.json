@@ -650,18 +650,10 @@
         "Instance \"k-inactive\": the record cannot be read here.": true,
         "Instance \"k-total\": the record cannot be read here.": true
       },
-      "route": "equipments",
       "title": {
         "en": "Equipment",
         "fa": "تجهیزات"
       }
-    },
-    "redirect /equipments": {
-      "declared": "/p/equipments",
-      "definition": "equipments",
-      "goesTo": "/p/equipments",
-      "kind": "redirect",
-      "sample": "/equipments"
     }
   },
   "appliers": {},

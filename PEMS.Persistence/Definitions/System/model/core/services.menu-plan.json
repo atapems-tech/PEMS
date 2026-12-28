@@ -5,18 +5,7 @@
   "version": 1,
   "title": { "fa": "برنامه‌ی غذایی", "en": "Menu plan" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "menu-plan",
-      "titleField": "menu",
-      "legacy": {
-        "choices": [
-          { "column": "mealId", "field": "meal", "recordType": "services-meal", "value": "code" },
-          { "column": "approvalId", "field": "approval", "recordType": "services-menu-approval", "value": "code" }
-        ],
-        "views": [{ "key": "services-menu-plan", "columns": { "mealName": "meal", "approvalName": "approval" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "menu-plan", "titleField": "menu" },
     "menu": { "in": "services", "order": 31, "key": "services-menu-plan" },
     "fields": [
       { "slug": "menu-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true },

@@ -85,45 +85,42 @@ public static class DefinitionCatalog
         foreach (var (name, line) in properties)
         {
             if (!values.TryGetPropertyValue(name, out var value) || value is null) continue;
-            var target = line;
-            var replaced = false;
-            if (Resolve(line) is JsonObject l && l["select"] is JsonObject select && select["by"]?.ToString() is { Length: > 0 } by
-                && Str(values[by]) is { } chosen
-                && (Loaded.Value["inputs"] as JsonObject)?[select["in"]?.ToString() + chosen] is JsonObject entry)
-            {
-                target = entry;
-                replaced = true;
-            }
+            var chosen = Chosen(line, values);
+            var target = chosen ?? line;
             var inner = false;
-            JsonNode? exact;
-            if (value is JsonArray items && Resolve(target) is JsonObject list && list["items"] is { } item)
-            {
-                JsonObject? each = null;
-                for (var i = 0; i < items.Count; i++)
-                {
-                    var one = false;
-                    var exactItem = Exact(item, items[i], depth + 1, ref one);
-                    if (one) (each ??= new JsonObject())[i.ToString(System.Globalization.CultureInfo.InvariantCulture)] = exactItem?.DeepClone();
-                }
-                exact = target;
-                if (each is not null)
-                {
-                    var listed = (JsonObject)list.DeepClone();
-                    listed["properties"] = each;
-                    exact = listed;
-                    inner = true;
-                }
-            }
-            else exact = Exact(target, value, depth + 1, ref inner);
-            if (!replaced && !inner) continue;
+            var exact = value is JsonArray items && Resolve(target) is JsonObject list && list["items"] is { } item
+                ? ExactItems(target, list, item, items, depth, ref inner) : Exact(target, value, depth + 1, ref inner);
+            if (chosen is null && !inner) continue;
             copy ??= (JsonObject)declared.DeepClone();
             var written = exact?.Parent is null && !ReferenceEquals(exact, target) ? exact : exact?.DeepClone();
-            if (replaced && written is JsonObject w && line is JsonObject own && own["description"] is { } described && !w.ContainsKey("description"))
+            if (chosen is not null && written is JsonObject w && line is JsonObject own && own["description"] is { } described && !w.ContainsKey("description"))
                 w["description"] = described.DeepClone();
             ((JsonObject)copy["properties"]!)[name] = written;
             changed = true;
         }
         return copy ?? schema;
+    }
+
+    // the inputs a line with select takes for the value the document chose; null when it has none
+    private static JsonObject? Chosen(JsonNode? line, JsonObject values)
+        => Resolve(line) is JsonObject l && l["select"] is JsonObject select && select["by"]?.ToString() is { Length: > 0 } by
+            && Str(values[by]) is { } chosen ? (Loaded.Value["inputs"] as JsonObject)?[select["in"]?.ToString() + chosen] as JsonObject : null;
+
+    // a list whose items differ gets a schema for each of those items, by its place
+    private static JsonNode? ExactItems(JsonNode? target, JsonObject list, JsonNode item, JsonArray items, int depth, ref bool changed)
+    {
+        JsonObject? each = null;
+        for (var i = 0; i < items.Count; i++)
+        {
+            var one = false;
+            var exactItem = Exact(item, items[i], depth + 1, ref one);
+            if (one) (each ??= new JsonObject())[i.ToString(System.Globalization.CultureInfo.InvariantCulture)] = exactItem?.DeepClone();
+        }
+        if (each is null) return target;
+        var listed = (JsonObject)list.DeepClone();
+        listed["properties"] = each;
+        changed = true;
+        return listed;
     }
 
     /// <summary>The whole catalog: the root every <c>$ref</c> of a schema is resolved in.</summary>
@@ -150,14 +147,14 @@ public static class DefinitionCatalog
     /// <summary>The schema of a container kind as it is stored (its sections); null for another kind.</summary>
     public static JsonNode? Schema(string kind) => (Loaded.Value["kinds"] as JsonObject)?[kind];
 
-    /// <summary>The schema of the old document of <paramref name="oldKind"/> (record-type, model, workflow, screen, module) that a container gives back as its
-    /// head: each old property with the schema of the place the mapping table keeps it in. Null for a kind no container heads.</summary>
-    public static JsonNode? HeadSchema(string oldKind) => HeadSchemas.GetOrAdd(oldKind, static kind =>
+    /// <summary>The schema of the head the engines read as <paramref name="head"/> (model, workflow, screen, module): each property with the schema of the
+    /// place it stands in. Null for anything else.</summary>
+    public static JsonNode? HeadSchema(string head) => HeadSchemas.GetOrAdd(head, static kind =>
     {
         if ((Loaded.Value["heads"] as JsonObject)?[kind]?.ToString() is not { Length: > 0 } container
             || Schema(container)?["properties"] is not JsonObject sections) return null;
         if (!DefinitionSections.Heads.TryGetValue(kind, out var rows)) return null;
-        if (rows is null) return sections[container]?.DeepClone();   // a screen: every property of its head section is the old screen's
+        if (rows is null) return sections[container]?.DeepClone();
         var properties = new JsonObject();
         foreach (var (name, (section, property)) in rows)
         {
@@ -167,11 +164,10 @@ public static class DefinitionCatalog
         return new JsonObject { ["type"] = "object", ["properties"] = properties };
     });
 
-    /// <summary>The declared schema of the document the editor shows for <paramref name="kind"/>. Null when the catalog declares nothing for it (a form:
-    /// learned from the published definitions).</summary>
-    public static JsonNode? SchemaFor(string kind, JsonObject? document)
-        => document is not null && DefinitionSections.IsContainerKind(kind) && DefinitionSections.IsSectioned(kind, document) ? Schema(kind)
-            : HeadSchema(kind) ?? Specialise((Loaded.Value["documents"] as JsonObject)?[kind], document);
+    /// <summary>The declared schema of the document the editor shows for <paramref name="kind"/>: with <paramref name="stored"/> the definition with all its
+    /// sections, otherwise its head or a part. Null when the catalog declares nothing for it (a form: learned from the published definitions).</summary>
+    public static JsonNode? SchemaFor(string kind, JsonObject? document, bool stored)
+        => (stored ? Schema(kind) : null) ?? HeadSchema(kind) ?? Specialise((Loaded.Value["documents"] as JsonObject)?[kind], document);
 
     /// <summary>A description of the catalog in the language asked: a <c>{ fa, en }</c> map (the language, then en, then fa) or a plain text.</summary>
     public static string? Text(JsonNode? node, string? culture) => node switch

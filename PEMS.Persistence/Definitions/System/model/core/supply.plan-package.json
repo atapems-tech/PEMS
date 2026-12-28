@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "بسته‌ی برنامه‌ی تأمین", "en": "Plan package" },
   "payload": {
-    "model": { "module": "supply", "slug": "plan-package", "titleField": "title", "legacy": true },
+    "model": { "module": "supply", "slug": "plan-package", "titleField": "title" },
     "menu": { "in": "sourcing", "order": 14 },
     "fields": [
       { "slug": "plan", "type": "lookup", "title": { "fa": "برنامه", "en": "Plan" }, "target": "supply.annual-plan", "required": true },
@@ -82,7 +82,7 @@
         "settings": { "pageSize": 25, "height": 360 },
         "columns": [
           "title",
-          { "key": "titleFa", "header": { "fa": "بسته (فارسی)", "en": "Package (fa)" } },
+          { "key": "titleFa", "header": { "en": "Package (fa)", "fa": "بسته (فارسی)" } },
           { "key": "purchaseModelIdName", "header": { "fa": "مدل خرید", "en": "Purchase model" } },
           { "key": "dealLevelIdName", "header": { "fa": "سطح معامله", "en": "Deal level" } },
           { "key": "estimatedValue", "type": "number" },

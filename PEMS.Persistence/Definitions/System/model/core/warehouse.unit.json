@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "MaterialUOMs", "key": "MaterialUOMId" },
-        "same": ["code", "name", "description", "conversion-factor"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -55,27 +54,22 @@
     },
     "form": {
       "uoms": {
+        "use": "warehouse.master-form",
+        "with": { "page": "uoms" },
         "name": { "en": "Create unit of measure", "fa": "ایجاد واحد اندازه‌گیری" },
-        "warnOnLeave": true,
         "create": {
-          "openIn": "dialog",
           "title": { "en": "New unit of measure", "fa": "واحد اندازه‌گیری جدید" },
-          "submitLabel": { "en": "Create", "fa": "ایجاد" },
           "pageTitle": { "en": "Create unit of measure", "fa": "ایجاد واحد اندازه‌گیری" },
-          "save": { "success": { "en": "Unit of measure created.", "fa": "واحد اندازه‌گیری ایجاد شد." }, "redirect": "/p/uoms", "handler": "record.create", "gate": "create" }
+          "save": { "success": { "en": "Unit of measure created.", "fa": "واحد اندازه‌گیری ایجاد شد." } }
         },
         "edit": {
           "title": { "en": "Edit unit of measure", "fa": "ویرایش واحد اندازه‌گیری" },
           "fields": { "code": { "readOnly": true } },
           "save": {
             "title": { "en": "Edit unit of measure", "fa": "ویرایش واحد اندازه‌گیری" },
-            "success": { "en": "Unit of measure saved.", "fa": "واحد اندازه‌گیری ذخیره شد." },
-            "redirect": "/p/uoms",
-            "handler": "record.update",
-            "parameters": { "permission": "InventoryMasterData.Edit", "required": ["name"] }
+            "success": { "en": "Unit of measure saved.", "fa": "واحد اندازه‌گیری ذخیره شد." }
           }
         },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [{ "field": "code", "maxLength": 30 }, "name", { "field": "description", "kind": "textArea", "maxLength": 500 }]
       }
     }

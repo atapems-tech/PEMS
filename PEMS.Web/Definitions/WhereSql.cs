@@ -118,6 +118,6 @@ public static class WhereSql
     {
         if (!ExpressionCompiler.TryCompile(text, out var compiled, out _, ["row"])) return null;
         try { return "(" + compiled.ToSql(n => column(n) is { } c ? (c, false) : null, Clock.Now).Item1 + ")"; }
-        catch (ExpressionException) { return null; }   // the check of the definition says why; here the membership keeps no row
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return null; }   // the membership keeps no row
     }
 }

@@ -11,7 +11,6 @@
       "adopt": {
         "entity": "SimopsConflictStatusHistory",
         "table": { "name": "SimopsConflictStatusHistories", "key": "SimopsConflictStatusHistoryId" },
-        "same": ["simops-conflict", "to-status", "changed-by", "changed-date", "reason"],
         "columns": { "from-status": { "column": "FromStatus", "empty": "" } },
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }

@@ -2687,7 +2687,7 @@
           "kind": "select",
           "label": {
             "en": "Consequence category",
-            "fa": "دسته پیامد"
+            "fa": "دسته‌ی پیامد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2733,11 +2733,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2814,7 +2814,7 @@
           "kind": "text",
           "label": {
             "en": "Rationale",
-            "fa": "توجیه"
+            "fa": "دلیل"
           },
           "labelHidden": false,
           "maxLength": 1000,
@@ -2917,7 +2917,7 @@
           "kind": "select",
           "label": {
             "en": "Consequence category",
-            "fa": "دسته پیامد"
+            "fa": "دسته‌ی پیامد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2963,11 +2963,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3044,7 +3044,7 @@
           "kind": "text",
           "label": {
             "en": "Rationale",
-            "fa": "توجیه"
+            "fa": "دلیل"
           },
           "labelHidden": false,
           "maxLength": 1000,
@@ -3137,11 +3137,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3161,11 +3161,11 @@
         "rcmAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3201,11 +3201,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3225,11 +3225,11 @@
         "rcmAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3265,11 +3265,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3333,11 +3333,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3402,11 +3402,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3454,11 +3454,11 @@
         "rcmDecisionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "RCM decision id",
-            "fa": "شناسه تصمیم RCM"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3495,11 +3495,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3547,11 +3547,11 @@
         "rcmDecisionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "RCM decision id",
-            "fa": "شناسه تصمیم RCM"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3587,11 +3587,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3611,11 +3611,11 @@
         "rcmDecisionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3651,11 +3651,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3675,11 +3675,11 @@
         "rcmDecisionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3754,7 +3754,7 @@
           "kind": "text",
           "label": {
             "en": "Detection method",
-            "fa": "روش تشخیص"
+            "fa": "روش کشف"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -3775,11 +3775,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4065,7 +4065,7 @@
           "kind": "text",
           "label": {
             "en": "Detection method",
-            "fa": "روش تشخیص"
+            "fa": "روش کشف"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -4086,11 +4086,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4337,11 +4337,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4361,11 +4361,11 @@
         "fmeaAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4401,11 +4401,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4425,11 +4425,11 @@
         "fmeaAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4491,11 +4491,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4582,11 +4582,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4647,11 +4647,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4671,11 +4671,11 @@
         "fmeaAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4711,11 +4711,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4735,11 +4735,11 @@
         "fmeaAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4775,11 +4775,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4799,11 +4799,11 @@
         "fmeaAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4839,11 +4839,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4863,11 +4863,11 @@
         "fmeaAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4931,11 +4931,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5077,11 +5077,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5248,11 +5248,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5391,11 +5391,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5481,11 +5481,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5505,11 +5505,11 @@
         "rcmAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5545,11 +5545,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5569,11 +5569,11 @@
         "rcmAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5609,11 +5609,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5633,11 +5633,11 @@
         "rcmAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5673,11 +5673,11 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5697,11 +5697,11 @@
         "rcmAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6430,7 +6430,6 @@
         }
       },
       "permission": "RCMFMEA.View",
-      "route": "rcm-fmea",
       "title": {
         "en": "RCM / FMEA / FMECA dashboard",
         "fa": "داشبورد RCM / FMEA / FMECA"
@@ -8301,32 +8300,10 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "rcm-fmea-class",
       "title": {
         "en": "RCM / FMEA of an equipment class",
         "fa": "RCM / FMEA یک کلاس تجهیز"
       }
-    },
-    "redirect /RcmFmea/ClassDetail/{id}": {
-      "declared": "/p/rcm-fmea-class?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/rcm-fmea-class?id=1",
-      "kind": "redirect",
-      "sample": "/RcmFmea/ClassDetail/1"
-    },
-    "redirect /rcm-fmea": {
-      "declared": "/p/rcm-fmea",
-      "definition": "rcm-fmea",
-      "goesTo": "/p/rcm-fmea",
-      "kind": "redirect",
-      "sample": "/rcm-fmea"
-    },
-    "redirect /rcm-fmea-class": {
-      "declared": "/p/rcm-fmea-class",
-      "definition": "rcm-fmea-class",
-      "goesTo": "/p/rcm-fmea-class",
-      "kind": "redirect",
-      "sample": "/rcm-fmea-class"
     }
   },
   "appliers": {},

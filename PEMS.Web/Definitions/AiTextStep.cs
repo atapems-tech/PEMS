@@ -27,7 +27,7 @@ public sealed class AiTextStep(IServiceScopeFactory scopes) : DefinitionHandler(
             errors.Required("/prompt", $"prompt is the wording (at most {MaxPrompt} characters), with {{value}} for a value of the step.");
         if (parameters["temperature"] is { } t && !(t is JsonValue tv && tv.TryGetValue<double>(out var temperature) && temperature is >= 0 and <= 1))
             errors.Add(new("/temperature", "out-of-range", "Def_Err_Range", "temperature is a number from 0 to 1."));
-        foreach (var name in new[] { "noAnswer", "failure" }) if (parameters[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + name, errors);
+        foreach (var name in new[] { "noAnswer", "failure" }) if (parameters[name] is { } text) DataSourceDefinitionPart.CheckLabel(text, "/" + name, errors);
     }
 
     /// <summary>The prompt with each <c>{value}</c> filled in (a value the step was not given is empty).</summary>

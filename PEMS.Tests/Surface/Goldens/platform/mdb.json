@@ -585,7 +585,7 @@
         "field": "po-id",
         "label": "po-number",
         "model": "documents.mdb",
-        "recordType": "core.purchase-order"
+        "recordType": "supply.purchase-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -619,7 +619,7 @@
         "field": "vendor-id",
         "label": "name",
         "model": "documents.mdb",
-        "recordType": "core.vendor"
+        "recordType": "supply.vendor"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -635,7 +635,7 @@
         "fields": [
           "name"
         ],
-        "recordType": "core.vendor",
+        "recordType": "supply.vendor",
         "where": {
           "is-active": true
         }
@@ -738,8 +738,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Data book",
-            "fa": "کتاب اطلاعات"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -932,8 +932,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Data book",
-            "fa": "کتاب اطلاعات"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1148,7 +1148,7 @@
           "kind": "select",
           "label": {
             "en": "Vendor",
-            "fa": "وندور"
+            "fa": "فروشنده"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1291,7 +1291,7 @@
           "kind": "select",
           "label": {
             "en": "Vendor",
-            "fa": "وندور"
+            "fa": "فروشنده"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1355,8 +1355,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Data book",
-            "fa": "کتاب اطلاعات"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1419,8 +1419,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Data book",
-            "fa": "کتاب اطلاعات"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1948,7 +1948,6 @@
       "problems": {
         "Instance \"mdb-filters\": the filter choices cannot be read here.": true
       },
-      "route": "mdb",
       "title": {
         "en": "Manufacturer data books (MDB)",
         "fa": "کتاب‌های اطلاعات سازنده (MDB)"
@@ -2328,7 +2327,7 @@
               "filterable": true,
               "header": {
                 "en": "Notes",
-                "fa": "یادداشت‌ها"
+                "fa": "توضیحات"
               },
               "hidden": false,
               "hideZero": false,
@@ -2459,7 +2458,7 @@
               "filterable": true,
               "header": {
                 "en": "Notes",
-                "fa": "یادداشت‌ها"
+                "fa": "توضیحات"
               },
               "hidden": false,
               "hideZero": false,
@@ -2593,7 +2592,7 @@
               "filterable": true,
               "header": {
                 "en": "Notes",
-                "fa": "یادداشت‌ها"
+                "fa": "توضیحات"
               },
               "hidden": false,
               "hideZero": false,
@@ -2724,7 +2723,7 @@
               "filterable": true,
               "header": {
                 "en": "Notes",
-                "fa": "یادداشت‌ها"
+                "fa": "توضیحات"
               },
               "hidden": false,
               "hideZero": false,
@@ -2858,7 +2857,7 @@
               "filterable": true,
               "header": {
                 "en": "Notes",
-                "fa": "یادداشت‌ها"
+                "fa": "توضیحات"
               },
               "hidden": false,
               "hideZero": false,
@@ -2989,7 +2988,7 @@
               "filterable": true,
               "header": {
                 "en": "Notes",
-                "fa": "یادداشت‌ها"
+                "fa": "توضیحات"
               },
               "hidden": false,
               "hideZero": false,
@@ -3029,25 +3028,10 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "mdb-details",
       "title": {
         "en": "Manufacturer data book",
         "fa": "کتاب اطلاعات سازنده"
       }
-    },
-    "redirect /mdb": {
-      "declared": "/p/mdb",
-      "definition": "mdb",
-      "goesTo": "/p/mdb",
-      "kind": "redirect",
-      "sample": "/mdb"
-    },
-    "redirect /mdb-details": {
-      "declared": "/p/mdb-details",
-      "definition": "mdb-details",
-      "goesTo": "/p/mdb-details",
-      "kind": "redirect",
-      "sample": "/mdb-details"
     }
   },
   "appliers": {},

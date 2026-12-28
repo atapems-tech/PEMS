@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "GasParameterLimit",
         "table": { "name": "GasParameterLimits", "key": "GasParameterLimitId" },
-        "same": ["parameter", "unit", "min-value", "max-value", "permit-type"],
         "write": true,
         "system": { "use": "permits.system-columns" }
       }

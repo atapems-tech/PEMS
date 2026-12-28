@@ -14,20 +14,6 @@
       "adopt": {
         "entity": "ContractRevision",
         "table": { "name": "ContractRevisions", "key": "ContractRevisionId" },
-        "same": [
-          "contract",
-          "revision-no",
-          "change-type",
-          "previous-value",
-          "new-value",
-          "reason",
-          "change-description",
-          "requested-by",
-          "requested-date",
-          "approved-by",
-          "approved-date",
-          "status"
-        ],
         "write": true,
         "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": null }
       }
@@ -152,7 +138,7 @@
         "fields": [
           { "field": "contract", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number" },
           { "field": "change-type", "required": true },
-          { "field": "new-value", "label": { "en": "New value", "fa": "مبلغ جدید" } },
+          { "field": "new-value", "label": { "en": "New value", "fa": "ارزش جدید" } },
           { "field": "reason", "kind": "text", "required": true, "maxLength": 2000, "span": null },
           { "field": "change-description", "kind": "text", "maxLength": 4000, "span": null }
         ]

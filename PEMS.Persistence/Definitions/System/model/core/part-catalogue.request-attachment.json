@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueRequestAttachment",
         "table": { "name": "PartCatalogueRequestAttachments", "key": "RequestAttachmentId" },
-        "same": ["file-name", "storage-key", "content-type", "file-size", "file-hash", "kind"],
         "columns": { "request": "PartCatalogueRequestId", "uploaded-by": "UploadedByEmployeeId" },
         "system": { "is-active": "IsActive", "created-at": "UploadedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
@@ -55,7 +54,7 @@
         "columns": [
           { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 300 },
           { "key": "kind", "width": 120 },
-          { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100 },
+          { "key": "fileSize", "width": 100 },
           { "key": "uploadedBy", "header": { "en": "By", "fa": "توسط" }, "width": 160 },
           { "key": "uploadedDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "type": "date" }
         ],
@@ -135,7 +134,11 @@
             {
               "as": "up",
               "handler": "file.upload",
-              "parameters": { "field": "file", "profile": "attachment", "folder": "part-catalogue", "maxFileMb": 20, "required": true },
+              "field": "file",
+              "profile": "attachment",
+              "folder": "part-catalogue",
+              "maxFileMb": 20,
+              "required": true,
               "values": {}
             },
             {

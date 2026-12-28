@@ -1105,7 +1105,7 @@
             "on": "id",
             "parent": "contract-id",
             "permission": "PurchaseOrder.View",
-            "recordType": "core.purchase-order"
+            "recordType": "supply.purchase-order"
           },
           {
             "field": "id",
@@ -1113,7 +1113,7 @@
             "name": "tenderId",
             "on": "id",
             "parent": "contract",
-            "recordType": "core.tender"
+            "recordType": "supply.tender"
           },
           {
             "field": "tender-number",
@@ -1121,7 +1121,7 @@
             "name": "tenderNumber",
             "on": "id",
             "parent": "contract",
-            "recordType": "core.tender"
+            "recordType": "supply.tender"
           },
           {
             "field": "package",
@@ -1129,7 +1129,7 @@
             "name": "packageId",
             "on": "id",
             "parent": "contract",
-            "recordType": "core.tender"
+            "recordType": "supply.tender"
           },
           {
             "labelAccess": "grid",
@@ -1137,7 +1137,7 @@
             "name": "packageNumber",
             "on": "id",
             "parent": "contract",
-            "recordType": "core.tender",
+            "recordType": "supply.tender",
             "text": "{package.package-number}"
           }
         ],
@@ -1252,7 +1252,7 @@
             "on": "id",
             "parent": "contract-id",
             "permission": "PurchaseOrder.View",
-            "recordType": "core.purchase-order"
+            "recordType": "supply.purchase-order"
           }
         ],
         "fields": [
@@ -1768,7 +1768,7 @@
           "kind": "number",
           "label": {
             "en": "To value",
-            "fa": "تا مبلغ"
+            "fa": "تا ارزش"
           },
           "labelHidden": false,
           "min": 0,
@@ -1793,7 +1793,7 @@
           "kind": "number",
           "label": {
             "en": "From value",
-            "fa": "از مبلغ"
+            "fa": "از ارزش"
           },
           "labelHidden": false,
           "min": 0,
@@ -1945,7 +1945,7 @@
           "kind": "number",
           "label": {
             "en": "To value",
-            "fa": "تا مبلغ"
+            "fa": "تا ارزش"
           },
           "labelHidden": false,
           "min": 0,
@@ -1970,7 +1970,7 @@
           "kind": "number",
           "label": {
             "en": "From value",
-            "fa": "از مبلغ"
+            "fa": "از ارزش"
           },
           "labelHidden": false,
           "min": 0,
@@ -2088,11 +2088,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2128,11 +2128,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2152,11 +2152,11 @@
         "contractRevisionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Revision id",
-            "fa": "شناسه‌ی بازنگری"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2192,11 +2192,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2216,11 +2216,11 @@
         "contractRevisionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Revision id",
-            "fa": "شناسه‌ی بازنگری"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2281,11 +2281,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2320,11 +2320,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2359,11 +2359,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3052,11 +3052,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3091,11 +3091,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3158,11 +3158,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3333,11 +3333,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3506,11 +3506,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3571,11 +3571,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3692,7 +3692,7 @@
           "kind": "number",
           "label": {
             "en": "New value",
-            "fa": "مبلغ جدید"
+            "fa": "ارزش جدید"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3834,7 +3834,7 @@
           "kind": "number",
           "label": {
             "en": "New value",
-            "fa": "مبلغ جدید"
+            "fa": "ارزش جدید"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3922,11 +3922,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4049,11 +4049,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4148,11 +4148,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4187,11 +4187,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4226,11 +4226,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4265,11 +4265,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4305,11 +4305,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4370,11 +4370,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4567,7 +4567,7 @@
               "filterable": true,
               "header": {
                 "en": "To value",
-                "fa": "تا مبلغ"
+                "fa": "تا ارزش"
               },
               "hidden": false,
               "hideZero": false,
@@ -4584,7 +4584,7 @@
               "filterable": true,
               "header": {
                 "en": "From value",
-                "fa": "از مبلغ"
+                "fa": "از ارزش"
               },
               "hidden": false,
               "hideZero": false,
@@ -4647,7 +4647,6 @@
           }
         }
       },
-      "route": "contract-approval-authority",
       "template": "entity-list",
       "title": {
         "en": "Contract approval authority",
@@ -5283,7 +5282,7 @@
               "filterable": true,
               "header": {
                 "en": "Effective from",
-                "fa": "شروع مؤثر"
+                "fa": "شروع اثر"
               },
               "hidden": false,
               "hideZero": false,
@@ -5300,7 +5299,7 @@
               "filterable": true,
               "header": {
                 "en": "Issued",
-                "fa": "صدور"
+                "fa": "تاریخ صدور"
               },
               "hidden": false,
               "hideZero": false,
@@ -5369,7 +5368,7 @@
               "filterable": true,
               "header": {
                 "en": "Effective from",
-                "fa": "شروع مؤثر"
+                "fa": "شروع اثر"
               },
               "hidden": false,
               "hideZero": false,
@@ -5386,7 +5385,7 @@
               "filterable": true,
               "header": {
                 "en": "Issued",
-                "fa": "صدور"
+                "fa": "تاریخ صدور"
               },
               "hidden": false,
               "hideZero": false,
@@ -5516,7 +5515,7 @@
               "key": "scopeOfWork",
               "label": {
                 "en": "Scope of work",
-                "fa": "محدوده"
+                "fa": "شرح کار"
               },
               "wide": true
             },
@@ -6170,32 +6169,10 @@
         "Instance \"hero\": the record cannot be read here.": true,
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "contract-details",
       "title": {
         "en": "Contract",
         "fa": "قرارداد"
       }
-    },
-    "redirect /Admin/ContractApprovalAuthority/{*rest}": {
-      "declared": "/p/contract-approval-authority",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/contract-approval-authority",
-      "kind": "redirect",
-      "sample": "/Admin/ContractApprovalAuthority"
-    },
-    "redirect /contract-approval-authority": {
-      "declared": "/p/contract-approval-authority",
-      "definition": "contract-approval-authority",
-      "goesTo": "/p/contract-approval-authority",
-      "kind": "redirect",
-      "sample": "/contract-approval-authority"
-    },
-    "redirect /contract-details": {
-      "declared": "/p/contract-details",
-      "definition": "contract-details",
-      "goesTo": "/p/contract-details",
-      "kind": "redirect",
-      "sample": "/contract-details"
     }
   },
   "appliers": {},

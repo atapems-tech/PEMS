@@ -43,7 +43,6 @@
       "adopt": {
         "entity": "EquipmentClass",
         "table": { "name": "EquipmentClasses", "key": "EquipmentClassId" },
-        "same": ["code", "name", "name-fa", "description", "display-order", "is-system-default"],
         "columns": { "parent": "ParentEquipmentClassId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
@@ -72,21 +71,10 @@
     },
     "list": {
       "mmd-equipment-classes": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "equipment-class", "tab": "equipment-classes", "id": "equipmentClassId" },
         "title": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": [{ "key": "code", "width": 130 }, { "key": "name", "width": 260 }, { "key": "nameFa", "width": 300 }, { "key": "isActive", "width": 80 }],
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-equipment-class-active?id={equipmentClassId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-equipment-classes", "idField": "equipmentClassId" },
         "rows": {
           "fields": ["code", "name", "nameFa", "isActive", "displayOrder"],
           "search": ["code", "name", "name-fa"],
@@ -419,20 +407,6 @@
         "asStored": true,
         "as": { "standardReferenceId": "id" }
       },
-      "equipment-maintenance-intelligence": {
-        "title": { "en": "Classification of one equipment", "fa": "طبقه‌بندی یک تجهیز" },
-        "permission": "Equipment.View",
-        "parameters": {
-          "source": "equipment-one",
-          "args": { "id": "param:id" },
-          "maxRows": 50000,
-          "stages": [
-            { "compute": { "equipmentId": "row.id" } },
-            { "join": { "source": "class-all-rows", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClassCode": "code", "equipmentClassName": "name" } } }
-          ],
-          "permission": "Equipment.View"
-        }
-      },
       "equipment-intel-activities": {
         "title": { "en": "Activities the class of an equipment offers", "fa": "فعالیت‌هایی که کلاس تجهیز پیشنهاد می‌دهد" },
         "use": "offered",
@@ -484,84 +458,6 @@
             { "select": { "id": "id", "code": "code", "name": "name", "source": "source" } }
           ],
           "permission": "Equipment.View"
-        }
-      },
-      "cmms-readiness-classes": {
-        "title": { "en": "Class activation backlog", "fa": "بک‌لاگ فعال‌سازی کلاس‌ها" },
-        "permission": "MaintenanceMasterData.View",
-        "parameters": {
-          "source": "class-coverage",
-          "permission": "MaintenanceMasterData.View",
-          "maxRows": 50000,
-          "stages": [
-            { "where": "row.equipmentCount > 0" },
-            {
-              "join": {
-                "source": "class-readiness",
-                "match": { "id": "equipmentClassId" },
-                "columns": ["criticalityReadyCount", "strategyReadyCount", "pmPlanReadyCount", "executionReadyCount"],
-                "default": 0
-              }
-            },
-            {
-              "compute": {
-                "equipmentClassId": "row.id",
-                "basis": "if(row.pmTemplates > 0 or row.failureModes > 0, 1, 0)",
-                "noCriticality": "if(row.criticalityReadyCount == 0, 'yes', '')",
-                "noBasis": "if(row.basis == 0, 'yes', '')",
-                "noStrategy": "if(row.strategyReadyCount == 0 and row.basis == 1, 'yes', '')",
-                "noJobPlan": "if(row.jobPlans == 0, 'yes', '')"
-              }
-            },
-            {
-              "texts": {
-                "noCriticality": { "of": "noCriticality", "texts": { "yes": { "en": "CRITICALITY ASSESSMENT REQUIRED", "fa": "نیازمند ارزیابی بحرانیت" } } },
-                "noBasis": {
-                  "of": "noBasis",
-                  "texts": {
-                    "yes": {
-                      "en": "No defensible basis yet (no PM Template or Failure Mode defined for this class)",
-                      "fa": "هنوز مبنای قابل دفاعی نیست (الگوی PM یا حالت خرابی برای این کلاس تعریف نشده است)"
-                    }
-                  }
-                },
-                "noStrategy": {
-                  "of": "noStrategy",
-                  "texts": {
-                    "yes": {
-                      "en": "STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet",
-                      "fa": "نیازمند استراتژی - مبنای قابل دفاع هست ولی هنوز استراتژی نگهداری ساخته نشده است"
-                    }
-                  }
-                },
-                "noJobPlan": { "of": "noJobPlan", "texts": { "yes": { "en": "JOB_PLAN_REQUIRED", "fa": "نیازمند دستور کار استاندارد" } } }
-              }
-            },
-            {
-              "compute": {
-                "let": {
-                  "first": "if(row.noCriticality == '', '', row.noCriticality + '; ') + if(row.noBasis == '', '', row.noBasis + '; ')",
-                  "last": "if(row.noStrategy == '', '', row.noStrategy + '; ') + if(row.noJobPlan == '', '', row.noJobPlan + '; ')"
-                },
-                "missingList": "let.first + let.last",
-                "missing": "if(len(row.missingList) > 2, left(row.missingList, len(row.missingList) - 2), '')"
-              }
-            },
-            { "sort": ["-basis", "-equipmentCount", "name"] },
-            {
-              "select": {
-                "equipmentClassId": "equipmentClassId",
-                "code": "code",
-                "name": "name",
-                "equipmentCount": "equipmentCount",
-                "criticalityReadyCount": "criticalityReadyCount",
-                "strategyReadyCount": "strategyReadyCount",
-                "pmPlanReadyCount": "pmPlanReadyCount",
-                "executionReadyCount": "executionReadyCount",
-                "missing": "missing"
-              }
-            }
-          ]
         }
       }
     }

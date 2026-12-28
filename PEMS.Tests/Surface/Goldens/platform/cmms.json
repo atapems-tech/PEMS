@@ -1043,7 +1043,6 @@
         "Instance \"wr-pending\": the record cannot be read here.": true,
         "Instance \"wr-total\": the record cannot be read here.": true
       },
-      "route": "cmms-operations",
       "title": {
         "en": "CMMS operations dashboard",
         "fa": "داشبورد عملیات CMMS"
@@ -1309,7 +1308,6 @@
         "Instance \"total\": the record cannot be read here.": true,
         "Instance \"unclassified\": the record cannot be read here.": true
       },
-      "route": "cmms-readiness",
       "title": {
         "en": "CMMS operational readiness",
         "fa": "آمادگی عملیاتی CMMS"
@@ -1497,40 +1495,11 @@
         }
       },
       "permission": "MaintenanceMasterData.View",
-      "route": "cmms-readiness-equipment",
       "template": "entity-list",
       "title": {
         "en": "Equipment readiness",
         "fa": "آمادگی تجهیزات"
       }
-    },
-    "redirect /CmmsReadiness/ClassDetail/{*rest}": {
-      "declared": "/p/cmms-readiness-equipment",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/cmms-readiness-equipment",
-      "kind": "redirect",
-      "sample": "/CmmsReadiness/ClassDetail"
-    },
-    "redirect /cmms-operations": {
-      "declared": "/p/cmms-operations",
-      "definition": "cmms-operations",
-      "goesTo": "/p/cmms-operations",
-      "kind": "redirect",
-      "sample": "/cmms-operations"
-    },
-    "redirect /cmms-readiness": {
-      "declared": "/p/cmms-readiness",
-      "definition": "cmms-readiness",
-      "goesTo": "/p/cmms-readiness",
-      "kind": "redirect",
-      "sample": "/cmms-readiness"
-    },
-    "redirect /cmms-readiness-equipment": {
-      "declared": "/p/cmms-readiness-equipment",
-      "definition": "cmms-readiness-equipment",
-      "goesTo": "/p/cmms-readiness-equipment",
-      "kind": "redirect",
-      "sample": "/cmms-readiness-equipment"
     }
   },
   "appliers": {},

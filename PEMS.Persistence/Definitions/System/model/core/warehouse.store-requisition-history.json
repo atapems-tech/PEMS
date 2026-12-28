@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "StoreRequisitionStatusHistory",
         "table": { "name": "StoreRequisitionStatusHistories", "key": "StoreRequisitionStatusHistoryId" },
-        "same": ["store-requisition", "from-status", "to-status", "changed-by", "changed-date", "reason", "request-key"],
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }

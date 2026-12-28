@@ -45,7 +45,7 @@ public static class RowsUnionList
     {
         try { return condition.EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = new Dictionary<string, object?>(row,
             StringComparer.Ordinal) }, now)); }
-        catch (ExpressionException) { return false; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return false; }
     }
 
     public static IReadOnlyList<GridSort> SortOf(IReadOnlyList<string> names) => names.Select(n => new GridSort(n.TrimStart('-'), n.StartsWith('-'))).ToList();

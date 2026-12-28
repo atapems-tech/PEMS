@@ -645,19 +645,11 @@
           }
         }
       },
-      "route": "departments",
       "template": "entity-list",
       "title": {
         "en": "Departments",
         "fa": "دپارتمان‌ها"
       }
-    },
-    "redirect /departments": {
-      "declared": "/p/departments",
-      "definition": "departments",
-      "goesTo": "/p/departments",
-      "kind": "redirect",
-      "sample": "/departments"
     }
   },
   "appliers": {},

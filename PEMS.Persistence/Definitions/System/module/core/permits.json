@@ -38,27 +38,6 @@
       "the-change": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" },
       "step-of-its-permit": { "warnOnLeave": true, "redirect": "/p/permit-details?id={permitId}" }
     },
-    "contents": {
-      "models": [
-        "permits.competency-requirement",
-        "permits.execution-requirement",
-        "permits.gas-limit",
-        "permits.gas-reading",
-        "permits.gas-test",
-        "permits.gas-test-history",
-        "permits.gas-validity",
-        "permits.gate-decision",
-        "permits.isolation-history",
-        "permits.isolation-point",
-        "permits.permit",
-        "permits.permit-history",
-        "permits.simops-conflict",
-        "permits.simops-history",
-        "permits.simops-rule"
-      ],
-      "flows": ["permits.gas-test", "permits.isolation-point", "permits.permit", "permits.permit-approval", "permits.simops-conflict"],
-      "screens": []
-    },
     "access": {
       "permit-readers": {
         "models": [
@@ -78,40 +57,50 @@
     },
     "permissions": {
       "permits-defaults": {
-        "version": 1,
         "title": { "en": "Default access of permits", "fa": "دسترسی پیش‌فرض مجوزهای کار" },
         "payload": {
           "module": "Permits",
-          "actions": [
-            { "module": "Permit", "roles": ["MaintenanceEngineer"], "actions": ["View", "Create", "Edit", "Submit", "Approve", "Reject", "Cancel"] },
+          "resources": ["ExecutionGate", "GasTest", "LOTO", "Permit", "Simops"],
+          "grants": [
             {
-              "module": "Permit",
-              "roles": ["EngineeringSupervisor"],
-              "actions": ["View", "Create", "Edit", "Submit", "Approve", "Reject", "Issue", "Suspend", "Resume", "Cancel"]
+              "roles": ["EngineeringManager", "EngineeringSupervisor"],
+              "permissions": [
+                "ExecutionGate.StartWork",
+                "GasTest.Invalidate",
+                "LOTO.Verify",
+                "Permit.Issue",
+                "Permit.Resume",
+                "Permit.Suspend",
+                "Simops.AcceptRisk",
+                "Simops.Confirm",
+                "Simops.Resolve"
+              ]
             },
             {
-              "module": "Permit",
-              "roles": ["EngineeringManager"],
-              "actions": ["View", "Create", "Edit", "Submit", "Approve", "Reject", "Issue", "Suspend", "Resume", "Close", "Cancel", "Revoke"]
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager", "Viewer"],
+              "permissions": ["ExecutionGate.View", "GasTest.View", "LOTO.View", "Permit.View", "Simops.View"]
             },
-            { "module": "Permit", "roles": ["QAManager"], "actions": ["View", "Approve", "Reject"] },
-            { "module": "Permit", "roles": ["Viewer"], "actions": ["View"] },
-            { "module": "LOTO", "roles": ["MaintenanceEngineer"], "actions": ["View", "Create", "Isolate", "Deisolate", "Cancel"] },
-            { "module": "LOTO", "roles": ["EngineeringSupervisor", "EngineeringManager"], "actions": ["View", "Create", "Isolate", "Verify", "Deisolate", "Cancel"] },
-            { "module": "LOTO", "roles": ["QAManager", "Viewer"], "actions": ["View"] },
-            { "module": "GasTest", "roles": ["MaintenanceEngineer"], "actions": ["View", "Create"] },
-            { "module": "GasTest", "roles": ["EngineeringSupervisor", "EngineeringManager"], "actions": ["View", "Create", "Invalidate"] },
-            { "module": "GasTest", "roles": ["QAManager", "Viewer"], "actions": ["View"] },
-            { "module": "Simops", "roles": ["MaintenanceEngineer"], "actions": ["View", "Create"] },
-            { "module": "Simops", "roles": ["EngineeringSupervisor", "EngineeringManager"], "actions": ["View", "Create", "Confirm", "Resolve", "AcceptRisk"] },
-            { "module": "Simops", "roles": ["QAManager", "Viewer"], "actions": ["View"] },
-            { "module": "ExecutionGate", "roles": ["MaintenanceEngineer", "QAManager", "Viewer"], "actions": ["View"] },
-            { "module": "ExecutionGate", "roles": ["EngineeringSupervisor", "EngineeringManager"], "actions": ["View", "StartWork"] }
+            {
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"],
+              "permissions": [
+                "GasTest.Create",
+                "LOTO.Cancel",
+                "LOTO.Create",
+                "LOTO.Deisolate",
+                "LOTO.Isolate",
+                "Permit.Cancel",
+                "Permit.Create",
+                "Permit.Edit",
+                "Permit.Submit",
+                "Simops.Create"
+              ]
+            },
+            { "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager"], "permissions": ["Permit.Approve", "Permit.Reject"] },
+            { "roles": ["EngineeringManager"], "permissions": ["Permit.Close", "Permit.Revoke"] }
           ]
         }
       },
       "permit-governance": {
-        "version": 1,
         "title": { "fa": "مجوز کار: تفکیک وظایف", "en": "Permits to work: separation of duties" },
         "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
         "payload": {
@@ -132,44 +121,38 @@
     },
     "seed": {
       "permits-execution-requirement": {
-        "version": 1,
         "title": { "fa": "الزام‌های شروع کار", "en": "Execution requirements" },
         "payload": {
           "list": "permits-execution-requirement",
           "owner": "platform",
           "recordType": "permits.execution-requirement",
           "addMissing": ["permit-type"],
+          "columns": ["key", "permit-type", "require-isolation", "require-gas-test"],
           "rows": [
-            { "key": "confined-space", "values": { "permit-type": "Confined Space", "require-isolation": true, "require-gas-test": true } },
-            { "key": "hot-work", "values": { "permit-type": "Hot Work", "require-isolation": false, "require-gas-test": true } },
-            { "key": "line-breaking", "values": { "permit-type": "Line Breaking", "require-isolation": true, "require-gas-test": true } },
-            { "key": "electrical", "values": { "permit-type": "Electrical", "require-isolation": true, "require-gas-test": false } },
-            { "key": "cold-work", "values": { "permit-type": "Cold Work", "require-isolation": false, "require-gas-test": false } },
-            { "key": "working-at-height", "values": { "permit-type": "Working at Height", "require-isolation": false, "require-gas-test": false } },
-            { "key": "excavation", "values": { "permit-type": "Excavation", "require-isolation": false, "require-gas-test": false } },
-            { "key": "radiography", "values": { "permit-type": "Radiography", "require-isolation": false, "require-gas-test": false } },
-            { "key": "other", "values": { "permit-type": "Other", "require-isolation": false, "require-gas-test": false } }
+            ["confined-space", "Confined Space", true, true],
+            ["hot-work", "Hot Work", false, true],
+            ["line-breaking", "Line Breaking", true, true],
+            ["electrical", "Electrical", true, false],
+            ["cold-work", "Cold Work", false, false],
+            ["working-at-height", "Working at Height", false, false],
+            ["excavation", "Excavation", false, false],
+            ["radiography", "Radiography", false, false],
+            ["other", "Other", false, false]
           ]
         }
       },
       "permits-gas-limit": {
-        "version": 1,
         "title": { "fa": "حد مجاز گازها", "en": "Gas limits" },
         "payload": {
           "list": "permits-gas-limit",
           "owner": "platform",
           "recordType": "permits.gas-limit",
           "addMissing": ["parameter", "permit-type"],
-          "rows": [
-            { "key": "o2", "values": { "parameter": "O2", "unit": "%VOL", "min-value": 19.5, "max-value": 23.5 } },
-            { "key": "lel", "values": { "parameter": "LEL", "unit": "%LEL", "max-value": 10 } },
-            { "key": "h2s", "values": { "parameter": "H2S", "unit": "PPM", "max-value": 10 } },
-            { "key": "co", "values": { "parameter": "CO", "unit": "PPM", "max-value": 35 } }
-          ]
+          "columns": ["key", "parameter", "unit", "min-value", "max-value"],
+          "rows": [["o2", "O2", "%VOL", 19.5, 23.5], ["lel", "LEL", "%LEL", null, 10], ["h2s", "H2S", "PPM", null, 10], ["co", "CO", "PPM", null, 35]]
         }
       },
       "permits-gas-validity": {
-        "version": 1,
         "title": { "fa": "دوره‌ی اعتبار تست گاز", "en": "Validity of gas tests" },
         "payload": {
           "list": "permits-gas-validity",
@@ -180,19 +163,19 @@
         }
       },
       "permits-simops-rule": {
-        "version": 1,
         "title": { "fa": "قواعد تعارض مجوزها", "en": "SIMOPS rules" },
         "payload": {
           "list": "permits-simops-rule",
           "owner": "platform",
           "recordType": "permits.simops-rule",
           "addMissing": ["permit-type-a", "permit-type-b"],
+          "columns": ["key", "permit-type-a", "permit-type-b", "severity"],
           "rows": [
-            { "key": "hot-work-confined-space", "values": { "permit-type-a": "Hot Work", "permit-type-b": "Confined Space", "severity": "High" } },
-            { "key": "hot-work-line-breaking", "values": { "permit-type-a": "Hot Work", "permit-type-b": "Line Breaking", "severity": "High" } },
-            { "key": "hot-work-excavation", "values": { "permit-type-a": "Hot Work", "permit-type-b": "Excavation", "severity": "Medium" } },
-            { "key": "electrical-line-breaking", "values": { "permit-type-a": "Electrical", "permit-type-b": "Line Breaking", "severity": "Medium" } },
-            { "key": "radiography-hot-work", "values": { "permit-type-a": "Radiography", "permit-type-b": "Hot Work", "severity": "High" } }
+            ["hot-work-confined-space", "Hot Work", "Confined Space", "High"],
+            ["hot-work-line-breaking", "Hot Work", "Line Breaking", "High"],
+            ["hot-work-excavation", "Hot Work", "Excavation", "Medium"],
+            ["electrical-line-breaking", "Electrical", "Line Breaking", "Medium"],
+            ["radiography-hot-work", "Radiography", "Hot Work", "High"]
           ]
         }
       }

@@ -12,7 +12,7 @@
         "entity": "PermitExecutionRequirement",
         "table": { "name": "PermitExecutionRequirements", "key": "PermitExecutionRequirementId" },
         "write": true,
-        "columns": { "permit-type": "PermitType", "require-isolation": "RequireIsolationVerified", "require-gas-test": "RequireValidGasTest" },
+        "columns": { "require-isolation": "RequireIsolationVerified", "require-gas-test": "RequireValidGasTest" },
         "system": { "use": "permits.system-columns" }
       }
     },

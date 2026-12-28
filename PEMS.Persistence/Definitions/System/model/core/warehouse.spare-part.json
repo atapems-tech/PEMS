@@ -43,7 +43,6 @@
       "adopt": {
         "entity": "SparePart",
         "table": { "name": "SpareParts", "key": "SparePartId" },
-        "same": ["part-number", "part-name", "manufacturer", "storage-location", "quantity-on-hand", "reorder-point", "description", "min-stock-level", "model", "unit"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -156,7 +155,7 @@
           { "field": "storage-location", "kind": "text", "maxLength": 200, "span": null },
           { "field": "quantity-on-hand", "min": 0 },
           { "field": "min-stock-level", "min": 0 },
-          { "field": "reorder-point", "label": { "en": "Reorder point", "fa": "نقطه‌ی سفارش مجدد" }, "min": 0 },
+          { "field": "reorder-point", "min": 0 },
           { "field": "description", "kind": "textArea", "maxLength": 1000 }
         ]
       }

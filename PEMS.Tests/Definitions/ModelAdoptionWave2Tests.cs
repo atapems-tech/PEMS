@@ -112,12 +112,11 @@ public sealed class ModelAdoptionWave2Tests
         Assert.True(ModelAdoptions.LacksActive(type));
         // the derived active switch is not offered
         Assert.Contains(ModelDerivedOff.Toggle, ModelDerivedOff.Of(JsonNode.Parse(Note(NoActive))!.AsObject()));
-        // a toggle and a deactivating delete are refused at the start check; a hard delete and a toggle of another bool field are not
+        // a toggle and a deactivating delete are refused at the start check; a hard delete is not
         var types = new Dictionary<string, RecordType> { [type.Key] = type };
         Assert.Contains("not-applicable", RecordSchemaApplier.NotApplicable("record.toggle", new JsonObject { ["recordType"] = type.Key }, types));
         Assert.Contains("not-applicable", RecordSchemaApplier.NotApplicable("record.delete", new JsonObject { ["recordType"] = type.Key, ["deactivate"] = true }, types));
         Assert.Null(RecordSchemaApplier.NotApplicable("record.delete", new JsonObject { ["recordType"] = type.Key }, types));
-        Assert.Null(RecordSchemaApplier.NotApplicable("record.toggle", new JsonObject { ["recordType"] = type.Key, ["field"] = "done" }, types));
         // the refusal a user reads has both languages
         Assert.Contains("active column", ModelAdoptions.NoActive.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")), StringComparison.Ordinal);
         Assert.Contains("ستون فعال", ModelAdoptions.NoActive.Resolve(System.Globalization.CultureInfo.GetCultureInfo("fa")), StringComparison.Ordinal);

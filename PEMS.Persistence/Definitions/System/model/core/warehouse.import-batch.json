@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "MrsImportBatches", "key": "MrsImportBatchId" },
-        "same": ["source-file-name", "source-sheet", "status", "total-rows", "import-date"],
         "write": false,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -43,7 +42,7 @@
         "settings": { "pageSize": 25, "height": 520 },
         "columns": [
           { "key": "sourceFileName", "width": 240 },
-          { "key": "sourceSheet", "header": { "en": "Sheet", "fa": "شیت" }, "width": 120 },
+          { "key": "sourceSheet", "width": 120 },
           { "key": "status", "width": 120 },
           { "key": "totalRows", "width": 90 },
           { "key": "newCount", "header": { "en": "New", "fa": "جدید" }, "width": 80, "type": "number" },

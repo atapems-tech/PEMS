@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "چک‌لیست آبدارخانه", "en": "Pantry checklist" },
   "payload": {
-    "model": { "module": "services", "slug": "pantry-checklist", "titleField": "pantry", "legacy": { "views": ["services-pantry-checklist"] } },
+    "model": { "module": "services", "slug": "pantry-checklist", "titleField": "pantry" },
     "menu": { "in": "services", "order": 52, "key": "services-pantry-checklist" },
     "fields": [
       { "slug": "period", "title": { "fa": "ماه (yyyy-mm)", "en": "Month (yyyy-mm)" }, "maxLength": 7, "required": true },

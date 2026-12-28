@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "TransmittalRecipient",
         "table": { "name": "TransmittalRecipients", "key": "TransmittalRecipientId" },
-        "same": ["transmittal", "name", "recipient-type", "organization", "response-required", "acknowledged-at", "acknowledged-by", "acknowledgement-note"],
         "write": true,
         "system": { "use": "documents.system-columns" }
       }
@@ -151,9 +150,9 @@
           ]
         },
         "columns": 2,
+        "record": "recipientId",
         "fields": [
           { "field": "transmittal", "name": "id", "kind": "number", "hidden": true, "optionsFrom": null },
-          { "name": "recipientId", "kind": "number", "label": { "en": "Recipient", "fa": "گیرنده" }, "required": true, "hidden": true },
           { "name": "note", "label": { "en": "Note", "fa": "یادداشت" } }
         ]
       }

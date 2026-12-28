@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "امتیاز پیشنهاد", "en": "Suggestion score" },
   "payload": {
-    "model": { "module": "km", "slug": "suggestion-score", "titleField": "comment", "legacy": true },
+    "model": { "module": "km", "slug": "suggestion-score", "titleField": "comment" },
     "fields": [
       { "slug": "suggestion", "type": "lookup", "title": { "fa": "پیشنهاد", "en": "Suggestion" }, "required": true, "target": "km.suggestion" },
       { "slug": "criterion", "type": "lookup", "required": true, "target": "km.criterion" },
@@ -54,7 +54,6 @@
     },
     "components": {
       "km-suggestion-score-grid": {
-        "version": 1,
         "title": { "fa": "امتیاز معیارها", "en": "Criteria scores" },
         "payload": {
           "parameters": { "asked": { "type": "string" } },

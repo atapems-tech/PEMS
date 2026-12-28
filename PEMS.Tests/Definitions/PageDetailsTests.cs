@@ -7,13 +7,12 @@ public class PageDetailsTests
 {
     private const string List = """{"layout":"list-page","template":"entity-list","args":{"id":"things"},"details":{"title":{"en":"Thing","fa":"مورد"},"payload":{"layout":"detail-page","route":"things-details","regions":{}}}}""";
 
-    private static RoutedDefinitionStore Routed(params PublishedDefinition[] all)
-        => new(new DefinitionOwnership(), new Dictionary<DefinitionOwner, IDefinitionStore> { [DefinitionOwner.Database] = new Store(all) });
+    private static PageDetailsStore Over(params PublishedDefinition[] all) => new(new Store(all));
 
     [Fact]
     public async Task A_details_page_that_is_not_stored_is_served_from_its_list_page()
     {
-        var store = Routed(new PublishedDefinition("page", "things", "core", 3, List, "h1", "{}"));
+        var store = Over(new PublishedDefinition("page", "things", "core", 3, List, "h1", "{}"));
         var details = await store.GetPublishedAsync("page", "things-details");
         Assert.NotNull(details);
         Assert.Equal("things-details", details!.Key);
@@ -27,7 +26,7 @@ public class PageDetailsTests
     public async Task A_stored_details_page_wins_over_the_block()
     {
         var stored = new PublishedDefinition("page", "things-details", "core", 1, """{"layout":"detail-page","regions":{}}""", "h2");
-        var store = Routed(new PublishedDefinition("page", "things", "core", 3, List, "h1"), stored);
+        var store = Over(new PublishedDefinition("page", "things", "core", 3, List, "h1"), stored);
         Assert.Same(stored, await store.GetPublishedAsync("page", "things-details"));
         Assert.Single(await store.ListPublishedAsync("page"), d => d.Key == "things-details");
     }
@@ -35,7 +34,7 @@ public class PageDetailsTests
     [Fact]
     public async Task Without_a_block_or_a_list_page_there_is_no_details_page()
     {
-        var store = Routed(new PublishedDefinition("page", "things", "core", 1, """{"layout":"list-page","regions":{}}""", "h1"));
+        var store = Over(new PublishedDefinition("page", "things", "core", 1, """{"layout":"list-page","regions":{}}""", "h1"));
         Assert.Null(await store.GetPublishedAsync("page", "things-details"));
         Assert.Null(await store.GetPublishedAsync("page", "others-details"));
         Assert.Null(await store.GetPublishedAsync("form", "things-details"));

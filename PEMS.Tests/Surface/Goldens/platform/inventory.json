@@ -376,7 +376,7 @@
               "filterable": true,
               "header": {
                 "en": "On hand",
-                "fa": "موجودی"
+                "fa": "موجود"
               },
               "hidden": false,
               "hideZero": false,
@@ -393,7 +393,7 @@
               "filterable": true,
               "header": {
                 "en": "Reorder point",
-                "fa": "نقطه سفارش"
+                "fa": "نقطه‌ی سفارش"
               },
               "hidden": false,
               "hideZero": false,
@@ -609,7 +609,6 @@
         "Instance \"t-stock\": the record cannot be read here.": true,
         "Instance \"t-warehouses\": the record cannot be read here.": true
       },
-      "route": "inventory",
       "title": {
         "en": "Inventory Dashboard",
         "fa": "داشبورد موجودی"
@@ -838,7 +837,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "inventory-ledger",
       "title": {
         "en": "Inventory Transaction Ledger",
         "fa": "دفتر کل تراکنش‌های موجودی"
@@ -1313,32 +1311,10 @@
         }
       },
       "permission": "InventoryMasterData.View",
-      "route": "inventory-master-data",
       "title": {
         "en": "Inventory Master Data",
         "fa": "اطلاعات پایه موجودی"
       }
-    },
-    "redirect /Warehouse/InventoryTransaction/{*rest}": {
-      "declared": "/p/inventory-ledger",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/inventory-ledger",
-      "kind": "redirect",
-      "sample": "/Warehouse/InventoryTransaction"
-    },
-    "redirect /inventory-ledger": {
-      "declared": "/p/inventory-ledger",
-      "definition": "inventory-ledger",
-      "goesTo": "/p/inventory-ledger",
-      "kind": "redirect",
-      "sample": "/inventory-ledger"
-    },
-    "redirect /inventory-master-data": {
-      "declared": "/p/inventory-master-data",
-      "definition": "inventory-master-data",
-      "goesTo": "/p/inventory-master-data",
-      "kind": "redirect",
-      "sample": "/inventory-master-data"
     }
   },
   "appliers": {},

@@ -1043,7 +1043,7 @@
       "kind": "data-source",
       "parameters": {
         "add": {
-          "articleUrl": "/Help/Article?code={code|url}",
+          "articleUrl": "/p/help-article-view?code={code|url}",
           "languageCode": "$language"
         },
         "fields": {
@@ -4893,7 +4893,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "help",
       "title": {
         "en": "Help Center",
         "fa": "مرکز راهنما"
@@ -5128,7 +5127,6 @@
           }
         }
       },
-      "route": "help-admin",
       "template": "entity-list",
       "title": {
         "en": "Help administration",
@@ -5392,7 +5390,6 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "help-article-view",
       "title": {
         "en": "Help article",
         "fa": "مقاله‌ی راهنما"
@@ -5525,7 +5522,6 @@
           }
         }
       },
-      "route": "help-history",
       "template": "entity-list",
       "title": {
         "en": "Help article history",
@@ -5779,7 +5775,6 @@
           }
         }
       },
-      "route": "help-standards",
       "template": "entity-list",
       "title": {
         "en": "Standards matrix",
@@ -5950,7 +5945,6 @@
           }
         }
       },
-      "route": "help-visuals",
       "template": "entity-list",
       "title": {
         "en": "Help visuals",
@@ -7108,90 +7102,6 @@
     "GET /api/help/visual/{id}": {
       "kind": "api",
       "runs": "/d/help.visual"
-    },
-    "redirect /Admin/Help/History/{*rest}": {
-      "declared": "/p/help-history",
-      "definition": "help-old-addresses",
-      "goesTo": "/p/help-admin",
-      "kind": "redirect",
-      "sample": "/Admin/Help/History"
-    },
-    "redirect /Admin/Help/StandardMatrix/{*rest}": {
-      "declared": "/p/help-standards",
-      "definition": "help-old-addresses",
-      "goesTo": "/p/help-admin",
-      "kind": "redirect",
-      "sample": "/Admin/Help/StandardMatrix"
-    },
-    "redirect /Admin/Help/{*rest}": {
-      "declared": "/p/help-admin",
-      "definition": "help-old-addresses",
-      "goesTo": "/p/help-admin",
-      "kind": "redirect",
-      "sample": "/Admin/Help"
-    },
-    "redirect /Help/Article": {
-      "declared": "/p/help-article-view",
-      "definition": "help-old-addresses",
-      "goesTo": "/p/help-article-view",
-      "kind": "redirect",
-      "sample": "/Help/Article"
-    },
-    "redirect /Help/Article/{code}": {
-      "declared": "/p/help-article-view?code={code}",
-      "definition": "help-old-addresses",
-      "goesTo": "/p/help-article-view?code=1",
-      "kind": "redirect",
-      "sample": "/Help/Article/1"
-    },
-    "redirect /Help/Category/{id}": {
-      "declared": "/p/help?categoryId={id}",
-      "definition": "help-old-addresses",
-      "goesTo": "/p/help?categoryId=1",
-      "kind": "redirect",
-      "sample": "/Help/Category/1"
-    },
-    "redirect /help": {
-      "declared": "/p/help",
-      "definition": "help",
-      "goesTo": "/p/help",
-      "kind": "redirect",
-      "sample": "/help"
-    },
-    "redirect /help-admin": {
-      "declared": "/p/help-admin",
-      "definition": "help-admin",
-      "goesTo": "/p/help-admin",
-      "kind": "redirect",
-      "sample": "/help-admin"
-    },
-    "redirect /help-article-view": {
-      "declared": "/p/help-article-view",
-      "definition": "help-article-view",
-      "goesTo": "/p/help-article-view",
-      "kind": "redirect",
-      "sample": "/help-article-view"
-    },
-    "redirect /help-history": {
-      "declared": "/p/help-history",
-      "definition": "help-history",
-      "goesTo": "/p/help-history",
-      "kind": "redirect",
-      "sample": "/help-history"
-    },
-    "redirect /help-standards": {
-      "declared": "/p/help-standards",
-      "definition": "help-standards",
-      "goesTo": "/p/help-standards",
-      "kind": "redirect",
-      "sample": "/help-standards"
-    },
-    "redirect /help-visuals": {
-      "declared": "/p/help-visuals",
-      "definition": "help-visuals",
-      "goesTo": "/p/help-visuals",
-      "kind": "redirect",
-      "sample": "/help-visuals"
     }
   },
   "appliers": {},
@@ -7237,7 +7147,6 @@
       "help-visual"
     ],
     "menu": [
-      "help-menu",
       "help.article-model-menu"
     ],
     "model": [
@@ -7270,9 +7179,6 @@
       "help-standards",
       "help-troubleshooting",
       "help-visuals"
-    ],
-    "route": [
-      "help-old-addresses"
     ]
   },
   "facts": {
@@ -7490,17 +7396,6 @@
       },
       "titleKey": "Help Administration",
       "url": "/p/help-admin"
-    },
-    "help": {
-      "active": false,
-      "kind": "Section",
-      "order": 990,
-      "rule": "Always",
-      "title": {
-        "en": "Help",
-        "fa": "راهنما"
-      },
-      "titleKey": "Help"
     }
   },
   "roles": {

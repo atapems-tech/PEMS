@@ -673,19 +673,11 @@
           }
         }
       },
-      "route": "license",
       "template": "entity-list",
       "title": {
         "en": "Licence",
         "fa": "مجوز"
       }
-    },
-    "redirect /license": {
-      "declared": "/p/license",
-      "definition": "license",
-      "goesTo": "/p/license",
-      "kind": "redirect",
-      "sample": "/license"
     }
   },
   "appliers": {},

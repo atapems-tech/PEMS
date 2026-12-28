@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "اقدام", "en": "Action" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "action", "titleField": "title", "legacy": true },
+    "model": { "module": "corp-strategy", "slug": "action", "titleField": "title" },
     "menu": {
       "links": [
         { "in": "corp-strategy", "order": 43, "key": "corp-strategy-action-link", "page": "corp-strategy-action" },
@@ -153,17 +153,17 @@
             { "id": "action-step", "component": "def:corp-strategy-action-step-grid", "inputs": { "asked": "?f.actionId={{params.id|url}}" } },
             {
               "id": "action-step-new",
-              "blocks": [{ "href": "/f/corp-strategy-action-step?actionId={{params.id|url}}", "text": { "fa": "جدید: گام اقدام", "en": "New: Action step" } }]
+              "blocks": [{ "href": "/f/corp-strategy-action-step?action={{params.id|url}}", "text": { "fa": "جدید: گام اقدام", "en": "New: Action step" } }]
             },
             { "id": "action-cost", "component": "def:corp-strategy-action-cost-grid", "inputs": { "asked": "?f.actionId={{params.id|url}}" } },
             {
               "id": "action-cost-new",
-              "blocks": [{ "href": "/f/corp-strategy-action-cost?actionId={{params.id|url}}", "text": { "fa": "جدید: هزینه‌ی اقدام", "en": "New: Action cost line" } }]
+              "blocks": [{ "href": "/f/corp-strategy-action-cost?action={{params.id|url}}", "text": { "fa": "جدید: هزینه‌ی اقدام", "en": "New: Action cost line" } }]
             },
             { "id": "action-component", "component": "def:corp-strategy-action-component-grid", "inputs": { "asked": "?f.actionId={{params.id|url}}" } },
             {
               "id": "action-component-new",
-              "blocks": [{ "href": "/f/corp-strategy-action-component?actionId={{params.id|url}}", "text": { "fa": "جدید: جزء اقدام", "en": "New: Action component" } }]
+              "blocks": [{ "href": "/f/corp-strategy-action-component?action={{params.id|url}}", "text": { "fa": "جدید: جزء اقدام", "en": "New: Action component" } }]
             }
           ]
         }

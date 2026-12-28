@@ -5,15 +5,7 @@
   "version": 1,
   "title": { "fa": "مسیر آژانس", "en": "Taxi route leg" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "taxi-leg",
-      "titleField": "destination",
-      "legacy": {
-        "choices": [{ "column": "legId", "field": "leg", "recordType": "services-route-leg", "value": "code" }],
-        "views": [{ "key": "services-taxi-leg", "columns": { "legName": "leg" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "taxi-leg", "titleField": "destination" },
     "fields": [
       { "slug": "taxi-request", "type": "lookup", "title": { "fa": "درخواست آژانس", "en": "Taxi request" }, "required": true, "target": "services.taxi-request" },
       {
@@ -52,12 +44,6 @@
     },
     "actions": {
       "services.taxi-leg.create": { "title": { "fa": "افزودن مسیر", "en": "Add a route leg" }, "description": null, "redirectBack": true },
-      "services.taxi-leg.delete": {
-        "title": { "fa": "حذف مسیر", "en": "Delete a route leg" },
-        "description": null,
-        "confirm": { "fa": "این مسیر حذف شود؟", "en": "Delete this leg?" },
-        "redirectBack": true
-      },
       "services.taxi-leg.edit": { "title": { "fa": "ویرایش مسیر", "en": "Edit a route leg" }, "description": null, "redirectBack": true }
     }
   }

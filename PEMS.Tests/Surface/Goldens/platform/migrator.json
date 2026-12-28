@@ -443,19 +443,11 @@
         }
       },
       "permission": "Definitions.Create",
-      "route": "migrator-history",
       "template": "entity-list",
       "title": {
         "en": "Migrator center history",
         "fa": "تاریخچه مرکز مهاجرت"
       }
-    },
-    "redirect /migrator-history": {
-      "declared": "/p/migrator-history",
-      "definition": "migrator-history",
-      "goesTo": "/p/migrator-history",
-      "kind": "redirect",
-      "sample": "/migrator-history"
     }
   },
   "appliers": {},

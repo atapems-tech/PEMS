@@ -17,7 +17,6 @@ LIST_PAGE = "def:entity-list"
 TITLED = "def:related-table"
 FILTERS = "page-filters"
 TABLE = "table"   # the property of a list that is no page: the component it is shown with, where a page names it (`def:<key>`)
-LOOK = {"data-grid": {"variant": "embedded", "density": "compact"}}   # the settings of a table that says nothing else
 ROOT = Path(__file__).resolve().parents[2]
 INPUTS = json.loads((ROOT / "PEMS.Application/Definitions/definition-catalog.json").read_text(encoding="utf-8-sig"))["inputs"]
 # the texts a grid heads a known column with

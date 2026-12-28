@@ -1150,7 +1150,7 @@
               "unit": "unit",
               "warehouse": "warehouse-id"
             },
-            "model": "core.po-line"
+            "model": "supply.po-line"
           },
           "ordered": {
             "add": {
@@ -2475,11 +2475,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Recommendation id",
-            "fa": "شناسه‌ی توصیه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2540,11 +2540,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Recommendation id",
-            "fa": "شناسه‌ی توصیه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2605,11 +2605,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Recommendation id",
-            "fa": "شناسه‌ی توصیه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2670,11 +2670,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Recommendation id",
-            "fa": "شناسه‌ی توصیه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3142,7 +3142,6 @@
         "Instance \"t-run-status\": the record cannot be read here.": true,
         "Instance \"t-run-updated\": the record cannot be read here.": true
       },
-      "route": "replenishment",
       "title": {
         "en": "Replenishment recommendations",
         "fa": "توصیه‌های تأمین"
@@ -3929,25 +3928,10 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "replenishment-details",
       "title": {
         "en": "Replenishment recommendation",
         "fa": "توصیه‌ی تأمین"
       }
-    },
-    "redirect /replenishment": {
-      "declared": "/p/replenishment",
-      "definition": "replenishment",
-      "goesTo": "/p/replenishment",
-      "kind": "redirect",
-      "sample": "/replenishment"
-    },
-    "redirect /replenishment-details": {
-      "declared": "/p/replenishment-details",
-      "definition": "replenishment-details",
-      "goesTo": "/p/replenishment-details",
-      "kind": "redirect",
-      "sample": "/replenishment-details"
     }
   },
   "appliers": {},

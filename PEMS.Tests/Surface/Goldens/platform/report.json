@@ -1343,15 +1343,15 @@
           }
         ],
         "permission": "ProcurementPackage.View",
-        "recordType": "core.bid",
+        "recordType": "supply.bid",
         "where": {
           "tender": {
             "inRows": {
-              "model": "core.tender",
+              "model": "supply.tender",
               "where": {
                 "package": {
                   "inRows": {
-                    "model": "core.procurement-package",
+                    "model": "supply.procurement-package",
                     "where": {
                       "created-at": {
                         "gte": "param:fromDate?",
@@ -1391,7 +1391,7 @@
             "name": "number"
           }
         ],
-        "recordType": "core.procurement-package",
+        "recordType": "supply.procurement-package",
         "sort": [
           "-number"
         ],
@@ -1424,7 +1424,7 @@
             "name": "number"
           }
         ],
-        "recordType": "core.procurement-package",
+        "recordType": "supply.procurement-package",
         "sort": [
           "-number"
         ],
@@ -1464,7 +1464,7 @@
           "$expr": "!isEmpty(row['vendor-name'])",
           "package": {
             "inRows": {
-              "model": "core.procurement-package",
+              "model": "supply.procurement-package",
               "where": {
                 "created-at": {
                   "gte": "param:fromDate?",
@@ -1496,7 +1496,7 @@
           }
         ],
         "months": 12,
-        "recordType": "core.procurement-package",
+        "recordType": "supply.procurement-package",
         "where": {
           "created-at": {
             "gte": "param:fromDate?",
@@ -1527,12 +1527,12 @@
         "where": {
           "id": {
             "inRows": {
-              "model": "core.tender",
+              "model": "supply.tender",
               "take": "contract",
               "where": {
                 "package": {
                   "inRows": {
-                    "model": "core.procurement-package",
+                    "model": "supply.procurement-package",
                     "where": {
                       "created-at": {
                         "gte": "param:fromDate?",
@@ -1569,12 +1569,12 @@
         "where": {
           "contract": {
             "inRows": {
-              "model": "core.tender",
+              "model": "supply.tender",
               "take": "contract",
               "where": {
                 "package": {
                   "inRows": {
-                    "model": "core.procurement-package",
+                    "model": "supply.procurement-package",
                     "where": {
                       "created-at": {
                         "gte": "param:fromDate?",
@@ -1607,16 +1607,16 @@
           }
         ],
         "permission": "ProcurementPackage.View",
-        "recordType": "core.purchase-order",
+        "recordType": "supply.purchase-order",
         "where": {
           "contract-id": {
             "inRows": {
-              "model": "core.tender",
+              "model": "supply.tender",
               "take": "contract",
               "where": {
                 "package": {
                   "inRows": {
-                    "model": "core.procurement-package",
+                    "model": "supply.procurement-package",
                     "where": {
                       "created-at": {
                         "gte": "param:fromDate?",
@@ -1666,7 +1666,7 @@
             "on": "awarded-bid",
             "parent": "bid",
             "permission": "ProcurementPackage.View",
-            "recordType": "core.bid-evaluation",
+            "recordType": "supply.bid-evaluation",
             "where": {
               "evaluation-type": "Technical"
             }
@@ -1679,7 +1679,7 @@
             "on": "awarded-bid",
             "parent": "bid",
             "permission": "ProcurementPackage.View",
-            "recordType": "core.bid-evaluation",
+            "recordType": "supply.bid-evaluation",
             "where": {
               "evaluation-type": "Commercial"
             }
@@ -1732,7 +1732,7 @@
             "on": "contract",
             "parent": "contract-id",
             "permission": "ProcurementPackage.View",
-            "recordType": "core.purchase-order"
+            "recordType": "supply.purchase-order"
           },
           {
             "everyRow": true,
@@ -1799,11 +1799,11 @@
             "label": "name",
             "labelAccess": "grid",
             "name": "winnerVendor",
-            "target": "core.vendor"
+            "target": "supply.vendor"
           }
         ],
         "permission": "ProcurementPackage.View",
-        "recordType": "core.tender",
+        "recordType": "supply.tender",
         "sort": [
           "-id"
         ],
@@ -1844,7 +1844,7 @@
         "where": {
           "package": {
             "inRows": {
-              "model": "core.procurement-package",
+              "model": "supply.procurement-package",
               "where": {
                 "created-at": {
                   "gte": "param:fromDate?",
@@ -1878,7 +1878,7 @@
         "where": {
           "package": {
             "inRows": {
-              "model": "core.procurement-package",
+              "model": "supply.procurement-package",
               "where": {
                 "created-at": {
                   "gte": "param:fromDate?",
@@ -1908,11 +1908,11 @@
           }
         ],
         "permission": "ProcurementPackage.View",
-        "recordType": "core.tender",
+        "recordType": "supply.tender",
         "where": {
           "package": {
             "inRows": {
-              "model": "core.procurement-package",
+              "model": "supply.procurement-package",
               "where": {
                 "created-at": {
                   "gte": "param:fromDate?",
@@ -1957,7 +1957,7 @@
             }
           }
         ],
-        "recordType": "core.procurement-package",
+        "recordType": "supply.procurement-package",
         "where": {
           "created-at": {
             "gte": "param:fromDate?",
@@ -2428,7 +2428,6 @@
         "Instance \"kpi-TotalSpareCost\": the record cannot be read here.": true,
         "Instance \"kpi-TotalWorkOrders\": the record cannot be read here.": true
       },
-      "route": "report-cmms",
       "title": {
         "en": "CMMS / work order report",
         "fa": "گزارش CMMS و دستورکار"
@@ -2693,7 +2692,6 @@
         "Instance \"kpi-TotalLetters\": the record cannot be read here.": true,
         "Instance \"kpi-TotalOutgoing\": the record cannot be read here.": true
       },
-      "route": "report-correspondence",
       "title": {
         "en": "Correspondence reports",
         "fa": "گزارش‌های مکاتبات"
@@ -2911,7 +2909,6 @@
         "Instance \"kpi-RejectedCount\": the record cannot be read here.": true,
         "Instance \"kpi-TotalDocuments\": the record cannot be read here.": true
       },
-      "route": "report-engineering",
       "title": {
         "en": "Engineering documents report",
         "fa": "گزارش مدارک مهندسی"
@@ -3121,7 +3118,6 @@
         "Instance \"ta-TotalTargetQuantity\": the record cannot be read here.": true,
         "Instance \"ta-VarianceQuantity\": the record cannot be read here.": true
       },
-      "route": "report-operations",
       "title": {
         "en": "Operations report",
         "fa": "گزارش عملیات"
@@ -3335,7 +3331,7 @@
               "filterable": true,
               "header": {
                 "en": "Vendor",
-                "fa": "فروشنده"
+                "fa": "تأمین‌کننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -3633,7 +3629,6 @@
         "Instance \"kpi-TotalPurchaseOrders\": the record cannot be read here.": true,
         "Instance \"kpi-TotalTenders\": the record cannot be read here.": true
       },
-      "route": "report-procurement",
       "title": {
         "en": "Procurement report",
         "fa": "گزارش تدارکات"
@@ -3851,95 +3846,10 @@
         "Instance \"kpi-TotalSubmissions\": the record cannot be read here.": true,
         "Instance \"kpi-UnderReviewCount\": the record cannot be read here.": true
       },
-      "route": "report-vdr",
       "title": {
         "en": "VDR report",
         "fa": "گزارش VDR"
       }
-    },
-    "redirect /Report": {
-      "declared": "/p/report-correspondence",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/report-correspondence",
-      "kind": "redirect",
-      "sample": "/Report"
-    },
-    "redirect /Report/Cmms": {
-      "declared": "/p/report-cmms",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/report-cmms",
-      "kind": "redirect",
-      "sample": "/Report/Cmms"
-    },
-    "redirect /Report/Engineering": {
-      "declared": "/p/report-engineering",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/report-engineering",
-      "kind": "redirect",
-      "sample": "/Report/Engineering"
-    },
-    "redirect /Report/Operations": {
-      "declared": "/p/report-operations",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/report-operations",
-      "kind": "redirect",
-      "sample": "/Report/Operations"
-    },
-    "redirect /Report/Procurement": {
-      "declared": "/p/report-procurement",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/report-procurement",
-      "kind": "redirect",
-      "sample": "/Report/Procurement"
-    },
-    "redirect /Report/Vdr": {
-      "declared": "/p/report-vdr",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/report-vdr",
-      "kind": "redirect",
-      "sample": "/Report/Vdr"
-    },
-    "redirect /report-cmms": {
-      "declared": "/p/report-cmms",
-      "definition": "report-cmms",
-      "goesTo": "/p/report-cmms",
-      "kind": "redirect",
-      "sample": "/report-cmms"
-    },
-    "redirect /report-correspondence": {
-      "declared": "/p/report-correspondence",
-      "definition": "report-correspondence",
-      "goesTo": "/p/report-correspondence",
-      "kind": "redirect",
-      "sample": "/report-correspondence"
-    },
-    "redirect /report-engineering": {
-      "declared": "/p/report-engineering",
-      "definition": "report-engineering",
-      "goesTo": "/p/report-engineering",
-      "kind": "redirect",
-      "sample": "/report-engineering"
-    },
-    "redirect /report-operations": {
-      "declared": "/p/report-operations",
-      "definition": "report-operations",
-      "goesTo": "/p/report-operations",
-      "kind": "redirect",
-      "sample": "/report-operations"
-    },
-    "redirect /report-procurement": {
-      "declared": "/p/report-procurement",
-      "definition": "report-procurement",
-      "goesTo": "/p/report-procurement",
-      "kind": "redirect",
-      "sample": "/report-procurement"
-    },
-    "redirect /report-vdr": {
-      "declared": "/p/report-vdr",
-      "definition": "report-vdr",
-      "goesTo": "/p/report-vdr",
-      "kind": "redirect",
-      "sample": "/report-vdr"
     }
   },
   "appliers": {},

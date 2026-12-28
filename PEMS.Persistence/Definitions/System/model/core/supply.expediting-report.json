@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "گزارش پیگیری سفارش", "en": "Expediting report" },
   "payload": {
-    "model": { "module": "supply", "slug": "expediting-report", "titleField": "code", "legacy": true },
+    "model": { "module": "supply", "slug": "expediting-report", "titleField": "code" },
     "menu": { "in": "sourcing", "order": 7 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "EX-{jyyyy}-{seq:4}" },

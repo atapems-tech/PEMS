@@ -289,7 +289,7 @@
               "filterable": true,
               "header": {
                 "en": "Size",
-                "fa": "حجم"
+                "fa": "اندازه"
               },
               "hidden": false,
               "hideZero": false,
@@ -381,18 +381,10 @@
         "Instance \"k-pending\": the record cannot be read here.": true,
         "Instance \"k-processing\": the record cannot be read here.": true
       },
-      "route": "ocr-processing",
       "title": {
         "en": "OCR Processing",
         "fa": "پردازش OCR"
       }
-    },
-    "redirect /ocr-processing": {
-      "declared": "/p/ocr-processing",
-      "definition": "ocr-processing",
-      "goesTo": "/p/ocr-processing",
-      "kind": "redirect",
-      "sample": "/ocr-processing"
     }
   },
   "appliers": {},

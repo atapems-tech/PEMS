@@ -5,16 +5,7 @@
   "version": 1,
   "title": { "fa": "هزینه‌ی ایاب‌وذهاب", "en": "Travel cost claim" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "travel-cost-claim",
-      "titleField": "number",
-      "workflow": "approval",
-      "legacy": {
-        "choices": [{ "column": "travelKindId", "field": "travel-kind", "recordType": "services-travel-kind", "value": "code" }],
-        "views": [{ "key": "services-travel-cost-claim", "columns": { "travelKindName": "travel-kind" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "travel-cost-claim", "titleField": "number" },
     "menu": { "in": "services", "order": 16, "key": "services-travel-cost-claim" },
     "fields": [
       { "slug": "number", "maxLength": 30, "unique": true, "numbering": "TC-{jyyyy}-{seq:4}" },

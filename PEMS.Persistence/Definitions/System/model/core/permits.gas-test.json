@@ -6,12 +6,11 @@
   "title": { "fa": "تست گاز", "en": "Gas test" },
   "description": { "fa": "تست گاز یک مجوز با قرائت‌ها، نتیجه و مدت اعتبار.", "en": "A gas test of a permit with its readings, result and validity." },
   "payload": {
-    "model": { "module": "permits", "slug": "gas-test", "titleField": "location", "workflow": "gas-test" },
+    "model": { "module": "permits", "slug": "gas-test", "titleField": "location" },
     "storage": {
       "adopt": {
         "entity": "GasTest",
         "table": { "name": "GasTests", "key": "GasTestId" },
-        "same": ["permit", "equipment", "functional-location", "location", "tested-at", "instrument-tag", "valid-until", "invalidation-reason"],
         "columns": {
           "tester": "TesterEmployeeId",
           "instrument-calibration-due": "InstrumentCalibrationDueDate",
@@ -47,7 +46,7 @@
         "columns": [
           { "key": "location", "width": 180, "sortable": false, "filterable": false, "header": null },
           { "key": "testedAt", "sortable": false, "filterable": false },
-          { "key": "tester", "header": { "en": "Tester", "fa": "آزمونگر" }, "sortable": false, "filterable": false, "width": null },
+          { "key": "tester", "sortable": false, "filterable": false, "width": null },
           { "key": "readings", "header": { "en": "Readings", "fa": "قرائت‌ها" }, "width": 320, "sortable": false, "filterable": false },
           { "key": "instrument", "width": 120, "sortable": false, "filterable": false, "header": null },
           { "key": "calibrationText", "header": { "en": "Calibration", "fa": "کالیبراسیون" }, "width": 110, "sortable": false, "filterable": false },
@@ -269,11 +268,11 @@
             "as": { "min": "min-value", "max": "max-value" }
           }
         },
+        "record": "permit",
         "fields": [
-          { "field": "permit", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "kind": "number", "optionsFrom": null },
-          { "field": "location", "label": { "en": "Location", "fa": "مکان" }, "maxLength": 300 },
+          { "field": "location", "maxLength": 300 },
           { "field": "tested-at", "label": { "en": "Tested at (yyyy-MM-dd HH:mm)", "fa": "زمان تست (yyyy-MM-dd HH:mm)" }, "kind": "text", "maxLength": 20 },
-          { "field": "instrument-tag", "label": { "en": "Instrument tag", "fa": "تگ ابزار" }, "maxLength": 100 },
+          { "field": "instrument-tag", "maxLength": 100 },
           { "name": "instrumentCalibrationDueDate", "kind": "date", "label": { "en": "Instrument calibration due", "fa": "سررسید کالیبراسیون ابزار" } },
           { "name": "o2", "kind": "number", "label": { "en": "O2", "fa": "O2" }, "required": true },
           { "name": "lel", "kind": "number", "label": { "en": "LEL", "fa": "LEL" }, "required": true },
@@ -299,11 +298,8 @@
           ]
         },
         "success": { "en": "The gas test was invalidated.", "fa": "تست گاز باطل شد." },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Gas test id", "fa": "شناسه‌ی تست گاز" }, "required": true },
-          { "field": "permit", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "kind": "number", "optionsFrom": null },
-          { "name": "reason", "maxLength": 1000, "required": true }
-        ]
+        "record": "permit",
+        "fields": [{ "name": "reason", "maxLength": 1000, "required": true }]
       }
     },
     "shared": {

@@ -24,7 +24,7 @@
               "id": "growth",
               "grid": "/d/definition-growth-grid",
               "inputId": "definition-growth",
-              "settings": { "variant": "minimal", "pageSize": 24, "height": 260, "fit": "viewport" },
+              "settings": { "variant": "minimal", "pageSize": 24, "height": 260 },
               "idField": "month",
               "columns": [
                 { "key": "month", "header": { "en": "Month", "fa": "ماه" }, "width": 120 },
@@ -40,7 +40,7 @@
               "id": "health",
               "grid": "/d/definition-health-grid",
               "inputId": "definition-health",
-              "settings": { "variant": "minimal", "pageSize": 20, "height": 320, "fit": "viewport" },
+              "settings": { "variant": "minimal", "pageSize": 20, "height": 320 },
               "idField": "metric",
               "columns": [
                 { "key": "metric", "header": { "en": "Measure", "fa": "شاخص" }, "width": 200 },
@@ -56,19 +56,16 @@
     },
     "sources": {
       "definition-growth-grid": {
-        "version": 1,
         "title": { "en": "Definition storage growth per month", "fa": "رشد حجم تعریف‌ها در هر ماه" },
         "description": { "en": "The versions and the size added in each month", "fa": "نسخه‌ها و حجمی که در هر ماه افزوده شده است" },
         "payload": { "kind": "grid", "provider": "definition-growth", "permission": "Definitions.View", "parameters": {} }
       },
       "definition-health-grid": {
-        "version": 1,
         "title": { "en": "Definition store health", "fa": "وضعیت ذخیره تعریف‌ها" },
         "description": { "en": "The figures of the definition store, each with a note", "fa": "رقم‌های محل ذخیره تعریف‌ها، هر کدام با یک توضیح" },
         "payload": { "kind": "grid", "provider": "definition-health", "permission": "Definitions.View", "parameters": {} }
       },
       "definition-largest-grid": {
-        "version": 1,
         "title": { "en": "Largest definitions", "fa": "بزرگ‌ترین تعریف‌ها" },
         "description": { "en": "The definitions that take the most space", "fa": "تعریف‌هایی که بیشترین حجم را دارند" },
         "payload": { "kind": "grid", "provider": "definition-largest", "permission": "Definitions.View", "parameters": {} }

@@ -134,7 +134,7 @@ public sealed record RecordSearchTyped(string Type)
         const string at = "/search/mark";
         if (CatalogInputs.Of("search.mark").Fit(node) is not { } mark || Str(mark["when"]) is not { } when)
             { errors.WrongType(at, "search.mark is { when, text }: an expression over row and its word."); return; }
-        DataSourceDefinitionKind.CheckLabel(mark["text"], at + "/text", errors);
+        DataSourceDefinitionPart.CheckLabel(mark["text"], at + "/text", errors);
         try { RecordOrderBy.Check(type, when); }
         catch (Exception ex) when (ex is GridQueryException or PEMS.Application.Expressions.ExpressionException) { errors.Add(new(at + "/when", "invalid",
             "Def_Err_Expression", ex.Message)); }

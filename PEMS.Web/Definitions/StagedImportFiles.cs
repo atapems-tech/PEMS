@@ -38,7 +38,7 @@ public static class StagedImportFiles
         return list;
     }
 
-    /// <summary>The template workbook of a profile: the headers on the row the profile reads them from (<c>header.row</c>, else <c>skipRows</c>, else 1), then
+    /// <summary>The template workbook of a profile: the headers on the row the profile reads them from (<c>header.row</c>, else 1), then
     /// the <c>template.example</c> row (field to value) when given. The sheet is named by <c>sheets.name</c>, else "Import".</summary>
     public static byte[]? Template(JsonObject parameters, IReadOnlyList<StagedImportRelations.Sheet>? references = null)
     {
@@ -160,7 +160,7 @@ public static class StagedImportFiles
     public static TranslatableText StatusText(string status) => Statuses.TryGetValue(status, out var t) ? t : TranslatableText.Literal(status);
 
     private static int HeaderRow(JsonObject p)
-        => WholeNumber((p["header"] as JsonObject)?["row"]) is { } row and >= 1 ? row : WholeNumber(p["skipRows"]) is { } skip and >= 1 ? skip : 1;
+        => WholeNumber((p["header"] as JsonObject)?["row"]) is { } row and >= 1 ? row : 1;
 
     private static string? Text(JsonValue v) =>
         v.TryGetValue<string>(out var s) ? s

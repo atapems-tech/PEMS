@@ -207,7 +207,7 @@ public interface IRecordPhaseAccess
     Task<PhasePage?> PageAsync(string recordType, int recordId, IReadOnlyCollection<string> roles);
 }
 
-public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlService access, RecordTypeRegistry types, EntityCatalog catalog,
+public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlService access, RecordTypeRegistry types,
     IRecordFlowPosition? positions = null, ILoggerFactory? logs = null)
     : IRecordPhaseAccess
 {
@@ -222,12 +222,13 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
     private async Task<State?> StateAsync(RecordType type, RecordPhaseAccess phaseAccess, int id)
     {
         string? stored, status;
-        if (type.Adopt is { } adopt && catalog.Get(adopt.Entity) is { } entity && entity.ClrType.GetProperty(entity.KeyProperty)?.PropertyType == typeof(int)
+        if (type.Adopt is { } adopt && db.Model.GetEntityTypes().FirstOrDefault(t => t.ClrType.Name == adopt.Entity) is { } entity
+            && entity.FindPrimaryKey()?.Properties is [{ ClrType: { } keyType } key] && keyType == typeof(int)
             && (adopt.Values.GetValueOrDefault(phaseAccess.Status)?.Column ?? adopt.Columns.GetValueOrDefault(phaseAccess.Status)) is { } property)
         {
             var read = typeof(RecordPhaseAccessService)
                 .GetMethod(nameof(StatusAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
-            if (await (Task<StoredStatus?>)read.Invoke(null, [db, entity.KeyProperty, property, id])! is not { } row) return null;
+            if (await (Task<StoredStatus?>)read.Invoke(null, [db, key.Name, property, id])! is not { } row) return null;
             stored = row.Value;
             status = adopt.Values.GetValueOrDefault(phaseAccess.Status)?.Values.FirstOrDefault(v => v.Value == stored).Key ?? stored;
         }

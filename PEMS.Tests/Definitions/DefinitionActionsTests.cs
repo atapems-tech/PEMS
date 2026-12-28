@@ -48,7 +48,7 @@ public sealed class DefinitionActionsTests
     [Fact]
     public void A_data_source_is_static_with_translated_items_or_a_registered_provider()
     {
-        var kind = new DataSourceDefinitionKind([new Provider("departments")]);
+        var kind = new DataSourceDefinitionPart([new Provider("departments")]);
         Assert.Empty(kind.Validate("""{"kind":"static","items":[{"value":"a","label":{"fa":"الف","en":"A"}}]}""", Limits));
         Assert.Empty(kind.Validate("""{"kind":"provider","provider":"departments","parameters":{"x":"1"}}""", Limits));
         var codes = kind.Validate("""{"kind":"provider","provider":"ghost"}""", Limits).Select(e => e.Code);
@@ -62,7 +62,7 @@ public sealed class DefinitionActionsTests
     [Fact]
     public void An_action_names_a_registered_handler_and_a_local_redirect()
     {
-        var kind = new ActionDefinitionKind([new Handler("department.create", ActionOutcome.Done())]);
+        var kind = new ActionDefinitionPart([new Handler("department.create", ActionOutcome.Done())]);
         Assert.Empty(kind.Validate("""{"kind":"handler","handler":"department.create","success":{"fa":"شد","en":"Done"},"redirect":"/Department"}""", Limits));
         Assert.Contains("unknown-handler", kind.Validate("""{"kind":"handler","handler":"drop.database"}""", Limits).Select(e => e.Code));
         Assert.Contains("invalid-redirect", kind.Validate("""{"kind":"handler","handler":"department.create","redirect":"https://evil.example"}""", Limits).Select(e => e.Code));

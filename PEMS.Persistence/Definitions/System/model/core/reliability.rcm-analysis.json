@@ -9,17 +9,10 @@
     "fa": "تحلیل نگهداری مبتنی بر قابلیت اطمینان برای یک کلاس تجهیز روی جدول RCMAnalyses، بر پایه‌ی یک تحلیل FMEA همان کلاس."
   },
   "payload": {
-    "model": { "module": "reliability", "slug": "rcm-analysis", "workflow": "rcm-analysis" },
-    "shared": {
-      "class-and-analysis": [
-        { "field": "equipment-class", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" } },
-        { "name": "rcmAnalysisId", "kind": "number", "label": { "en": "Id", "fa": "شناسه" }, "required": true }
-      ]
-    },
+    "model": { "module": "reliability", "slug": "rcm-analysis" },
     "storage": {
       "adopt": {
         "table": { "name": "RCMAnalyses", "key": "RCMAnalysisId" },
-        "same": ["equipment-class", "revision", "prepared-by", "reviewed-by", "approved-by", "approved-at"],
         "columns": {
           "fmea-analysis": "FMEAAnalysisId",
           "state": { "column": "Status", "values": { "draft": "DRAFT", "under-review": "UNDER_REVIEW", "approved": "APPROVED", "superseded": "SUPERSEDED" } }
@@ -48,8 +41,8 @@
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
           "steps": [{ "as": "new", "handler": "record.create", "id": "literal:", "gate": "create", "defaults": { "prepared-by": "$user" } }]
         },
+        "record": "equipment-class",
         "fields": [
-          { "field": "equipment-class", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number" },
           {
             "field": "fmea-analysis",
             "label": { "en": "Based on the approved FMEA", "fa": "بر اساس FMEA تاییدشده" },
@@ -62,20 +55,23 @@
         "use": "reliability.analysis-to-review",
         "with": { "record": "rcmAnalysisId" },
         "title": { "en": "Submit the RCM for review", "fa": "ارسال RCM برای بازبینی" },
-        "fields": [{ "use": "class-and-analysis" }]
+        "record": "equipment-class",
+        "fields": []
       },
       "rcm-approve": {
         "use": "reliability.analysis-approved",
         "with": { "record": "rcmAnalysisId" },
         "title": { "en": "Approve the RCM", "fa": "تأیید RCM" },
         "success": { "en": "RCM approved.", "fa": "RCM تایید شد." },
-        "fields": [{ "use": "class-and-analysis" }]
+        "record": "equipment-class",
+        "fields": []
       },
       "rcm-reject": {
         "use": "reliability.analysis-back-to-draft",
         "with": { "record": "rcmAnalysisId" },
         "title": { "en": "Reject the RCM to draft", "fa": "رد RCM به پیش‌نویس" },
-        "fields": [{ "use": "class-and-analysis" }]
+        "record": "equipment-class",
+        "fields": []
       }
     },
     "sources": {
@@ -96,16 +92,6 @@
         "where": { "equipment-class": "param:id", "is-active": true },
         "sort": ["-revision"],
         "as": { "rcmAnalysisId": "id" }
-      },
-      "rcm-fmea-rcm-analyses": {
-        "title": { "fa": "تحلیل‌های RCM یک کلاس تجهیز", "en": "RCM analyses of an equipment class" },
-        "permission": "RCMFMEA.View",
-        "source": "rcm-analysis-rows",
-        "args": { "id": "param:id" },
-        "stages": [
-          { "compute": { "status": "if(row.state == 'draft', 'DRAFT', row.state == 'under-review', 'UNDER_REVIEW', upper(row.state))" } },
-          { "texts": { "statusText": { "of": "state", "texts": "reliability.rcm-analysis.state" } } }
-        ]
       },
       "rcm-class-rcm-counts": {
         "title": { "en": "RCM analyses per equipment class", "fa": "شمار تحلیل‌های RCM هر کلاس تجهیز" },

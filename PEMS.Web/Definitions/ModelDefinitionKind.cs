@@ -3,10 +3,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>A model, one of the four definition kinds. A field's <c>shortTitle</c> (fa and en, the header of its list column; the title otherwise),
-/// <c>rowAccess</c> (the rows each role sees, as a record type's) and <c>legacy</c> (the record type it was converted from, <see cref="ModelLegacy"/>). a
-/// field's <c>unique</c> and <c>numbering</c>, and the model's <c>unique</c> rules over several fields, checked and read as a record type's.</summary>
-public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefinitionKind
+/// <summary>A model, the first of the four definition kinds: its fields, its rules and what it says of its rows, checked before it is published.</summary>
+public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefinitionPart
 {
     private static readonly Lazy<EntityCatalog> PlatformCatalog = new(EntityCatalog.Default);
 
@@ -113,11 +111,9 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         FixedAccess.Validate(root, errors);
         ModelAttachments.Validate(root[ModelAttachments.Property], parsed, errors);   // the files of a record, a part of the model
         // the page of a record by document type
-        ModelLinks.Validate(root[ModelLinks.Property], "/" + ModelLinks.Property, errors);
         ModelLinks.ValidatePalette(root[ModelLinks.PaletteProperty], "/" + ModelLinks.PaletteProperty, errors);
         ModelSystemTables.Validate(root, errors);
         ValidateUnique(root["unique"], parsed, errors);
-        ModelLegacy.Validate(root["legacy"], BySlug(fields.OfType<JsonObject>(), f => Str(f["type"])), errors);
     }
 
     private static Dictionary<string, T> BySlug<T>(IEnumerable<JsonObject> fields, Func<JsonObject, T> value)
@@ -135,8 +131,6 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
                 if (options[name] is { } read && !(Str(read) is { } text && RecordLookups.Names(text).All(known.Contains)))
                     errors.UnknownField("/options/" + name, $"{name} is a field of the model, or a template of them.");
         }
-        if (root["workflow"] is { } workflow && !IsSlug(workflow))
-            errors.Add(new("/workflow", "slug", "Def_Err_Type", "workflow is the slug of the model's workflow."));
         if (root["indexes"] is not { } node) return;
         if (node is not JsonArray indexes) { errors.WrongType("/indexes", "indexes is a list."); return; }
         foreach (var (index, at) in errors.EachObject(indexes, "/indexes", "An index is an object."))
@@ -197,7 +191,7 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
 }
 
 /// <summary>A screen, one of the four definition kinds, written only where the default from the model is not good enough.</summary>
-public sealed class ScreenDefinitionKind : IDefinitionKind
+public sealed class ScreenDefinitionKind : IDefinitionPart
 {
     public const string Kind = SlugKinds.Screen;
     public static readonly IReadOnlyList<string> Purposes = ["list", "detail", "form", "dashboard", "custom"];
@@ -214,12 +208,12 @@ public sealed class ScreenDefinitionKind : IDefinitionKind
         errors.AddRange(ScreenFields.Validate(root));
         // the screen's own texts (in fa and en) and where a form opens
         foreach (var label in new[] { "newLabel", "openLabel" })
-            if (root[label] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + label, errors);
+            if (root[label] is { } text) DataSourceDefinitionPart.CheckLabel(text, "/" + label, errors);
         if (root["titles"] is JsonObject titles)
             foreach (var (mode, text) in titles)
             {
                 if (mode is not ("create" or "edit")) errors.Unknown("/titles/" + mode, "titles has create and edit.");
-                else DataSourceDefinitionKind.CheckLabel(text, "/titles/" + mode, errors);
+                else DataSourceDefinitionPart.CheckLabel(text, "/titles/" + mode, errors);
             }
         else if (root["titles"] is not null) errors.WrongType("/titles", "titles is { create, edit }, each a text in fa and en.");
         errors.Expect(root["openIn"], n => IsOneOf(n, ScreenArrangement.OpenIns), "/openIn",

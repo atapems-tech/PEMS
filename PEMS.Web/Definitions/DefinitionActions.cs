@@ -115,12 +115,17 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
 {
     private readonly Dictionary<string, IGridDataProvider> _providers = providers.ToDictionary(p => p.Key, StringComparer.Ordinal);
 
-    private Task<bool> AllowedAsync(string key, JsonObject root, IGridDataProvider provider, IReadOnlyCollection<string> roles, CancellationToken ct)
-        => DefinitionRoles.MayAsync(access, "data-source", key, root, provider.AllowedRoles, roles, ct);
+    // a read written in a stage has no key, so no grants and no permission of its own: the gate of the provider decides, under the permission of its pipeline
+    private async Task<bool> AllowedAsync(GridSource source, JsonObject root, IGridDataProvider provider, IReadOnlyCollection<string> roles,
+        CancellationToken ct)
+        => source.Read is not null ? DefinitionRoles.HasOne(provider.AllowedRoles, roles)
+            : await DefinitionRoles.MayAsync(access, "data-source", source.Key, root, provider.AllowedRoles, roles, ct);
 
-    private async Task<(JsonObject Root, IGridDataProvider Provider)?> GridAsync(string key, string appKey, CancellationToken ct)
+    private async Task<(JsonObject Root, IGridDataProvider Provider)?> GridAsync(GridSource source, string appKey, CancellationToken ct)
     {
-        var published = await store.GetPublishedAsync("data-source", key, appKey, ct);
+        if (source.Read is { } read)
+            return _providers.TryGetValue(RecordGridProvider.ProviderKey, out var rows) ? (new JsonObject { ["parameters"] = read.DeepClone() }, rows) : null;
+        var published = await store.GetPublishedAsync("data-source", source.Key, appKey, ct);
         if (published is null || JsonNode.Parse(published.PayloadJson) is not JsonObject root || Str(root["kind"]) != "grid") return null;
         return Str(root["provider"]) is { } provider && _providers.TryGetValue(provider, out var registered) ? (root, registered) : null;
     }
@@ -135,12 +140,12 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
     }
 
     /// <summary>Whether these roles may read the grid data source, as <see cref="QueryAsync"/> decides it before a row is read.</summary>
-    public async Task<DataStatus> AccessAsync(string key, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core",
+    public async Task<DataStatus> AccessAsync(GridSource source, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core",
         CancellationToken ct = default, string? under = null)
     {
-        if (await GridAsync(key, appKey, ct) is not { } found) return DataStatus.NotFound;
+        if (await GridAsync(source, appKey, ct) is not { } found) return DataStatus.NotFound;
         var (root, provider) = found;
-        if (!await AllowedAsync(key, root, provider, roles, ct)) return DataStatus.Forbidden;
+        if (!await AllowedAsync(source, root, provider, roles, ct)) return DataStatus.Forbidden;
         if (provider is IAccessGate<GridDataRequest> gate)
         {
             // the sources of shared stages count too
@@ -150,13 +155,12 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         return DataStatus.Ok;
     }
 
-    public async Task<DataResult> QueryAsync(string key, IEnumerable<KeyValuePair<string, string?>> query, string culture, IReadOnlyCollection<string> roles,
-        string? userName, string appKey = "core",
-        CancellationToken ct = default, string? under = null)
+    public async Task<DataResult> QueryAsync(GridSource source, IEnumerable<KeyValuePair<string, string?>> query, string culture,
+        IReadOnlyCollection<string> roles, string? userName, string appKey = "core", CancellationToken ct = default, string? under = null)
     {
-        if (await GridAsync(key, appKey, ct) is not { } found) return new DataResult(DataStatus.NotFound);
+        if (await GridAsync(source, appKey, ct) is not { } found) return new DataResult(DataStatus.NotFound);
         var (root, provider) = found;
-        if (!await AllowedAsync(key, root, provider, roles, ct)) return new DataResult(DataStatus.Forbidden);
+        if (!await AllowedAsync(source, root, provider, roles, ct)) return new DataResult(DataStatus.Forbidden);
 
         var asked = query.ToList();
         GridRequest grid;

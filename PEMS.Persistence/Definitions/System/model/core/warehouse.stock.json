@@ -36,18 +36,6 @@
       "adopt": {
         "entity": "MaterialStock",
         "table": { "name": "MaterialStocks", "key": "MaterialStockId" },
-        "same": [
-          "material-item",
-          "warehouse",
-          "storage-location",
-          "on-hand-quantity",
-          "reserved-quantity",
-          "minimum-quantity",
-          "maximum-quantity",
-          "reorder-point",
-          "reorder-quantity",
-          "last-updated"
-        ],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -78,7 +66,6 @@
       { "scale": 3, "slug": "minimum-quantity", "type": "decimal", "title": { "fa": "حداقل", "en": "Minimum" } },
       { "scale": 3, "slug": "maximum-quantity", "type": "decimal", "title": { "fa": "حداکثر", "en": "Maximum" } },
       { "scale": 3, "slug": "reorder-point", "type": "decimal", "title": { "fa": "نقطه‌ی سفارش", "en": "Reorder point" } },
-      { "scale": 3, "slug": "reorder-quantity", "type": "decimal", "title": { "fa": "مقدار سفارش", "en": "Reorder quantity" } },
       { "slug": "last-updated", "type": "datetime", "title": { "fa": "آخرین به‌روزرسانی", "en": "Last updated" } }
     ],
     "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] } },
@@ -89,9 +76,9 @@
         "settings": { "pageSize": 10, "height": 320 },
         "columns": [
           { "key": "warehouse", "width": 140 },
-          { "key": "onHandQuantity", "header": { "en": "On hand", "fa": "موجودی" } },
+          { "key": "onHandQuantity" },
           { "key": "available", "header": { "en": "Available", "fa": "در دسترس" }, "type": "number" },
-          { "key": "reorderPoint", "header": { "en": "Reorder point", "fa": "نقطه سفارش" }, "width": 140 }
+          { "key": "reorderPoint", "width": 140 }
         ],
         "width": 120,
         "args": { "id": "low-stock", "idField": "materialStockId" },
@@ -116,7 +103,7 @@
           { "key": "available", "header": { "en": "Available", "fa": "در دسترس" }, "type": "number" },
           { "key": "minimum", "width": 100 },
           { "key": "maximum", "width": 100 },
-          { "key": "reorderPoint", "header": { "en": "Reorder point", "fa": "نقطه سفارش" }, "width": 120 },
+          { "key": "reorderPoint", "width": 120 },
           "status"
         ],
         "width": 110,

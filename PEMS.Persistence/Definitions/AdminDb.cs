@@ -1,0 +1,54 @@
+global using static PEMS.Application.Definitions.JsonText;
+using System.Data;
+using System.Data.Common;
+using System.Globalization;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using PEMS.Persistence.Context;
+
+namespace PEMS.Persistence.Definitions;
+
+/// <summary>Plain ADO.NET on the connection (and the running transaction) of the context.</summary>
+internal static class AdminDb
+{
+    public static async Task<T> RunAsync<T>(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, Func<DbCommand, Task<T>> body,
+        CancellationToken ct)
+    {
+        await db.Database.OpenConnectionAsync(ct);
+        try
+        {
+            await using var cmd = db.Database.GetDbConnection().CreateCommand();
+            cmd.CommandText = sql;
+            if (db.Database.GetCommandTimeout() is { } wait) cmd.CommandTimeout = wait;
+            cmd.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
+            for (var i = 0; i < parameters.Count; i++)
+            {
+                var p = cmd.CreateParameter();
+                p.ParameterName = "@p" + i.ToString(CultureInfo.InvariantCulture);
+                p.Value = parameters[i] ?? DBNull.Value;
+                if (parameters[i] is DateTime) p.DbType = DbType.DateTime2;
+                else if (parameters[i] is null or string) p.DbType = DbType.String;
+                cmd.Parameters.Add(p);
+            }
+            return await body(cmd);
+        }
+        finally { await db.Database.CloseConnectionAsync(); }
+    }
+
+    public static Task<int> ExecuteAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, CancellationToken ct)
+        => RunAsync(db, sql, parameters, c => c.ExecuteNonQueryAsync(ct), ct);
+
+    public static Task<List<object?[]>> RowsAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, CancellationToken ct)
+        => RunAsync(db, sql, parameters, async c =>
+        {
+            var rows = new List<object?[]>();
+            await using var reader = await c.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                var row = new object?[reader.FieldCount];
+                for (var i = 0; i < row.Length; i++) row[i] = reader.IsDBNull(i) ? null : reader.GetValue(i);
+                rows.Add(row);
+            }
+            return rows;
+        }, ct);
+}

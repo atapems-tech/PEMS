@@ -78,7 +78,7 @@ public sealed class ApiConformanceHost : IAsyncDisposable
         PEMS.Web.Api.ApiServiceCollectionExtensions.AddPemsApi(builder.Services);
         PEMS.Web.Api.ApiServiceCollectionExtensions.ConfigureApiAuthenticationResponses(builder.Services);
         PEMS.UI.ServiceCollectionExtensions.AddPemsUi(builder.Services);
-        DefinitionKindExtensions.AddPemsDefinitionKinds(builder.Services);
+        DefinitionPartExtensions.AddPemsDefinitionParts(builder.Services);
 
         builder.Services.AddAuthentication(o =>
         {

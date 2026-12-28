@@ -15,7 +15,7 @@ A definition is a **module**, a **model**, a **flow** (workflow) or a **screen**
 | flow | statuses, transitions, actors, votes, timers, effects, the cut-over of running approvals (`legacy`) | fields, pages |
 | screen | only a page that joins several models or none (home, dashboards, reports across modules) | anything one model can carry |
 
-The other names the engines still know (page, form, data-source, action, route, menu, component, layout, help-article, permission-set, reference-data, record-type) are **member types inside the four kinds**, never their own definitions. `record-type` is only read to convert; nothing new is written as one.
+A page, a form, a source, an action, a menu entry, a component, a layout, a help article, a permission set and a starting row are **parts of the four kinds**, never definitions of their own ([chapter 10 section 0.2a](10-module-development-pattern.md): the home of each part). A link, an operation and the editor name a part by its kind word and its key (`core:form:order-create`); it is found in its container.
 
 ## 0a. Rules for every new piece of work
 
@@ -98,7 +98,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 
 - **Model first** (owner 2026-12-16, [chapter 10 section 0.2a](10-module-development-pattern.md)): the architecture is based on the model and its flow. Forms, lists, the
   detail page, actions, rules, access, print layout, import and texts are sections of the model. A screen is only for a page that joins several
-  models or none. The member sections `pages`, `forms`, `sources` and `actions` hold old payloads. A finished model has no
+  models or none. The sections `pages`, `forms`, `sources` and `actions` hold what several entries use. A finished model has no
   `pages` and no `forms`; a `sources` or `actions` member needs its reason (rule 4 of section 0a). New work fills `list`, `form`, `detail`, `views`, `pdf`, `rules` and `access`, and adds no new old-style member.
 
 - **Envelope:** each file keeps the envelope `kind`, `key`, `appKey`, `version`, `title`, `description`, `payload`, at
@@ -112,8 +112,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
   same commit; the converter refuses a payload property it has no row for (`HEAD_MAP`), so a new one is added there too.
   SCRUM-1358: the section names live in `PEMS.Application/Definitions/definition-catalog.json` (the engines' section table and the definition
   editor read it); a new section, and a new input of a section, is written there with its description in en and fa (chapter 15, last section).
-- **Old payloads move unchanged** into their section, keyed by their old key. Every old address keeps working: `/p/{key}`, `/f/{key}`,
-  `/d/{key}` and `/a/{key}` resolve to the section that now holds that key (the section loader of SCRUM-1313 indexes the sections).
+- **A key is an address and stays**: `/p/{key}`, `/f/{key}`, `/a/{key}`, `/d/{key}`. A key that has to change goes through `moved-keys.json` ([chapter 10](10-module-development-pattern.md)).
 - **One container per old file.** Every old file lands in exactly one container. `python tools/unify/convert.py --check` proves it (SCRUM-1318:
   on the containers as they are, so it holds after every later edit).
 - **Size:** a container is at most 1 MiB (`DefinitionLimits.MaxPayloadBytes`, the module guard). The converter reports a larger one as an
@@ -121,16 +120,16 @@ The order is the module order of the plan. A module is not "partly fixed": all i
   of `convert.py --check` and fails the light test `SCRUM_1316_no_shipped_container_is_over_70_percent_of_the_store_limit`; move members to
   another container (an area module or screen, section 7) before it grows near the limit.
 
-## 2. Model, `model/<appKey>/<module>.<slug>.json` (old record-type and model)
+## 2. Model, `model/<appKey>/<module>.<slug>.json`
 
 | Section | Contains |
 |---|---|
-| `model` | `module`, `slug`, `titleField`, `icon`, flags (`singleton`, `system`), `workflow` (the slug of its flow), `legacy` (old `recordType` or entity key; a converted model's table move; a deny stored for the old record type or its choice lists still closes the model), `origin` |
+| `model` | `module`, `slug`, `titleField`, `icon`, flags (`singleton`, `system`), `module` and `slug` are what the key says. The flow of the model names the model, the model does not name it |
 | `storage` | own table, or `adopt` (entity + column map); `changed` (what a changed type does with the values, chapter 15); `indexes`; `system` columns; `attachments` (the files of a record, section 12); `follows` (a row for every row of a platform table) |
 | `fields` | list: slug, title, type, component, required, unique, default, choices (`slug`, `title`, and `value` when an old table keeps another word), lookup, formula, rollup, file profile, view/edit (roles + statuses), help |
-| `rules` | `validation` (old `rules`), `unique` combinations, deny, compute |
+| `rules` | `validation`, `unique` combinations, deny, compute |
 | `numbering` | pattern and tokens |
-| `access` | `rights`, `permissions` (old record-type `permissions`; on a model it names the permissions of its module for read, create, edit and delete in place of its own, without `rights`), `rowAccess`, `everyone` and `derivedOff` (SCRUM-1250, section 12), `phaseAccess`, `grants` and `fixed` (guideline 15) |
+| `access` | `rights`, `permissions` (it names the permissions of its module for read, create, edit and delete in place of its own, without `rights`), `rowAccess`, `everyone` and `derivedOff` (SCRUM-1250, section 12), `phaseAccess`, `grants` and `fixed` (guideline 15) |
 | `list` | the list pages by address (section 2a); `page` (old `listPage`): the address of a list that stands elsewhere |
 | `form` | the forms by key, each with the action it saves with (section 2a) |
 | `detail` | the pages of one record by address (section 2a); `page` (old model `detailPage`, SCRUM-1250: the page with `{id}` a record's links open) |
@@ -139,12 +138,8 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | `reminders` | old `reminders` |
 | `search` | old `search` |
 | `index` | `{ target: knowledge-base, type, text: [fields], plain: [fields with HTML] }`: the entry a written record leaves in the knowledge base (SCRUM-1250 wave 2f; guideline 15) |
-| `defaults` | old record-type `defaults` |
-| `seed` | shipped rows (old reference-data whose target is this model or record type), by old key |
-| `pages` | old page payloads owned by this model, by old key |
-| `forms` | old form payloads owned by this model, by old key |
-| `sources` | old data-source payloads owned by this model, by old key |
-| `actions` | old action payloads owned by this model, by old key |
+| `defaults` | what a new record starts with |
+| `sources`, `actions` | what several entries of this model use, by key; what one entry uses stands in the entry (`rows`, `reads`, `save`, `actions`) |
 
 ## 2a. An entry of `list`, `detail`, `views` or `form` (SCRUM-1328)
 
@@ -173,7 +168,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   table when `rows` names none. The columns and buttons of a model are never written in a page of another model.
 - **A list with a filter, tiles or links beside it** keeps its `columns`, `buttons` and `rows` like any list; the part `{ "id": "orders", "list": "data-grid" }` says where it stands and which component shows it (`def:entity-list` or `data-grid`). The List tab of the designer edits both kinds alike. A list never hides its columns inside a part.
 - **One home (rules 1 to 3 of section 7).** `tools/unify/readable.py --convert <module>` moves a page into the model its list shows, a form into the one model it saves, and a source or action into the only model that names it; `--compare <revision>` proves that no address, page, form, source or action changed. A form that makes a record stands in the model of that record, also when it is opened from another one: the notice to proceed of a contract is a form of `supply.contract-ntp` (SCRUM-1430). There the tab Form of the designer can give it a new field; of several records a form makes, the one of its own model gets the field.
-- **An edit by an old key** (the page designer, a customer's change) writes the entry out as members and takes it away, so a definition stands in one place. An upgrade keeps that member and brings the rest.
+- **An edit by the key of a part** (the page designer, a customer's change) writes the entry out as members and takes it away, so a definition stands in one place. An upgrade keeps that member and brings the rest.
 
 ### The short form everywhere (SCRUM-1429)
 
@@ -206,7 +201,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **A field of a `record`** has the title and the type of the field of the model its rows give under that name (`startDate` of `start-date`).
 - **`writes`** in a step lists the fields the step writes from the form fields that fill them; `map` and `values` say only what differs. A step on the rows of the own model (`record.create`, `record.read`, `record.update`, `record.delete`) does not name the model.
 - **A part without `component`** is texts and links (`{ "id": "back", "blocks": [...] }`) or a row of figures of one source (`{ "source": "/d/team?f.id={{params.id}}", "tiles": [{ "id": "code", "value": "code", "label": {...} }] }`).
-- **`storage.adopt.same`** lists the fields whose column has their own name (`OrderDate` of `order-date`, `SupplierId` of the lookup `supplier`); `columns` names only the others.
+- **`storage.adopt`**: a field is the column of the old table with its own name (`OrderDate` of `order-date`, `SupplierId` of the lookup `supplier`); `columns` names only the others, and `own` lists the fields that were added later and have a column of their own.
 - **Default labels (SCRUM-1443).** A label is written only where it says something else than its name does. In a database it may still stand everywhere, and what is written wins:
   - A field of a model without `title`, and a form line, a filter or a shown field without `label`, has the title of the field it names, else the standard text of its name: `columns` of
     `PEMS.UI.Abstractions/default-texts.json`, where `status`, `statusText` and `status-id` are one name. A choice or an option without a text shows its `value`.
@@ -222,8 +217,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   both. `"columns": ["code"]` of a join or a union takes the column under its own name. An object in the list holds the names that say something else: `["code", { "itemName": "name" }]`.
   `"first": ["failed"]` of `rows.read` is such a list too.
 - **The record of a part** (`"bindings": { "record": { "source": "/d/order" } }`) is the row with the `id` of the page; `idField` and `id` say another one.
-- **Old names of a converted model**: `legacy.columns` names only the old names that are not the camel case of the field (`LegacyShapes.cs`). `recordType`, and `workflow` of a flow,
-  is written only when the old name was not `shop-order` for `shop.order`; `"legacy": true` says that nothing else changed. A view is its key (`"views": ["orders"]`), and `"stages": ["planned"]` of a flow lists the stages that kept their name.
+- **Short words of a flow and a view**: a view is its key (`"views": ["orders"]`), and `"stages": ["planned"]` in the `legacy` of a flow lists the stages that kept their name (`LegacyShapes.cs`).
 - **A form that takes a step of the flow** (`FormSteps.cs`, `tools/unify/form_steps.py`) says `"step": "reject"`, or a list of which the first step that is offered is taken. The step runs after those written in `save`, on the posted record,
   and gets every field of the form under its own name. An object says what differs: `{ "take": "reject", "comment": "reason", "values": { "note": null } }`; `"take": "field:decision"` is the step the user chose in that field.
   Such a form says only its own words: `"order-close": { "title": …, "step": "close", "success": …, "fields": ["reason"] }`. What follows the step (`success`, `redirect`, `redirectBack`,
@@ -231,7 +225,8 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   one column (`columns`), its title on the button (`submitLabel`), saves under the `permission` of the step and goes back to the page of the record (`redirect`, the first page of `detail`); `null` leaves a default out.
 - **An action that takes a step of the flow** says it the same way: `"letter-issue": { "title": …, "step": "issue" }`. The step runs after its own `steps`; the posted field with the reason is named in `comment`. It does not stand beside a `handler`.
 - **A form field that starts with a setting** names it as an expression does: `"default": "settings['documents.settings']['answer-days']"`. The whole text is one setting; without a value the field starts empty.
-- **A form line `"id"`** is the hidden, required number of the record, when the model has no field of that name.
+- **The number of a record is no field of a form** (`FormSteps.cs`). `"record": "id"` names the record the form works on, a list several (`["id", "lineId"]`): a field of the model that the form fills (`"record": "work-order"`
+  is posted as `workOrderId`), or a name of its own. Each comes with the address of the form (`/f/order-hold?id=12`) as a hidden, required number. A form with a `step` carries the record of the step by itself.
 - **A part that follows the filters of its page** (`FilteredParts.cs`, `tools/unify/filtered_parts.py`) says `"filtered": true`, or names the filters it follows; each address of rows (`/d/...`) in it then asks `f.<name>` with the value of the page.
   The `args` of a list page say it the same way for its `url` and its `exportUrl`, and a table that is `asked` something writes `"asked": "?"`.
 - **Written once, used in several places** (`SharedPieces.cs`, `tools/unify/shared_pieces.py`), in every kind of container:
@@ -261,6 +256,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **A short part of a page** (SCRUM-1446). In place of `component`, a part names what it shows: `"table": "/d/order-lines"`, `"grid": "/d/..."`, `"record": "/d/..."` or `"filters": [fields]`. Every other property (columns, fields, title) is an input of the component; `buttons` are the buttons of the rows, `inputId` the id the component is given when it is not the id of the part. A field of the filters names in `source` the address of its choices. `null` leaves a default out. The parts in `page.regions` of a screen and in `instances` of a component are written the same way (SCRUM-1474).
 - **No provider** (SCRUM-1446): a source with `stages` is a pipeline, one with `measures` an aggregate.
 - **One grant for the same roles** (SCRUM-1446): `{ "roles": [...], "permissions": [ "a", "b" ] }` is a grant of each.
+- **Starting rows as a table** (SCRUM-1492). `"columns": ["key", "name", "links.classes"], "rows": [ ["PUMP", "Pump", ["ROTATING"]] ]`: the names once, a row the list of its values, `null` for no value. Without `key` the key is the value of `table.matchBy`, `keyField` or the first of `addMissing`. A row of another length is refused. `python tools/unify/seed_rows.py --write` writes them.
 - **Nothing shown is lost** (SCRUM-1467, SCRUM-1465). Publish refuses a form field the user fills in and no step of the action reads, and a part in a region the layout does not have; what is lost today too, in the published version or where the form is served now, is not refused: the start tells it in its report, as it tells what nothing reads. `python tools/unify/lost_parts.py` and `convert.py --check` say the same for the shipped files.
 - `part_shapes.py` and `grant_shapes.py` in `tools/unify` write these forms (`--write <module>`), each only when it gives back the same definitions.
 - **A field without a `type` is a text; a decimal without `precision` and `scale` has 18 digits, 2 after the point** (SCRUM-1446, `StandardTexts.cs`). The designers show both and write them only where they differ.
@@ -282,224 +278,93 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **A detail page** has `parts`. A dashboard, and a page over several models, stay a screen.
 - **An edit by the key of the screen** writes the whole document into the entry (`screen`). A screen a customer changed before the move is carried into the entry at start.
 
-## 3. Flow, `flow/<appKey>/<module>.<slug>.json` (old workflow)
+## 3. Flow, `flow/<appKey>/<module>.<slug>.json`
 
 | Section | Contains |
 |---|---|
-| `flow` | `module`, `model` or `context`, `name`, `slug`, `description`, initial status, `origin` |
+| `flow` | `module`, `model` or `context`, `name`, `slug`, `description`, initial status |
 | `facts` | named values the conditions and routes of the flow read: a field of the record or of the row a lookup points to |
 | `statuses` | old `stages` (a record workflow: each stage unchanged, its `key` is the status slug), or the model flow's `statuses` |
 | `transitions` | old `transitions`, unchanged |
 | `actors` | responsible, chains, votes |
 | `timers` | timers |
 | `effects` | effects |
-| `legacy` | old workflow key and stage map: `{ "workflow", "recordType", "stages": { "<stage key>": "<status slug>" } }`; a model flow cut over by C2 also has `completed`, `rejected`, `returned`, `cancelled` (`CutoverLegacy`, `ModelFlowCutover`) |
+| `legacy` | only for approvals that ran before the flow: old workflow key and stage map: `{ "workflow", "recordType", "stages": { "<stage key>": "<status slug>" } }`; a model flow cut over by C2 also has `completed`, `rejected`, `returned`, `cancelled` (`CutoverLegacy`, `ModelFlowCutover`) |
 
-A record workflow keeps its old shape inside the sections (stages with `key`, `name`, `nameFa`, `stageType`; transitions with `from`, `to`,
-`action`), so the record workflow engine reads it as before; its `legacy` block maps each stage key to the same slug. A model flow keeps
-R1's slug shape (`SlugWorkflowShape`). An old workflow that a model flow replaced (R1 kept it for the C2 cut-over until R17) has its own
-container; its default key is taken by the model flow, so its key is `<module>.<old key>`.
-
-## 4. Screen, `screen/<appKey>/<module>.<slug>.json` (old screen, and custom pages owned by no model)
+## 4. Screen, `screen/<appKey>/<module>.<slug>.json`
 
 | Section | Contains |
 |---|---|
-| `screen` | `module`, `slug`, purpose, route, permission, openIn (old screen header and properties, unchanged), `origin` |
-| `pages` | old page payloads, by old key (layout, regions, parts unchanged) |
-| `forms` | old form payloads, by old key |
-| `sources` | old data-source payloads, by old key |
-| `actions` | old action payloads, by old key |
-| `help` | old help-article payloads read on this screen, by old key (added 2026-12-14: the platform help articles, see section 6) |
+| `screen` | `module`, `slug`, purpose, route, permission, openIn |
+| `pages` | its page, by key (layout, parts), with the sources and actions only it uses |
+| `forms`, `sources`, `actions` | what several parts of this screen use, by key |
+| `help` | help articles read on this screen, by key |
 
-A page owned by no model heads its own screen: the section `screen` holds only `module` and `slug`, and the page itself is in `pages`,
-with its route and permission unchanged.
+A screen is one page. What belongs to no page stands in the module, never in a screen without a page.
 
 ## 5. Module, `module/<appKey>/<slug>.json`
 
 | Section | Contains |
 |---|---|
-| `module` | `slug`, `enabled`, `order`, icon, licence, `origin` |
-| `contents` | lists of its `models`, `flows` and `screens` (container keys) |
+| `module` | `slug`, `enabled`, `order`, icon, licence |
+| `contents` | only the `models`, `flows` and `screens` whose key starts with the name of another module; every other one is in the module its key names |
 | `access` | who may use its models, by group: `{ models, ...access }` (section 2a) |
 | `menu` | the submenus of the module, each once (SCRUM-1387): `order`, `title`, `icon`, `badge`, `hidden` of its own submenu, `items` for further subheadings and links (`key`, `parent`, `kind`, `order`, `title`, `icon`, `page`, `form`, `model`, `screen`, `url`, `newTab`, `badge`, `hidden`, `permission`, `roles`), `menuTitle`, `servedAs`. Served as the menu definition `<slug>-menu`. A model or a screen writes its place in its own section `menu`: `{ "in": "<submenu>", "order": 10 }`, or `{ "links": [ places ] }`; who sees it is worked out (guideline 15). A menu row an administrator changed keeps winning. `titleKey`, `rule`, `linkSuffix`, `activeControllers`, `activeArea` are read for a customized menu only |
-| `permissions` | old permission-set payloads, by old key (permissions, roles, grants, separationOfDuties, replaces) |
-| `help` | old help-article payloads, by old key |
-| `settings` | module settings (SCRUM-1250 wave 2f: the groups and what reads them stand in `ModuleSettings.cs`: `context`, `topbarLinks`, `linkTargets`, `codeMatchers`, `numberingTypes`, `permissionMatrix`, `documentTargets`, `paletteActions`, see guideline 15) |
-| `routes` | old route payloads, by old key, plus legacy redirects |
+| `permissions` | permissions, roles, grants, separationOfDuties, by key |
+| `help` | help articles, by key |
+| `settings` | module settings (SCRUM-1250 wave 2f: the groups and what reads them stand in `ModuleSettings.cs`: `context`, `topbarLinks`, `linkTargets`, `codeMatchers`, `numberingTypes`, `permissionMatrix`, `paletteActions`, see guideline 15) |
 | `layouts` | the page layouts (which regions a page has and where), by key; the product keeps its six in the module `admin`, beside the components every module uses (`components`) |
-| `seed` | old reference-data whose targets are not one model, by old key |
-| `pages`, `forms`, `sources`, `actions`, `components` | old payloads shared across models of the module, by old key |
+| `seed` | the starting rows of its models, by key, written in their order |
+| `forms`, `sources`, `actions`, `components` | what several models of the module use, by key |
 
-The module `core` (the appKey) holds what belongs to no module of its own: the shared definitions of the platform, the legacy redirects,
+The module `core` (the appKey) holds what belongs to no module of its own: the shared parts of the platform and
 the platform permission sets.
 
-## 6. Members, heads and `origin`
+## 6. Parts and heads
 
-- **Members.** A member section (`pages`, `forms`, `sources`, `actions`, `components`, `layouts`, `permissions`, `help`, `routes`, `seed`) is an object keyed by the
-  old key. Each entry is the old document without `kind` and `key` (and without `appKey` when it equals the container's):
-  `{ "version", "title", "description", "payload" }`. The old kind of a member is its section: pages page, forms form, sources data-source,
-  actions action, permissions permission-set, help help-article, routes route, seed reference-data.
-- **Heads.** The old file a container was made from (record type, model, workflow, screen, module) is spread over the sections by the
-  mapping table below; the container's envelope (`appKey`, `version`, `title`, `description`) is the head's.
-- **`origin`** (in the head section `model`, `flow`, `screen` or `module`): `{ "kind": "<old kind>", "key": "<old key>", "props": [...] }`,
-  `props` being the old payload's property names in their order. It is how the old document is given back: for each name in `props`, take
-  the value from its section by the table. What the converter added and `props` does not name (`module`, `slug`, a record type's
-  `model.legacy`, a record workflow's `legacy`) is not part of the old document. A container without `origin` is its own kind's document
-  under its own key, which is what nearly all are, so it is written only where the old kind or key differs (SCRUM-1446).
-- **Unread places (SCRUM-1250).** A filled section that no row of the table (for the head's old kind) and no member section reads, and a
-  property inside a read section that its row does not read (in a module `menu`, a property the menu does not read; in `contents`, a list
+- **Parts.** A section of parts (`pages`, `forms`, `sources`, `actions`, `components`, `layouts`, `permissions`, `help`, `seed`) is an object by key. The kind word of a
+  part is its section: pages page, forms form, sources data-source, actions action, permissions permission-set, help help-article, seed reference-data.
+- **Heads.** What is left, the sections that hold no parts, is the head: the definition itself (`DefinitionSections.Head`). A flow gives its head to the engine under the word `workflow`.
+- **Unread places (SCRUM-1250).** A filled section that nothing reads, and a
+  property inside a read section that nothing reads (in a module `menu`, a property the menu does not read; in `contents`, a list
   other than `models`, `flows`, `screens`), has no effect. Saving or validating a container that adds one gets a problem in fa and en
   (`unread-section`, `unknown-property`); a value already published the same way is not refused again, and a stored row is only named in a
   log warning at start, never a reason not to run. No shipped container has one (`DefinitionSectionsTests`).
 
-### Mapping table (old payload property -> section)
+## 7. The home of a part
 
-| Old kind | Property | Section (`.property`) |
-|---|---|---|
-| record-type | `titleField` | `model.titleField` |
-| record-type | `fields` | `fields` |
-| record-type | `permissions` | `access.permissions` |
-| record-type | `listPage` | `list.page` |
-| record-type | `unique` | `rules.unique` |
-| record-type | `rules` | `rules.validation` |
-| record-type | `rowAccess` | `access.rowAccess` |
-| record-type | `defaults` | `defaults` |
-| record-type | `reminders` | `reminders` |
-| record-type | `search` | `search` |
-| record-type | (added) | `model.legacy` = `{ "recordType": "<old key>" }` |
-| model | `titleField`, `legacy`, `workflow`, `system` | `model.<same>` |
-| model | `fields` | `fields` |
-| model | `indexes` | `storage.indexes` |
-| model | `adopt` | `storage.adopt` (SCRUM-1323: an adopted EF table, entity + column map; see section 11) |
-| model | `changed` | `storage.changed` (SCRUM-1418: the fields whose type changed after they were published; chapter 15) |
-| model | `attachments` | `storage.attachments` (SCRUM-1250 E7: the files of a record; see section 12) |
-| model | `follows` | `storage.follows` (SCRUM-1130: a row for every active row of a platform table, added at start) |
-| model | `persons` | `storage.persons` (SCRUM-1415: the rows name the responsible persons of a kind or a scope; chapter 15) |
-| model | `link`, `palette` | `link`, `palette` (SCRUM-1250 wave 3: the page of a record by document type, the command palette actions; chapter 15) |
-| model | (no old property) | `import`: gives the six staged import actions `<key>-stage` ... `-errors` (SCRUM-1250 wave 3; chapter 15) |
-| model | `unique` | `rules.unique` |
-| model | `rules` | `rules.validation` |
-| model | `rowAccess`, `rights`, `permissions` | `access.<same>` |
-| model | `listPage` | `list.page` (SCRUM-1420: the list of a model that stands on another page) |
-| model | `singleton` | `model.singleton` (SCRUM-1250) |
-| model | `reminders` | `reminders` (SCRUM-1250) |
-| model | `search` | `search` (SCRUM-1250: a model's own search, as a record type's) |
-| model | `index` | `index` (SCRUM-1250 wave 2f: the knowledge-base entry of a record) |
-| model | `everyone`, `derived`, `derivedOff` | `access.<same>` (SCRUM-1250, section 12) |
-| model | `gates`, `conditions` | `access.<same>` (SCRUM-1250 wave 2, P19: named row gates) |
-| model | `phaseAccess` | `access.phaseAccess` (SCRUM-1250 ERP round 1: what each phase of a record lets a user do with its parts) |
-| model | `grants`, `fixed` | `access.<same>` (SCRUM-1398: who reads a few fields without the read right; an access that comes with the product) |
-| model | `detailPage` | `detail.page` (SCRUM-1250 T3: the page My Work, the search and the reminders open for a record, `/p/x-details?id={id}`) |
-| workflow | `module`, `context`, `name`, `description`, `slug`, `model` | `flow.<same>` |
-| workflow | `stages` | `statuses` |
-| workflow | `statuses` | `statuses` |
-| workflow | `transitions` | `transitions` |
-| workflow | `legacy` | `legacy` |
-| workflow | `timers` | `timers` (SCRUM-1250) |
-| workflow | `facts` | `facts` (SCRUM-1069) |
-| workflow | `rows` | `rows` (SCRUM-1250) |
-| workflow | (added, record workflows) | `legacy` = `{ "workflow", "recordType" (when one record type names it), "stages": { key: key } }` |
-| screen | every property | `screen.<same>` |
-| module | `enabled`, `enabledFrom`, `order`, `license` | `module.<same>` |
-| page | the whole page | `pages.<old key>` of its model or of its own screen |
-| form, data-source, action | the whole document | `forms` / `sources` / `actions` `.<old key>` of its owner |
-| permission-set | the whole document | `permissions.<old key>` of its module |
-| help-article | the whole document | `help.<old key>` of its module (or screen, by hand) |
-| route | the whole document | `routes.<old key>` of the module `core` |
-| reference-data | the whole document | `seed.<old key>` of its one target model, else of its module |
-
-## 7. Ownership (the converter decides, in this order)
-
-1. A form, data-source or action whose parameters name a record type (`recordType`, or via `actionKey` to such an action) belongs to that
-   record type's model. A `recordType` may name a model key. An action key with no file that has the convention shape `{recordType}-{verb}`
-   or `{module}.{model}.{verb}` (`ActionConventions.TryParse`) is that record type's derived action; a stored action of kind `convention`
-   names its record type by its key.
-2. A page whose sources or forms (by `/d/` and `/f/` addresses) all belong to one model belongs to that model. Every other page heads its
-   own screen.
-3. Otherwise a form, data source or action belongs to the one container whose documents reference it (by address `/f/ /d/ /a/`, or by
-   `actionKey`, `optionsFrom`, `dependsSource`, `dataSource`, a page part's `action`), repeated until nothing changes; in a cycle (a form
-   posts to an action that redirects back to the form) the referrers already placed decide.
-4. Otherwise it belongs to the module that its key prefix, permission names (a permission set: its `module`) or `appKey` (`core`) name, in
-   the module's shared sections. Reference data goes to the seed of its one target model, else of that module.
-5. Otherwise it stands in the shared sections of the module its users belong to; a screen without a page (`core.shared-<area>`) or a module
-   without a head (`{ "module": { "slug": "<key>" } }`) may hold members no other container owns.
+The rule stands in [chapter 10 section 0.2a](10-module-development-pattern.md). A part that several containers use moves with `python tools/unify/homes.py --move <module>`; the script proves that
+the engines are given the same before and after. A container near the size guard is split by its models, not by a screen without a page.
 
 ## 8. The tools
 
 ```
 python tools/unify/convert.py --check                                    # the checks that hold forever, on the containers on disk
+python tools/unify/homes.py --check                                      # every source and action at its home
 python tools/unify/test_convert.py                                       # the self-test
 ```
 
-`--check` (SCRUM-1318, W0-3) reads the containers as they are and proves: each file is a container of the four kinds at its path, with only
-the sections of this chapter and member sections of old documents by old key; each head gives back its old document by `origin.props`; each
-old (kind, key) is held by exactly one container; each module menu is well formed (SCRUM-1250: the menu section is the runtime source, so
-`--check` reads it as the engine does: no property it does not read, no key twice, no link without a title whose page no container holds);
-no file is over the size guard.
-It no longer regenerates from the frozen source ref and compares, which failed at the first container edit after the conversion. The
-one-shot conversion is kept for history (and for a re-run of the area split): it converts the old files at the source ref, self-checks and
-writes every container, so a container edited since must be put back by hand (`git checkout` of that file) after such a re-run.
-
-The self-check of the conversion unpacks every container (`convert.unpack`) and proves that each old file comes back exactly once, identical to the old
-document (envelope and payload) after JSON normalisation. The module guard uses the same `unpack` to keep the bilingual rules of the old
-kinds (record-type twins, workflow stage names, help texts, reference rows) on the payloads inside the containers.
-
-## 9. Counts of the conversion (2026-12-14, source `a340c6c4`)
-
-| Old kind | Files in |
-|---|---|
-| action | 921 |
-| data-source | 1267 |
-| form | 697 |
-| help-article | 16 |
-| model | 85 |
-| module | 11 |
-| page | 421 |
-| permission-set | 21 |
-| record-type | 127 |
-| reference-data | 10 |
-| route | 1 |
-| screen | 157 |
-| workflow | 46 |
-| **total** | **3780** |
-
-| New kind | Containers out |
-|---|---|
-| model | 212 (85 models, 127 record types) |
-| flow | 46 |
-| screen | 521 (157 screens, 364 pages owned by no model) |
-| module | 12 (11 modules and `core`) |
-| **total** | **791** |
-
-SCRUM-1316 added the ten area screens of the module `core` (section 7): screen 531, total 801. SCRUM-1318 moved eight of them into module
-containers and added twenty modules (section 7): module 32, screen 523, total 813.
-
-Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file unplaced.
+`--check` reads the containers as they are and proves: each file is one of the four kinds at its path, with only the sections of this chapter; every part is held by exactly one container and
+every container by exactly one module; nothing is said twice (`twice_said`: the module and slug of the head are what the key says, a model names no flow, starting rows stand in the module, a
+screen has a page); each module menu is well formed (no property the engine does not read, no key twice, no link without a title whose page no container holds); no file is over the size guard.
 
 ## 10. Storage (SCRUM-1315)
 
 - **One store, four kinds.** The definition tables (`Definitions`, `DefinitionVersions`, `DefinitionReferences`) keep their shape. The
   seeder stores every file as it is: one row per container, of kind `model`, `flow`, `screen` or `module`, with its sections as the
-  payload (`SystemDefinitionSeeder.LoadContainers`). A container is checked as its file is: its sections, then each definition it gives
-  by its old kind (`DefinitionMembers.ContainerErrors`, and the keyed checks in `DefinitionMembers.KeyedErrorsAsync`), each finding at the
-  member's place; the store and the definition editor's problems ask this one check (SCRUM-1317). Its references are those of the definitions
-  it gives.
-- **Old keys answer from the containers.** `DefinitionSectionIndex` is built from the published container rows by the section loader
-  (`DefinitionSections.Expand`). The database store answers every old (kind, key) from it first (`DefinitionStore.SectionsAsync`), then
-  the `[admin]` tables, then a row of its own; a container is never served as itself. The index is rebuilt when a container kind's
-  stamp moves (a publish), and a cached entry of any kind is checked against its own stamp plus the four container kinds' stamps.
-- **Old rows are archived, never deleted.** At start, after the containers shipped, every published old row that a stored container
-  holds (record-type, workflow, page, form, data-source, action, permission-set, help-article, route, reference-data, and model, screen
-  and module rows of the old shape under a key another container gives) gets its published version `Retired` and no published version
-  (`DefinitionService.ArchiveHeldAsync`). `Retired` already means "kept, not served". The rows, their history and their grants stay.
-  A second run finds nothing. A customized or customer row archived this way is logged by name; its version stays in the history.
-  Deleting them is SCRUM-1314, only on the owner's go.
-- **Containers the product no longer ships are archived too (SCRUM-1318 follow-up).** A container row an earlier version shipped and the package no
-  longer has (the shared screens of `core`, whose members the module containers took over) is archived the same way
-  (`DefinitionService.ArchiveUnshippedAsync`), only when it is the product's (`Origin` System), not customized, and serves nothing any more: other
-  published containers serve every definition it holds. Any other one stays published, and the seeder logs its name. A row with an open draft stays published too.
-- **Customization per member (SCRUM-1316).** A container holds many old definitions, so a customer's change of one of them does not stop
-  the product upgrades of the others. A unit of a container is a member (an entry of a member section, by its old key) or the head (every
+  payload (`SystemDefinitionSeeder.LoadContainers`). No row of another kind is stored, published or listed. A container is checked as its file is: its sections, then each part it gives
+  (`DefinitionMembers.ContainerErrors`, and the keyed checks in `DefinitionMembers.KeyedErrorsAsync`), each finding at the part's place; the store and the definition editor's problems ask
+  this one check (SCRUM-1317). Its references are those of its parts.
+- **Parts are answered from the containers.** `DefinitionSectionIndex` is built from the published container rows by the section loader (`DefinitionSections.Expand`). The database store answers
+  every (kind word, key) from it, and from nothing else (`DefinitionStore.SectionsAsync`). The index is rebuilt when the stamp of one of the four kinds moves (a publish).
+- **Definitions of an earlier version are converted once (SCRUM-1496).** Before the package ships, `FourKindsStep` and `MovedKeysStep` (`PEMS.Persistence/Definitions/Conversion`) put what stood in a
+  row of an old kind into its container, change old words (`StoredWords`, `OldWords`) and move keys (`moved-keys.json`). They run once per database, keep a copy of all they change in
+  `[dbo].[ConversionUndo]`, delete no customer data, and are taken back with `tools/definitions/conversion-undo.sql`. After them no live code reads an old kind, an old word or an old key.
+- **Containers the product no longer ships are archived (SCRUM-1318).** A container row an earlier version shipped and the package no
+  longer has is archived (`DefinitionService.ArchiveUnshippedAsync`), only when it is the product's (`Origin` System), not customized, and serves nothing any more: other
+  published containers serve every part it holds. Any other one stays published, and the seeder logs its name. A row with an open draft stays published too.
+- **Customization per member (SCRUM-1316).** A container holds many parts, so a customer's change of one of them does not stop
+  the product upgrades of the others. A unit of a container is a member (an entry of a section of parts, by its key) or the head (every
   section that is not a member section). A unit is customized when the published container differs in it from the version shipped before.
   A product upgrade of a customized container publishes the new shipped container with only the customized units kept as the customer has
   them (a member the customer removed stays removed); a change the product now ships the same is not customized any more (`DefinitionMembers.Upgrade`). The new shipped
@@ -511,38 +376,24 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
   change is put into the new container as a change of the customer there, by the rule above (`DefinitionService.CarryMovedAsync`, `MovedMembers`), before the old rows are archived. The old row
   loses what moved, and is archived when nothing else is left in it. Not carried, but logged by name with the reason, are a change of the same definition in the new container, a removal
   and what the new container's check refuses; the version stays in the history.
-- **Same-key rows.** A model, screen or module whose head kept its old key is the same row as its container: the shipped container is a
-  new version of it, and the old flat version stays in its history. A customized one keeps its flat version published (the shipped
-  container waits beside it as a retired version) until it is reset to the shipped version.
-- **The old-key edit path.** A publish or rollback of an old row a container holds is put back into the container
-  (`DefinitionSections.Replace`) and the container gets a new published version in the same save. A draft of an archived old row opens
-  from what the container holds now. The designers (`KindDesigner`, `DefinitionDesigner`) edit an old key inside its container
-  (`DefinitionSections.Edit`), and read it as its old document.
-- **The `[admin]` tables** list what the store serves under the old kind and key: the container's head (flat), else the row itself. A container that is not served as itself (a screen headed by a
-  page, a model headed by a record type, a module without settings) has its version and references in `definition-version` and `definition-reference`, and no row in its kind's table
-  (`AdminDefinitionTables.WriteVersionAsync`, SCRUM-767), so its change set can be undone and exported.
-- **A flat version of a same-key row (SCRUM-1316).** A same-key row never publishes the old flat shape again, so the container's members are
-  never left to their archived old rows: a flat payload (one customized before the move, met at the next start; a rollback to a version of
-  before the move; a flat draft) goes into the head of the row's container (its published version, else its shipped one), and the container
-  is published with it (`DefinitionService.IntoContainer`, the seeder's repair of a customized flat row).
+- **A part is edited inside its container.** The designers (`KindDesigner`, `DefinitionDesigner`) and the editor open a part by its kind word and key and write it back to its place
+  (`DefinitionSections.Edit`, `DefinitionSections.Replace`); draft, version and publish are the container's.
 - **The tools read through the index (SCRUM-1316).** The workbench's translations grid and kind counts, the definition editor (its payload,
-  problems and schema grids, and the schema's examples) and the impact check enumerate definitions as the engines are served them
-  (`DefinitionStore.PublishedOfKindsAsync`): the ones the stored containers give, by their old kind and key, then the rows of their own. An
-  old key held by a container opens in the editor from its container (`ServedDefinitions`), and its difference from
-  the shipped version is that of the member inside the container (`GetHeldUpstreamAsync`, SCRUM-1317). A container's references
+  problems and schema grids, and the schema's examples) and the impact check list definitions as the engines are served them
+  (`DefinitionStore.SectionsAsync`). A part opens in the editor from its container (`ServedDefinitions`), and its difference from
+  the shipped version is that of the part inside the container (`GetHeldUpstreamAsync`, SCRUM-1317). A container's references
   are its members' (`DefinitionMembers.References`): the impact check names the member that uses a target, and compares a container draft
   with the published container member by member (`DefinitionMembers.Compatibility`), each finding at the member's place.
   SCRUM-767: what the engines derive at run time counts as there (`IDerivedDefinitions`), so does what the draft or another draft of its set gives, and a member the draft takes out is
   reported: refused while something outside the draft uses it or when it is a form, else a warning.
 - **One check for validate, publish and the change set (SCRUM-767).** `IDefinitionService.CheckDraftAsync` says what a publish of the draft would refuse and writes nothing; the check of a
   change set asks it and has no rules of its own. The two-person rule of a held definition holds as for a row of its own.
-- **One lookup by the old key (SCRUM-767).** `ServedDefinitions` says where `appKey:kind:key` is stored (a container that holds it, else its own row; an archived old row while it has an open draft and its container
-  has none) and is the only way the editor, the designers, the workbench, the history, the export and the preview find a definition, so what is shown is what is changed. A change is put back at its place in the
+- **One lookup by key (SCRUM-767).** `ServedDefinitions` says which container holds `appKey:kind:key` and is the only way the editor, the designers, the workbench, the history, the export and the preview find a definition, so what is shown is what is changed. A change is put back at its place in the
   container; a container never gets a flat document. A container that is its own head is shown and edited as that old document.
 - **What a member's buttons do (SCRUM-767).** Save, discard, roll back and reset of a held definition change only it (`DefinitionMembers.WithMember`, `IDefinitionService.RollbackHeldAsync`); the last two make one new
   version of the container and are refused while it has an open draft. Validate and publish take the container's whole draft, and the answer names what it changes. The history of a member is the container's versions that
-  changed it, its export is an item of its old kind, and the list has one row per definition. The container's own reference still means its whole row for discard, roll back and reset.
-- **What follows a publish (SCRUM-767).** `IDefinitionsChanged` is told once with the definitions that really differ, by their old kinds, after the publish is final: by the definition service for a publish of its own, by the
+  changed it, its export is an item of its kind word, and the list has one row per definition. The container's own reference still means its whole row for discard, roll back and reset.
+- **What follows a publish (SCRUM-767).** `IDefinitionsChanged` is told once with the definitions that really differ, by their kind words, after the publish is final: by the definition service for a publish of its own, by the
   change set after its transaction committed (never inside it, never for a set that failed). The module data appliers and the sidebar sync hang on it. After a set, committed or not, the definition cache forgets everything
   (`DefinitionStore.Forget`).
 

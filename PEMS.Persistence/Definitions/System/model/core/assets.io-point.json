@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "IOPoints", "key": "IOPointId" },
-        "same": ["instrument", "tag-number", "channel", "address", "description", "rack", "signal-type", "slot"],
         "columns": { "io-type": { "column": "IOType", "empty": "" }, "plc-name": "PLCName" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

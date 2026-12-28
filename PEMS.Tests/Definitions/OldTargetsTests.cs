@@ -56,7 +56,7 @@ public class OldTargetsTests
     [InlineData("""{ "sort": [ "vendor.Name" ] }""", """{ "sort": [ "vendor.name" ] }""")]                     // a source that reads another model: by the name of the field
     [InlineData("""{ "sort": [ "place.Name" ] }""", """{ "sort": [ "place.Name" ] }""")]                       // the field names a model already
     [InlineData("""{ "note": "seller.Name" }""", """{ "note": "seller.Name" }""")]                             // not a text that names fields
-    [InlineData("""{ "where": { "seller": "$own" }, "model": "entity:Vendor" }""", """{ "where": { "seller": "$own" }, "model": "core.vendor" }""")]
+    [InlineData("""{ "where": { "seller": "$own" }, "model": "entity:Vendor" }""", """{ "where": { "seller": "$own" }, "model": "supply.vendor" }""")]
     public void A_text_that_names_a_column_of_a_lookup_names_its_field(string old, string today)
         => Becomes(today, OldTargets.Read(With($"\"list\": {old}"))["list"]);
 

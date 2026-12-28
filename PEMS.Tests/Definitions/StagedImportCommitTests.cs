@@ -304,7 +304,7 @@ public sealed class StagedImportCommitTests
         var (profile, refusal) = await StagedImportProfile.OfAsync(Profiles, own, CancellationToken.None);
         Assert.Null(refusal);
         Assert.Same(own, profile);
-        var (parameters, different) = StagedImportProfile.ForBatch(own, profile, "avl-entry", "avl-entry");
+        var (parameters, different) = StagedImportProfile.ForBatch(own, profile, "core.avl-entry", "core.avl-entry");
 
         Assert.Null(different);
         Assert.Equal("""["list-version","discipline","equipment-group-code","company-name","origin"]""", parameters!["identityKey"]!.ToJsonString());

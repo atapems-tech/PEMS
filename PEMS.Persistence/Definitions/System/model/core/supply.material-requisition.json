@@ -9,7 +9,7 @@
     "fa": "درخواست خرید کالا روی جدول MaterialRequisitions: شماره از الگوی شماره‌گذاری، کنترل‌های درخواست جدید، ردیف‌های اقلام فرم، فهرست‌ها و کنش‌ها؛ تغییر وضعیت با گردش supply.material-requisition است."
   },
   "payload": {
-    "model": { "module": "supply", "slug": "material-requisition", "titleField": "mr-number", "workflow": "material-requisition" },
+    "model": { "module": "supply", "slug": "material-requisition", "titleField": "mr-number" },
     "shared": {
       "stock-of-parts": {
         "permission": "MaterialRequisition.Create",
@@ -57,7 +57,6 @@
       "adopt": {
         "entity": "MaterialRequisition",
         "table": { "name": "MaterialRequisitions", "key": "MRId" },
-        "same": ["description", "required-date"],
         "columns": {
           "mr-number": "MRNumber",
           "project-id": "ProjectId",
@@ -226,7 +225,7 @@
       "dw-mrs": {
         "title": { "en": "Discipline workspace MR/MRQ", "fa": "MR/MRQ فضای کاری دیسیپلین" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
+        "settings": { "variant": "minimal", "pageSize": 25 },
         "columns": [
           { "key": "mrNumber", "header": { "en": "MR No", "fa": "شماره MR" }, "width": 200 },
           {
@@ -503,8 +502,8 @@
             }
           ]
         },
+        "record": "mrId",
         "fields": [
-          { "use": "supply.mr-id" },
           {
             "name": "status",
             "kind": "select",
@@ -668,15 +667,6 @@
       "project": "project-id",
       "near": true,
       "pick": true
-    },
-    "sources": {
-      "mr-quotations": {
-        "title": { "en": "MR quotations", "fa": "استعلام‌های MR" },
-        "recordType": "supply.mr-quotation",
-        "sort": ["id"],
-        "where": { "requisition": "param:id" },
-        "use": "supply.quotation-rows"
-      }
     }
   }
 }

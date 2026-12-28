@@ -40,7 +40,7 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
         if (parameters["temperature"] is { } t && !(t is JsonValue tv && tv.TryGetValue<double>(out var temperature) && temperature is >= 0 and <= 1))
             errors.Add(new("/temperature", "out-of-range", "Def_Err_Range", "temperature is a number from 0 to 1."));
         foreach (var name in new[] { "empty", "noAnswer", "failure" })
-            if (parameters[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + name, errors);
+            if (parameters[name] is { } text) DataSourceDefinitionPart.CheckLabel(text, "/" + name, errors);
         CheckContext(parameters["context"], errors);
         CheckAnswer(parameters["answer"], errors);
     }
@@ -71,8 +71,8 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
             { errors.Required("/answer", "answer is { title, label, note, backLabel, back, backNone }: how the answer is shown."); return; }
         foreach (var name in new[] { "title", "label", "backLabel" })
             if (answer[name] is null) errors.Required("/answer/" + name, name + " is a text in fa and en.");
-            else DataSourceDefinitionKind.CheckLabel(answer[name], "/answer/" + name, errors);
-        if (answer["note"] is { } note) DataSourceDefinitionKind.CheckLabel(note, "/answer/note", errors);
+            else DataSourceDefinitionPart.CheckLabel(answer[name], "/answer/" + name, errors);
+        if (answer["note"] is { } note) DataSourceDefinitionPart.CheckLabel(note, "/answer/note", errors);
         foreach (var name in new[] { "back", "backNone" })
             if (answer[name] is { } back && (Str(back) is not { } path || !path.StartsWith('/') || path.StartsWith("//")))
                 errors.Add(new("/answer/" + name, "invalid-redirect", "Def_Err_Redirect", name + " is a path of this site."));

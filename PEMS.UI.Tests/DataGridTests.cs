@@ -15,7 +15,7 @@ public sealed class DataGridTests
     private static DataGridOptions Sample()
     {
         var sample = ComponentSamples.Get("data-grid")!.ToJsonString();
-        return System.Text.Json.JsonSerializer.Deserialize<DataGridOptions>(sample, PEMS.UI.Abstractions.PemsJson.Options)!;
+        return System.Text.Json.JsonSerializer.Deserialize<DataGridOptions>(sample, PEMS.UI.Abstractions.PemsJson.Options)! with { Variant = "default" };
     }
 
     private static string Render(DataGridOptions options) => UiTestRenderer.Html<PemsDataGrid>(options);
@@ -174,6 +174,16 @@ public sealed class DataGridTests
         var columns = (JsonArray)Config(Render(options))["columns"]!;
         Assert.Equal("project", (string?)columns[0]!["subtitleKey"]);
         Assert.Null((string?)columns[1]!["subtitleKey"]);
+    }
+
+    [Fact]
+    public void A_list_that_says_no_look_is_an_embedded_one_and_a_minimal_one_fits_the_window()
+    {
+        var said = Sample();
+        var plain = new DataGridOptions { Id = said.Id, Url = said.Url, Columns = said.Columns };
+        Assert.Equal(("embedded", null), (plain.Variant, plain.Fit));
+        Assert.Equal("viewport", (plain with { Variant = "minimal" }).Fit);
+        Assert.Equal("content", (plain with { Variant = "minimal", Fit = "content" }).Fit);
     }
 
     [Fact]

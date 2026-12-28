@@ -26,7 +26,7 @@ public sealed class HelpSeedTests
         var lists = Lists("help.article").Concat(Lists("help.visual")).ToList();
         Assert.True(lists.Count >= 12);
         foreach (var (key, payload) in lists)
-            Assert.Empty(new ReferenceDataKind().Validate(payload.ToJsonString(), new DefinitionLimits()));
+            Assert.Empty(new ReferenceDataPart().Validate(payload.ToJsonString(), new DefinitionLimits()));
     }
 
     [Fact]
@@ -78,41 +78,9 @@ public sealed class HelpSeedTests
     }
 
     [Fact]
-    public void A_list_that_moved_from_the_old_kind_names_the_values_the_old_fingerprint_held()
-    {
-        foreach (var (_, payload) in Lists("help.article"))
-        {
-            var legacy = ReferenceDataKind.Options(payload.ToJsonString()).Legacy!;
-            Assert.Equal("help-article", legacy.List);
-            Assert.Equal(new[] { "body.en", "body.fa", "category", "helpKey", "keywords.en", "keywords.fa", "order", "roles", "summary.en", "summary.fa", "title.en", "title.fa", "type" },
-                legacy.Names.Values.Select(v => v!).Order(StringComparer.Ordinal));
-            Assert.Equal(new[] { "category" }, legacy.Keys);
-        }
-    }
-
-    [Fact]
-    public void The_old_shape_of_a_stored_article_is_rebuilt_from_its_values()
-    {
-        var legacy = ReferenceDataKind.Options(Lists("help.article").First().Payload.ToJsonString()).Legacy!;
-        var stored = new Dictionary<string, string?>
-        {
-            ["category"] = "7", ["article-type"] = "Concept", ["help-key"] = null, ["display-order"] = "3", ["relevant-roles"] = "",
-            ["title"] = "T", ["title-fa"] = "ت", ["summary"] = "S", ["summary-fa"] = "", ["content"] = "<p>B</p>", ["content-fa"] = "<p>ب</p>", ["keywords"] = null, ["keywords-fa"] = "k",
-        };
-        var shape = RecordReferenceDataApplier.LegacyShape(legacy, slug => stored[slug], new Dictionary<string, IReadOnlyDictionary<string, string>> { ["category"] = new Dictionary<string, string> { ["7"] = "concepts" } });
-        // what HelpArticleKind.Values gave for an article with no help key and no roles: the code of the category, empty texts as nothing
-        var old = new SortedDictionary<string, string?>(StringComparer.Ordinal)
-        {
-            ["category"] = "concepts", ["type"] = "Concept", ["helpKey"] = null, ["order"] = "3", ["roles"] = null, ["title.fa"] = "ت", ["title.en"] = "T", ["summary.fa"] = null, ["summary.en"] = "S",
-            ["body.fa"] = "<p>ب</p>", ["body.en"] = "<p>B</p>", ["keywords.fa"] = "k", ["keywords.en"] = null,
-        };
-        Assert.Equal(ReferenceDataSync.Fingerprint(old), ReferenceDataSync.Fingerprint(shape));
-    }
-
-    [Fact]
     public void The_seed_inputs_are_checked_and_only_for_a_model()
     {
-        static IReadOnlyList<DefinitionFieldError> Check(string json) => new ReferenceDataKind().Validate(json, new DefinitionLimits());
+        static IReadOnlyList<DefinitionFieldError> Check(string json) => new ReferenceDataPart().Validate(json, new DefinitionLimits());
         const string row = """ "rows": [ { "key": "a", "values": { "x": "1" } } ] """;
         Assert.Empty(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"recordType\": \"m.x\", \"retire\": { \"field\": \"is-published\", \"value\": \"false\" }, \"defaults\": { \"on\": \"true\" }, \"addMissing\": [\"x\"]," + row + "}"));
         Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"recordType\": \"m-x\", \"retire\": { \"field\": \"a\", \"value\": \"b\" }," + row + "}"), e => e.Pointer == "/retire");
@@ -122,7 +90,7 @@ public sealed class HelpSeedTests
         Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"recordType\": \"m.x\", \"rows\": [ { \"key\": \"a\", \"values\": { \"x\": \"1\" }, \"links\": { \"related\": \"b\" } } ] }"), e => e.Pointer == "/rows/0/links");
         Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"recordType\": \"m.x\", \"rows\": [ { \"key\": \"a\", \"values\": { \"x\": \"1\" }, \"fill\": { \"y\": { } } } ] }"), e => e.Pointer == "/rows/0/fill");
 
-        var options = ReferenceDataKind.Options("{ \"retire\": { \"field\": \"f\", \"value\": \"false\" }, \"defaults\": { \"on\": true }, \"ensure\": [ { \"recordType\": \"m.c\", \"key\": \"k\", \"values\": { \"n\": \"N\" } } ] }");
+        var options = ReferenceDataPart.Options("{ \"retire\": { \"field\": \"f\", \"value\": \"false\" }, \"defaults\": { \"on\": true }, \"ensure\": [ { \"recordType\": \"m.c\", \"key\": \"k\", \"values\": { \"n\": \"N\" } } ] }");
         Assert.Equal(("f", "false"), (options.RetireField, options.RetireValue));
         Assert.Equal("true", options.Defaults["on"]);
         Assert.Equal("k", Assert.Single(options.Ensure).Key);

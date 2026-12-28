@@ -7,7 +7,19 @@
   "description": { "en": "Every definition of the store: create, edit as a draft, validate, publish", "fa": "همه تعریف‌ها" },
   "payload": {
     "screen": { "module": "core", "slug": "definition-workbench" },
-    "menu": { "in": "definition-studio", "order": 20, "key": "definition-studio.workbench", "icon": "bi-tools" },
+    "menu": {
+      "links": [
+        { "in": "definition-studio", "order": 20, "key": "definition-studio.workbench", "icon": "bi-tools" },
+        {
+          "in": "definition-studio",
+          "order": 60,
+          "key": "definition-studio.import",
+          "form": "definition-import",
+          "title": { "en": "Import a definition", "fa": "ورود یک تعریف" },
+          "icon": "bi-upload"
+        }
+      ]
+    },
     "pages": {
       "definition-workbench": {
         "buttons": [
@@ -43,7 +55,12 @@
           { "key": "hasDraft", "width": 90, "header": { "en": "Draft", "fa": "پیش‌نویس" }, "type": "bool" },
           { "key": "isCustomized", "header": { "en": "Customised", "fa": "سفارشی" }, "type": "bool" }
         ],
-        "args": { "url": "/d/definitions-grid", "idField": "ref", "newUrl": "/f/definition-create", "newLabel": { "en": "New definition", "fa": "تعریف جدید" } },
+        "args": {
+          "url": "/d/definitions-grid?f.kind=opt:{{params.kind|url}}",
+          "idField": "ref",
+          "newUrl": "/f/definition-create",
+          "newLabel": { "en": "New definition", "fa": "تعریف جدید" }
+        },
         "parts": {
           "toolbar": [
             {
@@ -92,9 +109,14 @@
         "fields": [
           {
             "name": "kind",
+            "kind": "select",
             "required": true,
-            "maxLength": 60,
-            "placeholder": { "en": "page, form, action, data-source, component, route, layout, menu", "fa": "page, form, action, ..." }
+            "options": [
+              { "value": "model", "label": { "en": "Model", "fa": "مدل" } },
+              { "value": "module", "label": { "en": "Module", "fa": "ماژول" } },
+              { "value": "flow", "label": { "en": "Workflow", "fa": "گردش کار" } },
+              { "value": "screen", "label": { "en": "Screen", "fa": "صفحه" } }
+            ]
           },
           {
             "name": "key",
@@ -113,10 +135,25 @@
             "required": true,
             "maxLength": 1000000,
             "span": 2,
-            "helpText": { "en": "The JSON payload of the definition, checked by the kind when you save.", "fa": "بار JSON تعریف؛ هنگام ذخیره توسط نوع آن بررسی می‌شود." }
+            "helpText": { "en": "The sections of the definition as JSON, checked when you save.", "fa": "بخش‌های تعریف به شکل JSON؛ هنگام ذخیره بررسی می‌شوند." }
           },
           { "name": "changeSummary", "label": { "en": "What this version is", "fa": "این نسخه چیست" }, "maxLength": 500, "span": 2 }
         ]
+      },
+      "definition-import": {
+        "columns": 1,
+        "title": {
+          "en": "Import definitions (a .zip definitions package, or an older .json package); they become drafts in your open change set",
+          "fa": "ورود تعریف‌ها (بستهٔ تعریف ‎.zip یا بستهٔ قدیمی‌تر ‎.json)؛ پیش‌نویس‌هایی در بستهٔ تغییر باز شما می‌شوند"
+        },
+        "submitLabel": { "en": "Import as drafts", "fa": "ورود به‌صورت پیش‌نویس" },
+        "permission": "Definitions.Create",
+        "name": { "en": "Import definitions", "fa": "ورود تعریف‌ها" },
+        "description": {
+          "en": "Upload a definitions package (a change set or a version exported from the workbench)",
+          "fa": "بارگذاری بستهٔ تعریف (خروجی بستهٔ تغییر یا یک نسخه از میزکار)"
+        },
+        "fields": [{ "name": "package", "kind": "file", "label": { "en": "Package file", "fa": "فایل بسته" }, "required": true }]
       }
     },
     "actions": {
@@ -146,6 +183,21 @@
         "model": "Definition",
         "action": "Validate",
         "args": { "reference": "field:id", "actor": "context:userName" }
+      },
+      "definition-import": {
+        "title": { "en": "Import definitions from a package", "fa": "ورود تعریف‌ها از بسته" },
+        "description": {
+          "en": "Creates drafts from a package file in your open change set; nothing is published",
+          "fa": "از فایل بسته در بستهٔ تغییر باز شما پیش‌نویس می‌سازد؛ چیزی منتشر نمی‌شود"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "definition.import",
+          "permission": "Definitions.Create",
+          "parameters": {},
+          "success": { "en": "The package was imported as drafts.", "fa": "بسته به‌صورت پیش‌نویس وارد شد." },
+          "redirect": "/p/definition-workbench"
+        }
       }
     }
   }

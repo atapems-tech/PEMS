@@ -14,7 +14,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "AuthorizationAuditLogs", "key": "AuthorizationAuditLogId" },
-        "same": ["user", "resource-name", "action-name", "resource-id", "scope-type", "scope-value", "decision", "reason", "timestamp", "ip-address"],
         "write": false,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -72,7 +71,6 @@
         "title": { "en": "Authorization audit details", "fa": "جزئیات ممیزی دسترسی" },
         "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
         "template": "entity-details",
-        "route": null,
         "args": {
           "id": "authorization-audit-record",
           "url": "/d/authorization-audit-grid",

@@ -9,26 +9,12 @@
     "en": "A transmittal on the table Transmittals: the documents sent (its items), who they went to (its recipients), the response due and received, the cancel and the reissue chain; the lifecycle is the flow documents.transmittal."
   },
   "payload": {
-    "model": { "module": "documents", "slug": "transmittal", "titleField": "transmittal-no", "workflow": "transmittal" },
+    "model": { "module": "documents", "slug": "transmittal", "titleField": "transmittal-no" },
     "menu": { "in": "sec.eng", "order": 80, "key": "eng.transmittal", "page": "transmittals", "title": { "en": "Transmittal", "fa": "ترنسمیتال" }, "icon": "bi-send" },
     "storage": {
       "adopt": {
         "entity": "Transmittal",
         "table": { "name": "Transmittals", "key": "TransmittalId" },
-        "same": [
-          "transmittal-no",
-          "description",
-          "transmittal-date",
-          "sent-date",
-          "sent-by",
-          "response-required",
-          "response-due-date",
-          "response-received-date",
-          "response-note",
-          "cancelled-date",
-          "cancelled-reason",
-          "cancelled-by"
-        ],
         "columns": {
           "project-id": "ProjectId",
           "from-party": "From",
@@ -506,7 +492,8 @@
             }
           ]
         },
-        "fields": ["id", { "field": "response-note", "label": { "en": "Note", "fa": "یادداشت" }, "kind": "text", "span": null }]
+        "record": "id",
+        "fields": [{ "field": "response-note", "label": { "en": "Note", "fa": "یادداشت" }, "kind": "text", "span": null }]
       }
     },
     "detail": {

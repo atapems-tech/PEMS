@@ -29,7 +29,7 @@
         "effects": [
           { "kind": "update-records", "model": "production.run", "match": { "id": "id" }, "set": { "start-date": "coalesce(record['start-date'], now())" } },
           { "kind": "update-records", "model": "production.order", "match": { "id": "order" }, "where": { "status": "released" }, "transition": "start" },
-          { "kind": "create-record", "model": "production.event", "values": { "event-type": "'RunStarted'", "employee": "user.employee", "order": "record.order" } }
+          { "use": "production.event", "with": { "event": "RunStarted" }, "values": { "order": "record.order" } }
         ],
         "guards": [
           {
@@ -46,7 +46,7 @@
         "to": "paused",
         "gate": "create",
         "inbox": false,
-        "effects": [{ "kind": "create-record", "model": "production.event", "values": { "event-type": "'RunPaused'", "employee": "user.employee", "order": "record.order" } }]
+        "effects": [{ "use": "production.event", "with": { "event": "RunPaused" }, "values": { "order": "record.order" } }]
       },
       {
         "slug": "resume",
@@ -55,10 +55,7 @@
         "to": "in-progress",
         "gate": "release-hold",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "hold-reason" },
-          { "kind": "create-record", "model": "production.event", "values": { "event-type": "'RunResumed'", "employee": "user.employee", "order": "record.order" } }
-        ]
+        "effects": [{ "kind": "set-field", "field": "hold-reason" }, { "use": "production.event", "with": { "event": "RunResumed" }, "values": { "order": "record.order" } }]
       },
       {
         "slug": "hold",
@@ -67,13 +64,7 @@
         "to": "on-hold",
         "gate": "hold",
         "inbox": false,
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "production.event",
-            "values": { "event-type": "'RunHeld'", "employee": "user.employee", "details": "record['hold-reason']", "order": "record.order" }
-          }
-        ]
+        "effects": [{ "use": "production.event", "with": { "event": "RunHeld" }, "values": { "details": "record['hold-reason']", "order": "record.order" } }]
       },
       {
         "slug": "complete",
@@ -84,7 +75,7 @@
         "inbox": false,
         "effects": [
           { "kind": "set-field", "field": "end-date", "value": "now" },
-          { "kind": "create-record", "model": "production.event", "values": { "event-type": "'RunCompleted'", "employee": "user.employee", "order": "record.order" } }
+          { "use": "production.event", "with": { "event": "RunCompleted" }, "values": { "order": "record.order" } }
         ],
         "guards": [
           {
@@ -103,11 +94,7 @@
         "inbox": false,
         "effects": [
           { "kind": "set-field", "field": "end-date", "value": "now" },
-          {
-            "kind": "create-record",
-            "model": "production.event",
-            "values": { "event-type": "'RunCancelled'", "employee": "user.employee", "details": "record['cancellation-reason']", "order": "record.order" }
-          }
+          { "use": "production.event", "with": { "event": "RunCancelled" }, "values": { "details": "record['cancellation-reason']", "order": "record.order" } }
         ]
       }
     ]

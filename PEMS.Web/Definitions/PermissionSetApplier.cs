@@ -6,17 +6,21 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>Writes the permission sets into the permission and role tables. Idempotent and additive only. in one pass over all sets, the default access rows
-/// before the roles.</summary>
+/// <summary>Writes the permission sets into the permission, role and grant tables. It only adds: a right an administrator gave or took back stays.</summary>
 public static class PermissionSetApplier
 {
     private sealed record PermissionSet(string Key, JsonObject Root)
     {
         public string? Module { get; } = Str(Root["module"]);
+        private HashSet<string> Resources { get; } = EntityJson.Names(Root["resources"]).ToHashSet(StringComparer.Ordinal);
         public HashSet<string> Declared { get; } = Rows(Root, "permissions").Select(p => Str(p["name"])).OfType<string>()
-            .Where(n => PermissionSetKind.Name.IsMatch(n)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            .Where(n => PermissionSetPart.Name.IsMatch(n)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        /// <summary>The rights of the resources of the set that it grants; they need no line of their own.</summary>
+        public IEnumerable<string> OfResources => Of("grants").Select(g => Str(g["permission"])).OfType<string>()
+            .Where(n => PermissionSetPart.IsOfResource(Resources, n));
         // or a model of the module derives it
-        public bool Gives(string? permission) => permission is not null && (Declared.Contains(permission) || PermissionSetKind.IsDerived(Module, permission));
+        public bool Gives(string? permission) => permission is not null
+            && (Declared.Contains(permission) || PermissionSetPart.IsDerived(Module, permission) || PermissionSetPart.IsOfResource(Resources, permission));
         public IEnumerable<JsonObject> Of(string section) => Rows(Root, section);
     }
 
@@ -28,7 +32,6 @@ public static class PermissionSetApplier
         var sets = (await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("permission-set", "core", ct))
             .Select(d => (d.Key, Root: JsonNode.Parse(d.PayloadJson) as JsonObject)).Where(d => d.Root is not null)
                 .Select(d => new PermissionSet(d.Key, d.Root!)).ToList();
-        var matrix = await PermissionDefaults.ApplyAsync(db, sets.Select(s => s.Root).ToList(), ct);
         var roles = await PermissionSetRoles.ApplyAsync(db, sets.SelectMany(s => s.Of("roles")).ToList(), problems, ct);
         var permissions = await AddPermissionsAsync(db, sets, ct);
         // The grants of the old permissions a converted module replaces go to their replacements first, so the default grants below do not switch on what an
@@ -38,11 +41,8 @@ public static class PermissionSetApplier
         var ids = await IdsAsync(db.Permissions.Select(p => new KeyValuePair<string, int>(p.Name, p.PermissionId)), ct);
         var (added, reactivated) = await GrantAsync(db, sets, ids, problems, ct);
         var policies = await SeparateAsync(db, sets, ids, problems, ct);
-        // new default rows are rights at once; no stored grant changes
-        if (matrix > 0) await PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(services, addOnly: true);
-        log?.LogInformation("Permission sets: {Permissions} permissions, {Roles} roles and {Grants} grants added, {Reactivated} grants switched on again, "
-            + "{Policies} separation-of-duties policies and {Matrix} default access rows added.", permissions, roles, carried + added, reactivated, policies,
-            matrix);
+        log?.LogInformation("Permission sets: {Permissions} permissions, {Roles} roles and {Grants} grants added, {Reactivated} grants switched on again and "
+            + "{Policies} separation-of-duties policies added.", permissions, roles, carried + added, reactivated, policies);
         foreach (var p in problems) log?.LogWarning("Permission set problem: {Problem}", p);
         return problems;
     }
@@ -53,7 +53,7 @@ public static class PermissionSetApplier
         var before = known.Count;
         foreach (var p in sets.SelectMany(s => s.Of("permissions")))
         {
-            if (Str(p["name"]) is not { } name || !PermissionSetKind.Name.IsMatch(name) || !known.Add(name)) continue;
+            if (Str(p["name"]) is not { } name || !PermissionSetPart.Name.IsMatch(name) || !known.Add(name)) continue;
             var dot = name.IndexOf('.');
             db.Permissions.Add(new Permission
             {
@@ -61,6 +61,7 @@ public static class PermissionSetApplier
                 IsDestructive = On(p["destructive"]), Description = Text(p["description"] ?? p["title"], "en"),
             });
         }
+        db.Permissions.AddRange(sets.SelectMany(s => s.OfResources).Where(known.Add).Select(Permission.Of));
         await db.SaveChangesAsync(ct);
         return known.Count - before;
     }
@@ -136,14 +137,14 @@ public static class PermissionSetApplier
         foreach (var item in replaces.OfType<JsonObject>())
         {
             var old = Str(item["permission"]);
-            if (old is null || module is null || !PermissionSetKind.Name.IsMatch(old) || !old.StartsWith(module + ".", StringComparison.Ordinal)) continue;
+            if (old is null || module is null || !PermissionSetPart.Name.IsMatch(old) || !old.StartsWith(module + ".", StringComparison.Ordinal)) continue;
             var oldId = await db.Permissions.Where(x => x.Name == old).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
             if (oldId is null) continue;   // a new install: nothing to carry
             var holders = await db.RolePermissionGrants.Where(g => g.PermissionId == oldId).Select(g => new { g.RoleId, g.IsActive }).ToListAsync(ct);
             if (holders.Count == 0) continue;
             foreach (var name in EntityJson.Names(item["by"]))
             {
-                if (!declared.Contains(name) && !PermissionSetKind.IsDerived(module, name))
+                if (!declared.Contains(name) && !PermissionSetPart.IsDerived(module, name))
                     { problems.Add($"permission-set {setKey}: '{name}' replaces '{old}' but is not declared by the set; not carried."); continue; }
                 var newId = await db.Permissions.Where(x => x.Name == name).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
                 if (newId is null)

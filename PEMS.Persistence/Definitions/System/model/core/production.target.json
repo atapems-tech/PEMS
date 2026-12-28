@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "ProductionTarget",
         "table": { "name": "ProductionTargets", "key": "ProductionTargetId" },
-        "same": ["target-date", "target-quantity", "uom"],
         "columns": { "order": "ProductionOrderId", "material": "MaterialItemId", "work-center": "ProductionWorkCenterId", "shift": "ShiftDefinitionId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }

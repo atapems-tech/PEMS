@@ -57,7 +57,7 @@
           "risk-score",
           "is-active"
         ],
-        "recordType": "core.vendor",
+        "recordType": "supply.vendor",
         "search": [
           "name",
           "vendor-code",
@@ -605,18 +605,10 @@
         }
       },
       "permission": "Vendors.View",
-      "route": "vendors",
       "title": {
         "en": "Vendors",
         "fa": "فروشندگان"
       }
-    },
-    "redirect /vendors": {
-      "declared": "/p/vendors",
-      "definition": "vendors",
-      "goesTo": "/p/vendors",
-      "kind": "redirect",
-      "sample": "/vendors"
     }
   },
   "appliers": {},

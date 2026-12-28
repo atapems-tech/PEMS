@@ -15,7 +15,6 @@
       "adopt": {
         "entity": "FunctionalLocation",
         "table": { "name": "FunctionalLocations", "key": "FunctionalLocationId" },
-        "same": ["code", "name", "plant", "area", "unit", "parent", "description"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -59,7 +58,7 @@
         "columns": [
           { "key": "code", "width": 150 },
           { "key": "name", "width": 220 },
-          { "key": "plant", "header": { "en": "Plant", "fa": "واحد" } },
+          { "key": "plant" },
           "area",
           { "key": "unit", "header": { "en": "Unit", "fa": "یونیت" } },
           { "key": "parentCode", "width": 130 },
@@ -117,7 +116,7 @@
           "code",
           "name",
           { "field": "parent", "optionsFrom": "asset-location-options", "searched": true },
-          { "field": "plant", "label": { "en": "Plant", "fa": "واحد" } },
+          "plant",
           "area",
           { "field": "unit", "label": { "en": "Unit", "fa": "یونیت" } },
           { "field": "description", "kind": "textArea", "span": null }

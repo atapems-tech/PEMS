@@ -5,15 +5,7 @@
   "version": 1,
   "title": { "fa": "تحویل خودرو", "en": "Vehicle handover" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "vehicle-handover",
-      "titleField": "plate",
-      "legacy": {
-        "choices": [{ "column": "directionId", "field": "direction", "recordType": "services-handover-direction", "value": "code" }],
-        "views": [{ "key": "services-vehicle-handover", "columns": { "directionName": "direction" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "vehicle-handover", "titleField": "plate" },
     "menu": { "in": "services", "order": 12, "key": "services-vehicle-handover" },
     "fields": [
       {

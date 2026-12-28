@@ -73,21 +73,6 @@
       "adopt": {
         "entity": "InspectionRecord",
         "table": { "name": "InspectionRecords", "key": "InspectionRecordId" },
-        "same": [
-          "equipment",
-          "inspection-type",
-          "inspection-date",
-          "inspector",
-          "result",
-          "condition",
-          "measurement-value",
-          "measurement-unit",
-          "lower-limit",
-          "upper-limit",
-          "recommendation",
-          "next-inspection-date",
-          "description"
-        ],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -170,7 +155,7 @@
         ],
         "buttonsWidth": 190,
         "args": { "idField": "inspectionRecordId" },
-        "parts": { "content": [{ "id": "inspections", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded" } }] },
+        "parts": { "content": [{ "id": "inspections", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }] },
         "rows": {
           "use": "rows",
           "key": "inspection-fleet",

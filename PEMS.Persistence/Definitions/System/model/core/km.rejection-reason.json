@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "دلایل رد پیشنهاد", "en": "Suggestion rejection reasons" },
   "payload": {
-    "model": { "module": "km", "slug": "rejection-reason", "titleField": "title", "legacy": true },
+    "model": { "module": "km", "slug": "rejection-reason", "titleField": "title" },
     "menu": { "in": "km", "order": 150, "title": { "en": "Rejection reasons", "fa": "دلایل رد" }, "icon": "bi-x-octagon" },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },

@@ -207,11 +207,11 @@ public sealed class FieldChangeTests
         => Assert.Contains(Check(With(Visit, root => root["changed"] = Json("""{ "held-on": { "from": "HeldOn", "values": "empty" } }"""))), e => e.Pointer == "/changed/held-on" && e.Code == "overlap" && e.MessageFa is not null);
 
     [Fact]
-    public void The_sectioned_and_the_old_document_hold_the_same_declaration()
+    public void The_head_of_a_model_holds_the_declaration_of_its_storage()
     {
-        var sectioned = """{ "model": { "module": "qa", "slug": "item" }, "fields": [ { "slug": "due", "type": "number", "title": { "fa": "سررسید", "en": "Due" } } ], "storage": { "changed": { "due": { "from": "text", "values": "convert" } } } }""";
-        var flat = Json(DefinitionSections.FlatOf("model", "qa.item", sectioned)!);
-        Assert.Equal("text", (string?)flat["changed"]!["due"]!["from"]);
+        var stored = """{ "model": { "module": "qa", "slug": "item" }, "fields": [ { "slug": "due", "type": "number", "title": { "fa": "سررسید", "en": "Due" } } ], "storage": { "changed": { "due": { "from": "text", "values": "convert" } } } }""";
+        var head = Json(DefinitionSections.HeadOf("model", "qa.item", stored)!);
+        Assert.Equal("text", (string?)head["changed"]!["due"]!["from"]);
     }
 
     // ---- the words before a publish
@@ -231,10 +231,20 @@ public sealed class FieldChangeTests
 
     // ---- the undo of a change set
 
+    /// <summary>The head of the model after the undo of a change set that published <paramref name="mine"/> over <paramref name="before"/>.</summary>
+    private static JsonObject Undone(string before, JsonObject mine)
+        => Json(DefinitionSections.HeadOf("model", "qa.item", ChangeSetService.RetireNewFields(Stored(Json(before)), Stored(mine))!)!);
+
+    private static string Stored(JsonObject head)
+    {
+        var storage = new JsonObject(new[] { "adopt", "changed", "indexes" }.Where(head.ContainsKey).Select(name => KeyValuePair.Create(name, head[name]?.DeepClone())));
+        return new JsonObject { ["fields"] = head["fields"]!.DeepClone(), ["storage"] = storage }.ToJsonString();
+    }
+
     [Fact]
     public void An_undo_changes_the_type_back_with_its_values()
     {
-        var undone = Json(ChangeSetService.RetireNewFields(Item, Number("convert").ToJsonString())!);
+        var undone = Undone(Item, Number("convert"));
         Assert.Equal("text", (string?)Field(undone, "due")["type"]);
         Assert.Equal(("number", "convert"), ((string?)undone["changed"]!["due"]!["from"], (string?)undone["changed"]!["due"]!["values"]));
         Assert.Empty(Check(undone));
@@ -243,7 +253,7 @@ public sealed class FieldChangeTests
     [Fact]
     public void An_undo_over_an_adopted_table_keeps_what_was_entered_since()
     {
-        var undone = Json(ChangeSetService.RetireNewFields(Visit, Dated().ToJsonString())!);
+        var undone = Undone(Visit, Dated());
         Assert.False(((JsonObject)undone["adopt"]!["columns"]!).ContainsKey("held-on"));   // the old column does not have it
         Assert.Equal(("HeldOn", "text"), ((string?)undone["changed"]!["held-on"]!["from"], (string?)undone["changed"]!["held-on"]!["type"]));
         Assert.Empty(Check(undone));

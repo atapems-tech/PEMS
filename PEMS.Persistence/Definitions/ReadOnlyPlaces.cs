@@ -4,8 +4,8 @@ using PEMS.Domain.Entities.Definitions;
 
 namespace PEMS.Persistence.Definitions;
 
-/// <summary>Where the read-only parts (<see cref="ReadOnlyParts"/>) stand in one definition as the editor shows it: in the sections of a container, in the
-/// old document of its head, or in a definition the container holds. The basics of every definition are fixed once it is published; those of a platform model
+/// <summary>Where the read-only parts (<see cref="ReadOnlyParts"/>) stand in one definition as the editor shows it: in its sections, in its head, or in a
+/// part it holds. The basics of every definition are fixed once it is published; those of a platform model
 /// (<see cref="FixedModels.PlatformOf"/>) always.</summary>
 public sealed class ReadOnlyPlaces
 {
@@ -19,15 +19,15 @@ public sealed class ReadOnlyPlaces
     public static ReadOnlyPlaces Of(ServedDefinition served, ServedPayload? shown)
     {
         var (row, stored) = (served.Row, ServedDefinitions.Parse(shown?.RowPayload));
-        var held = served.Held is { Definition: var old } && stored is not null && DefinitionSections.IsSectioned(row.Kind, stored)
-            ? DefinitionSections.Locate(row.Kind, row.Key, stored, old.Kind, old.Key) : null;
-        var member = held is { Own: false } ? held : null;
-        if (!DefinitionSections.IsContainerKind(row.Kind) || (served.IsMember && member is null) || (member is null ? shown?.Root : stored) is not { } document)
-            return None;
-        var sectioned = held is not { Own: true } && DefinitionSections.IsSectioned(row.Kind, document);
-        var places = ReadOnlyParts.In(row.Kind, document, sectioned, PlatformOf(row.AppKey, row.Kind, held is { Own: true } ? held.Key : row.Key))
+        if (stored is null) return None;
+        var held = served.Held is { Definition: var part } ? DefinitionSections.Locate(row.Kind, row.Key, stored, part.Kind, part.Key) : null;
+        if (served.Held is not null && held is null) return None;
+        var head = held is { Own: true };
+        if ((head ? shown!.Root : stored) is not { } document) return None;
+        var places = ReadOnlyParts.In(row.Kind, document, sectioned: !head, PlatformOf(row.AppKey, row.Kind, row.Key))
             .Where(p => p.Part.Platform || row.PublishedVersion is not null);
-        return new(member is null ? places : places.Where(p => Under(p.Pointer, member.Pointer)).Select(p => (Pointer: member.Inside(p.Pointer), p.Part)));
+        return new(held is null || head ? places
+            : places.Where(p => Under(p.Pointer, held.Pointer)).Select(p => (Pointer: held.Inside(p.Pointer), p.Part)));
     }
 
     /// <summary>The read-only part a pointer is or stands in; null when it can be changed.</summary>
@@ -60,13 +60,13 @@ public sealed class ReadOnlyPlaces
     private static IEnumerable<DefinitionFieldError> Changed(Definition definition, string payloadJson)
     {
         var (kind, key) = (definition.Kind, definition.Key);
-        var errors = definition.PublishedVersion is { } published ? ReadOnlyParts.Changed(kind, key, published.PayloadJson, payloadJson) : [];
+        var errors = definition.PublishedVersion is { } published ? ReadOnlyParts.Changed(kind, published.PayloadJson, payloadJson) : [];
         return PlatformOf(definition.AppKey, kind, key) is { } product
-            && ServedDefinitions.Parse(DefinitionSections.FlatOf(kind, key, payloadJson)) is { } document
+            && ServedDefinitions.Parse(DefinitionSections.HeadOf(kind, key, payloadJson)) is { } document
             ? errors.Concat(ReadOnlyParts.Changed(kind, product, document, platform: true)) : errors;
     }
 
-    /// <summary>The product's document of a platform model; null for any other definition.</summary>
+    /// <summary>The product's head of a platform model; null for any other definition.</summary>
     private static JsonObject? PlatformOf(string appKey, string kind, string key)
         => kind == FixedModels.Kind && appKey == "core" ? FixedModels.Shipped.PlatformOf(key) : null;
 

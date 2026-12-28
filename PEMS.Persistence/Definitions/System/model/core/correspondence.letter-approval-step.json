@@ -10,7 +10,6 @@
       "adopt": {
         "entity": "LetterApprovalStep",
         "table": { "name": "LetterApprovalSteps", "key": "LetterApprovalStepId" },
-        "same": ["letter", "step-order", "status", "decided-date", "comment"],
         "columns": { "approver": "ApproverUserId" },
         "system": { "use": "correspondence.system-columns" },
         "write": true
@@ -105,7 +104,6 @@
     },
     "components": {
       "letter-steps": {
-        "version": 1,
         "title": { "fa": "مرحله‌های تأیید نامه", "en": "Letter approval steps" },
         "payload": {
           "parameters": { "asked": { "type": "string" } },

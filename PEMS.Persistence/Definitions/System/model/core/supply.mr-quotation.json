@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "MaterialRequisitionQuotation",
         "table": { "name": "MaterialRequisitionQuotations", "key": "MRQId" },
-        "same": ["vendor-name", "inquiry-date", "quoted-amount", "currency", "quotation-status", "notes"],
         "columns": {
           "mrq-number": "MRQNumber",
           "requisition": "MRId",
@@ -125,7 +124,7 @@
         "columns": [
           { "key": "mRQNumber", "header": { "en": "MRQ", "fa": "درخواست استعلام بها" }, "width": 130 },
           { "key": "mrNumber", "header": { "en": "MR", "fa": "MR" }, "width": 130 },
-          { "key": "vendorName", "width": 180, "header": { "fa": "فروشنده", "en": "Vendor" } },
+          { "key": "vendorName", "width": 180, "header": { "en": "Vendor", "fa": "تأمین‌کننده" } },
           { "key": "quotedAmount", "type": "number" },
           { "key": "quotationStatus" },
           { "key": "approvalStatus", "header": { "en": "Approval", "fa": "تأیید" } }
@@ -137,10 +136,7 @@
         "title": { "en": "Top vendors by quotation", "fa": "فروشندگان برتر بر اساس استعلام" },
         "table": "data-grid",
         "settings": { "pageSize": 10, "height": 360 },
-        "columns": [
-          { "key": "vendor-name", "header": { "en": "Vendor", "fa": "فروشنده" }, "width": 320 },
-          { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }
-        ],
+        "columns": [{ "key": "vendor-name", "width": 320 }, { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }],
         "args": { "id": "list-top-vendors", "idField": "vendor-name" },
         "rows": {
           "description": {
@@ -177,9 +173,8 @@
             }
           ]
         },
+        "record": ["mrId", "mrqId"],
         "fields": [
-          { "use": "supply.mr-id" },
-          { "name": "mrqId", "kind": "number", "label": { "en": "Quotation id", "fa": "شناسه‌ی استعلام" }, "required": true },
           { "field": "technical", "required": true, "maxLength": null },
           { "field": "commercial", "required": true, "maxLength": null },
           { "field": "approval", "label": { "en": "Approval status", "fa": "وضعیت تأیید" }, "required": true, "maxLength": null }
@@ -196,16 +191,19 @@
           "map": ["*", { "mrId": "requisition" }],
           "defaults": { "quotation-status": "Sent" }
         },
+        "record": "mrId",
         "fields": [
-          { "use": "supply.mr-id" },
           { "field": "mrq-number" },
-          { "field": "vendor-name", "label": { "en": "Vendor", "fa": "فروشنده" } },
+          { "field": "vendor-name", "label": { "en": "Vendor", "fa": "تأمین‌کننده" } },
           { "field": "inquiry-date", "kind": "date" },
           { "field": "quoted-amount" },
           "currency",
           "notes"
         ]
       }
+    },
+    "sources": {
+      "mr-quotations": { "title": { "en": "MR quotations", "fa": "استعلام‌های MR" }, "sort": ["id"], "where": { "requisition": "param:id" }, "use": "supply.quotation-rows" }
     }
   }
 }

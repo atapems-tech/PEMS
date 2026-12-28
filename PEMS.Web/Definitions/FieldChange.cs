@@ -79,9 +79,8 @@ public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
     {
         static JsonObject Storage(JsonObject model)
         {
-            if (!DefinitionSections.IsSectioned(DefinitionSections.Model, model)) return model;
             if (model["storage"] is not JsonObject storage) model["storage"] = storage = [];
-            AdoptedColumns.WriteOut(storage["adopt"] as JsonObject, model["fields"]);
+            AdoptedColumns.WriteOut(storage["adopt"] as JsonObject, model["fields"], storage[Property]);
             StandardTexts.WriteOut(model["fields"]);
             return storage;
         }
@@ -98,7 +97,8 @@ public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
             var left = Columns(from)?[slug];
             if (!had.TryGetValue(slug, out var old))   // a field the set added comes back retired, with the old column it named
             {
-                if (left is not null && Columns(to) is { } columns) columns[slug] ??= left.DeepClone();
+                if (left is null) AdoptedColumns.AddOwn(to["adopt"] as JsonObject, slug);
+                else if (Columns(to) is { } columns) columns[slug] ??= left.DeepClone();
                 continue;
             }
             if ((from[Property] as JsonObject)?[slug] is null) continue;   // its column was never made anew

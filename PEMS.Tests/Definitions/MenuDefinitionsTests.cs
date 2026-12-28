@@ -8,7 +8,7 @@ namespace PEMS.Tests.Definitions;
 /// <summary>SCRUM-590: the menu as a definition: the feed is validated when it is loaded and becomes the records the sidebar sync takes; no code and no controller for a new page in the menu.</summary>
 public sealed class MenuDefinitionsTests
 {
-    private static readonly MenuDefinitionKind Kind = new();
+    private static readonly MenuDefinitionPart Kind = new();
 
     private const string Feed = """
         { "items": [

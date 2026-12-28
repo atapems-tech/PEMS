@@ -105,7 +105,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -204,7 +204,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -438,19 +438,11 @@
           }
         }
       },
-      "route": "qualifications",
       "template": "entity-list",
       "title": {
         "en": "Qualifications",
         "fa": "صلاحیت‌ها"
       }
-    },
-    "redirect /qualifications": {
-      "declared": "/p/qualifications",
-      "definition": "qualifications",
-      "goesTo": "/p/qualifications",
-      "kind": "redirect",
-      "sample": "/qualifications"
     }
   },
   "appliers": {},

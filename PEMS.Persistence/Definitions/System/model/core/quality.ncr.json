@@ -9,7 +9,7 @@
     "en": "The non-conformance reports on the NonConformanceReports table, with their list, head, raising, disposition, the approval of a critical one and closing."
   },
   "payload": {
-    "model": { "module": "quality", "slug": "ncr", "titleField": "ncr-number", "workflow": "ncr" },
+    "model": { "module": "quality", "slug": "ncr", "titleField": "ncr-number" },
     "shared": {
       "names": {
         "ncrNumber": "ncr-number",
@@ -36,28 +36,14 @@
         { "key": "severity", "width": 100 },
         { "key": "status" },
         { "key": "disposition" },
-        { "key": "raisedDate", "header": { "en": "Raised", "fa": "ثبت" }, "width": 120, "type": "date" },
-        { "key": "closedDate", "header": { "en": "Closed", "fa": "بسته‌شدن" }, "width": 120, "type": "date" }
+        { "key": "raisedDate", "width": 120, "type": "date" },
+        { "key": "closedDate", "width": 120, "type": "date" }
       ]
     },
     "storage": {
       "adopt": {
         "entity": "NonConformanceReport",
         "table": { "name": "NonConformanceReports", "key": "NonConformanceReportId" },
-        "same": [
-          "project",
-          "equipment",
-          "description",
-          "root-cause",
-          "corrective-action",
-          "preventive-action",
-          "raised-by",
-          "raised-date",
-          "dispositioned-by",
-          "dispositioned-date",
-          "closed-by",
-          "closed-date"
-        ],
         "columns": {
           "ncr-number": "NCRNumber",
           "discipline": "QCDisciplineId",
@@ -297,13 +283,7 @@
         "fields": [
           { "field": "ncr-number" },
           { "field": "project", "optionsFrom": "qc-project-options" },
-          {
-            "name": "qcDisciplineId",
-            "kind": "select",
-            "label": { "en": "QC discipline", "fa": "دیسیپلین QC" },
-            "required": true,
-            "optionsFrom": "qc-discipline-options"
-          },
+          { "use": "quality.qc-discipline" },
           "severity",
           { "field": "equipment", "optionsFrom": "qc-equipment-options", "searched": true },
           { "name": "itpLineItemId", "kind": "number", "label": { "en": "ITP line item id (optional)", "fa": "شناسه ردیف ITP (اختیاری)" } },
@@ -323,7 +303,6 @@
           "steps": [{ "as": "approved", "handler": "workflow.transition", "when": "values.decision == 'Approve'", "values": { "transition": "literal:approve" } }]
         },
         "fields": [
-          { "use": "quality.record-id" },
           {
             "name": "decision",
             "kind": "select",
@@ -339,8 +318,7 @@
         "permission": "Inspection.Create|Inspection.Approve",
         "warnOnLeave": true,
         "step": "close",
-        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "NCR بسته شد.", "en": "NCR closed." } },
-        "fields": [{ "use": "quality.record-id" }]
+        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "NCR بسته شد.", "en": "NCR closed." } }
       },
       "qc-ncr-disposition": {
         "title": { "en": "Record the NCR disposition", "fa": "ثبت Disposition" },
@@ -354,7 +332,6 @@
           "steps": [{ "as": "texts", "handler": "record.update", "required": ["disposition"] }]
         },
         "fields": [
-          { "use": "quality.record-id" },
           { "field": "disposition", "required": true },
           { "field": "root-cause", "kind": "textArea", "span": null },
           { "field": "corrective-action", "kind": "textArea", "span": null },
@@ -379,9 +356,9 @@
                 "discipline",
                 "equipment",
                 { "key": "lineItem", "label": { "en": "ITP line item", "fa": "ردیف ITP" } },
-                { "key": "raisedDate", "label": { "en": "Raised", "fa": "ثبت" }, "type": "date" },
-                { "key": "dispositionedDate", "label": { "en": "Dispositioned", "fa": "تعیین تکلیف" }, "type": "date" },
-                { "key": "closedDate", "label": { "en": "Closed", "fa": "بسته‌شدن" }, "type": "date" },
+                { "key": "raisedDate", "type": "date" },
+                { "key": "dispositionedDate", "type": "date" },
+                { "key": "closedDate", "type": "date" },
                 { "key": "description" },
                 "disposition",
                 { "key": "rootCause" },

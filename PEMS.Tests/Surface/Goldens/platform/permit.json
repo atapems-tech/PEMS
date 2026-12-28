@@ -2107,7 +2107,7 @@
             "label": "name",
             "labelAccess": "grid",
             "name": "receiverVendor",
-            "target": "core.vendor"
+            "target": "supply.vendor"
           }
         ],
         "recordType": "permits.permit",
@@ -3087,11 +3087,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3152,11 +3152,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3217,11 +3217,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3282,11 +3282,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3359,7 +3359,7 @@
           "kind": "text",
           "label": {
             "en": "Description",
-            "fa": "شرح"
+            "fa": "توضیحات"
           },
           "labelHidden": false,
           "maxLength": 4000,
@@ -3408,7 +3408,7 @@
           "kind": "select",
           "label": {
             "en": "Functional location",
-            "fa": "مکان عملکردی"
+            "fa": "محل عملیاتی"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3651,7 +3651,7 @@
           "kind": "text",
           "label": {
             "en": "Description",
-            "fa": "شرح"
+            "fa": "توضیحات"
           },
           "labelHidden": false,
           "maxLength": 4000,
@@ -3700,7 +3700,7 @@
           "kind": "select",
           "label": {
             "en": "Functional location",
-            "fa": "مکان عملکردی"
+            "fa": "محل عملیاتی"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3997,11 +3997,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4103,11 +4103,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4168,11 +4168,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4233,11 +4233,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4273,11 +4273,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4338,11 +4338,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4403,11 +4403,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4468,11 +4468,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5313,7 +5313,7 @@
               "filterable": false,
               "header": {
                 "en": "Tester",
-                "fa": "آزمونگر"
+                "fa": "تست‌کننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -5780,7 +5780,7 @@
               "key": "receiver",
               "label": {
                 "en": "Receiver",
-                "fa": "دریافت‌کننده"
+                "fa": "گیرنده"
               }
             },
             "requestedBy": {
@@ -5832,7 +5832,7 @@
               "key": "workOrder",
               "label": {
                 "en": "Work order",
-                "fa": "دستورکار"
+                "fa": "دستور کار"
               }
             }
           }
@@ -6534,18 +6534,10 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "permit-details",
       "title": {
         "en": "Permit",
         "fa": "مجوز کار"
       }
-    },
-    "redirect /permit-details": {
-      "declared": "/p/permit-details",
-      "definition": "permit-details",
-      "goesTo": "/p/permit-details",
-      "kind": "redirect",
-      "sample": "/permit-details"
     }
   },
   "appliers": {},

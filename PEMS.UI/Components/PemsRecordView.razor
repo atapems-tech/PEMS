@@ -28,7 +28,7 @@ else
                             {
                                 <span class="pems-ws-pill pems-ws-pill--@BadgeTone(bg, bval)">
                                     @if (!string.IsNullOrWhiteSpace(bg.Icon)) { <i class="bi @bg.Icon" aria-hidden="true"></i> }
-                                    @bval
+                                    @Locale.Stored(bval)
                                 </span>
                             }
                         </span>
@@ -70,7 +70,7 @@ else
                                 <span class="pems-ws-pill pems-ws-pill--@BadgeTone(bg, bval)">
                                     @if (!string.IsNullOrWhiteSpace(bg.Icon)) { <i class="bi @bg.Icon" aria-hidden="true"></i> }
                                     @if (bg.Prefix is not null) { <span>@Locale.Text(bg.Prefix) </span> }
-                                    @bval
+                                    @Locale.Stored(bval)
                                 </span>
                             }
                         }

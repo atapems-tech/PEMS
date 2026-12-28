@@ -5,10 +5,8 @@ public class JobPlanRequiredMaterial
     public int JobPlanRequiredMaterialId { get; set; }
 
     public int JobPlanId { get; set; }
-    public JobPlan? JobPlan { get; set; }
 
     public int MaterialItemId { get; set; }
-    public MaterialItem? MaterialItem { get; set; }
 
     public decimal RequiredQuantity { get; set; }
 

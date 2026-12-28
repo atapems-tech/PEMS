@@ -41,8 +41,7 @@
                   { "key": "preview", "header": { "en": "Preview", "fa": "پیش‌نمایش" }, "width": 200 },
                   { "field": "version", "width": 90, "type": "number" },
                   { "width": 120, "actions": [{ "key": "edit", "url": "/f/numbering-edit/{id}" }] }
-                ],
-                "fit": "viewport"
+                ]
               }
             }
           ]

@@ -23,7 +23,7 @@
       "read-tender": {
         "as": "tender",
         "handler": "record.read",
-        "recordType": "core.tender",
+        "recordType": "supply.tender",
         "match": { "id": "tenderKey" },
         "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
         "values": { "tenderKey": "field:tenderId" }
@@ -38,7 +38,7 @@
       },
       "package-in-period": {
         "inRows": {
-          "model": "core.procurement-package",
+          "model": "supply.procurement-package",
           "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
         }
       },
@@ -70,11 +70,10 @@
         "approval",
         "notes"
       ],
-      "mr-id": { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true },
       "question-answered": {
         "as": "answered",
         "handler": "record.update",
-        "recordType": "core.procurement-communication",
+        "recordType": "supply.procurement-communication",
         "id": "field:communicationId",
         "map": ["responseText", "responseDate", "actionStatus", { "respondedBy": "responded-by-name" }],
         "values": { "respondedBy": "step:response.responded-by-name", "responseDate": "literal:$now", "actionStatus": "literal:Answered" }
@@ -108,51 +107,17 @@
         "handler": "record.update",
         "parameters": { "map": { "stage": "stage", "status": "package-status" } },
         "values": { "stage": "literal:TechnicalClarification", "status": "literal:InProgress" }
-      }
-    },
-    "contents": {
-      "models": [
-        "core.avl-entry",
-        "core.avl-version",
-        "core.bid",
-        "core.bid-evaluation",
-        "core.bid-negotiation",
-        "core.po-authority-rule",
-        "core.po-line",
-        "core.procurement-approval",
-        "core.procurement-communication",
-        "core.procurement-communication-response",
-        "core.procurement-package",
-        "core.procurement-settings",
-        "core.purchase-order",
-        "core.tender",
-        "core.tender-invitation-dispatch",
-        "core.tender-invited-vendor",
-        "core.vendor",
-        "core.vendor-qualification",
-        "core.vendor-risk-settings",
-        "supply.catalogue-part",
-        "supply.contract",
-        "supply.contract-approval-rule",
-        "supply.contract-document",
-        "supply.contract-ntp",
-        "supply.contract-review",
-        "supply.contract-revision",
-        "supply.demand",
-        "supply.material-part",
-        "supply.material-requisition",
-        "supply.mr-item",
-        "supply.mr-quotation"
-      ],
-      "flows": [
-        "core.purchase-order",
-        "supply.contract",
-        "supply.contract-finalization",
-        "supply.material-requisition",
-        "supply.pre-procurement",
-        "supply.purchase-order-approval"
-      ],
-      "screens": ["supply.report"]
+      },
+      "code-list": {
+        "description": null,
+        "permission": "Supply.View",
+        "width": 200,
+        "buttons": [{ "key": "edit", "url": "/f/{page}/{id}" }, { "key": "toggle", "url": "/a/{page}-toggle" }],
+        "buttonsWidth": 240,
+        "args": { "newUrl": "/f/{page}", "newLabel": { "fa": "جدید", "en": "New" } },
+        "rows": { "key": "{page}-grid", "title": { "fa": "فهرست {fa}", "en": "{en} list" }, "description": null, "sort": ["-code"] }
+      },
+      "reject-draft": { "slug": "reject-{from}", "title": { "fa": "رد", "en": "Reject" }, "from": ["{from}"], "to": "rejected", "action": "Reject" }
     },
     "access": {
       "suppliers": {
@@ -171,7 +136,7 @@
         "derived": "read"
       },
       "tender-parts": {
-        "models": ["core.bid-evaluation", "core.tender-invitation-dispatch", "core.tender-invited-vendor"],
+        "models": ["supply.bid-evaluation", "supply.tender-invitation-dispatch", "supply.tender-invited-vendor"],
         "everyone": ["read", "create", "edit", "steps"],
         "derived": "read",
         "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
@@ -180,49 +145,44 @@
     },
     "permissions": {
       "supply-defaults": {
-        "version": 1,
         "title": { "en": "Default access of procurement", "fa": "دسترسی پیش‌فرض تدارکات" },
         "payload": {
           "module": "Supply",
-          "matrix": [
-            { "role": "ContractManager", "module": "Vendors", "create": true, "edit": true },
-            { "role": "EngineeringManager", "module": "MaterialRequisition", "create": true, "edit": true, "approve": true },
-            { "role": "DisciplineEngineer", "module": "MaterialRequisition", "create": true, "edit": true },
-            { "role": "DisciplineEngineer", "module": "ProcurementPackage", "create": true, "edit": true },
-            { "role": "ContractManager", "module": "ProcurementPackage", "create": true, "edit": true, "approve": true },
-            { "role": "EngineeringManager", "module": "ProcurementPackage", "approve": true },
-            { "role": "Viewer", "module": "ProcurementPackage" },
-            { "role": "DisciplineEngineer", "module": "Tender", "create": true, "edit": true },
-            { "role": "ContractManager", "module": "Tender", "create": true, "edit": true, "approve": true },
-            { "role": "EngineeringManager", "module": "Tender", "edit": true },
-            { "role": "QAManager", "module": "Tender", "edit": true },
-            { "role": "Finance", "module": "Tender", "edit": true },
-            { "role": "Viewer", "module": "Tender" },
-            { "role": "ContractManager", "module": "PurchaseOrder", "create": true, "edit": true },
-            { "role": "Viewer", "module": "PurchaseOrder" },
-            { "role": "PRC.Buyer", "module": "PurchaseOrder", "create": true, "edit": true },
-            { "role": "PRC.Manager", "module": "PurchaseOrder", "approve": true }
-          ],
-          "viewWithAny": ["Vendors", "Contracts", "IRN", "StoreRequisition", "MaterialItem", "ProcurementPackage"]
+          "resources": ["MaterialRequisition", "ProcurementPackage", "PurchaseOrder", "Tender", "Vendors"],
+          "grants": [
+            { "permission": "MaterialRequisition.Approve", "roles": ["EngineeringManager"] },
+            {
+              "roles": ["DisciplineEngineer", "EngineeringManager"],
+              "permissions": ["MaterialRequisition.Create", "MaterialRequisition.Edit", "MaterialRequisition.View"]
+            },
+            { "permission": "ProcurementPackage.Approve", "roles": ["ContractManager", "EngineeringManager"] },
+            { "roles": ["ContractManager", "DisciplineEngineer"], "permissions": ["ProcurementPackage.Create", "ProcurementPackage.Edit", "Tender.Create"] },
+            { "permission": "ProcurementPackage.View", "roles": ["ContractManager", "DisciplineEngineer", "EngineeringManager", "Viewer"] },
+            { "permission": "PurchaseOrder.Approve", "roles": ["PRC.Manager"] },
+            { "roles": ["ContractManager", "PRC.Buyer"], "permissions": ["PurchaseOrder.Create", "PurchaseOrder.Edit"] },
+            { "permission": "PurchaseOrder.View", "roles": ["ContractManager", "PRC.Buyer", "PRC.Manager", "Viewer"] },
+            { "roles": ["ContractManager"], "permissions": ["Tender.Approve", "Vendors.Create", "Vendors.Edit", "Vendors.View"] },
+            { "permission": "Tender.Edit", "roles": ["ContractManager", "DisciplineEngineer", "EngineeringManager", "Finance", "QAManager"] },
+            { "permission": "Tender.View", "roles": ["ContractManager", "DisciplineEngineer", "EngineeringManager", "Finance", "QAManager", "Viewer"] }
+          ]
         }
       },
       "supply-role-defaults": {
-        "version": 1,
         "title": { "en": "Access of a new procurement role", "fa": "دسترسی نقش تازه‌ی تدارکات" },
         "payload": {
           "module": "Supply",
-          "matrix": [
-            { "role": "PRC.Buyer", "module": "MaterialRequisition", "only": "new-role", "create": true, "edit": true },
-            { "role": "PRC.Manager", "module": "MaterialRequisition", "only": "new-role", "edit": true },
-            { "role": "PRC.Buyer", "module": "ProcurementPackage", "only": "new-role" },
-            { "role": "PRC.Manager", "module": "ProcurementPackage", "only": "new-role" },
-            { "role": "PRC.Buyer", "module": "PreProcurement", "only": "new-role", "edit": true },
-            { "role": "PRC.Manager", "module": "PreProcurement", "only": "new-role", "edit": true, "approve": true }
+          "resources": ["MaterialRequisition", "PreProcurement", "ProcurementPackage"],
+          "grants": [
+            { "permission": "MaterialRequisition.Create", "roles": ["PRC.Buyer"] },
+            {
+              "roles": ["PRC.Buyer", "PRC.Manager"],
+              "permissions": ["MaterialRequisition.Edit", "MaterialRequisition.View", "PreProcurement.Edit", "PreProcurement.View", "ProcurementPackage.View"]
+            },
+            { "permission": "PreProcurement.Approve", "roles": ["PRC.Manager"] }
           ]
         }
       },
       "supply-entities": {
-        "version": 1,
         "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Supply",
@@ -286,30 +246,6 @@
                 { "permission": "DisciplineWorkspace.View", "fields": ["DisciplineId", "ProjectId", "MRNumber", "Status"] },
                 { "permission": "Correspondence.Create", "fields": ["MRNumber", "CreatedDate"] }
               ]
-            },
-            "Contract": {
-              "key": "ContractId",
-              "permissions": { "read": "Contracts.View" },
-              "fields": {
-                "ContractNo": "read",
-                "ProjectId": "read",
-                "VendorId": "read",
-                "ScopeOfWork": "read",
-                "ContractValue": "read",
-                "Currency": "read",
-                "StartDate": "read",
-                "EndDate": "read",
-                "Status": "read",
-                "RequiresInspection": "read",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              },
-              "grants": [{ "permission": "Vendors.View", "fields": ["VendorId"] }]
-            },
-            "ContractNTP": {
-              "key": "ContractNTPId",
-              "permissions": { "read": "Contracts.View" },
-              "fields": { "ContractId": "read", "NTPNumber": "read", "IssuedDate": "read", "EffectiveStartDate": "read", "Status": "read" }
             },
             "ContractDocument": {
               "key": "DocumentId",
@@ -376,81 +312,11 @@
                 "CreatedDate": "read-write"
               },
               "grants": [{ "permission": "Relationship.View", "fields": ["PoNumber"] }, { "permission": "IRN.Create", "fields": ["PoNumber", "VendorId", "Status", "IsActive"] }]
-            },
-            "ProcurementPackage": {
-              "key": "ProcurementPackageId",
-              "permissions": { "read": "ProcurementPackage.View" },
-              "fields": {
-                "PackageNumber": "read",
-                "ProjectId": "read",
-                "DisciplineId": "read",
-                "Title": "read",
-                "Stage": "read",
-                "Status": "read",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              }
-            },
-            "ProcurementApproval": {
-              "key": "ProcurementApprovalId",
-              "permissions": { "read": "ProcurementPackage.View" },
-              "fields": { "ProcurementPackageId": "read", "ApproverName": "read", "Decision": "read", "Comment": "read", "ApprovalDate": "read" }
-            },
-            "Tender": {
-              "key": "TenderId",
-              "permissions": { "read": "Tender.View" },
-              "fields": {
-                "TenderNumber": "read",
-                "ProcurementPackageId": "read",
-                "Title": "read",
-                "IssueDate": "read",
-                "ResponseDeadline": "read",
-                "RequiresVendorQualification": "read",
-                "Status": "read",
-                "AwardedBidId": "read",
-                "AwardedDate": "read",
-                "ContractId": "read",
-                "IsActive": "read"
-              },
-              "grants": [
-                {
-                  "permission": "ProcurementPackage.View",
-                  "fields": ["TenderNumber", "ProcurementPackageId", "Title", "Status", "AwardedBidId", "AwardedDate", "ContractId"]
-                }
-              ]
-            },
-            "TenderInvitedVendor": {
-              "key": "TenderInvitedVendorId",
-              "permissions": { "read": "Tender.View" },
-              "fields": { "TenderId": "read", "VendorId": "read", "InvitedDate": "read", "QualificationConfirmed": "read", "IsActive": "read" }
-            },
-            "Bid": {
-              "key": "BidId",
-              "permissions": { "read": "Tender.View" },
-              "fields": {
-                "BidNumber": "read",
-                "TenderId": "read",
-                "VendorId": "read",
-                "SubmittedDate": "read",
-                "OriginalValue": "read",
-                "Currency": "read",
-                "NegotiatedValue": "read",
-                "FinalValue": "read",
-                "Status": "read",
-                "IsActive": "read"
-              },
-              "grants": [{ "permission": "ProcurementPackage.View", "fields": ["BidNumber"] }]
-            },
-            "BidEvaluation": {
-              "key": "BidEvaluationId",
-              "permissions": { "read": "Tender.View" },
-              "fields": { "BidId": "read", "EvaluationType": "read", "DisciplineRole": "read", "Decision": "read", "EvaluationDate": "read", "IsActive": "read" }
             }
           }
         }
       },
       "avl-access": {
-        "version": 1,
         "title": { "fa": "دسترسی‌های فهرست تأمین‌کنندگان مجاز (AVL)", "en": "Approved Vendor List (AVL) access" },
         "description": { "fa": "مجوزها، نقش‌ها و واگذاری‌های پیش‌فرض بخش AVL صنعت نفت و گاز", "en": "Permissions, roles and default grants of the Oil & Gas AVL register" },
         "payload": {
@@ -472,22 +338,20 @@
         }
       },
       "contracts-governance": {
-        "version": 1,
         "title": { "fa": "قرارداد: تفکیک وظایف", "en": "Contracts: separation of duties" },
         "payload": {
           "module": "Contracts",
-          "matrix": [
-            { "role": "ContractManager", "module": "Contracts", "create": true, "edit": true, "approve": true },
-            { "role": "EngineeringManager", "module": "Contracts", "approve": true },
-            { "role": "QAManager", "module": "Contracts", "edit": true },
-            { "role": "Legal", "module": "Contracts", "edit": true },
-            { "role": "Finance", "module": "Contracts", "edit": true },
-            { "role": "HSE", "module": "Contracts", "edit": true }
-          ],
           "permissions": [
             { "name": "Contracts.Create", "title": { "fa": "ایجاد قرارداد", "en": "Create contracts" }, "destructive": false },
             { "name": "Contracts.Approve", "title": { "fa": "تأیید قرارداد", "en": "Approve contracts" }, "destructive": true },
             { "name": "Contracts.Edit", "title": { "fa": "ویرایش قرارداد", "en": "Edit contracts" }, "destructive": false }
+          ],
+          "resources": ["Contracts"],
+          "grants": [
+            { "permission": "Contracts.Approve", "roles": ["ContractManager", "EngineeringManager"] },
+            { "permission": "Contracts.Create", "roles": ["ContractManager"] },
+            { "permission": "Contracts.Edit", "roles": ["ContractManager", "Finance", "HSE", "Legal", "QAManager"] },
+            { "permission": "Contracts.View", "roles": ["ContractManager", "EngineeringManager", "Finance", "HSE", "Legal", "QAManager"] }
           ],
           "separationOfDuties": [
             {
@@ -504,7 +368,6 @@
         }
       },
       "procurement-package-governance": {
-        "version": 1,
         "title": { "fa": "Procurement Package: تفکیک وظایف", "en": "Procurement packages: separation of duties" },
         "payload": {
           "module": "ProcurementPackage",
@@ -522,7 +385,6 @@
         }
       },
       "purchase-order-governance": {
-        "version": 1,
         "title": { "fa": "Purchase Order: تفکیک وظایف", "en": "Purchase orders: separation of duties" },
         "payload": {
           "module": "PurchaseOrder",
@@ -538,17 +400,6 @@
             }
           ]
         }
-      }
-    },
-    "sources": {
-      "po-vendors": {
-        "title": { "en": "Vendors", "fa": "فروشندگان" },
-        "version": 2,
-        "permission": "PurchaseOrder.Create",
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "core.vendor",
-        "label": "name"
       }
     },
     "settings": {
@@ -573,8 +424,7 @@
         "supply.pre-procurement": "/p/pre-procurement-details?id={id}",
         "supply.purchase-order-approval": "/p/purchase-order-details?id={id}",
         "supply.contract-finalization": "/p/contract-details?id={id}"
-      },
-      "documentTargets": { "ContractDocument": { "address": "/p/contract-details?id={id}", "id": "ContractId" } }
+      }
     }
   }
 }

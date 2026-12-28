@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "هدف راهبردی", "en": "Strategic objective" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "objective", "titleField": "title", "workflow": "approval", "legacy": true },
+    "model": { "module": "corp-strategy", "slug": "objective", "titleField": "title" },
     "menu": {
       "links": [
         { "in": "corp-strategy", "order": 38, "key": "corp-strategy-weights-link", "page": "corp-strategy-weights" },
@@ -177,7 +177,7 @@
               "id": "objective-goal-new",
               "blocks": [
                 {
-                  "href": "/f/corp-strategy-objective-goal?objectiveId={{params.id|url}}",
+                  "href": "/f/corp-strategy-objective-goal?objective={{params.id|url}}",
                   "text": { "fa": "جدید: پیوند هدف راهبردی و هدف کلان", "en": "New: Objective and macro goal link" }
                 }
               ]
@@ -191,7 +191,7 @@
               "id": "objective-strategy-new",
               "blocks": [
                 {
-                  "href": "/f/corp-strategy-objective-strategy?objectiveId={{params.id|url}}",
+                  "href": "/f/corp-strategy-objective-strategy?objective={{params.id|url}}",
                   "text": { "fa": "جدید: پیوند هدف راهبردی و استراتژی کلان", "en": "New: Objective and macro strategy link" }
                 }
               ]
@@ -199,14 +199,14 @@
             { "id": "objective-target", "component": "def:corp-strategy-objective-target-grid", "inputs": { "asked": "?f.objectiveId={{params.id|url}}" } },
             {
               "id": "objective-target-new",
-              "blocks": [{ "href": "/f/corp-strategy-objective-target?objectiveId={{params.id|url}}", "text": { "fa": "جدید: هدف سالانه", "en": "New: Yearly target" } }]
+              "blocks": [{ "href": "/f/corp-strategy-objective-target?objective={{params.id|url}}", "text": { "fa": "جدید: هدف سالانه", "en": "New: Yearly target" } }]
             },
             { "id": "unit-importance", "component": "def:corp-strategy-unit-importance-grid", "inputs": { "asked": "?f.objectiveId={{params.id|url}}" } },
             {
               "id": "unit-importance-new",
               "blocks": [
                 {
-                  "href": "/f/corp-strategy-unit-importance?objectiveId={{params.id|url}}",
+                  "href": "/f/corp-strategy-unit-importance?objective={{params.id|url}}",
                   "text": { "fa": "جدید: اهمیت هدف از دید واحد", "en": "New: Objective importance by unit" }
                 }
               ]
@@ -216,7 +216,7 @@
               "id": "map-link-fromObjectiveId-new",
               "blocks": [
                 {
-                  "href": "/f/corp-strategy-map-link?fromObjectiveId={{params.id|url}}",
+                  "href": "/f/corp-strategy-map-link?from-objective={{params.id|url}}",
                   "text": { "fa": "جدید: پیوند نقشه‌ی استراتژی (از هدف)", "en": "New: Strategy map link (From objective)" }
                 }
               ]
@@ -230,7 +230,7 @@
               "id": "map-link-toObjectiveId-new",
               "blocks": [
                 {
-                  "href": "/f/corp-strategy-map-link?toObjectiveId={{params.id|url}}",
+                  "href": "/f/corp-strategy-map-link?to-objective={{params.id|url}}",
                   "text": { "fa": "جدید: پیوند نقشه‌ی استراتژی (به هدف)", "en": "New: Strategy map link (To objective)" }
                 }
               ]
@@ -238,12 +238,12 @@
             { "id": "measurement", "component": "def:corp-strategy-objective-details-measurement", "inputs": { "asked": "?f.objectiveId={{params.id|url}}" } },
             {
               "id": "measurement-new",
-              "blocks": [{ "href": "/f/corp-strategy-measurement?objectiveId={{params.id|url}}", "text": { "fa": "جدید: مقدار شاخص", "en": "New: Indicator value" } }]
+              "blocks": [{ "href": "/f/corp-strategy-measurement?objective={{params.id|url}}", "text": { "fa": "جدید: مقدار شاخص", "en": "New: Indicator value" } }]
             },
             { "id": "corrective-action", "component": "def:corp-strategy-objective-details-corrective-action", "inputs": { "asked": "?f.objectiveId={{params.id|url}}" } },
             {
               "id": "corrective-action-new",
-              "blocks": [{ "href": "/f/corp-strategy-corrective-action?objectiveId={{params.id|url}}", "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" } }]
+              "blocks": [{ "href": "/f/corp-strategy-corrective-action?objective={{params.id|url}}", "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" } }]
             }
           ]
         },

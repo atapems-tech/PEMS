@@ -10,7 +10,7 @@ public sealed class BilingualRuleTests
     [Fact]
     public void A_list_row_fills_both_languages_of_a_text()
     {
-        var check = (string values) => new ReferenceDataKind().Validate($$"""{ "list": "x", "owner": "platform", "rows": [ { "key": "A", "values": {{values}} } ] }""", new DefinitionLimits());
+        var check = (string values) => new ReferenceDataPart().Validate($$"""{ "list": "x", "owner": "platform", "rows": [ { "key": "A", "values": {{values}} } ] }""", new DefinitionLimits());
         Assert.Empty(check("""{ "name": "Hand tools", "nameFa": "ابزار دستی" }"""));
         Assert.Contains(check("""{ "nameFa": "ابزار دستی" }"""), e => e.Code == "missing-translation");
         Assert.Contains(check("""{ "name": "Hand tools", "nameFa": " " }"""), e => e.Code == "missing-translation");
@@ -24,7 +24,7 @@ public sealed class BilingualRuleTests
               "statuses": [ { "slug": "requested", "title": { "en": "Requested", "fa": "درخواست شده" }, "initial": true }, { "slug": "lent", "title": { "en": "Lent", "fa": "امانت" }, "final": true } ],
               "transitions": [ { "slug": "lend", "title": { "en": "Lend", "fa": "امانت دادن" }, "from": [ "requested" ], "to": "lent" } ] }
             """;
-        IReadOnlyList<string> Errors(string json) => new WorkflowDefinitionKind().Validate(json, new DefinitionLimits()).Select(e => e.Pointer).ToList();
+        IReadOnlyList<string> Errors(string json) => new WorkflowDefinitionPart().Validate(json, new DefinitionLimits()).Select(e => e.Pointer).ToList();
         Assert.Empty(Errors(flow));
         Assert.Contains("/statuses/0/title", Errors(flow.Replace(", \"fa\": \"درخواست شده\"", "", StringComparison.Ordinal)));
         Assert.Contains("/transitions/0/title", Errors(flow.Replace(", \"fa\": \"امانت دادن\"", "", StringComparison.Ordinal)));

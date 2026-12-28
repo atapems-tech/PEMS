@@ -997,7 +997,7 @@
           "kind": "text",
           "label": {
             "en": "Category",
-            "fa": "دسته"
+            "fa": "نوع محتوا"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1139,7 +1139,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "دیسیپلین"
+            "fa": "رشته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1522,7 +1522,7 @@
           "kind": "select",
           "label": {
             "en": "Receipt channel",
-            "fa": "کانال دریافت"
+            "fa": "راه دریافت"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1571,7 +1571,7 @@
           "kind": "date",
           "label": {
             "en": "Response due date",
-            "fa": "سررسید پاسخ"
+            "fa": "مهلت پاسخ"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1738,7 +1738,7 @@
           "kind": "text",
           "label": {
             "en": "Category",
-            "fa": "دسته"
+            "fa": "نوع محتوا"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1880,7 +1880,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "دیسیپلین"
+            "fa": "رشته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2263,7 +2263,7 @@
           "kind": "select",
           "label": {
             "en": "Receipt channel",
-            "fa": "کانال دریافت"
+            "fa": "راه دریافت"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2312,7 +2312,7 @@
           "kind": "date",
           "label": {
             "en": "Response due date",
-            "fa": "سررسید پاسخ"
+            "fa": "مهلت پاسخ"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3032,25 +3032,10 @@
         }
       },
       "permission": "DCC.View",
-      "route": "dcc",
       "title": {
         "en": "Document Control Center (DCC)",
         "fa": "مرکز کنترل مدارک (DCC)"
       }
-    },
-    "redirect /DCC/RegisterIncoming": {
-      "declared": "/f/dcc-register-incoming",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/dcc-register-incoming",
-      "kind": "redirect",
-      "sample": "/DCC/RegisterIncoming"
-    },
-    "redirect /dcc": {
-      "declared": "/p/dcc",
-      "definition": "dcc",
-      "goesTo": "/p/dcc",
-      "kind": "redirect",
-      "sample": "/dcc"
     }
   },
   "appliers": {},

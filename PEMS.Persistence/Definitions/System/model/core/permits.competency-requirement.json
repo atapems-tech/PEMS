@@ -11,7 +11,6 @@
       "adopt": {
         "entity": "PermitApprovalCompetencyRequirement",
         "table": { "name": "PermitApprovalCompetencyRequirements", "key": "PermitApprovalCompetencyRequirementId" },
-        "same": ["permit-type", "action"],
         "columns": { "certification": "RequiredCertificationId", "qualification": "RequiredQualificationId" },
         "write": true,
         "system": { "use": "permits.system-columns" }

@@ -931,8 +931,8 @@
     },
     "/f/transmittal-acknowledge": {
       "fieldOrder": [
-        "id",
         "recipientId",
+        "id",
         "note"
       ],
       "fields": {
@@ -990,8 +990,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Recipient",
-            "fa": "گیرنده"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1020,8 +1020,8 @@
     },
     "/f/transmittal-acknowledge/{id}": {
       "fieldOrder": [
-        "id",
         "recipientId",
+        "id",
         "note"
       ],
       "fields": {
@@ -1079,8 +1079,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Recipient",
-            "fa": "گیرنده"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2743,18 +2743,10 @@
         "Instance \"head\": the record cannot be read here.": true,
         "Instance \"hero\": the record cannot be read here.": true
       },
-      "route": "transmittal-details",
       "title": {
         "en": "Transmittal",
         "fa": "ترنسمیتال"
       }
-    },
-    "redirect /transmittal-details": {
-      "declared": "/p/transmittal-details",
-      "definition": "transmittal-details",
-      "goesTo": "/p/transmittal-details",
-      "kind": "redirect",
-      "sample": "/transmittal-details"
     }
   },
   "appliers": {},

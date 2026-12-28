@@ -53,13 +53,14 @@ public sealed class StagedImportReadGateTests
         ["Desk.Clerk"] = ["Desk.Create"],
     };
 
-    /// <summary>The models of the staged import, named by the record types they were: the engine finds each by its old key.</summary>
-    private static readonly string[] Staged = [StagedImportStageAction.BatchRecordType, StagedImportStageAction.RowRecordType];
+    /// <summary>The models of the staged import.</summary>
+    private const string Batches = "core.staged-import-batch", Rows = "core.staged-import-row";
+    private static readonly string[] Staged = [Batches, Rows];
 
     private static ServiceProvider Services(IReadOnlyDictionary<string, string[]> rights, params PublishedDefinition[] extra)
         => new ServiceCollection()
             .AddSingleton<IDefinitionStore>(new Store([
-                .. Staged.Select(slug => Published("model", "core." + slug, Shipped("model", "core." + slug).ToJsonString())),
+                .. Staged.Select(key => Published("model", key, Shipped("model", key).ToJsonString())),
                 .. extra]))
             .AddSingleton<IDefinitionAccess>(new Held(rights))
             .AddScoped<RecordTypeRegistry>()
@@ -91,10 +92,10 @@ public sealed class StagedImportReadGateTests
     [Fact]
     public void The_shipped_staged_types_validate_and_name_the_grant()
     {
-        static RecordType Type(string slug) => ModelRecords.Parse("core", slug, Shipped("model", "core." + slug).ToJsonString());
-        foreach (var slug in Staged) Assert.Empty(new ModelDefinitionKind().Validate(Shipped("model", "core." + slug).ToJsonString(), new DefinitionLimits()));
-        Assert.Equal(new RowAccessGrant("profile-key", StagedImportReadGrant.SourceName, null), Type(StagedImportStageAction.BatchRecordType).RowGrant);
-        Assert.Equal(new RowAccessGrant("batch", StagedImportReadGrant.SourceName, "profile-key"), Type(StagedImportStageAction.RowRecordType).RowGrant);
+        static RecordType Type(string key) => ModelRecords.Parse("core", key.Split('.')[1], Shipped("model", key).ToJsonString());
+        foreach (var key in Staged) Assert.Empty(new ModelDefinitionKind().Validate(Shipped("model", key).ToJsonString(), new DefinitionLimits()));
+        Assert.Equal(new RowAccessGrant("profile-key", StagedImportReadGrant.SourceName, null), Type(Batches).RowGrant);
+        Assert.Equal(new RowAccessGrant("batch", StagedImportReadGrant.SourceName, "profile-key"), Type(Rows).RowGrant);
     }
 
     [Theory]
@@ -131,21 +132,21 @@ public sealed class StagedImportReadGateTests
         using var services = Desk();
         string[] importer = ["Desk.Importer"];
 
-        var batch = await ConditionAsync(services, StagedImportStageAction.BatchRecordType, importer);
+        var batch = await ConditionAsync(services, Batches, importer);
         Assert.Equal(BatchIn, batch.Sql);
         Assert.Equal(["desk-ticket-stage"], batch.Values);
-        var row = await ConditionAsync(services, StagedImportStageAction.RowRecordType, importer);
+        var row = await ConditionAsync(services, Rows, importer);
         Assert.Equal(RowIn, row.Sql);
         Assert.Equal(["desk-ticket-stage"], row.Values);
-        Assert.True(await MayAsync(services, StagedImportStageAction.BatchRecordType, importer));
-        Assert.True(await MayAsync(services, StagedImportStageAction.RowRecordType, importer));
+        Assert.True(await MayAsync(services, Batches, importer));
+        Assert.True(await MayAsync(services, Rows, importer));
     }
 
     [Fact]
     public async Task The_holder_of_the_profiles_read_permission_reads_them_too()
     {
         using var services = Desk();
-        var batch = await ConditionAsync(services, StagedImportStageAction.BatchRecordType, ["Desk.Auditor"]);
+        var batch = await ConditionAsync(services, Batches, ["Desk.Auditor"]);
         Assert.Equal(BatchIn, batch.Sql);
         Assert.Equal(["desk-ticket-stage"], batch.Values);
     }
@@ -156,18 +157,18 @@ public sealed class StagedImportReadGateTests
         using var services = Desk();
         string[] viewer = ["Viewer"];
 
-        Assert.Equal("1 = 0", (await ConditionAsync(services, StagedImportStageAction.BatchRecordType, viewer)).Sql);
-        Assert.Equal("1 = 0", (await ConditionAsync(services, StagedImportStageAction.RowRecordType, viewer)).Sql);
-        Assert.False(await MayAsync(services, StagedImportStageAction.BatchRecordType, viewer));
-        Assert.False(await MayAsync(services, StagedImportStageAction.RowRecordType, viewer));
+        Assert.Equal("1 = 0", (await ConditionAsync(services, Batches, viewer)).Sql);
+        Assert.Equal("1 = 0", (await ConditionAsync(services, Rows, viewer)).Sql);
+        Assert.False(await MayAsync(services, Batches, viewer));
+        Assert.False(await MayAsync(services, Rows, viewer));
     }
 
     [Fact]
     public async Task The_target_create_right_does_not_read_a_profile_that_names_its_own_stage_permission()
     {
         using var services = Desk();
-        Assert.Equal("1 = 0", (await ConditionAsync(services, StagedImportStageAction.BatchRecordType, ["Desk.Clerk"])).Sql);
-        Assert.False(await MayAsync(services, StagedImportStageAction.RowRecordType, ["Desk.Clerk"]));
+        Assert.Equal("1 = 0", (await ConditionAsync(services, Batches, ["Desk.Clerk"])).Sql);
+        Assert.False(await MayAsync(services, Rows, ["Desk.Clerk"]));
     }
 
     [Fact]
@@ -176,17 +177,17 @@ public sealed class StagedImportReadGateTests
         using var services = Desk();
         string[] admin = ["SystemAdmin"];
 
-        Assert.Null((await ConditionAsync(services, StagedImportStageAction.BatchRecordType, admin)).Sql);
-        Assert.Null((await ConditionAsync(services, StagedImportStageAction.RowRecordType, admin)).Sql);
-        Assert.True(await MayAsync(services, StagedImportStageAction.BatchRecordType, admin));
-        Assert.True(await MayAsync(services, StagedImportStageAction.RowRecordType, admin));
+        Assert.Null((await ConditionAsync(services, Batches, admin)).Sql);
+        Assert.Null((await ConditionAsync(services, Rows, admin)).Sql);
+        Assert.True(await MayAsync(services, Batches, admin));
+        Assert.True(await MayAsync(services, Rows, admin));
     }
 
     [Fact]
     public async Task A_type_not_bound_to_the_user_reads_no_granted_row()   // fail closed: a path that does not bind the grant shows the holder nothing, never everything
     {
         using var services = Desk();
-        Assert.Equal("1 = 0", (await ConditionAsync(services, StagedImportStageAction.BatchRecordType, ["Desk.Importer"], bind: false)).Sql);
+        Assert.Equal("1 = 0", (await ConditionAsync(services, Batches, ["Desk.Importer"], bind: false)).Sql);
     }
 
     [Fact]
@@ -216,14 +217,14 @@ public sealed class StagedImportReadGateTests
         var rights = Shipped("permission-set", "avl-access")["grants"]!.AsArray().OfType<JsonObject>()
             .SelectMany(g => g["roles"]!.AsArray().Select(r => (Role: (string)r!, Permission: (string)g["permission"]!)))
             .GroupBy(x => x.Role, StringComparer.Ordinal).ToDictionary(x => x.Key, x => x.Select(p => p.Permission).ToArray(), StringComparer.Ordinal);
-        using var services = Services(rights, Published("model", "core.avl-entry", Shipped("model", "core.avl-entry").ToJsonString()),
+        using var services = Services(rights, Published("model", "supply.avl-entry", Shipped("model", "supply.avl-entry").ToJsonString()),
             Published("action", "avl-import-stage", Shipped("action", "avl-import-stage").ToJsonString()));
         using var scope = services.CreateScope();
 
         var granted = await new StagedImportReadGrant().GrantedAsync(scope.ServiceProvider, [role], CancellationToken.None);
 
-        Assert.Equal(reads ? new[] { "avl-entry" } : Array.Empty<string>(), granted.ToArray());
-        Assert.Equal(reads, await MayAsync(services, StagedImportStageAction.RowRecordType, [role]));
+        Assert.Equal(reads ? new[] { "supply.avl-entry" } : Array.Empty<string>(), granted.ToArray());
+        Assert.Equal(reads, await MayAsync(services, Rows, [role]));
     }
 
     // SCRUM-1312: the review page names the grant its sources use, and the pipeline asks it after the page's permission: a Viewer is refused the page, a holder of a profile's right opens it

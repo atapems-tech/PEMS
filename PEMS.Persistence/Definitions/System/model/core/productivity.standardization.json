@@ -6,15 +6,7 @@
   "title": { "fa": "اقدام استانداردسازی", "en": "Standardization action" },
   "description": { "en": "Updated documents, training and the six-month sustainability check of a project.", "fa": "به‌روزرسانی مدارک، آموزش و پایش پایداری شش‌ماهه‌ی پروژه." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "standardization",
-      "titleField": "action",
-      "legacy": {
-        "choices": [{ "column": "stepStatus", "field": "step-status", "recordType": "productivity-option", "value": "code" }],
-        "views": [{ "key": "productivity-standardizations", "columns": { "projectIdName": "project", "stepStatusName": "step-status", "stepStatus": "step-status" } }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "standardization", "titleField": "action" },
     "fields": [
       { "slug": "project", "type": "lookup", "required": true, "target": "productivity.project" },
       { "slug": "action", "maxLength": 300, "required": true },

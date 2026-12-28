@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "LetterTemplate",
         "table": { "name": "LetterTemplates", "key": "LetterTemplateId" },
-        "same": ["name", "letter-type", "subject", "body", "priority"],
         "columns": { "confidentiality": "ConfidentialityLevel" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
@@ -137,7 +136,7 @@
                 { "href": "/p/letters", "text": { "en": "Correspondence", "fa": "مکاتبات" } }
               ]
             },
-            { "id": "templates", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "fit": "viewport", "pageSize": 25, "height": 520 } }
+            { "id": "templates", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {

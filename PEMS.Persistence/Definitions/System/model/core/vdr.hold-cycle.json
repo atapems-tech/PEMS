@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "DocumentHold",
         "table": { "name": "DocumentHolds", "key": "DocumentHoldId" },
-        "same": ["document", "reason", "release-date", "release-reason", "responsible-discipline"],
         "columns": { "hold-by": "HoldByEmployeeId", "release-by": "ReleaseByEmployeeId" },
         "write": true,
         "system": { "is-active": null, "created-at": "HoldDate", "created-by": null, "updated-at": null, "updated-by": null }
@@ -63,9 +62,20 @@
           "discipline",
           { "key": "released", "width": 130, "type": "datetime", "header": { "en": "Released", "fa": "آزادشده" } },
           { "key": "releasedBy", "header": { "en": "Released By", "fa": "آزادکننده" } },
-          { "key": "releaseReason", "width": 240, "header": { "en": "Release Reason", "fa": "دلیل آزادسازی" } }
+          { "key": "releaseReason", "width": 240 }
         ],
         "args": { "id": "holds", "title": null }
+      }
+    },
+    "sources": {
+      "eng-doc-holds": {
+        "title": { "en": "Hold history", "fa": "تاریخچه نگه‌داشتن" },
+        "permission": "EngineeringDocuments.View",
+        "fields": ["reason", "created-at", "hold-by", "responsible-discipline", "release-date", "release-by", "releaseReason"],
+        "where": { "document": "param:id" },
+        "sort": ["-created-at"],
+        "lookups": { "by": "hold-by.{first-name} {last-name}", "discipline": "responsible-discipline.{name}", "releasedBy": "release-by.{first-name} {last-name}" },
+        "as": { "held": "created-at", "released": "release-date" }
       }
     }
   }

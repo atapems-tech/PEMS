@@ -27,7 +27,6 @@ public static partial class EngineRegistrations
         services.AddSingleton<IRowGrantSource, StagedImportReadGrant>();   // who reads the staged batches and rows
         services.AddSingleton<IDefinitionOpenGate, RowGrantOpenGate>();   // a page that names a row grant opens only for who it grants
         services.AddSingleton<ILinkTarget, NotificationLinkTarget>();   // what link-to can lead to
-        services.AddSingleton<ILinkTarget, DocumentLinkTarget>();
         services.AddScoped<IAiPart, GroundedAnswerPart>();   // a question answered from the text of one record
     }
 

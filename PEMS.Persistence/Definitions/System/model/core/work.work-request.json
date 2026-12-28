@@ -9,9 +9,8 @@
     "en": "The work request on the WorkRequests table: the rules of a new request (location, risk, derived priority and SLA dates, failure mode), the number WR-year-sequence and the HSE notice are data; requests are made by record.create actions."
   },
   "payload": {
-    "model": { "module": "work", "slug": "work-request", "titleField": "title", "workflow": "work-request" },
+    "model": { "module": "work", "slug": "work-request", "titleField": "title" },
     "shared": {
-      "request": { "name": "id", "kind": "number", "label": { "en": "Work request id", "fa": "شناسه‌ی درخواست کار" }, "required": true },
       "row": {
         "permission": "WorkRequest.View",
         "fields": ["requestNumber", "title", "status", "priority", "requestedDate", { "name": "requested-by", "hidden": true }, { "name": "equipment", "hidden": true }],
@@ -34,40 +33,6 @@
       "adopt": {
         "entity": "WorkRequest",
         "table": { "name": "WorkRequests", "key": "WorkRequestId" },
-        "same": [
-          "request-number",
-          "title",
-          "description",
-          "requested-by",
-          "requested-date",
-          "equipment",
-          "asset",
-          "functional-location",
-          "reported-condition",
-          "requested-priority",
-          "priority",
-          "priority-rationale",
-          "suggested-discipline",
-          "source-type",
-          "source-identifier",
-          "is-hse-related",
-          "is-emergency",
-          "risk-likelihood",
-          "risk-severity",
-          "risk-score",
-          "risk-level",
-          "response-due-date",
-          "resolution-due-date",
-          "failure-mode",
-          "failure-effect",
-          "reported-downtime-hours",
-          "reviewed-by",
-          "reviewed-date",
-          "approved-by",
-          "approved-date",
-          "rejection-reason",
-          "linked-work-order"
-        ],
         "columns": {
           "status": {
             "column": "Status",
@@ -317,7 +282,7 @@
               "resetUrl": "/p/work-requests"
             },
             { "id": "new", "blocks": [{ "href": "/f/work-request-create", "text": { "en": "New work request", "fa": "درخواست کار جدید" } }] },
-            { "id": "requests", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded" } }
+            { "id": "requests", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {
@@ -461,7 +426,7 @@
           { "field": "risk-severity", "min": null, "max": null },
           { "field": "failure-mode", "optionsFrom": "work-request-failure-modes", "searched": true },
           { "field": "failure-effect", "maxLength": 2000 },
-          { "field": "reported-downtime-hours", "label": { "en": "Reported downtime hours", "fa": "ساعت توقف" }, "min": null }
+          { "field": "reported-downtime-hours", "min": null }
         ]
       },
       "work-request-cancel": {
@@ -470,7 +435,7 @@
         "warnOnLeave": true,
         "step": { "take": "cancel", "comment": "reason" },
         "save": { "title": { "en": "Cancel the request", "fa": "لغو درخواست" }, "success": { "en": "The request was cancelled.", "fa": "درخواست لغو شد." } },
-        "fields": [{ "use": "request" }, { "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "maxLength": 1000, "required": true }]
+        "fields": [{ "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "maxLength": 1000, "required": true }]
       },
       "work-request-convert": {
         "columns": 1,
@@ -622,8 +587,8 @@
             }
           ]
         },
+        "record": "id",
         "fields": [
-          { "use": "request" },
           {
             "name": "workOrderType",
             "kind": "select",
@@ -644,15 +609,15 @@
         "warnOnLeave": true,
         "step": { "take": "reject", "comment": "reason" },
         "save": { "title": { "en": "Reject the request", "fa": "رد درخواست" }, "success": { "en": "The request was rejected.", "fa": "درخواست رد شد." } },
-        "fields": [{ "use": "request" }, { "name": "reason", "label": { "en": "Rejection reason (required)", "fa": "دلیل رد (الزامی)" }, "maxLength": 1000, "required": true }]
+        "fields": [{ "name": "reason", "label": { "en": "Rejection reason (required)", "fa": "دلیل رد (الزامی)" }, "maxLength": 1000, "required": true }]
       },
       "work-request-workflow-action": {
         "columns": 1,
         "title": { "en": "Workflow action", "fa": "اقدام گردش‌کار" },
         "submitLabel": { "en": "Send", "fa": "ارسال" },
         "warnOnLeave": true,
+        "record": "id",
         "fields": [
-          { "use": "request" },
           { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "maxLength": 100, "required": true },
           { "name": "comment", "label": { "fa": "توضیح", "en": "Comment" }, "maxLength": 1000 }
         ]
@@ -691,7 +656,7 @@
                 { "key": "priorityRationale", "wide": true },
                 { "key": "rejectionReason" },
                 { "key": "convertedTo", "label": { "en": "Converted to work order", "fa": "تبدیل‌شده به دستورکار" } },
-                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" } }
+                { "key": "description" }
               ]
             },
             { "use": "work.workflow-part", "grid": "/d/work.work-request.workflow?f.id={{params.id|url}}&f.part=instance" },

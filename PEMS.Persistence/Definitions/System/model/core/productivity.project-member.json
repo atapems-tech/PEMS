@@ -6,15 +6,7 @@
   "title": { "fa": "عضو پروژه", "en": "Project member" },
   "description": { "en": "Team members and tools of a project.", "fa": "اعضا و ابزارهای پروژه." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "project-member",
-      "titleField": "member",
-      "legacy": {
-        "choices": [{ "column": "tool", "field": "tool-choice", "recordType": "productivity-option", "value": "code" }],
-        "views": [{ "key": "productivity-project-members", "columns": { "projectIdName": "project", "toolName": "tool-choice", "tool": "tool-choice" } }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "project-member", "titleField": "member" },
     "fields": [
       { "slug": "project", "type": "lookup", "required": true, "target": "productivity.project" },
       { "slug": "member", "type": "user", "title": { "en": "Member", "fa": "عضو" }, "required": true },

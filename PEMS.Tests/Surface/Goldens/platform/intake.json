@@ -1328,11 +1328,11 @@
         "attachmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "File id",
-            "fa": "شناسه‌ی فایل"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1368,11 +1368,11 @@
         "attachmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "File id",
-            "fa": "شناسه‌ی فایل"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1420,7 +1420,7 @@
           "kind": "text",
           "label": {
             "en": "Area",
-            "fa": "منطقه"
+            "fa": "ناحیه"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1440,11 +1440,11 @@
         "attachmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "File id",
-            "fa": "شناسه‌ی فایل"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1566,7 +1566,7 @@
           "kind": "text",
           "label": {
             "en": "Revision",
-            "fa": "بازنگری"
+            "fa": "ویرایش"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1663,7 +1663,7 @@
           "kind": "text",
           "label": {
             "en": "Area",
-            "fa": "منطقه"
+            "fa": "ناحیه"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1683,11 +1683,11 @@
         "attachmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "File id",
-            "fa": "شناسه‌ی فایل"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1809,7 +1809,7 @@
           "kind": "text",
           "label": {
             "en": "Revision",
-            "fa": "بازنگری"
+            "fa": "ویرایش"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2123,7 +2123,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "intake",
       "title": {
         "en": "AI Intake Queue",
         "fa": "صف دریافت هوشمند"
@@ -2285,7 +2284,7 @@
               "key": "revision",
               "label": {
                 "en": "Revision",
-                "fa": "بازنگری"
+                "fa": "ویرایش"
               }
             },
             "routedModuleText": {
@@ -2344,32 +2343,10 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "intake-review",
       "title": {
         "en": "Review an intake file",
         "fa": "بررسی فایل دریافتی"
       }
-    },
-    "redirect /Intake/Review/{id}": {
-      "declared": "/p/intake-review?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/intake-review?id=1",
-      "kind": "redirect",
-      "sample": "/Intake/Review/1"
-    },
-    "redirect /intake": {
-      "declared": "/p/intake",
-      "definition": "intake",
-      "goesTo": "/p/intake",
-      "kind": "redirect",
-      "sample": "/intake"
-    },
-    "redirect /intake-review": {
-      "declared": "/p/intake-review",
-      "definition": "intake-review",
-      "goesTo": "/p/intake-review",
-      "kind": "redirect",
-      "sample": "/intake-review"
     }
   },
   "appliers": {},

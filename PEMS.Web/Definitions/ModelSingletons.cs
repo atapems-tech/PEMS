@@ -19,13 +19,9 @@ public static class ModelSingletons
 
     public static bool IsSingleton(JsonObject root) => On(root[Property]);
 
-    /// <summary>The definition check: <c>singleton</c> is true or false, and a singleton has no workflow.</summary>
+    /// <summary>The definition check: <c>singleton</c> is true or false.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
-    {
-        var on = errors.ExpectFlag(root[Property], "/" + Property, EngineBoth("model.singletonTrueOrFalse"));
-        if (on && root["workflow"] is not null)
-            errors.Overlap("/" + Property, EngineBoth("model.singletonSettingsModelNoWorkflow"));
-    }
+        => errors.ExpectFlag(root[Property], "/" + Property, EngineBoth("model.singletonTrueOrFalse"));
 
     /// <summary>The counts rule the engine adds to a singleton <paramref name="key"/>: a save refused while another active row exists.</summary>
     public static RecordRule Rule(string key)

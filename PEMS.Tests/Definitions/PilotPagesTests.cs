@@ -21,7 +21,7 @@ public sealed class PilotPagesTests
 {
     private static readonly string Package = Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName);
 
-    private static (IServiceProvider Ui, IDefinitionKind[] Kinds) Setup()
+    private static (IServiceProvider Ui, IDefinitionPart[] Kinds) Setup()
     {
         var ui = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
         var registry = ui.GetRequiredService<IPemsComponentRegistry>();
@@ -33,7 +33,7 @@ public sealed class PilotPagesTests
     public async Task The_departments_page_is_a_valid_shipped_definition_that_renders_the_grid_and_the_new_button_in_both_languages()
     {
         var (ui, kinds) = Setup();
-        using var files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Package, Watch = false }, FilesOwnership.For(kinds));
+        using var files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Package, Watch = false });
         var page = await files.GetPublishedAsync("page", "departments");
         Assert.NotNull(page);
         Assert.Empty(files.Problems);
@@ -59,15 +59,15 @@ public sealed class PilotPagesTests
     public void Every_binding_of_the_shipped_definitions_points_at_a_definition_that_ships()
     {
         var (_, kinds) = Setup();
-        var package = SystemDefinitionSeeder.LoadPackage(kinds, new DefinitionLimits(), Package);
+        var package = SystemDefinitionSeeder.CheckPackage(kinds, new DefinitionLimits(), Package);
         var shipped = package.Select(d => (d.Kind, d.Key)).ToHashSet();
         // what ships without a file of its own is resolved the way the product resolves it: the lists of a reference data bundle
-        // (SCRUM-1230), the conventional actions of a record type or model (SCRUM-1236, 1260) and the defaults of a model (SCRUM-1258)
+        // (SCRUM-1230), the standard actions of a model (SCRUM-1236, 1260) and the defaults of a model (SCRUM-1258)
         var store = new DerivedModelStore(new PackageStore(package));
         var conventions = new ActionConventions(store);
         bool Resolves(string kind, string key) => kind switch
         {
-            "reference-data" => ReferenceDataKind.FindAsync(store, key).GetAwaiter().GetResult() is not null,
+            "reference-data" => ReferenceDataPart.FindAsync(store, key).GetAwaiter().GetResult() is not null,
             "action" => store.GetPublishedAsync(kind, key).GetAwaiter().GetResult() is not null || conventions.ResolveAsync(key, null).GetAwaiter().GetResult() is not null,
             _ => store.GetPublishedAsync(kind, key).GetAwaiter().GetResult() is not null,
         };
@@ -85,10 +85,8 @@ public sealed class PilotPagesTests
     }
 
     /// <summary>The shipped package as a store.</summary>
-    private sealed class PackageStore(IReadOnlyList<ShippedDefinition> package) : IDefinitionStore
+    private sealed class PackageStore(IReadOnlyList<PublishedDefinition> definitions) : IDefinitionStore
     {
-        private readonly List<PublishedDefinition> definitions = package.Select(d => new PublishedDefinition(d.Kind, d.Key, d.AppKey, 1, d.PayloadJson, d.Kind + ":" + d.Key, d.TitleJson)).ToList();
-
         public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
             => Task.FromResult(definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key && d.AppKey == appKey));
 

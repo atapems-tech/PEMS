@@ -5,18 +5,7 @@
   "version": 1,
   "title": { "fa": "گزارش روزانه‌ی فضای سبز", "en": "Grounds daily log" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "grounds-log",
-      "titleField": "area",
-      "legacy": {
-        "choices": [
-          { "column": "activityId", "field": "activity", "recordType": "services-grounds-activity", "value": "code" },
-          { "column": "supervisorCheckId", "field": "supervisor-check", "recordType": "services-conformity", "value": "code" }
-        ],
-        "views": [{ "key": "services-grounds-log", "columns": { "activityName": "activity", "checkName": "supervisor-check" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "grounds-log", "titleField": "area" },
     "menu": { "in": "services", "order": 55, "key": "services-grounds-log" },
     "fields": [
       { "slug": "log-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true, "default": "$now" },
@@ -60,8 +49,8 @@
           { "key": "log-date", "width": 110 },
           { "key": "area", "width": 160 },
           "activity_label",
-          { "key": "quantity-done", "header": { "fa": "مقدار", "en": "Quantity done" } },
-          { "key": "workers", "header": { "fa": "کارگر", "en": "Workers" }, "width": 80 },
+          "quantity-done",
+          { "key": "workers", "width": 80 },
           { "key": "supervisor-check_label", "width": 120 }
         ],
         "page": {}

@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "AIExtractedTags", "key": "ExtractedTagId" },
-        "same": ["tag-number", "tag-type", "area", "service", "description", "confidence", "created-tag", "review-status", "review-comment", "reviewed-by"],
         "columns": { "file": "AttachmentId", "equipment": "LinkedEquipmentId", "reviewed-at": "ReviewedDate" },
         "system": { "use": "ai.system-columns" },
         "write": true

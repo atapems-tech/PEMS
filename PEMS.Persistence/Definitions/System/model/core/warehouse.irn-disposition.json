@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "IrnDispositionRecord",
         "table": { "name": "IrnDispositionRecords", "key": "IrnDispositionRecordId" },
-        "same": ["dispositioned-by", "dispositioned-date", "overall-result", "notes", "workflow-outcome"],
         "columns": { "irn": "IrnReceiptId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }

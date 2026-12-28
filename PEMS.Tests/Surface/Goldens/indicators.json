@@ -4509,90 +4509,6 @@
     "PUT /api/indicators/value/{id}": {
       "kind": "api",
       "runs": "/a/indicators.value.save"
-    },
-    "redirect /f/indicators-indicator": {
-      "declared": "/indicators/indicator/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/indicator/new",
-      "kind": "redirect",
-      "sample": "/f/indicators-indicator"
-    },
-    "redirect /f/indicators-indicator/{id}": {
-      "declared": "/indicators/indicator/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/indicator/1/edit",
-      "kind": "redirect",
-      "sample": "/f/indicators-indicator/1"
-    },
-    "redirect /f/indicators-value": {
-      "declared": "/indicators/value/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/value/new",
-      "kind": "redirect",
-      "sample": "/f/indicators-value"
-    },
-    "redirect /f/indicators-value/{id}": {
-      "declared": "/indicators/value/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/value/1/edit",
-      "kind": "redirect",
-      "sample": "/f/indicators-value/1"
-    },
-    "redirect /indicators-dashboard": {
-      "declared": "/indicators/dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/dashboard",
-      "kind": "redirect",
-      "sample": "/indicators-dashboard"
-    },
-    "redirect /indicators-indicator-details?id={id}": {
-      "declared": "/indicators/indicator/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/indicator/1",
-      "kind": "redirect",
-      "sample": "/indicators-indicator-details?id=1"
-    },
-    "redirect /indicators-indicators": {
-      "declared": "/indicators/indicator",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/indicator",
-      "kind": "redirect",
-      "sample": "/indicators-indicators"
-    },
-    "redirect /indicators-values": {
-      "declared": "/indicators/value",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/value",
-      "kind": "redirect",
-      "sample": "/indicators-values"
-    },
-    "redirect /p/indicators-dashboard": {
-      "declared": "/indicators/dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/dashboard",
-      "kind": "redirect",
-      "sample": "/p/indicators-dashboard"
-    },
-    "redirect /p/indicators-indicator-details?id={id}": {
-      "declared": "/indicators/indicator/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/indicator/1",
-      "kind": "redirect",
-      "sample": "/p/indicators-indicator-details?id=1"
-    },
-    "redirect /p/indicators-indicators": {
-      "declared": "/indicators/indicator",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/indicator",
-      "kind": "redirect",
-      "sample": "/p/indicators-indicators"
-    },
-    "redirect /p/indicators-values": {
-      "declared": "/indicators/value",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/value",
-      "kind": "redirect",
-      "sample": "/p/indicators-values"
     }
   },
   "appliers": {},
@@ -4635,10 +4551,10 @@
   "facts": {
     "flows": {},
     "records": {
-      "indicators-indicator": {
+      "indicators.indicator": {
         "afterSave": "list",
         "fields": {
-          "approval": {
+          "approval-choice": {
             "choices": [
               "approved",
               "draft",
@@ -4648,7 +4564,7 @@
           "code": {
             "unique": true
           },
-          "direction": {
+          "direction-choice": {
             "choices": [
               "down",
               "range",
@@ -4657,9 +4573,9 @@
           },
           "formula": {},
           "name": {},
-          "nameFa": {},
+          "name-fa": {},
           "owner": {},
-          "period": {
+          "period-choice": {
             "choices": [
               "half",
               "month",
@@ -4668,7 +4584,7 @@
             ]
           },
           "process": {},
-          "source": {
+          "source-choice": {
             "choices": [
               "bank",
               "proposed"
@@ -4697,13 +4613,13 @@
           "edit": "indicators.indicator.write"
         }
       },
-      "indicators-value": {
+      "indicators.value": {
         "afterSave": "list",
         "fields": {
-          "enteredBy": {
+          "entered-by": {
             "default": "$user"
           },
-          "indicatorId": {
+          "indicator": {
             "choices": [
               "erm-01",
               "erm-02",

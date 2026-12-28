@@ -14,20 +14,6 @@
       "adopt": {
         "entity": "WorkflowActorResponsibility",
         "table": { "name": "WorkflowActorResponsibilities", "key": "WorkflowActorResponsibilityId" },
-        "same": [
-          "responsibility-key",
-          "display-name",
-          "display-name-fa",
-          "description",
-          "kind",
-          "required-module",
-          "required-action",
-          "role-name",
-          "scope-type",
-          "scope-value",
-          "manager-level",
-          "selection-strategy"
-        ],
         "columns": {
           "positions": {
             "links": "WorkflowActorResponsibilityPosition",

@@ -132,10 +132,6 @@ def spare(doc: dict, short: bool = False):
             yield from walk(below)
 
     payload = doc["payload"]
-    if doc["kind"] in cv.HEAD and cv.origin_is_spare(doc):   # DefinitionSections.cs: Head
-        yield "origin", payload[cv.HEAD[doc["kind"]]], "origin"
-    for table in (payload.get("routes") or {}).values() if doc["kind"] == "module" else ():   # RouteTable.cs: CompileAsync takes only true
-        yield from each("route", table["payload"].get("routes"), lambda _: {"permanent": False})
     yield from walk(payload)
 
 

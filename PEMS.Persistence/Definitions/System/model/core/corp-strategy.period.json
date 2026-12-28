@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "دوره", "en": "Period" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "period", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" }, "legacy": true },
+    "model": { "module": "corp-strategy", "slug": "period", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" } },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
       { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },

@@ -19,10 +19,9 @@ public static class RecordSchemaApplier
         var store = services.GetRequiredService<IDefinitionStore>();
         var models = await new RecordTypeRegistry(store).ModelsAsync(ct);
         problems.AddRange(await ResolveAsync(db, models, services.GetService<EntityCatalog>(), ct));
-        problems.AddRange(await OldRecordTypes.UnconvertedAsync(store, () => HiddenTypesAsync(db, ct), ct));
         if (models.Count == 0) return problems;
         foreach (var adopted in models.Where(m => m.Adopt is not null)) await ViewAsync(db, adopted, problems, ct);
-        problems.AddRange(await CheckUsagesAsync(store, models, ct, () => HiddenTypesAsync(db, ct)));
+        problems.AddRange(await CheckUsagesAsync(store, models, ct, () => PublishedModelsAsync(db, ct)));
         // the settings and counted models of the save rules exist and have the names the rules use
         var typesByKey = models.ToDictionary(t => t.Key, StringComparer.Ordinal);
         problems.AddRange(models.SelectMany(t => RecordRules.Problems(t, typesByKey)));
@@ -93,12 +92,10 @@ public static class RecordSchemaApplier
         catch (DbException ex) { problems.Add($"model {adopted.Key}: adopt: the view over the two tables could not be made: {ex.Message}"); }
     }
 
-    private static async Task<IReadOnlySet<string>> HiddenTypesAsync(PEMSDbContext db, CancellationToken ct)
-        => (await db.Definitions.AsNoTracking().Where(d => d.Kind == SlugKinds.Model && d.PublishedVersion != null)
-            .Select(d => new { d.Key, d.PublishedVersion!.PayloadJson }).ToListAsync(ct))
-            .Select(d => (d.Key, Head: JsonNode.Parse(d.PayloadJson)?["model"]))
-            .Where(d => Str(d.Head?["origin"]?["kind"]) != DerivedDataSources.RecordTypeKind)
-            .Select(d => LegacyShapes.RecordTypeOf(d.Head?["legacy"], d.Key)).OfType<string>().ToHashSet(StringComparer.Ordinal);
+    /// <summary>The keys of all published models, also those of a module that is switched off (the store does not serve them).</summary>
+    private static async Task<IReadOnlySet<string>> PublishedModelsAsync(PEMSDbContext db, CancellationToken ct)
+        => (await db.Definitions.AsNoTracking().Where(d => d.Kind == SlugKinds.Model && d.PublishedVersion != null).Select(d => d.Key).ToListAsync(ct))
+            .ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The record names used by data sources and actions (steps included) that the models do not have.</summary>
     public static async Task<IReadOnlyList<string>> CheckUsagesAsync(IDefinitionStore store, IReadOnlyList<RecordType> types, CancellationToken ct,
@@ -116,12 +113,11 @@ public static class RecordSchemaApplier
             // an override of a conventional action is checked against the model its key names
             if (Str(root["kind"]) == ActionConventions.Kind)
             {
-                if (!ActionConventions.TryParse(d.Key, out var typeKey, out var verb))
-                    { problems.Add($"action {d.Key}: an action of kind convention has a key {{recordType}}-{{create|edit|update|toggle|delete}} or "
+                if (!ActionConventions.TryParse(d.Key, out var entry, out var verb))
+                    { problems.Add($"action {d.Key}: an action of kind convention has a key {{form or list of a model}}-{{create|edit|update|toggle|delete}} or "
                         + $"{{module}}.{{model}}.{{create|edit|update|toggle|delete}}."); continue; }
                 var overrides = (root["parameters"] as JsonObject)?.DeepClone() as JsonObject ?? [];
-                var named = byKey.ContainsKey(typeKey) ? typeKey : (await new RecordTypeRegistry(store).GetAsync(typeKey, ct))?.Key ?? typeKey;
-                overrides["recordType"] = named;
+                overrides["recordType"] = (await ActionConventions.ModelOfAsync(store, entry, "core", ct))?.Key ?? entry;
                 root = new JsonObject { ["handler"] = ActionConventions.HandlerOf(verb), ["parameters"] = overrides };
             }
             root = ParameterSettings.Checked(root);
@@ -150,8 +146,7 @@ public static class RecordSchemaApplier
     public static string? NotApplicable(string handler, JsonObject? parameters, IReadOnlyDictionary<string, RecordType> types)
     {
         if (Str(parameters?["recordType"]) is not { } key || !types.TryGetValue(key, out var type) || !ModelAdoptions.LacksActive(type)) return null;
-        var switchesOff = handler == "record.toggle" && (Str(parameters!["field"]) ?? "is-active") == "is-active"
-            || handler == "record.delete" && On(parameters!["deactivate"]);
+        var switchesOff = handler == "record.toggle" || handler == "record.delete" && On(parameters!["deactivate"]);
         return switchesOff ? $"not-applicable: {handler} cannot switch off a record of {type.Key}, whose table has no active column (\"is-active\": null)."
             : null;
     }

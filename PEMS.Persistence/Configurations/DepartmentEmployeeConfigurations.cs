@@ -47,5 +47,4 @@ public sealed class PositionConfiguration() : Mapping<Position>(builder =>
 
     builder.Restrict(x => x.Department);
 
-    builder.RowOf(x => x.Team, x => x.Positions);
 });

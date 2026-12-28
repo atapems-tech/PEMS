@@ -180,10 +180,9 @@ public sealed class HomePagesShippedTests
 
     [Theory]
     [InlineData("notification-open")]
-    [InlineData("document-open")]
     public void A_link_names_a_registered_target(string key)
     {
-        ILinkTarget[] targets = [new NotificationLinkTarget(), new PEMS.Web.Helpers.DocumentLinkTarget()];
+        ILinkTarget[] targets = [new NotificationLinkTarget()];
 
         Assert.Empty(new LinkToProvider(targets).ValidateParameters(Parameters(key).DeepClone().AsObject()));
         Assert.Contains(new LinkToProvider([]).ValidateParameters(Parameters(key).DeepClone().AsObject()), e => e.Pointer == "/target" && e.Code == "unknown-target");

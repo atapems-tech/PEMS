@@ -6,15 +6,7 @@
   "title": { "fa": "ورودی بهبود", "en": "Improvement input" },
   "description": { "en": "One register of every improvement input and its screening decision.", "fa": "ثبت واحد همه‌ی ورودی‌های بهبود و تصمیم غربال آن‌ها." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "input",
-      "titleField": "description",
-      "legacy": {
-        "choices": [{ "column": "source", "field": "source-choice", "recordType": "productivity-option", "value": "code" }],
-        "views": [{ "key": "productivity-inputs", "columns": { "sourceName": "source-choice", "source": "source-choice", "projectIdName": "project" } }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "input", "titleField": "description" },
     "menu": { "in": "productivity", "order": 8, "key": "productivity-inputs", "title": { "en": "Improvement inputs", "fa": "ورودی‌های بهبود" } },
     "fields": [
       { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "IN-{seq:3}" },

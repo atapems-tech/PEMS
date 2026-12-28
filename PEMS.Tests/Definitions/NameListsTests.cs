@@ -59,25 +59,12 @@ public class NameListsTests
         Same("""{ "id": "id" }""", stages[1]!["union"]!["columns"]);
     }
 
-    [Fact]
-    public void A_converted_model_names_only_the_old_names_that_are_not_the_camel_case_of_the_field()
-    {
-        var model = Model.Replace("\"slug\": \"order\"", """
-            "slug": "order", "legacy": { "recordType": "shop-order", "columns": { "no": "number" }, "choices": [ { "column": "kindId", "field": "order-kind" } ] }
-            """, StringComparison.Ordinal).Replace("[ {", """[ { "slug": "order-kind", "type": "choice" }, {""", StringComparison.Ordinal);
-        var head = DefinitionSections.Expand("model", "shop.order", O($$"""{ {{model}} }""")).Definitions.Single(d => d.Kind == "model");
-        Same("""{ "no": "number", "issueDate": "issue-date", "supplierId": "supplier" }""", O(head.PayloadJson)["legacy"]!["columns"]);
-    }
-
     [Theory]
-    [InlineData("model", "true", """{ "recordType": "shop-order" }""")]
-    [InlineData("model", """{ "views": [ "orders", { "key": "late", "columns": { "no": "number" } } ] }""",
-        """{ "recordType": "shop-order", "views": [ { "key": "orders" }, { "key": "late", "columns": { "no": "number" } } ] }""")]
-    [InlineData("flow", """{ "stages": [ "planned" ], "completed": "done" }""",
+    [InlineData("""{ "stages": [ "planned" ], "completed": "done" }""",
         """{ "recordType": "shop-order", "workflow": "shop-order", "stages": { "planned": "planned" }, "completed": "done" }""")]
-    [InlineData("flow", """{ "stages": [ "planned" ], "objectTypes": [ "Order" ] }""", """{ "stages": { "planned": "planned" }, "objectTypes": [ "Order" ] }""")]
-    public void An_old_name_that_can_be_guessed_is_not_written(string kind, string said, string whole)
-        => Same(whole, kind == "model" ? LegacyShapes.OfModel(JsonNode.Parse(said), new JsonArray(), "shop.order") : LegacyShapes.OfFlow(JsonNode.Parse(said), "shop.order"));
+    [InlineData("""{ "stages": [ "planned" ], "objectTypes": [ "Order" ] }""", """{ "stages": { "planned": "planned" }, "objectTypes": [ "Order" ] }""")]
+    public void An_old_name_that_can_be_guessed_is_not_written(string said, string whole)
+        => Same(whole, LegacyShapes.OfFlow(JsonNode.Parse(said), "shop.order"));
 
     [Fact]
     public void The_designer_writes_the_maps_of_an_entry_out_before_it_changes_them()

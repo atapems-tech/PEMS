@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "زمان کار و نرخ دستمزد", "en": "Work times and wage rates" },
   "payload": {
-    "model": { "module": "services", "slug": "work-time", "titleField": "title", "legacy": { "views": ["services-work-time"] } },
+    "model": { "module": "services", "slug": "work-time", "titleField": "title" },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
       { "slug": "title", "maxLength": 100, "required": true },

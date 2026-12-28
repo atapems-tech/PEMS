@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "MaintenanceGroup",
         "table": { "name": "MaintenanceGroups", "key": "MaintenanceGroupId" },
-        "same": ["code", "name", "discipline", "description", "is-system-default"],
         "columns": { "parent-group": "ParentMaintenanceGroupId" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
@@ -105,26 +104,15 @@
         }
       },
       "mmd-groups": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "group", "tab": "groups", "id": "maintenanceGroupId" },
         "title": { "en": "Maintenance groups", "fa": "گروه‌های تعمیراتی" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": [
           { "key": "code", "width": 130 },
           { "key": "name", "width": 260 },
           { "key": "detail", "header": { "en": "Details", "fa": "جزئیات" }, "width": 300 },
           { "key": "isActive", "width": 80 }
         ],
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-group-active?id={maintenanceGroupId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-groups", "idField": "maintenanceGroupId" },
         "rows": {
           "parameters": {
             "fields": ["code", "name", "disciplineId", "isActive"],
@@ -170,7 +158,7 @@
           "code",
           { "field": "name", "maxLength": 100 },
           { "field": "discipline", "optionsFrom": "skills-discipline-id-options" },
-          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 500 }
+          { "field": "description", "kind": "textArea", "maxLength": 500 }
         ]
       },
       "mmd-create-group": {
@@ -255,23 +243,6 @@
         "sort": ["name"],
         "lookups": { "disciplineName": "discipline.name" },
         "as": { "maintenanceGroupId": "id" }
-      },
-      "team-chart-discipline-rows": {
-        "title": { "en": "Chart: disciplines of the groups", "fa": "نمودار: دیسیپلین گروه‌ها" },
-        "permission": "Team.View",
-        "fields": ["discipline"],
-        "where": { "exists": { "model": "organization.discipline", "match": { "id": "discipline" }, "where": { "is-active": true } } },
-        "sort": ["id"],
-        "lookups": { "label": "discipline.name" },
-        "as": { "value": "discipline" }
-      },
-      "team-chart-discipline-list": {
-        "title": { "en": "Chart: disciplines", "fa": "نمودار: دیسیپلین‌ها" },
-        "permission": "Team.View",
-        "provider": "rows-union",
-        "sources": ["team-chart-discipline-rows"],
-        "distinct": "value",
-        "sort": ["label"]
       }
     }
   }

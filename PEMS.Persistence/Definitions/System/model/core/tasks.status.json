@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "WorkItemStatus",
         "table": { "name": "WorkItemStatuses", "key": "WorkItemStatusId" },
-        "same": ["work-space", "name", "name-fa", "category", "sort-order"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -113,12 +112,8 @@
         "title": { "en": "Add a status", "fa": "افزودن وضعیت" },
         "submitLabel": { "en": "Add a status", "fa": "افزودن وضعیت" },
         "save": { "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." }, "redirect": "/p/task-admin-space?id={workSpaceId}", "handler": "record.create" },
-        "fields": [
-          { "use": "tasks.space-id" },
-          "name",
-          { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
-          { "field": "category", "label": { "en": "Category", "fa": "گروه" }, "maxLength": null }
-        ]
+        "record": "work-space",
+        "fields": ["name", { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } }, { "field": "category", "maxLength": null }]
       },
       "tm-edit-status": {
         "title": { "en": "Edit the status", "fa": "ویرایش وضعیت" },
@@ -129,15 +124,26 @@
           "redirect": "/p/task-admin-space?id={workSpaceId}",
           "steps": [{ "as": "status", "handler": "record.update", "id": "field:statusId", "writes": ["name", "name-fa", "category", "sort-order", "is-active"] }]
         },
+        "record": ["work-space", "statusId"],
         "fields": [
-          { "use": "tasks.space-id" },
-          { "name": "statusId", "label": { "en": "Status id", "fa": "شناسه وضعیت" }, "kind": "number", "required": true },
           "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
-          { "field": "category", "label": { "en": "Category", "fa": "گروه" }, "maxLength": null },
+          { "field": "category", "maxLength": null },
           { "field": "sort-order" },
           { "name": "isActive", "kind": "checkbox" }
         ]
+      }
+    },
+    "sources": {
+      "tm-status-options-opts": {
+        "title": { "en": "Statuses of a space", "fa": "وضعیت‌های فضا" },
+        "permission": "Task.View",
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "label": "{name}",
+        "order": "sort-order",
+        "where": { "work-space.key": "param:key", "is-active": true }
       }
     }
   }

@@ -24,8 +24,8 @@ from section_words import size
 
 SHOWN = "$"   # stands for the address the part names
 KINDS = {
-    "table": {"component": ms.TITLED, "inputs": {"url": SHOWN, "idField": "id", "density": "compact"}},
-    "grid": {"component": "data-grid", "settings": ms.LOOK["data-grid"], "inputs": {"url": SHOWN}},
+    "table": {"component": ms.TITLED, "inputs": {"url": SHOWN, "idField": "id"}},
+    "grid": {"component": "data-grid", "inputs": {"url": SHOWN}},
     "record": {"component": "record-view", "bindings": {"record": {"source": SHOWN, "idField": "id", "id": "{{params.id}}"}}},
 }
 FILTERS, PAGE_FILTERS = "filters", "page-filters"

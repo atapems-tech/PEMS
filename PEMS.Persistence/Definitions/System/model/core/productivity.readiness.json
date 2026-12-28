@@ -9,12 +9,7 @@
     "fa": "آمادگی ADKAR واحدهای متأثر از برنامه (فرم F13)؛ نخستین مؤلفه با نمره‌ی ۲ یا کمتر شکاف اصلی است."
   },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "readiness",
-      "titleField": "code",
-      "legacy": { "views": [{ "key": "productivity-readiness", "columns": { "programIdName": "program" } }] }
-    },
+    "model": { "module": "productivity", "slug": "readiness", "titleField": "code" },
     "menu": { "in": "productivity", "order": 13, "key": "productivity-readiness", "title": { "en": "Readiness assessments", "fa": "ارزیابی‌های آمادگی" } },
     "fields": [
       { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "RD-{seq:2}" },

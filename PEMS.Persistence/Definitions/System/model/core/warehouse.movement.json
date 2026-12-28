@@ -23,19 +23,6 @@
       "adopt": {
         "entity": "InventoryTransaction",
         "table": { "name": "InventoryTransactions", "key": "InventoryTransactionId" },
-        "same": [
-          "material-item",
-          "warehouse",
-          "storage-location",
-          "transaction-type",
-          "quantity",
-          "uom",
-          "reference-type",
-          "reference-id",
-          "employee",
-          "transaction-date",
-          "reason"
-        ],
         "columns": {
           "work-order": "WorkOrderId",
           "store-requisition-line": "StoreRequisitionLineId",
@@ -143,7 +130,7 @@
               "inputId": "ledger-filters",
               "resetUrl": "/p/inventory-ledger"
             },
-            { "id": "ledger", "list": "data-grid", "settings": { "pageSize": 30, "height": 620, "variant": "embedded" } }
+            { "id": "ledger", "list": "data-grid", "settings": { "pageSize": 30, "height": 620 } }
           ]
         },
         "rows": {

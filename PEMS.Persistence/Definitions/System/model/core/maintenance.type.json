@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "MaintenanceTypes", "key": "MaintenanceTypeId" },
-        "same": ["code", "name", "name-fa", "description", "is-system-default", "display-order"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -29,21 +28,10 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A maintenance type with the same code already exists.", "fa": "نوع نگهداری با همین کد از قبل وجود دارد." } }] },
     "list": {
       "mmd-maintenance-types": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "maintenance-type", "tab": "maintenance-types", "id": "maintenanceTypeId" },
         "title": { "en": "Maintenance types", "fa": "انواع نگهداری" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": [{ "key": "code", "width": 130 }, { "key": "name", "width": 260 }, { "key": "nameFa", "width": 300 }, { "key": "isActive", "width": 80 }],
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-maintenance-type-active?id={maintenanceTypeId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-maintenance-types", "idField": "maintenanceTypeId" },
         "rows": {
           "fields": ["code", "name", "nameFa", "isActive", "displayOrder"],
           "search": ["code", "name", "name-fa"],

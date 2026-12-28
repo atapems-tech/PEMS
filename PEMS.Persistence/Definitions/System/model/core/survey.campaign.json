@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "دوره‌های نظرسنجی", "en": "Survey campaigns" },
   "payload": {
-    "model": {
-      "module": "survey",
-      "slug": "campaign",
-      "titleField": "title",
-      "legacy": { "views": [{ "key": "survey-campaign", "columns": { "questionnaireName": "questionnaire" } }] }
-    },
+    "model": { "module": "survey", "slug": "campaign", "titleField": "title" },
     "menu": { "in": "survey", "order": 20, "key": "survey-campaign", "icon": "bi-calendar-range" },
     "fields": [
       { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "required": true, "target": "survey.questionnaire" },

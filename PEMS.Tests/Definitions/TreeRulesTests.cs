@@ -91,7 +91,7 @@ public sealed class TreeRulesTests
         Assert.Equal("assets.location.options", (string?)parent["optionsFrom"]);   // the options still label the chosen value
         Assert.Null(fields.Single(f => (string?)f["name"] == "name")["tree"]);
         var at = "/fields/" + fields.IndexOf(parent);
-        Assert.DoesNotContain(new FormDefinitionKind().Validate(form.ToJsonString(), new DefinitionLimits()), e => e.Pointer.StartsWith(at, StringComparison.Ordinal));
+        Assert.DoesNotContain(new FormDefinitionPart().Validate(form.ToJsonString(), new DefinitionLimits()), e => e.Pointer.StartsWith(at, StringComparison.Ordinal));
         // a lookup to the model that is not marked tree stays a plain select
         var plain = ModelInfo.From(Model("assets.location", Titled.Replace("\"tree\": true, \"maxDepth\": 4, ", "", StringComparison.Ordinal)))!;
         Assert.Null(ModelDefaults.TreeParent(plain));
@@ -114,7 +114,7 @@ public sealed class TreeRulesTests
         Assert.True((bool)source["parameters"]!["where"]!["is-active"]!);
         Assert.Contains(("data-source", "assets.location.tree-nodes"), DerivedModelStore.DerivedKeys("assets.location"));
         // the definition check of a data source accepts the new nodes shape
-        Assert.Empty(new DataSourceDefinitionKind([], [new RecordGridProvider(null!)]).Validate(published.PayloadJson, new DefinitionLimits()));
+        Assert.Empty(new DataSourceDefinitionPart([], [new RecordGridProvider(null!)]).Validate(published.PayloadJson, new DefinitionLimits()));
         Assert.Null(await store.GetPublishedAsync("data-source", "assets.site.tree-nodes"));   // no tree lookup, no source
     }
 

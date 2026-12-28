@@ -697,18 +697,10 @@
         }
       },
       "permission": "Setup.View",
-      "route": "quick-setup",
       "title": {
         "en": "Quick Setup",
         "fa": "راه‌اندازی سریع"
       }
-    },
-    "redirect /quick-setup": {
-      "declared": "/p/quick-setup",
-      "definition": "quick-setup",
-      "goesTo": "/p/quick-setup",
-      "kind": "redirect",
-      "sample": "/quick-setup"
     }
   },
   "appliers": {},

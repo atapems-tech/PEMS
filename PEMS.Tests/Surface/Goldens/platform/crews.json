@@ -256,18 +256,10 @@
         }
       },
       "permission": "Crew.View",
-      "route": "crews",
       "title": {
         "en": "Crews",
         "fa": "گروه‌های کاری"
       }
-    },
-    "redirect /crews": {
-      "declared": "/p/crews",
-      "definition": "crews",
-      "goesTo": "/p/crews",
-      "kind": "redirect",
-      "sample": "/crews"
     }
   },
   "appliers": {},

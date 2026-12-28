@@ -120,13 +120,6 @@ public sealed class SetPublishFollowTests
         Assert.Equal(("form desk.new", false), Assert.Single(told.Calls));
         Assert.True((await world.New(told).Workbench.RollbackAsync(NewForm, 1, User)).Success);
         Assert.Equal(new[] { "form desk.new", "form desk.new" }, told.Calls.Select(c => c.Names));
-
-        // a row of its own (a menu) is told as itself
-        var r = world.New(told);
-        var menu = await r.Definitions.CreateAsync(new CreateDefinition("menu", "side", "core", """{"en":"Side","fa":"کنار"}""", null, """{"items":[]}""", "first"), User);
-        Assert.True(menu.Success, menu.Code);
-        Assert.True((await r.Workbench.PublishAsync("core:menu:side", User)).Success);
-        Assert.Equal("menu side", told.Calls[^1].Names);
     }
 
     private sealed class CountedScopes : IServiceScopeFactory, ILogger<ModuleDataOnPublish>
@@ -144,7 +137,7 @@ public sealed class SetPublishFollowTests
     [InlineData(0, "form", "action")]                                      // a label of a form: the module data does not run (SCRUM-1250: a page runs the sidebar sync now)
     [InlineData(1, "form", "page")]                                        // SCRUM-1250 (X1): a page titles the links that name none
     [InlineData(1, "module", "model")]                                     // SCRUM-1250 (X1): a module (switch, menu section) and a model (its derived section), once
-    [InlineData(1, "form", "permission-set", "record-type", "reference-data")]   // once for all of them
+    [InlineData(1, "form", "permission-set", "reference-data")]   // once for all of them
     [InlineData(1, "menu", "menu")]
     [InlineData(2, "menu", "reference-data")]
     [InlineData(0, "form", "workflow")]                                    // SCRUM-1399: a workflow without a model brings nothing
@@ -189,7 +182,7 @@ public sealed class SetPublishFollowTests
             new RolePermissionGrant { RoleId = 5, PermissionId = permissions["desk.task.write"], IsActive = true }, new RolePermissionGrant { RoleId = 5, PermissionId = permissions["desk.task.delete"], IsActive = false },
             new RolePermissionGrant { RoleId = 6, PermissionId = permissions["desk.task.write"], IsActive = true });
         await r.Db.SaveChangesAsync();
-        Assert.True((await r.Definitions.ShipAsync([new ShippedDefinition("screen", "desk.view", "core", """{"en":"View","fa":"نما"}""", null, "{}")], "system")).Ok);
+        Assert.True((await r.Definitions.ShipAsync([new ShippedDefinition("screen", "desk.view", "core", """{"en":"View","fa":"نما"}""", null, """{"screen":{"purpose":"page"}}""")], "system")).Ok);
         await follow.ChangedAsync([new ChangedDefinition("screen", "desk.view", null, null)], User);
         Assert.True(await r.Db.Permissions.AnyAsync(p => p.Name == "desk.view.read"));
         Assert.Equal(new[] { (5, "write", true), (5, "delete", false), (6, "write", true) },

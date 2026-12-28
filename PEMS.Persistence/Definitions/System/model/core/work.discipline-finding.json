@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "WorkOrderDisciplineFindings", "key": "WorkOrderDisciplineFindingId" },
-        "same": ["work-order", "discipline", "decision", "findings", "failure-mode-code", "failure-cause-code", "responded-by", "responded-date"],
         "columns": { "cycle": "CycleNumber" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

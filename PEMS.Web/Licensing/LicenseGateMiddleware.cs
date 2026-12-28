@@ -7,6 +7,7 @@ namespace PEMS.Web.Licensing;
 /// pass.</summary>
 public sealed class LicenseGateMiddleware
 {
+    private const string LicencePage = "/p/license";
     private readonly RequestDelegate _next;
 
     public LicenseGateMiddleware(RequestDelegate next) => _next = next;
@@ -30,12 +31,12 @@ public sealed class LicenseGateMiddleware
 
         if (isRead && context.Request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase))
         {
-            context.Response.Redirect("/Admin/License");
+            context.Response.Redirect(LicencePage);
             return;
         }
 
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
         context.Response.Headers["X-Licence-State"] = status.State.ToString();
-        await context.Response.WriteAsJsonAsync(new { error = "licence", state = status.State.ToString(), reasons = status.Reasons, page = "/Admin/License" });
+        await context.Response.WriteAsJsonAsync(new { error = "licence", state = status.State.ToString(), reasons = status.Reasons, page = LicencePage });
     }
 }

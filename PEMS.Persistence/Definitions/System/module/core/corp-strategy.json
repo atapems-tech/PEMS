@@ -55,57 +55,6 @@
       "in-their-order": { "order": "display-order" },
       "unique-code": { "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }
     },
-    "contents": {
-      "models": [
-        "corp-strategy.action",
-        "corp-strategy.action-component",
-        "corp-strategy.action-cost",
-        "corp-strategy.action-step",
-        "corp-strategy.body-meeting",
-        "corp-strategy.body-member",
-        "corp-strategy.ca-level",
-        "corp-strategy.change-status",
-        "corp-strategy.component-type",
-        "corp-strategy.corrective-action",
-        "corp-strategy.cost-type",
-        "corp-strategy.cycle",
-        "corp-strategy.direction",
-        "corp-strategy.factor",
-        "corp-strategy.factor-side",
-        "corp-strategy.governance-body",
-        "corp-strategy.horizon",
-        "corp-strategy.limits",
-        "corp-strategy.macro-goal",
-        "corp-strategy.macro-strategy",
-        "corp-strategy.macro-strategy-goal",
-        "corp-strategy.map-link",
-        "corp-strategy.measurement",
-        "corp-strategy.micro-objective",
-        "corp-strategy.objective",
-        "corp-strategy.objective-goal",
-        "corp-strategy.objective-strategy",
-        "corp-strategy.objective-target",
-        "corp-strategy.period",
-        "corp-strategy.perspective",
-        "corp-strategy.respondent-group",
-        "corp-strategy.risk-notice",
-        "corp-strategy.settings",
-        "corp-strategy.stakeholder",
-        "corp-strategy.stakeholder-group",
-        "corp-strategy.stakeholder-item",
-        "corp-strategy.stakeholder-item-type",
-        "corp-strategy.stakeholder-review",
-        "corp-strategy.statement",
-        "corp-strategy.strategy-type",
-        "corp-strategy.survey-response",
-        "corp-strategy.swot-type",
-        "corp-strategy.trend",
-        "corp-strategy.unit-importance",
-        "corp-strategy.unit-strategy"
-      ],
-      "flows": ["corp-strategy.corrective-action", "corp-strategy.macro-strategy", "corp-strategy.objective", "corp-strategy.unit-strategy"],
-      "screens": ["corp-strategy.dashboard", "corp-strategy.map", "corp-strategy.value-lists"]
-    },
     "access": {
       "strategy": {
         "models": [
@@ -211,7 +160,6 @@
     },
     "permissions": {
       "corp-strategy-access": {
-        "version": 1,
         "title": { "fa": "دسترسی‌های مدیریت استراتژیک", "en": "Strategic management access" },
         "payload": {
           "module": "CorpStrategy",
@@ -251,7 +199,6 @@
     },
     "seed": {
       "corp-strategy-reference-data": {
-        "version": 1,
         "title": { "fa": "داده‌های مرجع راهبرد سازمانی", "en": "Corporate strategy reference data" },
         "payload": {
           "lists": [
@@ -272,11 +219,12 @@
               "recordType": "corp-strategy.change-status",
               "keyField": "record-key",
               "owner": "platform",
+              "columns": ["key", "code", "title", "title-fa", "display-order"],
               "rows": [
-                { "key": "KEPT", "values": { "code": "KEPT", "title": "Kept", "title-fa": "نگه‌داشته‌شده", "display-order": 10 } },
-                { "key": "REVISED", "values": { "code": "REVISED", "title": "Revised", "title-fa": "اصلاح‌شده", "display-order": 20 } },
-                { "key": "NEW", "values": { "code": "NEW", "title": "New", "title-fa": "جدید", "display-order": 30 } },
-                { "key": "RETIRED", "values": { "code": "RETIRED", "title": "Retired", "title-fa": "کنارگذاشته", "display-order": 40 } }
+                ["KEPT", "KEPT", "Kept", "نگه‌داشته‌شده", 10],
+                ["REVISED", "REVISED", "Revised", "اصلاح‌شده", 20],
+                ["NEW", "NEW", "New", "جدید", 30],
+                ["RETIRED", "RETIRED", "Retired", "کنارگذاشته", 40]
               ]
             },
             {
@@ -285,11 +233,8 @@
               "recordType": "corp-strategy.component-type",
               "keyField": "record-key",
               "owner": "platform",
-              "rows": [
-                { "key": "TEAM", "values": { "code": "TEAM", "title": "Team member", "title-fa": "عضو تیم", "display-order": 10 } },
-                { "key": "TRAINING", "values": { "code": "TRAINING", "title": "Training", "title-fa": "آموزش", "display-order": 20 } },
-                { "key": "RISK", "values": { "code": "RISK", "title": "Execution risk", "title-fa": "ریسک اجرا", "display-order": 30 } }
-              ]
+              "columns": ["key", "code", "title", "title-fa", "display-order"],
+              "rows": [["TEAM", "TEAM", "Team member", "عضو تیم", 10], ["TRAINING", "TRAINING", "Training", "آموزش", 20], ["RISK", "RISK", "Execution risk", "ریسک اجرا", 30]]
             },
             {
               "key": "corp-strategy-cost-type-rows",
@@ -297,10 +242,11 @@
               "recordType": "corp-strategy.cost-type",
               "keyField": "record-key",
               "owner": "platform",
+              "columns": ["key", "code", "title", "title-fa", "display-order"],
               "rows": [
-                { "key": "EXECUTION", "values": { "code": "EXECUTION", "title": "Execution", "title-fa": "هزینه‌ی اجرا", "display-order": 10 } },
-                { "key": "TRAINING", "values": { "code": "TRAINING", "title": "Training", "title-fa": "هزینه‌ی آموزش", "display-order": 20 } },
-                { "key": "CONTINGENCY", "values": { "code": "CONTINGENCY", "title": "Contingency", "title-fa": "هزینه‌ی پیش‌بینی‌نشده", "display-order": 30 } }
+                ["EXECUTION", "EXECUTION", "Execution", "هزینه‌ی اجرا", 10],
+                ["TRAINING", "TRAINING", "Training", "هزینه‌ی آموزش", 20],
+                ["CONTINGENCY", "CONTINGENCY", "Contingency", "هزینه‌ی پیش‌بینی‌نشده", 30]
               ]
             },
             {
@@ -345,11 +291,8 @@
               "recordType": "corp-strategy.horizon",
               "keyField": "record-key",
               "owner": "platform",
-              "rows": [
-                { "key": "SHORT", "values": { "code": "SHORT", "title": "Short term", "title-fa": "کوتاه‌مدت", "display-order": 10 } },
-                { "key": "MID", "values": { "code": "MID", "title": "Mid term", "title-fa": "میان‌مدت", "display-order": 20 } },
-                { "key": "LONG", "values": { "code": "LONG", "title": "Long term", "title-fa": "بلندمدت", "display-order": 30 } }
-              ]
+              "columns": ["key", "code", "title", "title-fa", "display-order"],
+              "rows": [["SHORT", "SHORT", "Short term", "کوتاه‌مدت", 10], ["MID", "MID", "Mid term", "میان‌مدت", 20], ["LONG", "LONG", "Long term", "بلندمدت", 30]]
             },
             {
               "key": "corp-strategy-maturity-criteria",
@@ -357,52 +300,43 @@
               "recordType": "maturity.criterion",
               "keyField": "record-key",
               "owner": "platform",
+              "columns": ["key", "process", "level", "criterion", "criterion-fa"],
               "rows": [
-                {
-                  "key": "L1",
-                  "values": {
-                    "process": "Strategic management",
-                    "level": 1,
-                    "criterion": "Initial: the strategy is implicit or scattered; there is no written method and no link between unit objectives and the organisation strategy.",
-                    "criterion-fa": "آغازین: استراتژی ضمنی یا پراکنده است؛ روش مدون و پیوند اهداف واحدها با استراتژی سازمان وجود ندارد."
-                  }
-                },
-                {
-                  "key": "L2",
-                  "values": {
-                    "process": "Strategic management",
-                    "level": 2,
-                    "criterion": "Documented: procedure, instructions and forms are approved; the strategy map, indicators and goals are defined and communicated; no full cycle with real data yet.",
-                    "criterion-fa": "مستندسازی اولیه: روش اجرایی، دستورالعمل‌ها و فرم‌ها تصویب شده‌اند؛ نقشه‌ی استراتژی، شاخص‌ها و اهداف تعریف و ابلاغ شده‌اند؛ هنوز چرخه‌ی کاملی با داده‌ی واقعی اجرا نشده است."
-                  }
-                },
-                {
-                  "key": "L3",
-                  "values": {
-                    "process": "Strategic management",
-                    "level": 3,
-                    "criterion": "Systematically deployed: at least one full yearly cycle (analysis, approval, release to units, quarterly monitoring) with real data; actual values recorded for at least 70% of scorecard indicators; council and committee meet as planned.",
-                    "criterion-fa": "استقرار نظام‌مند: دست‌کم یک چرخه‌ی کامل سالانه (تحلیل، تصویب، ابلاغ به واحدها، پایش فصلی) با داده‌ی واقعی؛ مقدار واقعی دست‌کم ۷۰٪ شاخص‌های کارت امتیازی ثبت شده؛ شورا و کمیته طبق برنامه جلسه دارند."
-                  }
-                },
-                {
-                  "key": "L4",
-                  "values": {
-                    "process": "Strategic management",
-                    "level": 4,
-                    "criterion": "Managed and measured: at least two consecutive cycles; deviations are analysed and corrective actions followed; unit alignment and the effect of actions on indicators are measured.",
-                    "criterion-fa": "مدیریت‌شده و اندازه‌گیری‌شده: دست‌کم دو چرخه‌ی متوالی؛ انحراف‌ها تحلیل و اقدامات اصلاحی پیگیری می‌شود؛ هم‌راستایی واحدها و اثر اقدامات بر شاخص‌ها اندازه‌گیری می‌شود."
-                  }
-                },
-                {
-                  "key": "L5",
-                  "values": {
-                    "process": "Strategic management",
-                    "level": 5,
-                    "criterion": "Continual improvement: the strategy is reviewed on learning, scenarios and external comparison; the improvement due to strategic management can be shown.",
-                    "criterion-fa": "بهبود مستمر و تعالی: استراتژی بر پایه‌ی یادگیری، سناریوها و مقایسه‌ی بیرونی بازنگری می‌شود؛ بهبود ناشی از مدیریت استراتژیک قابل اثبات است."
-                  }
-                }
+                [
+                  "L1",
+                  "Strategic management",
+                  1,
+                  "Initial: the strategy is implicit or scattered; there is no written method and no link between unit objectives and the organisation strategy.",
+                  "آغازین: استراتژی ضمنی یا پراکنده است؛ روش مدون و پیوند اهداف واحدها با استراتژی سازمان وجود ندارد."
+                ],
+                [
+                  "L2",
+                  "Strategic management",
+                  2,
+                  "Documented: procedure, instructions and forms are approved; the strategy map, indicators and goals are defined and communicated; no full cycle with real data yet.",
+                  "مستندسازی اولیه: روش اجرایی، دستورالعمل‌ها و فرم‌ها تصویب شده‌اند؛ نقشه‌ی استراتژی، شاخص‌ها و اهداف تعریف و ابلاغ شده‌اند؛ هنوز چرخه‌ی کاملی با داده‌ی واقعی اجرا نشده است."
+                ],
+                [
+                  "L3",
+                  "Strategic management",
+                  3,
+                  "Systematically deployed: at least one full yearly cycle (analysis, approval, release to units, quarterly monitoring) with real data; actual values recorded for at least 70% of scorecard indicators; council and committee meet as planned.",
+                  "استقرار نظام‌مند: دست‌کم یک چرخه‌ی کامل سالانه (تحلیل، تصویب، ابلاغ به واحدها، پایش فصلی) با داده‌ی واقعی؛ مقدار واقعی دست‌کم ۷۰٪ شاخص‌های کارت امتیازی ثبت شده؛ شورا و کمیته طبق برنامه جلسه دارند."
+                ],
+                [
+                  "L4",
+                  "Strategic management",
+                  4,
+                  "Managed and measured: at least two consecutive cycles; deviations are analysed and corrective actions followed; unit alignment and the effect of actions on indicators are measured.",
+                  "مدیریت‌شده و اندازه‌گیری‌شده: دست‌کم دو چرخه‌ی متوالی؛ انحراف‌ها تحلیل و اقدامات اصلاحی پیگیری می‌شود؛ هم‌راستایی واحدها و اثر اقدامات بر شاخص‌ها اندازه‌گیری می‌شود."
+                ],
+                [
+                  "L5",
+                  "Strategic management",
+                  5,
+                  "Continual improvement: the strategy is reviewed on learning, scenarios and external comparison; the improvement due to strategic management can be shown.",
+                  "بهبود مستمر و تعالی: استراتژی بر پایه‌ی یادگیری، سناریوها و مقایسه‌ی بیرونی بازنگری می‌شود؛ بهبود ناشی از مدیریت استراتژیک قابل اثبات است."
+                ]
               ]
             },
             {
@@ -411,11 +345,12 @@
               "recordType": "corp-strategy.period",
               "keyField": "record-key",
               "owner": "platform",
+              "columns": ["key", "code", "title", "title-fa", "display-order"],
               "rows": [
-                { "key": "MONTHLY", "values": { "code": "MONTHLY", "title": "Monthly", "title-fa": "ماهانه", "display-order": 10 } },
-                { "key": "QUARTERLY", "values": { "code": "QUARTERLY", "title": "Quarterly", "title-fa": "فصلی", "display-order": 20 } },
-                { "key": "HALF_YEARLY", "values": { "code": "HALF_YEARLY", "title": "Half-yearly", "title-fa": "شش‌ماهه", "display-order": 30 } },
-                { "key": "YEARLY", "values": { "code": "YEARLY", "title": "Yearly", "title-fa": "سالانه", "display-order": 40 } }
+                ["MONTHLY", "MONTHLY", "Monthly", "ماهانه", 10],
+                ["QUARTERLY", "QUARTERLY", "Quarterly", "فصلی", 20],
+                ["HALF_YEARLY", "HALF_YEARLY", "Half-yearly", "شش‌ماهه", 30],
+                ["YEARLY", "YEARLY", "Yearly", "سالانه", 40]
               ]
             },
             {
@@ -424,11 +359,12 @@
               "recordType": "corp-strategy.perspective",
               "keyField": "record-key",
               "owner": "platform",
+              "columns": ["key", "code", "title", "title-fa", "display-order"],
               "rows": [
-                { "key": "FINANCIAL", "values": { "code": "FINANCIAL", "title": "Financial", "title-fa": "مالی", "display-order": 10 } },
-                { "key": "STAKEHOLDER", "values": { "code": "STAKEHOLDER", "title": "Stakeholders and market", "title-fa": "ذی‌نفعان و بازار", "display-order": 20 } },
-                { "key": "INTERNAL", "values": { "code": "INTERNAL", "title": "Internal processes", "title-fa": "فرآیندهای داخلی", "display-order": 30 } },
-                { "key": "LEARNING", "values": { "code": "LEARNING", "title": "Learning and growth", "title-fa": "رشد و یادگیری", "display-order": 40 } }
+                ["FINANCIAL", "FINANCIAL", "Financial", "مالی", 10],
+                ["STAKEHOLDER", "STAKEHOLDER", "Stakeholders and market", "ذی‌نفعان و بازار", 20],
+                ["INTERNAL", "INTERNAL", "Internal processes", "فرآیندهای داخلی", 30],
+                ["LEARNING", "LEARNING", "Learning and growth", "رشد و یادگیری", 40]
               ]
             },
             {
@@ -449,29 +385,12 @@
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
+              "columns": ["key", "body", "post", "post-fa", "body-role", "body-role-fa"],
               "rows": [
-                { "key": "B01", "values": { "body": "COUNCIL", "post": "Chief executive", "post-fa": "مدیر ارشد اجرایی", "body-role": "Chair", "body-role-fa": "رئیس" } },
-                { "key": "B02", "values": { "body": "COUNCIL", "post": "Senior managers", "post-fa": "مدیران ارشد", "body-role": "Member", "body-role-fa": "عضو" } },
-                {
-                  "key": "B03",
-                  "values": {
-                    "body": "COMMITTEE",
-                    "post": "Strategic management process owner",
-                    "post-fa": "مالک فرآیند مدیریت استراتژیک",
-                    "body-role": "Chair",
-                    "body-role-fa": "رئیس"
-                  }
-                },
-                {
-                  "key": "B04",
-                  "values": {
-                    "body": "COMMITTEE",
-                    "post": "Excellence representative of each unit",
-                    "post-fa": "نماینده‌ی تعالی هر واحد",
-                    "body-role": "Member",
-                    "body-role-fa": "عضو"
-                  }
-                }
+                ["B01", "COUNCIL", "Chief executive", "مدیر ارشد اجرایی", "Chair", "رئیس"],
+                ["B02", "COUNCIL", "Senior managers", "مدیران ارشد", "Member", "عضو"],
+                ["B03", "COMMITTEE", "Strategic management process owner", "مالک فرآیند مدیریت استراتژیک", "Chair", "رئیس"],
+                ["B04", "COMMITTEE", "Excellence representative of each unit", "نماینده‌ی تعالی هر واحد", "Member", "عضو"]
               ]
             },
             {
@@ -481,111 +400,16 @@
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
+              "columns": ["key", "code", "swot-type", "side", "perspective", "title", "title-fa", "confirmations", "rating"],
               "rows": [
-                {
-                  "key": "S1",
-                  "values": {
-                    "code": "S1",
-                    "swot-type": "S",
-                    "side": "INTERNAL",
-                    "perspective": "LEARNING",
-                    "title": "Motivated, trainable staff",
-                    "title-fa": "کارکنان باانگیزه و آموزش‌پذیر",
-                    "confirmations": 18,
-                    "rating": 3.4
-                  }
-                },
-                {
-                  "key": "S2",
-                  "values": {
-                    "code": "S2",
-                    "swot-type": "S",
-                    "side": "INTERNAL",
-                    "perspective": "INTERNAL",
-                    "title": "Fairly new production equipment",
-                    "title-fa": "تجهیزات تولید نسبتاً جدید",
-                    "confirmations": 15,
-                    "rating": 3.2
-                  }
-                },
-                {
-                  "key": "W1",
-                  "values": {
-                    "code": "W1",
-                    "swot-type": "W",
-                    "side": "INTERNAL",
-                    "perspective": "INTERNAL",
-                    "title": "No integrated production planning system",
-                    "title-fa": "نبود سامانه‌ی یکپارچه‌ی برنامه‌ریزی تولید",
-                    "confirmations": 20,
-                    "rating": 1.6
-                  }
-                },
-                {
-                  "key": "W2",
-                  "values": {
-                    "code": "W2",
-                    "swot-type": "W",
-                    "side": "INTERNAL",
-                    "perspective": "STAKEHOLDER",
-                    "title": "Limited insight into new customers' needs",
-                    "title-fa": "شناخت ناکافی از نیاز مشتریان جدید",
-                    "confirmations": 14,
-                    "rating": 1.8
-                  }
-                },
-                {
-                  "key": "O1",
-                  "values": {
-                    "code": "O1",
-                    "swot-type": "O",
-                    "side": "EXTERNAL",
-                    "perspective": "STAKEHOLDER",
-                    "title": "Growing demand in regional markets",
-                    "title-fa": "رشد تقاضا در بازارهای منطقه",
-                    "confirmations": 19,
-                    "rating": 3.5
-                  }
-                },
-                {
-                  "key": "O2",
-                  "values": {
-                    "code": "O2",
-                    "swot-type": "O",
-                    "side": "EXTERNAL",
-                    "perspective": "LEARNING",
-                    "title": "Access to specialised training",
-                    "title-fa": "دسترسی به دوره‌های آموزشی تخصصی",
-                    "confirmations": 11,
-                    "rating": 3.0
-                  }
-                },
-                {
-                  "key": "T1",
-                  "values": {
-                    "code": "T1",
-                    "swot-type": "T",
-                    "side": "EXTERNAL",
-                    "perspective": "FINANCIAL",
-                    "title": "Volatile raw material prices",
-                    "title-fa": "نوسان قیمت مواد اولیه",
-                    "confirmations": 21,
-                    "rating": 1.7
-                  }
-                },
-                {
-                  "key": "T2",
-                  "values": {
-                    "code": "T2",
-                    "swot-type": "T",
-                    "side": "EXTERNAL",
-                    "perspective": "STAKEHOLDER",
-                    "title": "New competitors entering",
-                    "title-fa": "ورود رقبای جدید",
-                    "confirmations": 16,
-                    "rating": 2.1
-                  }
-                }
+                ["S1", "S1", "S", "INTERNAL", "LEARNING", "Motivated, trainable staff", "کارکنان باانگیزه و آموزش‌پذیر", 18, 3.4],
+                ["S2", "S2", "S", "INTERNAL", "INTERNAL", "Fairly new production equipment", "تجهیزات تولید نسبتاً جدید", 15, 3.2],
+                ["W1", "W1", "W", "INTERNAL", "INTERNAL", "No integrated production planning system", "نبود سامانه‌ی یکپارچه‌ی برنامه‌ریزی تولید", 20, 1.6],
+                ["W2", "W2", "W", "INTERNAL", "STAKEHOLDER", "Limited insight into new customers' needs", "شناخت ناکافی از نیاز مشتریان جدید", 14, 1.8],
+                ["O1", "O1", "O", "EXTERNAL", "STAKEHOLDER", "Growing demand in regional markets", "رشد تقاضا در بازارهای منطقه", 19, 3.5],
+                ["O2", "O2", "O", "EXTERNAL", "LEARNING", "Access to specialised training", "دسترسی به دوره‌های آموزشی تخصصی", 11, 3.0],
+                ["T1", "T1", "T", "EXTERNAL", "FINANCIAL", "Volatile raw material prices", "نوسان قیمت مواد اولیه", 21, 1.7],
+                ["T2", "T2", "T", "EXTERNAL", "STAKEHOLDER", "New competitors entering", "ورود رقبای جدید", 16, 2.1]
               ]
             },
             {
@@ -595,51 +419,12 @@
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
+              "columns": ["key", "code", "perspective", "title", "title-fa", "start-year", "end-year"],
               "rows": [
-                {
-                  "key": "MO1",
-                  "values": {
-                    "code": "MO1",
-                    "perspective": "STAKEHOLDER",
-                    "title": "Grow market share in target markets",
-                    "title-fa": "افزایش سهم بازار در بازارهای هدف",
-                    "start-year": 2030,
-                    "end-year": 2034
-                  }
-                },
-                {
-                  "key": "MO2",
-                  "values": {
-                    "code": "MO2",
-                    "perspective": "INTERNAL",
-                    "title": "Stable production with consistent quality",
-                    "title-fa": "تولید پایدار با کیفیت یکنواخت",
-                    "start-year": 2030,
-                    "end-year": 2034
-                  }
-                },
-                {
-                  "key": "MO3",
-                  "values": {
-                    "code": "MO3",
-                    "perspective": "LEARNING",
-                    "title": "Develop key staff competencies",
-                    "title-fa": "توسعه‌ی شایستگی‌های کلیدی کارکنان",
-                    "start-year": 2030,
-                    "end-year": 2034
-                  }
-                },
-                {
-                  "key": "MO4",
-                  "values": {
-                    "code": "MO4",
-                    "perspective": "FINANCIAL",
-                    "title": "Improve profitability and control costs",
-                    "title-fa": "بهبود سودآوری و کنترل هزینه‌ها",
-                    "start-year": 2030,
-                    "end-year": 2034
-                  }
-                }
+                ["MO1", "MO1", "STAKEHOLDER", "Grow market share in target markets", "افزایش سهم بازار در بازارهای هدف", 2030, 2034],
+                ["MO2", "MO2", "INTERNAL", "Stable production with consistent quality", "تولید پایدار با کیفیت یکنواخت", 2030, 2034],
+                ["MO3", "MO3", "LEARNING", "Develop key staff competencies", "توسعه‌ی شایستگی‌های کلیدی کارکنان", 2030, 2034],
+                ["MO4", "MO4", "FINANCIAL", "Improve profitability and control costs", "بهبود سودآوری و کنترل هزینه‌ها", 2030, 2034]
               ]
             },
             {
@@ -685,63 +470,56 @@
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
+              "columns": ["key", "code", "strategy-type", "perspective", "internal-factor", "external-factor", "macro-goal", "change-status", "title", "title-fa"],
               "rows": [
-                {
-                  "key": "SO1",
-                  "values": {
-                    "code": "SO1",
-                    "strategy-type": "SO",
-                    "perspective": "STAKEHOLDER",
-                    "internal-factor": "S2",
-                    "external-factor": "O1",
-                    "macro-goal": "MO1",
-                    "change-status": "NEW",
-                    "title": "Expand regional sales using existing production capacity",
-                    "title-fa": "افزایش ظرفیت فروش منطقه‌ای با استفاده از ظرفیت تولید موجود"
-                  }
-                },
-                {
-                  "key": "WO1",
-                  "values": {
-                    "code": "WO1",
-                    "strategy-type": "WO",
-                    "perspective": "INTERNAL",
-                    "internal-factor": "W1",
-                    "external-factor": "O2",
-                    "macro-goal": "MO2",
-                    "change-status": "NEW",
-                    "title": "Deploy integrated production planning with staff training",
-                    "title-fa": "استقرار برنامه‌ریزی یکپارچه‌ی تولید همراه با آموزش کارکنان"
-                  }
-                },
-                {
-                  "key": "ST1",
-                  "values": {
-                    "code": "ST1",
-                    "strategy-type": "ST",
-                    "perspective": "FINANCIAL",
-                    "internal-factor": "S1",
-                    "external-factor": "T1",
-                    "macro-goal": "MO4",
-                    "change-status": "NEW",
-                    "title": "Cut waste and material use through staff involvement",
-                    "title-fa": "کاهش ضایعات و مصرف مواد با مشارکت کارکنان"
-                  }
-                },
-                {
-                  "key": "WT1",
-                  "values": {
-                    "code": "WT1",
-                    "strategy-type": "WT",
-                    "perspective": "STAKEHOLDER",
-                    "internal-factor": "W2",
-                    "external-factor": "T2",
-                    "macro-goal": "MO1",
-                    "change-status": "NEW",
-                    "title": "Systematic customer insight to keep key customers",
-                    "title-fa": "شناخت نظام‌مند مشتری برای حفظ مشتریان کلیدی"
-                  }
-                }
+                [
+                  "SO1",
+                  "SO1",
+                  "SO",
+                  "STAKEHOLDER",
+                  "S2",
+                  "O1",
+                  "MO1",
+                  "NEW",
+                  "Expand regional sales using existing production capacity",
+                  "افزایش ظرفیت فروش منطقه‌ای با استفاده از ظرفیت تولید موجود"
+                ],
+                [
+                  "WO1",
+                  "WO1",
+                  "WO",
+                  "INTERNAL",
+                  "W1",
+                  "O2",
+                  "MO2",
+                  "NEW",
+                  "Deploy integrated production planning with staff training",
+                  "استقرار برنامه‌ریزی یکپارچه‌ی تولید همراه با آموزش کارکنان"
+                ],
+                [
+                  "ST1",
+                  "ST1",
+                  "ST",
+                  "FINANCIAL",
+                  "S1",
+                  "T1",
+                  "MO4",
+                  "NEW",
+                  "Cut waste and material use through staff involvement",
+                  "کاهش ضایعات و مصرف مواد با مشارکت کارکنان"
+                ],
+                [
+                  "WT1",
+                  "WT1",
+                  "WT",
+                  "STAKEHOLDER",
+                  "W2",
+                  "T2",
+                  "MO1",
+                  "NEW",
+                  "Systematic customer insight to keep key customers",
+                  "شناخت نظام‌مند مشتری برای حفظ مشتریان کلیدی"
+                ]
               ]
             },
             {
@@ -802,67 +580,12 @@
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
+              "columns": ["key", "code", "perspective", "title", "title-fa", "macro-strategy", "indicator-code", "unit-of-measure", "direction", "baseline", "approved-weight"],
               "rows": [
-                {
-                  "key": "F1",
-                  "values": {
-                    "code": "F1",
-                    "perspective": "FINANCIAL",
-                    "title": "Improve operating margin",
-                    "title-fa": "بهبود حاشیه‌ی سود عملیاتی",
-                    "macro-strategy": "ST1",
-                    "indicator-code": "IND-FIN-01",
-                    "unit-of-measure": "%",
-                    "direction": "UP",
-                    "baseline": 8,
-                    "approved-weight": 30
-                  }
-                },
-                {
-                  "key": "C1",
-                  "values": {
-                    "code": "C1",
-                    "perspective": "STAKEHOLDER",
-                    "title": "Grow sales in regional markets",
-                    "title-fa": "رشد فروش در بازارهای منطقه",
-                    "macro-strategy": "SO1",
-                    "indicator-code": "IND-MKT-01",
-                    "unit-of-measure": "%",
-                    "direction": "UP",
-                    "baseline": 5,
-                    "approved-weight": 30
-                  }
-                },
-                {
-                  "key": "P1",
-                  "values": {
-                    "code": "P1",
-                    "perspective": "INTERNAL",
-                    "title": "Reduce production scrap",
-                    "title-fa": "کاهش ضایعات تولید",
-                    "macro-strategy": "WO1",
-                    "indicator-code": "IND-OPS-01",
-                    "unit-of-measure": "%",
-                    "direction": "DOWN",
-                    "baseline": 4.0,
-                    "approved-weight": 25
-                  }
-                },
-                {
-                  "key": "L1",
-                  "values": {
-                    "code": "L1",
-                    "perspective": "LEARNING",
-                    "title": "Develop staff competence",
-                    "title-fa": "توسعه‌ی شایستگی کارکنان",
-                    "macro-strategy": "WO1",
-                    "indicator-code": "IND-HRD-01",
-                    "unit-of-measure": "h",
-                    "direction": "UP",
-                    "baseline": 16,
-                    "approved-weight": 15
-                  }
-                }
+                ["F1", "F1", "FINANCIAL", "Improve operating margin", "بهبود حاشیه‌ی سود عملیاتی", "ST1", "IND-FIN-01", "%", "UP", 8, 30],
+                ["C1", "C1", "STAKEHOLDER", "Grow sales in regional markets", "رشد فروش در بازارهای منطقه", "SO1", "IND-MKT-01", "%", "UP", 5, 30],
+                ["P1", "P1", "INTERNAL", "Reduce production scrap", "کاهش ضایعات تولید", "WO1", "IND-OPS-01", "%", "DOWN", 4.0, 25],
+                ["L1", "L1", "LEARNING", "Develop staff competence", "توسعه‌ی شایستگی کارکنان", "WO1", "IND-HRD-01", "h", "UP", 16, 15]
               ]
             },
             {
@@ -914,24 +637,11 @@
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
+              "columns": ["key", "from-objective", "to-objective", "logic", "logic-fa"],
               "rows": [
-                {
-                  "key": "L1-P1",
-                  "values": {
-                    "from-objective": "L1",
-                    "to-objective": "P1",
-                    "logic": "More competent staff produce less scrap.",
-                    "logic-fa": "کارکنان شایسته‌تر ضایعات کمتری ایجاد می‌کنند."
-                  }
-                },
-                {
-                  "key": "P1-C1",
-                  "values": { "from-objective": "P1", "to-objective": "C1", "logic": "Consistent quality raises sales.", "logic-fa": "کیفیت یکنواخت فروش را افزایش می‌دهد." }
-                },
-                {
-                  "key": "C1-F1",
-                  "values": { "from-objective": "C1", "to-objective": "F1", "logic": "Higher sales improve the margin.", "logic-fa": "فروش بیشتر حاشیه‌ی سود را بهبود می‌دهد." }
-                }
+                ["L1-P1", "L1", "P1", "More competent staff produce less scrap.", "کارکنان شایسته‌تر ضایعات کمتری ایجاد می‌کنند."],
+                ["P1-C1", "P1", "C1", "Consistent quality raises sales.", "کیفیت یکنواخت فروش را افزایش می‌دهد."],
+                ["C1-F1", "C1", "F1", "Higher sales improve the margin.", "فروش بیشتر حاشیه‌ی سود را بهبود می‌دهد."]
               ]
             },
             {
@@ -981,19 +691,20 @@
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
+              "columns": ["key", "objective", "plan-year", "target"],
               "rows": [
-                { "key": "F1-Y1", "values": { "objective": "F1", "plan-year": 2030, "target": 9 } },
-                { "key": "F1-Y2", "values": { "objective": "F1", "plan-year": 2031, "target": 10 } },
-                { "key": "F1-Y3", "values": { "objective": "F1", "plan-year": 2032, "target": 11 } },
-                { "key": "C1-Y1", "values": { "objective": "C1", "plan-year": 2030, "target": 8 } },
-                { "key": "C1-Y2", "values": { "objective": "C1", "plan-year": 2031, "target": 10 } },
-                { "key": "C1-Y3", "values": { "objective": "C1", "plan-year": 2032, "target": 12 } },
-                { "key": "P1-Y1", "values": { "objective": "P1", "plan-year": 2030, "target": 3.5 } },
-                { "key": "P1-Y2", "values": { "objective": "P1", "plan-year": 2031, "target": 3.0 } },
-                { "key": "P1-Y3", "values": { "objective": "P1", "plan-year": 2032, "target": 2.5 } },
-                { "key": "L1-Y1", "values": { "objective": "L1", "plan-year": 2030, "target": 20 } },
-                { "key": "L1-Y2", "values": { "objective": "L1", "plan-year": 2031, "target": 24 } },
-                { "key": "L1-Y3", "values": { "objective": "L1", "plan-year": 2032, "target": 28 } }
+                ["F1-Y1", "F1", 2030, 9],
+                ["F1-Y2", "F1", 2031, 10],
+                ["F1-Y3", "F1", 2032, 11],
+                ["C1-Y1", "C1", 2030, 8],
+                ["C1-Y2", "C1", 2031, 10],
+                ["C1-Y3", "C1", 2032, 12],
+                ["P1-Y1", "P1", 2030, 3.5],
+                ["P1-Y2", "P1", 2031, 3.0],
+                ["P1-Y3", "P1", 2032, 2.5],
+                ["L1-Y1", "L1", 2030, 20],
+                ["L1-Y2", "L1", 2031, 24],
+                ["L1-Y3", "L1", 2032, 28]
               ]
             },
             {
@@ -1066,23 +777,12 @@
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
+              "columns": ["key", "indicator-code", "objective", "period-year", "quarter", "actual", "target", "decreasing"],
               "rows": [
-                {
-                  "key": "IND-FIN-01-Y1-Q1",
-                  "values": { "indicator-code": "IND-FIN-01", "objective": "F1", "period-year": 2030, "quarter": 1, "actual": 8.6, "target": 9, "decreasing": false }
-                },
-                {
-                  "key": "IND-MKT-01-Y1-Q1",
-                  "values": { "indicator-code": "IND-MKT-01", "objective": "C1", "period-year": 2030, "quarter": 1, "actual": 6.5, "target": 8, "decreasing": false }
-                },
-                {
-                  "key": "IND-OPS-01-Y1-Q1",
-                  "values": { "indicator-code": "IND-OPS-01", "objective": "P1", "period-year": 2030, "quarter": 1, "actual": 3.9, "target": 3.5, "decreasing": true }
-                },
-                {
-                  "key": "IND-HRD-01-Y1-Q1",
-                  "values": { "indicator-code": "IND-HRD-01", "objective": "L1", "period-year": 2030, "quarter": 1, "actual": 21, "target": 20, "decreasing": false }
-                }
+                ["IND-FIN-01-Y1-Q1", "IND-FIN-01", "F1", 2030, 1, 8.6, 9, false],
+                ["IND-MKT-01-Y1-Q1", "IND-MKT-01", "C1", 2030, 1, 6.5, 8, false],
+                ["IND-OPS-01-Y1-Q1", "IND-OPS-01", "P1", 2030, 1, 3.9, 3.5, true],
+                ["IND-HRD-01-Y1-Q1", "IND-HRD-01", "L1", 2030, 1, 21, 20, false]
               ]
             },
             {
@@ -1130,15 +830,13 @@
               "recordType": "corp-strategy.stakeholder-group",
               "keyField": "record-key",
               "owner": "platform",
+              "columns": ["key", "code", "title", "title-fa", "display-order"],
               "rows": [
-                { "key": "SOCIETY", "values": { "code": "SOCIETY", "title": "Society and regulators", "title-fa": "جامعه و نهادهای قانونی", "display-order": 10 } },
-                { "key": "CUSTOMERS", "values": { "code": "CUSTOMERS", "title": "Customers", "title-fa": "مشتریان", "display-order": 20 } },
-                { "key": "EMPLOYEES", "values": { "code": "EMPLOYEES", "title": "Employees", "title-fa": "کارکنان", "display-order": 30 } },
-                {
-                  "key": "SUPPLIERS",
-                  "values": { "code": "SUPPLIERS", "title": "Contractors and suppliers", "title-fa": "پیمانکاران و تأمین‌کنندگان", "display-order": 40 }
-                },
-                { "key": "SHAREHOLDERS", "values": { "code": "SHAREHOLDERS", "title": "Shareholders", "title-fa": "سهامداران", "display-order": 50 } }
+                ["SOCIETY", "SOCIETY", "Society and regulators", "جامعه و نهادهای قانونی", 10],
+                ["CUSTOMERS", "CUSTOMERS", "Customers", "مشتریان", 20],
+                ["EMPLOYEES", "EMPLOYEES", "Employees", "کارکنان", 30],
+                ["SUPPLIERS", "SUPPLIERS", "Contractors and suppliers", "پیمانکاران و تأمین‌کنندگان", 40],
+                ["SHAREHOLDERS", "SHAREHOLDERS", "Shareholders", "سهامداران", 50]
               ]
             },
             {
@@ -1147,11 +845,12 @@
               "recordType": "corp-strategy.stakeholder-item-type",
               "keyField": "record-key",
               "owner": "platform",
+              "columns": ["key", "code", "title", "title-fa", "display-order"],
               "rows": [
-                { "key": "INFO", "values": { "code": "INFO", "title": "Information", "title-fa": "اطلاعات", "display-order": 10 } },
-                { "key": "COMM", "values": { "code": "COMM", "title": "Communication", "title-fa": "ارتباط", "display-order": 20 } },
-                { "key": "REQUIREMENT", "values": { "code": "REQUIREMENT", "title": "Requirement", "title-fa": "الزام", "display-order": 30 } },
-                { "key": "EXPECTATION", "values": { "code": "EXPECTATION", "title": "Expectation", "title-fa": "انتظار", "display-order": 40 } }
+                ["INFO", "INFO", "Information", "اطلاعات", 10],
+                ["COMM", "COMM", "Communication", "ارتباط", 20],
+                ["REQUIREMENT", "REQUIREMENT", "Requirement", "الزام", 30],
+                ["EXPECTATION", "EXPECTATION", "Expectation", "انتظار", 40]
               ]
             },
             {
@@ -1160,11 +859,12 @@
               "recordType": "corp-strategy.strategy-type",
               "keyField": "record-key",
               "owner": "platform",
+              "columns": ["key", "code", "title", "title-fa", "display-order"],
               "rows": [
-                { "key": "SO", "values": { "code": "SO", "title": "SO - strengths and opportunities", "title-fa": "SO - قوت و فرصت", "display-order": 10 } },
-                { "key": "WO", "values": { "code": "WO", "title": "WO - weaknesses and opportunities", "title-fa": "WO - ضعف و فرصت", "display-order": 20 } },
-                { "key": "ST", "values": { "code": "ST", "title": "ST - strengths and threats", "title-fa": "ST - قوت و تهدید", "display-order": 30 } },
-                { "key": "WT", "values": { "code": "WT", "title": "WT - weaknesses and threats", "title-fa": "WT - ضعف و تهدید", "display-order": 40 } }
+                ["SO", "SO", "SO - strengths and opportunities", "SO - قوت و فرصت", 10],
+                ["WO", "WO", "WO - weaknesses and opportunities", "WO - ضعف و فرصت", 20],
+                ["ST", "ST", "ST - strengths and threats", "ST - قوت و تهدید", 30],
+                ["WT", "WT", "WT - weaknesses and threats", "WT - ضعف و تهدید", 40]
               ]
             },
             {
@@ -1173,12 +873,8 @@
               "recordType": "corp-strategy.swot-type",
               "keyField": "record-key",
               "owner": "platform",
-              "rows": [
-                { "key": "S", "values": { "code": "S", "title": "Strength", "title-fa": "قوت", "display-order": 10 } },
-                { "key": "W", "values": { "code": "W", "title": "Weakness", "title-fa": "ضعف", "display-order": 20 } },
-                { "key": "O", "values": { "code": "O", "title": "Opportunity", "title-fa": "فرصت", "display-order": 30 } },
-                { "key": "T", "values": { "code": "T", "title": "Threat", "title-fa": "تهدید", "display-order": 40 } }
-              ]
+              "columns": ["key", "code", "title", "title-fa", "display-order"],
+              "rows": [["S", "S", "Strength", "قوت", 10], ["W", "W", "Weakness", "ضعف", 20], ["O", "O", "Opportunity", "فرصت", 30], ["T", "T", "Threat", "تهدید", 40]]
             },
             {
               "key": "corp-strategy-trend-rows",
@@ -1186,17 +882,17 @@
               "recordType": "corp-strategy.trend",
               "keyField": "record-key",
               "owner": "platform",
+              "columns": ["key", "code", "title", "title-fa", "display-order"],
               "rows": [
-                { "key": "IMPROVING", "values": { "code": "IMPROVING", "title": "Improving", "title-fa": "رو به بهبود", "display-order": 10 } },
-                { "key": "STABLE", "values": { "code": "STABLE", "title": "Stable", "title-fa": "پایدار", "display-order": 20 } },
-                { "key": "DECLINING", "values": { "code": "DECLINING", "title": "Declining", "title-fa": "رو به کاهش", "display-order": 30 } }
+                ["IMPROVING", "IMPROVING", "Improving", "رو به بهبود", 10],
+                ["STABLE", "STABLE", "Stable", "پایدار", 20],
+                ["DECLINING", "DECLINING", "Declining", "رو به کاهش", 30]
               ]
             }
           ]
         }
       },
       "corp-strategy-help": {
-        "version": 1,
         "title": { "fa": "راهنمای مدیریت استراتژیک", "en": "Help articles: Strategic management" },
         "payload": {
           "list": "corp-strategy-help",
@@ -1212,116 +908,119 @@
               "values": { "name": "Strategic management", "name-fa": "مدیریت استراتژیک", "icon": "bi-compass", "display-order": 900 }
             }
           ],
-          "legacy": { "use": "help.article-names" },
+          "columns": [
+            "key",
+            "category",
+            "article-type",
+            "display-order",
+            "relevant-roles",
+            "title",
+            "title-fa",
+            "summary",
+            "summary-fa",
+            "content",
+            "content-fa",
+            "keywords",
+            "keywords-fa",
+            "links.related"
+          ],
           "rows": [
-            {
-              "key": "ST-PROC-01",
-              "values": {
-                "category": "corp-strategy",
-                "article-type": "Workflow",
-                "display-order": 0,
-                "relevant-roles": "CorpStrategy.Office,CorpStrategy.Council,CorpStrategy.Committee,CorpStrategy.UnitManager,CorpStrategy.UnitRep,CorpStrategy.Viewer",
-                "title": "Strategic management procedure",
-                "title-fa": "روش اجرایی مدیریت استراتژیک",
-                "summary": "How the strategic management process is organised: reference model, sub-processes, roles, decision bodies, cycle and links to other processes.",
-                "summary-fa": "ساختار فرآیند مدیریت استراتژیک: مدل مرجع، زیرفرآیندها، نقش‌ها، نهادهای تصمیم‌گیری، چرخه‌ی زمانی و ارتباط با سایر فرآیندها.",
-                "content": "<h3>Purpose</h3><p>This procedure defines the strategic management process at process level: its sub-processes and their instructions, the reference model, responsibilities, decision bodies, the yearly cycle, links to other management processes, and how its data and records are kept. How each sub-process is run is described in its own work instruction.</p><h3>Reference model</h3><p>The process combines SWOT analysis with the balanced scorecard (BSC). The chain is: values, mission and vision; macro goals; macro strategies (SO, WO, ST, WT) built on pairs of internal and external factors; strategic objectives in the four BSC perspectives with their indicators and targets; unit (functional) strategies, micro objectives and actions; periodic monitoring.</p><p>The four perspectives are: <b>Financial</b> (profitability, cost management, financing), <b>Stakeholders and market</b> (customer and stakeholder satisfaction, market share, brand), <b>Internal processes</b> (production and service quality, supply chain, maintenance, HSE, systems) and <b>Learning and growth</b> (people, knowledge, culture, structure). Every factor, goal, strategy and indicator belongs to one perspective; the cause-and-effect links between perspectives are drawn on the strategy map.</p><h3>Sub-processes</h3><ol><li><b>Formulate and update the corporate strategy</b>: review the direction statements, analyse stakeholders, identify and score internal and external factors, compute the IFE, EFE and IE matrices, choose SO/WO/ST/WT strategies, map them to the BSC and draw the strategy map, set indicator targets and weights.</li><li><b>Formulate unit strategies, micro objectives and action programmes</b>: communicate goals and map to the units, units propose strategies, micro objectives, indicators and actions per perspective, the strategy office checks alignment, the strategy council approves, main programmes are notified to risk management.</li><li><b>Monitor and review the strategy</b>: collect indicator values every period, compare them with targets, report the scorecard by perspective, raise corrective actions for significant deviations, review quarterly, half-yearly and yearly.</li></ol><h3>Responsibilities</h3><ul><li><b>Process owner (strategy office)</b>: keeps this procedure and its instructions, runs the analysis and keeps the data.</li><li><b>Strategy council</b>: approves direction statements, macro goals and strategies, scorecard targets and weights, unit programmes and any change of direction.</li><li><b>Strategy executive committee</b>: expert analysis, alignment of units and follow-up of monitoring.</li><li><b>Unit manager and the unit's excellence representative</b>: formulate and carry out the unit's strategies, micro objectives and actions and report indicator values on time.</li></ul><h3>Cycle</h3><p>Yearly: rescore SWOT factors, update the corporate strategy, plan next year's unit objectives and programmes, review scorecard weights and targets. Half-yearly: the council reviews the strategy documents. Quarterly: scorecard monitoring and committee meetings. Monthly: units record programme progress and indicator values. A significant change in the business environment or a significant deviation triggers an unscheduled review.</p><h3>Links to other processes</h3><p>Inputs: strategic risks and risk reports (risk management), improvement opportunities and self-assessment results (productivity and transformation), market studies (sales), management review results, the indicator bank and its values. Outputs: main programmes notified to risk management, approved goals and strategies to risk, productivity and knowledge management, the units' indicator bank, monitoring reports to top management and input to the management review.</p><h3>Data and records</h3><p>All data of the process (factors, scores, matrices, goals, strategies, actions, indicators and values) is kept in the system; forms are templates and their filled versions are views of that data. Meeting minutes of the council and the committee are records of the process.</p>",
-                "content-fa": "<h3>هدف</h3><p>این روش اجرایی، فرآیند مدیریت استراتژیک را در سطح فرآیند تعریف می‌کند: زیرفرآیندها و دستورالعمل هر یک، مدل مرجع، مسئولیت‌ها، نهادهای تصمیم‌گیری، چرخه‌ی سالانه، ارتباط با سایر فرآیندهای مدیریتی و نحوه‌ی نگهداری داده و سوابق. نحوه‌ی اجرای هر زیرفرآیند در دستورالعمل اختصاصی همان زیرفرآیند آمده است.</p><h3>مدل مرجع</h3><p>فرآیند، تحلیل SWOT را با کارت امتیازی متوازن (BSC) ترکیب می‌کند. زنجیره چنین است: ارزش‌ها، مأموریت و چشم‌انداز؛ اهداف کلان؛ استراتژی‌های کلان (SO، WO، ST، WT) بر پایه‌ی جفت عوامل داخلی و خارجی؛ اهداف راهبردی در چهار منظر BSC با شاخص و هدف؛ استراتژی‌های وظیفه‌ای واحدها، اهداف خرد و اقدامات؛ پایش دوره‌ای.</p><p>چهار منظر عبارت‌اند از: <b>مالی</b> (سودآوری، مدیریت هزینه، تأمین مالی)، <b>ذی‌نفعان و بازار</b> (رضایت مشتری و ذی‌نفعان، سهم بازار، برند)، <b>فرآیندهای داخلی</b> (کیفیت تولید و خدمت، زنجیره‌ی تأمین، نگهداشت، HSE، سامانه‌ها) و <b>رشد و یادگیری</b> (سرمایه‌ی انسانی، دانش، فرهنگ، ساختار). هر عامل، هدف، استراتژی و شاخص به یک منظر تعلق دارد و روابط علت و معلولی میان منظرها در نقشه‌ی استراتژی ترسیم می‌شود.</p><h3>زیرفرآیندها</h3><ol><li><b>تدوین و به‌روزآوری استراتژی کلان</b>: بازبینی ارکان جهت‌ساز، تحلیل ذی‌نفعان، شناسایی و امتیازدهی عوامل داخلی و خارجی، محاسبه‌ی ماتریس‌های IFE، EFE و IE، انتخاب استراتژی‌های SO/WO/ST/WT، نگاشت به BSC و ترسیم نقشه‌ی استراتژی، تعیین هدف و وزن شاخص‌ها.</li><li><b>تدوین استراتژی‌ها، اهداف خرد و برنامه‌های عملیاتی واحدها</b>: ابلاغ اهداف و نقشه به واحدها، پیشنهاد استراتژی، هدف خرد، شاخص و اقدام به تفکیک منظر توسط واحدها، بررسی هم‌راستایی توسط دفتر استراتژی، تصویب در شورای راهبردی، اعلام برنامه‌های اصلی به مدیریت ریسک.</li><li><b>پایش و بازنگری استراتژی</b>: جمع‌آوری مقادیر شاخص‌ها در هر دوره، مقایسه با هدف، گزارش کارت امتیازی به تفکیک منظر، اقدام اصلاحی برای انحراف معنادار، بازنگری فصلی، شش‌ماهه و سالانه.</li></ol><h3>مسئولیت‌ها</h3><ul><li><b>مالک فرآیند (دفتر استراتژی)</b>: نگهداری این روش و دستورالعمل‌ها، اجرای تحلیل‌ها و نگهداری داده.</li><li><b>شورای راهبردی</b>: تصویب ارکان جهت‌ساز، اهداف و استراتژی‌های کلان، هدف و وزن کارت امتیازی، برنامه‌های واحدها و هر تغییر راهبرد.</li><li><b>کمیته اجرایی استراتژی</b>: تحلیل کارشناسی، هم‌راستاسازی واحدها و پیگیری پایش.</li><li><b>مدیر واحد و نماینده‌ی تعالی واحد</b>: تدوین و اجرای استراتژی‌ها، اهداف خرد و اقدامات واحد و اعلام به‌موقع مقادیر شاخص‌ها.</li></ul><h3>چرخه‌ی زمانی</h3><p>سالانه: بازسنجی عوامل SWOT، به‌روزآوری استراتژی کلان، برنامه‌ریزی اهداف و برنامه‌های سال بعد واحدها، بازنگری وزن و هدف کارت امتیازی. شش‌ماهه: بازنگری اسناد استراتژی در شورا. فصلی: پایش کارت امتیازی و جلسات کمیته‌ها. ماهانه: ثبت پیشرفت برنامه‌ها و مقدار شاخص‌ها توسط واحدها. تغییر اساسی محیط کسب‌وکار یا انحراف معنادار، بازنگری خارج از برنامه را لازم می‌کند.</p><h3>ارتباط با سایر فرآیندها</h3><p>ورودی‌ها: ریسک‌های راهبردی و گزارش‌های ریسک (مدیریت ریسک)، فرصت‌های بهبود و نتیجه‌ی خودارزیابی (بهره‌وری و تحول)، مطالعات بازار (فروش)، نتایج بازنگری مدیریت، بانک شاخص و مقادیر آن. خروجی‌ها: برنامه‌های اصلی اعلام‌شده به مدیریت ریسک، اهداف و استراتژی مصوب برای مدیریت ریسک، بهره‌وری و مدیریت دانش، بانک شاخص واحدها، گزارش پایش به مدیریت ارشد و ورودی بازنگری مدیریت.</p><h3>داده و سوابق</h3><p>همه‌ی داده‌های فرآیند (عوامل، امتیازها، ماتریس‌ها، اهداف، استراتژی‌ها، اقدامات، شاخص‌ها و مقادیر) در سامانه نگهداری می‌شود؛ فرم‌ها قالب‌اند و نسخه‌ی پرشده‌ی آن‌ها نمایی از همین داده است. صورت‌جلسات شورا و کمیته از سوابق فرآیند هستند.</p>",
-                "keywords": "strategy, SWOT, balanced scorecard, BSC, strategy map, procedure",
-                "keywords-fa": "استراتژی، SWOT، کارت امتیازی متوازن، BSC، نقشه استراتژی، روش اجرایی"
-              },
-              "links": { "related": ["ST-WI-01", "ST-WI-02", "ST-WI-03", "ST-ROLE-01", "ST-CONCEPT-01"] }
-            },
-            {
-              "key": "ST-WI-01",
-              "values": {
-                "category": "corp-strategy",
-                "article-type": "Workflow",
-                "display-order": 1,
-                "relevant-roles": "CorpStrategy.Office,CorpStrategy.Council,CorpStrategy.Committee,CorpStrategy.UnitManager,CorpStrategy.UnitRep,CorpStrategy.Viewer",
-                "title": "Work instruction: formulate and update the corporate strategy",
-                "title-fa": "دستورالعمل تدوین و به‌روزآوری استراتژی کلان",
-                "summary": "Direction statements, stakeholder analysis, SWOT scoring, IFE/EFE/IE matrices, SO/WO/ST/WT strategies, strategy map, scorecard targets and weights.",
-                "summary-fa": "ارکان جهت‌ساز، تحلیل ذی‌نفعان، امتیازدهی SWOT، ماتریس‌های IFE/EFE/IE، استراتژی‌های SO/WO/ST/WT، نقشه‌ی استراتژی، هدف و وزن کارت امتیازی.",
-                "content": "<h3>1. Direction statements</h3><p>The organisation keeps two statements: a strategic statement (slogan, vision, mission, values) and a policy with macro goals. Inputs to create or update them: the current statements, SWOT and stakeholder results, expectations of shareholders and top management, legal and parent-organisation requirements. The strategy office drafts with the executive committee; the strategy council approves. Normal review is yearly in the last quarter, together with the scorecard review; an extraordinary review follows a major change of environment, structure or ownership.</p><h3>2. SWOT analysis</h3><p>The committee lists strengths and weaknesses (processes, people, infrastructure, culture, finance) and opportunities and threats (economic, social, political, legal, technological, competitive). Each factor has a code (S, W, O, T and a running number), a group, a source, evidence and a BSC perspective. Experts answer a survey: they confirm the factors they agree with and rate each factor 1 to 4.</p><h3>3. Matrices</h3><ul><li><b>EFE</b>: rating 4 exceptional opportunity, 3 ordinary opportunity, 2 ordinary threat, 1 serious threat. Weight of a factor = its confirmations / confirmations of all external factors. EFE score = sum of weight x rating.</li><li><b>IFE</b>: rating 4 major strength, 3 ordinary strength, 2 ordinary weakness, 1 serious weakness; weights over all internal factors together (never normalise strengths and weaknesses separately).</li><li><b>IE</b>: IFE on the horizontal axis, EFE on the vertical axis, nine cells with thresholds 2 and 3. Cells I, II, IV: grow and build; III, V, VII: hold and maintain; VI, VIII, IX: harvest or divest.</li><li>A factor without survey answers is rated by the committee and confirmed by the council.</li></ul><h3>4. Stakeholders</h3><p>Stakeholders are grouped (society and regulators, customers, employees, contractors and suppliers, shareholders). For each stakeholder record the information exchanged, the communication owner and mechanism, the requirements and expectations, the review period and a priority 1 to 5. Threats and opportunities raised by stakeholders go to risk management.</p><h3>5. Strategies</h3><p>Each macro strategy is built on one pair of factors: SO (use strengths for opportunities), WO (fix weaknesses with opportunities), ST (use strengths against threats), WT (reduce weaknesses and avoid threats). Options are judged by the weighted score of the pair, alignment with macro goals, the IE position, resources and cost, and coverage: no factor may stay uncovered. A quantitative strategic planning matrix may compare competing options. The council approves the final strategies and their macro goals.</p><h3>6. Strategy map, targets and weights</h3><ul><li>Each strategic objective has one main indicator from the indicator bank, a direction, an owner unit, a baseline (last year's value) and a target for each year of the plan. An indicator without a measuring system has a baseline-measurement year that is not scored.</li><li>Each unit rates the importance of each objective 1 to 5; the mean gives the organisation's view.</li><li>SWOT importance of an objective = sum of the weights of the factors its macro strategies address. Computed weight = share of SWOT importance (default 50%) + share of unit importance (50%). Approved weights are whole numbers summing to 100 (largest remainder); a perspective's weight is the sum of its objectives.</li><li>The map shows the objectives of the four perspectives with cause-and-effect links, usually from learning and growth to internal processes, to stakeholders and market, to financial.</li><li>Weights and targets are reviewed yearly, and extraordinarily when the IE cell changes, a strategy or objective is added or changed, the council asks for it, or an indicator's definition changes.</li></ul>",
-                "content-fa": "<h3>۱. ارکان جهت‌ساز</h3><p>سازمان دو سند دارد: بیانیه‌ی راهبردی (شعار، چشم‌انداز، مأموریت، ارزش‌ها) و خط‌مشی و اهداف کلان. ورودی‌های ایجاد یا به‌روزآوری: اسناد جاری، نتایج SWOT و ذی‌نفعان، انتظارات سهامداران و مدیریت ارشد، الزامات قانونی و سازمان بالادستی. دفتر استراتژی با کمیته اجرایی پیش‌نویس می‌کند و شورای راهبردی تصویب می‌کند. بازنگری عادی سالانه در فصل آخر و هم‌زمان با بازنگری کارت امتیازی است؛ بازنگری فوق‌العاده پس از تغییر عمده‌ی محیط، ساختار یا مالکیت انجام می‌شود.</p><h3>۲. تحلیل SWOT</h3><p>کمیته نقاط قوت و ضعف (فرآیندها، منابع انسانی، زیرساخت، فرهنگ، مالی) و فرصت‌ها و تهدیدها (اقتصادی، اجتماعی، سیاسی، قانونی، فناوری، رقابتی) را فهرست می‌کند. هر عامل کد (S، W، O، T و شماره‌ی پیاپی)، گروه، منبع، شواهد و منظر BSC دارد. کارشناسان در نظرسنجی عوامل مورد قبول را تأیید و هر عامل را از ۱ تا ۴ رتبه‌دهی می‌کنند.</p><h3>۳. ماتریس‌ها</h3><ul><li><b>EFE</b>: رتبه‌ی ۴ فرصت استثنایی، ۳ فرصت معمولی، ۲ تهدید معمولی، ۱ تهدید جدی. وزن هر عامل = تعداد تأیید آن / تعداد تأیید همه‌ی عوامل خارجی. امتیاز EFE = جمع وزن × رتبه.</li><li><b>IFE</b>: رتبه‌ی ۴ قوت عالی، ۳ قوت معمولی، ۲ ضعف معمولی، ۱ ضعف جدی؛ وزن‌ها روی همه‌ی عوامل داخلی با هم (هرگز قوت‌ها و ضعف‌ها جدا نرمال نمی‌شوند).</li><li><b>IE</b>: IFE محور افقی و EFE محور عمودی، نُه خانه با آستانه‌های ۲ و ۳. خانه‌های I، II، IV: رشد و ساخت؛ III، V، VII: حفظ و نگهداری؛ VI، VIII، IX: برداشت یا واگذاری.</li><li>عامل بدون پاسخ نظرسنجی را کمیته رتبه می‌دهد و شورا تأیید می‌کند.</li></ul><h3>۴. ذی‌نفعان</h3><p>ذی‌نفعان گروه‌بندی می‌شوند (جامعه و نهادهای قانونی، مشتریان، کارکنان، پیمانکاران و تأمین‌کنندگان، سهامداران). برای هر ذی‌نفع اطلاعات تبادلی، متولی و سازوکار ارتباط، الزامات و انتظارات، دوره‌ی بازنگری و اولویت ۱ تا ۵ ثبت می‌شود. تهدیدها و فرصت‌های ناشی از ذی‌نفعان به مدیریت ریسک ارجاع می‌شود.</p><h3>۵. استراتژی‌ها</h3><p>هر استراتژی کلان بر یک جفت عامل بنا می‌شود: SO (استفاده از قوت برای فرصت)، WO (رفع ضعف با فرصت)، ST (استفاده از قوت در برابر تهدید)، WT (کاهش ضعف و پرهیز از تهدید). گزینه‌ها با امتیاز موزون جفت عامل، هم‌راستایی با اهداف کلان، موقعیت IE، منابع و هزینه، و پوشش عوامل سنجیده می‌شوند: هیچ عاملی نباید بی‌پوشش بماند. برای مقایسه‌ی گزینه‌های رقیب می‌توان از ماتریس برنامه‌ریزی استراتژیک کمّی استفاده کرد. شورا استراتژی‌های نهایی و اهداف کلان آن‌ها را تصویب می‌کند.</p><h3>۶. نقشه‌ی استراتژی، هدف و وزن</h3><ul><li>هر هدف راهبردی یک شاخص اصلی از بانک شاخص، جهت، واحد مالک، مبنا (مقدار سال قبل) و هدف هر سال برنامه دارد. شاخصی که سامانه‌ی اندازه‌گیری ندارد، یک «سال اندازه‌گیری مبنا» دارد که امتیاز نمی‌گیرد.</li><li>هر واحد اهمیت هر هدف را از ۱ تا ۵ می‌دهد؛ میانگین، دیدگاه سازمان است.</li><li>اهمیت SWOT هر هدف = جمع وزن عواملی که استراتژی‌های کلان آن هدف پوشش می‌دهند. وزن محاسبه‌شده = سهم اهمیت SWOT (پیش‌فرض ۵۰٪) + سهم اهمیت واحدها (۵۰٪). وزن مصوب عدد صحیح با جمع ۱۰۰ است (روش بزرگ‌ترین باقی‌مانده)؛ وزن هر منظر جمع وزن اهداف آن است.</li><li>نقشه اهداف چهار منظر را با روابط علت و معلولی نشان می‌دهد، معمولاً از رشد و یادگیری به فرآیندهای داخلی، به ذی‌نفعان و بازار، به مالی.</li><li>وزن‌ها و اهداف سالانه بازنگری می‌شوند و به‌طور فوق‌العاده وقتی خانه‌ی IE تغییر کند، استراتژی یا هدفی افزوده یا تغییر کند، شورا بخواهد یا تعریف شاخص تغییر کند.</li></ul>",
-                "keywords": "SWOT, IFE, EFE, IE matrix, stakeholders, strategy map, weights, targets",
-                "keywords-fa": "SWOT، IFE، EFE، ماتریس IE، ذی‌نفعان، نقشه استراتژی، وزن، هدف"
-              },
-              "links": { "related": ["ST-PROC-01", "ST-ROLE-01"] }
-            },
-            {
-              "key": "ST-WI-02",
-              "values": {
-                "category": "corp-strategy",
-                "article-type": "Workflow",
-                "display-order": 2,
-                "relevant-roles": "CorpStrategy.Office,CorpStrategy.Council,CorpStrategy.Committee,CorpStrategy.UnitManager,CorpStrategy.UnitRep,CorpStrategy.Viewer",
-                "title": "Work instruction: unit strategies, micro objectives and action programmes",
-                "title-fa": "دستورالعمل تدوین استراتژی‌ها، اهداف خرد و برنامه‌های عملیاتی واحدها",
-                "summary": "From approved goals to each unit's strategies, micro objectives, actions and action profiles, their approval, and notice of main programmes to risk management.",
-                "summary-fa": "از اهداف مصوب تا استراتژی‌ها، اهداف خرد، اقدامات و شناسنامه‌ی اقدام هر واحد، تصویب آن‌ها و اعلام برنامه‌های اصلی به مدیریت ریسک.",
-                "content": "<h3>1. Communicate goals to units</h3><p>After the council approves the strategy map and macro goals, the strategy office sends them to every unit with the factors and macro strategies that concern it.</p><h3>2. Unit proposal</h3><p>The unit's excellence representative and the unit manager prepare, per BSC perspective, the unit's functional strategies (each linked to a factor pair and a macro strategy), the micro objectives of each strategy (indicator from the bank, direction, baseline, target, period, weight) and the actions of each objective (description, start, end, owner, co-worker, reporter, budget, weight).</p><h3>3. Action profile</h3><p>Each important action (multi-step or with a budget) gets a profile: aim and expected benefit, cost lines (execution, training, contingency) and steps with start, end, weight, doer and report receiver. The weighted progress of the steps is the action's progress.</p><h3>4. Alignment check</h3><p>The strategy office checks each proposal against the strategy map and the factors: every strategy has a factor pair and a macro strategy, every objective has an indicator, every factor is covered by at least one strategy. Gaps go back to the unit.</p><h3>5. Approval and release</h3><p>After the unit manager's approval, the consolidated programmes go to the strategy council. Approved strategies, objectives and actions are recorded per perspective and released to the units.</p><h3>6. Notice of main programmes to risk management</h3><p>Each main programme is scored on seven factors (1 to 3 each, total 7 to 21); five are computed from the data, two (external dependency, consequence of failure) are estimated by the strategy office and confirmed by the committee. Total 15 or more, or both external dependency and consequence at 3, or a scorecard weight share of 15% or more: <b>mandatory notice</b>. Total 13 or 14: <b>watch</b> (inform risk management, reassess at the half-year review). Otherwise no notice. If the number of mandatory notices falls outside the usual range, the committee reviews the thresholds. The thresholds above are the defaults; they are kept in <b>Strategy settings</b> (Unit programmes menu), where the strategy office changes them without a new release.</p><h3>Record codes</h3><p>Unit strategy: unit code and a two-digit number. Micro objective: strategy code, G and a two-digit number. Action: strategy code, A and a two-digit number.</p>",
-                "content-fa": "<h3>۱. ابلاغ اهداف به واحدها</h3><p>پس از تصویب نقشه‌ی استراتژی و اهداف کلان در شورا، دفتر استراتژی آن‌ها را همراه با عوامل و استراتژی‌های کلان مرتبط به هر واحد ابلاغ می‌کند.</p><h3>۲. پیشنهاد واحد</h3><p>نماینده‌ی تعالی و مدیر واحد، به تفکیک منظر BSC، استراتژی‌های وظیفه‌ای واحد (هر یک با جفت عامل و استراتژی کلان)، اهداف خرد هر استراتژی (شاخص از بانک، جهت، مبنا، هدف، دوره، وزن) و اقدامات هر هدف (شرح، شروع، پایان، مسئول، همکار، گزارش‌دهنده، بودجه، وزن) را تهیه می‌کنند.</p><h3>۳. شناسنامه‌ی اقدام</h3><p>هر اقدام مهم (چندمرحله‌ای یا دارای بودجه) شناسنامه دارد: هدف و منافع مورد انتظار، اقلام هزینه (اجرا، آموزش، پیش‌بینی‌نشده) و گام‌ها با شروع، پایان، وزن، مجری و گزارش‌گیرنده. پیشرفت وزنی گام‌ها، پیشرفت اقدام است.</p><h3>۴. بررسی هم‌راستایی</h3><p>دفتر استراتژی هر پیشنهاد را با نقشه‌ی استراتژی و عوامل مقایسه می‌کند: هر استراتژی جفت عامل و استراتژی کلان دارد، هر هدف شاخص دارد و هر عامل دست‌کم با یک استراتژی پوشش داده شده است. کمبودها به واحد برمی‌گردد.</p><h3>۵. تصویب و ابلاغ</h3><p>پس از تأیید مدیر واحد، برنامه‌های تجمیع‌شده به شورای راهبردی می‌رود. استراتژی‌ها، اهداف و اقدامات مصوب به تفکیک منظر ثبت و به واحدها ابلاغ می‌شود.</p><h3>۶. اعلام برنامه‌های اصلی به مدیریت ریسک</h3><p>هر برنامه‌ی اصلی با هفت عامل امتیاز می‌گیرد (هر عامل ۱ تا ۳، جمع ۷ تا ۲۱)؛ پنج عامل از داده محاسبه می‌شود و دو عامل (وابستگی بیرونی، پیامد شکست) را دفتر استراتژی برآورد و کمیته تأیید می‌کند. جمع ۱۵ یا بیشتر، یا وابستگی بیرونی و پیامد هر دو ۳، یا سهم وزن کارت امتیازی ۱۵٪ یا بیشتر: <b>اعلام الزامی</b>. جمع ۱۳ یا ۱۴: <b>تحت نظر</b> (اطلاع به مدیریت ریسک و بازسنجی در بازنگری شش‌ماهه). سایر موارد اعلام نمی‌شود. اگر تعداد اعلام‌های الزامی خارج از بازه‌ی معمول باشد، کمیته آستانه‌ها را بازنگری می‌کند. آستانه‌های بالا پیش‌فرض‌اند و در <b>تنظیمات استراتژی</b> (منوی برنامه‌های واحدها) نگه داشته می‌شوند؛ دفتر استراتژی بدون نسخه‌ی تازه آن‌ها را تغییر می‌دهد.</p><h3>کدگذاری رکوردها</h3><p>استراتژی واحد: کد واحد و شماره‌ی دورقمی. هدف خرد: کد استراتژی، G و شماره‌ی دورقمی. اقدام: کد استراتژی، A و شماره‌ی دورقمی.</p>",
-                "keywords": "functional strategy, micro objective, action, action profile, programme, risk notice",
-                "keywords-fa": "استراتژی وظیفه‌ای، هدف خرد، اقدام، شناسنامه اقدام، برنامه، اعلام به ریسک"
-              },
-              "links": { "related": ["ST-PROC-01", "ST-WI-03"] }
-            },
-            {
-              "key": "ST-WI-03",
-              "values": {
-                "category": "corp-strategy",
-                "article-type": "Workflow",
-                "display-order": 3,
-                "relevant-roles": "CorpStrategy.Office,CorpStrategy.Council,CorpStrategy.Committee,CorpStrategy.UnitManager,CorpStrategy.UnitRep,CorpStrategy.Viewer",
-                "title": "Work instruction: monitor, review and correct the strategy",
-                "title-fa": "دستورالعمل پایش، بازنگری و اقدام اصلاحی استراتژیک",
-                "summary": "Periodic indicator data, achievement scoring, scorecard reports, corrective actions on deviation and the half-yearly review.",
-                "summary-fa": "داده‌ی دوره‌ای شاخص‌ها، محاسبه‌ی درصد تحقق، گزارش کارت امتیازی، اقدام اصلاحی برای انحراف و بازنگری شش‌ماهه.",
-                "content": "<h3>1. Follow-up of programmes</h3><p>The executive committee follows the units' action programmes and micro objectives; units record progress monthly.</p><h3>2. Indicators of the year</h3><p>At the start of each year the strategic indicators of each unit and of the corporate scorecard are confirmed from the system with their targets and weights.</p><h3>3. Periodic data</h3><p>Each unit's excellence representative records the values of the unit's indicators by the end of the first week of each quarter. Late or missing data is shown in the quarterly report.</p><h3>4. Analysis and scoring</h3><ul><li>Achievement of an increasing indicator = actual / target; of a decreasing indicator = target / actual; capped at 120%.</li><li>Weighted score of an objective = achievement x approved weight. Perspective score = weighted mean of its objectives; total score = weighted mean of all objectives with data. An objective in its baseline-measurement year is not scored.</li><li>Status: <b>achieved</b> (100% or more), <b>near target</b> (90% to under 100%), <b>needs corrective action</b> (under 90%).</li></ul><h3>5. Reporting</h3><p>Results are reported every quarter (not only at year end) to top management by perspective, with the trend of earlier quarters.</p><h3>6. Corrective action</h3><p>When progress does not fit the deadline of an objective, the unit raises a corrective action (deviation, root cause, action, owner, due date) under the organisation's corrective action procedure. Follow-up continues until the deviation is closed in a later quarterly report; open or repeated actions go to the committee and, if needed, to the council.</p><h3>7. Half-yearly review</h3><p>Every six months the strategy council reviews progress of programmes and objectives, rescores the main programmes, reviews the risk assessment of notified programmes and decides on changes of objectives or strategy.</p><h3>Record codes</h3><p>Scorecard objectives: F, C, P, L (financial, stakeholders and market, internal processes, learning and growth) and a number. Corrective action: CA, year and a two-digit number.</p>",
-                "content-fa": "<h3>۱. پیگیری برنامه‌ها</h3><p>کمیته اجرایی، برنامه‌های عملیاتی و اهداف خرد واحدها را پیگیری می‌کند؛ واحدها پیشرفت را ماهانه ثبت می‌کنند.</p><h3>۲. شاخص‌های سال</h3><p>در ابتدای هر سال، شاخص‌های استراتژیک هر واحد و کارت امتیازی سازمان با هدف و وزن از سامانه تأیید می‌شوند.</p><h3>۳. داده‌ی دوره‌ای</h3><p>نماینده‌ی تعالی هر واحد تا پایان هفته‌ی اول هر فصل مقادیر شاخص‌های واحد را ثبت می‌کند. داده‌ی دیرکرد یا ثبت‌نشده در گزارش فصلی نشان داده می‌شود.</p><h3>۴. تحلیل و امتیازدهی</h3><ul><li>درصد تحقق شاخص افزایشی = واقعی / هدف؛ شاخص کاهشی = هدف / واقعی؛ حداکثر ۱۲۰٪.</li><li>امتیاز وزنی هر هدف = درصد تحقق × وزن مصوب. امتیاز منظر = میانگین وزنی اهداف آن؛ امتیاز کل = میانگین وزنی همه‌ی اهداف دارای داده. هدفی که در سال اندازه‌گیری مبناست امتیاز نمی‌گیرد.</li><li>وضعیت: <b>محقق</b> (۱۰۰٪ یا بیشتر)، <b>نزدیک به هدف</b> (۹۰ تا کمتر از ۱۰۰٪)، <b>نیازمند اقدام اصلاحی</b> (کمتر از ۹۰٪).</li></ul><h3>۵. گزارش‌دهی</h3><p>نتایج هر فصل (نه فقط پایان سال) به تفکیک منظر و با روند فصل‌های قبل به مدیریت ارشد گزارش می‌شود.</p><h3>۶. اقدام اصلاحی</h3><p>اگر پیشرفت با موعد هدف هم‌خوان نباشد، واحد اقدام اصلاحی (انحراف، علت ریشه‌ای، اقدام، مسئول، موعد) را طبق روش اقدام اصلاحی سازمان تعریف می‌کند. پیگیری تا بسته‌شدن انحراف در گزارش‌های فصلی بعد ادامه دارد؛ اقدامات باز یا تکراری به کمیته و در صورت نیاز به شورا می‌رود.</p><h3>۷. بازنگری شش‌ماهه</h3><p>هر شش ماه، شورای راهبردی پیشرفت برنامه‌ها و اهداف را بررسی، برنامه‌های اصلی را بازسنجی، نتیجه‌ی ارزیابی ریسک برنامه‌های اعلام‌شده را مرور و درباره‌ی تغییر اهداف یا استراتژی تصمیم می‌گیرد.</p><h3>کدگذاری رکوردها</h3><p>اهداف کارت امتیازی: F، C، P، L (مالی، ذی‌نفعان و بازار، فرآیندهای داخلی، رشد و یادگیری) و شماره. اقدام اصلاحی: CA، سال و شماره‌ی دورقمی.</p>",
-                "keywords": "monitoring, scorecard, achievement, deviation, corrective action, review",
-                "keywords-fa": "پایش، کارت امتیازی، درصد تحقق، انحراف، اقدام اصلاحی، بازنگری"
-              },
-              "links": { "related": ["ST-PROC-01", "ST-CONCEPT-01"] }
-            },
-            {
-              "key": "ST-ROLE-01",
-              "values": {
-                "category": "corp-strategy",
-                "article-type": "RoleGuide",
-                "display-order": 4,
-                "relevant-roles": "CorpStrategy.Office,CorpStrategy.Council,CorpStrategy.Committee,CorpStrategy.UnitManager,CorpStrategy.UnitRep,CorpStrategy.Viewer",
-                "title": "Strategy council and strategy executive committee",
-                "title-fa": "شورای راهبردی و کمیته اجرایی استراتژی",
-                "summary": "Composition, duties and meetings of the two bodies of the strategic management process.",
-                "summary-fa": "ترکیب، وظایف و جلسات دو نهاد فرآیند مدیریت استراتژیک.",
-                "content": "<h3>Strategy council</h3><p>The highest decision body of the process, chaired by the chief executive, with the senior managers as members and a secretary who issues the agenda, records and communicates the resolutions. Duties: review the direction statements; confirm ratings of unsurveyed factors and the IE position; approve macro strategies and macro goals; approve strategic objectives, indicators, baselines, targets, weights and the strategy map; give final approval to unit strategies, micro objectives, action profiles and budgets; review quarterly monitoring and decide on changes; hold the half-yearly review; approve yearly or extraordinary weight and target reviews. Its results are an input to the management review.</p><h3>Strategy executive committee</h3><p>The expert and follow-up body, chaired by the process owner, with the excellence representative of each unit as members. Duties: SWOT analysis and survey, stakeholder analysis, alignment of unit proposals, review of programme progress and indicator data every quarter, follow-up of corrective actions, scoring of main programmes for the risk notice, preparation of the council's decisions. Meetings are at least quarterly; minutes are records of the process.</p>",
-                "content-fa": "<h3>شورای راهبردی</h3><p>بالاترین نهاد تصمیم‌گیری فرآیند، به ریاست مدیر ارشد اجرایی، با عضویت مدیران ارشد و یک دبیر که دستور جلسه را صادر و مصوبات را ثبت و ابلاغ می‌کند. وظایف: بازبینی ارکان جهت‌ساز؛ تأیید رتبه‌ی عوامل بدون نظرسنجی و موقعیت IE؛ تصویب استراتژی‌ها و اهداف کلان؛ تصویب اهداف راهبردی، شاخص، مبنا، هدف، وزن و نقشه‌ی استراتژی؛ تصویب نهایی استراتژی‌ها، اهداف خرد، شناسنامه‌ی اقدام و بودجه‌ی واحدها؛ بررسی پایش فصلی و تصمیم درباره‌ی تغییرات؛ بازنگری شش‌ماهه؛ تأیید بازنگری سالانه یا فوق‌العاده‌ی وزن و هدف. نتایج آن ورودی بازنگری مدیریت است.</p><h3>کمیته اجرایی استراتژی</h3><p>نهاد کارشناسی و پیگیری، به ریاست مالک فرآیند و با عضویت نماینده‌ی تعالی هر واحد. وظایف: تحلیل و نظرسنجی SWOT، تحلیل ذی‌نفعان، هم‌راستاسازی پیشنهادهای واحدها، بررسی فصلی پیشرفت برنامه‌ها و داده‌ی شاخص‌ها، پیگیری اقدامات اصلاحی، امتیازدهی برنامه‌های اصلی برای اعلام به ریسک، آماده‌سازی تصمیم‌های شورا. جلسات دست‌کم فصلی است و صورت‌جلسات از سوابق فرآیند است.</p>",
-                "keywords": "strategy council, executive committee, governance, roles, meetings",
-                "keywords-fa": "شورای راهبردی، کمیته اجرایی، حاکمیت، نقش‌ها، جلسات"
-              },
-              "links": { "related": ["ST-PROC-01"] }
-            },
-            {
-              "key": "ST-CONCEPT-01",
-              "values": {
-                "category": "corp-strategy",
-                "article-type": "Concept",
-                "display-order": 5,
-                "relevant-roles": "CorpStrategy.Office,CorpStrategy.Council,CorpStrategy.Committee,CorpStrategy.UnitManager,CorpStrategy.UnitRep,CorpStrategy.Viewer",
-                "title": "Maturity levels of strategic management",
-                "title-fa": "سطوح بلوغ مدیریت استراتژیک",
-                "summary": "The five-level scale used to assess the process every year, and how improvement actions follow from the gap.",
-                "summary-fa": "مقیاس پنج‌سطحی ارزیابی سالانه‌ی فرآیند و نحوه‌ی تعیین اقدامات ارتقا از روی شکاف.",
-                "content": "<p>The process is assessed every year on a five-level scale, each level proved by documented evidence. The scale follows the logic of process maturity models (such as ISO/IEC 33020 and CMMI).</p><ol><li><b>Initial</b>: the strategy is implicit or scattered; no written method, no link between unit objectives and the organisation's strategy.</li><li><b>Documented</b>: procedure, instructions and forms are approved; the reference model, strategy map, indicators and goals are defined and communicated; no full cycle with real data yet.</li><li><b>Systematically deployed</b>: at least one full yearly cycle (analysis, approval, release to units, quarterly monitoring) with real data; actual values recorded for at least 70% of scorecard indicators; council and committee meet as planned.</li><li><b>Managed and measured</b>: at least two consecutive cycles; deviations analysed and corrective actions followed; unit alignment and the effect of actions on indicators measured.</li><li><b>Continual improvement and excellence</b>: strategy reviewed on learning, scenarios and external comparison; the improvement due to strategic management can be shown.</li></ol><p>The current and target levels are recorded. For each criterion of the next level not yet met, at least one action with an owner and a due date is planned; an action that closes no gap needs another reason (legal requirement, risk or management request). The process report has a gap analysis chapter: level gap, gap of each sub-process, and the open actions with owner, priority and progress.</p>",
-                "content-fa": "<p>فرآیند هر سال با یک مقیاس پنج‌سطحی ارزیابی می‌شود و هر سطح با شواهد مستند احراز می‌شود. منطق مقیاس از مدل‌های بلوغ فرآیند (مانند ISO/IEC 33020 و CMMI) گرفته شده است.</p><ol><li><b>آغازین</b>: استراتژی ضمنی یا پراکنده است؛ روش مدون و پیوند اهداف واحدها با استراتژی سازمان وجود ندارد.</li><li><b>مستندسازی اولیه</b>: روش اجرایی، دستورالعمل‌ها و فرم‌ها تصویب شده‌اند؛ مدل مرجع، نقشه‌ی استراتژی، شاخص‌ها و اهداف تعریف و ابلاغ شده‌اند؛ هنوز یک چرخه‌ی کامل با داده‌ی واقعی اجرا نشده است.</li><li><b>استقرار نظام‌مند</b>: دست‌کم یک چرخه‌ی کامل سالانه (تحلیل، تصویب، ابلاغ به واحدها، پایش فصلی) با داده‌ی واقعی؛ مقدار واقعی دست‌کم ۷۰٪ شاخص‌های کارت امتیازی ثبت شده؛ شورا و کمیته طبق برنامه جلسه دارند.</li><li><b>مدیریت‌شده و قابل‌اندازه‌گیری</b>: دست‌کم دو چرخه‌ی متوالی؛ انحراف‌ها تحلیل و اقدامات اصلاحی پیگیری می‌شود؛ هم‌راستایی واحدها و اثر اقدامات بر شاخص‌ها اندازه‌گیری می‌شود.</li><li><b>بهبود مستمر و تعالی</b>: استراتژی بر پایه‌ی یادگیری، سناریوها و مقایسه‌ی بیرونی بازنگری می‌شود؛ بهبود ناشی از مدیریت استراتژیک قابل اثبات است.</li></ol><p>سطح فعلی و سطح هدف ثبت می‌شود. برای هر معیار سطح بعد که هنوز احراز نشده، دست‌کم یک اقدام با مسئول و موعد برنامه‌ریزی می‌شود؛ اقدامی که شکافی را نمی‌بندد دلیل دیگری لازم دارد (الزام قانونی، ریسک یا درخواست مدیریت). گزارش فرآیند یک فصل تحلیل شکاف دارد: شکاف سطح، شکاف هر زیرفرآیند و اقدامات باز با مسئول، اولویت و پیشرفت.</p>",
-                "keywords": "maturity, assessment, gap analysis, improvement",
-                "keywords-fa": "بلوغ، ارزیابی، تحلیل شکاف، بهبود"
-              },
-              "links": { "related": ["ST-PROC-01", "ST-WI-03"] }
-            }
+            [
+              "ST-PROC-01",
+              "corp-strategy",
+              "Workflow",
+              0,
+              "CorpStrategy.Office,CorpStrategy.Council,CorpStrategy.Committee,CorpStrategy.UnitManager,CorpStrategy.UnitRep,CorpStrategy.Viewer",
+              "Strategic management procedure",
+              "روش اجرایی مدیریت استراتژیک",
+              "How the strategic management process is organised: reference model, sub-processes, roles, decision bodies, cycle and links to other processes.",
+              "ساختار فرآیند مدیریت استراتژیک: مدل مرجع، زیرفرآیندها، نقش‌ها، نهادهای تصمیم‌گیری، چرخه‌ی زمانی و ارتباط با سایر فرآیندها.",
+              "<h3>Purpose</h3><p>This procedure defines the strategic management process at process level: its sub-processes and their instructions, the reference model, responsibilities, decision bodies, the yearly cycle, links to other management processes, and how its data and records are kept. How each sub-process is run is described in its own work instruction.</p><h3>Reference model</h3><p>The process combines SWOT analysis with the balanced scorecard (BSC). The chain is: values, mission and vision; macro goals; macro strategies (SO, WO, ST, WT) built on pairs of internal and external factors; strategic objectives in the four BSC perspectives with their indicators and targets; unit (functional) strategies, micro objectives and actions; periodic monitoring.</p><p>The four perspectives are: <b>Financial</b> (profitability, cost management, financing), <b>Stakeholders and market</b> (customer and stakeholder satisfaction, market share, brand), <b>Internal processes</b> (production and service quality, supply chain, maintenance, HSE, systems) and <b>Learning and growth</b> (people, knowledge, culture, structure). Every factor, goal, strategy and indicator belongs to one perspective; the cause-and-effect links between perspectives are drawn on the strategy map.</p><h3>Sub-processes</h3><ol><li><b>Formulate and update the corporate strategy</b>: review the direction statements, analyse stakeholders, identify and score internal and external factors, compute the IFE, EFE and IE matrices, choose SO/WO/ST/WT strategies, map them to the BSC and draw the strategy map, set indicator targets and weights.</li><li><b>Formulate unit strategies, micro objectives and action programmes</b>: communicate goals and map to the units, units propose strategies, micro objectives, indicators and actions per perspective, the strategy office checks alignment, the strategy council approves, main programmes are notified to risk management.</li><li><b>Monitor and review the strategy</b>: collect indicator values every period, compare them with targets, report the scorecard by perspective, raise corrective actions for significant deviations, review quarterly, half-yearly and yearly.</li></ol><h3>Responsibilities</h3><ul><li><b>Process owner (strategy office)</b>: keeps this procedure and its instructions, runs the analysis and keeps the data.</li><li><b>Strategy council</b>: approves direction statements, macro goals and strategies, scorecard targets and weights, unit programmes and any change of direction.</li><li><b>Strategy executive committee</b>: expert analysis, alignment of units and follow-up of monitoring.</li><li><b>Unit manager and the unit's excellence representative</b>: formulate and carry out the unit's strategies, micro objectives and actions and report indicator values on time.</li></ul><h3>Cycle</h3><p>Yearly: rescore SWOT factors, update the corporate strategy, plan next year's unit objectives and programmes, review scorecard weights and targets. Half-yearly: the council reviews the strategy documents. Quarterly: scorecard monitoring and committee meetings. Monthly: units record programme progress and indicator values. A significant change in the business environment or a significant deviation triggers an unscheduled review.</p><h3>Links to other processes</h3><p>Inputs: strategic risks and risk reports (risk management), improvement opportunities and self-assessment results (productivity and transformation), market studies (sales), management review results, the indicator bank and its values. Outputs: main programmes notified to risk management, approved goals and strategies to risk, productivity and knowledge management, the units' indicator bank, monitoring reports to top management and input to the management review.</p><h3>Data and records</h3><p>All data of the process (factors, scores, matrices, goals, strategies, actions, indicators and values) is kept in the system; forms are templates and their filled versions are views of that data. Meeting minutes of the council and the committee are records of the process.</p>",
+              "<h3>هدف</h3><p>این روش اجرایی، فرآیند مدیریت استراتژیک را در سطح فرآیند تعریف می‌کند: زیرفرآیندها و دستورالعمل هر یک، مدل مرجع، مسئولیت‌ها، نهادهای تصمیم‌گیری، چرخه‌ی سالانه، ارتباط با سایر فرآیندهای مدیریتی و نحوه‌ی نگهداری داده و سوابق. نحوه‌ی اجرای هر زیرفرآیند در دستورالعمل اختصاصی همان زیرفرآیند آمده است.</p><h3>مدل مرجع</h3><p>فرآیند، تحلیل SWOT را با کارت امتیازی متوازن (BSC) ترکیب می‌کند. زنجیره چنین است: ارزش‌ها، مأموریت و چشم‌انداز؛ اهداف کلان؛ استراتژی‌های کلان (SO، WO، ST، WT) بر پایه‌ی جفت عوامل داخلی و خارجی؛ اهداف راهبردی در چهار منظر BSC با شاخص و هدف؛ استراتژی‌های وظیفه‌ای واحدها، اهداف خرد و اقدامات؛ پایش دوره‌ای.</p><p>چهار منظر عبارت‌اند از: <b>مالی</b> (سودآوری، مدیریت هزینه، تأمین مالی)، <b>ذی‌نفعان و بازار</b> (رضایت مشتری و ذی‌نفعان، سهم بازار، برند)، <b>فرآیندهای داخلی</b> (کیفیت تولید و خدمت، زنجیره‌ی تأمین، نگهداشت، HSE، سامانه‌ها) و <b>رشد و یادگیری</b> (سرمایه‌ی انسانی، دانش، فرهنگ، ساختار). هر عامل، هدف، استراتژی و شاخص به یک منظر تعلق دارد و روابط علت و معلولی میان منظرها در نقشه‌ی استراتژی ترسیم می‌شود.</p><h3>زیرفرآیندها</h3><ol><li><b>تدوین و به‌روزآوری استراتژی کلان</b>: بازبینی ارکان جهت‌ساز، تحلیل ذی‌نفعان، شناسایی و امتیازدهی عوامل داخلی و خارجی، محاسبه‌ی ماتریس‌های IFE، EFE و IE، انتخاب استراتژی‌های SO/WO/ST/WT، نگاشت به BSC و ترسیم نقشه‌ی استراتژی، تعیین هدف و وزن شاخص‌ها.</li><li><b>تدوین استراتژی‌ها، اهداف خرد و برنامه‌های عملیاتی واحدها</b>: ابلاغ اهداف و نقشه به واحدها، پیشنهاد استراتژی، هدف خرد، شاخص و اقدام به تفکیک منظر توسط واحدها، بررسی هم‌راستایی توسط دفتر استراتژی، تصویب در شورای راهبردی، اعلام برنامه‌های اصلی به مدیریت ریسک.</li><li><b>پایش و بازنگری استراتژی</b>: جمع‌آوری مقادیر شاخص‌ها در هر دوره، مقایسه با هدف، گزارش کارت امتیازی به تفکیک منظر، اقدام اصلاحی برای انحراف معنادار، بازنگری فصلی، شش‌ماهه و سالانه.</li></ol><h3>مسئولیت‌ها</h3><ul><li><b>مالک فرآیند (دفتر استراتژی)</b>: نگهداری این روش و دستورالعمل‌ها، اجرای تحلیل‌ها و نگهداری داده.</li><li><b>شورای راهبردی</b>: تصویب ارکان جهت‌ساز، اهداف و استراتژی‌های کلان، هدف و وزن کارت امتیازی، برنامه‌های واحدها و هر تغییر راهبرد.</li><li><b>کمیته اجرایی استراتژی</b>: تحلیل کارشناسی، هم‌راستاسازی واحدها و پیگیری پایش.</li><li><b>مدیر واحد و نماینده‌ی تعالی واحد</b>: تدوین و اجرای استراتژی‌ها، اهداف خرد و اقدامات واحد و اعلام به‌موقع مقادیر شاخص‌ها.</li></ul><h3>چرخه‌ی زمانی</h3><p>سالانه: بازسنجی عوامل SWOT، به‌روزآوری استراتژی کلان، برنامه‌ریزی اهداف و برنامه‌های سال بعد واحدها، بازنگری وزن و هدف کارت امتیازی. شش‌ماهه: بازنگری اسناد استراتژی در شورا. فصلی: پایش کارت امتیازی و جلسات کمیته‌ها. ماهانه: ثبت پیشرفت برنامه‌ها و مقدار شاخص‌ها توسط واحدها. تغییر اساسی محیط کسب‌وکار یا انحراف معنادار، بازنگری خارج از برنامه را لازم می‌کند.</p><h3>ارتباط با سایر فرآیندها</h3><p>ورودی‌ها: ریسک‌های راهبردی و گزارش‌های ریسک (مدیریت ریسک)، فرصت‌های بهبود و نتیجه‌ی خودارزیابی (بهره‌وری و تحول)، مطالعات بازار (فروش)، نتایج بازنگری مدیریت، بانک شاخص و مقادیر آن. خروجی‌ها: برنامه‌های اصلی اعلام‌شده به مدیریت ریسک، اهداف و استراتژی مصوب برای مدیریت ریسک، بهره‌وری و مدیریت دانش، بانک شاخص واحدها، گزارش پایش به مدیریت ارشد و ورودی بازنگری مدیریت.</p><h3>داده و سوابق</h3><p>همه‌ی داده‌های فرآیند (عوامل، امتیازها، ماتریس‌ها، اهداف، استراتژی‌ها، اقدامات، شاخص‌ها و مقادیر) در سامانه نگهداری می‌شود؛ فرم‌ها قالب‌اند و نسخه‌ی پرشده‌ی آن‌ها نمایی از همین داده است. صورت‌جلسات شورا و کمیته از سوابق فرآیند هستند.</p>",
+              "strategy, SWOT, balanced scorecard, BSC, strategy map, procedure",
+              "استراتژی، SWOT، کارت امتیازی متوازن، BSC، نقشه استراتژی، روش اجرایی",
+              ["ST-WI-01", "ST-WI-02", "ST-WI-03", "ST-ROLE-01", "ST-CONCEPT-01"]
+            ],
+            [
+              "ST-WI-01",
+              "corp-strategy",
+              "Workflow",
+              1,
+              "CorpStrategy.Office,CorpStrategy.Council,CorpStrategy.Committee,CorpStrategy.UnitManager,CorpStrategy.UnitRep,CorpStrategy.Viewer",
+              "Work instruction: formulate and update the corporate strategy",
+              "دستورالعمل تدوین و به‌روزآوری استراتژی کلان",
+              "Direction statements, stakeholder analysis, SWOT scoring, IFE/EFE/IE matrices, SO/WO/ST/WT strategies, strategy map, scorecard targets and weights.",
+              "ارکان جهت‌ساز، تحلیل ذی‌نفعان، امتیازدهی SWOT، ماتریس‌های IFE/EFE/IE، استراتژی‌های SO/WO/ST/WT، نقشه‌ی استراتژی، هدف و وزن کارت امتیازی.",
+              "<h3>1. Direction statements</h3><p>The organisation keeps two statements: a strategic statement (slogan, vision, mission, values) and a policy with macro goals. Inputs to create or update them: the current statements, SWOT and stakeholder results, expectations of shareholders and top management, legal and parent-organisation requirements. The strategy office drafts with the executive committee; the strategy council approves. Normal review is yearly in the last quarter, together with the scorecard review; an extraordinary review follows a major change of environment, structure or ownership.</p><h3>2. SWOT analysis</h3><p>The committee lists strengths and weaknesses (processes, people, infrastructure, culture, finance) and opportunities and threats (economic, social, political, legal, technological, competitive). Each factor has a code (S, W, O, T and a running number), a group, a source, evidence and a BSC perspective. Experts answer a survey: they confirm the factors they agree with and rate each factor 1 to 4.</p><h3>3. Matrices</h3><ul><li><b>EFE</b>: rating 4 exceptional opportunity, 3 ordinary opportunity, 2 ordinary threat, 1 serious threat. Weight of a factor = its confirmations / confirmations of all external factors. EFE score = sum of weight x rating.</li><li><b>IFE</b>: rating 4 major strength, 3 ordinary strength, 2 ordinary weakness, 1 serious weakness; weights over all internal factors together (never normalise strengths and weaknesses separately).</li><li><b>IE</b>: IFE on the horizontal axis, EFE on the vertical axis, nine cells with thresholds 2 and 3. Cells I, II, IV: grow and build; III, V, VII: hold and maintain; VI, VIII, IX: harvest or divest.</li><li>A factor without survey answers is rated by the committee and confirmed by the council.</li></ul><h3>4. Stakeholders</h3><p>Stakeholders are grouped (society and regulators, customers, employees, contractors and suppliers, shareholders). For each stakeholder record the information exchanged, the communication owner and mechanism, the requirements and expectations, the review period and a priority 1 to 5. Threats and opportunities raised by stakeholders go to risk management.</p><h3>5. Strategies</h3><p>Each macro strategy is built on one pair of factors: SO (use strengths for opportunities), WO (fix weaknesses with opportunities), ST (use strengths against threats), WT (reduce weaknesses and avoid threats). Options are judged by the weighted score of the pair, alignment with macro goals, the IE position, resources and cost, and coverage: no factor may stay uncovered. A quantitative strategic planning matrix may compare competing options. The council approves the final strategies and their macro goals.</p><h3>6. Strategy map, targets and weights</h3><ul><li>Each strategic objective has one main indicator from the indicator bank, a direction, an owner unit, a baseline (last year's value) and a target for each year of the plan. An indicator without a measuring system has a baseline-measurement year that is not scored.</li><li>Each unit rates the importance of each objective 1 to 5; the mean gives the organisation's view.</li><li>SWOT importance of an objective = sum of the weights of the factors its macro strategies address. Computed weight = share of SWOT importance (default 50%) + share of unit importance (50%). Approved weights are whole numbers summing to 100 (largest remainder); a perspective's weight is the sum of its objectives.</li><li>The map shows the objectives of the four perspectives with cause-and-effect links, usually from learning and growth to internal processes, to stakeholders and market, to financial.</li><li>Weights and targets are reviewed yearly, and extraordinarily when the IE cell changes, a strategy or objective is added or changed, the council asks for it, or an indicator's definition changes.</li></ul>",
+              "<h3>۱. ارکان جهت‌ساز</h3><p>سازمان دو سند دارد: بیانیه‌ی راهبردی (شعار، چشم‌انداز، مأموریت، ارزش‌ها) و خط‌مشی و اهداف کلان. ورودی‌های ایجاد یا به‌روزآوری: اسناد جاری، نتایج SWOT و ذی‌نفعان، انتظارات سهامداران و مدیریت ارشد، الزامات قانونی و سازمان بالادستی. دفتر استراتژی با کمیته اجرایی پیش‌نویس می‌کند و شورای راهبردی تصویب می‌کند. بازنگری عادی سالانه در فصل آخر و هم‌زمان با بازنگری کارت امتیازی است؛ بازنگری فوق‌العاده پس از تغییر عمده‌ی محیط، ساختار یا مالکیت انجام می‌شود.</p><h3>۲. تحلیل SWOT</h3><p>کمیته نقاط قوت و ضعف (فرآیندها، منابع انسانی، زیرساخت، فرهنگ، مالی) و فرصت‌ها و تهدیدها (اقتصادی، اجتماعی، سیاسی، قانونی، فناوری، رقابتی) را فهرست می‌کند. هر عامل کد (S، W، O، T و شماره‌ی پیاپی)، گروه، منبع، شواهد و منظر BSC دارد. کارشناسان در نظرسنجی عوامل مورد قبول را تأیید و هر عامل را از ۱ تا ۴ رتبه‌دهی می‌کنند.</p><h3>۳. ماتریس‌ها</h3><ul><li><b>EFE</b>: رتبه‌ی ۴ فرصت استثنایی، ۳ فرصت معمولی، ۲ تهدید معمولی، ۱ تهدید جدی. وزن هر عامل = تعداد تأیید آن / تعداد تأیید همه‌ی عوامل خارجی. امتیاز EFE = جمع وزن × رتبه.</li><li><b>IFE</b>: رتبه‌ی ۴ قوت عالی، ۳ قوت معمولی، ۲ ضعف معمولی، ۱ ضعف جدی؛ وزن‌ها روی همه‌ی عوامل داخلی با هم (هرگز قوت‌ها و ضعف‌ها جدا نرمال نمی‌شوند).</li><li><b>IE</b>: IFE محور افقی و EFE محور عمودی، نُه خانه با آستانه‌های ۲ و ۳. خانه‌های I، II، IV: رشد و ساخت؛ III، V، VII: حفظ و نگهداری؛ VI، VIII، IX: برداشت یا واگذاری.</li><li>عامل بدون پاسخ نظرسنجی را کمیته رتبه می‌دهد و شورا تأیید می‌کند.</li></ul><h3>۴. ذی‌نفعان</h3><p>ذی‌نفعان گروه‌بندی می‌شوند (جامعه و نهادهای قانونی، مشتریان، کارکنان، پیمانکاران و تأمین‌کنندگان، سهامداران). برای هر ذی‌نفع اطلاعات تبادلی، متولی و سازوکار ارتباط، الزامات و انتظارات، دوره‌ی بازنگری و اولویت ۱ تا ۵ ثبت می‌شود. تهدیدها و فرصت‌های ناشی از ذی‌نفعان به مدیریت ریسک ارجاع می‌شود.</p><h3>۵. استراتژی‌ها</h3><p>هر استراتژی کلان بر یک جفت عامل بنا می‌شود: SO (استفاده از قوت برای فرصت)، WO (رفع ضعف با فرصت)، ST (استفاده از قوت در برابر تهدید)، WT (کاهش ضعف و پرهیز از تهدید). گزینه‌ها با امتیاز موزون جفت عامل، هم‌راستایی با اهداف کلان، موقعیت IE، منابع و هزینه، و پوشش عوامل سنجیده می‌شوند: هیچ عاملی نباید بی‌پوشش بماند. برای مقایسه‌ی گزینه‌های رقیب می‌توان از ماتریس برنامه‌ریزی استراتژیک کمّی استفاده کرد. شورا استراتژی‌های نهایی و اهداف کلان آن‌ها را تصویب می‌کند.</p><h3>۶. نقشه‌ی استراتژی، هدف و وزن</h3><ul><li>هر هدف راهبردی یک شاخص اصلی از بانک شاخص، جهت، واحد مالک، مبنا (مقدار سال قبل) و هدف هر سال برنامه دارد. شاخصی که سامانه‌ی اندازه‌گیری ندارد، یک «سال اندازه‌گیری مبنا» دارد که امتیاز نمی‌گیرد.</li><li>هر واحد اهمیت هر هدف را از ۱ تا ۵ می‌دهد؛ میانگین، دیدگاه سازمان است.</li><li>اهمیت SWOT هر هدف = جمع وزن عواملی که استراتژی‌های کلان آن هدف پوشش می‌دهند. وزن محاسبه‌شده = سهم اهمیت SWOT (پیش‌فرض ۵۰٪) + سهم اهمیت واحدها (۵۰٪). وزن مصوب عدد صحیح با جمع ۱۰۰ است (روش بزرگ‌ترین باقی‌مانده)؛ وزن هر منظر جمع وزن اهداف آن است.</li><li>نقشه اهداف چهار منظر را با روابط علت و معلولی نشان می‌دهد، معمولاً از رشد و یادگیری به فرآیندهای داخلی، به ذی‌نفعان و بازار، به مالی.</li><li>وزن‌ها و اهداف سالانه بازنگری می‌شوند و به‌طور فوق‌العاده وقتی خانه‌ی IE تغییر کند، استراتژی یا هدفی افزوده یا تغییر کند، شورا بخواهد یا تعریف شاخص تغییر کند.</li></ul>",
+              "SWOT, IFE, EFE, IE matrix, stakeholders, strategy map, weights, targets",
+              "SWOT، IFE، EFE، ماتریس IE، ذی‌نفعان، نقشه استراتژی، وزن، هدف",
+              ["ST-PROC-01", "ST-ROLE-01"]
+            ],
+            [
+              "ST-WI-02",
+              "corp-strategy",
+              "Workflow",
+              2,
+              "CorpStrategy.Office,CorpStrategy.Council,CorpStrategy.Committee,CorpStrategy.UnitManager,CorpStrategy.UnitRep,CorpStrategy.Viewer",
+              "Work instruction: unit strategies, micro objectives and action programmes",
+              "دستورالعمل تدوین استراتژی‌ها، اهداف خرد و برنامه‌های عملیاتی واحدها",
+              "From approved goals to each unit's strategies, micro objectives, actions and action profiles, their approval, and notice of main programmes to risk management.",
+              "از اهداف مصوب تا استراتژی‌ها، اهداف خرد، اقدامات و شناسنامه‌ی اقدام هر واحد، تصویب آن‌ها و اعلام برنامه‌های اصلی به مدیریت ریسک.",
+              "<h3>1. Communicate goals to units</h3><p>After the council approves the strategy map and macro goals, the strategy office sends them to every unit with the factors and macro strategies that concern it.</p><h3>2. Unit proposal</h3><p>The unit's excellence representative and the unit manager prepare, per BSC perspective, the unit's functional strategies (each linked to a factor pair and a macro strategy), the micro objectives of each strategy (indicator from the bank, direction, baseline, target, period, weight) and the actions of each objective (description, start, end, owner, co-worker, reporter, budget, weight).</p><h3>3. Action profile</h3><p>Each important action (multi-step or with a budget) gets a profile: aim and expected benefit, cost lines (execution, training, contingency) and steps with start, end, weight, doer and report receiver. The weighted progress of the steps is the action's progress.</p><h3>4. Alignment check</h3><p>The strategy office checks each proposal against the strategy map and the factors: every strategy has a factor pair and a macro strategy, every objective has an indicator, every factor is covered by at least one strategy. Gaps go back to the unit.</p><h3>5. Approval and release</h3><p>After the unit manager's approval, the consolidated programmes go to the strategy council. Approved strategies, objectives and actions are recorded per perspective and released to the units.</p><h3>6. Notice of main programmes to risk management</h3><p>Each main programme is scored on seven factors (1 to 3 each, total 7 to 21); five are computed from the data, two (external dependency, consequence of failure) are estimated by the strategy office and confirmed by the committee. Total 15 or more, or both external dependency and consequence at 3, or a scorecard weight share of 15% or more: <b>mandatory notice</b>. Total 13 or 14: <b>watch</b> (inform risk management, reassess at the half-year review). Otherwise no notice. If the number of mandatory notices falls outside the usual range, the committee reviews the thresholds. The thresholds above are the defaults; they are kept in <b>Strategy settings</b> (Unit programmes menu), where the strategy office changes them without a new release.</p><h3>Record codes</h3><p>Unit strategy: unit code and a two-digit number. Micro objective: strategy code, G and a two-digit number. Action: strategy code, A and a two-digit number.</p>",
+              "<h3>۱. ابلاغ اهداف به واحدها</h3><p>پس از تصویب نقشه‌ی استراتژی و اهداف کلان در شورا، دفتر استراتژی آن‌ها را همراه با عوامل و استراتژی‌های کلان مرتبط به هر واحد ابلاغ می‌کند.</p><h3>۲. پیشنهاد واحد</h3><p>نماینده‌ی تعالی و مدیر واحد، به تفکیک منظر BSC، استراتژی‌های وظیفه‌ای واحد (هر یک با جفت عامل و استراتژی کلان)، اهداف خرد هر استراتژی (شاخص از بانک، جهت، مبنا، هدف، دوره، وزن) و اقدامات هر هدف (شرح، شروع، پایان، مسئول، همکار، گزارش‌دهنده، بودجه، وزن) را تهیه می‌کنند.</p><h3>۳. شناسنامه‌ی اقدام</h3><p>هر اقدام مهم (چندمرحله‌ای یا دارای بودجه) شناسنامه دارد: هدف و منافع مورد انتظار، اقلام هزینه (اجرا، آموزش، پیش‌بینی‌نشده) و گام‌ها با شروع، پایان، وزن، مجری و گزارش‌گیرنده. پیشرفت وزنی گام‌ها، پیشرفت اقدام است.</p><h3>۴. بررسی هم‌راستایی</h3><p>دفتر استراتژی هر پیشنهاد را با نقشه‌ی استراتژی و عوامل مقایسه می‌کند: هر استراتژی جفت عامل و استراتژی کلان دارد، هر هدف شاخص دارد و هر عامل دست‌کم با یک استراتژی پوشش داده شده است. کمبودها به واحد برمی‌گردد.</p><h3>۵. تصویب و ابلاغ</h3><p>پس از تأیید مدیر واحد، برنامه‌های تجمیع‌شده به شورای راهبردی می‌رود. استراتژی‌ها، اهداف و اقدامات مصوب به تفکیک منظر ثبت و به واحدها ابلاغ می‌شود.</p><h3>۶. اعلام برنامه‌های اصلی به مدیریت ریسک</h3><p>هر برنامه‌ی اصلی با هفت عامل امتیاز می‌گیرد (هر عامل ۱ تا ۳، جمع ۷ تا ۲۱)؛ پنج عامل از داده محاسبه می‌شود و دو عامل (وابستگی بیرونی، پیامد شکست) را دفتر استراتژی برآورد و کمیته تأیید می‌کند. جمع ۱۵ یا بیشتر، یا وابستگی بیرونی و پیامد هر دو ۳، یا سهم وزن کارت امتیازی ۱۵٪ یا بیشتر: <b>اعلام الزامی</b>. جمع ۱۳ یا ۱۴: <b>تحت نظر</b> (اطلاع به مدیریت ریسک و بازسنجی در بازنگری شش‌ماهه). سایر موارد اعلام نمی‌شود. اگر تعداد اعلام‌های الزامی خارج از بازه‌ی معمول باشد، کمیته آستانه‌ها را بازنگری می‌کند. آستانه‌های بالا پیش‌فرض‌اند و در <b>تنظیمات استراتژی</b> (منوی برنامه‌های واحدها) نگه داشته می‌شوند؛ دفتر استراتژی بدون نسخه‌ی تازه آن‌ها را تغییر می‌دهد.</p><h3>کدگذاری رکوردها</h3><p>استراتژی واحد: کد واحد و شماره‌ی دورقمی. هدف خرد: کد استراتژی، G و شماره‌ی دورقمی. اقدام: کد استراتژی، A و شماره‌ی دورقمی.</p>",
+              "functional strategy, micro objective, action, action profile, programme, risk notice",
+              "استراتژی وظیفه‌ای، هدف خرد، اقدام، شناسنامه اقدام، برنامه، اعلام به ریسک",
+              ["ST-PROC-01", "ST-WI-03"]
+            ],
+            [
+              "ST-WI-03",
+              "corp-strategy",
+              "Workflow",
+              3,
+              "CorpStrategy.Office,CorpStrategy.Council,CorpStrategy.Committee,CorpStrategy.UnitManager,CorpStrategy.UnitRep,CorpStrategy.Viewer",
+              "Work instruction: monitor, review and correct the strategy",
+              "دستورالعمل پایش، بازنگری و اقدام اصلاحی استراتژیک",
+              "Periodic indicator data, achievement scoring, scorecard reports, corrective actions on deviation and the half-yearly review.",
+              "داده‌ی دوره‌ای شاخص‌ها، محاسبه‌ی درصد تحقق، گزارش کارت امتیازی، اقدام اصلاحی برای انحراف و بازنگری شش‌ماهه.",
+              "<h3>1. Follow-up of programmes</h3><p>The executive committee follows the units' action programmes and micro objectives; units record progress monthly.</p><h3>2. Indicators of the year</h3><p>At the start of each year the strategic indicators of each unit and of the corporate scorecard are confirmed from the system with their targets and weights.</p><h3>3. Periodic data</h3><p>Each unit's excellence representative records the values of the unit's indicators by the end of the first week of each quarter. Late or missing data is shown in the quarterly report.</p><h3>4. Analysis and scoring</h3><ul><li>Achievement of an increasing indicator = actual / target; of a decreasing indicator = target / actual; capped at 120%.</li><li>Weighted score of an objective = achievement x approved weight. Perspective score = weighted mean of its objectives; total score = weighted mean of all objectives with data. An objective in its baseline-measurement year is not scored.</li><li>Status: <b>achieved</b> (100% or more), <b>near target</b> (90% to under 100%), <b>needs corrective action</b> (under 90%).</li></ul><h3>5. Reporting</h3><p>Results are reported every quarter (not only at year end) to top management by perspective, with the trend of earlier quarters.</p><h3>6. Corrective action</h3><p>When progress does not fit the deadline of an objective, the unit raises a corrective action (deviation, root cause, action, owner, due date) under the organisation's corrective action procedure. Follow-up continues until the deviation is closed in a later quarterly report; open or repeated actions go to the committee and, if needed, to the council.</p><h3>7. Half-yearly review</h3><p>Every six months the strategy council reviews progress of programmes and objectives, rescores the main programmes, reviews the risk assessment of notified programmes and decides on changes of objectives or strategy.</p><h3>Record codes</h3><p>Scorecard objectives: F, C, P, L (financial, stakeholders and market, internal processes, learning and growth) and a number. Corrective action: CA, year and a two-digit number.</p>",
+              "<h3>۱. پیگیری برنامه‌ها</h3><p>کمیته اجرایی، برنامه‌های عملیاتی و اهداف خرد واحدها را پیگیری می‌کند؛ واحدها پیشرفت را ماهانه ثبت می‌کنند.</p><h3>۲. شاخص‌های سال</h3><p>در ابتدای هر سال، شاخص‌های استراتژیک هر واحد و کارت امتیازی سازمان با هدف و وزن از سامانه تأیید می‌شوند.</p><h3>۳. داده‌ی دوره‌ای</h3><p>نماینده‌ی تعالی هر واحد تا پایان هفته‌ی اول هر فصل مقادیر شاخص‌های واحد را ثبت می‌کند. داده‌ی دیرکرد یا ثبت‌نشده در گزارش فصلی نشان داده می‌شود.</p><h3>۴. تحلیل و امتیازدهی</h3><ul><li>درصد تحقق شاخص افزایشی = واقعی / هدف؛ شاخص کاهشی = هدف / واقعی؛ حداکثر ۱۲۰٪.</li><li>امتیاز وزنی هر هدف = درصد تحقق × وزن مصوب. امتیاز منظر = میانگین وزنی اهداف آن؛ امتیاز کل = میانگین وزنی همه‌ی اهداف دارای داده. هدفی که در سال اندازه‌گیری مبناست امتیاز نمی‌گیرد.</li><li>وضعیت: <b>محقق</b> (۱۰۰٪ یا بیشتر)، <b>نزدیک به هدف</b> (۹۰ تا کمتر از ۱۰۰٪)، <b>نیازمند اقدام اصلاحی</b> (کمتر از ۹۰٪).</li></ul><h3>۵. گزارش‌دهی</h3><p>نتایج هر فصل (نه فقط پایان سال) به تفکیک منظر و با روند فصل‌های قبل به مدیریت ارشد گزارش می‌شود.</p><h3>۶. اقدام اصلاحی</h3><p>اگر پیشرفت با موعد هدف هم‌خوان نباشد، واحد اقدام اصلاحی (انحراف، علت ریشه‌ای، اقدام، مسئول، موعد) را طبق روش اقدام اصلاحی سازمان تعریف می‌کند. پیگیری تا بسته‌شدن انحراف در گزارش‌های فصلی بعد ادامه دارد؛ اقدامات باز یا تکراری به کمیته و در صورت نیاز به شورا می‌رود.</p><h3>۷. بازنگری شش‌ماهه</h3><p>هر شش ماه، شورای راهبردی پیشرفت برنامه‌ها و اهداف را بررسی، برنامه‌های اصلی را بازسنجی، نتیجه‌ی ارزیابی ریسک برنامه‌های اعلام‌شده را مرور و درباره‌ی تغییر اهداف یا استراتژی تصمیم می‌گیرد.</p><h3>کدگذاری رکوردها</h3><p>اهداف کارت امتیازی: F، C، P، L (مالی، ذی‌نفعان و بازار، فرآیندهای داخلی، رشد و یادگیری) و شماره. اقدام اصلاحی: CA، سال و شماره‌ی دورقمی.</p>",
+              "monitoring, scorecard, achievement, deviation, corrective action, review",
+              "پایش، کارت امتیازی، درصد تحقق، انحراف، اقدام اصلاحی، بازنگری",
+              ["ST-PROC-01", "ST-CONCEPT-01"]
+            ],
+            [
+              "ST-ROLE-01",
+              "corp-strategy",
+              "RoleGuide",
+              4,
+              "CorpStrategy.Office,CorpStrategy.Council,CorpStrategy.Committee,CorpStrategy.UnitManager,CorpStrategy.UnitRep,CorpStrategy.Viewer",
+              "Strategy council and strategy executive committee",
+              "شورای راهبردی و کمیته اجرایی استراتژی",
+              "Composition, duties and meetings of the two bodies of the strategic management process.",
+              "ترکیب، وظایف و جلسات دو نهاد فرآیند مدیریت استراتژیک.",
+              "<h3>Strategy council</h3><p>The highest decision body of the process, chaired by the chief executive, with the senior managers as members and a secretary who issues the agenda, records and communicates the resolutions. Duties: review the direction statements; confirm ratings of unsurveyed factors and the IE position; approve macro strategies and macro goals; approve strategic objectives, indicators, baselines, targets, weights and the strategy map; give final approval to unit strategies, micro objectives, action profiles and budgets; review quarterly monitoring and decide on changes; hold the half-yearly review; approve yearly or extraordinary weight and target reviews. Its results are an input to the management review.</p><h3>Strategy executive committee</h3><p>The expert and follow-up body, chaired by the process owner, with the excellence representative of each unit as members. Duties: SWOT analysis and survey, stakeholder analysis, alignment of unit proposals, review of programme progress and indicator data every quarter, follow-up of corrective actions, scoring of main programmes for the risk notice, preparation of the council's decisions. Meetings are at least quarterly; minutes are records of the process.</p>",
+              "<h3>شورای راهبردی</h3><p>بالاترین نهاد تصمیم‌گیری فرآیند، به ریاست مدیر ارشد اجرایی، با عضویت مدیران ارشد و یک دبیر که دستور جلسه را صادر و مصوبات را ثبت و ابلاغ می‌کند. وظایف: بازبینی ارکان جهت‌ساز؛ تأیید رتبه‌ی عوامل بدون نظرسنجی و موقعیت IE؛ تصویب استراتژی‌ها و اهداف کلان؛ تصویب اهداف راهبردی، شاخص، مبنا، هدف، وزن و نقشه‌ی استراتژی؛ تصویب نهایی استراتژی‌ها، اهداف خرد، شناسنامه‌ی اقدام و بودجه‌ی واحدها؛ بررسی پایش فصلی و تصمیم درباره‌ی تغییرات؛ بازنگری شش‌ماهه؛ تأیید بازنگری سالانه یا فوق‌العاده‌ی وزن و هدف. نتایج آن ورودی بازنگری مدیریت است.</p><h3>کمیته اجرایی استراتژی</h3><p>نهاد کارشناسی و پیگیری، به ریاست مالک فرآیند و با عضویت نماینده‌ی تعالی هر واحد. وظایف: تحلیل و نظرسنجی SWOT، تحلیل ذی‌نفعان، هم‌راستاسازی پیشنهادهای واحدها، بررسی فصلی پیشرفت برنامه‌ها و داده‌ی شاخص‌ها، پیگیری اقدامات اصلاحی، امتیازدهی برنامه‌های اصلی برای اعلام به ریسک، آماده‌سازی تصمیم‌های شورا. جلسات دست‌کم فصلی است و صورت‌جلسات از سوابق فرآیند است.</p>",
+              "strategy council, executive committee, governance, roles, meetings",
+              "شورای راهبردی، کمیته اجرایی، حاکمیت، نقش‌ها، جلسات",
+              ["ST-PROC-01"]
+            ],
+            [
+              "ST-CONCEPT-01",
+              "corp-strategy",
+              "Concept",
+              5,
+              "CorpStrategy.Office,CorpStrategy.Council,CorpStrategy.Committee,CorpStrategy.UnitManager,CorpStrategy.UnitRep,CorpStrategy.Viewer",
+              "Maturity levels of strategic management",
+              "سطوح بلوغ مدیریت استراتژیک",
+              "The five-level scale used to assess the process every year, and how improvement actions follow from the gap.",
+              "مقیاس پنج‌سطحی ارزیابی سالانه‌ی فرآیند و نحوه‌ی تعیین اقدامات ارتقا از روی شکاف.",
+              "<p>The process is assessed every year on a five-level scale, each level proved by documented evidence. The scale follows the logic of process maturity models (such as ISO/IEC 33020 and CMMI).</p><ol><li><b>Initial</b>: the strategy is implicit or scattered; no written method, no link between unit objectives and the organisation's strategy.</li><li><b>Documented</b>: procedure, instructions and forms are approved; the reference model, strategy map, indicators and goals are defined and communicated; no full cycle with real data yet.</li><li><b>Systematically deployed</b>: at least one full yearly cycle (analysis, approval, release to units, quarterly monitoring) with real data; actual values recorded for at least 70% of scorecard indicators; council and committee meet as planned.</li><li><b>Managed and measured</b>: at least two consecutive cycles; deviations analysed and corrective actions followed; unit alignment and the effect of actions on indicators measured.</li><li><b>Continual improvement and excellence</b>: strategy reviewed on learning, scenarios and external comparison; the improvement due to strategic management can be shown.</li></ol><p>The current and target levels are recorded. For each criterion of the next level not yet met, at least one action with an owner and a due date is planned; an action that closes no gap needs another reason (legal requirement, risk or management request). The process report has a gap analysis chapter: level gap, gap of each sub-process, and the open actions with owner, priority and progress.</p>",
+              "<p>فرآیند هر سال با یک مقیاس پنج‌سطحی ارزیابی می‌شود و هر سطح با شواهد مستند احراز می‌شود. منطق مقیاس از مدل‌های بلوغ فرآیند (مانند ISO/IEC 33020 و CMMI) گرفته شده است.</p><ol><li><b>آغازین</b>: استراتژی ضمنی یا پراکنده است؛ روش مدون و پیوند اهداف واحدها با استراتژی سازمان وجود ندارد.</li><li><b>مستندسازی اولیه</b>: روش اجرایی، دستورالعمل‌ها و فرم‌ها تصویب شده‌اند؛ مدل مرجع، نقشه‌ی استراتژی، شاخص‌ها و اهداف تعریف و ابلاغ شده‌اند؛ هنوز یک چرخه‌ی کامل با داده‌ی واقعی اجرا نشده است.</li><li><b>استقرار نظام‌مند</b>: دست‌کم یک چرخه‌ی کامل سالانه (تحلیل، تصویب، ابلاغ به واحدها، پایش فصلی) با داده‌ی واقعی؛ مقدار واقعی دست‌کم ۷۰٪ شاخص‌های کارت امتیازی ثبت شده؛ شورا و کمیته طبق برنامه جلسه دارند.</li><li><b>مدیریت‌شده و قابل‌اندازه‌گیری</b>: دست‌کم دو چرخه‌ی متوالی؛ انحراف‌ها تحلیل و اقدامات اصلاحی پیگیری می‌شود؛ هم‌راستایی واحدها و اثر اقدامات بر شاخص‌ها اندازه‌گیری می‌شود.</li><li><b>بهبود مستمر و تعالی</b>: استراتژی بر پایه‌ی یادگیری، سناریوها و مقایسه‌ی بیرونی بازنگری می‌شود؛ بهبود ناشی از مدیریت استراتژیک قابل اثبات است.</li></ol><p>سطح فعلی و سطح هدف ثبت می‌شود. برای هر معیار سطح بعد که هنوز احراز نشده، دست‌کم یک اقدام با مسئول و موعد برنامه‌ریزی می‌شود؛ اقدامی که شکافی را نمی‌بندد دلیل دیگری لازم دارد (الزام قانونی، ریسک یا درخواست مدیریت). گزارش فرآیند یک فصل تحلیل شکاف دارد: شکاف سطح، شکاف هر زیرفرآیند و اقدامات باز با مسئول، اولویت و پیشرفت.</p>",
+              "maturity, assessment, gap analysis, improvement",
+              "بلوغ، ارزیابی، تحلیل شکاف، بهبود",
+              ["ST-PROC-01", "ST-WI-03"]
+            ]
           ]
         }
       }

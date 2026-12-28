@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "WorkOrderStatusHistories", "key": "WorkOrderStatusHistoryId" },
-        "same": ["work-order", "to-status", "changed-by", "changed-date", "reason"],
         "columns": { "from-status": { "column": "FromStatus", "empty": "" } },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

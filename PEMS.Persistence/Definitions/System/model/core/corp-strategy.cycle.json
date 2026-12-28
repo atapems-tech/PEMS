@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "دوره‌ی برنامه‌ریزی", "en": "Planning cycle" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "cycle", "titleField": "title", "legacy": true },
+    "model": { "module": "corp-strategy", "slug": "cycle", "titleField": "title" },
     "menu": { "in": "corp-strategy", "order": 24, "key": "corp-strategy-cycle-link" },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },
@@ -162,7 +162,7 @@
             { "id": "factor", "component": "def:corp-strategy-factor-grid", "inputs": { "asked": "?f.cycleId={{params.id|url}}" } },
             {
               "id": "factor-new",
-              "blocks": [{ "href": "/f/corp-strategy-factor?cycleId={{params.id|url}}", "text": { "fa": "جدید: عامل SWOT", "en": "New: SWOT factor" } }]
+              "blocks": [{ "href": "/f/corp-strategy-factor?cycle={{params.id|url}}", "text": { "fa": "جدید: عامل SWOT", "en": "New: SWOT factor" } }]
             }
           ]
         }

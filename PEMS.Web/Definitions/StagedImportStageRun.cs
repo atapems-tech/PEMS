@@ -130,8 +130,8 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         return new Dictionary<string, object?>
         {
             // the profile (the stage action's own key) when given, else the target
-            ["profile-key"] = StagedImportProfile.BatchKey(p, target.KeptKey),
-            ["target-record-type"] = target.KeptKey,
+            ["profile-key"] = StagedImportProfile.BatchKey(p, target.Key),
+            ["target-record-type"] = target.Key,
             ["mapping-version"] = Str(p["mappingVersion"]) ?? "v1",
             ["parent-record-id"] = Str(p["parentField"]) is { } parent
                 && int.TryParse(invocation.Values.GetValueOrDefault(parent), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : null,

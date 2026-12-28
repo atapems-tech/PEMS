@@ -6,12 +6,7 @@
   "title": { "fa": "نتیجه‌ی پایبندی", "en": "Adherence result" },
   "description": { "en": "Adherence to a value per period, from the culture survey.", "fa": "پایبندی به یک ارزش در هر دوره، از نظرسنجی فرهنگ." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "adherence",
-      "titleField": "period",
-      "legacy": { "views": [{ "key": "productivity-adherences", "columns": { "valueIdName": "value" } }] }
-    },
+    "model": { "module": "productivity", "slug": "adherence", "titleField": "period" },
     "fields": [
       { "slug": "value", "type": "lookup", "title": { "en": "Value", "fa": "ارزش" }, "required": true, "target": "productivity.value" },
       { "slug": "period", "maxLength": 20, "required": true },

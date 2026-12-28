@@ -170,7 +170,7 @@ public sealed class ModuleSwitch
 }
 
 /// <summary>The runtime read side without the switched-off modules. A definition of such a module is "not found" (pages, forms, actions and data sources answer
-/// 404) and is left out of every list, so the menu, reference-data, permission-set, workflow and record-type appliers do not ship it.</summary>
+/// 404) and is left out of every list, so the menu, starting rows, permissions, flows and models do not ship it.</summary>
 public sealed class ModuleSwitchDefinitionStore(IDefinitionStore inner, ModuleSwitch modules) : IDefinitionStore
 {
     public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)

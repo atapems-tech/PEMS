@@ -100,7 +100,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
         RecordSets.CheckColumns(log["done"], "/log/done", EndRoots, errors);
         RecordSets.CheckColumns(log["failed"], "/log/failed", ["posted", "user", "run", "error"], errors);
         if (log["replayed"] is { } replayed) RecordSets.CheckExpression(replayed, "/log/replayed", ["log"], errors);
-        foreach (var name in new[] { "refused", "conflict" }) if (log[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/log/" + name, errors);
+        foreach (var name in new[] { "refused", "conflict" }) if (log[name] is { } text) DataSourceDefinitionPart.CheckLabel(text, "/log/" + name, errors);
     }
 
     private static IReadOnlyList<string> Counts(JsonObject one) => Str(one["count"]) is { Length: > 0 } name ? [name] : EntityJson.Names(one["count"]);
@@ -152,7 +152,11 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
                 if (target.Field(slug) is not { } field) return ActionOutcome.NotSetUp;
                 object? result;
                 try { result = Evaluate(expression, allowed, context); }
-                catch (ExpressionException) { return ActionOutcome.Refused(EngineText("engine.valueCouldNotWorkedOut", slug)); }
+                catch (ExpressionException broken)
+                {
+                    BrokenConditions.Told(broken);
+                    return ActionOutcome.Refused(EngineText("engine.valueCouldNotWorkedOut", slug));
+                }
                 var text = result is System.Collections.IEnumerable and not string ? RecordSets.TextOf(result) : RecordPosting.Text(result);
                 if (cut && field.Type == "text" && text is not null && field.MaxLength is { } max && text.Length > max) text = text[..max];
                 var value = RecordValues.Convert(field, text, invocation.UserName);

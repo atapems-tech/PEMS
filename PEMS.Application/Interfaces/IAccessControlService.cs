@@ -10,8 +10,7 @@ public interface IAccessControlService
     /// می‌شود.</summary>
     Task<AccessDecision> AuthorizeAsync(AccessControlRequest request);
 
-    /// <summary>تصمیم فقط بر اساس فهرست نقش (بدون Scope/SoD/انقضا/ثبت Audit) - صرفاً برای سازگاری رفتاری با HasPermissionAsync/HasActionAsync موجود که امروز
-    /// فقط لیست نقش در اختیار دارند، نه UserId.</summary>
+    /// <summary>تصمیم فقط بر اساس فهرست نقش (بدون Scope/SoD/انقضا/ثبت Audit) - برای HasPermissionAsync که فقط فهرست نقش را دارد، نه UserId.</summary>
     Task<AccessDecision> AuthorizeForRolesAsync(IEnumerable<string> roles, string resourceName, string actionName);
 
     /// <summary>The same decision on many permissions at once, in the order given.</summary>

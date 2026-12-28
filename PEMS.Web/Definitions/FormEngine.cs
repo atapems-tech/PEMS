@@ -62,7 +62,7 @@ public static partial class FormEngine
     {
         if (string.IsNullOrWhiteSpace(expression)) return whenBroken;
         try { return ExpressionCompiler.Compile(expression, ExpressionRoots).EvaluateCondition(ctx); }
-        catch (ExpressionException) { return whenBroken; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return whenBroken; }
     }
 
     // ---- conditions

@@ -461,19 +461,11 @@
           }
         }
       },
-      "route": "uoms",
       "template": "entity-list",
       "title": {
         "en": "Units of measure",
         "fa": "واحدهای اندازه‌گیری"
       }
-    },
-    "redirect /uoms": {
-      "declared": "/p/uoms",
-      "definition": "uoms",
-      "goesTo": "/p/uoms",
-      "kind": "redirect",
-      "sample": "/uoms"
     }
   },
   "appliers": {},

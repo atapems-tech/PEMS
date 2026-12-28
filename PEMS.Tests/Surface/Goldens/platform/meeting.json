@@ -355,11 +355,11 @@
         "relatedId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Meeting id",
-            "fa": "شناسه‌ی جلسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -470,11 +470,11 @@
         "relatedId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Meeting id",
-            "fa": "شناسه‌ی جلسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1097,11 +1097,11 @@
         "meetingId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Meeting id",
-            "fa": "شناسه‌ی جلسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1161,11 +1161,11 @@
         "meetingId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Meeting id",
-            "fa": "شناسه‌ی جلسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1202,11 +1202,11 @@
         "meetingId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Meeting id",
-            "fa": "شناسه‌ی جلسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1293,11 +1293,11 @@
         "meetingId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Meeting id",
-            "fa": "شناسه‌ی جلسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1886,7 +1886,7 @@
               "key": "minutesNotes",
               "label": {
                 "en": "Minutes",
-                "fa": "صورتجلسه"
+                "fa": "صورت‌جلسه"
               },
               "wide": true
             },
@@ -1924,18 +1924,10 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "meeting-details",
       "title": {
         "en": "Meeting",
         "fa": "جلسه"
       }
-    },
-    "redirect /meeting-details": {
-      "declared": "/p/meeting-details",
-      "definition": "meeting-details",
-      "goesTo": "/p/meeting-details",
-      "kind": "redirect",
-      "sample": "/meeting-details"
     }
   },
   "appliers": {},

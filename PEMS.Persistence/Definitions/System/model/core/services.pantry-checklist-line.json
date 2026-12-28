@@ -5,15 +5,7 @@
   "version": 1,
   "title": { "fa": "مورد چک‌لیست آبدارخانه", "en": "Pantry checklist item" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "pantry-checklist-line",
-      "titleField": "remarks",
-      "legacy": {
-        "choices": [{ "column": "frequencyId", "field": "frequency", "recordType": "services-frequency", "value": "code" }],
-        "views": [{ "key": "services-pantry-checklist-line", "columns": { "itemName": "item", "frequencyName": "frequency" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "pantry-checklist-line", "titleField": "remarks" },
     "fields": [
       { "slug": "checklist", "type": "lookup", "title": { "fa": "چک‌لیست آبدارخانه", "en": "Pantry checklist" }, "required": true, "target": "services.pantry-checklist" },
       { "slug": "item", "type": "lookup", "title": { "fa": "مورد خدمت", "en": "Service item" }, "required": true, "target": "services.pantry-item" },
@@ -87,12 +79,6 @@
         "description": null,
         "redirectBack": true,
         "required": ["frequency", "rating"]
-      },
-      "services.pantry-checklist-line.delete": {
-        "title": { "fa": "حذف ردیف: مورد چک‌لیست آبدارخانه", "en": "Delete a row: Pantry checklist item" },
-        "description": null,
-        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
-        "redirectBack": true
       },
       "services.pantry-checklist-line.edit": {
         "title": { "fa": "ویرایش ردیف: مورد چک‌لیست آبدارخانه", "en": "Edit a row: Pantry checklist item" },

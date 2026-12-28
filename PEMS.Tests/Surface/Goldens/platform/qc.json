@@ -961,7 +961,7 @@
         "label": "package-number",
         "model": "quality.itp",
         "order": "-created-at",
-        "recordType": "core.procurement-package"
+        "recordType": "supply.procurement-package"
       },
       "permission": "Inspection.View",
       "provider": "record-options",
@@ -1162,7 +1162,7 @@
           "kind": "select",
           "label": {
             "en": "Inspection category",
-            "fa": "دسته بازرسی"
+            "fa": "نوع بازرسی"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1358,7 +1358,7 @@
           "kind": "select",
           "label": {
             "en": "Inspection category",
-            "fa": "دسته بازرسی"
+            "fa": "نوع بازرسی"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1494,11 +1494,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1534,11 +1534,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2079,7 +2079,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 2000,
@@ -2125,11 +2125,11 @@
         "lineItemId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Line item id",
-            "fa": "شناسه ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2197,7 +2197,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 2000,
@@ -2243,11 +2243,11 @@
         "lineItemId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Line item id",
-            "fa": "شناسه ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2375,11 +2375,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2482,11 +2482,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2522,11 +2522,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2562,11 +2562,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3048,11 +3048,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3192,11 +3192,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3583,7 +3583,7 @@
               "filterable": true,
               "header": {
                 "en": "Closed",
-                "fa": "بسته‌شدن"
+                "fa": "تاریخ بستن"
               },
               "hidden": false,
               "hideZero": false,
@@ -3668,7 +3668,7 @@
               "filterable": true,
               "header": {
                 "en": "Raised",
-                "fa": "ثبت"
+                "fa": "تاریخ ثبت"
               },
               "hidden": false,
               "hideZero": false,
@@ -3722,7 +3722,6 @@
         }
       },
       "permission": "Inspection.View",
-      "route": "qc",
       "title": {
         "en": "QC / QA",
         "fa": "کنترل کیفیت / تضمین کیفیت"
@@ -3888,7 +3887,7 @@
               "filterable": true,
               "header": {
                 "en": "Notified",
-                "fa": "اعلان"
+                "fa": "تاریخ اعلان"
               },
               "hidden": false,
               "hideZero": false,
@@ -4097,7 +4096,7 @@
               "filterable": true,
               "header": {
                 "en": "Notified",
-                "fa": "اعلان"
+                "fa": "تاریخ اعلان"
               },
               "hidden": false,
               "hideZero": false,
@@ -4189,7 +4188,7 @@
               "key": "approvedDate",
               "label": {
                 "en": "Approved",
-                "fa": "تأیید"
+                "fa": "تاریخ تأیید"
               },
               "type": "date"
             },
@@ -4274,7 +4273,6 @@
         "Instance \"actions\": the record cannot be read here.": true,
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "qc-itp-details",
       "title": {
         "en": "ITP details",
         "fa": "جزئیات ITP"
@@ -4469,7 +4467,6 @@
         }
       },
       "permission": "Inspection.View",
-      "route": "qc-itps",
       "template": "entity-list",
       "title": {
         "en": "Inspection and test plans",
@@ -4750,7 +4747,6 @@
         }
       },
       "permission": "Inspection.View",
-      "route": "qc-kpi",
       "title": {
         "en": "QC KPI report",
         "fa": "گزارش KPI کیفیت"
@@ -4797,7 +4793,7 @@
               "key": "closedDate",
               "label": {
                 "en": "Closed",
-                "fa": "بسته‌شدن"
+                "fa": "تاریخ بستن"
               },
               "type": "date"
             },
@@ -4835,7 +4831,7 @@
               "key": "dispositionedDate",
               "label": {
                 "en": "Dispositioned",
-                "fa": "تعیین تکلیف"
+                "fa": "تاریخ تعیین تکلیف"
               },
               "type": "date"
             },
@@ -4872,7 +4868,7 @@
               "key": "raisedDate",
               "label": {
                 "en": "Raised",
-                "fa": "ثبت"
+                "fa": "تاریخ ثبت"
               },
               "type": "date"
             },
@@ -4906,7 +4902,6 @@
         "Instance \"actions\": the record cannot be read here.": true,
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "qc-ncr-details",
       "title": {
         "en": "NCR details",
         "fa": "جزئیات NCR"
@@ -4969,7 +4964,7 @@
               "filterable": true,
               "header": {
                 "en": "Closed",
-                "fa": "بسته‌شدن"
+                "fa": "تاریخ بستن"
               },
               "hidden": false,
               "hideZero": false,
@@ -5054,7 +5049,7 @@
               "filterable": true,
               "header": {
                 "en": "Raised",
-                "fa": "ثبت"
+                "fa": "تاریخ ثبت"
               },
               "hidden": false,
               "hideZero": false,
@@ -5119,103 +5114,11 @@
         }
       },
       "permission": "Inspection.View",
-      "route": "qc-ncrs",
       "template": "entity-list",
       "title": {
         "en": "Non-conformance reports",
         "fa": "گزارش‌های عدم انطباق"
       }
-    },
-    "redirect /QC/ItpCreate": {
-      "declared": "/f/qc-itp-create",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/qc-itp-create",
-      "kind": "redirect",
-      "sample": "/QC/ItpCreate"
-    },
-    "redirect /QC/ItpDetails/{id}": {
-      "declared": "/p/qc-itp-details?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/qc-itp-details?id=1",
-      "kind": "redirect",
-      "sample": "/QC/ItpDetails/1"
-    },
-    "redirect /QC/ItpIndex": {
-      "declared": "/p/qc-itps",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/qc-itps",
-      "kind": "redirect",
-      "sample": "/QC/ItpIndex"
-    },
-    "redirect /QC/Kpi": {
-      "declared": "/p/qc-kpi",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/qc-kpi",
-      "kind": "redirect",
-      "sample": "/QC/Kpi"
-    },
-    "redirect /QC/NcrCreate": {
-      "declared": "/f/qc-ncr-create",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/qc-ncr-create",
-      "kind": "redirect",
-      "sample": "/QC/NcrCreate"
-    },
-    "redirect /QC/NcrDetails/{id}": {
-      "declared": "/p/qc-ncr-details?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/qc-ncr-details?id=1",
-      "kind": "redirect",
-      "sample": "/QC/NcrDetails/1"
-    },
-    "redirect /QC/NcrIndex": {
-      "declared": "/p/qc-ncrs",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/qc-ncrs",
-      "kind": "redirect",
-      "sample": "/QC/NcrIndex"
-    },
-    "redirect /qc": {
-      "declared": "/p/qc",
-      "definition": "qc",
-      "goesTo": "/p/qc",
-      "kind": "redirect",
-      "sample": "/qc"
-    },
-    "redirect /qc-itp-details": {
-      "declared": "/p/qc-itp-details",
-      "definition": "qc-itp-details",
-      "goesTo": "/p/qc-itp-details",
-      "kind": "redirect",
-      "sample": "/qc-itp-details"
-    },
-    "redirect /qc-itps": {
-      "declared": "/p/qc-itps",
-      "definition": "qc-itps",
-      "goesTo": "/p/qc-itps",
-      "kind": "redirect",
-      "sample": "/qc-itps"
-    },
-    "redirect /qc-kpi": {
-      "declared": "/p/qc-kpi",
-      "definition": "qc-kpi",
-      "goesTo": "/p/qc-kpi",
-      "kind": "redirect",
-      "sample": "/qc-kpi"
-    },
-    "redirect /qc-ncr-details": {
-      "declared": "/p/qc-ncr-details",
-      "definition": "qc-ncr-details",
-      "goesTo": "/p/qc-ncr-details",
-      "kind": "redirect",
-      "sample": "/qc-ncr-details"
-    },
-    "redirect /qc-ncrs": {
-      "declared": "/p/qc-ncrs",
-      "definition": "qc-ncrs",
-      "goesTo": "/p/qc-ncrs",
-      "kind": "redirect",
-      "sample": "/qc-ncrs"
     }
   },
   "appliers": {},

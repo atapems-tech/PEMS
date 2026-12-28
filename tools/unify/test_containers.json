@@ -9,8 +9,7 @@
       "flow": {
         "module": "Shop",
         "context": "ShopOrder",
-        "name": "Approval",
-        "origin": { "kind": "workflow", "key": "shop-approval", "props": ["module", "context", "name", "stages", "transitions"] }
+        "name": "Approval"
       },
       "statuses": [{ "key": "check", "name": "Check", "nameFa": "بررسی" }],
       "transitions": [{ "from": null, "to": "check", "action": "Start" }],
@@ -24,7 +23,7 @@
     "version": 1,
     "title": { "en": "shop.line", "fa": "ع shop.line" },
     "payload": {
-      "flow": { "slug": "line", "model": "line", "origin": { "kind": "workflow", "key": "shop.line", "props": ["slug", "model", "statuses", "transitions", "legacy"] } },
+      "flow": { "slug": "line", "model": "line" },
       "statuses": [{ "slug": "open", "title": { "en": "Open", "fa": "باز" }, "initial": true }],
       "transitions": [],
       "legacy": { "workflow": "shop-line", "recordType": "shop-line-old", "stages": {} }
@@ -40,8 +39,7 @@
       "flow": {
         "module": "Shop",
         "context": "Line",
-        "name": "Line",
-        "origin": { "kind": "workflow", "key": "shop-line", "props": ["module", "context", "name", "stages", "transitions"] }
+        "name": "Line"
       },
       "statuses": [],
       "transitions": [],
@@ -58,10 +56,7 @@
       "model": {
         "module": "shop",
         "slug": "line",
-        "titleField": "name",
-        "legacy": { "recordType": "shop-line-old" },
-        "workflow": "line",
-        "origin": { "kind": "model", "key": "shop.line", "props": ["titleField", "fields", "legacy", "workflow", "indexes", "rights"] }
+        "titleField": "name"
       },
       "storage": { "indexes": [["name"]] },
       "fields": [{ "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" } }],
@@ -78,29 +73,19 @@
       "model": {
         "module": "shop",
         "slug": "order",
-        "titleField": "code",
-        "legacy": { "recordType": "shop-order" },
-        "origin": { "kind": "record-type", "key": "shop-order", "props": ["titleField", "fields", "permissions", "listPage", "unique", "rules", "defaults"] }
+        "titleField": "code"
       },
       "fields": [{ "name": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "workflow": "shop-approval" }],
       "rules": { "unique": [["code"]], "validation": [{ "when": "x", "message": { "en": "m", "fa": "پ" } }] },
       "access": { "permissions": { "read": "Shop.View", "create": "Shop.Sell", "edit": "Shop.Sell", "delete": "Shop.Admin" } },
       "list": { "page": "/p/shop-orders" },
       "defaults": { "code": "A" },
-      "seed": {
-        "shop-reference-data": {
-          "version": 1,
-          "title": { "en": "shop-reference-data", "fa": "ع shop-reference-data" },
-          "payload": { "lists": [{ "key": "a", "list": "a", "recordType": "shop-order", "owner": "x", "rows": [] }] }
-        }
-      },
       "pages": {
         "shop-orders": {
           "version": 1,
           "title": { "en": "shop-orders", "fa": "ع shop-orders" },
           "payload": {
             "layout": "x",
-            "route": "shop-orders",
             "regions": { "content": [{ "inputs": { "url": "/d/shop-order-grid", "actions": [{ "url": "/f/shop-order/{id}" }] } }] }
           }
         }
@@ -132,11 +117,7 @@
       "fa": "آنچه به هیچ ماژول جداگانه‌ای تعلق ندارد: تعریف‌های مشترک سامانه، با کلیدهای قدیمی‌شان."
     },
     "payload": {
-      "module": { "slug": "core" },
-      "contents": { "screens": ["core.misc-page"] },
-      "routes": {
-        "legacy-redirects": { "version": 1, "title": { "en": "legacy-redirects", "fa": "ع legacy-redirects" }, "payload": { "routes": [{ "pattern": "p/old", "target": "/new" }] } }
-      }
+      "module": { "slug": "core" }
     }
   },
   "module/core/misc.json": {
@@ -161,12 +142,7 @@
     "version": 1,
     "title": { "en": "shop", "fa": "ع shop" },
     "payload": {
-      "module": { "slug": "shop", "enabled": true, "order": 5, "origin": { "kind": "module", "key": "shop", "props": ["enabled", "order"] } },
-      "contents": {
-        "models": ["shop.line", "shop.order"],
-        "flows": ["shop.approval", "shop.line", "shop.shop-line"],
-        "screens": ["shop.board", "shop.line.list", "shop.report", "shop.wall"]
-      },
+      "module": { "slug": "shop", "enabled": true, "order": 5 },
       "menu": {
         "rule": "Perm:Shop.View",
         "order": 10,
@@ -202,12 +178,12 @@
     "version": 1,
     "title": { "en": "misc-page", "fa": "ع misc-page" },
     "payload": {
-      "screen": { "module": "core", "slug": "misc-page", "origin": { "kind": "page", "key": "misc-page" } },
+      "screen": { "module": "core", "slug": "misc-page" },
       "pages": {
         "misc-page": {
           "version": 1,
           "title": { "en": "misc-page", "fa": "ع misc-page" },
-          "payload": { "layout": "x", "route": "misc-page", "regions": { "content": [{ "inputs": { "url": "/f/misc-form" } }] } }
+          "payload": { "layout": "x", "regions": { "content": [{ "inputs": { "url": "/f/misc-form" } }] } }
         }
       },
       "forms": {
@@ -229,12 +205,12 @@
     "version": 1,
     "title": { "en": "shop-board", "fa": "ع shop-board" },
     "payload": {
-      "screen": { "module": "shop", "slug": "board", "origin": { "kind": "page", "key": "shop-board" } },
+      "screen": { "module": "shop", "slug": "board" },
       "pages": {
         "shop-board": {
           "version": 1,
           "title": { "en": "shop-board", "fa": "ع shop-board" },
-          "payload": { "layout": "x", "route": "shop-board", "regions": { "content": [{ "inputs": { "url": "/d/shop-shared" } }] } }
+          "payload": { "layout": "x", "regions": { "content": [{ "inputs": { "url": "/d/shop-shared" } }] } }
         }
       }
     }
@@ -246,7 +222,7 @@
     "version": 1,
     "title": { "en": "shop.line.list", "fa": "ع shop.line.list" },
     "payload": {
-      "screen": { "module": "shop", "slug": "line.list", "purpose": "list", "sort": "name", "origin": { "kind": "screen", "key": "shop.line.list", "props": ["purpose", "sort"] } }
+      "screen": { "module": "shop", "slug": "line.list", "purpose": "list", "sort": "name" }
     }
   },
   "screen/core/shop.report.json": {
@@ -256,12 +232,12 @@
     "version": 1,
     "title": { "en": "shop-report", "fa": "ع shop-report" },
     "payload": {
-      "screen": { "module": "shop", "slug": "report", "origin": { "kind": "page", "key": "shop-report" } },
+      "screen": { "module": "shop", "slug": "report" },
       "pages": {
         "shop-report": {
           "version": 1,
           "title": { "en": "shop-report", "fa": "ع shop-report" },
-          "payload": { "layout": "x", "route": "shop-report", "regions": { "content": [{ "inputs": { "url": "/d/shop-report-src?x=1" } }] } }
+          "payload": { "layout": "x", "regions": { "content": [{ "inputs": { "url": "/d/shop-report-src?x=1" } }] } }
         }
       },
       "sources": {
@@ -280,12 +256,12 @@
     "version": 1,
     "title": { "en": "shop-wall", "fa": "ع shop-wall" },
     "payload": {
-      "screen": { "module": "shop", "slug": "wall", "origin": { "kind": "page", "key": "shop-wall" } },
+      "screen": { "module": "shop", "slug": "wall" },
       "pages": {
         "shop-wall": {
           "version": 1,
           "title": { "en": "shop-wall", "fa": "ع shop-wall" },
-          "payload": { "layout": "x", "route": "shop-wall", "regions": { "content": [{ "inputs": { "url": "/d/shop-shared" } }] } }
+          "payload": { "layout": "x", "regions": { "content": [{ "inputs": { "url": "/d/shop-shared" } }] } }
         }
       }
     }

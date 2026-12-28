@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "CommodityGroupResponsible",
         "table": { "name": "CommodityGroupResponsibles", "key": "CommodityGroupResponsibleId" },
-        "same": ["responsibility-key", "commodity-group", "position", "employee", "priority", "valid-from", "valid-to"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       },
@@ -164,7 +163,7 @@
           "handler": "record.delete",
           "deactivate": true
         },
-        "fields": [{ "name": "id", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }],
+        "record": "id",
         "columns": 1
       }
     }

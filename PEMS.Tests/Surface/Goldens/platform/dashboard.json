@@ -787,18 +787,10 @@
           }
         }
       },
-      "route": "dashboard-settings",
       "title": {
         "en": "Customize dashboard",
         "fa": "سفارشی‌سازی داشبورد"
       }
-    },
-    "redirect /dashboard-settings": {
-      "declared": "/p/dashboard-settings",
-      "definition": "dashboard-settings",
-      "goesTo": "/p/dashboard-settings",
-      "kind": "redirect",
-      "sample": "/dashboard-settings"
     }
   },
   "appliers": {},

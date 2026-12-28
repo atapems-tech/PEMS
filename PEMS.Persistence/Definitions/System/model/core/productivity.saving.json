@@ -9,33 +9,7 @@
     "fa": "برآورد صرفه و تأیید مالی، یک مدل برای پروژه‌های بهبود و پیشنهادهای کارکنان (فرم F15)."
   },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "saving",
-      "titleField": "code",
-      "workflow": "saving",
-      "legacy": {
-        "choices": [
-          { "column": "sourceKind", "field": "source-kind", "recordType": "productivity-option", "value": "code" },
-          { "column": "savingType", "field": "saving-type", "recordType": "productivity-option", "value": "code" },
-          { "column": "financeResult", "field": "finance-result", "recordType": "productivity-option", "value": "code" }
-        ],
-        "views": [
-          {
-            "key": "productivity-savings",
-            "columns": {
-              "sourceKindName": "source-kind",
-              "sourceKind": "source-kind",
-              "projectIdName": "project",
-              "savingTypeName": "saving-type",
-              "savingType": "saving-type",
-              "financeResultName": "finance-result",
-              "financeResult": "finance-result"
-            }
-          }
-        ]
-      }
-    },
+    "model": { "module": "productivity", "slug": "saving", "titleField": "code" },
     "menu": { "in": "productivity", "order": 10, "key": "productivity-savings", "title": { "en": "Saving estimates", "fa": "برآوردهای صرفه" } },
     "fields": [
       { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "SV-{jyyyy}-{seq:3}" },

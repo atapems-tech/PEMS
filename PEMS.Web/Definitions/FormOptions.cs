@@ -85,9 +85,7 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
                 Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(inline.ToJsonString()))));
         if (published is null) return (OptionsAccess.Missing, null, null, null);
         var root = (JsonObject)JsonNode.Parse(published.PayloadJson)!;
-        // a deny stored for the choice list it replaced counts too
-        (string Kind, string Key)? former = inline is null && await ConvertedKeys.OptionsBeforeAsync(store, key, ct) is { } old ? ("data-source", old) : null;
-        if (!await access.CanOpenAsync(("data-source", key), former, Str(root["permission"]), request.Roles, ct) || !DefinitionRoles.Allow(root, request.Roles))
+        if (!await access.CanOpenAsync("data-source", key, Str(root["permission"]), request.Roles, ct) || !DefinitionRoles.Allow(root, request.Roles))
             return (OptionsAccess.Forbidden, published, root, null);
         if (Str(root["kind"]) == "grid") return (OptionsAccess.NotOptions, published, root, null);
         if (Str(root["kind"]) == "static") return (OptionsAccess.Allowed, published, root, null);

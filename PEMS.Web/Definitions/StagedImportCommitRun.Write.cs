@@ -35,29 +35,33 @@ internal sealed partial class StagedImportCommitRun
         }
         var values = Converted(payload, target);
         var (creates, lines) = StagedImportRelations.Split(_lookups, StagedImportCommit.StagedRow.CreatesOf(row.Resolved));
-        return await WholeAsync(row, creates is not null, async () =>
-        {
-            if (await EnsureAsync(target, _lookups, creates, values, null) is { } notEnsured) return notEnsured;
-            var linked = new Dictionary<string, object?>(StringComparer.Ordinal);
-            if (await RowLinksAsync(payload, values, linked) is { } notLinked) return notLinked;
-            foreach (var (field, key) in linked) values[field] = key;
-            await ParentAsync(row, parentRowId, values);
-            await StagedImportUse.TakenAsync(_db, target, _taken, values, n => n == StagedImportUse.StagedId ? row.Id : Filled(values, payload, n), ct);
-            if (_fill is not null && await _fill.ApplyAsync(target, values, _user, ct) is { } notFilled) return notFilled;
-            // The record write pipeline of a form (defaults, compute, required, rules, unique, numbering, history), in this commit's transaction; the rollups
-            // once at the end
-            if (await RecordWrites.CreateRowAsync(services, _db, target, values, _user, invocation.Roles, null, _flow, StagedImportRuns.RuleSet(p),
-                rollups: false, ct) is { } refused) return StagedImportRuns.Reason(refused);
-            var id = Number(values["id"]);
-            if (await WriteGroupsAsync(payload, id, values, update: false) is { } notWritten) return notWritten;
-            if (await PostAsync(row, payload, id, values) is { } notPosted) return notPosted;
-            Written(row, id, lines);
-            Held(row.Key);
-            if (_uses && row.Key.Length > 0) _usedIds[row.Key] = id;
-            _unit.Created++;
-            _unit.Written.Add(values);
-            return null;
-        });
+        return await WholeAsync(row, creates is not null, () => NewRecordAsync(row, payload, values, creates, lines, parentRowId));
+    }
+
+    // the new record of a line, what is made before it and what is written with it
+    private async Task<TranslatableText?> NewRecordAsync(Row row, JsonObject payload, Dictionary<string, object?> values,
+        IReadOnlyDictionary<string, string>? creates, IReadOnlyDictionary<string, string> lines, int? parentRowId)
+    {
+        if (await EnsureAsync(target, _lookups, creates, values, null) is { } notEnsured) return notEnsured;
+        var linked = new Dictionary<string, object?>(StringComparer.Ordinal);
+        if (await RowLinksAsync(payload, values, linked) is { } notLinked) return notLinked;
+        foreach (var (field, key) in linked) values[field] = key;
+        await ParentAsync(row, parentRowId, values);
+        await StagedImportUse.TakenAsync(_db, target, _taken, values, n => n == StagedImportUse.StagedId ? row.Id : Filled(values, payload, n), ct);
+        if (_fill is not null && await _fill.ApplyAsync(target, values, _user, ct) is { } notFilled) return notFilled;
+        // The record write pipeline of a form (defaults, compute, required, rules, unique, numbering, history), in this commit's transaction; the rollups
+        // once at the end
+        if (await RecordWrites.CreateRowAsync(services, _db, target, values, _user, invocation.Roles, null, _flow, StagedImportRuns.RuleSet(p),
+            rollups: false, ct) is { } refused) return StagedImportRuns.Reason(refused);
+        var id = Number(values["id"]);
+        if (await WriteGroupsAsync(payload, id, values, update: false) is { } notWritten) return notWritten;
+        if (await PostAsync(row, payload, id, values) is { } notPosted) return notPosted;
+        Written(row, id, lines);
+        Held(row.Key);
+        if (_uses && row.Key.Length > 0) _usedIds[row.Key] = id;
+        _unit.Created++;
+        _unit.Written.Add(values);
+        return null;
     }
 
     /// <summary>Commits a line against the record <paramref name="recordId"/>: the one of its key the commit found, else the one the stage matched; a record

@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "WorkItemType",
         "table": { "name": "WorkItemTypes", "key": "WorkItemTypeId" },
-        "same": ["work-space", "name", "name-fa", "icon", "is-subtask", "sort-order"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -102,8 +101,8 @@
           ],
           "unique": [{ "fields": ["work-space", "name"], "message": { "fa": "این نام در فضا وجود دارد.", "en": "This name already exists in the space." } }]
         },
+        "record": "work-space",
         "fields": [
-          { "use": "tasks.space-id" },
           "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
           { "field": "icon", "label": { "en": "Icon", "fa": "آیکون" }, "required": true, "default": "bi-check2-square", "pattern": "^bi-[a-z0-9-]+$", "maxLength": null },
@@ -119,11 +118,8 @@
           "redirect": "/p/task-admin-space?id={workSpaceId}",
           "steps": [{ "as": "type", "handler": "record.update", "id": "field:typeId", "writes": ["is-active"] }]
         },
-        "fields": [
-          { "use": "tasks.space-id" },
-          { "name": "typeId", "label": { "en": "Type id", "fa": "شناسه نوع" }, "kind": "number", "required": true },
-          { "name": "isActive", "kind": "checkbox" }
-        ]
+        "record": ["work-space", "typeId"],
+        "fields": [{ "name": "isActive", "kind": "checkbox" }]
       }
     }
   }

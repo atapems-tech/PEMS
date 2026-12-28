@@ -10433,167 +10433,6 @@
     "PUT /api/survey/questionnaire/{id}": {
       "kind": "api",
       "runs": "/a/survey.questionnaire.save"
-    },
-    "redirect /f/survey-answer-edit/{id}": {
-      "declared": "/survey/answer/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/answer/1/edit",
-      "kind": "redirect",
-      "sample": "/f/survey-answer-edit/1"
-    },
-    "redirect /f/survey-campaign": {
-      "declared": "/survey/campaign/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/campaign/new",
-      "kind": "redirect",
-      "sample": "/f/survey-campaign"
-    },
-    "redirect /f/survey-campaign/{id}": {
-      "declared": "/survey/campaign/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/campaign/1/edit",
-      "kind": "redirect",
-      "sample": "/f/survey-campaign/1"
-    },
-    "redirect /f/survey-question": {
-      "declared": "/survey/question/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/question/new",
-      "kind": "redirect",
-      "sample": "/f/survey-question"
-    },
-    "redirect /f/survey-question/{id}": {
-      "declared": "/survey/question/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/question/1/edit",
-      "kind": "redirect",
-      "sample": "/f/survey-question/1"
-    },
-    "redirect /f/survey-question?questionnaireId={questionnaireId}": {
-      "declared": "/survey/question/new?questionnaire={questionnaireId}",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/question/new?questionnaire=1",
-      "kind": "redirect",
-      "sample": "/f/survey-question?questionnaireId=1"
-    },
-    "redirect /f/survey-questionnaire": {
-      "declared": "/survey/questionnaire/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/questionnaire/new",
-      "kind": "redirect",
-      "sample": "/f/survey-questionnaire"
-    },
-    "redirect /f/survey-questionnaire/{id}": {
-      "declared": "/survey/questionnaire/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/questionnaire/1/edit",
-      "kind": "redirect",
-      "sample": "/f/survey-questionnaire/1"
-    },
-    "redirect /f/survey-response-create": {
-      "declared": "/survey/response/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/response/new",
-      "kind": "redirect",
-      "sample": "/f/survey-response-create"
-    },
-    "redirect /p/survey-campaign": {
-      "declared": "/survey/campaign",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/campaign",
-      "kind": "redirect",
-      "sample": "/p/survey-campaign"
-    },
-    "redirect /p/survey-campaign-details?id={id}": {
-      "declared": "/survey/campaign/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/campaign/1",
-      "kind": "redirect",
-      "sample": "/p/survey-campaign-details?id=1"
-    },
-    "redirect /p/survey-questionnaire": {
-      "declared": "/survey/questionnaire",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/questionnaire",
-      "kind": "redirect",
-      "sample": "/p/survey-questionnaire"
-    },
-    "redirect /p/survey-questionnaire-details?id={id}": {
-      "declared": "/survey/questionnaire/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/questionnaire/1",
-      "kind": "redirect",
-      "sample": "/p/survey-questionnaire-details?id=1"
-    },
-    "redirect /p/survey-response": {
-      "declared": "/survey/response",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/response",
-      "kind": "redirect",
-      "sample": "/p/survey-response"
-    },
-    "redirect /p/survey-response-details?id={id}": {
-      "declared": "/survey/response/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/response/1",
-      "kind": "redirect",
-      "sample": "/p/survey-response-details?id=1"
-    },
-    "redirect /p/survey-results": {
-      "declared": "/survey/results",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/results",
-      "kind": "redirect",
-      "sample": "/p/survey-results"
-    },
-    "redirect /survey-campaign": {
-      "declared": "/survey/campaign",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/campaign",
-      "kind": "redirect",
-      "sample": "/survey-campaign"
-    },
-    "redirect /survey-campaign-details?id={id}": {
-      "declared": "/survey/campaign/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/campaign/1",
-      "kind": "redirect",
-      "sample": "/survey-campaign-details?id=1"
-    },
-    "redirect /survey-questionnaire": {
-      "declared": "/survey/questionnaire",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/questionnaire",
-      "kind": "redirect",
-      "sample": "/survey-questionnaire"
-    },
-    "redirect /survey-questionnaire-details?id={id}": {
-      "declared": "/survey/questionnaire/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/questionnaire/1",
-      "kind": "redirect",
-      "sample": "/survey-questionnaire-details?id=1"
-    },
-    "redirect /survey-response": {
-      "declared": "/survey/response",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/response",
-      "kind": "redirect",
-      "sample": "/survey-response"
-    },
-    "redirect /survey-response-details?id={id}": {
-      "declared": "/survey/response/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/response/1",
-      "kind": "redirect",
-      "sample": "/survey-response-details?id=1"
-    },
-    "redirect /survey-results": {
-      "declared": "/survey/results",
-      "definition": "legacy-redirects",
-      "goesTo": "/survey/results",
-      "kind": "redirect",
-      "sample": "/survey-results"
     }
   },
   "appliers": {},
@@ -10655,17 +10494,17 @@
   "facts": {
     "flows": {},
     "records": {
-      "survey-answer": {
+      "survey.answer": {
         "fields": {
-          "answeredWeight": {
+          "answered-weight": {
             "formula": "if(values.rating == null, null, coalesce(values.weight, 1))"
           },
-          "campaignId": {},
+          "campaign": {},
           "comment": {},
-          "groupName": {},
-          "groupNameFa": {},
-          "itemOrder": {},
-          "kindId": {
+          "group-name": {},
+          "group-name-fa": {},
+          "item-order": {},
+          "kind": {
             "choices": [
               "rating",
               "text"
@@ -10674,16 +10513,16 @@
           "pct": {
             "formula": "if(values.rating == null, null, round(values.rating * 100 / coalesce(values['scale-max'], 5), 1))"
           },
-          "questionId": {},
-          "questionnaireId": {},
+          "question": {},
+          "questionnaire": {},
           "rating": {},
           "respondent": {
             "default": "$user"
           },
-          "responseId": {},
-          "scaleMax": {},
+          "response": {},
+          "scale-max": {},
           "weight": {},
-          "weightedScore": {
+          "weighted-score": {
             "formula": "if(values.rating == null, null, round(values.rating * 100 / coalesce(values['scale-max'], 5), 1) * coalesce(values.weight, 1))"
           }
         },
@@ -10757,17 +10596,17 @@
           "edit": "survey.answer.write"
         }
       },
-      "survey-campaign": {
+      "survey.campaign": {
         "afterSave": "list",
         "fields": {
           "audience": {},
-          "closeDate": {},
+          "close-date": {},
           "note": {},
-          "openDate": {},
+          "open-date": {},
           "period": {},
-          "questionnaireId": {},
+          "questionnaire": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "survey.campaign.read"
@@ -10793,24 +10632,24 @@
           "edit": "survey.campaign.write"
         }
       },
-      "survey-campaign-question": {
+      "survey.campaign-question": {
         "fields": {
-          "campaignId": {},
-          "groupName": {},
-          "groupNameFa": {},
-          "itemOrder": {},
-          "kindId": {
+          "campaign": {},
+          "group-name": {},
+          "group-name-fa": {},
+          "item-order": {},
+          "kind": {
             "choices": [
               "rating",
               "text"
             ]
           },
-          "questionnaireId": {},
-          "scaleMax": {
+          "questionnaire": {},
+          "scale-max": {
             "default": 5
           },
           "text": {},
-          "textFa": {},
+          "text-fa": {},
           "weight": {
             "default": 1
           }
@@ -10824,23 +10663,23 @@
           "edit": "survey.campaign-question.write"
         }
       },
-      "survey-question": {
+      "survey.question": {
         "fields": {
-          "groupName": {},
-          "groupNameFa": {},
-          "itemOrder": {},
-          "kindId": {
+          "group-name": {},
+          "group-name-fa": {},
+          "item-order": {},
+          "kind": {
             "choices": [
               "rating",
               "text"
             ]
           },
-          "questionnaireId": {},
-          "scaleMax": {
+          "questionnaire": {},
+          "scale-max": {
             "default": 5
           },
           "text": {},
-          "textFa": {},
+          "text-fa": {},
           "weight": {
             "default": 1
           }
@@ -10854,13 +10693,13 @@
           "edit": "survey.question.write"
         }
       },
-      "survey-questionnaire": {
+      "survey.questionnaire": {
         "afterSave": "list",
         "fields": {
           "description": {},
-          "descriptionFa": {},
+          "description-fa": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "survey.questionnaire.read"
@@ -10871,14 +10710,14 @@
           "edit": "survey.questionnaire.write"
         }
       },
-      "survey-response": {
+      "survey.response": {
         "fields": {
-          "campaignId": {},
+          "campaign": {},
           "note": {},
           "respondent": {
             "default": "$user"
           },
-          "responseDate": {
+          "response-date": {
             "default": "$now"
           }
         },

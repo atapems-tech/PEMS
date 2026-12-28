@@ -121,10 +121,7 @@
 .pems-notif-menu { min-width: 320px; max-height: 400px; overflow-y: auto; }
 .pems-signature-pad { width: 100%; height: 200px; cursor: crosshair; }
 .pems-signature-view { max-height: 100px; border: 1px solid var(--bs-border-color); background: var(--bs-white); padding: 4px; border-radius: 4px; }
-.pems-print-page { max-inline-size: 210mm; margin-inline: auto; padding: 16px; }
 @media print {
-    .pems-print-page { max-inline-size: none; padding: 0; }
-    .pems-print-page .btn, .pems-print-page nav { display: none !important; }
     .pems-ld__list { position: static !important; inline-size: auto !important; block-size: auto !important; clip: auto !important;
         overflow: visible !important; }
 }

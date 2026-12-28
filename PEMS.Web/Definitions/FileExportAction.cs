@@ -44,7 +44,6 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
             errors.Required("/dataSource", "dataSource is the key of a grid data source definition.");
         if (Str(parameters?["format"]) is not ("csv" or "xlsx" or "pdf"))
             errors.Add(new("/format", "unknown-format", "Def_Err_Type", "format is csv, xlsx or pdf."));
-        if (parameters?["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, "/title", errors);
         if (parameters?["dateFormat"] is { } df
             && !(Str(df) is { Length: <= 20 } stamp && System.Text.RegularExpressions.Regex.IsMatch(stamp, "^[yMdHms]{2,}([-_][yMdHms]{2,})*$")))
             errors.WrongType("/dateFormat", "dateFormat is a date format of y, M, d, H, m and s, with - or _ between them, e.g. yyyyMMdd_HHmm.");
@@ -66,7 +65,7 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
             {
                 if (columns[i] is not JsonObject c || string.IsNullOrWhiteSpace(Str(c["field"])))
                     { errors.Required($"/columns/{i}/field", "A column names its field."); continue; }
-                DataSourceDefinitionKind.CheckLabel(c["header"], $"/columns/{i}/header", errors);
+                DataSourceDefinitionPart.CheckLabel(c["header"], $"/columns/{i}/header", errors);
                 if (c["format"] is { } f && (Str(f) is not { } fs || !DateFormat.IsMatch(fs)))
                     errors.WrongType($"/columns/{i}/format", "format is a date format of y M d H h m s f t : / . - and space.");
             }
@@ -109,20 +108,16 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
             : clock.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     }
 
-    /// <summary>A PDF table of the rows, drawn by the one PDF engine: the grid is turned into a layout (heading, one table, page number) and the rows into a
+    /// <summary>A PDF table of the rows, drawn by the one PDF engine: the grid is turned into a layout (one table, page number) and the rows into a
     /// dataset; the page direction follows the language.</summary>
-    public static byte[] Pdf(string? title, IReadOnlyList<string> headers, IReadOnlyList<IReadOnlyList<string>> rows, bool rtl)
+    public static byte[] Pdf(IReadOnlyList<string> headers, IReadOnlyList<IReadOnlyList<string>> rows, bool rtl)
     {
         var columns = new JsonArray();
         for (var i = 0; i < headers.Count; i++) columns.Add(new JsonObject { ["header"] = headers[i].Replace("{{", "{ {"), ["field"] = "c" + i });
-        var header = new JsonArray();
-        if (!string.IsNullOrWhiteSpace(title))
-            header.Add(new JsonObject { ["type"] = "heading", ["text"] = title.Replace("{{", "{ {"), ["size"] = 13, ["paddingBottom"] = 6 });
         var layout = new JsonObject
         {
             ["page"] = new JsonObject { ["size"] = "A4", ["orientation"] = "landscape", ["margin"] = 1, ["fontSize"] = 9, ["contentPadding"] = 0 },
             ["direction"] = rtl ? "rtl" : "ltr",
-            ["header"] = header,
             ["body"] = new JsonArray(new JsonObject { ["type"] = "table", ["dataset"] = "rows", ["columns"] = columns }),
             ["footer"] = new JsonArray(new JsonObject { ["type"] = "pageNumber" }),
         };

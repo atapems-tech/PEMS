@@ -59,8 +59,6 @@ public class Transmittal
 
     public ICollection<TransmittalItem> Items { get; set; } = new List<TransmittalItem>();
 
-    public ICollection<TransmittalRecipient> Recipients { get; set; } = new List<TransmittalRecipient>();
-
     [NotMapped]
     public bool IsIssued => Status is "Sent" or "Acknowledged";
 

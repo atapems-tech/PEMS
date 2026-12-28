@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "ارکان جهت‌ساز", "en": "Direction statement" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "statement", "titleField": "unit-code", "legacy": true },
+    "model": { "module": "corp-strategy", "slug": "statement", "titleField": "unit-code" },
     "menu": { "in": "corp-strategy", "order": 11, "key": "corp-strategy-statement-link" },
     "fields": [
       { "slug": "unit-code", "maxLength": 30 },

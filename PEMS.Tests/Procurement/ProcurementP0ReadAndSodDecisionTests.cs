@@ -1,11 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.DTOs;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
@@ -30,15 +28,10 @@ public class ProcurementP0ReadAndSodDecisionTests
 
         var access = new AccessControlService(ctx);
         var permissions = new PermissionService(ctx, access);
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "contracts-governance");
+        await ShippedPermissionSets.ApplyDefaultsAsync(ctx, "contracts-governance");
 
-        var services = new ServiceCollection();
-        services.AddSingleton(ctx);
-        await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
         return (ctx, permissions, access);
     }
-
-    private static Task ShippedView(PEMSDbContext ctx) => PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "supply-defaults");
 
     private static FakeCurrentUserService User(params string[] roles) => new() { Roles = roles.ToList() };
 
@@ -69,55 +62,5 @@ public class ProcurementP0ReadAndSodDecisionTests
         var (_, permissions, _) = await CreateAsync($"seeded_{module}_{role}");
 
         Assert.True(await permissions.HasPermissionAsync(new[] { role }, module, "View"));
-    }
-
-    // ==============================================================================
-    // P0-09: viewWithAny of supply-defaults (SCRUM-1348) - فقط افزایشی، Idempotent، و پایدار در برابر همگام‌سازی Legacy
-    // ==============================================================================
-
-    [Fact]
-    public async Task Seeder_GivesViewToRowsThatHoldAnotherPermission_AndTheGrantSurvivesTheLegacySync()
-    {
-        var (ctx, permissions, _) = await CreateAsync(nameof(Seeder_GivesViewToRowsThatHoldAnotherPermission_AndTheGrantSurvivesTheLegacySync));
-        var row = ctx.RolePermissions.Single(r => r.RoleName == SystemRoles.QAManager && r.ModuleName == "IRN");
-        row.CanView = false;                                   // ردیفی که مدیر View آن را برداشته ولی Edit/Approve دارد
-        await ctx.SaveChangesAsync();
-        var services = new ServiceCollection(); services.AddSingleton(ctx);
-        await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
-        Assert.False(await permissions.HasPermissionAsync(new[] { SystemRoles.QAManager }, "IRN", "View"));
-
-        await ShippedView(ctx);
-        await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
-
-        Assert.True(row.CanView);
-        Assert.True(await permissions.HasPermissionAsync(new[] { SystemRoles.QAManager }, "IRN", "View"));
-    }
-
-    [Fact]
-    public async Task Seeder_DoesNotTouchRowsWithoutPermissions_OrModulesOutsideTheDecision()
-    {
-        var (ctx, _, _) = await CreateAsync(nameof(Seeder_DoesNotTouchRowsWithoutPermissions_OrModulesOutsideTheDecision));
-        // CanView پیش‌فرض موجودیت true است؛ این‌جا صراحتاً false
-        ctx.RolePermissions.Add(new RolePermission { RoleName = SystemRoles.HSE, ModuleName = "IRN", CanView = false, CreatedDate = DateTime.Now });                       // هیچ مجوزی
-        ctx.RolePermissions.Add(new RolePermission { RoleName = SystemRoles.HSE, ModuleName = "WorkRequest", CanView = false, CanEdit = true, CreatedDate = DateTime.Now }); // خارج از محدوده
-        await ctx.SaveChangesAsync();
-
-        await ShippedView(ctx);
-
-        Assert.False(ctx.RolePermissions.Single(r => r.RoleName == SystemRoles.HSE && r.ModuleName == "IRN").CanView);
-        Assert.False(ctx.RolePermissions.Single(r => r.RoleName == SystemRoles.HSE && r.ModuleName == "WorkRequest").CanView);
-    }
-
-    [Fact]
-    public async Task Seeder_AddsViewForRolesThatOnlyHoldARoleModuleAction_OnceOnly()
-    {
-        var (ctx, _, _) = await CreateAsync(nameof(Seeder_AddsViewForRolesThatOnlyHoldARoleModuleAction_OnceOnly));
-        ctx.RoleModuleActions.Add(new RoleModuleAction { RoleName = SystemRoles.Finance, Module = "StoreRequisition", Action = "Approve" });
-        await ctx.SaveChangesAsync();
-
-        await ShippedView(ctx);
-        await ShippedView(ctx);
-
-        Assert.Single(ctx.RoleModuleActions.Where(a => a.RoleName == SystemRoles.Finance && a.Module == "StoreRequisition" && a.Action == "View"));
     }
 }

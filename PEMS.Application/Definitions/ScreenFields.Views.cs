@@ -57,13 +57,7 @@ public static partial class ScreenFields
                     $"A {kindName} view has no {name}; it takes " + string.Join(", ", kind.Allowed) + "."));
         foreach (var name in kind.Required)
             if (v[name] is null) errors.Add(new("/view/" + name, "required", "Def_Err_Required", $"A {kindName} view needs {name}."));
-        foreach (var name in Shown.Concat(ViewOwnFields))
-            if (v[name] is { } node && kind.Allowed.Contains(name))
-            {
-                if (Str(node) is null) errors.Add(new("/view/" + name, "wrong-type", "Def_Err_Type", name + " is a field slug."));
-                else if (ViewOwnFields.Contains(name) && IsPath(Str(node)) && Str(node)!.Contains('.'))
-                    errors.Add(new("/view/" + name, "not-own-field", "Def_Err_Type", $"{name} is a field of the model itself, not a path through a lookup."));
-            }
+        FieldSlugsShape(v, kind, errors);
         if (v["filters"] is { } filters && kind.Allowed.Contains("filters") && filters is not JsonArray)
             errors.Add(new("/view/filters", "wrong-type", "Def_Err_Type", "filters is a list of field slugs."));
         if (v["calendar"] is { } calendar && kind.Allowed.Contains("calendar") && (Str(calendar) is not { } c || !ViewCalendars.Contains(c)))
@@ -78,17 +72,31 @@ public static partial class ScreenFields
             errors.Add(new("/view/filter", "wrong-type", "Def_Err_Type", "filter is the slug of the field the chart is narrowed by (for example discipline)."));
         if (v["summary"] is { } summary && kind.Allowed.Contains("summary")) SummaryShape(summary, errors);
         if (kindName == "preview") PreviewShape(v, errors);
-        if (kindName == "attachments")
-        {
-            if (v["model"] is { } fileModel
-                && !(Str(fileModel) is { } address && address.Split('.') is [var fileModule, var fileSlug] && Slug.IsValid(fileModule)
-                && Slug.IsValid(fileSlug)))
-                errors.Add(new("/view/model", "wrong-type", "Def_Err_Type", "model is the address of the file model (module.model)."));
-            foreach (var name in new[] { "owner", "name", "file" })
-                if (v[name] is { } node && !Slug.IsValid(Str(node)))
-                    errors.Add(new("/view/" + name, "wrong-type", "Def_Err_Type", name + " is a field slug of the file model."));
-        }
+        if (kindName == "attachments") AttachmentsShape(v, errors);
         if (v["flags"] is { } flags && kind.Allowed.Contains("flags")) FlagsShape(flags, errors);
+    }
+
+    // the properties of a view that hold one field slug
+    private static void FieldSlugsShape(JsonObject v, ViewKind kind, List<DefinitionFieldError> errors)
+    {
+        foreach (var name in Shown.Concat(ViewOwnFields))
+            if (v[name] is { } node && kind.Allowed.Contains(name))
+            {
+                if (Str(node) is null) errors.Add(new("/view/" + name, "wrong-type", "Def_Err_Type", name + " is a field slug."));
+                else if (ViewOwnFields.Contains(name) && IsPath(Str(node)) && Str(node)!.Contains('.'))
+                    errors.Add(new("/view/" + name, "not-own-field", "Def_Err_Type", $"{name} is a field of the model itself, not a path through a lookup."));
+            }
+    }
+
+    private static void AttachmentsShape(JsonObject v, List<DefinitionFieldError> errors)
+    {
+        if (v["model"] is { } fileModel
+            && !(Str(fileModel) is { } address && address.Split('.') is [var fileModule, var fileSlug] && Slug.IsValid(fileModule)
+            && Slug.IsValid(fileSlug)))
+            errors.Add(new("/view/model", "wrong-type", "Def_Err_Type", "model is the address of the file model (module.model)."));
+        foreach (var name in new[] { "owner", "name", "file" })
+            if (v[name] is { } node && !Slug.IsValid(Str(node)))
+                errors.Add(new("/view/" + name, "wrong-type", "Def_Err_Type", name + " is a field slug of the file model."));
     }
 
     private static void MoveShape(JsonNode move, List<DefinitionFieldError> errors)
@@ -177,46 +185,54 @@ public static partial class ScreenFields
             var at = "/view/" + part;
             if (v[part] is null) continue;   // file is required (Required), pins optional
             if (v[part] is not JsonObject o) { errors.Add(new(at, "wrong-type", "Def_Err_Type", part + " is { model, owner, ... }.")); continue; }
-            if (Str(o["model"]) is not { } model || !(model.Split('.') is [var module, var slug] && Slug.IsValid(module) && Slug.IsValid(slug)))
-                errors.Add(new(at + "/model", "required", "Def_Err_Required", part + ".model is the address of a model (module.model)."));
-            foreach (var required in part == "file" ? new[] { "owner" } : new[] { "owner", "page", "x", "y" })
-                if (o[required] is null) errors.Add(new($"{at}/{required}", "required", "Def_Err_Required", $"{part} needs {required}."));
-            foreach (var (name, node) in o)
-            {
-                if (name == "model") continue;
-                if (names.Contains(name))
-                {
-                    var fieldSlug = Str(node) is { } text && name == "order" ? text.TrimStart('-') : Str(node);
-                    if (!Slug.IsValid(fieldSlug))
-                        errors.Add(new($"{at}/{name}", "wrong-type", "Def_Err_Type",
-                            name + " is a field slug" + (name == "order" ? " (a leading - sorts down)." : ".")));
-                }
-                else if (part == "file" && name == "where")
-                {
-                    if (node is not JsonObject where
-                        || where.Any(w => !Slug.IsValid(w.Key) || w.Value is not JsonObject cond || cond.Count != 1
-                        || cond.Single().Key is not ("eq" or "eq-ci" or "not")))
-                        errors.Add(new(at + "/where", "wrong-type", "Def_Err_Type", "where is { field: { \"eq\" | \"eq-ci\" | \"not\": value } }."));
-                }
-                else if (part == "pins" && name == "label")
-                    { if (Str(node) is null) errors.Add(new(at + "/label", "wrong-type", "Def_Err_Type", "label is a text with {field} places ({comment-no}: "
-                        + "{comment-text}).")); }
-                else errors.Add(DefinitionFieldError.Unknown($"{at}/{name}",
-                    $"{part} has model, " + string.Join(", ", names) + (part == "file" ? " and where." : " and label.")));
-            }
+            PreviewPartShape(part, names, o, at, errors);
         }
-        if (v["save"] is { } save)
+        if (v["save"] is { } save) PreviewSaveShape(save, errors);
+    }
+
+    // the file or the pins of a preview: their model and its fields
+    private static void PreviewPartShape(string part, IReadOnlyList<string> names, JsonObject o, string at, List<DefinitionFieldError> errors)
+    {
+        if (Str(o["model"]) is not { } model || !(model.Split('.') is [var module, var slug] && Slug.IsValid(module) && Slug.IsValid(slug)))
+            errors.Add(new(at + "/model", "required", "Def_Err_Required", part + ".model is the address of a model (module.model)."));
+        foreach (var required in part == "file" ? new[] { "owner" } : new[] { "owner", "page", "x", "y" })
+            if (o[required] is null) errors.Add(new($"{at}/{required}", "required", "Def_Err_Required", $"{part} needs {required}."));
+        foreach (var (name, node) in o)
         {
-            if (save is not JsonObject so) { errors.Add(new("/view/save", "wrong-type", "Def_Err_Type", "save is { permission, action }.")); return; }
-            foreach (var (name, node) in so)
-                if (name == "permission")
-                    { if (Str(node) is not { } p || !PreviewSavePermissions.Contains(p)) errors.Add(new("/view/save/permission", "wrong-type", "Def_Err_Type",
-                        "permission is owner-edit: the write right of the record the file belongs to.")); }
-                else if (name == "action")
-                    { if (Str(node) is not { Length: > 0 }) errors.Add(new("/view/save/action", "wrong-type", "Def_Err_Type", "action is the key of the action "
-                        + "a pin is saved by.")); }
-                else errors.Add(DefinitionFieldError.Unknown("/view/save/" + name, "save has permission and action."));
+            if (name == "model") continue;
+            if (names.Contains(name))
+            {
+                var fieldSlug = Str(node) is { } text && name == "order" ? text.TrimStart('-') : Str(node);
+                if (!Slug.IsValid(fieldSlug))
+                    errors.Add(new($"{at}/{name}", "wrong-type", "Def_Err_Type",
+                        name + " is a field slug" + (name == "order" ? " (a leading - sorts down)." : ".")));
+            }
+            else if (part == "file" && name == "where")
+            {
+                if (node is not JsonObject where
+                    || where.Any(w => !Slug.IsValid(w.Key) || w.Value is not JsonObject cond || cond.Count != 1
+                    || cond.Single().Key is not ("eq" or "eq-ci" or "not")))
+                    errors.Add(new(at + "/where", "wrong-type", "Def_Err_Type", "where is { field: { \"eq\" | \"eq-ci\" | \"not\": value } }."));
+            }
+            else if (part == "pins" && name == "label")
+                { if (Str(node) is null) errors.Add(new(at + "/label", "wrong-type", "Def_Err_Type", "label is a text with {field} places ({comment-no}: "
+                    + "{comment-text}).")); }
+            else errors.Add(DefinitionFieldError.Unknown($"{at}/{name}",
+                $"{part} has model, " + string.Join(", ", names) + (part == "file" ? " and where." : " and label.")));
         }
+    }
+
+    private static void PreviewSaveShape(JsonNode save, List<DefinitionFieldError> errors)
+    {
+        if (save is not JsonObject so) { errors.Add(new("/view/save", "wrong-type", "Def_Err_Type", "save is { permission, action }.")); return; }
+        foreach (var (name, node) in so)
+            if (name == "permission")
+                { if (Str(node) is not { } p || !PreviewSavePermissions.Contains(p)) errors.Add(new("/view/save/permission", "wrong-type", "Def_Err_Type",
+                    "permission is owner-edit: the write right of the record the file belongs to.")); }
+            else if (name == "action")
+                { if (Str(node) is not { Length: > 0 }) errors.Add(new("/view/save/action", "wrong-type", "Def_Err_Type", "action is the key of the action "
+                    + "a pin is saved by.")); }
+            else errors.Add(DefinitionFieldError.Unknown("/view/save/" + name, "save has permission and action."));
     }
 
     /// <summary>The fields a preview names on its file and pin models: the model's address, the pointer and the field (a leading - of the order

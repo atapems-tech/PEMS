@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueApproverAssignment",
         "table": { "name": "PartCatalogueApproverAssignments", "key": "ApproverAssignmentId" },
-        "same": ["step-key", "employee"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       },
@@ -106,7 +105,7 @@
           "handler": "record.delete",
           "deactivate": true
         },
-        "fields": ["id"],
+        "record": "id",
         "columns": 1
       }
     }

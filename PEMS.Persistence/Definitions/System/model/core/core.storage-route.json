@@ -24,7 +24,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "StorageRoutes", "key": "StorageRouteId" },
-        "same": ["module", "document-type", "storage-provider", "relative-root-path", "is-enabled", "is-default", "priority"],
         "write": false,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -188,7 +187,6 @@
         "title": { "en": "Storage routing details", "fa": "جزئیات مسیریابی ذخیره‌سازی" },
         "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
         "template": "entity-details",
-        "route": null,
         "args": {
           "id": "storage-routing-record",
           "url": "/d/storage-routing-grid",

@@ -8,11 +8,12 @@ namespace PEMS.Web.Definitions;
 /// <summary>Grid rows of a model: <c>{ "kind": "grid", "provider": "record", "parameters": { "recordType": "tool-loans-loan", "fields": ["code", "toolName",
 /// "dueDate", "isActive"], "search": ["code", "toolName"], "sort": ["-dueDate"], "where": { "borrower": "$user" }, "lookups": [ { "name": "categoryName",
 /// "field": "categoryId", "label": "title" } ] } }</c>.</summary>
-public sealed class RecordGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("record"), IGridDataProvider, IAccessGate<GridDataRequest>,
+public sealed class RecordGridProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider, IAccessGate<GridDataRequest>,
     IReadsUnderPermission
 {
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordFieldGrants.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
 
+    public const string ProviderKey = "record";
     public const int MaxTreeRows = 2000;
 
     /// <summary><c>"as": { "mocNumber": "moc-number", "mocId": "id", "discipline": "disciplineName" }</c> copies a read column (a field, id or a lookup name)

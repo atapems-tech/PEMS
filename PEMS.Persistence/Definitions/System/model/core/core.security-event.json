@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "SecurityEvents", "key": "SecurityEventId" },
-        "same": ["event-type", "method", "result", "failure-reason", "actor-user-name", "target-user-name", "ip-address", "occurred-at-utc", "forwarded-to-siem-at"],
         "write": false,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -73,7 +72,6 @@
         "title": { "en": "Security events details", "fa": "جزئیات رویدادهای امنیتی" },
         "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
         "template": "entity-details",
-        "route": null,
         "args": {
           "id": "security-events-record",
           "url": "/d/security-events-grid",

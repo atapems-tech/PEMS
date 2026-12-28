@@ -12,7 +12,6 @@
       "adopt": {
         "entity": "Project",
         "table": { "name": "Projects", "key": "ProjectId" },
-        "same": ["project-code", "project-name", "client-name", "status", "end-date", "job-number", "location", "plant-code", "start-date", "unit-code"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -171,7 +170,6 @@
         "title": { "en": "Projects details", "fa": "جزئیات پروژه‌ها" },
         "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
         "template": "entity-details",
-        "route": null,
         "args": {
           "id": "projects-record",
           "url": "/d/projects-grid",

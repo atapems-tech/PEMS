@@ -116,25 +116,24 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
 
     // ------------------------------------------------------------------ one definition
 
-    /// <summary>A module, model, screen or workflow published on its own (the workbench, the REST API) goes through the change set that holds its draft (a
+    /// <summary>A definition published on its own (the workbench, the REST API) goes through the change set that holds its draft (a
     /// draft no set holds yet joins the publisher's open set first).</summary>
     public async Task<ChangeSetOutcome?> PublishDefinitionAsync(int definitionId, string actor, CancellationToken ct = default)
     {
         var detail = await definitions.GetAsync(definitionId, ct);
         if (!detail.Success) return null;
         var summary = detail.Value!.Summary;
-        if (summary.AppKey != "core" || !SlugKinds.DefinitionKinds.Contains(summary.Kind, StringComparer.Ordinal) || !await ChangeSetTables.ReadyAsync(db, ct))
-            return null;
+        if (summary.AppKey != "core" || !await ChangeSetTables.ReadyAsync(db, ct)) return null;
         var draft = await definitions.GetDraftAsync(definitionId, ct);
         if (!draft.Success) return null;
         var version = draft.Value!;
-        var set = await ChangeSetTables.SetOfDraftAsync(db, summary.Kind, summary.Key, version.PayloadJson, version.Info.Number, ct);
+        var set = await ChangeSetTables.SetOfDraftAsync(db, summary.Kind, summary.Key, version.Info.Number, ct);
         if (set is null)
         {
             var tracked = new DefinitionDraft(summary.Kind, summary.Key, summary.AppKey, version.Info.Number, version.PayloadJson, version.Info.ContentHash,
                 version.Info.ChangeSummary, actor);
-            if (!await ChangeSetTables.TrackAsync(db, tracked, ct)) return null;   // an old key that is no slug address stays outside the change sets
-            set = await ChangeSetTables.SetOfDraftAsync(db, summary.Kind, summary.Key, version.PayloadJson, version.Info.Number, ct);
+            if (!await ChangeSetTables.TrackAsync(db, tracked, ct)) return null;   // a key that is no slug address stays outside the change sets
+            set = await ChangeSetTables.SetOfDraftAsync(db, summary.Kind, summary.Key, version.Info.Number, ct);
             if (set is null) return null;
         }
         var drafts = (await ChangeSetTables.ItemsAsync(db, set.Value, ct)).Where(i => i.Status == ChangeSetItemStatus.Draft).ToList();
@@ -207,7 +206,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         finally
         {
             if (!joined) db.ChangeTracker.Clear();
-            cache.Forget();   // everything read inside it, also the old keys the containers of the set give
+            cache.Forget();   // everything read inside it, also the parts the definitions of the set give
         }
         if (failure is null) await FollowAsync(id, changed, actor);
         else if (rolledBack.Count > 0) await WriteFailedAsync(id, rolledBack, actor, ct);

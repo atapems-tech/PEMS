@@ -26,45 +26,4 @@ public class ConditionMonitoringPoint : BaseEntity
     public bool IsActive { get; set; } = true;
     public DateTime CreatedDate { get; set; } = DateTime.Now;
 
-    public ICollection<ConditionReading> Readings { get; set; } = new List<ConditionReading>();
-}
-
-/// <summary>قرائت واقعی یک نقطه‌ی پایش - Append-only (هرگز Overwrite/حذف نمی‌شود)، دقیقاً همان الگوی CalibrationHistory/MaintenanceHistory. Source همیشه باید
-/// واقعی باشد (Manual تا وقتی یک یکپارچه‌سازی واقعی SCADA/OPC وصل شود) - هرگز یک مقدار تصادفی/شبیه‌سازی‌شده این‌جا به‌عنوان OBSERVED ثبت نمی‌شود.</summary>
-public class ConditionReading
-{
-    public int ConditionReadingId { get; set; }
-
-    public int ConditionMonitoringPointId { get; set; }
-    public ConditionMonitoringPoint? ConditionMonitoringPoint { get; set; }
-
-    public DateTime ReadingDate { get; set; }
-
-    public decimal Value { get; set; }
-
-    // Manual, SCADA, OPC, Portable - همیشه واقعی؛ داده‌ی جعلی هرگز اینجا با Source واقعی ثبت نمی‌شود
-    public string Source { get; set; } = "Manual";
-
-    public string Provenance { get; set; } = "OBSERVED";
-
-    public bool IsAlarm { get; set; }
-
-    // این سه فیلد در لحظه‌ی ثبت منجمد می‌شوند و هرگز بعداً بازمحاسبه نمی‌شوند - حتی اگر پروفایل بعداً نسخه‌ی تازه‌ای بگیرد یا تغییر کند، تفسیر این قرائتِ
-    // خاصِ تاریخی همان می‌ماند که در لحظه‌ی ثبت بوده. NotEvaluated یعنی هیچ پروفایلی در دسترس نبوده - هرگز به‌صورت خاموش Normal فرض نمی‌شود (بند ۲۹).
-    public int? EvaluationProfileId { get; set; }
-    public int? EvaluationProfileVersion { get; set; }
-
-    // Normal, Warning, Alarm, Critical, NotEvaluated
-    public string EvaluationStatus { get; set; } = "NotEvaluated";
-
-    public string? Notes { get; set; }
-
-    public string? RecordedBy { get; set; }
-
-    // اختیاری - کدام ابزار واقعی این قرائت را گرفته (برای ردیابی اینکه آیا یک ابزار با کالیبراسیون منقضی‌شده قرائت‌هایی تولید کرده). اختیاری و Nullable
-    // می‌ماند چون بیشتر قرائت‌های دستی/قدیمی هرگز ابزار مشخصی ثبت نکرده‌اند - این یک زنجیره‌ی اختیاری تازه است، نه یک فیلد اجباری تازه روی داده‌ی موجود.
-    public int? InstrumentId { get; set; }
-    public Instrument? Instrument { get; set; }
-
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
 }

@@ -109,8 +109,11 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
     {
         try { return (await read(), null); }
         catch (UnauthorizedAccessException) { return ([], ActionOutcome.NotPermitted); }
-        catch (GridQueryException ex) { return ([],
-            ActionOutcome.Refused(Msg(ex.Message, Say(true, "record.rowsNotRead")))); }
+        catch (GridQueryException ex)
+        {
+            BrokenConditions.Told(ex);
+            return ([], ActionOutcome.Refused(EngineText("record.rowsNotRead")));
+        }
     }
 
     internal static string? Show(object? value) => value is null ? null : EntityJson.Show(RecordValues.Shown(value));
@@ -130,7 +133,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
             {
                 try { return compiled.EvaluateCondition(new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
                     { ["row"] = row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal), ["values"] = given }, Clock.Now)); }
-                catch (ExpressionException) { return false; }
+                catch (ExpressionException broken) { BrokenConditions.Told(broken); return false; }
             }).ToList();
         }
         var returned = new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = rows.Count.ToString(CultureInfo.InvariantCulture) };

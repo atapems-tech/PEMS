@@ -21,7 +21,7 @@
                     <option value="">@Locale.Text(field.AllText ?? Options.All)</option>
                     @foreach (var option in field.Options)
                     {
-                        <option value="@option.Value" selected="@(option.Value == field.Value)">@Locale.Text(option.Label)</option>
+                        <option value="@option.Value" selected="@(option.Value == field.Value)">@Locale.Stored(option.Label)</option>
                     }
                 </select>
             }

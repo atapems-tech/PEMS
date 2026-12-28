@@ -43,7 +43,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "AIReliabilityInsights", "key": "AIReliabilityInsightId" },
-        "same": ["equipment", "equipment-class", "model-name", "confidence", "review-comment", "generated-date"],
         "columns": {
           "type": "InsightType",
           "suggestion": "SuggestionText",
@@ -92,7 +91,7 @@
           { "key": "reviewedByName", "header": { "en": "Reviewed by", "fa": "بازبین" } },
           { "key": "reviewedDate", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 120, "type": "date" },
           { "key": "reviewComment", "header": { "en": "Comment", "fa": "یادداشت" }, "width": 200 },
-          { "key": "generatedDate", "header": { "en": "Generated", "fa": "تولید" }, "width": 120, "type": "date" },
+          { "key": "generatedDate", "width": 120, "type": "date" },
           { "key": "provenance", "header": { "en": "Provenance", "fa": "منبع" }, "width": 200 }
         ],
         "width": 130,
@@ -129,7 +128,7 @@
               "inputs": { "action": "reliability-ai-insights-generate", "label": { "en": "Generate insights", "fa": "تولید بینش" }, "icon": "bi-stars" }
             },
             { "use": "reliability.pages" },
-            { "id": "insights", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 50, "height": 520 } }
+            { "id": "insights", "list": "data-grid", "settings": { "pageSize": 50, "height": 520 } }
           ]
         },
         "rows": {

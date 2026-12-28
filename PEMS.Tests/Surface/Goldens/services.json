@@ -13276,7 +13276,7 @@
           "kind": "number",
           "label": {
             "en": "Daily meal count",
-            "fa": "آمار روزانه‌ی غذا"
+            "fa": "آمار روزانه"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13577,7 +13577,7 @@
           "kind": "number",
           "label": {
             "en": "Daily meal count",
-            "fa": "آمار روزانه‌ی غذا"
+            "fa": "آمار روزانه"
           },
           "labelHidden": false,
           "multiple": false,
@@ -33946,7 +33946,7 @@
               "filterable": true,
               "header": {
                 "en": "Days",
-                "fa": "روز"
+                "fa": "تعداد روز"
               },
               "hidden": false,
               "hideZero": false,
@@ -33963,7 +33963,7 @@
               "filterable": true,
               "header": {
                 "en": "From",
-                "fa": "از"
+                "fa": "از تاریخ"
               },
               "hidden": false,
               "hideZero": false,
@@ -34048,7 +34048,7 @@
               "filterable": true,
               "header": {
                 "en": "To",
-                "fa": "تا"
+                "fa": "تا تاریخ"
               },
               "hidden": false,
               "hideZero": false,
@@ -35188,7 +35188,7 @@
               "filterable": true,
               "header": {
                 "en": "Days",
-                "fa": "روز"
+                "fa": "تعداد روز"
               },
               "hidden": false,
               "hideZero": false,
@@ -35205,7 +35205,7 @@
               "filterable": true,
               "header": {
                 "en": "From",
-                "fa": "از"
+                "fa": "از تاریخ"
               },
               "hidden": false,
               "hideZero": false,
@@ -35290,7 +35290,7 @@
               "filterable": true,
               "header": {
                 "en": "To",
-                "fa": "تا"
+                "fa": "تا تاریخ"
               },
               "hidden": false,
               "hideZero": false,
@@ -37147,7 +37147,7 @@
               "filterable": true,
               "header": {
                 "en": "Quantity done",
-                "fa": "مقدار"
+                "fa": "مقدار انجام‌شده"
               },
               "hidden": false,
               "hideZero": false,
@@ -37181,7 +37181,7 @@
               "filterable": true,
               "header": {
                 "en": "Workers",
-                "fa": "کارگر"
+                "fa": "تعداد کارگر"
               },
               "hidden": false,
               "hideZero": false,
@@ -37444,7 +37444,7 @@
               "filterable": true,
               "header": {
                 "en": "Quantity done",
-                "fa": "مقدار"
+                "fa": "مقدار انجام‌شده"
               },
               "hidden": false,
               "hideZero": false,
@@ -37478,7 +37478,7 @@
               "filterable": true,
               "header": {
                 "en": "Workers",
-                "fa": "کارگر"
+                "fa": "تعداد کارگر"
               },
               "hidden": false,
               "hideZero": false,
@@ -47434,7 +47434,7 @@
               "filterable": true,
               "header": {
                 "en": "Passengers",
-                "fa": "مسافر"
+                "fa": "تعداد مسافر"
               },
               "hidden": false,
               "hideZero": false,
@@ -47804,7 +47804,7 @@
               "filterable": true,
               "header": {
                 "en": "Passengers",
-                "fa": "مسافر"
+                "fa": "تعداد مسافر"
               },
               "hidden": false,
               "hideZero": false,
@@ -59047,1000 +59047,6 @@
     "PUT /api/services/work-time/{id}": {
       "kind": "api",
       "runs": "/a/services.work-time.save"
-    },
-    "redirect /f/services-accommodation-inspection": {
-      "declared": "/services/accommodation-inspection/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/accommodation-inspection/new",
-      "kind": "redirect",
-      "sample": "/f/services-accommodation-inspection"
-    },
-    "redirect /f/services-accommodation-inspection-line": {
-      "declared": "/services/accommodation-inspection-line/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/accommodation-inspection-line/new",
-      "kind": "redirect",
-      "sample": "/f/services-accommodation-inspection-line"
-    },
-    "redirect /f/services-accommodation-inspection-line/{id}": {
-      "declared": "/services/accommodation-inspection-line/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/accommodation-inspection-line/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-accommodation-inspection-line/1"
-    },
-    "redirect /f/services-accommodation-inspection-line?inspectionId={inspectionId}": {
-      "declared": "/services/accommodation-inspection-line/new?inspection={inspectionId}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/accommodation-inspection-line/new?inspection=1",
-      "kind": "redirect",
-      "sample": "/f/services-accommodation-inspection-line?inspectionId=1"
-    },
-    "redirect /f/services-accommodation-inspection/{id}": {
-      "declared": "/services/accommodation-inspection/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/accommodation-inspection/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-accommodation-inspection/1"
-    },
-    "redirect /f/services-cleaning-checklist": {
-      "declared": "/services/cleaning-checklist/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/cleaning-checklist/new",
-      "kind": "redirect",
-      "sample": "/f/services-cleaning-checklist"
-    },
-    "redirect /f/services-cleaning-checklist-line": {
-      "declared": "/services/cleaning-checklist-line/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/cleaning-checklist-line/new",
-      "kind": "redirect",
-      "sample": "/f/services-cleaning-checklist-line"
-    },
-    "redirect /f/services-cleaning-checklist-line/{id}": {
-      "declared": "/services/cleaning-checklist-line/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/cleaning-checklist-line/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-cleaning-checklist-line/1"
-    },
-    "redirect /f/services-cleaning-checklist-line?checklistId={checklistId}": {
-      "declared": "/services/cleaning-checklist-line/new?checklist={checklistId}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/cleaning-checklist-line/new?checklist=1",
-      "kind": "redirect",
-      "sample": "/f/services-cleaning-checklist-line?checklistId=1"
-    },
-    "redirect /f/services-cleaning-checklist/{id}": {
-      "declared": "/services/cleaning-checklist/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/cleaning-checklist/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-cleaning-checklist/1"
-    },
-    "redirect /f/services-day-labour-request": {
-      "declared": "/services/day-labour-request/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/day-labour-request/new",
-      "kind": "redirect",
-      "sample": "/f/services-day-labour-request"
-    },
-    "redirect /f/services-day-labour-request/{id}": {
-      "declared": "/services/day-labour-request/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/day-labour-request/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-day-labour-request/1"
-    },
-    "redirect /f/services-day-labour-worker": {
-      "declared": "/services/day-labour-worker/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/day-labour-worker/new",
-      "kind": "redirect",
-      "sample": "/f/services-day-labour-worker"
-    },
-    "redirect /f/services-day-labour-worker/{id}": {
-      "declared": "/services/day-labour-worker/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/day-labour-worker/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-day-labour-worker/1"
-    },
-    "redirect /f/services-day-labour-worker?requestId={requestId}": {
-      "declared": "/services/day-labour-worker/new?request={requestId}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/day-labour-worker/new?request=1",
-      "kind": "redirect",
-      "sample": "/f/services-day-labour-worker?requestId=1"
-    },
-    "redirect /f/services-flight-request": {
-      "declared": "/services/flight-request/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/flight-request/new",
-      "kind": "redirect",
-      "sample": "/f/services-flight-request"
-    },
-    "redirect /f/services-flight-request/{id}": {
-      "declared": "/services/flight-request/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/flight-request/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-flight-request/1"
-    },
-    "redirect /f/services-grounds-log": {
-      "declared": "/services/grounds-log/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/grounds-log/new",
-      "kind": "redirect",
-      "sample": "/f/services-grounds-log"
-    },
-    "redirect /f/services-grounds-log/{id}": {
-      "declared": "/services/grounds-log/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/grounds-log/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-grounds-log/1"
-    },
-    "redirect /f/services-kitchen-inspection": {
-      "declared": "/services/kitchen-inspection/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/kitchen-inspection/new",
-      "kind": "redirect",
-      "sample": "/f/services-kitchen-inspection"
-    },
-    "redirect /f/services-kitchen-inspection-line": {
-      "declared": "/services/kitchen-inspection-line/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/kitchen-inspection-line/new",
-      "kind": "redirect",
-      "sample": "/f/services-kitchen-inspection-line"
-    },
-    "redirect /f/services-kitchen-inspection-line/{id}": {
-      "declared": "/services/kitchen-inspection-line/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/kitchen-inspection-line/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-kitchen-inspection-line/1"
-    },
-    "redirect /f/services-kitchen-inspection-line?inspectionId={inspectionId}": {
-      "declared": "/services/kitchen-inspection-line/new?inspection={inspectionId}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/kitchen-inspection-line/new?inspection=1",
-      "kind": "redirect",
-      "sample": "/f/services-kitchen-inspection-line?inspectionId=1"
-    },
-    "redirect /f/services-kitchen-inspection/{id}": {
-      "declared": "/services/kitchen-inspection/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/kitchen-inspection/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-kitchen-inspection/1"
-    },
-    "redirect /f/services-meal-count": {
-      "declared": "/services/meal-count/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/meal-count/new",
-      "kind": "redirect",
-      "sample": "/f/services-meal-count"
-    },
-    "redirect /f/services-meal-count-line": {
-      "declared": "/services/meal-count-line/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/meal-count-line/new",
-      "kind": "redirect",
-      "sample": "/f/services-meal-count-line"
-    },
-    "redirect /f/services-meal-count-line/{id}": {
-      "declared": "/services/meal-count-line/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/meal-count-line/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-meal-count-line/1"
-    },
-    "redirect /f/services-meal-count-line?countId={countId}": {
-      "declared": "/services/meal-count-line/new?count={countId}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/meal-count-line/new?count=1",
-      "kind": "redirect",
-      "sample": "/f/services-meal-count-line?countId=1"
-    },
-    "redirect /f/services-meal-count/{id}": {
-      "declared": "/services/meal-count/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/meal-count/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-meal-count/1"
-    },
-    "redirect /f/services-menu-plan": {
-      "declared": "/services/menu-plan/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/menu-plan/new",
-      "kind": "redirect",
-      "sample": "/f/services-menu-plan"
-    },
-    "redirect /f/services-menu-plan-approve/{id}": {
-      "declared": "/f/services.menu-plan.approve/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/services.menu-plan.approve/1",
-      "kind": "redirect",
-      "sample": "/f/services-menu-plan-approve/1"
-    },
-    "redirect /f/services-menu-plan/{id}": {
-      "declared": "/services/menu-plan/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/menu-plan/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-menu-plan/1"
-    },
-    "redirect /f/services-pantry-checklist": {
-      "declared": "/services/pantry-checklist/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/pantry-checklist/new",
-      "kind": "redirect",
-      "sample": "/f/services-pantry-checklist"
-    },
-    "redirect /f/services-pantry-checklist-line": {
-      "declared": "/services/pantry-checklist-line/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/pantry-checklist-line/new",
-      "kind": "redirect",
-      "sample": "/f/services-pantry-checklist-line"
-    },
-    "redirect /f/services-pantry-checklist-line/{id}": {
-      "declared": "/services/pantry-checklist-line/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/pantry-checklist-line/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-pantry-checklist-line/1"
-    },
-    "redirect /f/services-pantry-checklist-line?checklistId={checklistId}": {
-      "declared": "/services/pantry-checklist-line/new?checklist={checklistId}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/pantry-checklist-line/new?checklist=1",
-      "kind": "redirect",
-      "sample": "/f/services-pantry-checklist-line?checklistId=1"
-    },
-    "redirect /f/services-pantry-checklist/{id}": {
-      "declared": "/services/pantry-checklist/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/pantry-checklist/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-pantry-checklist/1"
-    },
-    "redirect /f/services-person-group": {
-      "declared": "/services/person-group/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/person-group/new",
-      "kind": "redirect",
-      "sample": "/f/services-person-group"
-    },
-    "redirect /f/services-person-group/{id}": {
-      "declared": "/services/person-group/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/person-group/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-person-group/1"
-    },
-    "redirect /f/services-quota-delivery": {
-      "declared": "/services/quota-delivery/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/quota-delivery/new",
-      "kind": "redirect",
-      "sample": "/f/services-quota-delivery"
-    },
-    "redirect /f/services-quota-delivery-line": {
-      "declared": "/services/quota-delivery-line/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/quota-delivery-line/new",
-      "kind": "redirect",
-      "sample": "/f/services-quota-delivery-line"
-    },
-    "redirect /f/services-quota-delivery-line/{id}": {
-      "declared": "/services/quota-delivery-line/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/quota-delivery-line/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-quota-delivery-line/1"
-    },
-    "redirect /f/services-quota-delivery-line?deliveryId={deliveryId}": {
-      "declared": "/services/quota-delivery-line/new?delivery={deliveryId}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/quota-delivery-line/new?delivery=1",
-      "kind": "redirect",
-      "sample": "/f/services-quota-delivery-line?deliveryId=1"
-    },
-    "redirect /f/services-quota-delivery/{id}": {
-      "declared": "/services/quota-delivery/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/quota-delivery/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-quota-delivery/1"
-    },
-    "redirect /f/services-settings": {
-      "declared": "/services/settings/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/settings/new",
-      "kind": "redirect",
-      "sample": "/f/services-settings"
-    },
-    "redirect /f/services-settings/{id}": {
-      "declared": "/services/settings/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/settings/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-settings/1"
-    },
-    "redirect /f/services-shuttle-log": {
-      "declared": "/services/shuttle-log/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/shuttle-log/new",
-      "kind": "redirect",
-      "sample": "/f/services-shuttle-log"
-    },
-    "redirect /f/services-shuttle-log/{id}": {
-      "declared": "/services/shuttle-log/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/shuttle-log/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-shuttle-log/1"
-    },
-    "redirect /f/services-sport-activity-plan": {
-      "declared": "/services/sport-activity-plan/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/sport-activity-plan/new",
-      "kind": "redirect",
-      "sample": "/f/services-sport-activity-plan"
-    },
-    "redirect /f/services-sport-activity-plan-log/{id}": {
-      "declared": "/f/services.sport-activity-plan.log/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/services.sport-activity-plan.log/1",
-      "kind": "redirect",
-      "sample": "/f/services-sport-activity-plan-log/1"
-    },
-    "redirect /f/services-sport-activity-plan/{id}": {
-      "declared": "/services/sport-activity-plan/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/sport-activity-plan/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-sport-activity-plan/1"
-    },
-    "redirect /f/services-sport-registration": {
-      "declared": "/services/sport-registration/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/sport-registration/new",
-      "kind": "redirect",
-      "sample": "/f/services-sport-registration"
-    },
-    "redirect /f/services-sport-registration-accept/{id}": {
-      "declared": "/f/services.sport-registration.accept/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/services.sport-registration.accept/1",
-      "kind": "redirect",
-      "sample": "/f/services-sport-registration-accept/1"
-    },
-    "redirect /f/services-sport-registration/{id}": {
-      "declared": "/services/sport-registration/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/sport-registration/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-sport-registration/1"
-    },
-    "redirect /f/services-sport-registration?activityId={activityId}": {
-      "declared": "/services/sport-registration/new?activity={activityId}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/sport-registration/new?activity=1",
-      "kind": "redirect",
-      "sample": "/f/services-sport-registration?activityId=1"
-    },
-    "redirect /f/services-staff-evaluation": {
-      "declared": "/services/staff-evaluation/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/staff-evaluation/new",
-      "kind": "redirect",
-      "sample": "/f/services-staff-evaluation"
-    },
-    "redirect /f/services-staff-evaluation-line": {
-      "declared": "/services/staff-evaluation-line/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/staff-evaluation-line/new",
-      "kind": "redirect",
-      "sample": "/f/services-staff-evaluation-line"
-    },
-    "redirect /f/services-staff-evaluation-line/{id}": {
-      "declared": "/services/staff-evaluation-line/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/staff-evaluation-line/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-staff-evaluation-line/1"
-    },
-    "redirect /f/services-staff-evaluation-line?evaluationId={evaluationId}": {
-      "declared": "/services/staff-evaluation-line/new?evaluation={evaluationId}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/staff-evaluation-line/new?evaluation=1",
-      "kind": "redirect",
-      "sample": "/f/services-staff-evaluation-line?evaluationId=1"
-    },
-    "redirect /f/services-staff-evaluation/{id}": {
-      "declared": "/services/staff-evaluation/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/staff-evaluation/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-staff-evaluation/1"
-    },
-    "redirect /f/services-taxi-leg": {
-      "declared": "/services/taxi-leg/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/taxi-leg/new",
-      "kind": "redirect",
-      "sample": "/f/services-taxi-leg"
-    },
-    "redirect /f/services-taxi-leg/{id}": {
-      "declared": "/services/taxi-leg/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/taxi-leg/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-taxi-leg/1"
-    },
-    "redirect /f/services-taxi-leg?taxiRequestId={taxiRequestId}": {
-      "declared": "/services/taxi-leg/new?taxi-request={taxiRequestId}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/taxi-leg/new?taxi-request=1",
-      "kind": "redirect",
-      "sample": "/f/services-taxi-leg?taxiRequestId=1"
-    },
-    "redirect /f/services-taxi-request": {
-      "declared": "/services/taxi-request/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/taxi-request/new",
-      "kind": "redirect",
-      "sample": "/f/services-taxi-request"
-    },
-    "redirect /f/services-taxi-request/{id}": {
-      "declared": "/services/taxi-request/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/taxi-request/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-taxi-request/1"
-    },
-    "redirect /f/services-travel-cost-claim": {
-      "declared": "/services/travel-cost-claim/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/travel-cost-claim/new",
-      "kind": "redirect",
-      "sample": "/f/services-travel-cost-claim"
-    },
-    "redirect /f/services-travel-cost-claim/{id}": {
-      "declared": "/services/travel-cost-claim/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/travel-cost-claim/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-travel-cost-claim/1"
-    },
-    "redirect /f/services-travel-cost-line": {
-      "declared": "/services/travel-cost-line/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/travel-cost-line/new",
-      "kind": "redirect",
-      "sample": "/f/services-travel-cost-line"
-    },
-    "redirect /f/services-travel-cost-line/{id}": {
-      "declared": "/services/travel-cost-line/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/travel-cost-line/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-travel-cost-line/1"
-    },
-    "redirect /f/services-travel-cost-line?claimId={claimId}": {
-      "declared": "/services/travel-cost-line/new?claim={claimId}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/travel-cost-line/new?claim=1",
-      "kind": "redirect",
-      "sample": "/f/services-travel-cost-line?claimId=1"
-    },
-    "redirect /f/services-vehicle-handover": {
-      "declared": "/services/vehicle-handover/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/vehicle-handover/new",
-      "kind": "redirect",
-      "sample": "/f/services-vehicle-handover"
-    },
-    "redirect /f/services-vehicle-handover/{id}": {
-      "declared": "/services/vehicle-handover/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/vehicle-handover/1/edit",
-      "kind": "redirect",
-      "sample": "/f/services-vehicle-handover/1"
-    },
-    "redirect /f/services-vehicle-request-allocate/{id}": {
-      "declared": "/f/services.vehicle-request.allocate/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/services.vehicle-request.allocate/1",
-      "kind": "redirect",
-      "sample": "/f/services-vehicle-request-allocate/1"
-    },
-    "redirect /f/services-vehicle-request-create": {
-      "declared": "/f/services.vehicle-request.create",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/services.vehicle-request.create",
-      "kind": "redirect",
-      "sample": "/f/services-vehicle-request-create"
-    },
-    "redirect /p/services-accommodation-inspection": {
-      "declared": "/services/accommodation-inspection",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/accommodation-inspection",
-      "kind": "redirect",
-      "sample": "/p/services-accommodation-inspection"
-    },
-    "redirect /p/services-accommodation-inspection-details?id={id}": {
-      "declared": "/services/accommodation-inspection/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/accommodation-inspection/1",
-      "kind": "redirect",
-      "sample": "/p/services-accommodation-inspection-details?id=1"
-    },
-    "redirect /p/services-cleaning-checklist": {
-      "declared": "/services/cleaning-checklist",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/cleaning-checklist",
-      "kind": "redirect",
-      "sample": "/p/services-cleaning-checklist"
-    },
-    "redirect /p/services-cleaning-checklist-details?id={id}": {
-      "declared": "/services/cleaning-checklist/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/cleaning-checklist/1",
-      "kind": "redirect",
-      "sample": "/p/services-cleaning-checklist-details?id=1"
-    },
-    "redirect /p/services-day-labour-request": {
-      "declared": "/services/day-labour-request",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/day-labour-request",
-      "kind": "redirect",
-      "sample": "/p/services-day-labour-request"
-    },
-    "redirect /p/services-day-labour-request-details?id={id}": {
-      "declared": "/services/day-labour-request/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/day-labour-request/1",
-      "kind": "redirect",
-      "sample": "/p/services-day-labour-request-details?id=1"
-    },
-    "redirect /p/services-flight-request": {
-      "declared": "/services/flight-request",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/flight-request",
-      "kind": "redirect",
-      "sample": "/p/services-flight-request"
-    },
-    "redirect /p/services-general-dashboard": {
-      "declared": "/services/general-dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/general-dashboard",
-      "kind": "redirect",
-      "sample": "/p/services-general-dashboard"
-    },
-    "redirect /p/services-grounds-log": {
-      "declared": "/services/grounds-log",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/grounds-log",
-      "kind": "redirect",
-      "sample": "/p/services-grounds-log"
-    },
-    "redirect /p/services-kitchen-inspection": {
-      "declared": "/services/kitchen-inspection",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/kitchen-inspection",
-      "kind": "redirect",
-      "sample": "/p/services-kitchen-inspection"
-    },
-    "redirect /p/services-kitchen-inspection-details?id={id}": {
-      "declared": "/services/kitchen-inspection/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/kitchen-inspection/1",
-      "kind": "redirect",
-      "sample": "/p/services-kitchen-inspection-details?id=1"
-    },
-    "redirect /p/services-meal-count": {
-      "declared": "/services/meal-count",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/meal-count",
-      "kind": "redirect",
-      "sample": "/p/services-meal-count"
-    },
-    "redirect /p/services-meal-count-details?id={id}": {
-      "declared": "/services/meal-count/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/meal-count/1",
-      "kind": "redirect",
-      "sample": "/p/services-meal-count-details?id=1"
-    },
-    "redirect /p/services-menu-plan": {
-      "declared": "/services/menu-plan",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/menu-plan",
-      "kind": "redirect",
-      "sample": "/p/services-menu-plan"
-    },
-    "redirect /p/services-pantry-checklist": {
-      "declared": "/services/pantry-checklist",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/pantry-checklist",
-      "kind": "redirect",
-      "sample": "/p/services-pantry-checklist"
-    },
-    "redirect /p/services-pantry-checklist-details?id={id}": {
-      "declared": "/services/pantry-checklist/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/pantry-checklist/1",
-      "kind": "redirect",
-      "sample": "/p/services-pantry-checklist-details?id=1"
-    },
-    "redirect /p/services-person-group": {
-      "declared": "/services/person-group",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/person-group",
-      "kind": "redirect",
-      "sample": "/p/services-person-group"
-    },
-    "redirect /p/services-quota-delivery": {
-      "declared": "/services/quota-delivery",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/quota-delivery",
-      "kind": "redirect",
-      "sample": "/p/services-quota-delivery"
-    },
-    "redirect /p/services-quota-delivery-details?id={id}": {
-      "declared": "/services/quota-delivery/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/quota-delivery/1",
-      "kind": "redirect",
-      "sample": "/p/services-quota-delivery-details?id=1"
-    },
-    "redirect /p/services-report": {
-      "declared": "/services/report",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/report",
-      "kind": "redirect",
-      "sample": "/p/services-report"
-    },
-    "redirect /p/services-settings": {
-      "declared": "/services/settings",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/settings",
-      "kind": "redirect",
-      "sample": "/p/services-settings"
-    },
-    "redirect /p/services-shuttle-log": {
-      "declared": "/services/shuttle-log",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/shuttle-log",
-      "kind": "redirect",
-      "sample": "/p/services-shuttle-log"
-    },
-    "redirect /p/services-sport-activity-plan": {
-      "declared": "/services/sport-activity-plan",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/sport-activity-plan",
-      "kind": "redirect",
-      "sample": "/p/services-sport-activity-plan"
-    },
-    "redirect /p/services-sport-activity-plan-details?id={id}": {
-      "declared": "/services/sport-activity-plan/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/sport-activity-plan/1",
-      "kind": "redirect",
-      "sample": "/p/services-sport-activity-plan-details?id=1"
-    },
-    "redirect /p/services-sport-dashboard": {
-      "declared": "/services/sport-dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/sport-dashboard",
-      "kind": "redirect",
-      "sample": "/p/services-sport-dashboard"
-    },
-    "redirect /p/services-staff-evaluation": {
-      "declared": "/services/staff-evaluation",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/staff-evaluation",
-      "kind": "redirect",
-      "sample": "/p/services-staff-evaluation"
-    },
-    "redirect /p/services-staff-evaluation-details?id={id}": {
-      "declared": "/services/staff-evaluation/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/staff-evaluation/1",
-      "kind": "redirect",
-      "sample": "/p/services-staff-evaluation-details?id=1"
-    },
-    "redirect /p/services-taxi-request": {
-      "declared": "/services/taxi-request",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/taxi-request",
-      "kind": "redirect",
-      "sample": "/p/services-taxi-request"
-    },
-    "redirect /p/services-taxi-request-details?id={id}": {
-      "declared": "/services/taxi-request/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/taxi-request/1",
-      "kind": "redirect",
-      "sample": "/p/services-taxi-request-details?id=1"
-    },
-    "redirect /p/services-travel-cost-claim": {
-      "declared": "/services/travel-cost-claim",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/travel-cost-claim",
-      "kind": "redirect",
-      "sample": "/p/services-travel-cost-claim"
-    },
-    "redirect /p/services-travel-cost-claim-details?id={id}": {
-      "declared": "/services/travel-cost-claim/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/travel-cost-claim/1",
-      "kind": "redirect",
-      "sample": "/p/services-travel-cost-claim-details?id=1"
-    },
-    "redirect /p/services-travel-dashboard": {
-      "declared": "/services/travel-dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/travel-dashboard",
-      "kind": "redirect",
-      "sample": "/p/services-travel-dashboard"
-    },
-    "redirect /p/services-vehicle-handover": {
-      "declared": "/services/vehicle-handover",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/vehicle-handover",
-      "kind": "redirect",
-      "sample": "/p/services-vehicle-handover"
-    },
-    "redirect /p/services-vehicle-request": {
-      "declared": "/services/vehicle-request",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/vehicle-request",
-      "kind": "redirect",
-      "sample": "/p/services-vehicle-request"
-    },
-    "redirect /services-accommodation-inspection": {
-      "declared": "/services/accommodation-inspection",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/accommodation-inspection",
-      "kind": "redirect",
-      "sample": "/services-accommodation-inspection"
-    },
-    "redirect /services-accommodation-inspection-details?id={id}": {
-      "declared": "/services/accommodation-inspection/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/accommodation-inspection/1",
-      "kind": "redirect",
-      "sample": "/services-accommodation-inspection-details?id=1"
-    },
-    "redirect /services-cleaning-checklist": {
-      "declared": "/services/cleaning-checklist",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/cleaning-checklist",
-      "kind": "redirect",
-      "sample": "/services-cleaning-checklist"
-    },
-    "redirect /services-cleaning-checklist-details?id={id}": {
-      "declared": "/services/cleaning-checklist/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/cleaning-checklist/1",
-      "kind": "redirect",
-      "sample": "/services-cleaning-checklist-details?id=1"
-    },
-    "redirect /services-day-labour-request": {
-      "declared": "/services/day-labour-request",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/day-labour-request",
-      "kind": "redirect",
-      "sample": "/services-day-labour-request"
-    },
-    "redirect /services-day-labour-request-details?id={id}": {
-      "declared": "/services/day-labour-request/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/day-labour-request/1",
-      "kind": "redirect",
-      "sample": "/services-day-labour-request-details?id=1"
-    },
-    "redirect /services-flight-request": {
-      "declared": "/services/flight-request",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/flight-request",
-      "kind": "redirect",
-      "sample": "/services-flight-request"
-    },
-    "redirect /services-general-dashboard": {
-      "declared": "/services/general-dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/general-dashboard",
-      "kind": "redirect",
-      "sample": "/services-general-dashboard"
-    },
-    "redirect /services-grounds-log": {
-      "declared": "/services/grounds-log",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/grounds-log",
-      "kind": "redirect",
-      "sample": "/services-grounds-log"
-    },
-    "redirect /services-kitchen-inspection": {
-      "declared": "/services/kitchen-inspection",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/kitchen-inspection",
-      "kind": "redirect",
-      "sample": "/services-kitchen-inspection"
-    },
-    "redirect /services-kitchen-inspection-details?id={id}": {
-      "declared": "/services/kitchen-inspection/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/kitchen-inspection/1",
-      "kind": "redirect",
-      "sample": "/services-kitchen-inspection-details?id=1"
-    },
-    "redirect /services-meal-count": {
-      "declared": "/services/meal-count",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/meal-count",
-      "kind": "redirect",
-      "sample": "/services-meal-count"
-    },
-    "redirect /services-meal-count-details?id={id}": {
-      "declared": "/services/meal-count/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/meal-count/1",
-      "kind": "redirect",
-      "sample": "/services-meal-count-details?id=1"
-    },
-    "redirect /services-menu-plan": {
-      "declared": "/services/menu-plan",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/menu-plan",
-      "kind": "redirect",
-      "sample": "/services-menu-plan"
-    },
-    "redirect /services-pantry-checklist": {
-      "declared": "/services/pantry-checklist",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/pantry-checklist",
-      "kind": "redirect",
-      "sample": "/services-pantry-checklist"
-    },
-    "redirect /services-pantry-checklist-details?id={id}": {
-      "declared": "/services/pantry-checklist/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/pantry-checklist/1",
-      "kind": "redirect",
-      "sample": "/services-pantry-checklist-details?id=1"
-    },
-    "redirect /services-person-group": {
-      "declared": "/services/person-group",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/person-group",
-      "kind": "redirect",
-      "sample": "/services-person-group"
-    },
-    "redirect /services-quota-delivery": {
-      "declared": "/services/quota-delivery",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/quota-delivery",
-      "kind": "redirect",
-      "sample": "/services-quota-delivery"
-    },
-    "redirect /services-quota-delivery-details?id={id}": {
-      "declared": "/services/quota-delivery/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/quota-delivery/1",
-      "kind": "redirect",
-      "sample": "/services-quota-delivery-details?id=1"
-    },
-    "redirect /services-report": {
-      "declared": "/services/report",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/report",
-      "kind": "redirect",
-      "sample": "/services-report"
-    },
-    "redirect /services-settings": {
-      "declared": "/services/settings",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/settings",
-      "kind": "redirect",
-      "sample": "/services-settings"
-    },
-    "redirect /services-shuttle-log": {
-      "declared": "/services/shuttle-log",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/shuttle-log",
-      "kind": "redirect",
-      "sample": "/services-shuttle-log"
-    },
-    "redirect /services-sport-activity-plan": {
-      "declared": "/services/sport-activity-plan",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/sport-activity-plan",
-      "kind": "redirect",
-      "sample": "/services-sport-activity-plan"
-    },
-    "redirect /services-sport-activity-plan-details?id={id}": {
-      "declared": "/services/sport-activity-plan/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/sport-activity-plan/1",
-      "kind": "redirect",
-      "sample": "/services-sport-activity-plan-details?id=1"
-    },
-    "redirect /services-sport-dashboard": {
-      "declared": "/services/sport-dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/sport-dashboard",
-      "kind": "redirect",
-      "sample": "/services-sport-dashboard"
-    },
-    "redirect /services-staff-evaluation": {
-      "declared": "/services/staff-evaluation",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/staff-evaluation",
-      "kind": "redirect",
-      "sample": "/services-staff-evaluation"
-    },
-    "redirect /services-staff-evaluation-details?id={id}": {
-      "declared": "/services/staff-evaluation/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/staff-evaluation/1",
-      "kind": "redirect",
-      "sample": "/services-staff-evaluation-details?id=1"
-    },
-    "redirect /services-taxi-request": {
-      "declared": "/services/taxi-request",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/taxi-request",
-      "kind": "redirect",
-      "sample": "/services-taxi-request"
-    },
-    "redirect /services-taxi-request-details?id={id}": {
-      "declared": "/services/taxi-request/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/taxi-request/1",
-      "kind": "redirect",
-      "sample": "/services-taxi-request-details?id=1"
-    },
-    "redirect /services-travel-cost-claim": {
-      "declared": "/services/travel-cost-claim",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/travel-cost-claim",
-      "kind": "redirect",
-      "sample": "/services-travel-cost-claim"
-    },
-    "redirect /services-travel-cost-claim-details?id={id}": {
-      "declared": "/services/travel-cost-claim/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/travel-cost-claim/1",
-      "kind": "redirect",
-      "sample": "/services-travel-cost-claim-details?id=1"
-    },
-    "redirect /services-travel-dashboard": {
-      "declared": "/services/travel-dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/travel-dashboard",
-      "kind": "redirect",
-      "sample": "/services-travel-dashboard"
-    },
-    "redirect /services-vehicle-handover": {
-      "declared": "/services/vehicle-handover",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/vehicle-handover",
-      "kind": "redirect",
-      "sample": "/services-vehicle-handover"
-    },
-    "redirect /services-vehicle-request": {
-      "declared": "/services/vehicle-request",
-      "definition": "legacy-redirects",
-      "goesTo": "/services/vehicle-request",
-      "kind": "redirect",
-      "sample": "/services-vehicle-request"
     }
   },
   "appliers": {},
@@ -60738,10 +59744,10 @@
       }
     },
     "records": {
-      "services-accommodation-inspection": {
+      "services.accommodation-inspection": {
         "fields": {
           "block": {},
-          "inspectionDate": {
+          "inspection-date": {
             "default": "$now"
           },
           "inspector": {
@@ -60758,14 +59764,14 @@
           "edit": "services.accommodation-inspection.write"
         }
       },
-      "services-accommodation-inspection-line": {
+      "services.accommodation-inspection-line": {
         "fields": {
-          "inspectionId": {
+          "inspection": {
             "choices": [
               "demo-ai-001"
             ]
           },
-          "itemId": {
+          "item": {
             "choices": [
               "bathroom",
               "bedding",
@@ -60779,9 +59785,9 @@
               "water"
             ]
           },
-          "itemOrder": {},
+          "item-order": {},
           "note": {},
-          "resultId": {
+          "result": {
             "choices": [
               "conform",
               "na",
@@ -60798,15 +59804,15 @@
           "edit": "services.accommodation-inspection-line.write"
         }
       },
-      "services-accommodation-item": {
+      "services.accommodation-item": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "services.accommodation-item.read"
@@ -60817,15 +59823,15 @@
           "edit": "services.accommodation-item.write"
         }
       },
-      "services-cleaning-checklist": {
+      "services.cleaning-checklist": {
         "fields": {
           "area": {},
           "note": {},
           "officer": {
             "default": "$user"
           },
-          "staffName": {},
-          "weekStart": {}
+          "staff-name": {},
+          "week-start": {}
         },
         "read": {
           "permission": "services.cleaning-checklist.read"
@@ -60836,23 +59842,23 @@
           "edit": "services.cleaning-checklist.write"
         }
       },
-      "services-cleaning-checklist-line": {
+      "services.cleaning-checklist-line": {
         "fields": {
-          "checklistId": {
+          "checklist": {
             "choices": [
               "demo-cc-001"
             ]
           },
-          "doneDays": {
+          "done-days": {
             "formula": "sum([if(values.sat, 1, 0), if(values.sun, 1, 0), if(values.mon, 1, 0), if(values.tue, 1, 0), if(values.wed, 1, 0), if(values.thu, 1, 0), if(values.fri, 1, 0)])"
           },
-          "donePct": {
+          "done-pct": {
             "formula": "round(values['done-days'] * 100 / 7, 1)"
           },
           "fri": {
             "default": false
           },
-          "itemId": {
+          "item": {
             "choices": [
               "bins",
               "corridor",
@@ -60863,7 +59869,7 @@
               "toilets"
             ]
           },
-          "itemOrder": {},
+          "item-order": {},
           "mon": {
             "default": false
           },
@@ -60893,15 +59899,15 @@
           "edit": "services.cleaning-checklist-line.write"
         }
       },
-      "services-cleaning-item": {
+      "services.cleaning-item": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "services.cleaning-item.read"
@@ -60912,32 +59918,32 @@
           "edit": "services.cleaning-item.write"
         }
       },
-      "services-day-labour-request": {
+      "services.day-labour-request": {
         "fields": {
           "days": {
             "formula": "coalesce(diffDays(values['to-date'], values['from-date']), -1) + 1"
           },
           "description": {},
-          "fromDate": {},
+          "from-date": {},
           "number": {
             "numbering": "DL-{jyyyy}-{seq:4}"
           },
-          "requestDate": {
+          "request-date": {
             "default": "$now"
           },
           "requester": {
             "default": "$user"
           },
           "status": {},
-          "toDate": {},
+          "to-date": {},
           "unit": {},
-          "workTimeId": {
+          "work-time": {
             "choices": [
               "day",
               "night"
             ]
           },
-          "workerCount": {}
+          "worker-count": {}
         },
         "read": {
           "permission": "services.day-labour-request.read"
@@ -60959,12 +59965,12 @@
           "edit": "services.day-labour-request.write"
         }
       },
-      "services-day-labour-worker": {
+      "services.day-labour-worker": {
         "fields": {
           "amount": {
             "formula": "coalesce(values['days-worked'], 0) * coalesce(values.rate, 0)"
           },
-          "attendanceConfirmed": {
+          "attendance-confirmed": {
             "default": false,
             "writeRoles": [
               "Services.GeneralServicesOfficer",
@@ -60972,7 +59978,7 @@
               "Services.Manager"
             ]
           },
-          "daysWorked": {
+          "days-worked": {
             "default": 0,
             "writeRoles": [
               "Services.GeneralServicesOfficer",
@@ -60988,12 +59994,12 @@
               "Services.Manager"
             ]
           },
-          "requestId": {
+          "request": {
             "choices": [
               "demo-dl-001"
             ]
           },
-          "workerName": {}
+          "worker-name": {}
         },
         "read": {
           "permission": "services.day-labour-worker.read"
@@ -61004,26 +60010,26 @@
           "edit": "services.day-labour-worker.edit"
         }
       },
-      "services-flight-request": {
+      "services.flight-request": {
         "fields": {
-          "externalRequestNo": {},
-          "flightDate": {},
+          "external-request-no": {},
+          "flight-date": {},
           "notes": {},
           "person": {},
-          "personGroupId": {
+          "person-group": {
             "choices": [
               "day-local",
               "day-nonlocal",
               "rotating"
             ]
           },
-          "quotaPeriod": {
+          "quota-period": {
             "formula": "text(jalaliYear(values['flight-date']))"
           },
-          "registerDate": {
+          "register-date": {
             "default": "$now"
           },
-          "resultId": {
+          "result": {
             "choices": [
               "approved",
               "quota-used",
@@ -61031,7 +60037,7 @@
             ]
           },
           "route": {},
-          "travellerId": {
+          "traveller": {
             "choices": [
               "child",
               "self",
@@ -61105,9 +60111,9 @@
           "edit": "services.flight-request.write"
         }
       },
-      "services-grounds-log": {
+      "services.grounds-log": {
         "fields": {
-          "activityId": {
+          "activity": {
             "choices": [
               "cleaning",
               "fertilizing",
@@ -61119,15 +60125,15 @@
             ]
           },
           "area": {},
-          "logDate": {
+          "log-date": {
             "default": "$now"
           },
           "note": {},
           "officer": {
             "default": "$user"
           },
-          "quantityDone": {},
-          "supervisorCheckId": {
+          "quantity-done": {},
+          "supervisor-check": {
             "choices": [
               "conform",
               "na",
@@ -61145,13 +60151,13 @@
           "edit": "services.grounds-log.write"
         }
       },
-      "services-kitchen-inspection": {
+      "services.kitchen-inspection": {
         "fields": {
-          "inspectionDate": {},
+          "inspection-date": {},
           "inspector": {
             "default": "$user"
           },
-          "mealId": {
+          "meal": {
             "choices": [
               "breakfast",
               "dinner",
@@ -61170,14 +60176,14 @@
           "edit": "services.kitchen-inspection.write"
         }
       },
-      "services-kitchen-inspection-line": {
+      "services.kitchen-inspection-line": {
         "fields": {
-          "inspectionId": {
+          "inspection": {
             "choices": [
               "demo-ki-001"
             ]
           },
-          "itemId": {
+          "item": {
             "choices": [
               "as-menu",
               "dish-hygiene",
@@ -61191,9 +60197,9 @@
               "waste"
             ]
           },
-          "itemOrder": {},
+          "item-order": {},
           "note": {},
-          "resultId": {
+          "result": {
             "choices": [
               "conform",
               "na",
@@ -61210,15 +60216,15 @@
           "edit": "services.kitchen-inspection-line.write"
         }
       },
-      "services-kitchen-item": {
+      "services.kitchen-item": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "services.kitchen-item.read"
@@ -61229,9 +60235,9 @@
           "edit": "services.kitchen-item.write"
         }
       },
-      "services-meal-count": {
+      "services.meal-count": {
         "fields": {
-          "countDate": {
+          "count-date": {
             "unique": true
           },
           "note": {},
@@ -61248,37 +60254,37 @@
           "edit": "services.meal-count.write"
         }
       },
-      "services-meal-count-line": {
+      "services.meal-count-line": {
         "fields": {
-          "accBreakfast": {
+          "acc-breakfast": {
             "default": 0
           },
-          "accDinner": {
+          "acc-dinner": {
             "default": 0
           },
-          "accLunch": {
+          "acc-lunch": {
             "default": 0
           },
-          "countId": {
+          "count": {
             "choices": [
               "demo-mc-001"
             ]
           },
           "headcount": {},
-          "mealsTotal": {
+          "meals-total": {
             "formula": "sum([values['site-breakfast'], values['site-lunch'], values['site-dinner'], values['site-night'], values['acc-breakfast'], values['acc-lunch'], values['acc-dinner']])"
           },
           "note": {},
-          "siteBreakfast": {
+          "site-breakfast": {
             "default": 0
           },
-          "siteDinner": {
+          "site-dinner": {
             "default": 0
           },
-          "siteLunch": {
+          "site-lunch": {
             "default": 0
           },
-          "siteNight": {
+          "site-night": {
             "default": 0
           },
           "unit": {}
@@ -61292,16 +60298,16 @@
           "edit": "services.meal-count-line.write"
         }
       },
-      "services-menu-plan": {
+      "services.menu-plan": {
         "fields": {
-          "approvalId": {
+          "approval": {
             "choices": [
               "approved",
               "needs-change",
               "pending"
             ]
           },
-          "mealId": {
+          "meal": {
             "choices": [
               "breakfast",
               "dinner",
@@ -61310,9 +60316,9 @@
             ]
           },
           "menu": {},
-          "menuDate": {},
+          "menu-date": {},
           "note": {},
-          "preparedBy": {
+          "prepared-by": {
             "default": "$user"
           }
         },
@@ -61325,7 +60331,7 @@
           "edit": "services.menu-plan.write"
         }
       },
-      "services-pantry-checklist": {
+      "services.pantry-checklist": {
         "fields": {
           "note": {},
           "officer": {
@@ -61333,7 +60339,7 @@
           },
           "pantry": {},
           "period": {},
-          "staffName": {}
+          "staff-name": {}
         },
         "read": {
           "permission": "services.pantry-checklist.read"
@@ -61344,14 +60350,14 @@
           "edit": "services.pantry-checklist.write"
         }
       },
-      "services-pantry-checklist-line": {
+      "services.pantry-checklist-line": {
         "fields": {
-          "checklistId": {
+          "checklist": {
             "choices": [
               "demo-pc-001"
             ]
           },
-          "frequencyId": {
+          "frequency": {
             "choices": [
               "ad-hoc",
               "daily",
@@ -61360,7 +60366,7 @@
               "yearly"
             ]
           },
-          "itemId": {
+          "item": {
             "choices": [
               "counter",
               "dishes",
@@ -61370,7 +60376,7 @@
               "water"
             ]
           },
-          "itemOrder": {},
+          "item-order": {},
           "rating": {},
           "remarks": {}
         },
@@ -61383,14 +60389,14 @@
           "edit": "services.pantry-checklist-line.write"
         }
       },
-      "services-pantry-item": {
+      "services.pantry-item": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
-          "frequencyId": {
+          "display-order": {},
+          "frequency": {
             "choices": [
               "ad-hoc",
               "daily",
@@ -61400,7 +60406,7 @@
             ]
           },
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "services.pantry-item.read"
@@ -61411,15 +60417,15 @@
           "edit": "services.pantry-item.write"
         }
       },
-      "services-person-group": {
+      "services.person-group": {
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
-          "flightQuotaPerYear": {},
+          "display-order": {},
+          "flight-quota-per-year": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "services.person-group.read"
@@ -61430,9 +60436,9 @@
           "edit": "services.person-group.write"
         }
       },
-      "services-quota-delivery": {
+      "services.quota-delivery": {
         "fields": {
-          "deliveryDate": {
+          "delivery-date": {
             "default": "$now"
           },
           "location": {},
@@ -61445,7 +60451,7 @@
           },
           "period": {},
           "receiver": {},
-          "receiverName": {},
+          "receiver-name": {},
           "status": {}
         },
         "read": {
@@ -61457,17 +60463,17 @@
           "edit": "services.quota-delivery.write"
         }
       },
-      "services-quota-delivery-line": {
+      "services.quota-delivery-line": {
         "fields": {
           "confirmed": {
             "default": false
           },
-          "deliveryId": {
+          "delivery": {
             "choices": [
               "demo-qd-001"
             ]
           },
-          "itemId": {
+          "item": {
             "choices": [
               "body-wash",
               "dish-liquid",
@@ -61491,12 +60497,12 @@
           "edit": "services.quota-delivery-line.edit"
         }
       },
-      "services-settings": {
+      "services.settings": {
         "fields": {
-          "flightQuotaPerYear": {},
+          "flight-quota-per-year": {},
           "note": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "services.settings.read"
@@ -61507,19 +60513,19 @@
           "edit": "services.settings.write"
         }
       },
-      "services-shuttle-log": {
+      "services.shuttle-log": {
         "fields": {
-          "delayMinutes": {},
-          "departureTime": {},
+          "delay-minutes": {},
+          "departure-time": {},
           "driver": {},
-          "logDate": {
+          "log-date": {
             "default": "$now"
           },
           "passengers": {},
-          "plannedTime": {},
+          "planned-time": {},
           "problem": {},
           "route": {},
-          "shiftId": {
+          "shift": {
             "choices": [
               "day",
               "shift"
@@ -61536,10 +60542,9 @@
           "edit": "services.shuttle-log.write"
         }
       },
-      "services-sport-activity-plan": {
+      "services.sport-activity-plan": {
         "fields": {
-          "activityDate": {},
-          "activityId": {
+          "activity": {
             "choices": [
               "class",
               "contest",
@@ -61548,8 +60553,9 @@
               "venue"
             ]
           },
+          "activity-date": {},
           "cost": {},
-          "disciplineId": {
+          "discipline": {
             "choices": [
               "chess",
               "fitness",
@@ -61570,10 +60576,10 @@
             "default": "$user"
           },
           "participants": {},
-          "plannedCost": {},
-          "plannedParticipants": {},
+          "planned-cost": {},
+          "planned-participants": {},
           "status": {},
-          "venueId": {
+          "venue": {
             "choices": [
               "field",
               "gym",
@@ -61592,12 +60598,12 @@
           "edit": "services.sport-activity-plan.write"
         }
       },
-      "services-sport-registration": {
+      "services.sport-registration": {
         "fields": {
           "accepted": {
             "default": false
           },
-          "activityId": {
+          "activity": {
             "choices": [
               "demo-sp-001"
             ]
@@ -61606,7 +60612,7 @@
             "default": 0
           },
           "contact": {},
-          "disciplineId": {
+          "discipline": {
             "choices": [
               "chess",
               "fitness",
@@ -61619,8 +60625,8 @@
             ]
           },
           "note": {},
-          "personName": {},
-          "registeredBy": {
+          "person-name": {},
+          "registered-by": {
             "default": "$user"
           },
           "unit": {}
@@ -61645,16 +60651,16 @@
           "edit": "services.sport-registration.edit"
         }
       },
-      "services-staff-criterion": {
+      "services.staff-criterion": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
-          "maxScore": {},
+          "display-order": {},
+          "max-score": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "services.staff-criterion.read"
@@ -61665,7 +60671,7 @@
           "edit": "services.staff-criterion.write"
         }
       },
-      "services-staff-evaluation": {
+      "services.staff-evaluation": {
         "fields": {
           "evaluator": {
             "default": "$user"
@@ -61675,13 +60681,13 @@
             "numbering": "SE-{jyyyy}-{seq:4}"
           },
           "period": {},
-          "positionId": {
+          "position": {
             "choices": [
               "cleaner",
               "pantry"
             ]
           },
-          "staffName": {},
+          "staff-name": {},
           "status": {}
         },
         "read": {
@@ -61693,9 +60699,9 @@
           "edit": "services.staff-evaluation.write"
         }
       },
-      "services-staff-evaluation-line": {
+      "services.staff-evaluation-line": {
         "fields": {
-          "criterionId": {
+          "criterion": {
             "choices": [
               "behaviour",
               "checklist",
@@ -61704,13 +60710,13 @@
               "quality"
             ]
           },
-          "evaluationId": {
+          "evaluation": {
             "choices": [
               "demo-se-001"
             ]
           },
-          "itemOrder": {},
-          "maxScore": {},
+          "item-order": {},
+          "max-score": {},
           "note": {},
           "score": {}
         },
@@ -61738,10 +60744,10 @@
           "edit": "services.staff-evaluation-line.write"
         }
       },
-      "services-taxi-leg": {
+      "services.taxi-leg": {
         "fields": {
           "destination": {},
-          "legId": {
+          "leg": {
             "choices": [
               "out1",
               "out2",
@@ -61751,13 +60757,13 @@
           },
           "note": {},
           "origin": {},
-          "taxiRequestId": {
+          "taxi-request": {
             "choices": [
               "demo-tx-001"
             ]
           },
-          "timeFrom": {},
-          "timeTo": {}
+          "time-from": {},
+          "time-to": {}
         },
         "read": {
           "permission": "services.taxi-leg.read"
@@ -61768,26 +60774,26 @@
           "edit": "services.taxi-leg.write"
         }
       },
-      "services-taxi-request": {
+      "services.taxi-request": {
         "fields": {
-          "forPerson": {},
+          "for-person": {},
           "notes": {},
           "number": {
             "numbering": "TX-{jyyyy}-{seq:4}",
             "unique": true
           },
-          "outAt": {},
-          "outDestination": {},
-          "outOrigin": {},
-          "requestDate": {
+          "out-at": {},
+          "out-destination": {},
+          "out-origin": {},
+          "request-date": {
             "default": "$now"
           },
           "requester": {
             "default": "$user"
           },
-          "returnAt": {},
-          "returnDestination": {},
-          "returnOrigin": {},
+          "return-at": {},
+          "return-destination": {},
+          "return-origin": {},
           "status": {},
           "unit": {}
         },
@@ -61818,9 +60824,9 @@
           "edit": "services.taxi-request.write"
         }
       },
-      "services-travel-cost-claim": {
+      "services.travel-cost-claim": {
         "fields": {
-          "claimDate": {
+          "claim-date": {
             "default": "$now"
           },
           "notes": {},
@@ -61833,7 +60839,7 @@
             "default": "$user"
           },
           "status": {},
-          "travelKindId": {
+          "travel-kind": {
             "choices": [
               "air",
               "land"
@@ -61868,16 +60874,16 @@
           "edit": "services.travel-cost-claim.write"
         }
       },
-      "services-travel-cost-line": {
+      "services.travel-cost-line": {
         "fields": {
           "amount": {},
-          "claimId": {
+          "claim": {
             "choices": [
               "demo-tc-001"
             ]
           },
           "destination": {},
-          "natureId": {
+          "nature": {
             "choices": [
               "guest",
               "mission"
@@ -61886,7 +60892,7 @@
           "notes": {},
           "origin": {},
           "person": {},
-          "tripDate": {}
+          "trip-date": {}
         },
         "read": {
           "permission": "services.travel-cost-line.read"
@@ -61897,23 +60903,23 @@
           "edit": "services.travel-cost-line.write"
         }
       },
-      "services-vehicle-handover": {
+      "services.vehicle-handover": {
         "fields": {
-          "directionId": {
+          "direction": {
             "choices": [
               "back",
               "out"
             ]
           },
-          "handoverAt": {
+          "handover-at": {
             "default": "$now"
           },
-          "modelYear": {},
-          "odometerKm": {},
+          "model-year": {},
+          "odometer-km": {},
           "plate": {},
           "receiver": {},
           "vehicle": {},
-          "vehicleRequest": {}
+          "vehicle-request": {}
         },
         "read": {
           "permission": "services.vehicle-handover.read"
@@ -61924,11 +60930,11 @@
           "edit": "services.vehicle-handover.write"
         }
       },
-      "services-vehicle-request": {
+      "services.vehicle-request": {
         "fields": {
           "destination": {},
           "driver": {},
-          "feasibilityId": {
+          "feasibility": {
             "choices": [
               "feasible",
               "not-feasible"
@@ -61941,17 +60947,17 @@
           },
           "origin": {},
           "plate": {},
-          "requestDate": {
+          "request-date": {
             "default": "$now"
           },
           "requester": {
             "default": "$user"
           },
-          "returnBy": {},
+          "return-by": {},
           "status": {},
           "unit": {},
-          "useFrom": {},
-          "vehicleTypeId": {
+          "use-from": {},
+          "vehicle-type": {
             "choices": [
               "bus",
               "car",
@@ -61987,16 +60993,16 @@
           "edit": "services.vehicle-request.write"
         }
       },
-      "services-work-time": {
+      "services.work-time": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "rate": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "services.work-time.read"

@@ -487,26 +487,11 @@
                   ],
                   "pattern": "^-?(?:0|[1-9]\\d*)$"
                 },
-                "mask": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
                 "inputMode": {
                   "type": [
                     "string",
                     "null"
                   ]
-                },
-                "mergeFields": {
-                  "type": [
-                    "array",
-                    "null"
-                  ],
-                  "items": {
-                    "$ref": "#/properties/fields/items/properties/options/items"
-                  }
                 },
                 "itemRows": {
                   "type": [

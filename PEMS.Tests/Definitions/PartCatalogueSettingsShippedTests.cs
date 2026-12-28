@@ -29,7 +29,7 @@ public sealed class PartCatalogueSettingsShippedTests
         var type = ModelRecords.Parse("part-catalogue", "settings", Model.ToJsonString());
         Assert.True(type.Singleton);
         Assert.Equal("PartCatalogueSettings", Model["adopt"]!["table"]!["name"]!.GetValue<string>());
-        Assert.Equal(1, Model["fields"]!.AsArray().Single(f => f!["slug"]!.GetValue<string>() == "singleton-key")!["default"]!.GetValue<int>());
+        Assert.DoesNotContain(Model["fields"]!.AsArray(), f => f!["slug"]!.GetValue<string>() == "singleton-key");   // the column fills itself (its default is 1)
         Assert.Equal("PartCatalogue.Admin", Model["gates"]!["admin"]!["permission"]!.GetValue<string>());   // any signed-in user by the model, the admin right by the row rule and the gate of the save
         Assert.Equal("PartCatalogue.Admin", Model["rowAccess"]!["rules"]![0]!["permission"]!.GetValue<string>());
     }

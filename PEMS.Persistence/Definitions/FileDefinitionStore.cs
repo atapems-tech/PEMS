@@ -8,19 +8,17 @@ using PEMS.Application.Definitions;
 namespace PEMS.Persistence.Definitions;
 
 /// <summary>The definitions of the product as JSON files in the data layer (ADR-0014): <c>{folder}/{kind}/{appKey}/{key}.json</c>, each file the envelope
-/// <c>{ kind, key, appKey, version, title: {fa, en}, payload }</c>. Every file is checked at load: the folder and the name agree with the envelope, the kind
-/// is registered and validates the payload, and every translatable text carries both languages. A change to a file is picked up while the application runs; a
+/// <c>{ kind, key, appKey, version, title: {fa, en}, payload }</c>. Every file is checked at load: the folder and the name agree with the envelope, every part
+/// is checked by its kind, and every translatable text carries both languages. A change to a file is picked up while the application runs; a
 /// file that became invalid keeps its last good version and is listed in <see cref="Problems"/>. A start-up with an invalid file fails when <see
-/// cref="DefinitionFileOptions.FailOnInvalid"/>. A file of a container kind (<c>model</c>, <c>flow</c>, <c>screen</c>, <c>module</c>) whose payload is
-/// sectioned gives every old definition it holds under its old kind and key, and its own payload in today's flat shape (<see cref="DefinitionSections"/>);
-/// each is checked by its old kind. A kind and key that two files hold is a problem (one owner).</summary>
-public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, IDisposable
+/// cref="DefinitionFileOptions.FailOnInvalid"/>. A file (<c>model</c>, <c>module</c>, <c>flow</c>, <c>screen</c>) gives every part it holds and its head by kind
+/// and key (<see cref="DefinitionSections"/>). A part that two files hold is a problem.</summary>
+public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
 {
     private static readonly string[] Languages = ["fa", "en"];
 
-    private readonly IReadOnlyDictionary<string, IDefinitionKind> _kinds;
+    private readonly IReadOnlyDictionary<string, IDefinitionPart> _kinds;
     private readonly DefinitionLimits _limits;
-    private readonly DefinitionOwnership _ownership;
     private readonly ILogger<FileDefinitionStore>? _log;
     private readonly string _folder;
     private readonly object _gate = new();
@@ -36,12 +34,11 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         IReadOnlyList<DefinitionFileProblem> Problems,
         IReadOnlyDictionary<string, string?> Descriptions, IReadOnlyDictionary<string, IReadOnlyList<string>> FileKeys);
 
-    public FileDefinitionStore(IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits, DefinitionFileOptions options,
-        DefinitionOwnership? ownership = null, ILogger<FileDefinitionStore>? log = null)
+    public FileDefinitionStore(IEnumerable<IDefinitionPart> kinds, DefinitionLimits limits, DefinitionFileOptions options,
+        ILogger<FileDefinitionStore>? log = null)
     {
         _kinds = kinds.ToDictionary(k => k.Key, StringComparer.Ordinal);
         _limits = limits;
-        _ownership = ownership ?? new DefinitionOwnership();
         _log = log;
         _folder = string.IsNullOrWhiteSpace(options.Folder) ? Path.Combine(AppContext.BaseDirectory, "definitions") : Path.GetFullPath(options.Folder);
         Reload();
@@ -104,10 +101,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
             // a file that is invalid now keeps the last good version of the same key (of every key the file gave)
             foreach (var p in problems)
             {
-                IReadOnlyList<string> keys = previous.FileKeys.TryGetValue(p.File, out var given) ? given
-                    : p.File.Split('/') is { Length: 3 } parts ? new[] { KeyOf(parts[1], parts[0], Path.GetFileNameWithoutExtension(parts[2])) }
-                        : Array.Empty<string>();
-                foreach (var key in keys)
+                foreach (var key in previous.FileKeys.GetValueOrDefault(p.File) ?? [])
                     if (!found.ContainsKey(key) && previous.ByKey.TryGetValue(key, out var good))
                     {
                         found[key] = good;
@@ -115,11 +109,10 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
                         if (previous.FileKeys.TryGetValue(p.File, out var kept)) fileKeys[p.File] = kept;
                     }
             }
-            // What a container gives belongs to the module of the container; known once every module is read
+            // What a file gives belongs to the module of the file; known once every module is read
             foreach (var (file, keys) in fileKeys)
-                if (DefinitionSections.IsContainerKind(KindOf(file)))
-                    foreach (var key in keys.Where(found.ContainsKey))
-                        found[key] = found[key] with { Module = modules.ModuleOf(KindOf(file), Path.GetFileNameWithoutExtension(file)) };
+                foreach (var key in keys.Where(found.ContainsKey))
+                    found[key] = found[key] with { Module = modules.ModuleOf(KindOf(file), Path.GetFileNameWithoutExtension(file)) };
             _snapshot = new Snapshot(found, found.Values.OrderBy(d => d.AppKey).ThenBy(d => d.Kind).ThenBy(d => d.Key).ToList(),
                 problems, descriptions, fileKeys);
             Interlocked.Increment(ref _generation);
@@ -135,13 +128,6 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         string text;
         try { text = File.ReadAllText(path, Encoding.UTF8); }
         catch (IOException ex) { Bad("", "The file cannot be read: " + ex.Message); return []; }
-        // A container holds many definitions, so its file may be as large as all of them; each held payload is held to the limit below
-        if (Encoding.UTF8.GetByteCount(text) > _limits.MaxPayloadBytes && !DefinitionSections.IsContainerKind(KindOf(rel)))
-        {
-            Bad("", $"The file is larger than {_limits.MaxPayloadBytes} bytes.");
-            return [];
-        }
-
         JsonObject? root;
         try { root = JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { MaxDepth = _limits.MaxJsonDepth }) as JsonObject; }
         catch (JsonException ex) { Bad("", "Not valid JSON: " + ex.Message); return []; }
@@ -154,15 +140,8 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         var parts = rel.Split('/');
         if (parts.Length != 3 || parts[0] != kind || parts[1] != appKey || Path.GetFileNameWithoutExtension(parts[2]) != key)
         { Bad("", $"The path must be {kind}/{appKey}/{key}.json."); return []; }
-        // A container is checked per definition it gives (below); any other file as before
-        var sectioned = DefinitionSections.IsContainerKind(kind) && root["payload"] is JsonObject sections && DefinitionSections.IsSectioned(kind, sections);
-        if (!sectioned && DefinitionSections.IsContainerKind(kind) && Encoding.UTF8.GetByteCount(text) > _limits.MaxPayloadBytes)
-        {
-            Bad("", $"The file is larger than {_limits.MaxPayloadBytes} bytes.");
-            return [];
-        }
-        var handler = sectioned ? null : KindFor(kind, "/kind", Bad);
-        if (!sectioned && handler is null) return [];
+        if (!DefinitionSections.IsContainerKind(kind))
+        { Bad("/kind", $"\"{kind}\" is not a kind of definition ({string.Join(", ", DefinitionSections.ContainerKinds)})."); return []; }
         // Never a one-language string
         if (root["title"] is not JsonObject) Bad("/title", "title is required as a text in fa and en ({ \"fa\": ..., \"en\": ... }).");
         if (root["payload"] is not JsonObject payload) { Bad("/payload", "payload must be an object."); return []; }
@@ -173,28 +152,11 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         CheckTexts(root, "", Bad);
         var description = root["description"]?.ToJsonString();
 
-        if (sectioned)
-        {
-            if (kind == DefinitionSections.Module) modules.Add(key, payload);
-            return Held(new PublishedDefinition(kind, key, appKey, version, "", "", root["title"]?.ToJsonString()), payload, description, Bad);
-        }
-
-        var payloadJson = payload.ToJsonString();
-        foreach (var e in handler!.Validate(payloadJson, _limits)) Bad("/payload" + e.Pointer, e.Message);
-        return [(new PublishedDefinition(kind, key, appKey, version, payloadJson, Hash(payloadJson), root["title"]?.ToJsonString()), description)];
+        if (kind == DefinitionSections.Module) modules.Add(key, payload);
+        return Held(new PublishedDefinition(kind, key, appKey, version, "", "", root["title"]?.ToJsonString()), payload, description, Bad);
     }
 
-    /// <summary>The check of a kind the files own; null, with the problem told, for any other.</summary>
-    private IDefinitionKind? KindFor(string kind, string at, Action<string, string> bad)
-    {
-        if (_ownership.OwnerOf(kind) != DefinitionOwner.Files)
-            bad(at, $"\"{kind}\" is owned by {_ownership.OwnerOf(kind).ToString().ToLowerInvariant()}, not by the files (one owner per kind).");
-        else if (_kinds.TryGetValue(kind, out var handler)) return handler;
-        else bad(at, $"\"{kind}\" is not a registered definition kind.");
-        return null;
-    }
-
-    /// <summary>The definitions a sectioned container holds and its own flat payload; each is checked as a file of its own kind would be.</summary>
+    /// <summary>The parts of a file, each checked by the check of its kind and held to the size limit.</summary>
     private List<(PublishedDefinition, string?)> Held(PublishedDefinition file, JsonObject payload, string? description, Action<string, string> bad)
     {
         var container = DefinitionSections.Expand(file.Kind, file.Key, payload, _pieces);
@@ -203,7 +165,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         foreach (var held in container.Definitions)
         {
             var at = "/payload" + held.Pointer;
-            if (KindFor(held.Kind, at, bad) is not { } handler) continue;
+            if (!_kinds.TryGetValue(held.Kind, out var handler)) { bad(at, $"\"{held.Kind}\" is not a registered part of a definition."); continue; }
             if (Encoding.UTF8.GetByteCount(held.PayloadJson) > _limits.MaxPayloadBytes)
             {
                 bad(at, $"The payload is larger than {_limits.MaxPayloadBytes} bytes.");
@@ -212,7 +174,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
             foreach (var e in handler.Validate(held.PayloadJson, _limits)) bad("/payload" + held.At(e.Pointer), $"{held.Kind} '{held.Key}': {e.Message}");
             var (title, about) = held.TextsIn(file.TitleJson, description);
             given.Add((new PublishedDefinition(held.Kind, held.Key, held.AppKey ?? file.AppKey, held.Version ?? file.VersionNumber, held.PayloadJson,
-                Hash(held.PayloadJson), title), about));
+                Hash(held.PayloadJson), title) { Model = file.Kind == DefinitionSections.Model ? file.Key : null }, about));
         }
         return given;
     }

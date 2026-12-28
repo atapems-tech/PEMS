@@ -39,10 +39,10 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         {
             if (results is not JsonObject perChoice || perChoice.Any(r => (parameters["actions"] as JsonObject)?.ContainsKey(r.Key) != true))
                 errors.WrongType("/results", "results is an object: a choice of actions to its answer in fa and en.");
-            else foreach (var (choice, text) in perChoice) if (text is not null) DataSourceDefinitionKind.CheckLabel(text, "/results/" + choice, errors);
+            else foreach (var (choice, text) in perChoice) if (text is not null) DataSourceDefinitionPart.CheckLabel(text, "/results/" + choice, errors);
         }
         foreach (var name in new[] { "result", "unknown" })
-            if (parameters[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + name, errors);
+            if (parameters[name] is { } text) DataSourceDefinitionPart.CheckLabel(text, "/" + name, errors);
     }
 
     private static bool IsMixed(string id) => id.Length <= 64 && id.All(c => char.IsAsciiLetterOrDigit(c) || c == '-')

@@ -22,29 +22,6 @@
       "adopt": {
         "entity": "DocumentRevision",
         "table": { "name": "DocumentRevisions", "key": "RevisionId" },
-        "same": [
-          "document",
-          "revision-no",
-          "status",
-          "issue-purpose",
-          "revision-date",
-          "issued-date",
-          "comment",
-          "previous-revision-no",
-          "prepared-by",
-          "checked-by",
-          "approved-by",
-          "reason",
-          "change-description",
-          "vendor-comment",
-          "reviewer",
-          "effective-date",
-          "superseded-revision",
-          "client-review-status",
-          "client-review-comment",
-          "client-review-date",
-          "client-review-letter"
-        ],
         "columns": { "created-by-employee": "CreatedById" },
         "system": { "use": "documents.system-columns" },
         "write": true
@@ -103,7 +80,7 @@
         "layout": "detail-page",
         "columns": [
           "documentNo",
-          { "key": "revisionNo", "header": { "en": "Revision", "fa": "ویرایش" }, "width": 90 },
+          { "key": "revisionNo", "width": 90 },
           { "key": "previousRevisionNo", "header": { "en": "Previous", "fa": "قبلی" }, "width": 90 },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 },
           { "key": "issuePurposeText", "header": { "en": "Issue purpose", "fa": "هدف صدور" }, "width": 160 },
@@ -124,7 +101,7 @@
               "inputId": "document-revisions-filters",
               "resetUrl": "/p/document-revisions"
             },
-            { "id": "revisions", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 25, "height": 520 } }
+            { "id": "revisions", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {
@@ -167,13 +144,13 @@
           { "key": "reasonText", "header": { "en": "Reason", "fa": "دلیل" }, "width": 160 },
           { "key": "createdBy", "header": { "en": "Created By", "fa": "ایجادکننده" } },
           "reviewerName",
-          { "key": "approvedBy", "header": { "en": "Approved By", "fa": "تأییدکننده" } },
+          "approvedBy",
           { "key": "created", "header": { "en": "Created", "fa": "ایجاد" }, "width": 110, "type": "date" },
           { "key": "issued", "width": 110, "type": "date", "header": { "en": "Issued", "fa": "صادرشده" } },
           { "key": "effective", "width": 110, "type": "date", "header": { "en": "Effective", "fa": "مؤثر از" } },
           { "key": "supersedes", "width": 100 },
           { "key": "change", "width": 240, "header": { "en": "Change", "fa": "تغییر" } },
-          { "key": "vendorComment", "width": 240, "header": { "en": "Vendor Comment", "fa": "نظر فروشنده" } },
+          { "key": "vendorComment", "width": 240 },
           { "key": "clientReview", "width": 200, "header": { "en": "Client Review", "fa": "بازبینی کارفرما" } }
         ],
         "args": { "id": "revisions", "title": null },

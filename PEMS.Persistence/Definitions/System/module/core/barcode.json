@@ -32,20 +32,38 @@
     },
     "permissions": {
       "barcode-defaults": {
-        "version": 1,
         "title": { "en": "Default access of barcodes", "fa": "دسترسی پیش‌فرض بارکد" },
         "payload": {
           "module": "Barcode",
-          "matrix": [
-            { "role": "MaintenanceEngineer", "module": "Barcode", "create": true, "delete": true, "approve": true },
-            { "role": "EngineeringManager", "module": "Barcode", "create": true, "delete": true, "approve": true },
-            { "role": "Viewer", "module": "Barcode" },
-            { "role": "WH.Manager", "module": "Barcode", "only": "new-role" },
-            { "role": "WH.Storekeeper", "module": "Barcode", "only": "new-role", "create": true }
+          "resources": ["Barcode"],
+          "grants": [
+            { "roles": ["EngineeringManager", "MaintenanceEngineer"], "permissions": ["Barcode.Approve", "Barcode.Delete"] },
+            { "permission": "Barcode.Create", "roles": ["EngineeringManager", "MaintenanceEngineer", "WH.Storekeeper"] },
+            { "permission": "Barcode.View", "roles": ["EngineeringManager", "MaintenanceEngineer", "Viewer", "WH.Manager", "WH.Storekeeper"] }
           ]
         }
       }
     },
-    "contents": { "models": ["barcode.identity"], "screens": [] }
+    "sources": {
+      "barcode-active": {
+        "title": { "en": "Active barcode for a record", "fa": "بارکد فعال رکورد" },
+        "description": { "en": "The active barcode for a target type and record id.", "fa": "بارکد فعال برای نوع هدف و شناسه رکورد." },
+        "permission": "Barcode.View",
+        "source": "barcode-labelled",
+        "args": { "targetType": "param:targetType", "targetId": "param:targetId", "status": "literal:Active" },
+        "stages": [{ "limit": 1 }]
+      },
+      "barcode-svg": {
+        "title": { "en": "Barcode image (SVG)", "fa": "تصویر بارکد (SVG)" },
+        "permission": "Barcode.View",
+        "kind": "provider",
+        "provider": "code-image",
+        "source": "barcode-labelled",
+        "args": { "ids": "param:id" },
+        "code": "code",
+        "symbology": "symbology",
+        "format": "svg"
+      }
+    }
   }
 }

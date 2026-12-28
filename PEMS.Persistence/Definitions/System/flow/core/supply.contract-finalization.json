@@ -27,7 +27,7 @@
     ],
     "transitions": [
       { "slug": "approve-discipline-review", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["discipline-review"], "to": "final-approval", "action": "Approve" },
-      { "slug": "reject-discipline-review", "title": { "fa": "رد", "en": "Reject" }, "from": ["discipline-review"], "to": "rejected", "action": "Reject" },
+      { "use": "supply.reject-draft", "with": { "from": "discipline-review" } },
       {
         "slug": "approve-final-approval",
         "title": { "fa": "تأیید", "en": "Approve" },
@@ -36,14 +36,7 @@
         "action": "Approve",
         "roles": ["ContractManager", "EngineeringManager"]
       },
-      {
-        "slug": "reject-final-approval",
-        "title": { "fa": "رد", "en": "Reject" },
-        "from": ["final-approval"],
-        "to": "rejected",
-        "action": "Reject",
-        "roles": ["ContractManager", "EngineeringManager"]
-      },
+      { "use": "supply.reject-draft", "with": { "from": "final-approval" }, "roles": ["ContractManager", "EngineeringManager"] },
       { "slug": "cancel", "title": { "fa": "لغو", "en": "Cancel" }, "from": ["discipline-review", "final-approval"], "to": "cancelled", "action": "Cancel", "by": "step" }
     ],
     "legacy": {

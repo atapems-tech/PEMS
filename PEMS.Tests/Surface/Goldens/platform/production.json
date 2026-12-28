@@ -4030,7 +4030,6 @@
           "cause",
           "description",
           "source-work-request",
-          "source-work-order",
           "is-active",
           "created-at"
         ],
@@ -4054,11 +4053,6 @@
             "field": "source-work-request",
             "label": "title",
             "name": "source-work-request_label"
-          },
-          {
-            "field": "source-work-order",
-            "label": "work-order-number",
-            "name": "source-work-order_label"
           }
         ],
         "recordType": "production.downtime",
@@ -4787,11 +4781,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی بچ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4852,11 +4846,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی بچ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4917,11 +4911,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی بچ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4982,11 +4976,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی بچ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5046,11 +5040,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی بچ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5085,11 +5079,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی بچ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5124,11 +5118,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی بچ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5163,11 +5157,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی بچ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5202,11 +5196,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی بچ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5241,11 +5235,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی بچ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5281,11 +5275,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Order id",
-            "fa": "شناسه‌ی سفارش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5346,11 +5340,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Order id",
-            "fa": "شناسه‌ی سفارش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5410,11 +5404,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Order id",
-            "fa": "شناسه‌ی سفارش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5449,11 +5443,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Order id",
-            "fa": "شناسه‌ی سفارش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5488,11 +5482,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Order id",
-            "fa": "شناسه‌ی سفارش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5527,11 +5521,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Order id",
-            "fa": "شناسه‌ی سفارش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5678,7 +5672,7 @@
           "kind": "number",
           "label": {
             "en": "Planned quantity",
-            "fa": "مقدار برنامه‌ریزی‌شده"
+            "fa": "مقدار برنامه"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5949,7 +5943,7 @@
           "kind": "number",
           "label": {
             "en": "Planned quantity",
-            "fa": "مقدار برنامه‌ریزی‌شده"
+            "fa": "مقدار برنامه"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6109,11 +6103,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Order id",
-            "fa": "شناسه‌ی سفارش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6174,11 +6168,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Order id",
-            "fa": "شناسه‌ی سفارش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6238,11 +6232,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Order id",
-            "fa": "شناسه‌ی سفارش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6277,11 +6271,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Order id",
-            "fa": "شناسه‌ی سفارش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6316,11 +6310,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Order id",
-            "fa": "شناسه‌ی سفارش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6355,11 +6349,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Order id",
-            "fa": "شناسه‌ی سفارش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6394,11 +6388,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Order id",
-            "fa": "شناسه‌ی سفارش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6433,11 +6427,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Order id",
-            "fa": "شناسه‌ی سفارش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6949,7 +6943,7 @@
           "kind": "number",
           "label": {
             "en": "Recipe ID",
-            "fa": "شناسه فرمول"
+            "fa": "فرمول"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7218,7 +7212,7 @@
           "kind": "number",
           "label": {
             "en": "Recipe ID",
-            "fa": "شناسه فرمول"
+            "fa": "فرمول"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7895,11 +7889,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7960,11 +7954,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8024,11 +8018,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8063,11 +8057,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8181,11 +8175,11 @@
         "productionOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Order id",
-            "fa": "شناسه‌ی سفارش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8324,11 +8318,11 @@
         "productionOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Order id",
-            "fa": "شناسه‌ی سفارش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8389,11 +8383,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8454,11 +8448,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8518,11 +8512,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8557,11 +8551,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8599,11 +8593,11 @@
         "productionInputId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Line id",
-            "fa": "شناسه‌ی ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8714,11 +8708,11 @@
         "productionInputId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Line id",
-            "fa": "شناسه‌ی ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8829,11 +8823,11 @@
         "productionOutputId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Line id",
-            "fa": "شناسه‌ی ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8944,11 +8938,11 @@
         "productionOutputId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Line id",
-            "fa": "شناسه‌ی ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9111,11 +9105,11 @@
         "productionRunId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9278,11 +9272,11 @@
         "productionRunId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9444,11 +9438,11 @@
         "productionRunId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9586,11 +9580,11 @@
         "productionRunId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9780,11 +9774,11 @@
         "productionRunId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9974,11 +9968,11 @@
         "productionRunId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10062,11 +10056,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10101,11 +10095,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10140,11 +10134,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10179,11 +10173,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10743,7 +10737,7 @@
               "key": "material",
               "label": {
                 "en": "Material",
-                "fa": "ماده"
+                "fa": "متریال / محصول"
               }
             },
             "notes": {
@@ -10765,7 +10759,7 @@
               "key": "producedDate",
               "label": {
                 "en": "Produced",
-                "fa": "تولید"
+                "fa": "تاریخ تولید"
               },
               "type": "date"
             },
@@ -10827,7 +10821,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "production-batch-details",
       "title": {
         "en": "Production batch",
         "fa": "بچ تولید"
@@ -10923,7 +10916,7 @@
               "filterable": true,
               "header": {
                 "en": "Material",
-                "fa": "ماده"
+                "fa": "متریال / محصول"
               },
               "hidden": false,
               "hideZero": false,
@@ -10957,7 +10950,7 @@
               "filterable": true,
               "header": {
                 "en": "Produced",
-                "fa": "تولید"
+                "fa": "تاریخ تولید"
               },
               "hidden": false,
               "hideZero": false,
@@ -11408,7 +11401,6 @@
         "Instance \"k-released\": the record cannot be read here.": true,
         "Instance \"k-runs\": the record cannot be read here.": true
       },
-      "route": "production-dashboard",
       "title": {
         "en": "Production Dashboard",
         "fa": "داشبورد تولید"
@@ -11712,7 +11704,6 @@
         }
       },
       "permission": "Production.View",
-      "route": "production-oee",
       "title": {
         "en": "Production OEE Analytics",
         "fa": "داشبورد OEE تولید"
@@ -11837,7 +11828,7 @@
               "key": "material",
               "label": {
                 "en": "Material",
-                "fa": "ماده"
+                "fa": "متریال / محصول"
               }
             },
             "notes": {
@@ -12378,7 +12369,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "production-order-details",
       "title": {
         "en": "Production order",
         "fa": "سفارش تولید"
@@ -12661,7 +12651,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "production-orders",
       "title": {
         "en": "Production Orders",
         "fa": "سفارش‌های تولید"
@@ -12857,7 +12846,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "production-products",
       "title": {
         "en": "Production Products (Operations)",
         "fa": "محصولات تولیدی (بهره‌برداری)"
@@ -13167,7 +13155,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "production-recipe-details",
       "title": {
         "en": "Production recipe",
         "fa": "جزئیات فرمول تولید"
@@ -13429,7 +13416,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "production-recipes",
       "title": {
         "en": "Production Recipes & BOM",
         "fa": "فرمول‌ها و BOM تولید"
@@ -14341,7 +14327,7 @@
               "filterable": true,
               "header": {
                 "en": "Material",
-                "fa": "ماده"
+                "fa": "متریال / محصول"
               },
               "hidden": false,
               "hideZero": false,
@@ -14542,7 +14528,7 @@
               "filterable": true,
               "header": {
                 "en": "Material",
-                "fa": "ماده"
+                "fa": "متریال / محصول"
               },
               "hidden": false,
               "hideZero": false,
@@ -14954,7 +14940,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "production-run-details",
       "title": {
         "en": "Production run",
         "fa": "اجرای تولید"
@@ -15397,7 +15382,6 @@
         }
       },
       "permission": "Production.View",
-      "route": "production-schedule",
       "title": {
         "en": "Production Schedule & Capacity",
         "fa": "برنامه زمان‌بندی و ظرفیت تولید"
@@ -15420,7 +15404,6 @@
         }
       },
       "permission": "Production.View",
-      "route": "production-work-center-help",
       "title": {
         "en": "Work Center Guide",
         "fa": "راهنمای کامل مرکز کار (Work Center)"
@@ -15585,7 +15568,6 @@
         }
       },
       "permission": "Production.View",
-      "route": "production-work-centers",
       "title": {
         "en": "Production Work Centers",
         "fa": "مراکز کار تولید (Work Centers)"
@@ -16028,7 +16010,6 @@
             "end-time",
             "cause",
             "source-work-request_label",
-            "source-work-order_label",
             "_actions"
           ],
           "columns": {
@@ -16130,23 +16111,6 @@
               "type": "text",
               "width": 140
             },
-            "source-work-order_label": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Work order",
-                "fa": "دستور کار"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "source-work-order_label",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 140
-            },
             "source-work-request_label": {
               "actions": [],
               "filterable": false,
@@ -16240,8 +16204,7 @@
             "end-time",
             "cause",
             "description",
-            "source-work-request_label",
-            "source-work-order_label"
+            "source-work-request_label"
           ],
           "fields": {
             "cause": {
@@ -16282,14 +16245,6 @@
               "label": {
                 "en": "Production run",
                 "fa": "اجرای تولید"
-              },
-              "type": "text"
-            },
-            "source-work-order_label": {
-              "key": "source-work-order_label",
-              "label": {
-                "en": "Work order",
-                "fa": "دستور کار"
               },
               "type": "text"
             },
@@ -19318,111 +19273,6 @@
     "PUT /api/production/settings/{id}": {
       "kind": "api",
       "runs": "/a/production.settings.save"
-    },
-    "redirect /Production": {
-      "declared": "/p/production-dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/production-dashboard",
-      "kind": "redirect",
-      "sample": "/Production"
-    },
-    "redirect /Production/Dashboard": {
-      "declared": "/p/production-dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/production-dashboard",
-      "kind": "redirect",
-      "sample": "/Production/Dashboard"
-    },
-    "redirect /ProductionRun/BatchDetails/{id}": {
-      "declared": "/p/production-batch-details?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/production-batch-details?id=1",
-      "kind": "redirect",
-      "sample": "/ProductionRun/BatchDetails/1"
-    },
-    "redirect /production-batch-details": {
-      "declared": "/p/production-batch-details",
-      "definition": "production-batch-details",
-      "goesTo": "/p/production-batch-details",
-      "kind": "redirect",
-      "sample": "/production-batch-details"
-    },
-    "redirect /production-dashboard": {
-      "declared": "/p/production-dashboard",
-      "definition": "production-dashboard",
-      "goesTo": "/p/production-dashboard",
-      "kind": "redirect",
-      "sample": "/production-dashboard"
-    },
-    "redirect /production-oee": {
-      "declared": "/p/production-oee",
-      "definition": "production-oee",
-      "goesTo": "/p/production-oee",
-      "kind": "redirect",
-      "sample": "/production-oee"
-    },
-    "redirect /production-order-details": {
-      "declared": "/p/production-order-details",
-      "definition": "production-order-details",
-      "goesTo": "/p/production-order-details",
-      "kind": "redirect",
-      "sample": "/production-order-details"
-    },
-    "redirect /production-orders": {
-      "declared": "/p/production-orders",
-      "definition": "production-orders",
-      "goesTo": "/p/production-orders",
-      "kind": "redirect",
-      "sample": "/production-orders"
-    },
-    "redirect /production-products": {
-      "declared": "/p/production-products",
-      "definition": "production-products",
-      "goesTo": "/p/production-products",
-      "kind": "redirect",
-      "sample": "/production-products"
-    },
-    "redirect /production-recipe-details": {
-      "declared": "/p/production-recipe-details",
-      "definition": "production-recipe-details",
-      "goesTo": "/p/production-recipe-details",
-      "kind": "redirect",
-      "sample": "/production-recipe-details"
-    },
-    "redirect /production-recipes": {
-      "declared": "/p/production-recipes",
-      "definition": "production-recipes",
-      "goesTo": "/p/production-recipes",
-      "kind": "redirect",
-      "sample": "/production-recipes"
-    },
-    "redirect /production-run-details": {
-      "declared": "/p/production-run-details",
-      "definition": "production-run-details",
-      "goesTo": "/p/production-run-details",
-      "kind": "redirect",
-      "sample": "/production-run-details"
-    },
-    "redirect /production-schedule": {
-      "declared": "/p/production-schedule",
-      "definition": "production-schedule",
-      "goesTo": "/p/production-schedule",
-      "kind": "redirect",
-      "sample": "/production-schedule"
-    },
-    "redirect /production-work-center-help": {
-      "declared": "/p/production-work-center-help",
-      "definition": "production-work-center-help",
-      "goesTo": "/p/production-work-center-help",
-      "kind": "redirect",
-      "sample": "/production-work-center-help"
-    },
-    "redirect /production-work-centers": {
-      "declared": "/p/production-work-centers",
-      "definition": "production-work-centers",
-      "goesTo": "/p/production-work-centers",
-      "kind": "redirect",
-      "sample": "/production-work-centers"
     }
   },
   "appliers": {},
@@ -19936,7 +19786,6 @@
           "end-time": {},
           "equipment": {},
           "run": {},
-          "source-work-order": {},
           "source-work-request": {},
           "start-time": {},
           "work-center": {}

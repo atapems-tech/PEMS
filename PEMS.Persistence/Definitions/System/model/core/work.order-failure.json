@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "FailureRecords", "key": "FailureRecordId" },
-        "same": ["equipment", "work-order", "failure-date", "failure-mode", "failure-cause", "failure-effect", "root-cause", "corrective-action", "downtime-hours"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

@@ -20,7 +20,7 @@
           {
             "expression": "row.state",
             "name": "status",
-            "texts": "core.purchase-order.state"
+            "texts": "supply.purchase-order.state"
           },
           {
             "expression": "row.state == 'submitted' && isEmpty(row['approver-role'])",
@@ -72,7 +72,7 @@
             "everyRow": true,
             "name": "lineCount",
             "parent": "order",
-            "recordType": "core.po-line"
+            "recordType": "supply.po-line"
           },
           {
             "everyRow": true,
@@ -80,7 +80,7 @@
             "measure": "sum",
             "name": "total",
             "parent": "order",
-            "recordType": "core.po-line"
+            "recordType": "supply.po-line"
           }
         ],
         "fields": [
@@ -158,7 +158,7 @@
             "permission": "PurchaseOrder.View"
           }
         ],
-        "recordType": "core.purchase-order",
+        "recordType": "supply.purchase-order",
         "where": {
           "id": "param:id"
         }
@@ -231,7 +231,7 @@
             "name": "warehouse"
           }
         ],
-        "recordType": "core.po-line",
+        "recordType": "supply.po-line",
         "sort": [
           "line-no",
           "id"
@@ -367,7 +367,7 @@
             "name": "inspectedTenders",
             "on": "tender",
             "parent": "id",
-            "recordType": "core.tender",
+            "recordType": "supply.tender",
             "where": {
               "package.requires-inspection": true
             }
@@ -439,7 +439,7 @@
           {
             "expression": "row.state",
             "name": "status",
-            "texts": "core.purchase-order.state"
+            "texts": "supply.purchase-order.state"
           }
         ],
         "counts": [
@@ -494,7 +494,7 @@
             "name": "contract"
           }
         ],
-        "recordType": "core.purchase-order",
+        "recordType": "supply.purchase-order",
         "search": [
           "po-number",
           "description"
@@ -1661,7 +1661,7 @@
               "key": "approvedAt",
               "label": {
                 "en": "Approved",
-                "fa": "تأیید"
+                "fa": "زمان تأیید"
               },
               "type": "date"
             },
@@ -1772,7 +1772,7 @@
               "key": "submittedAt",
               "label": {
                 "en": "Submitted",
-                "fa": "ارسال"
+                "fa": "زمان ارسال"
               },
               "type": "date"
             },
@@ -1826,7 +1826,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "purchase-order-details",
       "title": {
         "en": "Purchase order",
         "fa": "سفارش خرید"
@@ -2250,25 +2249,10 @@
         }
       },
       "permission": "PurchaseOrder.View",
-      "route": "purchase-orders",
       "title": {
         "en": "Purchase orders",
         "fa": "سفارش‌های خرید"
       }
-    },
-    "redirect /purchase-order-details": {
-      "declared": "/p/purchase-order-details",
-      "definition": "purchase-order-details",
-      "goesTo": "/p/purchase-order-details",
-      "kind": "redirect",
-      "sample": "/purchase-order-details"
-    },
-    "redirect /purchase-orders": {
-      "declared": "/p/purchase-orders",
-      "definition": "purchase-orders",
-      "goesTo": "/p/purchase-orders",
-      "kind": "redirect",
-      "sample": "/purchase-orders"
     }
   },
   "appliers": {},

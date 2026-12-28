@@ -11,7 +11,6 @@
       "adopt": {
         "entity": "SoDPolicy",
         "table": { "name": "SoDPolicies", "key": "SoDPolicyId" },
-        "same": ["permission-a", "permission-b", "description"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -110,7 +109,6 @@
         "title": { "en": "Separation of duties details", "fa": "جزئیات تفکیک وظایف" },
         "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
         "template": "entity-details",
-        "route": null,
         "args": {
           "id": "sod-policies-record",
           "url": "/d/sod-policies-grid",

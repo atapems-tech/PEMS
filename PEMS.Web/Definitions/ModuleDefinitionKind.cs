@@ -7,7 +7,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>The switch of a module as a definition: <c>module/core/{module}.json</c>, key = the module key, payload <c>{ "enabled": true | false
 /// }</c>.</summary>
-public sealed class ModuleDefinitionKind : IDefinitionKind
+public sealed class ModuleDefinitionKind : IDefinitionPart
 {
     private static readonly CatalogInputs Properties = CatalogInputs.Of("module");
 
@@ -49,7 +49,6 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
             errors.WrongType("/settings/numberingTypes", "numberingTypes maps a document type to its first number pattern.");
         if (groups[ModuleSettings.PermissionMatrix] is { } rows && (rows is not JsonArray names || names.Any(n => !PlainName(Str(n)))))
             errors.WrongType("/settings/permissionMatrix", "permissionMatrix is a list of resource names.");
-        ModelLinks.Validate(groups[ModuleSettings.DocumentTargets], "/settings/documentTargets", errors);   // the same shape as a model's link section
         ModelLinks.ValidatePalette(groups[ModuleSettings.PaletteActions], "/settings/paletteActions", errors);   // the same shape as a model's palette
         if (groups[ModuleSettings.Texts] is { } own) CheckTexts(own, "/settings/texts", errors);
         if (groups[ModuleSettings.TopbarLinks] is { } links) CheckTopbarLinks(links, "/settings/topbarLinks", errors);

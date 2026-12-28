@@ -47,26 +47,7 @@
       ],
       "person": { "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
-      "task-id": { "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "name": "id", "required": true },
-      "space-id": { "field": "work-space", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "optionsFrom": null }
-    },
-    "contents": {
-      "models": [
-        "tasks.attendee",
-        "tasks.comment",
-        "tasks.item",
-        "tasks.link",
-        "tasks.meeting",
-        "tasks.member",
-        "tasks.sprint",
-        "tasks.status",
-        "tasks.transition",
-        "tasks.type",
-        "tasks.watcher",
-        "tasks.work-space"
-      ],
-      "flows": ["tasks.item", "tasks.sprint"],
-      "screens": []
+      "task-ids": { "name": "ids", "label": { "en": "Tasks", "fa": "وظایف" }, "required": true, "hidden": true }
     },
     "access": {
       "meetings": { "models": ["tasks.attendee", "tasks.meeting"], "everyone": ["read", "create", "edit"], "derived": "none" },
@@ -90,10 +71,8 @@
         }
       }
     },
-    "menu": { "title": { "en": "Tasks", "fa": "کارها" }, "icon": "bi-check2-square", "order": 610, "hidden": true },
     "permissions": {
       "tasks-access": {
-        "version": 1,
         "title": { "fa": "مدیران فضاهای کاری", "en": "Task space administrators" },
         "description": {
           "fa": "چه کسی فضاهای کاری، اعضا، وضعیت‌ها، گذارها و انواع را تنظیم می‌کند: مدیر سامانه، مانند قبل.",
@@ -121,7 +100,6 @@
         }
       },
       "task-defaults": {
-        "version": 1,
         "title": { "fa": "دسترسی پیش‌فرض وظایف", "en": "Task default access" },
         "description": {
           "fa": "ردیف‌های پیش‌فرض ماتریس مجوز ماژول وظایف: ابزار عمومی کارتابل شخصی است و همه‌ی نقش‌های غیر مدیر سامانه می‌توانند وظیفه بسازند و ویرایش کنند. فقط برای نقشی که ردیفی ندارد افزوده می‌شود.",
@@ -129,15 +107,21 @@
         },
         "payload": {
           "module": "Task",
-          "matrix": [
-            { "role": "EngineeringManager", "module": "Task", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "Task", "create": true, "edit": true },
-            { "role": "DisciplineEngineer", "module": "Task", "create": true, "edit": true },
-            { "role": "DocumentController", "module": "Task", "create": true, "edit": true },
-            { "role": "MaintenanceEngineer", "module": "Task", "create": true, "edit": true },
-            { "role": "ContractManager", "module": "Task", "create": true, "edit": true },
-            { "role": "QAManager", "module": "Task", "create": true, "edit": true },
-            { "role": "Viewer", "module": "Task", "create": true, "edit": true }
+          "resources": ["Task"],
+          "grants": [
+            {
+              "roles": [
+                "ContractManager",
+                "DisciplineEngineer",
+                "DocumentController",
+                "EngineeringManager",
+                "EngineeringSupervisor",
+                "MaintenanceEngineer",
+                "QAManager",
+                "Viewer"
+              ],
+              "permissions": ["Task.Create", "Task.Edit", "Task.View"]
+            }
           ]
         }
       }

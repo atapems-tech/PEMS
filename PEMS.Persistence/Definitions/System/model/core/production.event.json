@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "ProductionEvent",
         "table": { "name": "ProductionEvents", "key": "ProductionEventId" },
-        "same": ["event-type", "event-date", "employee", "details"],
         "columns": { "order": "ProductionOrderId", "run": "ProductionRunId" },
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }

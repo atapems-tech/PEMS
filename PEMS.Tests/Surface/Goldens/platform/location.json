@@ -132,18 +132,10 @@
           }
         }
       },
-      "route": "location-equipments",
       "title": {
         "en": "Equipments in functional location",
         "fa": "تجهیزات محل عملکردی"
       }
-    },
-    "redirect /location-equipments": {
-      "declared": "/p/location-equipments",
-      "definition": "location-equipments",
-      "goesTo": "/p/location-equipments",
-      "kind": "redirect",
-      "sample": "/location-equipments"
     }
   },
   "appliers": {},

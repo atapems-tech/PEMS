@@ -11,7 +11,6 @@ using PEMS.Application.Organization;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
@@ -321,16 +320,14 @@ public class EmployeeRoleDisciplineManagementTests
         foreach (var r in BaseRoles.OfPlatform) ctx.Roles.Add(new ApplicationRole(r) { NormalizedName = r.ToUpperInvariant() });
         await ctx.SaveChangesAsync();
         var perm = new PermissionService(ctx, new AccessControlService(ctx));
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults");
-        var services = new ServiceCollection(); services.AddSingleton(ctx);
-        await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());     // legacy matrix -> grants, as at startup
+        await ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults");
         // exactly what the sidebar evaluates
         Assert.True(await perm.HasPermissionAsync(new[] { SystemRoles.EngineeringManager }, "DisciplineMaster", "View"));
         Assert.True(await perm.HasPermissionAsync(new[] { SystemRoles.SystemAdmin }, "DisciplineMaster", "View"));
         foreach (var r in new[] { SystemRoles.DisciplineEngineer, SystemRoles.EngineeringSupervisor, SystemRoles.Viewer, SystemRoles.QAManager, SystemRoles.MaintenanceEngineer })
             Assert.False(await perm.HasPermissionAsync(new[] { r }, "DisciplineMaster", "View"), r);
         // granting the permission to any other role (matrix) makes the link appear for it - no code change
-        await perm.SetPermissionsAsync(SystemRoles.QAManager, new List<PEMS.Application.DTOs.ModulePermissionInput> { new() { ModuleName = "DisciplineMaster", CanView = true } });
+        await perm.SetAsync(SystemRoles.QAManager, ["DisciplineMaster.View"], new HashSet<string> { "DisciplineMaster.View" });
         Assert.True(await perm.HasPermissionAsync(new[] { SystemRoles.QAManager }, "DisciplineMaster", "View"));
     }
 }

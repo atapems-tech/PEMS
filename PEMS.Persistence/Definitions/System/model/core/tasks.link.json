@@ -14,7 +14,7 @@
       "adopt": {
         "entity": "WorkItemLink",
         "table": { "name": "WorkItemLinks", "key": "WorkItemLinkId" },
-        "columns": { "source": "SourceTaskItemId", "link-type": "LinkType", "target": "TargetTaskItemId" },
+        "columns": { "source": "SourceTaskItemId", "target": "TargetTaskItemId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -100,8 +100,8 @@
             }
           ]
         },
+        "record": "id",
         "fields": [
-          { "use": "tasks.task-id" },
           { "field": "link-type", "maxLength": null },
           { "name": "target", "label": { "en": "Target (key or #id)", "fa": "مقصد (کلید یا #شناسه)" }, "kind": "text", "maxLength": 30, "optionsFrom": null }
         ]
@@ -116,7 +116,46 @@
           "redirectBack": true,
           "steps": [{ "handler": "record.delete", "id": "field:linkId", "gate": "remove" }]
         },
-        "fields": [{ "use": "tasks.task-id" }, { "name": "linkId", "kind": "number", "label": { "en": "Link id", "fa": "شناسه پیوند" }, "required": true }]
+        "record": ["id", "linkId"],
+        "fields": []
+      }
+    },
+    "sources": {
+      "task-links": {
+        "title": { "en": "Links", "fa": "پیوندها" },
+        "permission": "Task.View",
+        "fields": ["link-type", { "name": "source", "hidden": true }, { "name": "target", "hidden": true }],
+        "where": { "$or": [{ "source": "param:id" }, { "target": "param:id" }] },
+        "other": { "name": "other", "of": ["source", "target"], "self": "param:id" },
+        "lookups": [{ "name": "otherKey", "field": "other", "label": "{item-key}", "visibleAs": "visible", "columns": { "otherTitle0": "title", "otherStatus0": "status" } }],
+        "computed": [
+          {
+            "name": "typeText",
+            "expression": "row['link-type'] + '_' + row.direction",
+            "texts": {
+              "Blocks_out": { "fa": "مانع است برای", "en": "blocks" },
+              "Blocks_in": { "fa": "مسدودشده توسط", "en": "is blocked by" },
+              "RelatesTo_out": { "fa": "مرتبط با", "en": "relates to" },
+              "RelatesTo_in": { "fa": "مرتبط با", "en": "relates to" },
+              "Duplicates_out": { "fa": "تکرار", "en": "duplicates" },
+              "Duplicates_in": { "fa": "تکرارشده توسط", "en": "is duplicated by" }
+            }
+          },
+          { "name": "keyShown", "expression": "if(row.visible, coalesce(row.otherKey, '#' + text(row.other)), null)" },
+          {
+            "name": "titleShown",
+            "expression": "if(row.visible, row.otherTitle0, '@restricted')",
+            "texts": { "@restricted": { "fa": "مورد محدود", "en": "Restricted item" } }
+          },
+          {
+            "name": "statusShown",
+            "expression": "if(row.visible, pick(row.otherStatus0, 'in-progress', 'InProgress', 'completed', 'Done', 'cancelled', 'Done', 'ToDo'), null)",
+            "texts": "tasks.status.category"
+          },
+          { "name": "otherIdShown", "expression": "if(row.visible, row.other, 0)" },
+          { "name": "canRemove", "gate": "remove" }
+        ],
+        "as": { "type": "typeText", "otherKey": "keyShown", "otherTitle": "titleShown", "otherStatus": "statusShown", "otherId": "otherIdShown" }
       }
     }
   }

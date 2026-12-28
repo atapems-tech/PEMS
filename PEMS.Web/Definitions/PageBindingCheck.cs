@@ -160,7 +160,7 @@ internal static class PageBindingCheck
         if (rec["empty"] is { } empty && empty is not JsonObject)
             errors.WrongType(at + "/empty", "empty is an object: input name -> a fa/en text or a value, used when there is no row.");
         foreach (var (input, value) in rec["empty"] as JsonObject ?? [])
-            if (value is JsonObject) DataSourceDefinitionKind.CheckLabel(value, at + "/empty/" + input, errors);
+            if (value is JsonObject) DataSourceDefinitionPart.CheckLabel(value, at + "/empty/" + input, errors);
         errors.ExpectOnly(rec, CatalogInputs.Of("binding.record"), at, "a property of a record binding");
     }
 

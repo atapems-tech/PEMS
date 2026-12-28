@@ -68,7 +68,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "ConditionMonitoringPoints", "key": "ConditionMonitoringPointId" },
-        "same": ["equipment", "variable-type", "tag", "unit", "evaluation-profile", "description"],
         "columns": { "alarm-low": "AlarmThresholdLow", "alarm-high": "AlarmThresholdHigh" },
         "system": { "use": "reliability.system-columns" },
         "write": true
@@ -144,7 +143,7 @@
                 { "href": "/f/reliability-cm-reading-mark-review", "text": { "en": "Mark a reading for engineering review", "fa": "علامت‌گذاری قرائت برای بازبینی" } }
               ]
             },
-            { "id": "foundation", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 5, "height": 130 } },
+            { "id": "foundation", "list": "data-grid", "settings": { "pageSize": 5, "height": 130 } },
             { "id": "points", "component": "def:rel-condition-points", "inputs": { "asked": "?" }, "filtered": true }
           ]
         },
@@ -300,7 +299,7 @@
           { "field": "unit", "maxLength": 30 },
           { "field": "alarm-low" },
           { "field": "alarm-high" },
-          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 1000, "span": null }
+          { "field": "description", "kind": "textArea", "maxLength": 1000, "span": null }
         ]
       },
       "reliability-cm-reading-record": {
@@ -511,10 +510,8 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "pointId", "kind": "number", "label": { "en": "Point id", "fa": "شناسه نقطه" }, "required": true },
-          { "field": "evaluation-profile", "label": { "en": "Evaluation profile id (empty to clear)", "fa": "شناسه پروفایل (خالی برای حذف)" }, "kind": "number" }
-        ]
+        "record": "pointId",
+        "fields": [{ "field": "evaluation-profile", "label": { "en": "Evaluation profile id (empty to clear)", "fa": "شناسه پروفایل (خالی برای حذف)" }, "kind": "number" }]
       },
       "reliability-cbm-strategy-create": {
         "title": { "en": "Create a CBM strategy", "fa": "ایجاد استراتژی CBM" },
@@ -578,9 +575,9 @@
           ]
         },
         "columns": 1,
+        "record": "conditionMonitoringPointId",
         "fields": [
           { "field": "equipment", "optionsFrom": "condition-point-equipment-options", "searched": true },
-          { "name": "conditionMonitoringPointId", "kind": "number", "label": { "en": "Monitoring point id", "fa": "شناسه نقطه پایش" }, "required": true },
           { "name": "justification", "kind": "textArea", "maxLength": 2000 }
         ]
       },
@@ -626,9 +623,9 @@
           ]
         },
         "columns": 1,
+        "record": "conditionReadingId",
         "fields": [
-          { "name": "conditionReadingId", "kind": "number", "label": { "en": "Condition reading id", "fa": "شناسه‌ی قرائت" }, "required": true },
-          { "field": "description", "label": { "en": "Description", "fa": "توضیح" }, "kind": "text", "maxLength": 2000, "required": true, "span": null },
+          { "field": "description", "kind": "text", "maxLength": 2000, "required": true, "span": null },
           { "name": "recommendedAction", "label": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "maxLength": 2000 },
           { "name": "failureModeId", "kind": "select", "optionsFrom": "finding-failure-modes", "searched": true },
           { "name": "failureCauseId", "kind": "select", "optionsFrom": "finding-failure-causes" }

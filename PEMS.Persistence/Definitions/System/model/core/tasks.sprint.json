@@ -9,12 +9,11 @@
     "en": "The sprints of a space on the Sprints table: planned, active, then closed; the lead of the space plans, starts and completes them."
   },
   "payload": {
-    "model": { "module": "tasks", "slug": "sprint", "titleField": "name", "workflow": "sprint" },
+    "model": { "module": "tasks", "slug": "sprint", "titleField": "name" },
     "storage": {
       "adopt": {
         "entity": "Sprint",
         "table": { "name": "Sprints", "key": "SprintId" },
-        "same": ["work-space", "name", "goal", "start-date", "end-date", "completed-date"],
         "columns": { "status": { "column": "State", "values": { "future": "Future", "active": "Active", "closed": "Closed" } } },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
@@ -130,7 +129,8 @@
           "handler": "record.create",
           "gate": "create"
         },
-        "fields": [{ "use": "tasks.space-id" }, { "use": "space-key" }, "name", { "field": "goal", "span": 2 }, { "field": "start-date" }, { "field": "end-date" }]
+        "record": "work-space",
+        "fields": [{ "use": "space-key" }, "name", { "field": "goal", "span": 2 }, { "field": "start-date" }, { "field": "end-date" }]
       },
       "tm-update-sprint": {
         "title": { "fa": "ویرایش اسپرینت", "en": "Edit the sprint" },
@@ -162,7 +162,8 @@
             "as": { "key": "work-space" }
           }
         },
-        "fields": [{ "use": "sprint-id" }, { "use": "space-key" }, "name", { "field": "goal", "span": 2 }, { "field": "start-date" }, { "field": "end-date" }]
+        "record": "sprintId",
+        "fields": [{ "use": "space-key" }, "name", { "field": "goal", "span": 2 }, { "field": "start-date" }, { "field": "end-date" }]
       },
       "tm-start-sprint": {
         "use": "step-of-the-sprint",
@@ -225,15 +226,8 @@
       }
     },
     "shared": {
-      "sprint-id": { "name": "sprintId", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "kind": "number", "required": true },
       "space-key": { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },
-      "step-of-the-sprint": {
-        "step": { "take": "{take}", "id": "sprintId" },
-        "redirect": "/p/task-backlog?key={key}",
-        "redirectBack": true,
-        "columns": 2,
-        "fields": [{ "use": "sprint-id" }, { "use": "space-key" }]
-      }
+      "step-of-the-sprint": { "step": { "take": "{take}", "id": "sprintId" }, "redirect": "/p/task-backlog?key={key}", "redirectBack": true, "columns": 2, "fields": [{ "use": "space-key" }] }
     }
   }
 }

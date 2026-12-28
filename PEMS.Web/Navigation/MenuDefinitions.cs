@@ -19,7 +19,7 @@ namespace PEMS.Web.Navigation;
 /// "fa": "موجودی" }, "icon": "bi-box", "page": "stock.list" } ] }</c>. A link points at exactly one of <c>page</c> (/p/key), <c>form</c> (/f/key),
 /// <c>model</c> or <c>screen</c> (its slug address) or <c>url</c> (a path of this site); a section or subheading has no target. <c>permission</c> or
 /// <c>roles</c> is an own condition, only for what the page cannot know.</summary>
-public sealed class MenuDefinitionKind : IDefinitionKind
+public sealed class MenuDefinitionPart : IDefinitionPart
 {
     public const int MaxItems = 200;
     private static readonly Regex KeyShape = new("^[a-z0-9]+([._-][a-z0-9]+)*$", RegexOptions.Compiled);
@@ -82,7 +82,7 @@ public sealed class MenuDefinitionKind : IDefinitionKind
     private static void CheckLook(JsonObject item, string at, List<DefinitionFieldError> errors)
     {
         // A link may leave its title out: it shows the title of what it opens (MenuDefinitions.WithTitlesAsync)
-        if (item["title"] is not null) DataSourceDefinitionKind.CheckLabel(item["title"], $"{at}/title", errors);
+        if (item["title"] is not null) DataSourceDefinitionPart.CheckLabel(item["title"], $"{at}/title", errors);
         else if (item["titleKey"] is null && MenuSection.Targets.All(t => t == "url" || item[t] is null))
             errors.Required($"{at}/title", "An item has a title in both languages.");
         if (item["icon"] is { } icon && !NavigationMenuService.IsValidIcon(Str(icon)))

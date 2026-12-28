@@ -171,9 +171,7 @@ public sealed class BarcodeShippedTests
     [InlineData("data-source", "barcode-active", "Barcode.View")]
     [InlineData("data-source", "barcode-rows", "Barcode.View")]
     [InlineData("data-source", "barcode-resolution", "Barcode.View")]
-    [InlineData("data-source", "barcode-resolve-json", "Barcode.View")]
     [InlineData("data-source", "barcode-svg", "Barcode.View")]
-    [InlineData("data-source", "barcode-png", "Barcode.View")]
     [InlineData("data-source", "barcode-label-pdf", "Barcode.View")]
     [InlineData("data-source", "barcode-label-sheet", "Barcode.View")]
     [InlineData("data-source", "barcode-candidates", "Barcode.Approve")]
@@ -234,7 +232,7 @@ public sealed class BarcodeShippedTests
     public void A_code_is_drawn_as_a_picture_and_the_definition_of_a_picture_is_checked()
     {
         var provider = new CodeImageProvider();
-        foreach (var key in new[] { "barcode-svg", "barcode-png" }) Assert.Empty(provider.ValidateParameters((JsonObject)ShippedRows.Source(key)["parameters"]!));
+        Assert.Empty(provider.ValidateParameters((JsonObject)ShippedRows.Source("barcode-svg")["parameters"]!));
         Assert.Equal(new[] { "/code", "/source" }, provider.ValidateParameters([]).Select(e => e.Pointer).Order());
         Assert.NotEmpty(provider.ValidateParameters(Json("""{ "source": "a", "code": "b", "format": "gif" }""")));
 

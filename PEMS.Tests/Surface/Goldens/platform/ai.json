@@ -3910,7 +3910,6 @@
         }
       },
       "permission": "AIExtraction.View",
-      "route": "ai-extraction",
       "title": {
         "en": "AI Extraction",
         "fa": "استخراج هوش مصنوعی"
@@ -4303,7 +4302,6 @@
         "Instance \"file\": the record cannot be read here.": true,
         "Instance \"summary\": the record cannot be read here.": true
       },
-      "route": "ai-extraction-review",
       "title": {
         "en": "Review AI extracted data",
         "fa": "بازبینی داده‌های استخراج‌شده"
@@ -4709,7 +4707,6 @@
         "Instance \"delay-total\": the record cannot be read here.": true,
         "Instance \"intro\": the record cannot be read here.": true
       },
-      "route": "ai-insights",
       "title": {
         "en": "Engineering Copilot",
         "fa": "همیار مهندسی"
@@ -4896,7 +4893,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "ai-search",
       "title": {
         "en": "AI search",
         "fa": "جستجوی هوشمند"
@@ -5552,41 +5548,6 @@
     "PUT /api/ai/settings/{id}": {
       "kind": "api",
       "runs": "/a/ai.settings.save"
-    },
-    "redirect /AIExtraction/Review": {
-      "declared": "/p/ai-extraction-review",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/ai-extraction-review",
-      "kind": "redirect",
-      "sample": "/AIExtraction/Review"
-    },
-    "redirect /ai-extraction": {
-      "declared": "/p/ai-extraction",
-      "definition": "ai-extraction",
-      "goesTo": "/p/ai-extraction",
-      "kind": "redirect",
-      "sample": "/ai-extraction"
-    },
-    "redirect /ai-extraction-review": {
-      "declared": "/p/ai-extraction-review",
-      "definition": "ai-extraction-review",
-      "goesTo": "/p/ai-extraction-review",
-      "kind": "redirect",
-      "sample": "/ai-extraction-review"
-    },
-    "redirect /ai-insights": {
-      "declared": "/p/ai-insights",
-      "definition": "ai-insights",
-      "goesTo": "/p/ai-insights",
-      "kind": "redirect",
-      "sample": "/ai-insights"
-    },
-    "redirect /ai-search": {
-      "declared": "/p/ai-search",
-      "definition": "ai-search",
-      "goesTo": "/p/ai-search",
-      "kind": "redirect",
-      "sample": "/ai-search"
     }
   },
   "appliers": {},
@@ -5643,7 +5604,6 @@
       "ai-tag-approve"
     ],
     "menu": [
-      "ai-menu",
       "ai.chat-message-model-menu",
       "ai.confidence-setting-model-menu",
       "ai.file-model-menu",
@@ -5867,7 +5827,15 @@
           "file-hash": {},
           "file-name": {},
           "file-path": {},
-          "file-role": {},
+          "file-role": {
+            "choices": [
+              "marked-up",
+              "native",
+              "pdf-rendition",
+              "review-copy",
+              "supporting-attachment"
+            ]
+          },
           "file-size": {},
           "intake-stage": {
             "choices": [
@@ -6154,17 +6122,6 @@
       },
       "titleKey": "AI Extraction",
       "url": "/p/ai-extraction"
-    },
-    "ai": {
-      "active": false,
-      "kind": "Section",
-      "order": 200,
-      "rule": "Always",
-      "title": {
-        "en": "AI & Knowledge",
-        "fa": "هوش مصنوعی و دانش"
-      },
-      "titleKey": "AI & Knowledge"
     },
     "ai.copilot": {
       "kind": "Link",

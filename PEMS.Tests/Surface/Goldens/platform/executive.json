@@ -10,15 +10,15 @@
             "name": "bids"
           }
         ],
-        "recordType": "core.bid",
+        "recordType": "supply.bid",
         "where": {
           "tender": {
             "inRows": {
-              "model": "core.tender",
+              "model": "supply.tender",
               "where": {
                 "package": {
                   "inRows": {
-                    "model": "core.procurement-package",
+                    "model": "supply.procurement-package",
                     "where": {
                       "is-active": true,
                       "project": "param:projectId?"
@@ -142,12 +142,12 @@
         "where": {
           "id": {
             "inRows": {
-              "model": "core.tender",
+              "model": "supply.tender",
               "take": "contract",
               "where": {
                 "package": {
                   "inRows": {
-                    "model": "core.procurement-package",
+                    "model": "supply.procurement-package",
                     "where": {
                       "is-active": true,
                       "project": "param:projectId?"
@@ -933,12 +933,12 @@
         "where": {
           "contract": {
             "inRows": {
-              "model": "core.tender",
+              "model": "supply.tender",
               "take": "contract",
               "where": {
                 "package": {
                   "inRows": {
-                    "model": "core.procurement-package",
+                    "model": "supply.procurement-package",
                     "where": {
                       "is-active": true,
                       "project": "param:projectId?"
@@ -970,7 +970,7 @@
             "name": "number"
           }
         ],
-        "recordType": "core.purchase-order",
+        "recordType": "supply.purchase-order",
         "sort": [
           "-amount"
         ],
@@ -999,7 +999,7 @@
             "name": "purchaseOrders"
           }
         ],
-        "recordType": "core.purchase-order",
+        "recordType": "supply.purchase-order",
         "where": {
           "is-active": true,
           "project-id": "param:projectId?",
@@ -1025,7 +1025,7 @@
             "name": "packages"
           }
         ],
-        "recordType": "core.procurement-package",
+        "recordType": "supply.procurement-package",
         "where": {
           "is-active": true,
           "project": "param:projectId?"
@@ -1341,11 +1341,11 @@
             "name": "tenders"
           }
         ],
-        "recordType": "core.tender",
+        "recordType": "supply.tender",
         "where": {
           "package": {
             "inRows": {
-              "model": "core.procurement-package",
+              "model": "supply.procurement-package",
               "where": {
                 "is-active": true,
                 "project": "param:projectId?"
@@ -1608,18 +1608,10 @@
         }
       },
       "permission": "EngineeringDocuments.View",
-      "route": "executive-dashboard",
       "title": {
         "en": "Executive Dashboard",
         "fa": "داشبورد مدیریتی"
       }
-    },
-    "redirect /executive-dashboard": {
-      "declared": "/p/executive-dashboard",
-      "definition": "executive-dashboard",
-      "goesTo": "/p/executive-dashboard",
-      "kind": "redirect",
-      "sample": "/executive-dashboard"
     }
   },
   "appliers": {},

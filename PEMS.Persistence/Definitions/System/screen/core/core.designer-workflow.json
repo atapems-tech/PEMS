@@ -568,6 +568,17 @@
         "model": "Designer",
         "action": "SlugOptions",
         "args": { "reference": "param:ref", "list": "literal:fields", "culture": "context:culture" }
+      },
+      "designer-workflow-state": {
+        "title": { "en": "Designer: state of a workflow", "fa": "طراح: وضع یک گردش‌کار" },
+        "description": {
+          "en": "As designer-state, with the parts of the workflow designer and the page of the users.",
+          "fa": "مانند designer-state، با بخش‌های طراح گردش‌کار و صفحه‌ی کاربران."
+        },
+        "permission": "Definitions.View",
+        "provider": "definition-state",
+        "problemsUrl": "/p/designer-workflow?key={module}.{model}&module={module}&part=advanced",
+        "page": "core:model:{module}.{model}@stored"
       }
     },
     "actions": {

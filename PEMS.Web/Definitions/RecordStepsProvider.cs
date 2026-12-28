@@ -30,7 +30,7 @@ public sealed class RecordStepsProvider(IServiceScopeFactory scopes) : Definitio
                 if (steps[i] is JsonObject step)
                 {
                     if (Str(step["value"]) is not { Length: > 0 }) errors.Required($"/steps/{i}/value", "A step names the value the field holds at that step.");
-                    if (step["label"] is { } label) DataSourceDefinitionKind.CheckLabel(label, $"/steps/{i}/label", errors);
+                    if (step["label"] is { } label) DataSourceDefinitionPart.CheckLabel(label, $"/steps/{i}/label", errors);
                 }
                 else if (Str(steps[i]) is not { Length: > 0 }) errors.WrongType($"/steps/{i}", "A step is a value, or { value, label }.");
             }

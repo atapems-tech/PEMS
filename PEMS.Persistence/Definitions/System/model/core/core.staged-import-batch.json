@@ -9,38 +9,7 @@
     "en": "Durable, auditable record of each staged import upload (file, SHA-256 checksum, mapping version and counts)."
   },
   "payload": {
-    "model": {
-      "module": "core",
-      "slug": "staged-import-batch",
-      "titleField": "file-name",
-      "legacy": {
-        "recordType": "staged-import-batch",
-        "columns": {
-          "profileKey": "profile-key",
-          "targetRecordType": "target-record-type",
-          "mappingVersion": "mapping-version",
-          "parentRecordId": "parent-record-id",
-          "fileName": "file-name",
-          "fileKey": "file-key",
-          "fileSha256": "file-sha256",
-          "fileSizeBytes": "file-size-bytes",
-          "totalRows": "total-rows",
-          "validRows": "valid-rows",
-          "invalidRows": "invalid-rows",
-          "duplicateRows": "duplicate-rows",
-          "committedRows": "committed-rows",
-          "createdRows": "created-rows",
-          "updatedRows": "updated-rows",
-          "skippedRows": "skipped-rows",
-          "conflictRows": "conflict-rows",
-          "unresolvedRows": "unresolved-rows",
-          "committedBy": "committed-by",
-          "committedAt": "committed-at",
-          "sheetName": "sheet-name",
-          "headerWarnings": "header-warnings"
-        }
-      }
-    },
+    "model": { "module": "core", "slug": "staged-import-batch", "titleField": "file-name" },
     "shared": {
       "import-columns": [
         { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
@@ -177,7 +146,7 @@
                 ]
               }
             },
-            { "id": "batches", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "minimal", "fit": "viewport" } }
+            { "id": "batches", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "minimal" } }
           ]
         },
         "rows": {
@@ -189,7 +158,7 @@
           "fields": { "use": "batch-fields" },
           "search": ["file-name", "mapping-version", "file-sha256"],
           "sort": ["-created-at"],
-          "where": { "target-record-type": "avl-entry" },
+          "where": { "target-record-type": "supply.avl-entry" },
           "as": { "use": "batch-names" }
         }
       },
@@ -232,7 +201,7 @@
                 ]
               }
             },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal" } }
           ]
         },
         "rows": {
@@ -309,7 +278,7 @@
               }
             },
             { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal" } }
           ]
         },
         "rows": {
@@ -354,7 +323,7 @@
               }
             },
             { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal" } }
           ]
         },
         "rows": {
@@ -403,7 +372,7 @@
               }
             },
             { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal" } }
           ]
         },
         "rows": {
@@ -448,7 +417,7 @@
               }
             },
             { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal" } }
           ]
         },
         "rows": {
@@ -468,7 +437,7 @@
       "strategy-import-batches-grid": {
         "title": { "fa": "تاریخچه‌ی ورود مرحله‌ای استراتژی‌ها", "en": "Strategy staged import history" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport" },
+        "settings": { "variant": "minimal" },
         "columns": { "use": "import-columns" },
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/staged-import-review?batchId={id}&import=strategy-import" }],
@@ -478,7 +447,7 @@
       "strategy-assignment-import-batches-grid": {
         "title": { "fa": "تاریخچه‌ی ورود مرحله‌ای تخصیص استراتژی", "en": "Strategy assignment staged import history" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport" },
+        "settings": { "variant": "minimal" },
         "columns": { "use": "import-columns" },
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/staged-import-review?batchId={id}&import=strategy-assignment-import" }],
@@ -548,7 +517,7 @@
       "mrs-import-batches-grid": {
         "title": { "fa": "دسته‌های ورود MRS", "en": "MRS import batches" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport" },
+        "settings": { "variant": "minimal" },
         "columns": { "use": "import-columns" },
         "width": 80,
         "buttons": [{ "key": "review", "label": { "fa": "بررسی", "en": "Review" }, "url": "/p/staged-import-review?batchId={id}&import=mrs-import" }],
@@ -566,7 +535,7 @@
       "organization-import-batches": {
         "title": { "en": "Organization import batches", "fa": "دسته‌های ایمپورت ساختار سازمانی" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport" },
+        "settings": { "variant": "minimal" },
         "columns": [
           { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
           { "key": "status", "width": 110 },
@@ -675,22 +644,22 @@
         "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
         "openIn": "dialog",
         "submitLabel": { "en": "Commit the selected rows into the live equipment register", "fa": "ثبت ردیف‌های انتخاب‌شده در ثبت زنده تجهیزات" },
-        "fields": [{ "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "equipment-import-discard": {
         "title": { "en": "Discard the batch", "fa": "حذف دسته" },
         "openIn": "dialog",
         "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "fields": [{ "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "equipment-import-reject": {
         "title": { "en": "Reject equipment import rows", "fa": "رد ردیف‌های ورود تجهیزات" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
           { "name": "status", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60, "required": null }
         ],
@@ -700,22 +669,22 @@
         "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
         "openIn": "dialog",
         "submitLabel": { "en": "Create the included tags as equipment", "fa": "ساخت تگ‌های پذیرفته‌شده به‌عنوان تجهیز" },
-        "fields": [{ "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "equipment-scan-discard": {
         "title": { "en": "Discard the batch", "fa": "حذف دسته" },
         "openIn": "dialog",
         "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "fields": [{ "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "equipment-scan-reject": {
         "title": { "en": "Reject scanned tags", "fa": "رد تگ‌های اسکن‌شده" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
           { "name": "status", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60, "required": null }
         ],
@@ -732,22 +701,22 @@
         "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
         "openIn": "dialog",
         "submitLabel": { "en": "Commit the selected rows into the functional locations", "fa": "ثبت ردیف‌های انتخاب‌شده در محل‌های عملکردی" },
-        "fields": [{ "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "fl-import-discard": {
         "title": { "en": "Discard the batch", "fa": "حذف دسته" },
         "openIn": "dialog",
         "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "fields": [{ "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "fl-import-reject": {
         "title": { "en": "Reject functional location import rows", "fa": "رد ردیف‌های ورود محل‌های عملکردی" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
           { "name": "status", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60, "required": null }
         ],
@@ -764,22 +733,22 @@
         "title": { "fa": "ثبت نهایی دسته‌ی ورود سوابق نگهداری", "en": "Commit maintenance history import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "history-import-discard": {
         "title": { "fa": "لغو دسته‌ی ورود سوابق نگهداری", "en": "Discard maintenance history import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "history-import-reject": {
         "title": { "fa": "رد ردیف‌های ورود سوابق نگهداری", "en": "Reject maintenance history import rows" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
           { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
         ],
@@ -808,22 +777,22 @@
         "title": { "fa": "ثبت نهایی دسته‌ی ایمپورت MDR", "en": "Commit MDR import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "mdr-import-discard": {
         "title": { "fa": "لغو دسته‌ی ایمپورت MDR", "en": "Discard MDR import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "mdr-import-reject": {
         "title": { "fa": "رد ردیف‌های ایمپورت MDR", "en": "Reject MDR import rows" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
           { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
         ],
@@ -840,22 +809,22 @@
         "title": { "fa": "ثبت نهایی دسته‌ی ورود قرائت‌های وضعیت", "en": "Commit condition reading import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "reading-import-discard": {
         "title": { "fa": "لغو دسته‌ی ورود قرائت‌های وضعیت", "en": "Discard condition reading import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "reading-import-reject": {
         "title": { "fa": "رد ردیف‌های ورود قرائت‌های وضعیت", "en": "Reject condition reading import rows" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
           { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
         ],
@@ -879,22 +848,22 @@
         "title": { "fa": "ثبت نهایی دسته‌ی ورود استراتژی‌ها", "en": "Commit strategy import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "strategy-import-discard": {
         "title": { "fa": "لغو دسته‌ی ورود استراتژی‌ها", "en": "Discard strategy import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "strategy-import-reject": {
         "title": { "fa": "رد ردیف‌های ورود استراتژی‌ها", "en": "Reject strategy import rows" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
           { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
         ],
@@ -904,22 +873,22 @@
         "title": { "fa": "ثبت نهایی دسته‌ی ورود تخصیص تگ‌ها", "en": "Commit tag assignment import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "strategy-assignment-import-discard": {
         "title": { "fa": "لغو دسته‌ی ورود تخصیص تگ‌ها", "en": "Discard tag assignment import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "strategy-assignment-import-reject": {
         "title": { "fa": "رد ردیف‌های ورود تخصیص تگ‌ها", "en": "Reject tag assignment import rows" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
           { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
         ],
@@ -948,22 +917,22 @@
         "title": { "fa": "ثبت نهایی دسته‌ی ایمپورت VDR", "en": "Commit VDR import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "vdr-import-discard": {
         "title": { "fa": "لغو دسته‌ی ایمپورت VDR", "en": "Discard VDR import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "vdr-import-reject": {
         "title": { "fa": "رد ردیف‌های ایمپورت VDR", "en": "Reject VDR import rows" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
           { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
         ],
@@ -1160,14 +1129,6 @@
           "createdAtUtc": "created-at"
         }
       }
-    },
-    "actions": {
-      "equipment-import-row-include": { "use": "include-row" },
-      "equipment-import-row-exclude": { "use": "exclude-row" },
-      "equipment-scan-row-include": { "use": "include-row" },
-      "equipment-scan-row-exclude": { "use": "exclude-row" },
-      "fl-import-row-include": { "use": "include-row" },
-      "fl-import-row-exclude": { "use": "exclude-row" }
     }
   }
 }

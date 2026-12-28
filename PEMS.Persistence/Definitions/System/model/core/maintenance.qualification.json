@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "Qualifications", "key": "QualificationId" },
-        "same": ["name", "discipline", "description"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -22,84 +21,14 @@
     ],
     "rules": { "unique": [{ "fields": ["name"], "message": { "en": "A qualification with this name already exists.", "fa": "صلاحیتی با همین نام از قبل وجود دارد." } }] },
     "list": {
-      "qualifications": {
-        "title": { "en": "Qualifications", "fa": "صلاحیت‌ها" },
-        "columns": [
-          { "key": "name", "width": 260 },
-          { "key": "discipline", "width": 180 },
-          { "key": "description", "width": 320, "header": null },
-          { "key": "isActive", "width": 100 }
-        ],
-        "buttons": ["edit", "toggle"],
-        "buttonsWidth": 280,
-        "new": { "en": "New qualification", "fa": "صلاحیت جدید" },
-        "args": { "idField": "qualificationId" },
-        "rows": {
-          "title": { "en": "Qualifications rows", "fa": "ردیف‌های صلاحیت‌ها" },
-          "fields": ["name", "description", "isActive", "disciplineId"],
-          "search": ["name", "description"],
-          "lookups": { "disciplineText": "discipline.name" },
-          "as": { "discipline": "disciplineText", "qualificationId": "id" }
-        },
-        "actions": {
-          "qualifications-toggle": {
-            "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
-            "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
-            "redirect": "/p/qualifications",
-            "handler": "record.toggle",
-            "parameters": { "permission": "MaintenanceMasterData.Edit" }
-          }
-        }
-      },
+      "qualifications": { "use": "maintenance.names-list", "with": { "id": "qualificationId", "page": "qualifications", "one": "qualification", "en": "Qualification", "fa": "صلاحیت" } },
       "mmd-qualifications": {
-        "title": { "en": "Qualifications", "fa": "صلاحیت‌ها" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
-        "columns": [{ "key": "name", "width": 260 }, { "key": "detail", "header": { "en": "Details", "fa": "جزئیات" }, "width": 300 }, { "key": "isActive", "width": 80 }],
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-qualification-active?id={qualificationId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-qualifications", "idField": "qualificationId" },
-        "rows": {
-          "fields": ["name", "disciplineId", "isActive"],
-          "search": ["name"],
-          "sort": ["name"],
-          "where": { "is-active": true },
-          "lookups": { "detail": "discipline.name" },
-          "as": { "qualificationId": "id" }
-        }
+        "use": "maintenance.names-tab",
+        "with": { "id": "qualificationId", "tab": "qualifications", "toggle": "qualification", "en": "Qualifications", "fa": "صلاحیت‌ها" }
       }
     },
     "form": {
-      "qualifications": {
-        "name": { "en": "Create qualification", "fa": "ایجاد صلاحیت" },
-        "warnOnLeave": true,
-        "create": {
-          "title": { "en": "New qualification", "fa": "صلاحیت جدید" },
-          "submitLabel": { "en": "Create", "fa": "ایجاد" },
-          "pageTitle": { "en": "Create qualification", "fa": "ایجاد صلاحیت" },
-          "save": { "success": { "en": "Qualification created.", "fa": "صلاحیت ایجاد شد." }, "redirect": "/p/qualifications", "handler": "record.create", "gate": "create" }
-        },
-        "edit": {
-          "title": { "en": "Edit qualification", "fa": "ویرایش صلاحیت" },
-          "save": {
-            "title": { "en": "Edit qualification", "fa": "ویرایش صلاحیت" },
-            "success": { "en": "Qualification saved.", "fa": "صلاحیت ذخیره شد." },
-            "redirect": "/p/qualifications",
-            "handler": "record.update",
-            "parameters": { "permission": "MaintenanceMasterData.Edit", "required": ["name"] }
-          }
-        },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [{ "use": "maintenance.name-and-discipline-form" }]
-      },
+      "qualifications": { "use": "maintenance.names-form", "with": { "page": "qualifications", "one": "qualification", "en": "Qualification", "fa": "صلاحیت" } },
       "mmd-create-qualification": {
         "use": "maintenance.new-name",
         "title": { "en": "Create qualification", "fa": "ایجاد صلاحیت" },

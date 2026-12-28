@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "دانش در اختیار", "en": "Knowledge held" },
   "payload": {
-    "model": { "module": "km", "slug": "key-knowledge", "titleField": "note", "legacy": true },
+    "model": { "module": "km", "slug": "key-knowledge", "titleField": "note" },
     "fields": [
       { "slug": "key-employee", "type": "lookup", "title": { "fa": "کارمند کلیدی", "en": "Key employee" }, "required": true, "target": "km.key-employee" },
       { "slug": "critical-item", "type": "lookup", "title": { "fa": "دانش حیاتی", "en": "Critical knowledge" }, "required": true, "target": "km.critical-item" },
@@ -32,7 +32,6 @@
     },
     "components": {
       "km-key-knowledge-grid": {
-        "version": 1,
         "title": { "fa": "دانش در اختیار", "en": "Knowledge held" },
         "payload": {
           "parameters": { "asked": { "type": "string" } },

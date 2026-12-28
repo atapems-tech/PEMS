@@ -793,11 +793,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Handover id",
-            "fa": "شناسه‌ی تحویل"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -832,11 +832,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Handover id",
-            "fa": "شناسه‌ی تحویل"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -871,11 +871,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Handover id",
-            "fa": "شناسه‌ی تحویل"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -910,11 +910,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Handover id",
-            "fa": "شناسه‌ی تحویل"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1257,11 +1257,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Handover id",
-            "fa": "شناسه‌ی تحویل"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1296,11 +1296,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Handover id",
-            "fa": "شناسه‌ی تحویل"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1825,7 +1825,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "shift-handover-details",
       "title": {
         "en": "Shift handover",
         "fa": "تحویل شیفت"
@@ -2021,25 +2020,10 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "shift-handovers",
       "title": {
         "en": "Shift Handovers",
         "fa": "تحویل شیفت"
       }
-    },
-    "redirect /shift-handover-details": {
-      "declared": "/p/shift-handover-details",
-      "definition": "shift-handover-details",
-      "goesTo": "/p/shift-handover-details",
-      "kind": "redirect",
-      "sample": "/shift-handover-details"
-    },
-    "redirect /shift-handovers": {
-      "declared": "/p/shift-handovers",
-      "definition": "shift-handovers",
-      "goesTo": "/p/shift-handovers",
-      "kind": "redirect",
-      "sample": "/shift-handovers"
     }
   },
   "appliers": {},

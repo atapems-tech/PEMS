@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "MaintenanceStrategyTypes", "key": "MaintenanceStrategyTypeId" },
-        "same": ["code", "name", "name-fa", "display-order", "description"],
         "columns": { "system-default": "IsSystemDefault" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
@@ -37,21 +36,10 @@
     },
     "list": {
       "mmd-strategy-types": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "maintenance-strategy-type", "tab": "strategy-types", "id": "maintenanceStrategyTypeId" },
         "title": { "en": "Strategy types", "fa": "انواع استراتژی" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": [{ "key": "code", "width": 130 }, { "key": "name", "width": 260 }, { "key": "nameFa", "width": 300 }, { "key": "isActive", "width": 80 }],
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-maintenance-strategy-type-active?id={maintenanceStrategyTypeId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-strategy-types", "idField": "maintenanceStrategyTypeId" },
         "rows": {
           "parameters": {
             "fields": ["code", "name", "nameFa", "isActive", "displayOrder"],

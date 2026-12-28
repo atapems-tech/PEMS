@@ -122,7 +122,7 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
             foreach (var (name, condition) in readWhen)
             {
                 try { if (ExpressionCompiler.Compile(Str(condition) ?? "", Roots).EvaluateCondition(new ExpressionContext(roots, Clock.Now))) return name; }
-                catch (ExpressionException) { /* a condition that cannot be worked out does not hold */ }
+                catch (ExpressionException broken) { BrokenConditions.Told(broken); }
             }
         }
         return read ?? Ways[0];

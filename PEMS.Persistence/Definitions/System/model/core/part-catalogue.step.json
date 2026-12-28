@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueWorkflowStep",
         "table": { "name": "PartCatalogueWorkflowSteps", "key": "WorkflowStepId" },
-        "same": ["step-key", "step-order", "name-en", "name-fa", "kind", "approver-source", "condition-key", "needs-confirmation"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -106,7 +105,17 @@
           ]
         },
         "columns": 1,
-        "fields": ["id", { "field": "step-order", "name": "order" }, { "name": "isActive", "kind": "checkbox" }, { "field": "condition-key", "maxLength": 100 }]
+        "record": "id",
+        "fields": [{ "field": "step-order", "name": "order" }, { "name": "isActive", "kind": "checkbox" }, { "field": "condition-key", "maxLength": 100 }]
+      }
+    },
+    "sources": {
+      "pc-step-kinds": {
+        "title": { "en": "Steps of the approval route", "fa": "گام‌های مسیر تأیید" },
+        "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
+        "fields": ["stepKey", "kind", "nameEn", "nameFa", "step-order"],
+        "sort": ["step-order"],
+        "as": { "order": "step-order" }
       }
     }
   }

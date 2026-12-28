@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "FMEAItems", "key": "FMEAItemId" },
-        "same": ["functional-failure", "failure-mode", "detection-method", "existing-control", "recommended-action", "severity", "occurrence", "detectability"],
         "columns": {
           "analysis": "FMEAAnalysisId",
           "cause": "FailureCauseId",
@@ -133,8 +132,8 @@
             }
           ]
         },
+        "record": "equipmentClassId",
         "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
           {
             "name": "fmeaAnalysisId",
             "kind": "select",
@@ -150,7 +149,7 @@
             "optionsFrom": "rcm-functional-failure-options",
             "optionsArgs": { "equipmentClassId": "equipmentClassId" }
           },
-          { "field": "detection-method", "label": { "en": "Detection method", "fa": "روش تشخیص" }, "kind": "text", "maxLength": 500, "span": null },
+          { "field": "detection-method", "kind": "text", "maxLength": 500, "span": null },
           { "field": "existing-control", "kind": "text", "maxLength": 500, "span": null },
           { "field": "recommended-action", "kind": "text", "maxLength": 500, "span": null },
           { "field": "severity", "label": { "en": "Severity (1-10)", "fa": "شدت (۱ تا ۱۰)" }, "min": 1, "max": 10 },
@@ -186,20 +185,6 @@
           { "name": "strategyTypeName", "field": "strategy-type", "label": "name", "permission": "RCMFMEA.View" }
         ],
         "as": { "fmeaItemId": "id" }
-      },
-      "rcm-fmea-items": {
-        "title": { "fa": "موردهای FMEA یک کلاس تجهیز", "en": "FMEA items of an equipment class" },
-        "permission": "RCMFMEA.View",
-        "source": "rcm-fmea-item-rows",
-        "args": { "id": "param:id" },
-        "stages": [
-          {
-            "compute": {
-              "analysisStatus": "if(row.analysisState == 'draft', 'DRAFT', row.analysisState == 'under-review', 'UNDER_REVIEW', upper(row.analysisState))",
-              "riskPriorityNumber": "if(row.severity == null or row.occurrence == null or row.detectability == null, null, row.severity * row.occurrence * row.detectability)"
-            }
-          }
-        ]
       },
       "rcm-approved-fmea-item-options": {
         "title": { "fa": "موردهای FMEA تأییدشده (گزینه‌ها)", "en": "Approved FMEA items (choices)" },

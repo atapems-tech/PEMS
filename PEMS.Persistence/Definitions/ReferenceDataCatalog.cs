@@ -15,7 +15,7 @@ public static class ReferenceDataCatalog
     public const string Folder = "reference-data";
     private static readonly Lazy<IReadOnlyList<KeyValuePair<string, ReferenceTable>>> Shipped =
         new(() => Tables(ShippedDefinitionFiles.OfKind(Path.Combine(AppContext.BaseDirectory, "definitions-system"), Folder)
-            .SelectMany(d => ReferenceDataKind.Lists(d.Key, d.PayloadJson)).Select(l => (l.Key, l.PayloadJson))));
+            .SelectMany(d => ReferenceDataPart.Lists(d.Key, d.PayloadJson)).Select(l => (l.Key, l.PayloadJson))));
     private static readonly Lazy<IReadOnlyList<string>> Lists = new(() => Ordered(new(Shipped.Value)));
 
     /// <summary>The shipped lists that name their table, in the order they are applied: a list follows the lists of the tables it names.</summary>
@@ -47,35 +47,26 @@ public static class ReferenceDataCatalog
         var root = folder ?? Path.Combine(AppContext.BaseDirectory, "definitions-system");
         var path = Path.Combine(root, Folder, "core", list + ".json");
         var shipped = ShippedDefinitionFiles.OfKind(root, Folder).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
-        if (shipped.FirstOrDefault(d => d.Key == list) is { } own && !ReferenceDataKind.IsBundle(own.PayloadJson)) return own.PayloadJson;
+        if (shipped.FirstOrDefault(d => d.Key == list) is { } own && !ReferenceDataPart.IsBundle(own.PayloadJson)) return own.PayloadJson;
         foreach (var definition in shipped)
-            if (ReferenceDataKind.IsBundle(definition.PayloadJson) && ReferenceDataKind.Lists(definition.Key, definition.PayloadJson)
+            if (ReferenceDataPart.IsBundle(definition.PayloadJson) && ReferenceDataPart.Lists(definition.Key, definition.PayloadJson)
                 .FirstOrDefault(l => l.Key == list) is { PayloadJson: { } found })
                 return found;
         throw new FileNotFoundException($"The reference data definition '{list}' is not shipped.", path);
     }
 
     /// <summary>The published lists, one entry per list key. A bundle gives one entry per inner list under the inner key (the ListKey its rows are remembered
-    /// under), so moving lists into a bundle changes no stored state. A stored single-list definition whose key a bundle also carries is an old copy (the
-    /// shipper does not retire a definition whose file is gone): an untouched system copy is skipped, a customized or customer copy wins over the bundle's
-    /// list, as any customized definition does, and is reported.</summary>
-    public static async Task<IReadOnlyList<PublishedDefinition>> EffectiveAsync(PEMSDbContext db, IReadOnlyList<PublishedDefinition> published,
-        List<string> problems, CancellationToken ct = default)
+    /// under). A list beside it with a key of the bundle is not applied, and is reported.</summary>
+    public static IReadOnlyList<PublishedDefinition> Effective(IReadOnlyList<PublishedDefinition> published, List<string>? problems = null)
     {
-        var bundled = published.Where(d => ReferenceDataKind.IsBundle(d.PayloadJson))
-            .SelectMany(d => ReferenceDataKind.Lists(d.Key, d.PayloadJson)
+        var bundled = published.Where(d => ReferenceDataPart.IsBundle(d.PayloadJson))
+            .SelectMany(d => ReferenceDataPart.Lists(d.Key, d.PayloadJson)
                 .Select(l => new PublishedDefinition(d.Kind, l.Key, d.AppKey, d.VersionNumber, l.PayloadJson, d.ContentHash,
                 d.TitleJson) { Module = d.Module })).ToList();
-        var bundledKeys = bundled.Select(l => l.Key).ToHashSet(StringComparer.Ordinal);
-        var singles = published.Where(d => !ReferenceDataKind.IsBundle(d.PayloadJson)).ToList();
-        var overlap = singles.Where(d => bundledKeys.Contains(d.Key)).Select(d => d.Key).ToList();
-        HashSet<string> kept = overlap.Count == 0 ? [] : (await db.Definitions.AsNoTracking()
-            .Where(d => d.Kind == Folder && overlap.Contains(d.Key) && (d.Origin != PEMS.Domain.Entities.Definitions.DefinitionOrigin.System || d.IsCustomized))
-                .Select(d => d.Key).ToListAsync(ct)).ToHashSet(StringComparer.Ordinal);
-        foreach (var key in kept)
-            problems.Add(InstallNote.Kept($"reference-data {key}: the stored list was customized and is applied instead of the shipped list of the same "
-                + "key in a bundle."));
-        return singles.Where(d => !bundledKeys.Contains(d.Key) || kept.Contains(d.Key)).Concat(bundled.Where(l => !kept.Contains(l.Key))).ToList();
+        var keys = bundled.Select(l => l.Key).ToHashSet(StringComparer.Ordinal);
+        var beside = published.Where(d => !ReferenceDataPart.IsBundle(d.PayloadJson)).ToLookup(d => keys.Contains(d.Key));
+        problems?.AddRange(beside[true].Select(d => InstallNote.Kept($"reference-data {d.Key}: a bundle has a list of this key and is applied instead.")));
+        return [.. beside[false], .. bundled];
     }
 
     /// <summary>Applies the list the definition store publishes to its table: what an install runs for a list (the shipped definitions are stored before the
@@ -86,7 +77,7 @@ public static class ReferenceDataCatalog
     {
         var db = services.GetRequiredService<PEMSDbContext>();
         var published = services.GetService<IDefinitionStore>() is { } store
-            ? (await EffectiveAsync(db, await store.ListPublishedAsync(Folder, "core", ct), [], ct)).FirstOrDefault(d => d.Key == list) : null;
+            ? Effective(await store.ListPublishedAsync(Folder, "core", ct)).FirstOrDefault(d => d.Key == list) : null;
         if (published is null) return Kept(list, await ApplyAsync(db, list, null, ct));
         try { return Kept(list, await ApplyPayloadAsync(db, list, published.PayloadJson, ct)); }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or FormatException or InvalidCastException
@@ -106,8 +97,8 @@ public static class ReferenceDataCatalog
         var problems = new List<string>();
         var tables = new Dictionary<string, ReferenceTable>(Shipped.Value);
         if (services.GetService<IDefinitionStore>() is { } store)
-            foreach (var (list, table) in Tables((await EffectiveAsync(services.GetRequiredService<PEMSDbContext>(),
-                await store.ListPublishedAsync(Folder, "core", ct), [], ct)).Select(l => (l.Key, l.PayloadJson)))) tables[list] = table;
+            foreach (var (list, table) in Tables(Effective(await store.ListPublishedAsync(Folder, "core", ct)).Select(l => (l.Key, l.PayloadJson))))
+                tables[list] = table;
         var lists = ListKeys;
         try { lists = Ordered(tables); } catch (InvalidOperationException ex) { problems.Add(ex.Message); }
         foreach (var list in lists) problems.AddRange(await ApplyStoredAsync(services, list, ct));

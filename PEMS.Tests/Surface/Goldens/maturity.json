@@ -4386,104 +4386,6 @@
     "PUT /api/maturity/row/{id}": {
       "kind": "api",
       "runs": "/a/maturity.row.save"
-    },
-    "redirect /f/maturity-assessment": {
-      "declared": "/maturity/assessment/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/assessment/new",
-      "kind": "redirect",
-      "sample": "/f/maturity-assessment"
-    },
-    "redirect /f/maturity-assessment/{id}": {
-      "declared": "/maturity/assessment/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/assessment/1/edit",
-      "kind": "redirect",
-      "sample": "/f/maturity-assessment/1"
-    },
-    "redirect /f/maturity-criterion": {
-      "declared": "/maturity/criterion/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/criterion/new",
-      "kind": "redirect",
-      "sample": "/f/maturity-criterion"
-    },
-    "redirect /f/maturity-criterion/{id}": {
-      "declared": "/maturity/criterion/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/criterion/1/edit",
-      "kind": "redirect",
-      "sample": "/f/maturity-criterion/1"
-    },
-    "redirect /f/maturity-row": {
-      "declared": "/maturity/row/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/row/new",
-      "kind": "redirect",
-      "sample": "/f/maturity-row"
-    },
-    "redirect /f/maturity-row/{id}": {
-      "declared": "/maturity/row/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/row/1/edit",
-      "kind": "redirect",
-      "sample": "/f/maturity-row/1"
-    },
-    "redirect /maturity-assessment-details?id={id}": {
-      "declared": "/maturity/assessment/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/assessment/1",
-      "kind": "redirect",
-      "sample": "/maturity-assessment-details?id=1"
-    },
-    "redirect /maturity-assessments": {
-      "declared": "/maturity/assessment",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/assessment",
-      "kind": "redirect",
-      "sample": "/maturity-assessments"
-    },
-    "redirect /maturity-criteria": {
-      "declared": "/maturity/criterion",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/criterion",
-      "kind": "redirect",
-      "sample": "/maturity-criteria"
-    },
-    "redirect /maturity-rows": {
-      "declared": "/maturity/row",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/row",
-      "kind": "redirect",
-      "sample": "/maturity-rows"
-    },
-    "redirect /p/maturity-assessment-details?id={id}": {
-      "declared": "/maturity/assessment/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/assessment/1",
-      "kind": "redirect",
-      "sample": "/p/maturity-assessment-details?id=1"
-    },
-    "redirect /p/maturity-assessments": {
-      "declared": "/maturity/assessment",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/assessment",
-      "kind": "redirect",
-      "sample": "/p/maturity-assessments"
-    },
-    "redirect /p/maturity-criteria": {
-      "declared": "/maturity/criterion",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/criterion",
-      "kind": "redirect",
-      "sample": "/p/maturity-criteria"
-    },
-    "redirect /p/maturity-rows": {
-      "declared": "/maturity/row",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/row",
-      "kind": "redirect",
-      "sample": "/p/maturity-rows"
     }
   },
   "appliers": {},
@@ -4564,18 +4466,18 @@
       }
     },
     "records": {
-      "maturity-assessment": {
+      "maturity.assessment": {
         "afterSave": "list",
         "fields": {
           "approver": {},
-          "assessDate": {},
+          "assess-date": {},
           "assessor": {
             "default": "$user"
           },
           "code": {
             "numbering": "MA-{jyyyy}-{seq:2}"
           },
-          "overallLevel": {
+          "overall-level": {
             "rollup": {
               "field": "current-level",
               "measure": "min",
@@ -4599,14 +4501,14 @@
           "edit": "maturity.assessment.write"
         }
       },
-      "maturity-criterion": {
+      "maturity.criterion": {
         "afterSave": "list",
         "fields": {
           "criterion": {},
-          "criterionFa": {},
+          "criterion-fa": {},
           "level": {},
           "process": {},
-          "subProcess": {}
+          "sub-process": {}
         },
         "read": {
           "permission": "maturity.criterion.read"
@@ -4617,19 +4519,19 @@
           "edit": "maturity.criterion.write"
         }
       },
-      "maturity-row": {
+      "maturity.row": {
         "afterSave": "list",
         "fields": {
           "action": {},
-          "assessmentId": {
+          "assessment": {
             "choices": [
               "km-demo-ma-01"
             ]
           },
-          "currentLevel": {},
+          "current-level": {},
           "evidence": {},
-          "subProcess": {},
-          "targetLevel": {}
+          "sub-process": {},
+          "target-level": {}
         },
         "read": {
           "permission": "maturity.row.read"

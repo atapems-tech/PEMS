@@ -6,7 +6,7 @@
   "title": { "fa": "فهرست گزارش‌های ریسک", "en": "Risk report register" },
   "description": { "fa": "گزارش‌های ریسک و بحران با وضعیت اعتبار.", "en": "Risk and crisis reports with validity status." },
   "payload": {
-    "model": { "module": "erm", "slug": "report", "titleField": "title", "legacy": true },
+    "model": { "module": "erm", "slug": "report", "titleField": "title" },
     "menu": { "in": "erm", "order": 16, "key": "erm-report-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "numbering": "RPT-{jyyyy}-{seq:3}" },
@@ -123,7 +123,7 @@
             { "id": "report-line", "component": "def:erm-report-line-grid", "inputs": { "asked": "?f.reportId={{params.id|url}}" } },
             {
               "id": "report-line-new",
-              "blocks": [{ "href": "/f/erm-report-line?reportId={{params.id|url}}", "text": { "fa": "جدید: عکس فوری ثبت ریسک در گزارش", "en": "New: Report register snapshot" } }]
+              "blocks": [{ "href": "/f/erm-report-line?report={{params.id|url}}", "text": { "fa": "جدید: عکس فوری ثبت ریسک در گزارش", "en": "New: Report register snapshot" } }]
             }
           ]
         }

@@ -118,7 +118,7 @@ public sealed partial class ChangeSetService
             }
             var draft = new CheckedDraft(d, open.Id, open.Version, findings);
             await ValidateAsync(draft, ids.Values, members, ct);
-            var flat = DefinitionSections.FlatOf(d.Kind, d.Key, open.Version.PayloadJson);   // the container's own old document; null when it only holds others
+            var flat = DefinitionSections.HeadOf(d.Kind, d.Key, open.Version.PayloadJson);   // null when it only holds parts
             var changed = await ChangedAsync(d, open.Id, open.Version.PayloadJson, ct);
             await ImpactAsync(draft, flat, changed, together, members, ct);
 
@@ -130,8 +130,7 @@ public sealed partial class ChangeSetService
                 draft.Tell(ChangeSetSections.Preview, ChangeSetSeverities.Info,
                     ChangeSetText.Of("changeSet.addressOncePublished", address), address);
 
-            // The schema reads a module or a model as its own old document: a container that has none (headed by a record type or a page, or a module without
-            // settings) plans nothing, as its rows did
+            // The schema reads the head of a module or a model: a module without settings plans nothing
             if (flat is null) continue;
             if (d.Kind is SlugKinds.Module or SlugKinds.Model) modules.Add(d.Module);
             if (d.Kind == SlugKinds.Model) draftModels.Add(new PublishedDefinition(d.Kind, d.Key, "core", d.Version, flat, open.Version.Info.ContentHash));
@@ -224,12 +223,13 @@ public sealed partial class ChangeSetService
             .Concat(changed.Where(c => c.After is not null && (c.Kind is "page" or "form")).Select(c => (c.Kind == "page" ? "/p/" : "/f/") + c.Key))
                 .Distinct(StringComparer.Ordinal);
 
-    /// <summary>The definitions a draft hangs on: a module for every model, screen and workflow, and the model of a model screen and of a workflow.</summary>
+    /// <summary>The definitions a draft hangs on: a module for every other one, and the model of a model screen (the kind checks the model
+    /// a flow names).</summary>
     public static IEnumerable<(string Kind, string Key)> Parents(ChangeSetItem d)
     {
         if (d.Kind == SlugKinds.Module) yield break;
         yield return (SlugKinds.Module, d.Module);
-        if (d.Kind is SlugKinds.Screen or SlugKinds.Workflow && !string.IsNullOrEmpty(d.Model)) yield return (SlugKinds.Model, Slug.Address(d.Module, d.Model));
+        if (d.Kind == SlugKinds.Screen && !string.IsNullOrEmpty(d.Model)) yield return (SlugKinds.Model, Slug.Address(d.Module, d.Model));
     }
 
     /// <summary>True when an impact finding is a missing reference (<c>/references/kind/key</c>) to another draft of the same set.</summary>
@@ -242,13 +242,12 @@ public sealed partial class ChangeSetService
         return slash > 0 && members.Contains((rest[..slash], rest[(slash + 1)..]));
     }
 
-    /// <summary>The address of a definition once published: <c>/m</c>, <c>/m/x</c>, <c>/m/x/s</c> or <c>/m/s</c>; a workflow at its model.</summary>
+    /// <summary>The address of a definition once published: <c>/m</c>, <c>/m/x</c>, <c>/m/x/s</c> or <c>/m/s</c>; a flow has none.</summary>
     public static string? Address(ChangeSetItem d) => d.Kind switch
     {
         SlugKinds.Module => "/" + d.Module,
         SlugKinds.Model => $"/{d.Module}/{d.Slug}",
         SlugKinds.Screen => string.IsNullOrEmpty(d.Model) ? $"/{d.Module}/{d.Slug}" : $"/{d.Module}/{d.Model}/{d.Slug}",
-        SlugKinds.Workflow when !string.IsNullOrEmpty(d.Model) => $"/{d.Module}/{d.Model}",
         _ => null,
     };
 

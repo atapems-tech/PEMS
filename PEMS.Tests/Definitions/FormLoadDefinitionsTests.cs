@@ -8,7 +8,7 @@ public class FormLoadDefinitionsTests
     private static JsonObject Form(string key)
     {
         // SCRUM-1225: an old {base}-create / {base}-edit key is now one form with modes; read that form in the mode the old key named (SCRUM-1313: its own file or its container)
-        if (!PEMS.Tests.TestSupport.ShippedDefinitions.Exists("form", key) && PEMS.Application.Definitions.FormModes.TryOldKey(key, out var merged, out var mode))
+        if (!PEMS.Tests.TestSupport.ShippedDefinitions.Exists("form", key) && PEMS.Application.Definitions.FormModes.TryModeKey(key, out var merged, out var mode))
             return PEMS.Application.Definitions.FormModes.Apply(PEMS.Tests.TestSupport.ShippedDefinitions.Payload("form", merged), mode).AsObject();
         return PEMS.Tests.TestSupport.ShippedDefinitions.Payload("form", key);
     }

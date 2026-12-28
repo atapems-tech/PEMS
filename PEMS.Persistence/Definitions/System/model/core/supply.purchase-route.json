@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "مسیر خرید", "en": "Purchase route" },
   "payload": {
-    "model": { "module": "supply", "slug": "purchase-route", "titleField": "code", "workflow": "approval", "legacy": true },
+    "model": { "module": "supply", "slug": "purchase-route", "titleField": "code" },
     "shared": { "count-and-value": [{ "name": "count", "fn": "count" }, { "name": "value", "fn": "sum", "field": "estimated-value" }] },
     "menu": { "in": "sourcing", "order": 2 },
     "fields": [

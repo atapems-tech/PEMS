@@ -11,7 +11,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "AuditLogs", "key": "AuditLogId" },
-        "same": ["entity-name", "entity-key-value", "action", "changed-fields-summary", "user-id", "user-name", "timestamp"],
         "columns": { "is-ai-assisted": "IsAIAssisted" },
         "write": false,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
@@ -102,7 +101,6 @@
         "title": { "en": "Audit log details", "fa": "جزئیات گزارش ممیزی" },
         "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
         "template": "entity-details",
-        "route": null,
         "args": {
           "id": "audit-log-record",
           "url": "/d/audit-log-grid",
