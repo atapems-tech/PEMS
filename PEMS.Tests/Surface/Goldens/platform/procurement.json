@@ -740,24 +740,39 @@
       "key": "procurement-package-stages",
       "kind": "data-source",
       "parameters": {
-        "allDone": {
-          "field": "package-status",
-          "value": "Closed"
+        "read": {
+          "fields": [
+            "stage",
+            "package-status"
+          ],
+          "recordType": "supply.procurement-package",
+          "where": {
+            "id": "param:id"
+          }
         },
-        "field": "stage",
-        "recordType": "supply.procurement-package",
-        "steps": [
-          "MR",
-          "VendorInquiry",
-          "TechnicalClarification",
-          "MRQ",
-          "Response",
-          "Approval",
-          "Closeout"
+        "stages": [
+          {
+            "compute": {
+              "steps": "',MR,VendorInquiry,TechnicalClarification,MRQ,Response,Approval,Closeout,'"
+            }
+          },
+          {
+            "split": {
+              "as": "label",
+              "column": "steps"
+            }
+          },
+          {
+            "compute": {
+              "held": "len(before(row.steps, ',' + coalesce(row.stage, '') + ','))",
+              "own": "len(before(row.steps, ',' + row.label + ','))",
+              "state": "if(row['package-status'] == 'Closed', 'done', row.own == row.held, 'current', row.own < row.held and row.held < len(row.steps), 'done', 'upcoming')"
+            }
+          }
         ]
       },
       "permission": "ProcurementPackage.View",
-      "provider": "record-steps",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },

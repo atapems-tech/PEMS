@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -99,5 +100,20 @@ public sealed class TasksInputsWave2Tests
         var both = new List<DefinitionFieldError>();
         RecordRules.Validate(JsonNode.Parse("""[ { "when": "counts.a == 0", "message": { "fa": "م", "en": "M" }, "counts": { "a": { "entity": "Employee", "recordType": "wq.member" } } } ]"""), type, both);
         Assert.NotEmpty(both);
+    }
+
+    [Fact]
+    public void The_matrix_of_a_space_has_a_cell_for_every_ordered_pair_of_two_statuses_and_says_which_step_is_allowed()
+    {
+        var statuses = new[] { (1, "To do"), (2, "Doing"), (3, "Done") }.Select(s => ShippedRows.Row(("id", s.Item1), ("name", s.Item2))).ToList();
+        var cells = new ShippedRows(new DateTime(2026, 5, 1), new()
+        {
+            ["tasks.status"] = statuses,
+            ["tasks.transition"] = [ShippedRows.Row(("id", 11), ("from-status", 1), ("to-status", 2)), ShippedRows.Row(("id", 12), ("from-status", 2), ("to-status", 3))],
+        }).Read("task-admin-transitions", ("id", "7"));
+
+        Assert.Equal(["1>2", "1>3", "2>1", "2>3", "3>1", "3>2"], cells.Select(c => $"{c["from"]}>{c["to"]}"));
+        Assert.Equal(["true", "false", "false", "true", "false", "false"], cells.Select(c => (string?)c["allowed"]));
+        Assert.Equal(("To do", "Doing", "7"), ((string?)cells[0]["fromLabel"], (string?)cells[0]["toLabel"], (string?)cells[0]["id"]));
     }
 }

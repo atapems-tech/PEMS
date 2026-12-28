@@ -39,8 +39,9 @@ public sealed class ShippedRows(DateTime now, Dictionary<string, List<Dictionary
         var parameters = (JsonObject)source["parameters"]!;
         var stages = (JsonArray)parameters["stages"]!;
         if (!RowsPipelineProvider.Given(parameters["needs"]?.ToJsonString(), given)) return [];
-        if (Asked(parameters["args"], given) is not { } asked) return [];
-        var from = Read((string)parameters["source"]!, asked);
+        var (first, args) = GridSource.Of(parameters);
+        if (Asked(args, given) is not { } asked) return [];
+        var from = ReadStage(first, asked);
         return RowsPipelineEach.RunAsync(stages, from, given, now, RowsPipelineProvider.MaxRows, (other, narrowed) => Task.FromResult(ReadStage(other, Plain(narrowed)))).GetAwaiter().GetResult();
     }
 

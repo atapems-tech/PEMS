@@ -601,12 +601,6 @@
         "sort": {"type": "array", "description": {"en": "The order of the whole list: column names, with - for descending. With it the union is sorted, filtered and paged as a grid and has no limit.", "fa": "ترتیب کل فهرست: نام ستون‌ها، با - برای نزولی. با آن، اجتماع ردیف‌ها مانند یک جدول مرتب، پالایش و صفحه‌بندی می‌شود و سقفی ندارد."}},
         "where": {"type": "string", "description": {"en": "An expression over row that keeps the rows it holds for; it needs a sort.", "fa": "عبارتی روی row که ردیف‌هایی را که برایشان برقرار است نگه می‌دارد؛ به sort نیاز دارد."}}
       } },
-    "source:record-steps": { "type": "object", "description": { "en": "The parameters of the data source provider record-steps.", "fa": "پارامترهای تأمین‌کننده منبع داده record-steps." }, "properties": {
-      "recordType": { "type": "string", "required": true, "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "field": { "type": "string", "required": true, "description": { "en": "The field of the record whose value names the current step.", "fa": "فیلدی از رکورد که مقدارش گام جاری را مشخص می‌کند." } },
-      "steps": { "type": "array", "required": true, "description": { "en": "The steps in order: a value, or a value with its label.", "fa": "گام‌ها به ترتیب: یک مقدار، یا مقدار همراه برچسب." } },
-      "allDone": { "type": "object", "description": { "en": "A field and a value: every step is done while the record holds it.", "fa": "یک فیلد و یک مقدار: تا رکورد آن را دارد همه گام‌ها انجام‌شده‌اند." } }
-    } },
     "source:role-options": { "type": "object", "description": { "en": "The parameters of the data source provider role-options.", "fa": "پارامترهای تأمین‌کننده منبع داده role-options." }, "properties": {
       "permission": { "type": "string", "description": { "en": "Only the roles that hold this permission (Module.Action).", "fa": "فقط نقش‌هایی که این مجوز (Module.Action) را دارند." } }
     } },
@@ -1400,20 +1394,6 @@
     "source:record-object.flag": { "type": "object", "description": { "en": "The inputs of source:record-object.flag.", "fa": "ورودی‌های source:record-object.flag." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "parent": { "type": "string", "description": { "en": "The lookup field to the parent record.", "fa": "فیلد جست‌وجو به رکورد والد." } },
-      "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } }
-    } },
-    "source:record-pairs": { "type": "object", "description": { "en": "The parameters of the data provider record-pairs.", "fa": "پارامترهای فراهم‌کننده داده record-pairs." }, "properties": {
-      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
-      "sort": { "type": "array", "description": { "en": "The default order: field names, with - for descending.", "fa": "ترتیب پیش‌فرض: نام فیلدها، با - برای نزولی." } },
-      "label": { "type": "string", "description": { "en": "The label shown to the user, in fa and en or a field that gives it.", "fa": "برچسبی که به کاربر نشان داده می‌شود، به فارسی و انگلیسی یا فیلدی که آن را می‌دهد." } },
-      "pair": { "$ref": "#/inputs/source:record-pairs.pair", "description": { "en": "The model whose rows join two rows, and its two lookups.", "fa": "مدلی که ردیف‌هایش دو ردیف را به هم می‌پیوندند، و دو جست‌وجوی آن." } },
-      "id": { "type": "string", "description": { "en": "The id of the row or of the instance; often a value such as {{params.id}}.", "fa": "شناسه ردیف یا نمونه؛ اغلب مقداری مانند {{params.id}}." } }
-    } },
-    "source:record-pairs.pair": { "type": "object", "description": { "en": "The inputs of source:record-pairs.pair.", "fa": "ورودی‌های source:record-pairs.pair." }, "properties": {
-      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "from": { "type": "string", "description": { "en": "The start: the status left, the field read, or the source row.", "fa": "آغاز: وضعیتی که ترک می‌شود، فیلدی که خوانده می‌شود، یا ردیف مبدأ." } },
-      "to": { "type": "string", "description": { "en": "The end: the status reached, the field written, or who is told.", "fa": "پایان: وضعیتی که به آن می‌رسد، فیلدی که نوشته می‌شود، یا کسی که خبردار می‌شود." } },
       "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } }
     } },
     "pipeline.ancestors": {
@@ -2987,6 +2967,7 @@
     "source:rows-pipeline": { "type": "object", "description": { "en": "The parameters of the data provider rows-pipeline.", "fa": "پارامترهای فراهم‌کننده داده rows-pipeline." }, "properties": {
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the record sources of the pipeline are read under in place of the read right and row access of their models.", "fa": "مجوزی (Module.Action) که منبع‌های رکورد این زنجیره به‌جای حق خواندن و دسترسی ردیفی مدل با آن خوانده می‌شوند." } },
       "source": { "type": "string", "description": { "en": "The key of the grid data source whose rows are read.", "fa": "کلید منبع داده‌ای که ردیف‌هایش خوانده می‌شود." } },
+      "read": { "$ref": "#/inputs/source:record", "description": { "en": "A model read in place of source, written as a source of the provider record. Its rights are those of the pipeline.", "fa": "خواندن یک مدل به جای source، همان ورودی‌های فراهم‌کننده record. حق‌هایش همان حق‌های این زنجیره است." } },
       "args": { "type": "object", "description": { "en": "Filters handed to the source: its name to param:name, param:name? or literal:text.", "fa": "فیلترهایی که به منبع داده می‌شود: نام آن به param:name، param:name? یا literal:text." } },
       "pass": { "type": "array", "description": { "en": "Request parameters handed on to the source as they came.", "fa": "پارامترهای درخواست که همان‌گونه به منبع داده می‌شوند." } },
       "stages": { "type": "array", "description": { "en": "The stages in order: split, where, compute, join, union, unpivot, texts, ancestors, simulate, group, window, sort, limit, select; stages names another rows-pipeline whose stages run in this place.", "fa": "مرحله‌ها به ترتیب: split، where، compute، join، union، unpivot، texts، ancestors، simulate، group، window، sort، limit، select؛ stages نام یک rows-pipeline دیگر است که مرحله‌هایش در همین جا اجرا می‌شود." } },

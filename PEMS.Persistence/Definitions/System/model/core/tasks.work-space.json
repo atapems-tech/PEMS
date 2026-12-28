@@ -623,13 +623,36 @@
           "task-admin-transitions": {
             "title": { "en": "Transitions of a space", "fa": "گذارهای فضا" },
             "permission": "tasks.work-space.write",
-            "provider": "record-pairs",
-            "recordType": "tasks.status",
-            "where": { "work-space": "param:id", "is-active": true },
-            "sort": ["sort-order"],
-            "label": "name",
-            "pair": { "recordType": "tasks.transition", "from": "from-status", "to": "to-status", "where": { "work-space": "param:id" } },
-            "id": "id"
+            "read": {
+              "recordType": "tasks.status",
+              "fields": ["name"],
+              "where": { "work-space": "param:id", "is-active": true },
+              "sort": ["sort-order"]
+            },
+            "stages": [
+              { "select": { "from": "id", "fromLabel": "name" } },
+              {
+                "join": {
+                  "read": {
+                    "recordType": "tasks.status",
+                    "fields": ["name"],
+                    "where": { "work-space": "param:id", "is-active": true },
+                    "sort": ["sort-order"]
+                  },
+                  "many": true,
+                  "columns": { "to": "id", "toLabel": "name" }
+                }
+              },
+              { "where": "row.from != row.to" },
+              {
+                "join": {
+                  "read": { "recordType": "tasks.transition", "fields": ["from-status", "to-status"], "where": { "work-space": "param:id" } },
+                  "match": { "from": "from-status", "to": "to-status" },
+                  "columns": { "transition": "id" }
+                }
+              },
+              { "compute": { "id": "param.id", "allowed": "if(isEmpty(row.transition), 'false', 'true')" } }
+            ]
           }
         }
       },
