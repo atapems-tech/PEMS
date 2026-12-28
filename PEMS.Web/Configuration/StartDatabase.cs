@@ -59,10 +59,9 @@ public static class StartDatabase
         builder.Services.AddMemoryCache();
     }
 
-    /// <summary>
-    /// A start brings the database to this version in one step: the migrations, then what the definitions of this version bring, once per content.
-    /// The accounts come after it, from the settings: the first administrator of an empty user table, and the password reset of a development machine.
-    /// </summary>
+    /// <summary>A start brings the database to this version in one step: the migrations, then what the definitions of this version bring, once per content.
+    /// The accounts come after it, from the settings: the first administrator of an empty user table, and the password reset of a development
+    /// machine.</summary>
     public static async Task UpdatePemsDatabaseAsync(this WebApplication app)
     {
         var logger = StartLogger();
@@ -83,9 +82,8 @@ public static class StartDatabase
         logger.LogInformation("{Summary}", report.Summary());
     }
 
-    /// <summary>
-    /// Two addresses for monitors, without sign-in and without details: does the database answer, and is every migration of this version applied.
-    /// </summary>
+    /// <summary>Two addresses for monitors, without sign-in and without details: does the database answer, and is every migration of this version
+    /// applied.</summary>
     public static void MapPemsHealth(this WebApplication app)
     {
         app.MapGet("/health", async (PEMSDbContext db) =>

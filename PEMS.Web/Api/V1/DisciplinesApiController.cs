@@ -7,10 +7,8 @@ using PEMS.Web.Resources;
 
 namespace PEMS.Web.Api.V1;
 
-/// <summary>
-/// Pilot resource of the REST API (SCRUM-435, ADR-0009): discipline master data; the service does the work, this controller only maps HTTP to it.
-/// It names its model on purpose: the address is published (guideline 08). A new resource needs no controller, <c>ModelApiController</c> serves every model.
-/// </summary>
+/// <summary>Pilot resource of the REST API (ADR-0009): discipline master data; the service does the work, this controller only maps HTTP to it. It names its
+/// model on purpose: the address is published (guideline 08). A new resource needs no controller, <c>ModelApiController</c> serves every model.</summary>
 [Route(Prefix + "/disciplines")]
 public sealed class DisciplinesApiController : ApiControllerBase
 {
@@ -37,7 +35,8 @@ public sealed class DisciplinesApiController : ApiControllerBase
     [ProducesResponseType<ApiPage<DisciplineResource>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status422UnprocessableEntity, ApiProblem.ContentType)]
     [EndpointSummary("List disciplines")]
-    [EndpointDescription("Pages through the discipline master data. Supports q, sort, filter[isActive], filter[transmittalCode], fields, page and pageSize (offset paging, at most 10,000 rows).")]
+    [EndpointDescription("Pages through the discipline master data. Supports q, sort, filter[isActive], filter[transmittalCode], fields, "
+        + "page and pageSize (offset paging, at most 10,000 rows).")]
     public async Task<IActionResult> List(CancellationToken ct)
     {
         var errors = new List<ApiFieldError>();
@@ -85,7 +84,8 @@ public sealed class DisciplinesApiController : ApiControllerBase
     [ProducesResponseType<DisciplineResource>(StatusCodes.Status201Created)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status422UnprocessableEntity, ApiProblem.ContentType)]
     [EndpointSummary("Create a discipline")]
-    [EndpointDescription("Creates a discipline and answers 201 with Location and ETag. A repeated Idempotency-Key with the same body returns the first response.")]
+    [EndpointDescription("Creates a discipline and answers 201 with Location and ETag. "
+        + "A repeated Idempotency-Key with the same body returns the first response.")]
     public async Task<IActionResult> Create([FromBody] DisciplineInput input, CancellationToken ct)
     {
         var user = User.Identity?.Name ?? "";
@@ -159,13 +159,7 @@ public sealed class DisciplinesApiController : ApiControllerBase
     private async Task<(IActionResult? Gate, byte[]? Expected)> CheckPreconditionAsync(int id, CancellationToken ct)
     {
         var current = await _service.GetAsync(id, ct);
-        if (current == null) return (ApiProblem.NotFound(), null);
-        return ApiETag.Evaluate(Request, current.RowVersion) switch
-        {
-            ApiETag.Check.Missing => (ApiProblem.PreconditionRequired(), null),
-            ApiETag.Check.Stale => (ApiProblem.PreconditionFailed(), null),
-            _ => (null, current.RowVersion),
-        };
+        return current == null ? (ApiProblem.NotFound(), null) : (ApiProblem.Precondition(Request, current.RowVersion), current.RowVersion);
     }
 
     private async Task<IActionResult> WriteAsync(DisciplineOpResult result)
@@ -183,7 +177,6 @@ public sealed class DisciplinesApiController : ApiControllerBase
         return allowed;
     }
 
-    /// <summary>Maps the service's error key to the field it is about; unknown keys become a general 422.</summary>
     private IActionResult Problem(string? key)
     {
         switch (key)

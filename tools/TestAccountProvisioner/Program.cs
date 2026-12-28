@@ -6,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 
 // «TEST-PCAT» - حساب‌های تست مجازی برای گردش‌کار درخواست کاتالوگ قطعه (Part Catalogue Request).
@@ -111,13 +110,9 @@ foreach (var r in testRoles)
         if (apply) await roles.CreateAsync(new ApplicationRole(r.Name) { DisplayName = r.Display, Description = r.Desc });
     }
     else Say("REUSE", $"Role {r.Name}");
-    foreach (var a in r.Actions)
-        if (!await db.RoleModuleActions.AnyAsync(x => x.RoleName == r.Name && x.Module == "PartCatalogue" && x.Action == a))
-        {
-            if (apply) { db.RoleModuleActions.Add(new RoleModuleAction { RoleName = r.Name, Module = "PartCatalogue", Action = a, CreatedDate = DateTime.Now }); await db.SaveChangesAsync(); }
-        }
+    var rights = r.Actions.Select(a => "PartCatalogue." + a).ToHashSet();
+    if (apply) await new PermissionService(db, new AccessControlService(db)).SetAsync(r.Name, rights, rights);
 }
-if (apply) await AccessControlSeeder.SeedFromLegacyAsync(scope.ServiceProvider);   // SCRUM-1397: the grants of these actions; a start of the application does not make them any more
 
 // ---------------------------------------------------------------- employees, positions, assignments, users, roles, pools
 var posIds = new Dictionary<string, int>();
@@ -212,9 +207,12 @@ foreach (var pe in people)
     // Pool مسئولیت (فقط افزودن ردیف جدید برای کارمند تست)
     if (pe.PoolKey != null && emp != null)
     {
-        var inPool = await db.PartCatalogueApproverAssignments.AnyAsync(a => a.StepKey == pe.PoolKey && a.EmployeeId == emp.EmployeeId && a.IsActive);
-        if (!inPool) { Say(apply ? "POOL" : "WOULD", $"add to approver pool '{pe.PoolKey}'"); if (apply) { db.PartCatalogueApproverAssignments.Add(new PartCatalogueApproverAssignment { StepKey = pe.PoolKey, EmployeeId = emp.EmployeeId, IsActive = true }); await db.SaveChangesAsync(); } }
-        else Say("REUSE", $"pool '{pe.PoolKey}' membership");
+        var inPool = await db.Database.SqlQuery<int>(
+            $"SELECT 1 AS Value FROM PartCatalogueApproverAssignments WHERE StepKey = {pe.PoolKey} AND EmployeeId = {emp.EmployeeId} AND IsActive = 1").AnyAsync();
+        Say(inPool ? "REUSE" : apply ? "POOL" : "WOULD", inPool ? $"pool '{pe.PoolKey}' membership" : $"add to approver pool '{pe.PoolKey}'");
+        if (!inPool && apply)
+            await db.Database.ExecuteSqlAsync(
+                $"INSERT INTO PartCatalogueApproverAssignments (StepKey, EmployeeId, IsActive) VALUES ({pe.PoolKey}, {emp.EmployeeId}, 1)");
     }
     register.Add($"{pe.First} {pe.Last}|{pe.Code}|{emp?.EmployeeId}|{pe.User}|{user?.Id}|{pe.Title}|{string.Join(",", pe.Roles)}|{pe.PoolKey ?? "(role-based)"}|{(empCreated ? "created" : "reused/dry")}{(pwdNote != null ? "; " + pwdNote : "")}");
 }

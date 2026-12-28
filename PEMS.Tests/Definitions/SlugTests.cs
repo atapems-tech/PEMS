@@ -134,21 +134,23 @@ public sealed class SlugTests
     [InlineData("screen", "survey", "question", "board", "survey.question.board")]
     [InlineData("screen", "survey", null, "dashboard", "survey.dashboard")]
     [InlineData("workflow", "survey", "question", "question", "survey.question")]
+    [InlineData("flow", "survey", "question", "question", "survey.question")]
     public void The_key_of_the_four_kinds_is_the_address_of_slugs(string kind, string module, string? model, string slug, string key)
     {
         Assert.Equal(key, Slug.KeyOf(kind, module, model, slug));
         Assert.True(Slug.TryParseKey(kind, key, out var m, out var x, out var s));
         Assert.Equal(module, m);
         Assert.Equal(model, x);
-        if (kind != SlugKinds.Workflow) Assert.Equal(slug, s);
+        Assert.Equal(slug, s);
     }
 
     [Theory]
     [InlineData("workflow", "erm-approval")]
+    [InlineData("flow", "erm-approval")]
     [InlineData("model", "survey")]
     [InlineData("model", "Survey.Question")]
     [InlineData("module", "a.b")]
-    public void An_old_or_wrong_key_is_not_a_slug_address(string kind, string key) => Assert.False(Slug.TryParseKey(kind, key, out _, out _, out _));
+    public void A_wrong_key_is_not_a_slug_address(string kind, string key) => Assert.False(Slug.TryParseKey(kind, key, out _, out _, out _));
 
     private sealed class Store(params PublishedDefinition[] items) : IDefinitionStore
     {

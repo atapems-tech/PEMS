@@ -4,18 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "کارگر روزمزد", "en": "Day labourer" },
-  "description": { "en": "Day labourer.", "fa": "کارگر روزمزد." },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "day-labour-worker",
-      "titleField": "worker-name",
-      "legacy": {
-        "recordType": "services-day-labour-worker",
-        "columns": { "requestId": "request", "workerName": "worker-name", "daysWorked": "days-worked", "attendanceConfirmed": "attendance-confirmed" },
-        "views": [{ "key": "services-day-labour-worker" }]
-      }
-    },
+    "model": { "module": "services", "slug": "day-labour-worker", "titleField": "worker-name" },
     "fields": [
       {
         "slug": "request",
@@ -51,7 +41,6 @@
       },
       { "slug": "note", "maxLength": 400 }
     ],
-    "access": { "rights": ["create", "edit"] },
     "form": {
       "services.day-labour-worker.form": {
         "warnOnLeave": true,
@@ -95,12 +84,6 @@
     },
     "actions": {
       "services.day-labour-worker.create": { "title": { "fa": "افزودن ردیف: کارگر روزمزد", "en": "Add a row: Day labourer" }, "description": null, "redirectBack": true },
-      "services.day-labour-worker.delete": {
-        "title": { "fa": "حذف ردیف: کارگر روزمزد", "en": "Delete a row: Day labourer" },
-        "description": null,
-        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
-        "redirectBack": true
-      },
       "services.day-labour-worker.edit": { "title": { "fa": "ویرایش ردیف: کارگر روزمزد", "en": "Edit a row: Day labourer" }, "description": null, "redirectBack": true }
     }
   }

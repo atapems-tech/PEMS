@@ -71,23 +71,7 @@
           "model": "model",
           "tagNumber": "tag-number"
         },
-        "recordType": "assets.mechanical-equipment",
-        "required": [
-          "tag-number",
-          "equipment-type"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "equipment"
-            ],
-            "ignoreEmpty": true,
-            "message": {
-              "en": "This equipment already has a mechanical equipment profile.",
-              "fa": "این تجهیز از قبل یک پروفایل Mechanical Equipment دارد."
-            }
-          }
-        ]
+        "recordType": "assets.mechanical-equipment"
       },
       "redirect": "/p/mechanical-equipments",
       "success": {
@@ -195,44 +179,49 @@
       "key": "mechanical-equipment-grid",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "equipmentType": "equipment-type",
+          "isActive": "is-active",
+          "mechanicalEquipmentId": "id",
+          "tagNumber": "tag-number"
+        },
         "counts": [
           {
-            "entity": "RotatingEquipment",
-            "foreignKey": "MechanicalEquipmentId",
             "name": "rotating",
+            "parent": "mechanical-equipment",
+            "recordType": "assets.rotating-equipment",
             "where": {
-              "IsActive": true
+              "is-active": true
             }
           },
           {
-            "entity": "StaticEquipment",
-            "foreignKey": "MechanicalEquipmentId",
             "name": "staticCount",
+            "parent": "mechanical-equipment",
+            "recordType": "assets.static-equipment",
             "where": {
-              "IsActive": true
+              "is-active": true
             }
           }
         ],
-        "entity": "MechanicalEquipment",
         "fields": [
-          "MechanicalEquipmentId",
-          "TagNumber",
-          "EquipmentType",
-          "Manufacturer",
-          "Model",
-          "IsActive"
+          "tag-number",
+          "equipment-type",
+          "manufacturer",
+          "model",
+          "is-active"
         ],
+        "recordType": "assets.mechanical-equipment",
         "search": [
-          "TagNumber",
-          "EquipmentType",
-          "Manufacturer",
-          "Model"
+          "tag-number",
+          "equipment-type",
+          "manufacturer",
+          "model"
         ],
         "sort": [
-          "TagNumber"
+          "tag-number"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -292,7 +281,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentTag"
           }
         ],
@@ -395,7 +384,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -421,7 +409,6 @@
           "name": "equipmentId",
           "optionsFrom": "equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -447,7 +434,6 @@
           "multiple": false,
           "name": "equipmentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -473,7 +459,6 @@
           "multiple": false,
           "name": "manufacturer",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -499,7 +484,6 @@
           "multiple": false,
           "name": "model",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -525,7 +509,6 @@
           "multiple": false,
           "name": "tagNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -575,7 +558,6 @@
           "multiple": false,
           "name": "bearingType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -601,7 +583,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -627,7 +608,6 @@
           "multiple": false,
           "name": "driverType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -653,7 +633,6 @@
           "multiple": false,
           "name": "equipmentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -678,7 +657,6 @@
           "multiple": false,
           "name": "flowRate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -703,7 +681,6 @@
           "multiple": false,
           "name": "head",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -729,7 +706,6 @@
           "multiple": false,
           "name": "lubricationType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -754,7 +730,6 @@
           "multiple": false,
           "name": "mechanicalEquipmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -779,7 +754,6 @@
           "multiple": false,
           "name": "powerKW",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -804,7 +778,6 @@
           "multiple": false,
           "name": "speedRPM",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -854,7 +827,6 @@
           "multiple": false,
           "name": "bearingType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -880,7 +852,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -906,7 +877,6 @@
           "multiple": false,
           "name": "driverType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -932,7 +902,6 @@
           "multiple": false,
           "name": "equipmentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -957,7 +926,6 @@
           "multiple": false,
           "name": "flowRate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -982,7 +950,6 @@
           "multiple": false,
           "name": "head",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1008,7 +975,6 @@
           "multiple": false,
           "name": "lubricationType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1033,7 +999,6 @@
           "multiple": false,
           "name": "mechanicalEquipmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1058,7 +1023,6 @@
           "multiple": false,
           "name": "powerKW",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1083,7 +1047,6 @@
           "multiple": false,
           "name": "speedRPM",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1132,7 +1095,6 @@
           "multiple": false,
           "name": "codeStandard",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1158,7 +1120,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1183,7 +1144,6 @@
           "multiple": false,
           "name": "designPressure",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1208,7 +1168,6 @@
           "multiple": false,
           "name": "designTemperature",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1234,7 +1193,6 @@
           "multiple": false,
           "name": "equipmentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1260,7 +1218,6 @@
           "multiple": false,
           "name": "material",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1285,7 +1242,6 @@
           "multiple": false,
           "name": "mechanicalEquipmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1311,7 +1267,6 @@
           "multiple": false,
           "name": "orientation",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1336,7 +1291,6 @@
           "multiple": false,
           "name": "volume",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1385,7 +1339,6 @@
           "multiple": false,
           "name": "codeStandard",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1411,7 +1364,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1436,7 +1388,6 @@
           "multiple": false,
           "name": "designPressure",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1461,7 +1412,6 @@
           "multiple": false,
           "name": "designTemperature",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1487,7 +1437,6 @@
           "multiple": false,
           "name": "equipmentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1513,7 +1462,6 @@
           "multiple": false,
           "name": "material",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1538,7 +1486,6 @@
           "multiple": false,
           "name": "mechanicalEquipmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1564,7 +1511,6 @@
           "multiple": false,
           "name": "orientation",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1589,7 +1535,6 @@
           "multiple": false,
           "name": "volume",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1638,7 +1583,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1663,7 +1607,6 @@
           "multiple": false,
           "name": "designPressure",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1688,7 +1631,6 @@
           "multiple": false,
           "name": "designTemperature",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1714,7 +1656,6 @@
           "multiple": false,
           "name": "equipmentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1740,7 +1681,6 @@
           "multiple": false,
           "name": "manufacturer",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1766,7 +1706,6 @@
           "multiple": false,
           "name": "material",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1792,7 +1731,6 @@
           "multiple": false,
           "name": "model",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1817,7 +1755,6 @@
           "multiple": false,
           "name": "operatingPressure",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1842,7 +1779,6 @@
           "multiple": false,
           "name": "operatingTemperature",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1872,11 +1808,13 @@
         "record",
         "actions",
         "rotating",
-        "rotating.title",
-        "rotating.grid",
+        "rotating.table",
+        "rotating.table.title",
+        "rotating.table.grid",
         "static",
-        "static.title",
-        "static.grid"
+        "static.table",
+        "static.table.title",
+        "static.table.grid"
       ],
       "parts": {
         "actions": {
@@ -1919,14 +1857,16 @@
               "label": {
                 "en": "Design pressure",
                 "fa": "فشار طراحی"
-              }
+              },
+              "type": "number"
             },
             "designTemperature": {
               "key": "designTemperature",
               "label": {
                 "en": "Design temperature",
                 "fa": "دمای طراحی"
-              }
+              },
+              "type": "number"
             },
             "equipmentTag": {
               "hrefTemplate": "/p/equipment-passport?id={{equipmentId}}",
@@ -1977,14 +1917,16 @@
               "label": {
                 "en": "Operating pressure",
                 "fa": "فشار عملیاتی"
-              }
+              },
+              "type": "number"
             },
             "operatingTemperature": {
               "key": "operatingTemperature",
               "label": {
                 "en": "Operating temperature",
                 "fa": "دمای عملیاتی"
-              }
+              },
+              "type": "number"
             },
             "subType": {
               "key": "subType",
@@ -2003,6 +1945,9 @@
           }
         },
         "rotating": {
+          "component": "def:mechanical-equipment-rotating"
+        },
+        "rotating.table": {
           "columnOrder": [
             "equipmentType",
             "flowRate",
@@ -2178,7 +2123,7 @@
             "url": "/d/mechanical-equipment-rotating?f.id={{params.id|url}}"
           }
         },
-        "rotating.grid": {
+        "rotating.table.grid": {
           "columnOrder": [
             "equipmentType",
             "flowRate",
@@ -2350,10 +2295,13 @@
             "url": "/d/mechanical-equipment-rotating?f.id={{params.id|url}}"
           }
         },
-        "rotating.title": {
+        "rotating.table.title": {
           "component": "content-blocks"
         },
         "static": {
+          "component": "def:mechanical-equipment-static"
+        },
+        "static.table": {
           "columnOrder": [
             "equipmentType",
             "volume",
@@ -2511,7 +2459,7 @@
             "url": "/d/mechanical-equipment-static?f.id={{params.id|url}}"
           }
         },
-        "static.grid": {
+        "static.table.grid": {
           "columnOrder": [
             "equipmentType",
             "volume",
@@ -2665,14 +2613,13 @@
             "url": "/d/mechanical-equipment-static?f.id={{params.id|url}}"
           }
         },
-        "static.title": {
+        "static.table.title": {
           "component": "content-blocks"
         }
       },
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "mechanical-equipment-passport",
       "title": {
         "en": "Mechanical equipment passport",
         "fa": "شناسنامه تجهیز مکانیکی"
@@ -2735,6 +2682,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "passport",
                   "label": {
                     "en": "Passport",
@@ -2746,6 +2694,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -2761,6 +2710,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -2928,6 +2878,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "passport",
                   "label": {
                     "en": "Passport",
@@ -2939,6 +2890,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -2954,6 +2906,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -3122,32 +3075,10 @@
         "Instance \"k-total\": the record cannot be read here.": true,
         "Instance \"k-unclassified\": the record cannot be read here.": true
       },
-      "route": "mechanical-equipments",
       "title": {
         "en": "Mechanical equipment",
         "fa": "تجهیزات مکانیکی"
       }
-    },
-    "redirect /MechanicalEquipment/Passport/{id}": {
-      "declared": "/p/mechanical-equipment-passport?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/mechanical-equipment-passport?id=1",
-      "kind": "redirect",
-      "sample": "/MechanicalEquipment/Passport/1"
-    },
-    "redirect /mechanical-equipment-passport": {
-      "declared": "/p/mechanical-equipment-passport",
-      "definition": "mechanical-equipment-passport",
-      "goesTo": "/p/mechanical-equipment-passport",
-      "kind": "redirect",
-      "sample": "/mechanical-equipment-passport"
-    },
-    "redirect /mechanical-equipments": {
-      "declared": "/p/mechanical-equipments",
-      "definition": "mechanical-equipments",
-      "goesTo": "/p/mechanical-equipments",
-      "kind": "redirect",
-      "sample": "/mechanical-equipments"
     }
   },
   "appliers": {},
@@ -3158,6 +3089,10 @@
       "mechanical-equipment-create",
       "mechanical-equipment-edit",
       "mechanical-equipment-toggle-active"
+    ],
+    "component": [
+      "mechanical-equipment-rotating",
+      "mechanical-equipment-static"
     ],
     "data-source": [
       "mechanical-equipment-counts",
@@ -3210,11 +3145,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -3262,11 +3199,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -3314,11 +3253,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -3366,11 +3307,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -3418,11 +3361,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -3470,11 +3415,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -3522,11 +3469,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -3574,11 +3523,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -3626,11 +3577,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -3678,11 +3631,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -3730,11 +3685,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -3782,11 +3739,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -3834,11 +3793,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -3886,11 +3847,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -3938,11 +3901,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -3990,11 +3955,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4042,11 +4009,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4094,11 +4063,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4146,11 +4117,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4198,11 +4171,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4250,11 +4225,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4302,11 +4279,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4354,11 +4333,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4406,11 +4387,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4458,11 +4441,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4510,11 +4495,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4562,11 +4549,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4614,11 +4603,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4666,11 +4657,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4718,11 +4711,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4770,11 +4765,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4822,11 +4819,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4874,11 +4873,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4926,11 +4927,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -4978,11 +4981,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5030,11 +5035,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5082,11 +5089,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5134,11 +5143,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5186,11 +5197,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5238,11 +5251,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5290,11 +5305,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5342,11 +5359,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5394,11 +5413,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5446,11 +5467,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5498,11 +5521,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5550,11 +5575,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5602,11 +5629,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5654,11 +5683,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5706,11 +5737,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5758,11 +5791,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5810,11 +5845,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5862,11 +5899,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5914,11 +5953,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -5966,11 +6007,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6018,11 +6061,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6070,11 +6115,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6122,11 +6169,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6174,11 +6223,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6226,11 +6277,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6278,11 +6331,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6330,11 +6385,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6382,11 +6439,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6434,11 +6493,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6486,11 +6547,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6538,11 +6601,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6590,11 +6655,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6642,11 +6709,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6694,11 +6763,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6746,11 +6817,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6798,11 +6871,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6850,11 +6925,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6902,11 +6979,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -6954,11 +7033,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -7006,11 +7087,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -7058,11 +7141,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -7110,11 +7195,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -7162,11 +7249,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -7214,11 +7303,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -7266,11 +7357,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -7318,11 +7411,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -7370,11 +7465,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -7422,11 +7519,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,
@@ -7474,11 +7573,13 @@
           "actions": true,
           "record": true,
           "rotating": true,
-          "rotating.grid": true,
-          "rotating.title": true,
+          "rotating.table": true,
+          "rotating.table.grid": true,
+          "rotating.table.title": true,
           "static": true,
-          "static.grid": true,
-          "static.title": true
+          "static.table": true,
+          "static.table.grid": true,
+          "static.table.title": true
         },
         "/p/mechanical-equipments": {
           "k-rotating": true,

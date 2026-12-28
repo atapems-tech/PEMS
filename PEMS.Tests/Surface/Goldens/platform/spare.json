@@ -1,33 +1,24 @@
 {
   "addresses": {
     "/a/spare-parts-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "spare-parts-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "SparePart",
         "map": {
-          "description": "Description",
-          "manufacturer": "Manufacturer",
-          "minStockLevel": "MinStockLevel",
-          "model": "Model",
-          "partName": "PartName",
-          "partNumber": "PartNumber",
-          "quantityOnHand": "QuantityOnHand",
-          "reorderPoint": "ReorderPoint",
-          "storageLocation": "StorageLocation",
-          "unit": "Unit"
+          "description": "description",
+          "manufacturer": "manufacturer",
+          "minStockLevel": "min-stock-level",
+          "model": "model",
+          "partName": "part-name",
+          "partNumber": "part-number",
+          "quantityOnHand": "quantity-on-hand",
+          "reorderPoint": "reorder-point",
+          "storageLocation": "storage-location",
+          "unit": "unit"
         },
-        "required": [
-          "PartNumber",
-          "PartName"
-        ],
-        "unique": []
+        "recordType": "warehouse.spare-part"
       },
       "redirect": "/p/spare-parts",
       "success": {
@@ -36,14 +27,13 @@
       }
     },
     "/a/spare-parts-delete": {
-      "handler": "entity.delete",
+      "handler": "record.delete",
       "handlerGate": true,
       "key": "spare-parts-delete",
       "kind": "action",
       "parameters": {
-        "deactivate": "IsActive",
-        "deny": [],
-        "entity": "SparePart"
+        "deactivate": true,
+        "recordType": "warehouse.spare-part"
       },
       "redirect": "/p/spare-parts",
       "success": {
@@ -52,29 +42,28 @@
       }
     },
     "/a/spare-parts-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "spare-parts-edit",
       "kind": "action",
       "parameters": {
-        "entity": "SparePart",
         "map": {
-          "description": "Description",
-          "manufacturer": "Manufacturer",
-          "minStockLevel": "MinStockLevel",
-          "model": "Model",
-          "partName": "PartName",
-          "partNumber": "PartNumber",
-          "quantityOnHand": "QuantityOnHand",
-          "reorderPoint": "ReorderPoint",
-          "storageLocation": "StorageLocation",
-          "unit": "Unit"
+          "description": "description",
+          "manufacturer": "manufacturer",
+          "minStockLevel": "min-stock-level",
+          "model": "model",
+          "partName": "part-name",
+          "partNumber": "part-number",
+          "quantityOnHand": "quantity-on-hand",
+          "reorderPoint": "reorder-point",
+          "storageLocation": "storage-location",
+          "unit": "unit"
         },
+        "recordType": "warehouse.spare-part",
         "required": [
-          "PartNumber",
-          "PartName"
-        ],
-        "unique": []
+          "part-number",
+          "part-name"
+        ]
       },
       "redirect": "/p/spare-parts",
       "success": {
@@ -86,36 +75,38 @@
       "key": "spare-parts-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "SparePart",
-        "fields": [
-          "PartNumber",
-          "PartName",
-          "Manufacturer",
-          "Model",
-          "Unit",
-          "QuantityOnHand",
-          "MinStockLevel",
-          "ReorderPoint",
-          "StorageLocation"
-        ],
-        "presets": {
-          "lowStock": {
-            "left": "QuantityOnHand",
-            "op": "lte",
-            "right": "ReorderPoint"
-          }
+        "as": {
+          "minStockLevel": "min-stock-level",
+          "partName": "part-name",
+          "partNumber": "part-number",
+          "quantityOnHand": "quantity-on-hand",
+          "reorderPoint": "reorder-point",
+          "sparePartId": "id",
+          "storageLocation": "storage-location"
         },
+        "fields": [
+          "part-number",
+          "part-name",
+          "manufacturer",
+          "model",
+          "unit",
+          "quantity-on-hand",
+          "min-stock-level",
+          "reorder-point",
+          "storage-location"
+        ],
+        "recordType": "warehouse.spare-part",
         "search": [
-          "PartNumber",
-          "PartName",
-          "Manufacturer",
-          "StorageLocation"
+          "part-number",
+          "part-name",
+          "manufacturer",
+          "storage-location"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -123,39 +114,39 @@
       "key": "spare-parts-low-stock-grid",
       "kind": "data-source",
       "parameters": {
-        "apply": [
-          "lowStock"
-        ],
-        "entity": "SparePart",
-        "fields": [
-          "PartNumber",
-          "PartName",
-          "Manufacturer",
-          "Model",
-          "Unit",
-          "QuantityOnHand",
-          "MinStockLevel",
-          "ReorderPoint",
-          "StorageLocation"
-        ],
-        "presets": {
-          "lowStock": {
-            "left": "QuantityOnHand",
-            "op": "lte",
-            "right": "ReorderPoint"
-          }
+        "as": {
+          "minStockLevel": "min-stock-level",
+          "partName": "part-name",
+          "partNumber": "part-number",
+          "quantityOnHand": "quantity-on-hand",
+          "reorderPoint": "reorder-point",
+          "sparePartId": "id",
+          "storageLocation": "storage-location"
         },
+        "fields": [
+          "part-number",
+          "part-name",
+          "manufacturer",
+          "model",
+          "unit",
+          "quantity-on-hand",
+          "min-stock-level",
+          "reorder-point",
+          "storage-location"
+        ],
+        "recordType": "warehouse.spare-part",
         "search": [
-          "PartNumber",
-          "PartName",
-          "Manufacturer",
-          "StorageLocation"
+          "part-number",
+          "part-name",
+          "manufacturer",
+          "storage-location"
         ],
         "where": {
-          "IsActive": true
+          "$expr": "row['quantity-on-hand'] <= row['reorder-point']",
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -187,7 +178,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -214,7 +204,6 @@
           "multiple": false,
           "name": "manufacturer",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -240,7 +229,6 @@
           "multiple": false,
           "name": "minStockLevel",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -266,7 +254,6 @@
           "multiple": false,
           "name": "model",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -298,7 +285,6 @@
           "multiple": false,
           "name": "partName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -330,7 +316,6 @@
           "multiple": false,
           "name": "partNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -356,7 +341,6 @@
           "multiple": false,
           "name": "quantityOnHand",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -375,14 +359,13 @@
           "kind": "number",
           "label": {
             "en": "Reorder point",
-            "fa": "نقطه‌ی سفارش مجدد"
+            "fa": "نقطه‌ی سفارش"
           },
           "labelHidden": false,
           "min": 0,
           "multiple": false,
           "name": "reorderPoint",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -408,7 +391,6 @@
           "multiple": false,
           "name": "storageLocation",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -434,7 +416,6 @@
           "multiple": false,
           "name": "unit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -484,7 +465,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -511,7 +491,6 @@
           "multiple": false,
           "name": "manufacturer",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -537,7 +516,6 @@
           "multiple": false,
           "name": "minStockLevel",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -563,7 +541,6 @@
           "multiple": false,
           "name": "model",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -595,7 +572,6 @@
           "multiple": false,
           "name": "partName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -627,7 +603,6 @@
           "multiple": false,
           "name": "partNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -653,7 +628,6 @@
           "multiple": false,
           "name": "quantityOnHand",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -672,14 +646,13 @@
           "kind": "number",
           "label": {
             "en": "Reorder point",
-            "fa": "نقطه‌ی سفارش مجدد"
+            "fa": "نقطه‌ی سفارش"
           },
           "labelHidden": false,
           "min": 0,
           "multiple": false,
           "name": "reorderPoint",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -705,7 +678,6 @@
           "multiple": false,
           "name": "storageLocation",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -731,7 +703,6 @@
           "multiple": false,
           "name": "unit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -780,6 +751,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -795,6 +767,7 @@
                     "en": "Deactivate this record?",
                     "fa": "این رکورد غیرفعال کردن شود؟"
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Deactivate",
@@ -1001,133 +974,10 @@
           }
         }
       },
-      "route": "spare-parts",
       "template": "entity-list",
       "title": {
         "en": "Spare parts",
         "fa": "قطعات یدکی"
-      }
-    },
-    "/p/spare-parts-details": {
-      "key": "spare-parts-details",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "back",
-        "edit",
-        "record"
-      ],
-      "parts": {
-        "back": {
-          "component": "button",
-          "label": {
-            "en": "Back to the list",
-            "fa": "بازگشت به فهرست"
-          },
-          "links": {
-            "href": "/p/spare-parts"
-          }
-        },
-        "edit": {
-          "component": "button",
-          "label": {
-            "en": "Edit",
-            "fa": "ویرایش"
-          },
-          "links": {
-            "href": "/f/spare-parts/{{params.id|url}}"
-          }
-        },
-        "record": {
-          "component": "record-view",
-          "fieldOrder": [
-            "partNumber",
-            "partName",
-            "manufacturer",
-            "model",
-            "unit",
-            "quantityOnHand",
-            "minStockLevel",
-            "reorderPoint",
-            "storageLocation"
-          ],
-          "fields": {
-            "manufacturer": {
-              "key": "manufacturer",
-              "label": {
-                "en": "Manufacturer",
-                "fa": "سازنده"
-              }
-            },
-            "minStockLevel": {
-              "key": "minStockLevel",
-              "label": {
-                "en": "Minimum",
-                "fa": "حداقل"
-              },
-              "type": "number"
-            },
-            "model": {
-              "key": "model",
-              "label": {
-                "en": "Model",
-                "fa": "مدل"
-              }
-            },
-            "partName": {
-              "key": "partName",
-              "label": {
-                "en": "Name",
-                "fa": "نام"
-              }
-            },
-            "partNumber": {
-              "key": "partNumber",
-              "label": {
-                "en": "Part number",
-                "fa": "شماره‌ی قطعه"
-              }
-            },
-            "quantityOnHand": {
-              "key": "quantityOnHand",
-              "label": {
-                "en": "On hand",
-                "fa": "موجودی"
-              },
-              "type": "number"
-            },
-            "reorderPoint": {
-              "key": "reorderPoint",
-              "label": {
-                "en": "Reorder point",
-                "fa": "نقطه‌ی سفارش"
-              },
-              "type": "number"
-            },
-            "storageLocation": {
-              "key": "storageLocation",
-              "label": {
-                "en": "Location",
-                "fa": "محل نگهداری"
-              }
-            },
-            "unit": {
-              "key": "unit",
-              "label": {
-                "en": "Unit",
-                "fa": "واحد"
-              }
-            }
-          }
-        }
-      },
-      "problems": {
-        "Instance \"record\": the record cannot be read here.": true
-      },
-      "template": "entity-details",
-      "title": {
-        "en": "Spare parts details",
-        "fa": "جزئیات قطعات یدکی"
       }
     },
     "/p/spare-parts-low-stock": {
@@ -1156,6 +1006,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -1171,6 +1022,7 @@
                     "en": "Deactivate this record?",
                     "fa": "این رکورد غیرفعال کردن شود؟"
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Deactivate",
@@ -1367,26 +1219,11 @@
           }
         }
       },
-      "route": "spare-parts-low-stock",
       "template": "entity-list",
       "title": {
         "en": "Spare parts at or below the reorder point",
         "fa": "قطعات در نقطه‌ی سفارش یا کمتر"
       }
-    },
-    "redirect /spare-parts": {
-      "declared": "/p/spare-parts",
-      "definition": "spare-parts",
-      "goesTo": "/p/spare-parts",
-      "kind": "redirect",
-      "sample": "/spare-parts"
-    },
-    "redirect /spare-parts-low-stock": {
-      "declared": "/p/spare-parts-low-stock",
-      "definition": "spare-parts-low-stock",
-      "goesTo": "/p/spare-parts-low-stock",
-      "kind": "redirect",
-      "sample": "/spare-parts-low-stock"
     }
   },
   "appliers": {},
@@ -1438,7 +1275,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -1450,11 +1286,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -1475,7 +1306,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -1487,11 +1317,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -1512,7 +1337,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -1524,11 +1348,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -1549,7 +1368,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -1561,11 +1379,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -1586,7 +1399,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -1598,11 +1410,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -1623,7 +1430,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -1635,11 +1441,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -1660,7 +1461,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -1672,11 +1472,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -1697,7 +1492,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -1709,11 +1503,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -1734,7 +1523,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -1746,11 +1534,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -1771,7 +1554,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -1783,11 +1565,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -1808,7 +1585,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -1820,11 +1596,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -1845,7 +1616,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -1857,11 +1627,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -1882,7 +1647,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -1894,11 +1658,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -1919,7 +1678,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -1931,11 +1689,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -1956,7 +1709,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -1968,11 +1720,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -1993,7 +1740,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {
@@ -2007,11 +1753,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2032,7 +1773,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {
@@ -2046,11 +1786,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2071,7 +1806,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2083,11 +1817,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2108,7 +1837,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2120,11 +1848,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2145,7 +1868,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2157,11 +1879,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2182,7 +1899,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2194,11 +1910,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2219,7 +1930,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2231,11 +1941,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2256,7 +1961,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2268,11 +1972,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2293,7 +1992,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2305,11 +2003,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2330,7 +2023,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2342,11 +2034,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2367,7 +2054,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2379,11 +2065,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2404,7 +2085,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2416,11 +2096,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2441,7 +2116,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2453,11 +2127,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2478,7 +2147,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2490,11 +2158,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2515,7 +2178,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2527,11 +2189,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2552,7 +2209,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2564,11 +2220,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2589,7 +2240,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2601,11 +2251,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2626,7 +2271,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2638,11 +2282,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2663,7 +2302,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2675,11 +2313,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2700,7 +2333,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2712,11 +2344,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2737,7 +2364,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2749,11 +2375,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2774,7 +2395,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2786,11 +2406,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2811,7 +2426,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2823,11 +2437,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2848,7 +2457,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2860,11 +2468,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2885,7 +2488,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2897,11 +2499,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2922,7 +2519,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2934,11 +2530,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2959,7 +2550,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -2971,11 +2561,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -2996,7 +2581,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {
@@ -3010,11 +2594,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3035,7 +2614,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3047,11 +2625,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3072,7 +2645,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3084,11 +2656,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3109,7 +2676,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3121,11 +2687,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3146,7 +2707,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3158,11 +2718,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3183,7 +2738,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3195,11 +2749,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3220,7 +2769,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3232,11 +2780,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3257,7 +2800,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3269,11 +2811,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3294,7 +2831,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3306,11 +2842,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3331,7 +2862,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3343,11 +2873,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3368,7 +2893,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3380,11 +2904,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3405,7 +2924,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3417,11 +2935,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3442,7 +2955,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3454,11 +2966,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3479,7 +2986,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3491,11 +2997,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3516,7 +3017,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3528,11 +3028,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3553,7 +3048,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3565,11 +3059,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3590,7 +3079,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3602,11 +3090,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3627,7 +3110,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3639,11 +3121,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3664,7 +3141,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3676,11 +3152,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3701,7 +3172,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3713,11 +3183,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3738,7 +3203,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3750,11 +3214,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3775,7 +3234,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3787,11 +3245,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3812,7 +3265,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3824,11 +3276,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3849,7 +3296,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3861,11 +3307,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3886,7 +3327,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3898,11 +3338,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3923,7 +3358,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3935,11 +3369,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3960,7 +3389,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -3972,11 +3400,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -3997,7 +3420,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -4009,11 +3431,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -4034,7 +3451,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -4046,11 +3462,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -4071,7 +3482,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -4083,11 +3493,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -4108,7 +3513,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -4120,11 +3524,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -4145,7 +3544,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -4157,11 +3555,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -4182,7 +3575,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -4194,11 +3586,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -4219,7 +3606,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -4231,11 +3617,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -4256,7 +3637,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -4268,11 +3648,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -4293,7 +3668,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -4305,11 +3679,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -4330,7 +3699,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -4342,11 +3710,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -4367,7 +3730,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {
@@ -4381,11 +3743,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -4406,7 +3763,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -4418,11 +3774,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -4443,7 +3794,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -4455,11 +3805,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {
@@ -4480,7 +3825,6 @@
         "/f/spare-parts": true,
         "/f/spare-parts/{id}": true,
         "/p/spare-parts": true,
-        "/p/spare-parts-details": true,
         "/p/spare-parts-low-stock": true
       },
       "menu": {},
@@ -4492,11 +3836,6 @@
           },
           "low-stock": true,
           "new": true
-        },
-        "/p/spare-parts-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/spare-parts-low-stock": {
           "grid": {

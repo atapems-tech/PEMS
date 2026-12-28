@@ -7,33 +7,26 @@
   "description": { "en": "The warehouses, on the Warehouses table.", "fa": "انبارها، روی جدول Warehouses." },
   "payload": {
     "model": { "module": "warehouse", "slug": "warehouse", "titleField": "name" },
+    "shared": { "columns": [{ "key": "code" }, { "key": "name", "width": 240 }, { "key": "description", "width": 300 }, { "key": "isActive", "width": 100 }] },
     "storage": {
       "adopt": {
         "table": { "name": "Warehouses", "key": "WarehouseId" },
-        "same": ["code", "name", "description"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
     "fields": [{ "slug": "code", "maxLength": 30, "required": true }, { "slug": "name", "maxLength": 150, "required": true }, { "slug": "description", "multiline": true }],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }] },
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "gates": { "create": { "permission": "InventoryMasterData.Create" }, "edit": { "permission": "InventoryMasterData.Edit" } }
-    },
     "list": {
       "warehouses": {
         "title": { "en": "Warehouses", "fa": "انبارها" },
-        "description": { "en": "Warehouses list (page definition)", "fa": "فهرست انبارها (تعریف صفحه)" },
-        "columns": [{ "key": "code" }, { "key": "name", "width": 240 }, { "key": "description", "width": 300 }, { "key": "isActive", "width": 100 }],
+        "columns": { "use": "columns" },
         "buttons": ["edit", "toggle"],
         "buttonsWidth": 280,
         "new": { "en": "New warehouse", "fa": "انبار جدید" },
         "args": { "idField": "warehouseId" },
         "rows": {
           "title": { "en": "Warehouses rows", "fa": "ردیف‌های انبارها" },
-          "description": { "en": "The rows of the warehouses grid", "fa": "ردیف‌های جدول انبارها" },
           "as": { "isActive": "is-active", "warehouseId": "id" },
           "search": ["code", "name", "description"]
         }
@@ -42,113 +35,29 @@
         "title": { "en": "Warehouses rows", "fa": "ردیف‌های انبارها" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 420 },
-        "columns": [{ "key": "code" }, { "key": "name", "width": 240 }, { "key": "description", "width": 300 }, { "key": "isActive", "width": 100 }],
+        "columns": { "use": "columns" },
         "buttons": [{ "key": "edit", "url": "/f/warehouses/{id}" }, { "key": "toggle", "url": "/a/warehouses-toggle" }],
         "buttonsWidth": 280,
-        "args": { "id": "imd-warehouses", "idField": "warehouseId" }
+        "args": { "id": "imd-warehouses", "idField": "warehouseId" },
+        "actions": { "warehouses-toggle": { "use": "warehouse.toggle", "redirect": "/p/warehouses" } }
       }
     },
     "form": {
       "warehouses": {
+        "use": "warehouse.master-form",
+        "with": { "page": "warehouses" },
         "name": { "en": "Create warehouse", "fa": "ایجاد انبار" },
-        "description": { "en": "Create warehouse / Edit warehouse (one form, create and edit modes)", "fa": "ایجاد انبار / ویرایش انبار (یک فرم، حالت ایجاد و ویرایش)" },
-        "warnOnLeave": true,
         "create": {
-          "openIn": "dialog",
           "title": { "en": "New warehouse", "fa": "انبار جدید" },
-          "submitLabel": { "en": "Create", "fa": "ایجاد" },
           "pageTitle": { "en": "Create warehouse", "fa": "ایجاد انبار" },
-          "save": {
-            "success": { "en": "Warehouse created.", "fa": "انبار ایجاد شد." },
-            "redirect": "/p/warehouses",
-            "handler": "record.create",
-            "gate": "create",
-            "map": ["code", "name", "description"],
-            "required": ["code", "name"]
-          }
+          "save": { "success": { "en": "Warehouse created.", "fa": "انبار ایجاد شد." } }
         },
         "edit": {
           "title": { "en": "Edit warehouse", "fa": "ویرایش انبار" },
           "fields": { "code": { "readOnly": true } },
-          "save": {
-            "title": { "en": "Edit warehouse", "fa": "ویرایش انبار" },
-            "success": { "en": "Warehouse saved.", "fa": "انبار ذخیره شد." },
-            "redirect": "/p/warehouses",
-            "handler": "record.update",
-            "parameters": { "permission": "InventoryMasterData.Edit", "map": ["name", "description"], "required": ["name"] }
-          }
+          "save": { "title": { "en": "Edit warehouse", "fa": "ویرایش انبار" }, "success": { "en": "Warehouse saved.", "fa": "انبار ذخیره شد." } }
         },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": ["code", { "field": "name", "maxLength": 100 }, { "field": "description", "kind": "textArea", "maxLength": 500 }]
-      },
-      "warehouses-create-with-location": {
-        "title": { "en": "New warehouse with a location", "fa": "انبار جدید با محل نگهداری" },
-        "submitLabel": { "en": "Create", "fa": "ایجاد" },
-        "warnOnLeave": true,
-        "name": { "en": "Create warehouse with its first location", "fa": "ایجاد انبار با نخستین محل نگهداری" },
-        "description": { "en": "A new warehouse and its first storage location in one step", "fa": "انبار جدید و نخستین محل نگهداری آن در یک مرحله" },
-        "save": {
-          "description": {
-            "en": "Two writes in one transaction (action.steps): the warehouse, then its first storage location with the id of the new warehouse. A refusal of the second leaves the first unwritten (SCRUM-799).",
-            "fa": "دو نوشتن در یک تراکنش: انبار و سپس نخستین محل نگهداری آن. رد شدن مرحله دوم مرحله اول را نمی‌نویسد."
-          },
-          "success": { "en": "Warehouse and its first location created.", "fa": "انبار و نخستین محل نگهداری ایجاد شد." },
-          "redirect": "/p/warehouses",
-          "transaction": true,
-          "steps": [
-            {
-              "as": "warehouse",
-              "handler": "record.create",
-              "parameters": { "gate": "create", "required": ["code", "name"], "map": { "code": "code", "name": "name", "description": "description" } }
-            },
-            {
-              "as": "location",
-              "handler": "record.create",
-              "values": { "warehouseId": "step:warehouse.id" },
-              "parameters": {
-                "recordType": "warehouse.storage-location",
-                "gate": "create",
-                "map": { "locationCode": "code", "locationName": "name", "warehouseId": "warehouse" },
-                "required": ["code", "name", "warehouse"]
-              }
-            }
-          ]
-        },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          "code",
-          { "field": "name", "maxLength": 100 },
-          { "field": "description", "kind": "textArea", "maxLength": 500 },
-          { "name": "locationCode", "label": { "en": "Location code", "fa": "کد محل نگهداری" }, "maxLength": 30, "required": true },
-          { "name": "locationName", "label": { "en": "Location name", "fa": "نام محل نگهداری" }, "maxLength": 100, "required": true }
-        ]
-      }
-    },
-    "detail": {
-      "warehouses-details": {
-        "title": { "en": "Warehouses details", "fa": "جزئیات انبارها" },
-        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
-        "template": "entity-details",
-        "route": null,
-        "args": {
-          "id": "warehouses-record",
-          "url": "/d/warehouses-grid",
-          "idField": "warehouseId",
-          "fields": ["code", "name", { "key": "description", "wide": true }, { "key": "isActive", "type": "bool" }],
-          "backUrl": "/p/warehouses",
-          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
-          "editUrl": "/f/warehouses",
-          "editLabel": { "en": "Edit", "fa": "ویرایش" }
-        }
-      }
-    },
-    "actions": {
-      "warehouses-toggle": {
-        "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
-        "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
-        "redirect": "/p/warehouses",
-        "handler": "record.toggle",
-        "parameters": { "permission": "InventoryMasterData.Edit" }
       }
     }
   }

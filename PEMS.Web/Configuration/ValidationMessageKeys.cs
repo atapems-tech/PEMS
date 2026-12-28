@@ -3,13 +3,11 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 
 namespace PEMS.Web.Configuration;
 
-/// <summary>
-/// SCRUM-540: the default messages of the validation attributes ("The {0} field is required.") were English on a Persian page, because the
-/// data-annotation localizer (Program.cs, SCRUM-477) translates only an attribute that has an <c>ErrorMessage</c>. This provider gives every
-/// validation attribute without its own message the framework's default English text as its <c>ErrorMessage</c>; that text is the resource key,
-/// so a Persian page shows the Persian value and an English page shows the same words as before. The implicit [Required] of non-nullable
-/// properties is covered too (it is in the same metadata list). Attributes that name their own message or resource are left alone.
-/// </summary>
+/// <summary>The default messages of the validation attributes ("The {0} field is required.") were English on a Persian page, because the data-annotation
+/// localizer (Program.cs) translates only an attribute that has an <c>ErrorMessage</c>. This provider gives every validation attribute without its own
+/// message the framework's default English text as its <c>ErrorMessage</c>; that text is the resource key, so a Persian page shows the Persian value and an
+/// English page shows the same words as before. The implicit [Required] of non-nullable properties is covered too (it is in the same metadata list).
+/// Attributes that name their own message or resource are left alone.</summary>
 public sealed class ValidationMessageKeys : IValidationMetadataProvider
 {
     /// <summary>The resource key (the framework's default English message) of each attribute type; a key per StringLength shape.</summary>

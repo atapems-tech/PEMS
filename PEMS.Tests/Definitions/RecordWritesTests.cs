@@ -76,7 +76,7 @@ public sealed class RecordWritesTests
         var withRollup = Type();
         withRollup = withRollup with
         {
-            Fields = [.. withRollup.Fields, new RecordField("lines", "number", null, false, 18, 2, true, false, null, null, null, null, null, null) { Rollup = new RecordRollup("desk.line", "ticket", "count", null, null) }],
+            Fields = [.. withRollup.Fields, new RecordField("lines", "number", Required: true) { Rollup = new RecordRollup("desk.line", "ticket", "count", null, null) }],
         };
         Assert.Null(RecordWrites.CheckRequired(withRollup, null, new Dictionary<string, object?> { ["subject"] = "Printer", ["priority"] = 2 }, onlyMapped: false));
         // no map (a flow effect): the refusal names the field for the form

@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "StoreRequisitionStatusHistory",
         "table": { "name": "StoreRequisitionStatusHistories", "key": "StoreRequisitionStatusHistoryId" },
-        "same": ["store-requisition", "from-status", "to-status", "changed-by", "changed-date", "reason", "request-key"],
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -29,12 +28,11 @@
       },
       { "slug": "from-status", "title": { "fa": "از", "en": "From" }, "maxLength": 50 },
       { "slug": "to-status", "title": { "fa": "به", "en": "To" }, "maxLength": 50 },
-      { "slug": "changed-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "changed-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       { "slug": "changed-date", "type": "datetime", "title": { "fa": "تاریخ تغییر", "en": "Changed" } },
       { "slug": "reason", "multiline": true },
       { "slug": "request-key", "title": { "fa": "کلید درخواست", "en": "Request key" }, "maxLength": 64 }
     ],
-    "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "StoreRequisition.View" }] } },
     "list": {
       "store-requisition-history": {
         "title": { "en": "Status history", "fa": "تاریخچه‌ی وضعیت" },
@@ -49,13 +47,10 @@
         "width": 130,
         "args": { "id": "history" },
         "rows": {
+          "use": "warehouse.history-rows",
           "title": { "fa": "تاریخچه‌ی وضعیت درخواست کالا", "en": "Store requisition status history" },
           "permission": "StoreRequisition.View",
-          "fields": ["id", "changed-date", "from-status", "to-status", "reason", { "name": "changed-by", "hidden": true }],
-          "where": { "store-requisition": "param:id" },
-          "sort": ["-changed-date"],
-          "lookups": [{ "name": "by", "field": "changed-by", "label": "{FirstName} {LastName}" }],
-          "as": { "date": "changed-date", "from": "from-status", "to": "to-status" }
+          "where": { "store-requisition": "param:id" }
         }
       }
     }

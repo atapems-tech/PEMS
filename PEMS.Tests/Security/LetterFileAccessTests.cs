@@ -92,7 +92,7 @@ public class LetterFileAccessTests
         var holders = ShippedDefinitions.All("model").Select(d => ModelAttachments.HolderOf(d.Key, d.Payload.ToJsonString())).OfType<ModelFileHolder>().ToDictionary(h => h.Model);
         Assert.Equal(["attachment", "reply-attachment"], holders["vdr.comment"].Fields);
         Assert.Equal(["main-file", "comment-sheet-file", "reply-sheet-file"], holders["vdr.submission"].Fields);
-        Assert.Equal(["attachment"], holders["core.procurement-communication"].Fields);
+        Assert.Equal(["attachment"], holders["supply.procurement-communication"].Fields);
         Assert.Equal(["attachment-id"], holders["supply.contract-ntp"].Fields);
         Assert.Equal(["IntakeProjectId"], Assert.Single(holders.Values, h => h.Own is not null).Own);
     }

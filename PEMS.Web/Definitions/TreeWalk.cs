@@ -1,9 +1,8 @@
 namespace PEMS.Web.Definitions;
 
-/// <summary>Walks through a tree given as the id of a row to the id of its parent. A loop in the rows is walked once. Pure.</summary>
+/// <summary>Walks through a tree given as the id of a row to the id of its parent. Pure.</summary>
 public static class TreeWalk
 {
-    /// <summary>The node and its ancestors.</summary>
     public static IReadOnlyList<int> Up(IReadOnlyDictionary<int, int?> parents, int node)
     {
         var found = new List<int>();
@@ -12,7 +11,6 @@ public static class TreeWalk
         return found;
     }
 
-    /// <summary>The node and everything under it.</summary>
     public static IReadOnlyList<int> Down(IReadOnlyDictionary<int, int?> parents, int node)
     {
         var children = parents.Where(p => p.Value is not null).ToLookup(p => p.Value!.Value, p => p.Key);
@@ -26,7 +24,7 @@ public static class TreeWalk
     public static IReadOnlyList<int> All(IReadOnlyDictionary<int, int?> parents, int node)
         => parents.ContainsKey(node) ? Down(parents, Up(parents, node).Last(parents.ContainsKey)) : [];
 
-    /// <summary>The rows whose chain of parents never ends: a row in a loop, or under one. A parent that is not a row ends the chain.</summary>
+    /// <summary>The rows whose chain of parents never ends: a row in a loop, or under one.</summary>
     public static IReadOnlyList<int> Loops(IReadOnlyDictionary<int, int?> parents)
     {
         var ends = new Dictionary<int, bool>();   // whether the chain of a row ends, for every row that was walked

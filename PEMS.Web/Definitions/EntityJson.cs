@@ -12,41 +12,54 @@ namespace PEMS.Web.Definitions;
 
 public static class EntityJson
 {
-    // SCRUM-1250 (G8): an entry of a field list may be the object form { "name": "x", "hidden": true }
-    public static IReadOnlyList<string> Names(JsonNode? n) => n is JsonArray a ? a.Select(x => Str(x) ?? (x is JsonObject o ? Str(o["name"]) : null) ?? "").ToList() : [];
+    // an entry of a field list may be the object form { "name": "x", "hidden": true }
+    public static IReadOnlyList<string> Names(JsonNode? n) => n is JsonArray a
+        ? a.Select(x => Str(x) ?? (x is JsonObject o ? Str(o["name"]) : null) ?? "").ToList() : [];
 
-    /// <summary>SCRUM-1250 (G8): the entries of a field list written <c>{ "name": "x", "hidden": true }</c>: read for the source's own columns, never sent to the client.</summary>
+    /// <summary>The entries of a field list written <c>{ "name": "x", "hidden": true }</c>: read for the source's own columns, never sent to the
+    /// client.</summary>
     public static IReadOnlyList<string> HiddenNames(JsonNode? n)
         => Objects(n).Where(o => On(o["hidden"])).Select(o => Str(o["name"]) ?? "").Where(x => x.Length > 0).ToList();
 
     public static bool Supported(Type t)
     {
         t = Plain(t);
-        return t.IsEnum || t == typeof(TimeSpan) || t == typeof(string) || t == typeof(int) || t == typeof(long) || t == typeof(decimal) || t == typeof(double) || t == typeof(bool) || t == typeof(DateTime);
+        return t.IsEnum || t == typeof(TimeSpan) || t == typeof(string) || t == typeof(int) || t == typeof(long) || t == typeof(decimal) || t == typeof(double)
+            || t == typeof(bool) || t == typeof(DateTime);
     }
 
     public sealed class NotConvertible;
 
     /// <summary>A form value or a default converted to the type of a property: null for empty, <see cref="NotConvertible"/> when it does not fit.</summary>
-    public static object? Convert(Type type, JsonNode? json) => json is null ? null : Convert(type, json is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : json.ToJsonString());
+    public static object? Convert(Type type, JsonNode? json) => json is null ? null
+        : Convert(type, Str(json) ?? json.ToJsonString());
 
     public static object? Convert(Type type, string? text)
     {
         var target = Plain(type);
-        // whether a text may be null the CLR cannot tell: "required" in the definition decides, and an empty text is null (SetValue writes "" where null is not allowed)
+        // Whether a text may be null the CLR cannot tell: "required" in the definition decides, and an empty text is null (SetValue writes "" where null is not
+        // allowed)
         if (target == typeof(string)) return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
         if (text is "$now" && target == typeof(DateTime)) return Clock.Now;
         if (text is "$utcnow" && target == typeof(DateTime)) return Clock.UtcNow;
         if (string.IsNullOrWhiteSpace(text)) return CanBeEmpty(type) ? null : Activator.CreateInstance(type);
         if (target.IsEnum) return Enum.TryParse(target, text.Trim(), ignoreCase: true, out var e) && Enum.IsDefined(target, e!) ? e : new NotConvertible();
-        if (target == typeof(TimeSpan)) return TimeSpan.TryParseExact(FormEngine.NormalizeDigits(text.Trim()), ["hh\\:mm", "hh\\:mm\\:ss"], CultureInfo.InvariantCulture, out var ts) ? ts : new NotConvertible();
-        if (target == typeof(bool)) return string.Equals(text, "true", StringComparison.OrdinalIgnoreCase) ? true : string.Equals(text, "false", StringComparison.OrdinalIgnoreCase) ? false : new NotConvertible();
-        if (target == typeof(DateTime)) return DateTime.TryParse(FormEngine.NormalizeDigits(text), CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt) ? dt : new NotConvertible();
+        if (target == typeof(TimeSpan))
+            return TimeSpan.TryParseExact(FormEngine.NormalizeDigits(text.Trim()), ["hh\\:mm", "hh\\:mm\\:ss"], CultureInfo.InvariantCulture, out var ts) ? ts
+                : new NotConvertible();
+        if (target == typeof(bool))
+            return string.Equals(text, "true", StringComparison.OrdinalIgnoreCase) ? true : string.Equals(text, "false", StringComparison.OrdinalIgnoreCase)
+                ? false : new NotConvertible();
+        if (target == typeof(DateTime))
+            return DateTime.TryParse(FormEngine.NormalizeDigits(text), CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt) ? dt
+                : new NotConvertible();
         if (!FormEngine.TryNumber(text, out var n)) return new NotConvertible();
-        try { return System.Convert.ChangeType(n, target, CultureInfo.InvariantCulture); } catch (Exception ex) when (ex is OverflowException or InvalidCastException) { return new NotConvertible(); }
+        try { return System.Convert.ChangeType(n, target, CultureInfo.InvariantCulture);
+            } catch (Exception ex) when (ex is OverflowException or InvalidCastException) { return new NotConvertible(); }
     }
 
-    /// <summary>The text of a value, the same in every place: a date without its zone, a time of day as hours and minutes, a number without the separators of a culture.</summary>
+    /// <summary>The text of a value, the same in every place: a date without its zone, a time of day as hours and minutes, a number without the separators of a
+    /// culture.</summary>
     public static string Show(object? v) => v switch
     {
         null => "",
@@ -78,18 +91,20 @@ public static class EntityJson
 
     public static readonly string[] RuleRoots = ["row", "values", "user"];
 
-    /// <summary>The roots of a rule expression: <c>row</c> (the row's readable values), <c>values</c> (the posted form) and <c>user</c> (name, roles); deny rules and, SCRUM-1083, compute steps read them.</summary>
-    public static ExpressionContext RuleContext(IReadOnlyDictionary<string, object?>? row, IReadOnlyDictionary<string, string?> values, string? userName, IReadOnlyCollection<string> roles)
+    /// <summary>The roots of a rule expression: <c>row</c> (the row's readable values), <c>values</c> (the posted form) and <c>user</c> (name, roles); deny
+    /// rules and, compute steps read them.</summary>
+    public static ExpressionContext RuleContext(IReadOnlyDictionary<string, object?>? row, IReadOnlyDictionary<string, string?> values, string? userName,
+        IReadOnlyCollection<string> roles)
         => RuleContext(row, values, FlowUser.Of(userName, roles));
 
-    /// <summary>SCRUM-1250 (E5): the same roots with the user of <see cref="FlowUser"/> (name, roles, and employee and discipline when they were read).</summary>
+    /// <summary>The same roots with the user of <see cref="FlowUser"/> (name, roles, and employee and discipline when they were read).</summary>
     public static ExpressionContext RuleContext(IReadOnlyDictionary<string, object?>? row, IReadOnlyDictionary<string, string?> values, FlowUser user)
         => new(new Dictionary<string, object?>
         {
             ["row"] = row?.ToDictionary(p => p.Key, p => InRule(p.Value)) ?? new Dictionary<string, object?>(),
             ["values"] = values.ToDictionary(p => p.Key, p => (object?)p.Value),
             ["user"] = user.Root()
-        }, Clock.Today) { Permissions = user.Permissions };   // SCRUM-1080: hasPermission in a deny rule
+        }, Clock.Today) { Permissions = user.Permissions };   // hasPermission in a deny rule
 
     // a value as the expressions read it: a date as text, every number as a double
     private static object? InRule(object? value) => value switch
@@ -99,8 +114,7 @@ public static class EntityJson
         _ => value,
     };
 
-    /// <summary>The <c>deny</c> rules of an action: <c>{ when: expression over row, values and user, message }</c>; the first that holds refuses.
-    /// SCRUM-1383: <paramref name="textRoots"/> are the roots its text may show (<see cref="RefusalTexts"/>): those of the rule, none for a table without a model (it does not say who reads which field).</summary>
+    /// <summary>The <c>deny</c> rules of an action: <c>{ when: expression over row, values and user, message }</c>; the first that holds refuses.</summary>
     public static IReadOnlyList<DefinitionFieldError> CheckDeny(JsonNode? deny, IReadOnlyCollection<string>? textRoots = null)
     {
         var errors = new List<DefinitionFieldError>();
@@ -117,18 +131,22 @@ public static class EntityJson
         return errors;
     }
 
-    /// <summary>The first deny rule that holds for a row given as its values by name (a record row, SCRUM-34, or an entity row), with its message; null when none does.</summary>
-    public static TranslatableText? Denied(JsonNode? deny, IReadOnlyDictionary<string, object?>? row, IReadOnlyDictionary<string, string?> values, string? userName, IReadOnlyCollection<string> roles)
+    /// <summary>The first deny rule that holds for a row given as its values by name (a record row, or an entity row), with its message; null when none
+    /// does.</summary>
+    public static TranslatableText? Denied(JsonNode? deny, IReadOnlyDictionary<string, object?>? row, IReadOnlyDictionary<string, string?> values,
+        string? userName, IReadOnlyCollection<string> roles)
         => Denied(deny, row, values, FlowUser.Of(userName, roles));
 
-    /// <summary>SCRUM-1250 (E5): the same with the user of <see cref="FlowUser"/>, so a rule may read <c>user.employee</c> and <c>user.discipline</c> (<see cref="FlowUser.DeniedAsync"/> reads them).</summary>
-    public static TranslatableText? Denied(JsonNode? deny, IReadOnlyDictionary<string, object?>? row, IReadOnlyDictionary<string, string?> values, FlowUser user)
+    /// <summary>The same with the user of <see cref="FlowUser"/>, so a rule may read <c>user.employee</c> and <c>user.discipline</c>
+    /// (<see cref="FlowUser.DeniedAsync"/> reads them).</summary>
+    public static TranslatableText? Denied(JsonNode? deny, IReadOnlyDictionary<string, object?>? row, IReadOnlyDictionary<string, string?> values,
+        FlowUser user)
     {
         if (deny is not JsonArray rules) return null;
         var ctx = RuleContext(row, values, user);
         foreach (var r in rules.OfType<JsonObject>())
             if (ExpressionCompiler.Compile(Str(r["when"])!, RuleRoots).EvaluateCondition(ctx))
-                return r["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This is not allowed.", "این کار مجاز نیست.");
+                return r["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? EngineText("entity.notAllowed");
         return null;
     }
 }

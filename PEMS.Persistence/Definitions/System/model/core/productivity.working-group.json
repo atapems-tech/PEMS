@@ -6,40 +6,17 @@
   "title": { "fa": "کارگروه تعالی", "en": "Excellence working group" },
   "description": { "en": "Working groups that collect the evidence of a criterion.", "fa": "کارگروه‌هایی که شواهد یک معیار را گردآوری می‌کنند." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "working-group",
-      "titleField": "name",
-      "legacy": {
-        "recordType": "productivity-working-group",
-        "columns": { "nameFa": "name-fa", "memberUnits": "member-units" },
-        "views": [{ "key": "productivity-working-groups" }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "working-group", "titleField": "name" },
     "menu": { "in": "productivity", "order": 4, "key": "productivity-groups", "title": { "en": "Working groups", "fa": "کارگروه‌ها" } },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },
       { "slug": "name", "maxLength": 200, "required": true },
       { "slug": "name-fa", "title": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 200 },
-      {
-        "slug": "criterion",
-        "type": "choice",
-        "title": { "en": "EFQM criterion", "fa": "معیار EFQM" },
-        "required": true,
-        "choices": [
-          { "slug": "c1", "title": { "en": "Purpose, vision and strategy", "fa": "مأموریت، چشم‌انداز و استراتژی" } },
-          { "slug": "c2", "title": { "en": "Organizational culture and leadership", "fa": "فرهنگ سازمانی و رهبری" } },
-          { "slug": "c3", "title": { "en": "Engaging stakeholders", "fa": "درگیرسازی ذی‌نفعان" } },
-          { "slug": "c4", "title": { "en": "Creating sustainable value", "fa": "ایجاد ارزش پایدار" } },
-          { "slug": "c5", "title": { "en": "Driving performance and transformation", "fa": "هدایت عملکرد و تحول" } },
-          { "slug": "c6", "title": { "en": "Stakeholder perceptions", "fa": "برداشت ذی‌نفعان" } },
-          { "slug": "c7", "title": { "en": "Strategic and operational performance", "fa": "عملکرد راهبردی و عملیاتی" } }
-        ]
-      },
+      { "slug": "criterion", "type": "choice", "title": { "en": "EFQM criterion", "fa": "معیار EFQM" }, "required": true, "choices": "productivity.assessment.criterion" },
       { "slug": "secretary", "type": "user", "title": { "en": "Secretary", "fa": "دبیر" } },
       { "slug": "member-units", "title": { "en": "Member units", "fa": "واحدهای عضو" }, "maxLength": 500 }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
+    "rules": { "unique": [{ "use": "productivity.unique-code" }] },
     "list": {
       "productivity.working-group.list": {
         "title": { "fa": "کارگروه‌های تعالی", "en": "Excellence working groups" },

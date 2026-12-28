@@ -19,8 +19,8 @@ public sealed class RelationshipShippedTests
     private static ShippedRows Links(string? tagOfRequisition = null) => new(Now, new(StringComparer.Ordinal)
     {
         ["relationship-equipment-rows"] = [Unit(1, "P-1", " mr-7 "), Unit(2, "P-10", "MR-7", "PO-3"), Unit(3, "P-3", "MR-7", linked: 70), Unit(4, "P-4", "MR-NONE")],
-        ["relationship-requisition-rows"] = [Row(("id", 70), ("mRNumber", "MR-7"), ("equipmentTagNumber", tagOfRequisition))],
-        ["relationship-order-rows"] = [Row(("id", 30), ("poNumber", "po-3"))],
+        ["supply.material-requisition"] = [Row(("id", 70), ("mr-number", "MR-7"), ("equipment-tag", tagOfRequisition))],
+        ["supply.purchase-order"] = [Row(("id", 30), ("po-number", "po-3"))],
         ["relationship-free-document-rows"] = [Row(("id", 500), ("documentNumber", "VD-1"), ("orderId", 30)), Row(("id", 501), ("documentNumber", "VD-2"), ("orderId", 30))]
     });
 
@@ -31,7 +31,7 @@ public sealed class RelationshipShippedTests
 
         Assert.Equal([("P-1", "MR", "70"), ("P-10", "MR", "70"), ("P-10", "VDR", "500")], rows.Select(r => ((string)r["equipmentTag"]!, (string)r["nodeType"]!, Convert.ToString(r["targetId"])!)));
         Assert.Equal(rows.Count, rows.Select(r => Convert.ToString(r["id"])).Distinct().Count());
-        Assert.Equal("VDR", Assert.Single(Links().Read("relationship-suggestions", ("id", "5")))["nodeType"]);   // the id a confirmation posts
+        Assert.Equal("VDR", Assert.Single(Links().Read("relationship-suggestions", ("id", "2-vdr")))["nodeType"]);   // the id a confirmation posts
     }
 
     [Fact]
@@ -53,8 +53,6 @@ public sealed class RelationshipShippedTests
             ["relationship-requisition-counts"] = [Row(("equipmentTagNumber", "P-2"), ("count", 1))], ["relationship-work-order-counts"] = [Row(("equipmentId", 1), ("count", 9))]
         });
 
-        var totals = Assert.Single(rows.Read("relationship-gap-report"));
-        Assert.Equal([3, 1, 1, 1], new[] { "totalEquipmentCount", "fullyLinkedCount", "partiallyLinkedCount", "unlinkedCount" }.Select(c => Convert.ToInt32(totals[c])));
         var items = rows.Read("relationship-gap-items");
         Assert.Equal(["P-2", "P-3"], items.Select(r => r["tagNumber"]));
         Assert.Equal([true, false], items.Select(r => r["hasMR"]));
@@ -101,7 +99,7 @@ public sealed class RelationshipShippedTests
         var parameters = (JsonObject)Source("relationship-suggestion-choices")["parameters"]!;
         var options = RowsOptionsProvider.Options(Links().Read("relationship-suggestions"), (string)parameters["value"]!, (string)parameters["label"]!);
 
-        Assert.Equal(["2", "4", "5"], options.Select(o => o.Value));
+        Assert.Equal(["1-mr", "2-mr", "2-vdr"], options.Select(o => o.Value));
         Assert.Equal("P-10 → VDR: VD-1 (PO-3)", options[2].Label.Texts.Values.Single());
         Assert.Empty(RowsOptionsProvider.Options([Row(("name", "x"))], "id", "{name}"));   // a row without a value is no choice
     }

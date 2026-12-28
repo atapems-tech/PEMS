@@ -3,7 +3,7 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>SCRUM-40: one scheme per document type.</summary>
+/// <summary>One scheme per document type.</summary>
 public sealed class NumberingSchemeConfiguration() : Mapping<NumberingScheme>(builder =>
 {
     builder.Length(50, x => x.DocumentType);

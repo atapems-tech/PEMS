@@ -6,28 +6,11 @@
   "title": { "fa": "ممیزی‌های ریسک", "en": "Risk audits" },
   "description": { "fa": "ممیزی‌های داخلی و بیرونی فرآیند ریسک با امتیاز و نتیجه.", "en": "Internal and external audits of the risk process with score and result." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "audit",
-      "titleField": "code",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "erm-audit",
-        "columns": {
-          "auditKind": "audit-kind",
-          "unitId": "unit",
-          "auditedOn": "audited-on",
-          "criticalFindings": "critical-findings",
-          "immediateAction": "immediate-action",
-          "checkAverage": "check-average",
-          "reportFile": "report-file"
-        }
-      }
-    },
+    "model": { "module": "erm", "slug": "audit", "titleField": "code" },
     "menu": { "in": "erm", "order": 19, "key": "erm-audit-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "numbering": "AUD-{jyyyy}-{seq:3}" },
-      { "slug": "audit-kind", "type": "choice", "list": "erm-audit-kind", "title": { "fa": "نوع", "en": "Kind" }, "required": true },
+      { "slug": "audit-kind", "type": "choice", "list": "erm.audit-kind", "title": { "fa": "نوع", "en": "Kind" }, "required": true },
       { "slug": "unit", "type": "lookup", "target": "erm.unit", "title": { "fa": "واحد ممیزی‌شونده", "en": "Auditee unit" } },
       { "slug": "auditor", "type": "user", "title": { "fa": "ممیز", "en": "Auditor" } },
       { "slug": "audited-on", "type": "date", "title": { "fa": "تاریخ ممیزی", "en": "Audit date" } },
@@ -35,9 +18,10 @@
       { "slug": "score", "type": "decimal", "title": { "fa": "امتیاز (۰ تا ۱۰۰)", "en": "Score (0-100)" }, "min": 0, "max": 100 },
       {
         "slug": "result",
+        "let": { "under-good": "if(values.score >= settings['audit-acceptable-from'], 'ACCEPTABLE', values.score >= settings['audit-weak-from'], 'WEAK', 'INEFFECTIVE')" },
         "type": "choice",
         "list": "erm-audit-result",
-        "formula": "values.score >= settings['audit-very-good-from'] ? 'VERY_GOOD' : (values.score >= settings['audit-good-from'] ? 'GOOD' : (values.score >= settings['audit-acceptable-from'] ? 'ACCEPTABLE' : (values.score >= settings['audit-weak-from'] ? 'WEAK' : 'INEFFECTIVE')))",
+        "formula": "if(values.score >= settings['audit-very-good-from'], 'VERY_GOOD', values.score >= settings['audit-good-from'], 'GOOD', let.under-good)",
         "settings": "erm.limits"
       },
       {
@@ -66,11 +50,10 @@
       { "slug": "status", "type": "status" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Audit", "edit": "Erm.Audit", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-audit": {
         "columns": [
-          { "key": "code" },
+          "code",
           "auditKind",
           { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } },
           "auditedOn",
@@ -78,106 +61,78 @@
           "result",
           "criticalFindings",
           "immediateAction",
-          { "key": "status" }
+          "status"
         ],
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "جدید: ممیزی‌های ریسک", "en": "New: Risk audits" },
         "rows": {
           "title": { "fa": "فهرست ممیزی‌های ریسک", "en": "Risk audits list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "fields": [
             "code",
-            "audit-kind",
-            "unit",
+            "auditKind",
+            "unitId",
             "auditor",
-            "audited-on",
+            "auditedOn",
             "criteria",
             "score",
             "result",
-            "critical-findings",
-            "immediate-action",
-            "check-average",
+            "criticalFindings",
+            "immediateAction",
+            "checkAverage",
             "summary",
             "strengths",
             "weaknesses",
             "recommendations",
             "status",
-            "is-active"
+            "isActive"
           ],
           "search": ["code", "criteria", "summary"],
           "sort": ["code"],
-          "lookups": { "unitName": "unit.title" },
-          "as": {
-            "auditKind": "audit-kind",
-            "unitId": "unit",
-            "auditedOn": "audited-on",
-            "criticalFindings": "critical-findings",
-            "immediateAction": "immediate-action",
-            "checkAverage": "check-average",
-            "isActive": "is-active"
-          }
+          "lookups": { "unitName": "unit.title" }
         }
       }
     },
     "form": {
       "erm-audit": {
-        "description": {
-          "en": "New: Risk audits / Edit: Risk audits (one form, create and edit modes)",
-          "fa": "جدید: ممیزی‌های ریسک / ویرایش: ممیزی‌های ریسک (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "جدید: ممیزی‌های ریسک", "en": "New: Risk audits" },
           "save": {
             "title": { "fa": "ثبت: ممیزی‌های ریسک", "en": "Create: Risk audits" },
-            "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-audit",
             "steps": [
               { "as": "reportFile", "handler": "file.upload", "field": "report-file", "profile": "attachment", "folder": "erm" },
               {
-                "handler": "record.create",
                 "as": "row",
-                "parameters": {
-                  "required": ["audit-kind"],
-                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }],
-                  "map": {
-                    "code": "code",
-                    "audit-kind": "audit-kind",
-                    "unit": "unit",
-                    "auditor": "auditor",
-                    "audited-on": "audited-on",
-                    "criteria": "criteria",
-                    "score": "score",
-                    "summary": "summary",
-                    "strengths": "strengths",
-                    "weaknesses": "weaknesses",
-                    "recommendations": "recommendations",
-                    "reportFileKey": "report-file"
-                  }
-                },
-                "values": { "reportFileKey": "step:reportFile.key" }
+                "handler": "record.create",
+                "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }],
+                "values": { "reportFileKey": "step:reportFile.key" },
+                "map": [
+                  "code",
+                  "audit-kind",
+                  "unit",
+                  "auditor",
+                  "audited-on",
+                  "criteria",
+                  "score",
+                  "summary",
+                  "strengths",
+                  "weaknesses",
+                  "recommendations",
+                  { "reportFileKey": "report-file" }
+                ]
               },
               {
                 "as": "checks",
                 "handler": "record.createFrom",
+                "recordType": "erm.audit-check",
+                "source": { "recordType": "erm.checklist-item", "where": { "is-active": true }, "order": "sort-order" },
+                "parent": "audit",
+                "limit": 200,
                 "values": { "parentId": "step:row.id" },
-                "parameters": {
-                  "recordType": "erm.audit-check",
-                  "source": { "recordType": "erm.checklist-item", "where": { "is-active": true }, "order": "sort-order" },
-                  "map": {
-                    "sort-order": "sort-order",
-                    "area": "area",
-                    "area-fa": "area-fa",
-                    "question": "question",
-                    "question-fa": "question-fa",
-                    "guide": "guide",
-                    "guide-fa": "guide-fa"
-                  },
-                  "parent": "audit",
-                  "limit": 200
-                }
+                "map": ["sort-order", "area", "area-fa", "question", "question-fa", "guide", "guide-fa"]
               }
             ]
           }
@@ -202,7 +157,6 @@
     "detail": {
       "erm-audit-details": {
         "title": { "fa": "جزئیات ممیزی‌های ریسک", "en": "Risk audits: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {
@@ -238,12 +192,12 @@
             { "id": "audit-check", "component": "def:erm-audit-check-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
             {
               "id": "audit-check-new",
-              "blocks": [{ "href": "/f/erm-audit-check?auditId={{params.id|url}}", "text": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" } }]
+              "blocks": [{ "href": "/f/erm-audit-check?audit={{params.id|url}}", "text": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" } }]
             },
             { "id": "finding", "component": "def:erm-finding-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
             {
               "id": "finding-new",
-              "blocks": [{ "href": "/f/erm-finding?auditId={{params.id|url}}", "text": { "fa": "جدید: یافته‌های ممیزی", "en": "New: Audit findings" } }]
+              "blocks": [{ "href": "/f/erm-finding?audit={{params.id|url}}", "text": { "fa": "جدید: یافته‌های ممیزی", "en": "New: Audit findings" } }]
             }
           ]
         }

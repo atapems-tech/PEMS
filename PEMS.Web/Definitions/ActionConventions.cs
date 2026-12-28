@@ -7,44 +7,37 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1236 (Robust Flexible DEC): the standard actions of a record type come from the record type and its form, not from a file. A key <c>{recordType}-{verb}</c>
-/// (verb create, edit, update, toggle or delete; the record type published; the key used by a published form, as its <c>actionKey</c>, or by a form or page, as <c>/a/{key}</c>) needs no stored action.
-/// A key no screen uses is not derived, so a record type never gains an action (a delete, say) that it did not offer:
-/// <list type="bullet">
-/// <item>handler: <c>record.create</c>, <c>record.update</c> (edit and update), <c>record.toggle</c> or <c>record.delete</c>, with <c>recordType</c>;</item>
-/// <item><c>map</c> (create, edit, update): each field of the form(s) whose <c>actionKey</c> is this key (a merged form's mode included, <see cref="FormModes"/>) to the record field of the
-/// same name, for the names the record type lets a write set (its fields that are not rollups, and isActive); so a posted name the form does not show is never written;</item>
-/// <item><c>success</c>: create "{title} saved." / "{title} ثبت شد." with the record type's title; edit and update "Saved."; toggle "Status changed."; delete "Row deleted.";</item>
-/// <item><c>redirect</c>: the record type's <c>listPage</c>, else <c>/p/{recordType}</c>.</item>
-/// </list>
-/// The required fields, unique rules, defaults and permissions are the record type's already (the record handlers read them). A stored action of <c>"kind": "convention"</c> holds only what
-/// differs: its <c>parameters</c> are merged over the derived ones property by property, any other property replaces the derived one. A stored action of <c>"kind": "handler"</c> is used as it is.
-/// The key stays what forms (<c>actionKey</c>), pages (<c>/a/{key}</c>) and the per-key grants name.
-/// SCRUM-1260: a model has the same conventions under the key <c>{module}.{model}.{verb}</c> (<c>shop.order-line.create</c>): the model published, <c>map</c> over its slugs (not a rollup,
-/// and <c>is-active</c>), <c>success</c> with the model's title, <c>redirect</c> to its list <c>/{module}/{model}</c>. The derived <c>m.x.save</c>, <c>m.x.delete</c> and <c>m.x.export</c> stay the
-/// model defaults'. SCRUM-1420: the conventional keys of a record type converted to a model (<see cref="ConvertedKeys"/>) stay conventional: <c>shop-order-toggle</c> toggles a row of the model.
-/// </summary>
+/// <summary>The standard actions of a model come from the model and its form, not from a file: <c>m.x.create</c>, and <c>{entry}-create</c> for an entry (a
+/// form, a list) that stands in the model. A key no screen uses is not derived, so a model never gains an action (a delete, say) that it did not
+/// offer.</summary>
 public sealed class ActionConventions(IDefinitionStore store, ActionConventions.UsageCache? usages = null)
 {
     public const string Kind = "convention";
 
-    private static readonly Regex KeyPattern = new("^(?<type>[a-z][a-z0-9]*(?:-[a-z0-9]+)*?)-(?<verb>create|edit|update|toggle|delete)$", RegexOptions.Compiled);
+    private static readonly Regex EntryKeyPattern = new("^(?<type>[a-z][a-z0-9]*(?:-[a-z0-9]+)*?)-(?<verb>create|edit|update|toggle|delete)$",
+        RegexOptions.Compiled);
 
-    /// <summary>SCRUM-1260: <c>{module}.{model}.{verb}</c>, slugs.</summary>
-    private static readonly Regex ModelKeyPattern = new("^(?<type>[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)\\.(?<verb>create|edit|update|toggle|delete)$", RegexOptions.Compiled);
+    private static readonly Regex ModelKeyPattern =
+        new("^(?<type>[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)\\.(?<verb>create|edit|update|toggle|delete)$", RegexOptions.Compiled);
 
-    /// <summary>The record type (or the model address m.x, SCRUM-1260) and the verb a conventional key names; false for any other key.</summary>
-    public static bool TryParse(string? key, out string recordType, out string verb)
+    /// <summary>What a conventional key names, a model (m.x) or an entry of one, and the verb; false for any other key.</summary>
+    public static bool TryParse(string? key, out string named, out string verb)
     {
-        var m = KeyPattern.Match(key ?? "");
+        var m = EntryKeyPattern.Match(key ?? "");
         if (!m.Success) m = ModelKeyPattern.Match(key ?? "");
-        recordType = m.Success ? m.Groups["type"].Value : "";
+        named = m.Success ? m.Groups["type"].Value : "";
         verb = m.Success ? m.Groups["verb"].Value : "";
         return m.Success;
     }
 
-    /// <summary>The record handler of a verb.</summary>
+    /// <summary>The model a conventional key writes: the one it names, or the one its form or page stands in; null when neither is there.</summary>
+    public static async Task<RecordType?> ModelOfAsync(IDefinitionStore store, string named, string appKey, CancellationToken ct)
+    {
+        if (!RecordSql.IsModelKey(named, out _, out _))
+            named = (await store.GetPublishedAsync("form", named, appKey, ct))?.Model ?? (await store.GetPublishedAsync("page", named, appKey, ct))?.Model ?? "";
+        return await new RecordTypeRegistry(store).GetAsync(named, ct);
+    }
+
     public static string HandlerOf(string verb) => verb switch
     {
         "create" => "record.create",
@@ -53,45 +46,24 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
         _ => "record.delete",
     };
 
-    /// <summary>
-    /// True when a stored action says no more than the convention of its key would (the shipper retires such a System row once its file is no longer shipped): a record handler of the key's verb, on
-    /// the key's record type, directly or as the only step of <c>action.steps</c>.
-    /// </summary>
-    public static bool IsRecordActionOfKey(string key, JsonObject root)
-    {
-        if (!TryParse(key, out var type, out var verb)) return false;
-        var handler = Str(root["handler"]);
-        var parameters = root["parameters"] as JsonObject;
-        if (handler == "action.steps" && parameters?["steps"] is JsonArray { Count: 1 } steps && steps[0] is JsonObject step)
-        {
-            handler = Str(step["handler"]);
-            parameters = step["parameters"] as JsonObject;
-        }
-        return handler == HandlerOf(verb) && Str(parameters?["recordType"]) == type;
-    }
-
-    /// <summary>
-    /// The action to run for <paramref name="key"/>: the stored one when it is a full action, the derived one (with the stored override merged over it) when the key is conventional, else null.
-    /// </summary>
+    /// <summary>The action to run for <paramref name="key"/>: the stored one when it is a full action, the derived one (with the stored override merged over
+    /// it) when the key is conventional, else null.</summary>
     public async Task<JsonObject?> ResolveAsync(string key, JsonObject? stored, string appKey = "core", CancellationToken ct = default)
     {
         if (stored is not null && Str(stored["kind"]) != Kind) return stored;
-        if (!TryParse(key, out var typeKey, out var verb)) return null;
-        // only an action a screen uses exists by convention: a record type never gets a delete (or a toggle) that no form or page offers
+        if (!TryParse(key, out var named, out var verb)) return null;
+        // only an action a screen uses exists by convention: a model never gets a delete (or a toggle) that no form or page offers
         if (stored is null && !(await IndexAsync(appKey, ct)).Referenced.Contains(key)) return null;
-        var published = await store.GetPublishedAsync(RecordSql.IsModelKey(typeKey, out _, out _) ? "model" : "record-type", typeKey, appKey, ct)
-            ?? await ConvertedKeys.ModelOfRecordTypeAsync(store, typeKey, ct);
-        if (published is null) return null;
-        var isModel = RecordSql.IsModelKey(published.Key, out var module, out var model);   // SCRUM-1260
-        var type = isModel ? ModelRecords.Parse(module, model, published.PayloadJson) : RecordTypeKind.Parse(published.Key, published.PayloadJson);
-        var isActive = RecordSql.SystemName(type, "isActive");
+        if (await ModelOfAsync(store, named, appKey, ct) is not { } type
+            || !RecordSql.IsModelKey(type.Key, out var module, out var model)) return null;
 
-        var parameters = new JsonObject { ["recordType"] = published.Key };
+        var parameters = new JsonObject { ["recordType"] = type.Key };
         if (verb is "create" or "edit" or "update")
         {
             var map = new JsonObject();
             foreach (var name in await FormFieldsAsync(key, appKey, ct))
-                if ((type.Field(name) is { Rollup: null } || name == isActive) && !map.ContainsKey(name)) map[name] = name;   // what a record write may set: a field (not a rollup) or isActive (is-active of a model)
+                // what a record write may set: a field (not a rollup) or is-active
+                if ((type.Field(name) is { Rollup: null } || name == "is-active") && !map.ContainsKey(name)) map[name] = name;
             parameters["map"] = map;
         }
         var root = new JsonObject
@@ -99,8 +71,8 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
             ["kind"] = "handler",
             ["handler"] = HandlerOf(verb),
             ["parameters"] = parameters,
-            ["success"] = Success(verb, published.TitleJson),
-            ["redirect"] = type.ListPage ?? (isModel ? ModelRecords.Address(module, model) : "/p/" + published.Key),
+            ["success"] = Success(verb, type.Title),
+            ["redirect"] = type.ListPage ?? ModelRecords.Address(module, model),
         };
         if (stored is null) return root;
         foreach (var (name, value) in stored)
@@ -116,8 +88,8 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
         return root;
     }
 
-    /// <summary>The success text of a verb; create names the record type (its title, in both languages).</summary>
-    public static JsonObject Success(string verb, string? recordTypeTitleJson)
+    /// <summary>The success text of a verb; create names the model (its title, in both languages).</summary>
+    private static JsonObject Success(string verb, TranslatableText? title)
     {
         if (verb != "create") return verb switch
         {
@@ -125,25 +97,17 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
             "delete" => Std("success.delete"),
             _ => Std("success.saved"),
         };
-        string? en = null, fa = null;
-        try
-        {
-            var title = recordTypeTitleJson is null ? null : JsonNode.Parse(recordTypeTitleJson);
-            if (title is JsonObject t) { en = Str(t["en"]); fa = Str(t["fa"]); }
-            else if (title is JsonValue v && v.TryGetValue<string>(out var s)) en = fa = s;
-        }
-        catch (System.Text.Json.JsonException) { }
-        return string.IsNullOrWhiteSpace(en) || string.IsNullOrWhiteSpace(fa) ? Std("success.saved") : Std("success.created", Msg(en, fa));
+        return title is null || title.MissingLanguages(["en", "fa"]).Count > 0 ? Std("success.saved") : Std("success.created", title);
     }
 
-    /// <summary>SCRUM-1279: an engine text of default-texts.json (fa and en) as the JSON map of the action result.</summary>
     private static JsonObject Std(string key, params object?[] args) => DefaultTexts.Json(DefaultTexts.Format(key, args));
 
     // ------------------------------------------------------------------ the forms and pages that use an action
 
     internal sealed record UsageIndex(string Signature, IReadOnlyDictionary<string, IReadOnlyList<string>> Fields, IReadOnlySet<string> Referenced);
 
-    /// <summary>SCRUM-767: the last usage index. The process shares one (<see cref="Shared"/>); the impact check, which reads drafts over the published definitions, has its own, so it does not make the runtime build its index again.</summary>
+    /// <summary>The last usage index. The process shares one (<see cref="Shared"/>); the impact check, which reads drafts over the published definitions, has
+    /// its own, so it does not make the runtime build its index again.</summary>
     public sealed class UsageCache
     {
         internal static readonly UsageCache Shared = new();
@@ -181,7 +145,8 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
             JsonNode? payload;
             try { payload = JsonNode.Parse(form.PayloadJson); } catch (System.Text.Json.JsonException) { continue; }
             if (payload is not JsonObject) continue;
-            var effective = FormModes.HasModes(payload) ? FormModes.Offered(payload).Select(m => FormModes.Apply(payload, m)).ToArray() : new[] { payload };   // SCRUM-1270: the modes the form offers
+            // the modes the form offers
+            var effective = FormModes.HasModes(payload) ? FormModes.Offered(payload).Select(m => FormModes.Apply(payload, m)).ToArray() : new[] { payload };
             foreach (var f in effective.OfType<JsonObject>())
             {
                 if (Str(f["actionKey"]) is not { } action) continue;

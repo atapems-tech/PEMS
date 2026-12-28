@@ -59,7 +59,6 @@
             "values": {
               "comment": "field:reason",
               "id": "field:id",
-              "reason": "field:reason",
               "transition": "literal:submit,approve,reserve,issue,close"
             }
           }
@@ -383,47 +382,10 @@
           {
             "expression": "row.state",
             "name": "status",
-            "texts": {
-              "approved": {
-                "en": "Approved",
-                "fa": "Approved"
-              },
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "Cancelled"
-              },
-              "closed": {
-                "en": "Closed",
-                "fa": "Closed"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "Draft"
-              },
-              "issued": {
-                "en": "Issued",
-                "fa": "Issued"
-              },
-              "partially-issued": {
-                "en": "PartiallyIssued",
-                "fa": "PartiallyIssued"
-              },
-              "rejected": {
-                "en": "Rejected",
-                "fa": "Rejected"
-              },
-              "reserved": {
-                "en": "Reserved",
-                "fa": "Reserved"
-              },
-              "submitted": {
-                "en": "Submitted",
-                "fa": "Submitted"
-              }
-            }
+            "texts": "warehouse.store-requisition.state"
           },
           {
-            "expression": "row.state == 'draft' ? 'Submitted' : (row.state == 'submitted' ? 'Approved' : (row.state == 'approved' ? 'Reserved' : (row.state == 'reserved' or row.state == 'partially-issued' ? 'Issued' : (row.state == 'issued' ? 'Closed' : ''))))",
+            "expression": "pick(row.state, 'draft', 'Submitted', 'submitted', 'Approved', 'approved', 'Reserved', 'reserved', 'Issued', 'partially-issued', 'Issued', 'issued', 'Closed', '')",
             "name": "nextStatus"
           }
         ],
@@ -456,22 +418,22 @@
         "lookups": [
           {
             "field": "warehouse",
-            "label": "Code",
+            "label": "code",
             "name": "warehouseCode"
           },
           {
             "field": "requested-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "requestedBy"
           },
           {
             "field": "approved-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "approvedBy"
           },
           {
             "field": "work-order",
-            "label": "WorkOrderNumber",
+            "label": "work-order-number",
             "name": "workOrder"
           }
         ],
@@ -508,7 +470,7 @@
         "lookups": [
           {
             "field": "changed-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "by"
           }
         ],
@@ -553,7 +515,7 @@
         "lookups": [
           {
             "field": "material-item",
-            "label": "{MaterialCode} - {Description}",
+            "label": "{material-code} - {description}",
             "name": "material"
           }
         ],
@@ -575,17 +537,15 @@
       "key": "store-requisition-materials",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "MaterialItem",
-        "label": "{MaterialCode} - {Description}",
-        "orderBy": "MaterialCode",
-        "value": "MaterialItemId",
+        "label": "{material-code} - {description}",
+        "order": "material-code",
+        "recordType": "warehouse.material-item",
         "where": {
-          "IsStockItem": true
+          "is-stock-item": true
         }
       },
       "permission": "StoreRequisition.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -593,13 +553,11 @@
       "key": "store-requisition-warehouses",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Warehouse",
-        "label": "Code",
-        "value": "WarehouseId"
+        "label": "code",
+        "recordType": "warehouse.warehouse"
       },
       "permission": "StoreRequisition.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -615,44 +573,7 @@
           {
             "expression": "row.state",
             "name": "status",
-            "texts": {
-              "approved": {
-                "en": "Approved",
-                "fa": "Approved"
-              },
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "Cancelled"
-              },
-              "closed": {
-                "en": "Closed",
-                "fa": "Closed"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "Draft"
-              },
-              "issued": {
-                "en": "Issued",
-                "fa": "Issued"
-              },
-              "partially-issued": {
-                "en": "PartiallyIssued",
-                "fa": "PartiallyIssued"
-              },
-              "rejected": {
-                "en": "Rejected",
-                "fa": "Rejected"
-              },
-              "reserved": {
-                "en": "Reserved",
-                "fa": "Reserved"
-              },
-              "submitted": {
-                "en": "Submitted",
-                "fa": "Submitted"
-              }
-            }
+            "texts": "warehouse.store-requisition.state"
           }
         ],
         "fields": [
@@ -676,12 +597,12 @@
         "lookups": [
           {
             "field": "warehouse",
-            "label": "Code",
+            "label": "code",
             "name": "warehouseCode"
           },
           {
             "field": "requested-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "requestedBy"
           }
         ],
@@ -721,7 +642,6 @@
           "name": "materialItemId",
           "optionsFrom": "store-requisition-materials",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -746,7 +666,6 @@
           "multiple": false,
           "name": "requestedQuantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -771,7 +690,6 @@
           "multiple": false,
           "name": "storeRequisitionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -814,7 +732,6 @@
           "name": "materialItemId",
           "optionsFrom": "store-requisition-materials",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -839,7 +756,6 @@
           "multiple": false,
           "name": "requestedQuantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -864,7 +780,6 @@
           "multiple": false,
           "name": "storeRequisitionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -895,17 +810,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -931,7 +845,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -962,17 +875,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -998,7 +910,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1029,17 +940,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1065,7 +975,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1096,17 +1005,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1132,7 +1040,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1163,17 +1070,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1199,7 +1105,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1230,17 +1135,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1266,7 +1170,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1309,7 +1212,6 @@
           "multiple": false,
           "name": "purpose",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1336,7 +1238,6 @@
           "name": "warehouseId",
           "optionsFrom": "store-requisition-warehouses",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1361,7 +1262,6 @@
           "multiple": false,
           "name": "workOrderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1404,7 +1304,6 @@
           "multiple": false,
           "name": "purpose",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1431,7 +1330,6 @@
           "name": "warehouseId",
           "optionsFrom": "store-requisition-warehouses",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1456,7 +1354,6 @@
           "multiple": false,
           "name": "workOrderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1487,17 +1384,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1523,7 +1419,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1554,17 +1449,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1590,7 +1484,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1623,17 +1516,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1648,17 +1540,16 @@
         "lineId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Line id",
-            "fa": "شناسه‌ی قلم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "lineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1683,7 +1574,6 @@
           "multiple": false,
           "name": "quantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1709,7 +1599,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1742,17 +1631,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1767,17 +1655,16 @@
         "lineId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Line id",
-            "fa": "شناسه‌ی قلم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "lineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1802,7 +1689,6 @@
           "multiple": false,
           "name": "quantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1828,7 +1714,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1859,17 +1744,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1895,7 +1779,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1926,17 +1809,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1962,7 +1844,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2004,7 +1885,6 @@
           "multiple": false,
           "name": "approved",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2019,17 +1899,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2044,17 +1923,16 @@
         "lineId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Line id",
-            "fa": "شناسه‌ی قلم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "lineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2096,7 +1974,6 @@
           "multiple": false,
           "name": "approved",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2111,17 +1988,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2136,17 +2012,16 @@
         "lineId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Line id",
-            "fa": "شناسه‌ی قلم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "lineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2176,11 +2051,13 @@
         "record",
         "actions",
         "lines",
-        "lines.title",
-        "lines.grid",
+        "lines.table",
+        "lines.table.title",
+        "lines.table.grid",
         "history",
-        "history.title",
-        "history.grid"
+        "history.table",
+        "history.table.title",
+        "history.table.grid"
       ],
       "parts": {
         "actions": {
@@ -2196,6 +2073,9 @@
           }
         },
         "history": {
+          "component": "def:store-requisition-history"
+        },
+        "history.table": {
           "columnOrder": [
             "date",
             "from",
@@ -2299,7 +2179,7 @@
             "url": "/d/store-requisition-history?f.id={{params.id|url}}"
           }
         },
-        "history.grid": {
+        "history.table.grid": {
           "columnOrder": [
             "date",
             "from",
@@ -2399,10 +2279,13 @@
             "url": "/d/store-requisition-history?f.id={{params.id|url}}"
           }
         },
-        "history.title": {
+        "history.table.title": {
           "component": "content-blocks"
         },
         "lines": {
+          "component": "def:store-requisition-lines"
+        },
+        "lines.table": {
           "columnOrder": [
             "material",
             "requested",
@@ -2415,6 +2298,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Set approved quantity",
@@ -2426,6 +2310,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "issue",
                   "label": {
                     "en": "Issue this line",
@@ -2547,7 +2432,7 @@
             "url": "/d/store-requisition-lines?f.id={{params.id|url}}"
           }
         },
-        "lines.grid": {
+        "lines.table.grid": {
           "columnOrder": [
             "material",
             "requested",
@@ -2560,6 +2445,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Set approved quantity",
@@ -2571,6 +2457,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "issue",
                   "label": {
                     "en": "Issue this line",
@@ -2688,7 +2575,7 @@
             "url": "/d/store-requisition-lines?f.id={{params.id|url}}"
           }
         },
-        "lines.title": {
+        "lines.table.title": {
           "component": "content-blocks"
         },
         "record": {
@@ -2778,7 +2665,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "store-requisition-details",
       "title": {
         "en": "Store requisition",
         "fa": "درخواست انبار"
@@ -2811,71 +2697,6 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Draft",
-                    "fa": "پیش‌نویس"
-                  },
-                  "value": "draft"
-                },
-                {
-                  "label": {
-                    "en": "Submitted",
-                    "fa": "ارسال‌شده"
-                  },
-                  "value": "submitted"
-                },
-                {
-                  "label": {
-                    "en": "Approved",
-                    "fa": "تأییدشده"
-                  },
-                  "value": "approved"
-                },
-                {
-                  "label": {
-                    "en": "Reserved",
-                    "fa": "رزروشده"
-                  },
-                  "value": "reserved"
-                },
-                {
-                  "label": {
-                    "en": "PartiallyIssued",
-                    "fa": "تحویل بخشی"
-                  },
-                  "value": "partially-issued"
-                },
-                {
-                  "label": {
-                    "en": "Issued",
-                    "fa": "تحویل‌شده"
-                  },
-                  "value": "issued"
-                },
-                {
-                  "label": {
-                    "en": "Closed",
-                    "fa": "بسته"
-                  },
-                  "value": "closed"
-                },
-                {
-                  "label": {
-                    "en": "Rejected",
-                    "fa": "ردشده"
-                  },
-                  "value": "rejected"
-                },
-                {
-                  "label": {
-                    "en": "Cancelled",
-                    "fa": "لغوشده"
-                  },
-                  "value": "cancelled"
-                }
-              ],
               "value": "{{params.status}}"
             }
           },
@@ -2904,6 +2725,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2952,7 +2774,7 @@
               "filterable": true,
               "header": {
                 "en": "Requested by",
-                "fa": "درخواست‌کننده"
+                "fa": "درخواست‌دهنده"
               },
               "hidden": false,
               "hideZero": false,
@@ -3051,25 +2873,13 @@
         }
       },
       "permission": "StoreRequisition.View",
-      "route": "store-requisitions",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
       "title": {
         "en": "Store Requisitions",
         "fa": "درخواست‌های انبار"
       }
-    },
-    "redirect /store-requisition-details": {
-      "declared": "/p/store-requisition-details",
-      "definition": "store-requisition-details",
-      "goesTo": "/p/store-requisition-details",
-      "kind": "redirect",
-      "sample": "/store-requisition-details"
-    },
-    "redirect /store-requisitions": {
-      "declared": "/p/store-requisitions",
-      "definition": "store-requisitions",
-      "goesTo": "/p/store-requisitions",
-      "kind": "redirect",
-      "sample": "/store-requisitions"
     }
   },
   "appliers": {},
@@ -3084,6 +2894,10 @@
       "store-requisition-issue-line",
       "store-requisition-reject",
       "store-requisition-set-approved"
+    ],
+    "component": [
+      "store-requisition-history",
+      "store-requisition-lines"
     ],
     "data-source": [
       "store-requisition-awaiting-count",
@@ -3536,17 +3350,19 @@
         "/p/store-requisition-details": {
           "actions": true,
           "history": true,
-          "history.grid": true,
-          "history.title": true,
-          "lines": {
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
+          "lines": true,
+          "lines.table": {
             "approve": true,
             "issue": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "approve": true,
             "issue": true
           },
-          "lines.title": true,
+          "lines.table.title": true,
           "record": true
         },
         "/p/store-requisitions": {
@@ -3604,17 +3420,19 @@
         "/p/store-requisition-details": {
           "actions": true,
           "history": true,
-          "history.grid": true,
-          "history.title": true,
-          "lines": {
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
+          "lines": true,
+          "lines.table": {
             "approve": true,
             "issue": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "approve": true,
             "issue": true
           },
-          "lines.title": true,
+          "lines.table.title": true,
           "record": true
         },
         "/p/store-requisitions": {
@@ -4271,17 +4089,19 @@
         "/p/store-requisition-details": {
           "actions": true,
           "history": true,
-          "history.grid": true,
-          "history.title": true,
-          "lines": {
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
+          "lines": true,
+          "lines.table": {
             "approve": true,
             "issue": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "approve": true,
             "issue": true
           },
-          "lines.title": true,
+          "lines.table.title": true,
           "record": true
         },
         "/p/store-requisitions": {
@@ -5203,17 +5023,19 @@
         "/p/store-requisition-details": {
           "actions": true,
           "history": true,
-          "history.grid": true,
-          "history.title": true,
-          "lines": {
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
+          "lines": true,
+          "lines.table": {
             "approve": true,
             "issue": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "approve": true,
             "issue": true
           },
-          "lines.title": true,
+          "lines.table.title": true,
           "record": true
         },
         "/p/store-requisitions": {
@@ -5268,17 +5090,19 @@
         "/p/store-requisition-details": {
           "actions": true,
           "history": true,
-          "history.grid": true,
-          "history.title": true,
-          "lines": {
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
+          "lines": true,
+          "lines.table": {
             "approve": true,
             "issue": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "approve": true,
             "issue": true
           },
-          "lines.title": true,
+          "lines.table.title": true,
           "record": true
         },
         "/p/store-requisitions": {
@@ -5336,17 +5160,19 @@
         "/p/store-requisition-details": {
           "actions": true,
           "history": true,
-          "history.grid": true,
-          "history.title": true,
-          "lines": {
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
+          "lines": true,
+          "lines.table": {
             "approve": true,
             "issue": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "approve": true,
             "issue": true
           },
-          "lines.title": true,
+          "lines.table.title": true,
           "record": true
         },
         "/p/store-requisitions": {
@@ -5403,17 +5229,19 @@
         "/p/store-requisition-details": {
           "actions": true,
           "history": true,
-          "history.grid": true,
-          "history.title": true,
-          "lines": {
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
+          "lines": true,
+          "lines.table": {
             "approve": true,
             "issue": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "approve": true,
             "issue": true
           },
-          "lines.title": true,
+          "lines.table.title": true,
           "record": true
         },
         "/p/store-requisitions": {

@@ -3,10 +3,8 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>
-/// طبق بند ۱۷ سند: حداکثر یک Provider می‌تواند IsDefault=true باشد - با Unique Index فیلترشده
-/// (همان الگوی EquipmentCriticalityConfiguration) در سطح دیتابیس تضمین می‌شود، نه فقط اعتبارسنجی UI.
-/// </summary>
+/// <summary>حداکثر یک Provider می‌تواند IsDefault=true باشد - با Unique Index فیلترشده (همان الگوی EquipmentCriticalityConfiguration) در سطح دیتابیس تضمین
+/// می‌شود، نه فقط اعتبارسنجی UI.</summary>
 public sealed class StorageProviderConfiguration() : Mapping<StorageProvider>(builder =>
 {
     builder.HasIndex(x => x.Code)
@@ -20,9 +18,8 @@ public sealed class StorageProviderConfiguration() : Mapping<StorageProvider>(bu
 
 public sealed class StorageRouteConfiguration() : Mapping<StorageRoute>(builder =>
 {
-    // طبق تجربه‌ی مستقیم این نشست (CriticalityAssessment/AIReliabilityInsight): Restrict
-    // عمدی - حذف یک StorageProvider هرگز نباید Route های وابسته را زنجیره‌ای حذف کند؛
-    // بند ۱۳ سند صریحاً حذف Provider دارای Route فعال را ممنوع می‌کند (در سرویس بررسی می‌شود).
+    // Restrict عمدی - حذف یک StorageProvider هرگز نباید Route های وابسته را زنجیره‌ای حذف کند؛ بند ۱۳ سند صریحاً حذف Provider دارای Route فعال را ممنوع
+    // می‌کند (در سرویس بررسی می‌شود).
     builder.RowOf(x => x.StorageProvider, x => x.Routes);
 
     builder.HasIndex(x => new { x.Module, x.DocumentType })

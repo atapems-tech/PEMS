@@ -4,27 +4,16 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "دانش در اختیار", "en": "Knowledge held" },
-  "description": { "fa": "دانش در اختیار (مدیریت دانش، SCRUM-959).", "en": "Knowledge held (knowledge management, SCRUM-959)." },
   "payload": {
-    "model": {
-      "module": "km",
-      "slug": "key-knowledge",
-      "titleField": "note",
-      "legacy": { "recordType": "km-key-knowledge", "columns": { "keyEmployeeId": "key-employee", "criticalItemId": "critical-item" } }
-    },
+    "model": { "module": "km", "slug": "key-knowledge", "titleField": "note" },
     "fields": [
       { "slug": "key-employee", "type": "lookup", "title": { "fa": "کارمند کلیدی", "en": "Key employee" }, "required": true, "target": "km.key-employee" },
       { "slug": "critical-item", "type": "lookup", "title": { "fa": "دانش حیاتی", "en": "Critical knowledge" }, "required": true, "target": "km.critical-item" },
       { "slug": "note", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 300 }
     ],
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" }, "derived": "read" },
     "list": { "page": "/p/km-key-employees" },
     "form": {
       "km-key-knowledge": {
-        "description": {
-          "en": "New knowledge held / Edit knowledge held (one form, create and edit modes)",
-          "fa": "ثبت دانش در اختیار / ویرایش دانش در اختیار (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت دانش در اختیار", "en": "New knowledge held" } },
@@ -35,34 +24,29 @@
     "sources": {
       "km-key-knowledge-grid": {
         "title": { "fa": "ردیف‌های دانش در اختیار", "en": "Knowledge held rows" },
-        "description": { "fa": "ردیف‌های جدول دانش در اختیار.", "en": "Grid rows of knowledge held." },
         "search": [],
         "sort": ["key-employee"],
         "lookups": { "keyEmployeeLabel": "key-employee.code", "criticalItemLabel": "critical-item.title" },
-        "as": { "keyEmployeeId": "key-employee", "criticalItemId": "critical-item", "isActive": "is-active" }
+        "as": ["keyEmployeeId", "criticalItemId", "isActive"]
       }
     },
     "components": {
       "km-key-knowledge-grid": {
-        "version": 1,
         "title": { "fa": "دانش در اختیار", "en": "Knowledge held" },
         "payload": {
           "parameters": { "asked": { "type": "string" } },
           "instances": [
             {
               "id": "table",
-              "component": "def:related-table",
-              "inputs": {
-                "url": "/d/km-key-knowledge-grid${asked}",
-                "density": "compact",
-                "id": "km-key-knowledge",
-                "title": { "fa": "دانش در اختیار", "en": "Knowledge held" },
-                "columns": [
-                  { "key": "criticalItemLabel", "header": { "fa": "دانش حیاتی", "en": "Critical knowledge" }, "width": 200 },
-                  { "key": "note", "header": { "fa": "یادداشت", "en": "Note" }, "width": 150 },
-                  { "key": "_actions", "type": "actions", "sortable": false, "filterable": false, "actions": [{ "key": "edit", "url": "/f/km-key-knowledge/{id}" }] }
-                ]
-              }
+              "table": "/d/km-key-knowledge-grid${asked}",
+              "inputId": "km-key-knowledge",
+              "title": { "fa": "دانش در اختیار", "en": "Knowledge held" },
+              "columns": [
+                { "key": "criticalItemLabel", "header": { "fa": "دانش حیاتی", "en": "Critical knowledge" }, "width": 200 },
+                { "key": "note", "header": { "fa": "یادداشت", "en": "Note" }, "width": 150 },
+                { "key": "_actions", "type": "actions", "sortable": false, "filterable": false, "actions": [{ "key": "edit", "url": "/f/km-key-knowledge/{id}" }] }
+              ],
+              "idField": null
             }
           ]
         }

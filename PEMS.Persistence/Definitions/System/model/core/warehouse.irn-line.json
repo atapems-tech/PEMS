@@ -14,22 +14,6 @@
       "adopt": {
         "entity": "IrnReceiptLine",
         "table": { "name": "IrnReceiptLines", "key": "IrnReceiptLineId" },
-        "same": [
-          "material-item",
-          "received-quantity",
-          "accepted-quantity",
-          "rejected-quantity",
-          "hold-quantity",
-          "uom",
-          "notes",
-          "rejection-action",
-          "hold-accepted-quantity",
-          "hold-rejected-quantity",
-          "hold-resolved-at",
-          "storage-location",
-          "hold-resolution-notes",
-          "rejection-decided-at"
-        ],
         "columns": { "irn": "IrnReceiptId", "hold-resolved-by": "HoldResolvedByUserName", "order-line": "PurchaseOrderLineId", "rejection-decided-by": "RejectionDecidedByUserName" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
@@ -37,33 +21,18 @@
     },
     "fields": [
       { "slug": "irn", "type": "lookup", "title": { "fa": "رسید ورودی", "en": "Incoming receipt" }, "target": "warehouse.irn", "required": true },
-      {
-        "slug": "material-item",
-        "type": "lookup",
-        "title": { "fa": "متریال", "en": "Material" },
-        "target": "entity:MaterialItem",
-        "targetLabel": "{MaterialCode} - {Description}",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "material-item", "use": "warehouse.material" },
       { "scale": 3, "slug": "received-quantity", "type": "decimal", "title": { "fa": "مقدار دریافتی", "en": "Received quantity" }, "required": true },
       { "scale": 3, "slug": "accepted-quantity", "type": "decimal", "title": { "fa": "پذیرفته", "en": "Accepted" } },
       { "scale": 3, "slug": "rejected-quantity", "type": "decimal", "title": { "fa": "ردشده", "en": "Rejected" } },
       { "scale": 3, "slug": "hold-quantity", "type": "decimal", "title": { "fa": "معلق", "en": "Hold" } },
-      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
+      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
       { "slug": "notes", "multiline": true },
       { "slug": "rejection-action", "title": { "fa": "تصمیم رد", "en": "Rejection action" }, "maxLength": 20 },
       { "scale": 3, "slug": "hold-accepted-quantity", "type": "decimal", "title": { "fa": "پذیرفته از معلق", "en": "Accepted from hold" } },
       { "scale": 3, "slug": "hold-rejected-quantity", "type": "decimal", "title": { "fa": "ردشده از معلق", "en": "Rejected from hold" } },
       { "slug": "hold-resolved-at", "type": "datetime", "title": { "fa": "زمان رفع تعلیق", "en": "Hold resolved at" } },
-      {
-        "slug": "storage-location",
-        "type": "lookup",
-        "title": { "fa": "محل نگهداری", "en": "Storage location" },
-        "target": "entity:StorageLocation",
-        "targetLabel": "Code",
-        "labelWith": "model"
-      },
+      { "slug": "storage-location", "use": "warehouse.storage-location" },
       { "slug": "hold-resolved-by", "title": { "fa": "رفع‌کننده‌ی تعلیق", "en": "Hold resolved by" }, "maxLength": 256 },
       { "slug": "hold-resolution-notes", "title": { "fa": "یادداشت رفع تعلیق", "en": "Hold resolution notes" }, "maxLength": 1000 },
       { "slug": "order-line", "type": "lookup", "title": { "en": "Order line", "fa": "ردیف سفارش" }, "target": "warehouse.order-line" },
@@ -94,12 +63,16 @@
           "message": { "fa": "مقادیر Disposition نمی‌توانند منفی باشند.", "en": "Disposition quantities cannot be negative." }
         },
         {
+          "let": {
+            "empty": "isEmpty(values['accepted-quantity']) and isEmpty(values['rejected-quantity']) and isEmpty(values['hold-quantity'])",
+            "total": "coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0)"
+          },
           "on": "update",
-          "when": "not (isEmpty(values['accepted-quantity']) and isEmpty(values['rejected-quantity']) and isEmpty(values['hold-quantity'])) and coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0) != values['received-quantity']",
+          "when": "not let.empty and let.total != values['received-quantity']",
           "field": "accepted-quantity",
           "message": {
-            "fa": "جمع Accepted+Rejected+Hold هر خط ({= coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0)}) باید دقیقاً برابر مقدار دریافتی آن ({received-quantity}) باشد.",
-            "en": "Accepted + Rejected + Hold of a line ({= coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0)}) must equal exactly its received quantity ({received-quantity})."
+            "fa": "جمع Accepted+Rejected+Hold هر خط ({= let.total}) باید دقیقاً برابر مقدار دریافتی آن ({received-quantity}) باشد.",
+            "en": "Accepted + Rejected + Hold of a line ({= let.total}) must equal exactly its received quantity ({received-quantity})."
           }
         },
         {
@@ -141,7 +114,7 @@
             "accepted-quantity",
             "rejected-quantity",
             "hold-quantity",
-            "rejection-action",
+            "rejectionAction",
             "notes",
             { "name": "material-item", "hidden": true },
             { "name": "uom", "hidden": true },
@@ -151,21 +124,14 @@
           ],
           "where": { "irn": "param:id", "is-active": true },
           "sort": ["id"],
-          "lookups": { "material": "material-item.{MaterialCode} - {Description}", "unit": "uom.Code" },
+          "lookups": { "material": "material-item.{material-code} - {description}", "unit": "uom.code" },
           "computed": [
             {
               "name": "holdResolution",
               "expression": "row['hold-resolved-at'] == null ? '' : text(round(coalesce(row['hold-accepted-quantity'], 0), 3)) + ' / ' + text(round(coalesce(row['hold-rejected-quantity'], 0), 3))"
             }
           ],
-          "as": {
-            "irnReceiptLineId": "id",
-            "received": "received-quantity",
-            "accepted": "accepted-quantity",
-            "rejected": "rejected-quantity",
-            "hold": "hold-quantity",
-            "rejectionAction": "rejection-action"
-          }
+          "as": { "irnReceiptLineId": "id", "received": "received-quantity", "accepted": "accepted-quantity", "rejected": "rejected-quantity", "hold": "hold-quantity" }
         }
       },
       "irn-osd-osd": {
@@ -208,7 +174,7 @@
           "where": { "irn": "param:id", "is-active": true },
           "sort": ["id"],
           "lookups": [
-            { "name": "material", "field": "material-item", "label": "MaterialCode" },
+            { "name": "material", "field": "material-item", "label": "material-code" },
             { "name": "orderLineText", "field": "order-line", "label": "description", "columns": { "poLineNo": "line-no", "orderQuantity": "quantity" } }
           ],
           "counts": [
@@ -330,9 +296,8 @@
           ]
         },
         "columns": 1,
+        "record": ["id", "lineId"],
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
-          { "name": "lineId", "kind": "number", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "required": true },
           {
             "name": "action",
             "label": { "en": "Decision", "fa": "تصمیم" },
@@ -346,20 +311,19 @@
         "title": { "en": "Resolve a hold", "fa": "رفع تعلیق" },
         "submitLabel": { "en": "Resolve Hold", "fa": "تعیین تکلیف Hold" },
         "submitConfirm": { "en": "Resolve this Hold? The accepted part is posted to stock.", "fa": "تعیین تکلیف این Hold؟ بخش پذیرفته‌شده به موجودی اضافه می‌شود." },
+        "record": ["id", "lineId"],
         "fields": [
-          { "name": "id", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "kind": "number", "required": true },
-          { "name": "lineId", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "kind": "number", "required": true },
           { "name": "accepted", "label": { "en": "Accepted quantity", "fa": "مقدار پذیرفته" }, "kind": "number", "required": true },
           { "name": "rejected", "label": { "en": "Rejected quantity", "fa": "مقدار ردشده" }, "kind": "number", "required": true },
           { "name": "notes", "kind": "textArea", "maxLength": 1000 }
-        ]
+        ],
+        "actions": {}
       },
       "irn-disposition-line": {
         "title": { "fa": "ثبت Disposition یک قلم", "en": "Record the disposition of one line" },
         "submitLabel": { "fa": "ثبت", "en": "Record" },
+        "record": ["id", "lineId"],
         "fields": [
-          { "name": "id", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "kind": "number", "required": true },
-          { "name": "lineId", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "kind": "number", "required": true },
           { "name": "accepted", "label": { "en": "Accepted quantity", "fa": "مقدار پذیرفته" }, "kind": "number", "required": true },
           { "name": "rejected", "label": { "en": "Rejected quantity", "fa": "مقدار ردشده" }, "kind": "number", "required": true },
           { "name": "hold", "label": { "fa": "مقدار معلق", "en": "Hold quantity" }, "kind": "number", "required": true }
@@ -374,13 +338,25 @@
           "success": { "fa": "قلم افزوده شد.", "en": "The line was added." },
           "redirect": "/p/irn-details?id={irnReceiptId}",
           "handler": "record.create",
-          "map": { "irnReceiptId": "irn", "materialItemId": "material-item", "receivedQuantity": "received-quantity" }
+          "map": ["materialItemId", "receivedQuantity", { "irnReceiptId": "irn" }]
         },
+        "record": "irnReceiptId",
         "fields": [
-          { "name": "irnReceiptId", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
           { "field": "material-item", "label": { "en": "Material", "fa": "ماده" }, "optionsFrom": "irn-stock-materials", "searched": true },
           { "field": "received-quantity" }
-        ]
+        ],
+        "reads": {
+          "irn-stock-materials": {
+            "title": { "fa": "متریال‌های انباری", "en": "Stock materials" },
+            "permission": "IRN.Create",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "warehouse.material-item",
+            "label": "{material-code} - {description}",
+            "order": "material-code",
+            "where": { "is-stock-item": true }
+          }
+        }
       },
       "irn-receive-from-po": {
         "columns": 1,
@@ -420,12 +396,12 @@
                 ],
                 "values": { "ok": "'yes'" }
               },
-              "values": { "state": "step:irn.state", "order": "step:irn.purchase-order", "quantity": "field:quantity" }
+              "values": { "state": "step:irn.state", "order": "step:irn.purchase-order" }
             },
             {
               "as": "po",
               "handler": "record.read",
-              "recordType": "core.purchase-order",
+              "recordType": "supply.purchase-order",
               "match": { "id": "orderId" },
               "missing": { "en": "Not found.", "fa": "پیدا نشد." },
               "permission": "IRN.Create",
@@ -483,13 +459,13 @@
             {
               "as": "made",
               "handler": "record.create",
-              "parameters": { "map": { "irnKey": "irn", "lineKey": "order-line", "materialId": "material-item", "quantity": "received-quantity", "uomId": "uom" } },
-              "values": { "irnKey": "field:id", "lineKey": "step:line.id", "materialId": "step:line.material-item", "quantity": "field:quantity", "uomId": "step:material.uom" }
+              "map": { "irnKey": "irn", "lineKey": "order-line", "materialId": "material-item", "quantity": "received-quantity", "uomId": "uom" },
+              "values": { "irnKey": "field:id", "lineKey": "step:line.id", "materialId": "step:line.material-item", "uomId": "step:material.uom" }
             }
           ]
         },
+        "record": "id",
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
           { "name": "purchaseOrderLineId", "kind": "number", "label": { "en": "Order line id", "fa": "شناسه‌ی خط سفارش" }, "required": true },
           {
             "name": "quantity",

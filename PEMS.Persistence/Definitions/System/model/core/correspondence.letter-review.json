@@ -10,7 +10,6 @@
       "adopt": {
         "entity": "LetterReview",
         "table": { "name": "LetterReviews", "key": "LetterReviewId" },
-        "same": ["letter", "decision", "comment"],
         "columns": { "reviewer": "ReviewerUserId", "previous-subject": "PreviousSubjectSnapshot", "previous-body": "PreviousBodySnapshot" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
@@ -18,7 +17,7 @@
     },
     "fields": [
       { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
-      { "slug": "reviewer", "type": "lookup", "target": "entity:ApplicationUser", "targetLabel": "{FullName}", "labelWith": "model" },
+      { "slug": "reviewer", "type": "lookup", "target": "core.user", "targetLabel": "{full-name}", "labelWith": "model" },
       {
         "slug": "decision",
         "maxLength": 30,
@@ -57,7 +56,7 @@
           "fields": ["id", "letter", "decision", "comment", "created-at", "reviewer"],
           "where": { "letter": "param:id", "is-active": true },
           "sort": ["-created-at"],
-          "lookups": { "reviewer": "reviewer.{FullName}" },
+          "lookups": { "reviewer": "reviewer.{full-name}" },
           "as": { "created": "created-at" },
           "computed": [{ "name": "decisionText", "expression": "row.decision", "texts": "correspondence.letter-review.decision" }]
         }

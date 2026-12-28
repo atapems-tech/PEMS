@@ -7,21 +7,14 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1250 (ERP round 1): the one row of totals of an aggregate (no <c>groupBy</c>) as one row per measure, for a short list of counts
-/// whose rows the definition names (a fixed set of statuses in a fixed order, a row that is zero included, a row that is not a status at all):
-/// <c>"measures": [ { "name": "open", "fn": "count", "where": { "Status": "Open" }, "label": { "en": "Open", "fa": "..." } }, ... ],
-/// "measureRows": { "label": "name", "value": "count", "skipZero": true, "largestFirst": true }</c>.
-/// Each measure gives the row <c>{ name: its label, count: its value }</c>, in the order of the definition. The <c>label</c> of a measure is a text or a text per language (the reader's
-/// language, then English, then the first one); without it the row shows the measure's name. <c>skipZero</c> leaves out a measure that is zero or empty; <c>largestFirst</c> orders by the
-/// value, the largest first (equal values keep the order of the definition). The grid's sort, its quick search and its filters on the two columns apply to these rows; its other filters
-/// stay filters of what is counted.
-/// </summary>
+/// <summary>The one row of totals of an aggregate (no <c>groupBy</c>) as one row per measure, for a short list of counts whose rows the definition names (a
+/// fixed set of statuses in a fixed order, a row that is zero included, a row that is not a status at all).</summary>
 public static class AggregateMeasureRows
 {
     public const string Key = "measureRows";
     private static readonly Regex ColumnName = new("^[a-z][A-Za-z0-9]{0,40}$", RegexOptions.Compiled);
-    private const string ShapeText = "measureRows is { \"label\": column, \"value\": column, \"skipZero\": true or false, \"largestFirst\": true or false }: two different column names that start with a small letter.";
+    private const string ShapeText = "measureRows is { \"label\": column, \"value\": column, \"skipZero\": true or false, \"largestFirst\": true or false }: "
+        + "two different column names that start with a small letter.";
 
     /// <summary>The shape from the parameters as a request carries them (JSON text); null when the source has none.</summary>
     public static JsonObject? Of(IReadOnlyDictionary<string, string?> parameters)
@@ -36,21 +29,27 @@ public static class AggregateMeasureRows
         if (parameters["measures"] is JsonArray measures)
             for (var i = 0; i < measures.Count; i++)
                 if (measures[i] is JsonObject measure && measure["label"] is { } label && !IsText(label))
-                    yield return new($"/measures/{i}/label", "wrong-type", "Def_Err_Type", "The label of a measure is a text, or a text per language ({ \"en\": ..., \"fa\": ... }).");
+                    yield return new($"/measures/{i}/label", "wrong-type", "Def_Err_Type",
+                        "The label of a measure is a text, or a text per language ({ \"en\": ..., \"fa\": ... }).");
         if (parameters[Key] is not { } node) yield break;
-        if (node is not JsonObject shape || CatalogInputs.Of("aggregate.measureRows").Unknown(shape).Any() || !IsColumnName(shape["label"]) || !IsColumnName(shape["value"])
+        if (node is not JsonObject shape || CatalogInputs.Of("aggregate.measureRows").Unknown(shape).Any() || !IsColumnName(shape["label"])
+            || !IsColumnName(shape["value"])
             || Str(shape["label"]) == Str(shape["value"]) || !IsFlag(shape["skipZero"]) || !IsFlag(shape["largestFirst"]))
             yield return new("/" + Key, "wrong-type", "Def_Err_Type", ShapeText);
         if (parameters["groupBy"] is not null)
-            yield return new("/" + Key, "wrong-type", "Def_Err_Type", "measureRows turns the one row of totals into a row per measure: it is not used with groupBy.");
+            yield return new("/" + Key, "wrong-type", "Def_Err_Type",
+                "measureRows turns the one row of totals into a row per measure: it is not used with groupBy.");
     }
 
     /// <summary>True when a filter or sort field of the grid names one of the two columns of the rows (any case).</summary>
     public static bool IsColumn(JsonObject shape, string field)
-        => string.Equals(field, Str(shape["label"]), StringComparison.OrdinalIgnoreCase) || string.Equals(field, Str(shape["value"]), StringComparison.OrdinalIgnoreCase);
+        => string.Equals(field, Str(shape["label"]), StringComparison.OrdinalIgnoreCase)
+            || string.Equals(field, Str(shape["value"]), StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>One row per measure from the row of totals: the label in the language of <paramref name="culture"/> and the value. Pure, so it is tested without a database.</summary>
-    public static List<Dictionary<string, object?>> Rows(IReadOnlyDictionary<string, object?> totals, IEnumerable<JsonObject> measures, JsonObject shape, string? culture)
+    /// <summary>One row per measure from the row of totals: the label in the language of <paramref name="culture"/> and the value. Pure, so it is tested
+    /// without a database.</summary>
+    public static List<Dictionary<string, object?>> Rows(IReadOnlyDictionary<string, object?> totals, IEnumerable<JsonObject> measures, JsonObject shape,
+        string? culture)
     {
         var labelColumn = Str(shape["label"]) ?? "name";
         var valueColumn = Str(shape["value"]) ?? "value";
@@ -61,12 +60,14 @@ public static class AggregateMeasureRows
             if (Str(measure["name"]) is not { Length: > 0 } name) continue;
             var value = totals.TryGetValue(name, out var found) ? found : null;
             if (skipZero && (value is null || Number(value) == 0m)) continue;
-            rows.Add(new Dictionary<string, object?>(StringComparer.Ordinal) { [labelColumn] = Text(measure["label"], culture) ?? name, [valueColumn] = value });
+            rows.Add(new Dictionary<string, object?>(StringComparer.Ordinal) { [labelColumn] = Text(measure["label"], culture)
+                ?? name, [valueColumn] = value });
         }
         return On(shape["largestFirst"]) ? rows.OrderByDescending(r => Number(r[valueColumn]) ?? decimal.MinValue).ToList() : rows;
     }
 
-    /// <summary>The page of the rows the grid asked for: its quick search and its filters on the two columns, its sort (the order of <see cref="Rows"/> when it asks for none) and its page.</summary>
+    /// <summary>The page of the rows the grid asked for: its quick search and its filters on the two columns, its sort (the order of <see cref="Rows"/> when it
+    /// asks for none) and its page.</summary>
     public static (IReadOnlyList<object> Items, int Total) Page(List<Dictionary<string, object?>> rows, JsonObject shape, GridRequest grid)
     {
         IReadOnlyList<IReadOnlyDictionary<string, object?>> all = rows;
@@ -81,7 +82,7 @@ public static class AggregateMeasureRows
 
     private static bool IsColumnName(JsonNode? node) => Str(node) is { } name && ColumnName.IsMatch(name);
 
-    private static bool IsFlag(JsonNode? node) => node is null || (node is JsonValue v && (v.GetValueKind() == JsonValueKind.True || v.GetValueKind() == JsonValueKind.False));
+    private static bool IsFlag(JsonNode? node) => node is null || IsYesNo(node);
 
     private static bool IsText(JsonNode node)
         => Str(node) is { Length: > 0 } || (node is JsonObject { Count: > 0 } texts && texts.All(t => Str(t.Value) is { Length: > 0 }));
@@ -91,7 +92,8 @@ public static class AggregateMeasureRows
         if (node is JsonObject texts)
         {
             var language = (culture ?? "").Split('-')[0].Trim().ToLowerInvariant();
-            return (language.Length > 0 ? Str(texts[language]) : null) ?? Str(texts["en"]) ?? texts.Select(t => Str(t.Value)).FirstOrDefault(t => t is not null);
+            return (language.Length > 0 ? Str(texts[language]) : null) ?? Str(texts["en"])
+                ?? texts.Select(t => Str(t.Value)).FirstOrDefault(t => t is not null);
         }
         return Str(node) is { Length: > 0 } text ? text : null;
     }
@@ -103,6 +105,7 @@ public static class AggregateMeasureRows
         int i => i,
         long l => l,
         double d => (decimal)d,
-        _ => decimal.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Number, CultureInfo.InvariantCulture, out var parsed) ? parsed : null,
+        _ => decimal.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Number, CultureInfo.InvariantCulture, out var parsed)
+            ? parsed : null,
     };
 }

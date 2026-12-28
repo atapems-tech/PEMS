@@ -9,11 +9,9 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>
-/// The choices of a searched form field (SCRUM-1384, <see cref="OptionSearch"/>): <c>GET /f/{key}/options/{field}?q=&amp;page=</c> with the query of the
-/// form's own address. Only who may open the form gets an answer, from the source of the field and with the rights of the user, as the form itself would
-/// list them; a field that is not searched is not found.
-/// </summary>
+/// <summary>The choices of a searched form field (<see cref="OptionSearch"/>): <c>GET /f/{key}/options/{field}?q=&amp;page=</c> with the query of the form's
+/// own address. Only who may open the form gets an answer, from the source of the field and with the rights of the user, as the form itself would list them;
+/// a field that is not searched is not found.</summary>
 [Route("f/{key}/options/{field}")]
 public sealed class FormOptionsController(DefinitionPipeline pipeline, FormOptionsHydrator options, ICurrentUserService currentUser) : Controller
 {
@@ -41,10 +39,8 @@ public sealed class FormOptionsController(DefinitionPipeline pipeline, FormOptio
     };
 }
 
-/// <summary>
-/// The choices of a searched filter of a page (SCRUM-1384, <see cref="PageFilterChoices"/>): <c>GET /p/{key}/options/{field}?q=&amp;page=</c>. Only who may
-/// open the page and read the source of the filter gets an answer; a filter that is not searched is not found.
-/// </summary>
+/// <summary>The choices of a searched filter of a page (<see cref="PageFilterChoices"/>): <c>GET /p/{key}/options/{field}?q=&amp;page=</c>. Only who may open
+/// the page and read the source of the filter gets an answer; a filter that is not searched is not found.</summary>
 [Route("p/{key}/options/{field}")]
 public sealed class PageOptionsController(DefinitionPipeline pipeline, PageRenderer renderer, FormOptionsHydrator options, ICurrentUserService currentUser)
     : Controller

@@ -245,7 +245,7 @@ public sealed class FormEngineRenderTests
         Assert.Contains("\"firstLine\":true", html);
         Assert.DoesNotContain("firstLine", System.Net.WebUtility.HtmlDecode(Render(Form(1, F("partName") with { Suggest = area.Suggest! with { FirstLine = false } }, F("technicalClassId")))));
         var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-field-watch.js"));
-        Assert.Contains("if (firstLine) { var now = current(); if (now === lastLine) return; lastLine = now; }", js);
+        Assert.Contains("if (w.firstLine && typedText(w) === lastLine) return;", js);
     }
 
     [Fact]
@@ -265,14 +265,14 @@ public sealed class FormEngineRenderTests
         Assert.DoesNotContain("innerHTML", js);
         Assert.DoesNotMatch("https?://", js);
         Assert.Contains("href.indexOf('/d/') === 0", js);
-        Assert.Contains("if (mine !== seq) return;", js);   // a late answer for older text is dropped
+        Assert.Contains("if (mine !== w.seq) return;", js);   // a late answer for older text is dropped
         Assert.Contains("pems-field-watch.js", File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_Layout.cshtml")));
     }
 
     [Fact]
     public void The_watch_item_rows_and_panel_templates_are_rendered_only_where_used_and_the_scripts_build_no_elements()
     {
-        // SCRUM-1022: the three scripts clone server templates (pems-template.js) instead of document.createElement
+        // SCRUM-1022: the three scripts clone server templates (tpl of pems-dom.js) instead of document.createElement
         var watch = F("partName") with { Suggest = new() { Source = "/d/technical-classes?q={value}", Fill = new Dictionary<string, string> { ["classCode"] = "code" } } };
         var rows = F("items") with { Kind = FieldKind.TextArea, ItemRows = new() { Columns = [new() { Key = "description", Label = T("Description", "شرح") }] } };
         var panel = new FormPanel { Key = "files", Title = T("Documents", "اسناد"), Kind = "files", Field = "scan" };
@@ -284,7 +284,7 @@ public sealed class FormEngineRenderTests
         {
             var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", script));
             Assert.DoesNotContain("createElement", js);
-            Assert.Contains("PemsTemplate.clone", js);
+            Assert.Contains("Dom.tpl", js);
         }
     }
 
@@ -297,7 +297,7 @@ public sealed class FormEngineRenderTests
         Assert.DoesNotContain("data-pems-autosave-change", Render(Form(1, F("cells")) with { AutoSave = auto }));
         var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-form.js"));
         Assert.Contains("form.hasAttribute('data-pems-autosave-change')", js);
-        Assert.Contains("if (onChange && state.changes !== at) soon();", js);   // a change made during a save is saved right after it
+        Assert.Contains("else if (onChange && state.changes !== at) soon();", js);   // a change made during a save is saved right after it
     }
 
     private static string RenderButton(string culture)

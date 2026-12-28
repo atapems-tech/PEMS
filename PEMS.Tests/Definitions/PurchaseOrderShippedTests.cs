@@ -6,13 +6,13 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1350 (ERP round 1): the purchase order with its approval is the models core.purchase-order and core.po-line, the flow core.purchase-order and their actions; the purchase order
+/// SCRUM-1350 (ERP round 1): the purchase order with its approval is the models supply.purchase-order and supply.po-line, the flow supply.purchase-order and their actions; the purchase order
 /// service, the approval service and the page operations are gone. Spec tests on the shipped definitions: the columns, the checks of the submit, the route by the authority rules, who may
 /// approve or return, and that every step is accepted by the handler it names.
 /// </summary>
 public sealed class PurchaseOrderShippedTests
 {
-    private const string Order = "core.purchase-order", Line = "core.po-line";
+    private const string Order = "supply.purchase-order", Line = "supply.po-line";
 
     private static JsonObject File(string kind, string key)
         => ShippedDefinitions.Members(kind, key);
@@ -29,18 +29,12 @@ public sealed class PurchaseOrderShippedTests
     [Fact]
     public void The_models_sit_on_the_old_tables_column_by_column()
     {
-        foreach (var (key, entity) in new[] { (Order, typeof(PEMS.Domain.Entities.PurchaseOrder)), (Line, typeof(PEMS.Domain.Entities.PurchaseOrderLine)) })
+        foreach (var (key, name, table) in new[] { (Order, "PurchaseOrder", "PurchaseOrders"), (Line, "PurchaseOrderLine", "PurchaseOrderLines") })
         {
             var adopt = (JsonObject)File("model", key)["storage"]!["adopt"]!;
-            Assert.Equal(entity.Name, (string)adopt["entity"]!);
-            Assert.NotNull(entity.GetProperty((string)adopt["table"]!["key"]!));
+            Assert.Equal((name, table), ((string)adopt["entity"]!, (string)adopt["table"]!["name"]!));
             var fields = ((JsonArray)File("model", key)["fields"]!).Select(f => (string)f!["slug"]!).ToHashSet();
-            foreach (var (slug, column) in (JsonObject)adopt["columns"]!)
-            {
-                Assert.Contains(slug, fields);
-                Assert.NotNull(entity.GetProperty(column is JsonObject mapped ? (string)mapped["column"]! : (string)column!));
-            }
-            foreach (var (_, column) in (JsonObject)adopt["system"]!) if (column is not null) Assert.NotNull(entity.GetProperty((string)column!));
+            Assert.All((JsonObject)adopt["columns"]!, column => Assert.Contains(column.Key, fields));
         }
         // the status column keeps the words the table holds
         var states = (JsonObject)File("model", Order)["storage"]!["adopt"]!["columns"]!["state"]!["values"]!;
@@ -105,7 +99,7 @@ public sealed class PurchaseOrderShippedTests
             Assert.Equal("source['material-item'] != null || source['catalogue-request'] != null", (string)lines["values"]!["is-stock-line"]!);
             Assert.Equal("source.demandWarehouse", (string)lines["values"]!["warehouse-id"]!);
             // the child fields the step writes exist
-            var type = ModelRecords.Parse("core", "po-line", ShippedDefinitions.Payload("model", Line));
+            var type = ModelRecords.Parse("supply", "po-line", ShippedDefinitions.Payload("model", Line));
             foreach (var (field, _) in (JsonObject)lines["values"]!) Assert.NotNull(type.Field(field));
             foreach (var (_, field) in (JsonObject)lines["map"]!) Assert.NotNull(type.Field((string)field!));
         }
@@ -138,7 +132,7 @@ public sealed class PurchaseOrderShippedTests
         // the total is the sum over the lines; the rule is the lowest active level of the currency whose range holds it
         Assert.Equal("row.quantity * row['unit-price']", (string)Step("po-submit", "sum")["parameters"]!["measures"]![0]!["expr"]!);
         var rule = (JsonObject)Step("po-submit", "rule")["parameters"]!;
-        Assert.Equal(("core.po-authority-rule", "level", true), ((string)rule["recordType"]!, (string)rule["order"]!, (bool)rule["optional"]!));
+        Assert.Equal(("supply.po-authority-rule", "level", true), ((string)rule["recordType"]!, (string)rule["order"]!, (bool)rule["optional"]!));
         Assert.Equal("param:total", (string)rule["where"]!["min-amount"]!["lte"]!);
         Assert.Equal("param:total", (string)rule["where"]!["$or"]![1]!["max-amount"]!["gte"]!);
         // no rule: the order is submitted and waits (responsible not set); a rule: its role is the participant of the approval task
@@ -154,8 +148,8 @@ public sealed class PurchaseOrderShippedTests
             "A line that goes into stock must be a catalogued part; register the part or mark the line as direct use / service: line {counts.rows}.",
             "A line that is not catalogued needs a commodity group: line {counts.rows}.", "A line that is not catalogued needs a reason: line {counts.rows}."],
             ((JsonArray)submit["guards"]!).Select(g => (string)g!["message"]!["en"]!).ToArray());
-        Assert.Equal("core.procurement-settings", (string)submit["guards"]![5]!["settings"]!);
-        Assert.True((bool)File("model", "core.procurement-settings")["model"]!["singleton"]!);
+        Assert.Equal("supply.procurement-settings", (string)submit["guards"]![5]!["settings"]!);
+        Assert.True((bool)File("model", "supply.procurement-settings")["model"]!["singleton"]!);
         var stored = (JsonObject)((JsonArray)submit["effects"]!).OfType<JsonObject>().Single(e => (string)e["kind"]! == "update-records")["set"]!;
         Assert.Equal(["value", "authority-rule", "approver-role", "rejection-reason", "approved-at", "approved-by"], stored.Select(s => s.Key).ToArray());
     }

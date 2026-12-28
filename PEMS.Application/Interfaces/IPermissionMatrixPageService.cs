@@ -11,7 +11,7 @@ public class MatrixCellsRowDto
 
 public sealed record MatrixSaveResult(bool Success, string? Error);
 
-/// <summary>SCRUM-641: the permission matrix as operations for a generated page: the module rows, the cells of a role, one save of all cells of a role. The rules stay in IPermissionService.</summary>
+/// <summary>The permission matrix as operations for a generated page: the module rows, the cells of a role, one save of all cells of a role.</summary>
 public interface IPermissionMatrixPageService
 {
     [PEMS.Application.Common.PemsOperation("PermissionMatrix", "Modules", Roles = "SystemAdmin")]

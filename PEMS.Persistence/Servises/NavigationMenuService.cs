@@ -8,10 +8,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// سایدبار داده‌محور. منو برای همه‌ی کاربران یکسان است (قاعده‌ی نمایش برای هر کاربر جدا در Web ارزیابی می‌شود)، پس یک کش سراسری
-/// کافی است و با هر تغییر مدیر باطل می‌شود. همگام‌سازی کاتالوگ کد فقط افزایشی است و فیلدهای مدیر را بازنویسی نمی‌کند.
-/// </summary>
+/// <summary>سایدبار داده‌محور. منو برای همه‌ی کاربران یکسان است (قاعده‌ی نمایش برای هر کاربر جدا در Web ارزیابی می‌شود)، پس یک کش سراسری کافی است و با هر
+/// تغییر مدیر باطل می‌شود. همگام‌سازی کاتالوگ کد فقط افزایشی است و فیلدهای مدیر را بازنویسی نمی‌کند.</summary>
 public class NavigationMenuService : INavigationMenuService
 {
     public const string CacheKey = "nav-menu:v1";
@@ -33,7 +31,7 @@ public class NavigationMenuService : INavigationMenuService
     {
         _ctx = ctx;
         _cache = cache;
-        _hydration = hydration;   // SCRUM-575: the visible-menu results of every permission set are dropped when the menu changes
+        _hydration = hydration;   // the visible-menu results of every permission set are dropped when the menu changes
         _clock = clock ?? TimeProvider.System;
     }
 
@@ -58,12 +56,14 @@ public class NavigationMenuService : INavigationMenuService
                 .ToListAsync(ct))
             .Select(Map).ToList();
 
-    public async Task<int> SyncDefaultsAsync(IReadOnlyList<NavigationMenuItemDefinition> definitions, CancellationToken ct = default, bool whole = false)
+    public async Task<int> SyncDefaultsAsync(IReadOnlyList<NavigationMenuItemDefinition> definitions, CancellationToken ct = default, bool whole = false,
+        IReadOnlyList<NavigationMenuItemDefinition>? before = null)
     {
         var existing = await _ctx.NavigationMenuItems.ToDictionaryAsync(x => x.Key, StringComparer.OrdinalIgnoreCase, ct);
         var changed = 0;
-        // SCRUM-767: ModifiedDate is the administrator's mark. The order is one thing for all children of a parent, so one moved row keeps the order of its
-        // siblings too.
+        // ModifiedDate is the administrator's mark. The order is one thing for all children of a parent, so one moved row keeps the order of its siblings
+        // too.
+        var earlier = (before ?? []).ToDictionary(x => x.Key, StringComparer.OrdinalIgnoreCase);
         var ordered = existing.Values.Where(x => x.ModifiedDate is not null).Select(x => x.ParentKey ?? "").ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         foreach (var d in definitions)
@@ -77,10 +77,10 @@ public class NavigationMenuService : INavigationMenuService
 
             if (!row.IsSystem) continue;   // کلید سفارشی هم‌نام هرگز تصاحب نمی‌شود
 
-            if (TakeShipped(row, d, ordered)) changed++;   // no ModifiedDate: the sync is not an administrator
+            if (TakeShipped(row, d, earlier.GetValueOrDefault(d.Key), ordered)) changed++;   // no ModifiedDate: the sync is not an administrator
         }
 
-        // SCRUM-1387: a system row no definition names any more has no rule, so nobody sees it; the row and what an administrator changed on it stay
+        // A system row no definition names any more has no rule, so nobody sees it; the row and what an administrator changed on it stay
         var named = definitions.Select(d => d.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var old in existing.Values.Where(x => whole && x.IsSystem && x.VisibilityRule.Length > 0 && !named.Contains(x.Key)))
         {
@@ -109,12 +109,14 @@ public class NavigationMenuService : INavigationMenuService
 
     /// <summary>Gives a system row what the product ships for it and answers whether anything changed; <paramref name="ordered"/> names the parents whose
     /// order an administrator chose.</summary>
-    private static bool TakeShipped(NavigationMenuItem row, NavigationMenuItemDefinition d, HashSet<string> ordered)
+    private static bool TakeShipped(NavigationMenuItem row, NavigationMenuItemDefinition d, NavigationMenuItemDefinition? was, HashSet<string> ordered)
     {
-        // فقط فیلدهای مالکیت کد؛ ترتیب/والد/آیکون/عنوان/نمایان‌بودن/شمارنده‌ی مدیر دست نمی‌خورد
-        // SCRUM-767: a row no administrator changed (no ModifiedDate) also takes the shipped parent, order, icon and titles, so an old database shows the
-        // sidebar of a new one; never IsActive
+        // only what the code owns; what an administrator set in a row is never written over a row no administrator changed (no ModifiedDate) also takes the
+        // shipped parent, order, icon and titles, so an old database shows the sidebar of a new one. What a publish changed (was: the item before it) is
+        // taken by every row, also IsActive and the badge
         var dirty = false;
+        var free = row.ModifiedDate is null;
+        bool Edited<T>(Func<NavigationMenuItemDefinition, T> field) => was is not null && !EqualityComparer<T>.Default.Equals(field(was), field(d));
         void Set<T>(T current, T value, Action<T> apply) { if (!EqualityComparer<T>.Default.Equals(current, value)) { apply(value); dirty = true; } }
         Set(row.Kind, d.Kind, v => row.Kind = v);
         Set(row.TitleKey, d.TitleKey, v => row.TitleKey = v);
@@ -127,15 +129,14 @@ public class NavigationMenuService : INavigationMenuService
         Set(row.IsDefaultForController, d.IsDefaultForController, v => row.IsDefaultForController = v);
         Set(row.ExtraActiveControllers, d.ExtraActiveControllers, v => row.ExtraActiveControllers = v);
         Set(row.ActiveArea, d.ActiveArea, v => row.ActiveArea = v);
-        if (row.ModifiedDate is null)
-        {
-            if (!ordered.Contains(d.ParentKey ?? "") && !ordered.Contains(row.ParentKey ?? "")) Set(row.SortOrder, d.SortOrder, v => row.SortOrder = v);
-            Set(row.ParentKey, d.ParentKey, v => row.ParentKey = v);
-            Set(row.Icon, d.Icon, v => row.Icon = v);
-        }
-        // SCRUM-1387: a title an administrator left empty is the definition's
-        if (row.ModifiedDate is null || row.TitleEn is null) Set(row.TitleEn, d.TitleEn, v => row.TitleEn = v);
-        if (row.ModifiedDate is null || row.TitleFa is null) Set(row.TitleFa, d.TitleFa, v => row.TitleFa = v);
+        if (Edited(x => x.SortOrder) || (free && !ordered.Contains(d.ParentKey ?? "") && !ordered.Contains(row.ParentKey ?? "")))
+            Set(row.SortOrder, d.SortOrder, v => row.SortOrder = v);
+        if (free || Edited(x => x.ParentKey)) Set(row.ParentKey, d.ParentKey, v => row.ParentKey = v);
+        if (free || Edited(x => x.Icon)) Set(row.Icon, d.Icon, v => row.Icon = v);
+        if (Edited(x => x.BadgeKey)) Set(row.BadgeKey, d.BadgeKey, v => row.BadgeKey = v);
+        if (Edited(x => x.HiddenByDefault)) Set(row.IsActive, !d.HiddenByDefault, v => row.IsActive = v);
+        if (free || row.TitleEn is null || Edited(x => x.TitleEn)) Set(row.TitleEn, d.TitleEn, v => row.TitleEn = v);
+        if (free || row.TitleFa is null || Edited(x => x.TitleFa)) Set(row.TitleFa, d.TitleFa, v => row.TitleFa = v);
         return dirty;
     }
 

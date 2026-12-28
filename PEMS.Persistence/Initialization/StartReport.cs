@@ -7,11 +7,11 @@ namespace PEMS.Persistence.Initialization;
 public sealed record StartStep(string Name, TimeSpan Took, string? Applied, bool Failed);
 
 /// <summary>
-/// SCRUM-1359: the report of a start. Every step of the start runs through <see cref="RunAsync(string, Func{Task})"/>, so the log says, in the order of the
+/// The report of a start. Every step of the start runs through <see cref="RunAsync(string, Func{Task})"/>, so the log says, in the order of the
 /// start, what ran, how long it took and what it applied, and ends with one line (<see cref="Summary"/>). A step that throws is named with the steps done
 /// before it and what a restart does (every step is idempotent, so the next start runs all of them again and goes on where this one stopped), and the
 /// exception goes on: the start still stops, as before.
-/// SCRUM-1397: the parts of the install are told the same way, under their own <paramref name="name"/>.
+/// The parts of the install are told the same way, under their own <paramref name="name"/>.
 /// </summary>
 public sealed class StartReport(ILogger logger, Func<TimeSpan>? clock = null, string name = "Start")
 {
@@ -58,7 +58,8 @@ public sealed class StartReport(ILogger logger, Func<TimeSpan>? clock = null, st
         var before = _steps.Where(s => !s.Failed).Select(s => s.Name).ToList();
         return $"{_name} stopped in step '{failed?.Name ?? "?"}' after {Seconds(Total)} s: {reason} " +
                $"Steps done before it: {(before.Count == 0 ? "none" : string.Join(", ", before))}. " +
-               "Fix the cause and start again: every step is safe to run again, so the next start repeats them and goes on from here. No manual database step is needed.";
+               "Fix the cause and start again: every step is safe to run again, so the next start repeats them and goes on from here. "
+                   + "No manual database step is needed.";
     }
 
     private TimeSpan Total => _steps.Aggregate(TimeSpan.Zero, (sum, s) => sum + s.Took);

@@ -6,30 +6,16 @@
   "title": { "fa": "مرحله‌ی پروژه", "en": "Project stage" },
   "description": { "en": "Stages of PDCA and DMAIC.", "fa": "مراحل PDCA و DMAIC." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "stage",
-      "titleField": "name",
-      "legacy": { "recordType": "productivity-stage", "columns": { "nameFa": "name-fa", "displayOrder": "display-order" }, "views": [{ "key": "productivity-stages" }] }
-    },
+    "model": { "module": "productivity", "slug": "stage", "titleField": "name" },
     "menu": { "in": "productivity", "order": 16, "key": "productivity-stages", "title": { "en": "Project stages", "fa": "مراحل پروژه" } },
     "fields": [
       { "slug": "code", "maxLength": 20, "required": true, "unique": true },
-      {
-        "slug": "approach",
-        "type": "choice",
-        "title": { "en": "Approach", "fa": "رویکرد" },
-        "required": true,
-        "choices": [
-          { "slug": "pdca", "title": { "en": "PDCA", "fa": "PDCA (طرح، اجرا، بررسی، اقدام)" } },
-          { "slug": "dmaic", "title": { "en": "DMAIC", "fa": "DMAIC (تعریف، اندازه‌گیری، تحلیل، بهبود، کنترل)" } }
-        ]
-      },
+      { "slug": "approach", "type": "choice", "title": { "en": "Approach", "fa": "رویکرد" }, "required": true, "choices": "productivity.project.approach" },
       { "slug": "name", "maxLength": 100, "required": true },
       { "slug": "name-fa", "title": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 100 },
       { "slug": "display-order", "type": "number" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
+    "rules": { "unique": [{ "use": "productivity.unique-code" }] },
     "list": {
       "productivity.stage.list": {
         "title": { "fa": "مراحل پروژه", "en": "Project stages" },

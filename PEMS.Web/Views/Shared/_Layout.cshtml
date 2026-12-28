@@ -1,48 +1,31 @@
 @using System.Globalization
 @using System.Security.Claims
 @using Microsoft.Extensions.Localization
-@using PEMS.Application.Interfaces
 @using PEMS.Web.Resources
-@using PEMS.Web.Security
 @inject IStringLocalizer<SharedResource> Localizer
-@inject INotificationService NotificationService
-@inject ICurrentUserService CurrentUser
-@inject PEMS.Web.Navigation.DynamicSidebarBuilder SidebarBuilder
 @inject PEMS.Application.Definitions.IDefinitionStore DefinitionStore
 @{
     var isRtl = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
     string LocalizedPageTitle(string? s) { if (string.IsNullOrWhiteSpace(s)) return s ?? ""; var l = Localizer[s]; return l.ResourceNotFound ? s : l.Value; }
     var currentTheme = PEMS.Web.Controllers.ThemeController.Normalize(Context.Request.Cookies[PEMS.Web.Controllers.ThemeController.CookieName]);
-    var currentUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
-    // SCRUM-1250 (wave 2f): the context drawer and the topbar links come from the settings of the modules (ModuleSettings), not from the layout
-    var contextSettings = await PEMS.Application.Definitions.ModuleSettings.ObjectAsync(DefinitionStore, PEMS.Application.Definitions.ModuleSettings.Context);
-    var topbarLinks = await PEMS.Application.Definitions.ModuleSettings.ListAsync(DefinitionStore, PEMS.Application.Definitions.ModuleSettings.TopbarLinks);
-    var contextUrl = (string?)contextSettings?["contextUrl"];
-    var contextArticleUrl = (string?)contextSettings?["articleUrl"];
-    var contextIndexUrl = (string?)contextSettings?["indexUrl"];
-    var contextIcon = (string?)contextSettings?["icon"];
-    var contextButtonIcon = (string?)contextSettings?["buttonIcon"];
-    var contextTexts = new PEMS.UI.Components.ContextTexts((contextSettings?["texts"] as System.Text.Json.Nodes.JsonObject ?? new System.Text.Json.Nodes.JsonObject())
-        .ToDictionary(t => t.Key, t => PEMS.UI.Abstractions.TranslatableText.Of(("fa", PEMS.Application.Definitions.ModuleSettings.Text(t.Value, "fa")), ("en", PEMS.Application.Definitions.ModuleSettings.Text(t.Value, "en")))));
-
-    // طبق PEMS-UI-01 (UI01-007): بج اعلان قبلاً فقط با رویدادهای زنده‌ی SignalR افزایش می‌یافت،
-    // هرگز با تعداد واقعی خوانده‌نشده در بارگذاری اولیه‌ی صفحه مقداردهی نمی‌شد.
-    var unreadCount = CurrentUser.IsAuthenticated && CurrentUser.UserId.HasValue
-        ? await NotificationService.GetUnreadCountAsync(CurrentUser.UserId.Value)
-        : 0;
-
-    // B12 (SCRUM-1142): the sidebar nodes the current user may see, with the current page marked (the former _DynamicSidebarMenu.cshtml)
-    var sidebarRoute = new PEMS.Web.Navigation.SidebarRouteContext(
-        ViewContext.RouteData.Values["area"]?.ToString(),
-        ViewContext.RouteData.Values["controller"]?.ToString() ?? "",
-        ViewContext.RouteData.Values["action"]?.ToString() ?? "",
-        Context.Request.Path.Value);
-    var sidebarItems = (await SidebarBuilder.BuildAsync(CurrentUser.Roles, sidebarRoute,
-        item => item.ExternalPath ?? (item.Controller == null ? null : Url.Action(item.Action ?? "Index", item.Controller, new { area = item.Area ?? "" })),
-        key => Localizer[key])).Select(n => n.ToOptions()).ToList();
+    // The document of every page. _Shell.cshtml puts the header, the menu and what they need into its sections; without them (a page in a dialog or a pane)
+    // it is the content alone.
+    var framed = !IsSectionDefined("Menu");
+    // A framed page loads the scripts of what stands in it: a component marks its markup with the name its script
+    // looks for. A side panel brings parts of other pages.
+    string? framedBody = null;
+    if (framed)
+    {
+        using var written = new StringWriter();
+        RenderBody().WriteTo(written, HtmlEncoder);
+        framedBody = written.ToString();
+    }
+    bool Has(params string[] marks) => framedBody is null || IsSectionDefined("Scripts")
+        || marks.Append("data-pems-side-panel").Any(m => framedBody.Contains(m, StringComparison.Ordinal));
 }
 <!DOCTYPE html>
-<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")" data-theme="@currentTheme" data-bs-theme="@(currentTheme is "turquoise" or "dark" ? "dark" : null)">
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")" data-theme="@currentTheme"
+      data-bs-theme="@(currentTheme is "turquoise" or "dark" ? "dark" : null)" data-framed="@(framed ? "true" : null)">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -65,170 +48,62 @@
 
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/palette-tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-page.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-ui.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-files.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-navigation.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-record.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-errors.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/jalalidatepicker/jalalidatepicker.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-date.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-org-chart.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/pems-stage-diagram.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/pems-data-grid.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/pems-workspace.css" asp-append-version="true" />
-    @* طبق «PEMS Premium Three-Theme UI/UX Redesign»: لایه‌ی Glass/Persian Geometry/Loading -
-       بعد از همه‌ی فایل‌های دیگر بارگذاری می‌شود تا بتواند override های محدود و هدفمند خودش
-       را (فقط روی Turquoise + کلاس‌های Loading/Skeleton سراسری) اعمال کند. *@
-    <link rel="stylesheet" href="~/css/pems-glass.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/pems-themes.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/pems-inline-styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-shell.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-bootstrap.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-cards.css" asp-append-version="true" />
 
-    @if (isRtl)
-    {
-        <link rel="stylesheet" href="~/css/admin.rtl.css" asp-append-version="true" />
-    }
-
-    <link rel="stylesheet" href="~/PEMS.Web.styles.css" asp-append-version="true" />
     @* SCRUM-57: searchable selects on every page (Tom Select, vendored) *@
     <link rel="stylesheet" href="~/lib/tom-select/tom-select.bootstrap5.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-select.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-grid.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-grid-toolbar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-grid-strips.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-grid-cells.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-views.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-workbench.css" asp-append-version="true" />
-    @* SCRUM-64: command palette (Ctrl+K) *@
-    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-command-palette.css" asp-append-version="true" />
+    @await RenderSectionAsync("ShellStyles", required: false)
     @* SCRUM-59: the one rich-text editor (Quill, vendored, loaded by pems-rte.js only on pages with a rich-text field) *@
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-rte.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body data-user-id="@User.FindFirst(ClaimTypes.NameIdentifier)?.Value"
-      data-pems-date-invalid="@Localizer["Date_Invalid"]" data-pems-error-generic="@Localizer["Err_Generic"]" data-pems-error-offline="@Localizer["Err_Offline"]" data-pems-error-timeout="@Localizer["Err_Timeout"]" data-pems-error-signin="@Localizer["Err_SignIn"]" data-pems-error-forbidden="@Localizer["Err_Forbidden"]" data-pems-error-notfound="@Localizer["Err_NotFound"]" data-pems-error-conflict="@Localizer["Err_Conflict"]" data-pems-error-invalid="@Localizer["Err_Invalid"]" data-pems-error-toomany="@Localizer["Err_TooMany"]" data-pems-error-unavailable="@Localizer["Err_Unavailable"]" data-pems-error-server="@Localizer["Err_Server"]" data-pems-error-reference="@Localizer["Err_Reference"]" data-pems-error-copy="@Localizer["Err_Copy"]" data-pems-error-copied="@Localizer["Err_Copied"]" data-pems-error-close="@Localizer["Err_Close"]"
-      data-pems-confirm-title="@Localizer["Confirm_Title"]" data-pems-confirm-ok="@Localizer["Confirm_Ok"]" data-pems-confirm-cancel="@Localizer["Confirm_Cancel"]" data-pems-confirm-discard="@Localizer["Confirm_DiscardChanges"]" data-pems-dialog-forms="@(await PEMS.Web.Definitions.FormOpenTargets.DialogFormsAsync(DefinitionStore))"
-      data-pems-select-no-results="@Localizer["Sel_NoResults"]" data-pems-select-loading="@Localizer["Sel_Loading"]" data-pems-select-placeholder="@Localizer["Sel_Placeholder"]" data-pems-skeleton-label="@Localizer["Loading"]"
+      data-pems-date-invalid="@Localizer["Date_Invalid"]" data-pems-error-generic="@Localizer["Err_Generic"]"
+      data-pems-error-offline="@Localizer["Err_Offline"]" data-pems-error-timeout="@Localizer["Err_Timeout"]"
+      data-pems-error-signin="@Localizer["Err_SignIn"]" data-pems-error-forbidden="@Localizer["Err_Forbidden"]"
+      data-pems-error-notfound="@Localizer["Err_NotFound"]" data-pems-error-conflict="@Localizer["Err_Conflict"]"
+      data-pems-error-invalid="@Localizer["Err_Invalid"]" data-pems-error-toomany="@Localizer["Err_TooMany"]"
+      data-pems-error-unavailable="@Localizer["Err_Unavailable"]" data-pems-error-server="@Localizer["Err_Server"]"
+      data-pems-error-reference="@Localizer["Err_Reference"]" data-pems-error-copy="@Localizer["Err_Copy"]"
+      data-pems-error-copied="@Localizer["Err_Copied"]" data-pems-error-close="@Localizer["Err_Close"]"
+      data-pems-confirm-title="@Localizer["Confirm_Title"]" data-pems-confirm-ok="@Localizer["Confirm_Ok"]"
+      data-pems-confirm-cancel="@Localizer["Confirm_Cancel"]" data-pems-confirm-discard="@Localizer["Confirm_DiscardChanges"]"
+      data-pems-dialog-forms="@(await PEMS.Web.Definitions.FormOpenTargets.DialogFormsAsync(DefinitionStore))"
+      data-pems-select-no-results="@Localizer["Sel_NoResults"]" data-pems-select-loading="@Localizer["Sel_Loading"]"
+      data-pems-select-placeholder="@Localizer["Sel_Placeholder"]" data-pems-skeleton-label="@Localizer["Loading"]"
       data-pems-rte-texts="@PEMS.Web.Helpers.RichTextEditorTexts.Json(Localizer)" data-pems-rte-lib="@Url.Content("~/lib/quill/")">
     <pems-link class="pems-skip-link" href="#pemsMainContent">@Localizer["Shell_SkipToContent"]</pems-link>
-    <header class="pems-topbar">
-        <pems-flex align="center" gap="2">
-            <pems-button plain="true" css="sidebar-toggle-btn" id="sidebarToggleBtn" type="button" aria-label="@Localizer["Shell_ToggleMenu"]">
-                <pems-icon name="bi-list" />
-            </pems-button>
-            <pems-link class="brand text-decoration-none" asp-controller="Home" asp-action="Index" asp-area="">
-                <span class="brand-icon"><pems-icon name="bi-diagram-3-fill" /></span>
-                <span class="d-none d-sm-inline">@Localizer["PEMS"]</span>
-            </pems-link>
-        </pems-flex>
-
-        <div class="pems-search d-none d-md-block">
-            <pems-form role="search" action="/p/global-search" method="get"><pems-flex>
-                <pems-input type="search" name="q" placeholder="@Localizer["Palette_OpenHint"]" aria-label="@Localizer["Palette_OpenHint"]" aria-keyshortcuts="Control+K" data-pems-command-palette-trigger />
-            </pems-flex></pems-form>
-        </div>
-        <pems-button tone="none" css="btn-link text-secondary d-md-none px-2" type="button" data-pems-command-palette-open title="@Localizer["Palette_OpenHint"]" aria-label="@Localizer["Palette_OpenHint"]" aria-keyshortcuts="Control+K">
-            <pems-icon name="bi-search" aria-hidden="true" />
-        </pems-button>
-
-        <pems-flex align="center" gap="3">
-            <div class="dropdown">
-                <pems-link href="#" class="text-secondary dropdown-toggle" data-bs-toggle="dropdown" title="@Localizer["Shell_ChangeTheme"]">
-                    <pems-icon name="bi-palette-fill" css="fs-5" />
-                </pems-link>
-                <pems-dropdown-menu end="true">
-                    @* طبق «PEMS Global Three-Theme Design System»: محصول دقیقاً سه تم قابل‌انتخاب دارد *@
-                    @foreach (var (themeValue, icon, label) in new[] {
-                        ("light", "bi-sun", Localizer["Theme_Light"].Value), ("dark", "bi-moon-stars", Localizer["Theme_Dark"].Value),
-                        ("turquoise", "bi-gem", Localizer["Theme_Turquoise"].Value)
-                    })
-                    {
-                        <pems-bullet>
-                            <pems-link class="dropdown-item theme-switch @(currentTheme == themeValue ? "active" : "")"
-                               href="@Url.Action("SetTheme", "Theme", new { area = "", theme = themeValue, returnUrl = currentUrl })">
-                                <pems-icon css="@icon me-2" /> @label
-                            </pems-link>
-                        </pems-bullet>
-                    }
-                </pems-dropdown-menu>
-            </div>
-
-            <div class="dropdown">
-                <pems-link href="#" class="text-secondary dropdown-toggle" data-bs-toggle="dropdown" title="@Localizer["Shell_Language"]">
-                    <pems-icon name="bi-translate" css="fs-5" />
-                </pems-link>
-                <pems-dropdown-menu end="true">
-                    <pems-bullet>
-                        <pems-link class="dropdown-item @(!isRtl ? "active" : "") culture-switch" href="@Url.Action("SetCulture", "Culture", new { area = "", culture = "en", returnUrl = currentUrl })">English</pems-link>
-                    </pems-bullet>
-                    <pems-bullet>
-                        <pems-link class="dropdown-item @(isRtl ? "active" : "") culture-switch" href="@Url.Action("SetCulture", "Culture", new { area = "", culture = "fa", returnUrl = currentUrl })">فارسی</pems-link>
-                    </pems-bullet>
-                </pems-dropdown-menu>
-            </div>
-
-            @* B12 (SCRUM-1172): the context button is the registered context-button component; it shows only when the page sets ViewData["ContextKey"] and a module has settings.context *@
-            @if (contextSettings is not null)
-            {
-                <pems-context-button context-key="@(ViewData["ContextKey"] as string)" icon="@contextButtonIcon" texts="@contextTexts" />
-            }
-
-            @* the topbar links the modules name in their settings (topbarLinks) *@
-            @foreach (var topbarLink in topbarLinks)
-            {
-                <pems-link href="@((string?)topbarLink["url"])" class="text-secondary" title="@PEMS.Application.Definitions.ModuleSettings.Text(topbarLink["title"], isRtl ? "fa" : "en")">
-                    <pems-icon name="@((string?)topbarLink["icon"])" css="fs-5" />
-                </pems-link>
-            }
-
-            <div class="dropdown">
-                <pems-link href="#" class="text-secondary position-relative dropdown-toggle" data-bs-toggle="dropdown" id="notifBell" title="@Localizer["Notifications"]" data-pems-click="call" data-pems-fn="loadNotifDropdown" data-pems-arg="none">
-                    <pems-icon name="bi-bell" css="fs-5" />
-                    <pems-badge tone="danger" css="rounded-pill position-absolute top-0 start-100 translate-middle @(unreadCount > 0 ? "" : "d-none")" id="notifBadge">@(unreadCount > 0 ? unreadCount.ToString() : "")</pems-badge>
-                </pems-link>
-                <pems-dropdown-menu class="pems-notif-menu" as="div" end="true" css="p-0" id="notifDropdownBody">
-                    <div id="notifAf" class="d-none">@Html.AntiForgeryToken()</div>
-                    <pems-notification-list />
-                </pems-dropdown-menu>
-            </div>
-
-            <div class="dropdown pems-user-menu">
-                <pems-button plain="true" css="dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <span class="pems-user-avatar">@(string.IsNullOrEmpty(User.Identity?.Name) ? "?" : User.Identity!.Name!.Substring(0, 1).ToUpper())</span>
-                    <span class="d-none d-md-flex flex-column text-start">
-                        <span class="fw-semibold">@(User.FindFirst("FullName")?.Value ?? User.Identity?.Name)</span>
-                        <span class="text-muted pems-s-11a50812">@(User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Role)?.Value)</span>
-                    </span>
-                </pems-button>
-                <pems-dropdown-menu end="true">
-                    <pems-bullet><pems-heading level="6" class="dropdown-header">@User.Identity?.Name</pems-heading></pems-bullet>
-                    <pems-bullet><pems-link class="dropdown-item" href="/p/my-profile"><pems-icon name="bi-person-badge" /> @Localizer["Shell_MyProfile"]</pems-link></pems-bullet>
-                    <pems-bullet><pems-link class="dropdown-item" asp-controller="Account" asp-action="ManagePasskeys" asp-area=""><pems-icon name="bi-key" /> @Localizer["Shell_Passkeys"]</pems-link></pems-bullet>
-                    @if (User.IsInRole(PEMS.Persistence.Identity.SystemRoles.SystemAdmin))
-                    {
-                        <pems-bullet><pems-link class="dropdown-item" asp-controller="RecoveryCodes" asp-action="Index" asp-area=""><pems-icon name="bi-shield-lock" /> @Localizer["Recovery codes"]</pems-link></pems-bullet>
-                    }
-                    <pems-bullet><pems-divider class="dropdown-divider" /></pems-bullet>
-                    <pems-bullet>
-                        <pems-form asp-controller="Account" asp-action="Logout" asp-area="" method="post">
-                            <pems-button plain="true" type="submit" css="dropdown-item"><pems-icon name="bi-box-arrow-right" /> @Localizer["Logout"]</pems-button>
-                        </pems-form>
-                    </pems-bullet>
-                </pems-dropdown-menu>
-            </div>
-        </pems-flex>
-    </header>
-
-    @* پنل راهنما باید بیرون از <header> باشد (Stacking Context هدر z-index:1030 است؛ در RTL پنل زیر نوار کناری می‌رفت) *@
-    @if (contextSettings is not null)
-    {
-        <pems-context-drawer context-url="@contextUrl" article-url="@contextArticleUrl" index-url="@contextIndexUrl" icon="@contextIcon" texts="@contextTexts" />
-        <script src="~/js/views/shared-context-drawer.js" asp-append-version="true"></script>
-    }
+    @await RenderSectionAsync("Topbar", required: false)
 
     <div class="pems-shell">
-        @* B12 (SCRUM-1142): the sidebar is the registered sidebar component; its items are the menu definitions the current user may see *@
-        <pems-sidebar items="@sidebarItems" />
+        @await RenderSectionAsync("Menu", required: false)
+        @if (framed)
+        {
+            <div class="d-none">@Html.AntiForgeryToken()</div>   @* the scripts of the page post with it; else it stands in the header *@
+        }
         <script src="~/_content/PEMS.UI/pems-sidebar.js" asp-append-version="true"></script>
-        <script src="~/js/sidebar-badges.js" asp-append-version="true"></script>
         <main class="pems-content" id="pemsMainContent" tabindex="-1">
             @* هدر عمومی صفحه (عنوان + برچسب ماژول) حذف شده است: عنوان صفحه در تب مرورگر و منوی کناری می‌آید و صفحه‌ها فضای بیشتری برای کار دارند. *@
-            @RenderBody()
+            @(framedBody is null ? RenderBody() : Html.Raw(framedBody))
         </main>
     </div>
 
@@ -246,7 +121,8 @@
         {
             <pems-toast tone="danger" role="alert" data-bs-delay="7000" data-bs-autohide="true">
                 <pems-flex>
-                    <div class="toast-body pems-pre-line"><pems-icon name="bi-exclamation-triangle-fill" css="me-1" /> @Localizer[TempData["Error"]?.ToString() ?? ""]</div>
+                    <div class="toast-body pems-pre-line"><pems-icon name="bi-exclamation-triangle-fill"
+                        css="me-1" /> @Localizer[TempData["Error"]?.ToString() ?? ""]</div>
                     <pems-button plain="true" type="button" css="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></pems-button>
                 </pems-flex>
             </pems-toast>
@@ -259,62 +135,69 @@
     <pems-script-templates set="shell"></pems-script-templates>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/_content/PEMS.UI/pems-overlay.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-confirm.js" asp-append-version="true"></script>
+    <script src="~/_content/PEMS.UI/pems-dom.js" asp-append-version="true"></script>
+    <script src="~/_content/PEMS.UI/pems-dialog.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-errors.js" asp-append-version="true"></script>
     <script src="~/lib/jalalidatepicker/jalalidatepicker.min.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-date.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-skeleton.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-form.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-expr.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-form-rules.js" asp-append-version="true"></script>
+    @if (Has("data-pems-rules", "data-pems-grid"))
+    {
+        <script src="~/_content/PEMS.UI/pems-expr-values.js" asp-append-version="true"></script>
+        <script src="~/_content/PEMS.UI/pems-expr-functions.js" asp-append-version="true"></script>
+        <script src="~/_content/PEMS.UI/pems-expr-parse.js" asp-append-version="true"></script>
+        <script src="~/_content/PEMS.UI/pems-expr.js" asp-append-version="true"></script>
+    }
+    @if (Has("data-pems-rules"))
+    {
+        <script src="~/_content/PEMS.UI/pems-form-rules.js" asp-append-version="true"></script>
+    }
     <script src="~/lib/tom-select/tom-select.complete.min.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-select.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-tree-select.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-rte.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/pems-template.js" asp-append-version="true"></script>
-    <script src="~/lib/d3-org-chart/d3.min.js" asp-append-version="true"></script>
-    <script src="~/lib/d3-org-chart/d3-flextree.min.js" asp-append-version="true"></script>
-    <script src="~/lib/d3-org-chart/d3-org-chart.min.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-grid.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-views.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-annotate.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-chat.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-org-chart-logic.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-org-chart.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-notification-list.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-mask.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-matrix.js" asp-append-version="true"></script>
+    @if (Has("data-pems-org-chart"))
+    {
+        <script src="~/lib/d3-org-chart/d3.min.js" asp-append-version="true"></script>
+        <script src="~/lib/d3-org-chart/d3-flextree.min.js" asp-append-version="true"></script>
+        <script src="~/lib/d3-org-chart/d3-org-chart.min.js" asp-append-version="true"></script>
+        <script src="~/_content/PEMS.UI/pems-org-chart-logic.js" asp-append-version="true"></script>
+        <script src="~/_content/PEMS.UI/pems-org-chart.js" asp-append-version="true"></script>
+    }
     <script src="~/_content/PEMS.UI/pems-form-depends.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-form-panels.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-item-rows.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-side-panel.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-card-list.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-step-diagram.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-field-watch.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-slug.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-upload.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-signature.js" asp-append-version="true"></script>
-    <script src="~/js/pems-secret-reveal.js" asp-append-version="true"></script>
+    @{
+        // the mark of a component and its scripts, in the order they load
+        var parts = new (string Mark, string Scripts)[]
+        {
+            ("data-pems-grid", "pems-grid-columns.js pems-grid-data.js pems-grid-cells.js pems-grid-cards.js pems-grid-rows.js "
+                + "pems-grid-actions.js pems-grid-bulk.js pems-grid-filters.js pems-grid-views.js "
+                + "pems-grid-pane.js pems-grid-keys.js pems-grid.js"),
+            ("data-pems-view", "pems-views-base.js pems-views-cards.js pems-views-gantt.js pems-views-calendar.js pems-views.js"),
+            ("pems-file-preview", "pems-annotate.js"), ("data-pems-watch", "pems-field-watch.js"), ("data-pems-tree-select", "pems-tree-select.js"),
+            ("data-pems-chat", "pems-chat.js"), ("data-pems-notification-list", "pems-notification-list.js"),
+            ("data-pems-matrix", "pems-matrix.js"), ("data-pems-form-panels", "pems-form-panels.js"), ("data-pems-item-rows", "pems-item-rows.js"),
+            ("data-pems-side-panel", "pems-side-panel.js"), ("data-pems-card-list", "pems-card-list.js"),
+            ("data-pems-step-diagram", "pems-step-diagram.js"), ("data-pems-slug", "pems-slug.js"), ("data-pems-upload", "pems-upload.js"),
+            ("data-pems-signature", "pems-signature.js"),
+        };
+    }
+    @foreach (var script in parts.Where(p => Has(p.Mark)).SelectMany(p => p.Scripts.Split(' ')))
+    {
+        <script src="~/_content/PEMS.UI/@script" asp-append-version="true"></script>
+    }
+    @if (Has("data-pems-secret-reveal"))
+    {
+        <script src="~/js/pems-secret-reveal.js" asp-append-version="true"></script>
+    }
     <script src="~/js/webauthn.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-security-key.js" asp-append-version="true"></script>
     <script src="~/js/pems-ui.js" asp-append-version="true"></script>
     <script src="~/js/pems-actions.js" asp-append-version="true"></script>
-    <script src="~/js/pems-sidebar-search.js" asp-append-version="true"
-            data-placeholder="@Localizer["Shell_SidebarSearch"]" data-results="@Localizer["Shell_SidebarSearchResults"]" data-empty="@Localizer["Shell_SidebarSearchEmpty"]"></script>
-    <script src="~/_content/PEMS.UI/pems-command-palette.js" asp-append-version="true"
-            data-search-url="@Url.Action("Palette", "SearchApi", new { area = "" })" data-actions-url="@Url.Action("PaletteActions", "SearchApi", new { area = "" })"
-            data-all-url="/p/global-search" data-title="@Localizer["Palette_Title"]"
-            data-placeholder="@Localizer["Palette_Placeholder"]" data-menus="@Localizer["Palette_Menus"]" data-actions="@Localizer["Palette_Actions"]"
-            data-empty="@Localizer["Palette_Empty"]" data-loading="@Localizer["Palette_Loading"]" data-error="@Localizer["Palette_Error"]"
-            data-keys="@Localizer["Palette_Keys"]" data-min-chars="@Localizer["Palette_MinChars"]" data-show-all="@Localizer["Palette_ShowAll"]"
-            data-count="@Localizer["Palette_Count"]"></script>
-    <script src="~/lib/signalr/signalr-8.0.7.min.js"></script>
-    <script src="~/js/notifications-hub.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("ShellScripts", required: false)
 
     <script src="~/js/views/shared-layout-1.js" asp-append-version="true"></script>
-
     <script src="~/js/views/shared-layout-2.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)

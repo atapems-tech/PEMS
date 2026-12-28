@@ -86,7 +86,8 @@ public sealed class AssetsLocationShippedTests
         Assert.Null(parameters["validate"]);
         Assert.Equal("assets.functional-location", parameters["recordType"]!.GetValue<string>());   // the model holds the tree, the unique active code and the active parent
         Assert.Equal("parent", parameters["map"]!["parentId"]!.GetValue<string>());
-        Assert.Equal(new[] { "code", "name" }, parameters["required"]!.AsArray().Select(r => r!.GetValue<string>()));
+        var fields = ShippedDefinitions.Payload("model", "assets.functional-location")["fields"]!.AsArray();
+        Assert.All(new[] { "code", "name" }, name => Assert.True((bool?)fields.Single(f => (string?)f!["slug"] == name)!["required"]));   // of every write
     }
 
     [Fact]
@@ -167,7 +168,6 @@ public sealed class AssetsLocationShippedTests
     [Theory]
     [InlineData("""{ "recordType": "assets.functional-location", "label": "code", "path": true }""", true)]
     [InlineData("""{ "recordType": "assets.functional-location", "label": "{code} {name}", "path": true }""", false)]
-    [InlineData("""{ "recordType": "assets.functional-location", "label": "code", "path": true, "distinct": true }""", false)]
     public void The_path_of_the_options_is_checked(string parameters, bool fits)
     {
         var errors = new List<DefinitionFieldError>();

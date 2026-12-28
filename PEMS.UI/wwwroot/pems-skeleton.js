@@ -8,11 +8,11 @@
 (function () {
     'use strict';
 
+    var tpl = window.PemsDom.tpl;   // the pieces are the page's registered templates; no markup string lives here
+
     var KINDS = ['text', 'title', 'card', 'kpi', 'table', 'form'];
 
-    function clamp(n, lo, hi, d) { n = parseInt(n, 10); if (isNaN(n)) n = d; return Math.max(lo, Math.min(hi, n)); }
-    // the pieces are the page's registered templates (script-templates, set shell); no markup string lives here
-    function tpl(name) { return window.PemsTemplate.clone(name); }
+    function clampCount(n, lo, hi, d) { n = parseInt(n, 10); if (isNaN(n)) n = d; return Math.max(lo, Math.min(hi, n)); }
     function bar(extra) { var b = tpl('skel-bar'); if (extra) extra.trim().split(' ').forEach(function (c) { b.classList.add(c); }); return b; }
 
     function defaultLabel() {
@@ -20,14 +20,14 @@
         return b ? (b.getAttribute('data-pems-skeleton-label') || '') : '';
     }
 
-    function build(kind, opts) {
+    function buildSkeleton(kind, opts) {
         opts = opts || {};
         var k = KINDS.indexOf(kind) >= 0 ? kind : 'text';
-        var lines = clamp(opts.lines, 1, 20, 3), rows = clamp(opts.rows, 1, 30, 5), cols = clamp(opts.cols, 1, 12, 4);
+        var lines = clampCount(opts.lines, 1, 20, 3), rows = clampCount(opts.rows, 1, 30, 5), cols = clampCount(opts.cols, 1, 12, 4);
         var label = opts.label != null ? opts.label : defaultLabel();
         var out = tpl('skel-root');
         out.classList.add('pems-skeleton--' + k);
-        if (label) out.appendChild(window.PemsTemplate.fill(tpl('skel-label'), { text: label }));
+        if (label) out.appendChild(tpl('skel-label', { text: label }));
         var i, r, c, stack, row;
         switch (k) {
             case 'title':
@@ -60,12 +60,12 @@
         return out;
     }
 
-    function html(kind, opts) { return build(kind, opts).outerHTML; }
+    function skeletonHtml(kind, opts) { return buildSkeleton(kind, opts).outerHTML; }
 
-    function show(element, kind, opts) {
+    function showSkeleton(element, kind, opts) {
         if (!element) return;
-        element.replaceChildren(build(kind, opts));
+        element.replaceChildren(buildSkeleton(kind, opts));
     }
 
-    window.PemsSkeleton = { html: html, show: show, kinds: KINDS.slice() };
+    window.PemsSkeleton = { html: skeletonHtml, show: showSkeleton, kinds: KINDS.slice() };
 })();

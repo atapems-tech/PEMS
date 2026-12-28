@@ -1,14 +1,15 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
-PEMS.Web/Api/ApiControllerBase.cs | clean | c9e5eff86c |  | 
+PEMS.Web/Api/ApiControllerBase.cs | clean | 25a9a30ef7 |  | 
 PEMS.Web/Api/ApiETag.cs | clean | 5ff3c38e5e |  | 
-PEMS.Web/Api/ApiFields.cs | clean | d68074d755 |  | 
-PEMS.Web/Api/ApiIdempotency.cs | clean | e39825e89b |  | 
-PEMS.Web/Api/ApiListQuery.cs | clean | 2a3e0d14cb |  | 
-PEMS.Web/Api/ApiOpenApi.cs | clean | 0297a5b92d |  | 
-PEMS.Web/Api/ApiPermission.cs | clean | 56b8c57711 |  | 
-PEMS.Web/Api/ApiProblem.cs | clean | 33f4222473 |  | 
-PEMS.Web/Api/ApiServiceCollectionExtensions.cs | clean | 4156bf588a |  | 
-PEMS.Web/Api/V1/DefinitionApiModels.cs | clean | c520fc3912 |  | 
-PEMS.Web/Api/V1/DefinitionsApiController.cs | clean | 63db233c43 |  | 
-PEMS.Web/Api/V1/DisciplineApiModels.cs | clean | 7d4ca755f3 |  | 
-PEMS.Web/Api/V1/DisciplinesApiController.cs | clean | 359848f630 |  | 
+PEMS.Web/Api/ApiFields.cs | clean | 4f3848c556 |  | 
+PEMS.Web/Api/ApiIdempotency.cs | clean | befce1c298 |  | 
+PEMS.Web/Api/ApiListQuery.cs | clean | 7b8e1d065b |  | 
+PEMS.Web/Api/ApiOpenApi.cs | clean | f6ed9c5225 |  | 
+PEMS.Web/Api/ApiPermission.cs | clean | 07a4a54754 |  | 
+PEMS.Web/Api/ApiProblem.cs | clean | 53a3f7697b |  | 
+PEMS.Web/Api/ApiServiceCollectionExtensions.cs | clean | f062d7a311 |  | 
+PEMS.Web/Api/V1/DefinitionApiModels.cs | clean | 577a5ba0e1 |  | 
+PEMS.Web/Api/V1/DefinitionProblems.cs | clean | 66acec1ac2 |  | 
+PEMS.Web/Api/V1/DefinitionsApiController.cs | clean | e5d2ef2a5e |  | 
+PEMS.Web/Api/V1/DisciplineApiModels.cs | clean | 49019af27e |  | 
+PEMS.Web/Api/V1/DisciplinesApiController.cs | clean | 2eccdbb655 |  | 

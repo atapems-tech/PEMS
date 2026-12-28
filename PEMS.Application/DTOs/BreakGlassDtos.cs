@@ -2,14 +2,11 @@ namespace PEMS.Application.DTOs;
 
 public sealed class BreakGlassWindow
 {
-    /// <summary>فایل درخواست معتبر (کمتر از ۱۵ دقیقه) وجود دارد.</summary>
     public bool IsOpen { get; init; }
     public DateTime? ExpiresAtUtc { get; init; }
 
-    /// <summary>مسیر توکن فروشنده روشن است (صفحه بدون فایل هم برای وارد کردن توکن باز است).</summary>
     public bool VendorTokenAccepted { get; init; }
 
-    /// <summary>صفحه‌ی break-glass اصلاً باید پاسخ بدهد (پنجره باز یا مسیر توکن روشن).</summary>
     public bool IsReachable => IsOpen || VendorTokenAccepted;
 }
 
@@ -35,7 +32,6 @@ public sealed class BreakGlassResetResult
 {
     public BreakGlassResetStatus Status { get; init; }
 
-    /// <summary>فقط در موفقیت پر است و فقط یک بار نمایش داده می‌شود؛ هیچ‌جا ذخیره یا لاگ نمی‌شود.</summary>
     public string? TemporaryPassword { get; init; }
     public DateTime? ExpiresAtUtc { get; init; }
     public string? TargetUserName { get; init; }

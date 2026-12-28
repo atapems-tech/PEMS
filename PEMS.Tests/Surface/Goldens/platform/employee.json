@@ -104,22 +104,6 @@
             "when": "!isEmpty(values.positionId)"
           },
           {
-            "as": "m",
-            "handler": "record.measure",
-            "parameters": {
-              "measures": [
-                {
-                  "name": "holders",
-                  "recordType": "organization.assignment",
-                  "where": {
-                    "is-active": true,
-                    "position": "param:positionId"
-                  }
-                }
-              ]
-            }
-          },
-          {
             "as": "v",
             "handler": "values.compute",
             "parameters": {
@@ -188,19 +172,7 @@
                 "shift": "shift",
                 "vendorId": "vendor"
               },
-              "recordType": "organization.employee",
-              "unique": [
-                {
-                  "fields": [
-                    "personnel-code"
-                  ],
-                  "ignoreEmpty": true,
-                  "message": {
-                    "en": "This personnel code is already used by another employee.",
-                    "fa": "این کد پرسنلی برای کارمند دیگری ثبت شده است."
-                  }
-                }
-              ]
+              "recordType": "organization.employee"
             },
             "values": {
               "id": "literal:",
@@ -226,13 +198,6 @@
                     "fa": "کارمند غیرفعال است."
                   },
                   "when": "values.personActive == 'false'"
-                },
-                {
-                  "message": {
-                    "en": "The position already has a holder; end that assignment first.",
-                    "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید."
-                  },
-                  "when": "number(values.holders) > 0"
                 }
               ],
               "map": {
@@ -247,11 +212,9 @@
             "values": {
               "assignedEmployee": "step:person.id",
               "assignmentNote": "literal:Position assignment",
-              "holders": "step:m.holders",
               "id": "literal:",
               "personActive": "literal:true",
               "positionActive": "step:post.is-active",
-              "positionId": "field:positionId",
               "primary": "literal:true",
               "type": "literal:Primary"
             },
@@ -348,19 +311,7 @@
           "shift": "shift",
           "vendorId": "vendor"
         },
-        "recordType": "organization.employee",
-        "unique": [
-          {
-            "fields": [
-              "personnel-code"
-            ],
-            "ignoreEmpty": true,
-            "message": {
-              "en": "This personnel code is already used by another employee.",
-              "fa": "این کد پرسنلی برای کارمند دیگری ثبت شده است."
-            }
-          }
-        ]
+        "recordType": "organization.employee"
       },
       "redirect": "/p/employees",
       "success": {
@@ -511,11 +462,6 @@
                 "is-active": true,
                 "rate-type": "param:rateType"
               }
-            },
-            "values": {
-              "effectiveFrom": "field:effectiveFrom",
-              "employeeId": "field:employeeId",
-              "rateType": "field:rateType"
             }
           },
           {
@@ -598,14 +544,6 @@
             "parameters": {
               "measures": [
                 {
-                  "name": "holders",
-                  "recordType": "organization.assignment",
-                  "where": {
-                    "is-active": true,
-                    "position": "param:positionId"
-                  }
-                },
-                {
                   "name": "primaries",
                   "recordType": "organization.assignment",
                   "where": {
@@ -676,13 +614,6 @@
                     "fa": "کارمند غیرفعال است."
                   },
                   "when": "values.personActive == 'false'"
-                },
-                {
-                  "message": {
-                    "en": "The position already has a holder; end that assignment first.",
-                    "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید."
-                  },
-                  "when": "number(values.holders) > 0"
                 }
               ],
               "map": {
@@ -697,11 +628,9 @@
             "values": {
               "assignedEmployee": "field:employeeId",
               "assignmentNote": "literal:Position assignment",
-              "holders": "step:m.holders",
               "id": "literal:",
               "personActive": "step:person.is-active",
               "positionActive": "step:post.is-active",
-              "positionId": "field:positionId",
               "primary": "literal:true",
               "type": "literal:Primary"
             },
@@ -820,27 +749,6 @@
       "parameters": {
         "steps": [
           {
-            "as": "m",
-            "handler": "record.measure",
-            "parameters": {
-              "measures": [
-                {
-                  "name": "active",
-                  "recordType": "organization.employee-skill",
-                  "where": {
-                    "employee": "param:employeeId",
-                    "is-active": true,
-                    "skill": "param:skillId"
-                  }
-                }
-              ]
-            },
-            "values": {
-              "employeeId": "field:employeeId",
-              "skillId": "field:skillId"
-            }
-          },
-          {
             "as": "skill",
             "handler": "record.save",
             "parameters": {
@@ -851,19 +759,15 @@
                     "fa": "اجازه‌ی انجام این کار را ندارید."
                   },
                   "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)"
-                },
-                {
-                  "message": {
-                    "en": "This skill is already assigned to this employee.",
-                    "fa": "این مهارت از قبل به این کارمند تخصیص داده شده."
-                  },
-                  "when": "number(values.active) > 0"
                 }
               ],
               "key": [
                 "employee",
                 "skill"
               ],
+              "keyWhere": {
+                "is-active": false
+              },
               "map": {
                 "certifiedDate": "certified-date",
                 "employeeId": "employee",
@@ -875,7 +779,6 @@
               "recordType": "organization.employee-skill"
             },
             "values": {
-              "active": "step:m.active",
               "certifiedDate": "field:certifiedDate",
               "employeeId": "field:employeeId",
               "id": "literal:",
@@ -996,12 +899,10 @@
       "key": "employee-certification-choices",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Certification",
-        "label": "Name",
-        "value": "CertificationId"
+        "label": "name",
+        "recordType": "maintenance.certification"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1023,7 +924,7 @@
             "name": "expiryDate"
           },
           {
-            "expression": "row['expiry-date'] == null ? 'Unknown' : (left(text(row['expiry-date']), 10) < today() ? 'Overdue' : (left(text(row['expiry-date']), 10) <= addDays(today(), 30) ? 'Due soon' : 'OK'))",
+            "expression": "row['expiry-date'] == null ? 'Unknown' : ((left(text(row['expiry-date']), 10)) < today() ? 'Overdue' : ((left(text(row['expiry-date']), 10)) <= (addDays(today(), settings['organization.settings']['certificate-soon-days'])) ? 'Due soon' : 'OK'))",
             "name": "expiry"
           }
         ],
@@ -1037,7 +938,7 @@
         "lookups": [
           {
             "field": "certification",
-            "label": "Name",
+            "label": "name",
             "name": "certificationName"
           }
         ],
@@ -1058,18 +959,21 @@
       "key": "employee-departments-list",
       "kind": "data-source",
       "parameters": {
-        "entity": "Department",
+        "as": {
+          "departmentId": "id"
+        },
         "fields": [
-          "Name"
+          "name"
         ],
+        "recordType": "organization.department",
         "sort": [
-          "Name"
+          "name"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1119,16 +1023,16 @@
             "name": "managerName",
             "parent": "position",
             "recordType": "organization.assignment",
-            "text": "{employee.FirstName} {employee.LastName}",
+            "text": "{employee.first-name} {employee.last-name}",
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
               "exists": {
-                "entity": "Employee",
                 "match": {
-                  "EmployeeId": "employee"
+                  "id": "employee"
                 },
+                "model": "organization.employee",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               },
               "is-active": true
@@ -1143,12 +1047,12 @@
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
               "exists": {
-                "entity": "Employee",
                 "match": {
-                  "EmployeeId": "employee"
+                  "id": "employee"
                 },
+                "model": "organization.employee",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               },
               "is-active": true
@@ -1332,6 +1236,7 @@
         "counts": [
           {
             "name": "primaries",
+            "on": "id",
             "parent": "employee",
             "recordType": "organization.assignment",
             "where": {
@@ -1368,17 +1273,17 @@
         "lookups": [
           {
             "field": "department",
-            "label": "Name",
+            "label": "name",
             "name": "departmentName"
           },
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           },
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendorName"
           }
         ],
@@ -1395,12 +1300,10 @@
       "key": "employee-qualification-choices",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Qualification",
-        "label": "Name",
-        "value": "QualificationId"
+        "label": "name",
+        "recordType": "maintenance.qualification"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1421,7 +1324,7 @@
             "name": "expiryDate"
           },
           {
-            "expression": "row['expiry-date'] == null ? 'Unknown' : (left(text(row['expiry-date']), 10) < today() ? 'Overdue' : (left(text(row['expiry-date']), 10) <= addDays(today(), 30) ? 'Due soon' : 'OK'))",
+            "expression": "row['expiry-date'] == null ? 'Unknown' : ((left(text(row['expiry-date']), 10)) < today() ? 'Overdue' : ((left(text(row['expiry-date']), 10)) <= (addDays(today(), settings['organization.settings']['certificate-soon-days'])) ? 'Due soon' : 'OK'))",
             "name": "expiry"
           }
         ],
@@ -1434,7 +1337,7 @@
         "lookups": [
           {
             "field": "qualification",
-            "label": "Name",
+            "label": "name",
             "name": "qualificationName"
           }
         ],
@@ -1473,13 +1376,13 @@
         "lookups": [
           {
             "field": "skill",
-            "label": "Name",
+            "label": "name",
             "name": "skillName"
           }
         ],
         "recordType": "organization.employee-skill",
         "sort": [
-          "skill.Name"
+          "skill.name"
         ],
         "where": {
           "employee": "param:id",
@@ -1544,12 +1447,12 @@
           },
           {
             "field": "role",
-            "label": "Name",
+            "label": "name",
             "name": "roleName"
           },
           {
             "field": "supervisor",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "supervisor",
             "via": "team"
           }
@@ -1593,12 +1496,10 @@
       "key": "employee-vendors",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Vendor",
-        "label": "Name",
-        "value": "VendorId"
+        "label": "name",
+        "recordType": "supply.vendor"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1635,7 +1536,6 @@
           "multiple": false,
           "name": "createUser",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1668,7 +1568,6 @@
           "name": "departmentId",
           "optionsFrom": "corp-strategy-department-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1700,7 +1599,6 @@
           "name": "disciplineId",
           "optionsFrom": "skills-discipline-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1726,7 +1624,6 @@
           "multiple": false,
           "name": "email",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1758,7 +1655,6 @@
           "multiple": false,
           "name": "firstName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1783,7 +1679,6 @@
           "multiple": false,
           "name": "hireDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1809,7 +1704,6 @@
           "multiple": false,
           "name": "homeAddress",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1842,7 +1736,6 @@
           "multiple": false,
           "name": "lastName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1868,7 +1761,6 @@
           "multiple": false,
           "name": "location",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1894,7 +1786,6 @@
           "multiple": false,
           "name": "personnelCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1918,38 +1809,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "personnelType",
-          "options": [
-            {
-              "label": {
-                "en": "Internal",
-                "fa": "داخلی"
-              },
-              "value": "Internal"
-            },
-            {
-              "label": {
-                "en": "Contractor",
-                "fa": "پیمانکار"
-              },
-              "value": "Contractor"
-            },
-            {
-              "label": {
-                "en": "External",
-                "fa": "خارجی"
-              },
-              "value": "External"
-            },
-            {
-              "label": {
-                "en": "Temporary",
-                "fa": "موقت"
-              },
-              "value": "Temporary"
-            }
-          ],
+          "optionsFrom": "organization.employee.personnel-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1975,7 +1836,6 @@
           "multiple": false,
           "name": "phone",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2001,7 +1861,6 @@
           "name": "positionId",
           "optionsFrom": "employee-vacant-positions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2028,7 +1887,6 @@
           "multiple": false,
           "name": "shift",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2054,7 +1912,6 @@
           "multiple": false,
           "name": "userName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2081,7 +1938,6 @@
           "name": "vendorId",
           "optionsFrom": "employee-vendors",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2120,14 +1976,13 @@
           "kind": "text",
           "label": {
             "en": "Certificate number",
-            "fa": "شماره گواهی"
+            "fa": "شماره گواهینامه"
           },
           "labelHidden": false,
           "maxLength": 100,
           "multiple": false,
           "name": "certificateNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2159,7 +2014,6 @@
           "name": "certificationId",
           "optionsFrom": "employee-certification-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2190,7 +2044,6 @@
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2215,7 +2068,6 @@
           "multiple": false,
           "name": "expiryDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2246,7 +2098,6 @@
           "multiple": false,
           "name": "issueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2272,7 +2123,6 @@
           "multiple": false,
           "name": "issuer",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2311,14 +2161,13 @@
           "kind": "text",
           "label": {
             "en": "Certificate number",
-            "fa": "شماره گواهی"
+            "fa": "شماره گواهینامه"
           },
           "labelHidden": false,
           "maxLength": 100,
           "multiple": false,
           "name": "certificateNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2350,7 +2199,6 @@
           "name": "certificationId",
           "optionsFrom": "employee-certification-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2381,7 +2229,6 @@
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2406,7 +2253,6 @@
           "multiple": false,
           "name": "expiryDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2437,7 +2283,6 @@
           "multiple": false,
           "name": "issueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2463,7 +2308,6 @@
           "multiple": false,
           "name": "issuer",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2503,7 +2347,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2543,7 +2386,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2594,7 +2436,6 @@
           "multiple": false,
           "name": "currency",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2625,7 +2466,6 @@
           "multiple": false,
           "name": "effectiveFrom",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2656,7 +2496,6 @@
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2687,7 +2526,6 @@
           "multiple": false,
           "name": "rate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2711,24 +2549,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "rateType",
-          "options": [
-            {
-              "label": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "value": "Normal"
-            },
-            {
-              "label": {
-                "en": "Overtime",
-                "fa": "اضافه‌کاری"
-              },
-              "value": "Overtime"
-            }
-          ],
+          "optionsFrom": "organization.employee-labor-rate.rate-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2779,7 +2601,6 @@
           "multiple": false,
           "name": "currency",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2810,7 +2631,6 @@
           "multiple": false,
           "name": "effectiveFrom",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2841,7 +2661,6 @@
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2872,7 +2691,6 @@
           "multiple": false,
           "name": "rate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2896,24 +2714,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "rateType",
-          "options": [
-            {
-              "label": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "value": "Normal"
-            },
-            {
-              "label": {
-                "en": "Overtime",
-                "fa": "اضافه‌کاری"
-              },
-              "value": "Overtime"
-            }
-          ],
+          "optionsFrom": "organization.employee-labor-rate.rate-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2944,23 +2746,16 @@
         "employeeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه کارمند"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Employee id is required.",
-              "fa": "شناسه کارمند الزامی است."
-            }
-          },
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2986,7 +2781,6 @@
           "name": "positionId",
           "optionsFrom": "employee-vacant-positions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3017,23 +2811,16 @@
         "employeeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه کارمند"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Employee id is required.",
-              "fa": "شناسه کارمند الزامی است."
-            }
-          },
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3059,7 +2846,6 @@
           "name": "positionId",
           "optionsFrom": "employee-vacant-positions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3109,7 +2895,6 @@
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3134,7 +2919,6 @@
           "multiple": false,
           "name": "expiryDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3165,7 +2949,6 @@
           "multiple": false,
           "name": "issueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3191,7 +2974,6 @@
           "multiple": false,
           "name": "issuer",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3223,7 +3005,6 @@
           "name": "qualificationId",
           "optionsFrom": "employee-qualification-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3273,7 +3054,6 @@
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3298,7 +3078,6 @@
           "multiple": false,
           "name": "expiryDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3329,7 +3108,6 @@
           "multiple": false,
           "name": "issueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3355,7 +3133,6 @@
           "multiple": false,
           "name": "issuer",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3387,7 +3164,6 @@
           "name": "qualificationId",
           "optionsFrom": "employee-qualification-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3430,7 +3206,6 @@
           "multiple": false,
           "name": "certifiedDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3461,7 +3236,6 @@
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3480,43 +3254,13 @@
           "kind": "select",
           "label": {
             "en": "Proficiency",
-            "fa": "سطح تسلط"
+            "fa": "سطح"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "proficiencyLevel",
-          "options": [
-            {
-              "label": {
-                "en": "Basic",
-                "fa": "مقدماتی"
-              },
-              "value": "Basic"
-            },
-            {
-              "label": {
-                "en": "Intermediate",
-                "fa": "متوسط"
-              },
-              "value": "Intermediate"
-            },
-            {
-              "label": {
-                "en": "Advanced",
-                "fa": "پیشرفته"
-              },
-              "value": "Advanced"
-            },
-            {
-              "label": {
-                "en": "Expert",
-                "fa": "خبره"
-              },
-              "value": "Expert"
-            }
-          ],
+          "optionsFrom": "organization.employee-skill.proficiency-level.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3548,7 +3292,6 @@
           "name": "skillId",
           "optionsFrom": "job-plan-skills",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3591,7 +3334,6 @@
           "multiple": false,
           "name": "certifiedDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3622,7 +3364,6 @@
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3641,43 +3382,13 @@
           "kind": "select",
           "label": {
             "en": "Proficiency",
-            "fa": "سطح تسلط"
+            "fa": "سطح"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "proficiencyLevel",
-          "options": [
-            {
-              "label": {
-                "en": "Basic",
-                "fa": "مقدماتی"
-              },
-              "value": "Basic"
-            },
-            {
-              "label": {
-                "en": "Intermediate",
-                "fa": "متوسط"
-              },
-              "value": "Intermediate"
-            },
-            {
-              "label": {
-                "en": "Advanced",
-                "fa": "پیشرفته"
-              },
-              "value": "Advanced"
-            },
-            {
-              "label": {
-                "en": "Expert",
-                "fa": "خبره"
-              },
-              "value": "Expert"
-            }
-          ],
+          "optionsFrom": "organization.employee-skill.proficiency-level.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3709,7 +3420,6 @@
           "name": "skillId",
           "optionsFrom": "job-plan-skills",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3768,7 +3478,6 @@
           "name": "departmentId",
           "optionsFrom": "corp-strategy-department-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3800,7 +3509,6 @@
           "name": "disciplineId",
           "optionsFrom": "skills-discipline-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3826,7 +3534,6 @@
           "multiple": false,
           "name": "email",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3858,7 +3565,6 @@
           "multiple": false,
           "name": "firstName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3883,7 +3589,6 @@
           "multiple": false,
           "name": "hireDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3909,7 +3614,6 @@
           "multiple": false,
           "name": "homeAddress",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3942,7 +3646,6 @@
           "multiple": false,
           "name": "lastName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3968,7 +3671,6 @@
           "multiple": false,
           "name": "location",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3994,7 +3696,6 @@
           "multiple": false,
           "name": "personnelCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4018,38 +3719,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "personnelType",
-          "options": [
-            {
-              "label": {
-                "en": "Internal",
-                "fa": "داخلی"
-              },
-              "value": "Internal"
-            },
-            {
-              "label": {
-                "en": "Contractor",
-                "fa": "پیمانکار"
-              },
-              "value": "Contractor"
-            },
-            {
-              "label": {
-                "en": "External",
-                "fa": "خارجی"
-              },
-              "value": "External"
-            },
-            {
-              "label": {
-                "en": "Temporary",
-                "fa": "موقت"
-              },
-              "value": "Temporary"
-            }
-          ],
+          "optionsFrom": "organization.employee.personnel-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4075,7 +3746,6 @@
           "multiple": false,
           "name": "phone",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4101,7 +3771,6 @@
           "multiple": false,
           "name": "shift",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4127,7 +3796,6 @@
           "name": "vendorId",
           "optionsFrom": "employee-vendors",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4182,15 +3850,19 @@
         "h-skills",
         "add-skill",
         "skills",
+        "skills.table",
         "h-quals",
         "add-qual",
         "qualifications",
+        "qualifications.table",
         "h-certs",
         "add-cert",
         "certifications",
+        "certifications.table",
         "h-rates",
         "add-rate",
         "rates",
+        "rates.table",
         "h-team",
         "team-history"
       ],
@@ -4226,6 +3898,9 @@
           }
         },
         "certifications": {
+          "component": "def:employee-certifications"
+        },
+        "certifications.table": {
           "columnOrder": [
             "certification",
             "certificateNumber",
@@ -4243,6 +3918,7 @@
                     "en": "Remove this item?",
                     "fa": "این مورد حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
@@ -4314,6 +3990,24 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "expiry",
+              "labels": {
+                "Due soon": {
+                  "en": "Due soon",
+                  "fa": "رو به پایان"
+                },
+                "OK": {
+                  "en": "OK",
+                  "fa": "معتبر"
+                },
+                "Overdue": {
+                  "en": "Overdue",
+                  "fa": "منقضی"
+                },
+                "Unknown": {
+                  "en": "Unknown",
+                  "fa": "نامشخص"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4405,6 +4099,9 @@
           }
         },
         "qualifications": {
+          "component": "def:employee-qualifications"
+        },
+        "qualifications.table": {
           "columnOrder": [
             "qualification",
             "issuer",
@@ -4421,6 +4118,7 @@
                     "en": "Remove this item?",
                     "fa": "این مورد حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
@@ -4458,6 +4156,24 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "expiry",
+              "labels": {
+                "Due soon": {
+                  "en": "Due soon",
+                  "fa": "رو به پایان"
+                },
+                "OK": {
+                  "en": "OK",
+                  "fa": "معتبر"
+                },
+                "Overdue": {
+                  "en": "Overdue",
+                  "fa": "منقضی"
+                },
+                "Unknown": {
+                  "en": "Unknown",
+                  "fa": "نامشخص"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4539,6 +4255,9 @@
           }
         },
         "rates": {
+          "component": "def:employee-labor-rates"
+        },
+        "rates.table": {
           "columnOrder": [
             "rateType",
             "rate",
@@ -4639,6 +4358,9 @@
           }
         },
         "skills": {
+          "component": "def:employee-skills"
+        },
+        "skills.table": {
           "columnOrder": [
             "skill",
             "proficiency",
@@ -4653,6 +4375,7 @@
                     "en": "Remove this item?",
                     "fa": "این مورد حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
@@ -5033,18 +4756,10 @@
         "Instance \"t-team-role\": the record cannot be read here.": true,
         "Instance \"t-type\": the record cannot be read here.": true
       },
-      "route": "employee-details",
       "title": {
         "en": "Employee details",
         "fa": "جزئیات کارمند"
       }
-    },
-    "redirect /employee-details": {
-      "declared": "/p/employee-details",
-      "definition": "employee-details",
-      "goesTo": "/p/employee-details",
-      "kind": "redirect",
-      "sample": "/employee-details"
     }
   },
   "appliers": {},
@@ -5063,6 +4778,12 @@
       "employee-skill-add",
       "employee-skill-remove",
       "employee-toggle-active"
+    ],
+    "component": [
+      "employee-certifications",
+      "employee-labor-rates",
+      "employee-qualifications",
+      "employee-skills"
     ],
     "data-source": [
       "employee-account",
@@ -5112,10 +4833,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5140,7 +4865,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -5150,11 +4876,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -5193,10 +4922,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5221,7 +4954,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -5231,11 +4965,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -5274,10 +5011,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5302,7 +5043,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -5312,11 +5054,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -5355,10 +5100,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5383,7 +5132,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -5393,11 +5143,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -5436,10 +5189,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5464,7 +5221,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -5474,11 +5232,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -5517,9 +5278,11 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
         "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
         "/d/employee-vendors": true,
@@ -5547,7 +5310,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -5557,11 +5321,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -5600,10 +5367,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5628,7 +5399,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -5638,11 +5410,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -5681,10 +5456,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5709,7 +5488,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -5719,11 +5499,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -5762,10 +5545,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5790,7 +5577,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -5800,11 +5588,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -5843,10 +5634,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5871,7 +5666,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -5881,11 +5677,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -5924,10 +5723,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5952,7 +5755,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -5962,11 +5766,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -6005,10 +5812,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6033,7 +5844,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -6043,11 +5855,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -6086,10 +5901,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6114,7 +5933,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -6124,11 +5944,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -6167,9 +5990,11 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
         "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
         "/d/employee-vendors": true,
@@ -6197,7 +6022,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -6207,11 +6033,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -6250,11 +6079,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
         "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6279,7 +6111,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -6289,11 +6122,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -6377,7 +6213,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -6387,11 +6224,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -6437,6 +6277,7 @@
         "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6461,7 +6302,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -6471,11 +6313,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -6514,10 +6359,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6542,7 +6391,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -6552,11 +6402,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -6595,10 +6448,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6623,7 +6480,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -6633,11 +6491,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -6676,10 +6537,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6704,7 +6569,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -6714,11 +6580,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -6757,10 +6626,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6785,7 +6658,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -6795,11 +6669,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -6838,10 +6715,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6866,7 +6747,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -6876,11 +6758,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -6919,8 +6804,11 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
         "/d/employee-vendors": true,
@@ -6948,7 +6836,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -6958,11 +6847,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -7001,10 +6893,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7029,7 +6925,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -7039,11 +6936,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -7082,10 +6982,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7110,7 +7014,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -7120,11 +7025,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -7163,10 +7071,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7191,7 +7103,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -7201,11 +7114,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -7244,10 +7160,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7272,7 +7192,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -7282,11 +7203,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -7325,10 +7249,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7353,7 +7281,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -7363,11 +7292,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -7406,10 +7338,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7434,7 +7370,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -7444,11 +7381,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -7487,10 +7427,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7515,7 +7459,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -7525,11 +7470,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -7568,10 +7516,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7596,7 +7548,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -7606,11 +7559,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -7649,10 +7605,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7677,7 +7637,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -7687,11 +7648,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -7730,10 +7694,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7758,7 +7726,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -7768,11 +7737,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -7811,10 +7783,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7839,7 +7815,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -7849,11 +7826,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -7892,10 +7872,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7920,7 +7904,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -7930,11 +7915,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -7973,10 +7961,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8001,7 +7993,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -8011,11 +8004,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -8054,10 +8050,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8082,7 +8082,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -8092,11 +8093,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -8135,10 +8139,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8163,7 +8171,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -8173,11 +8182,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -8216,10 +8228,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8244,7 +8260,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -8254,11 +8271,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -8297,10 +8317,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8325,7 +8349,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -8335,11 +8360,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -8378,10 +8406,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8406,7 +8438,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -8416,11 +8449,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -8459,10 +8495,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8487,7 +8527,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -8497,11 +8538,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -8542,6 +8586,7 @@
         "/a/employee-skill-remove": true,
         "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
         "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
@@ -8571,7 +8616,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -8581,11 +8627,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -8624,10 +8673,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8652,7 +8705,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -8662,11 +8716,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -8705,10 +8762,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8733,7 +8794,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -8743,11 +8805,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -8786,10 +8851,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8814,7 +8883,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -8824,11 +8894,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -8867,8 +8940,11 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
         "/d/employee-vendors": true,
@@ -8896,7 +8972,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -8906,11 +8983,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -8949,10 +9029,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8977,7 +9061,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -8987,11 +9072,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -9030,10 +9118,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9058,7 +9150,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -9068,11 +9161,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -9111,10 +9207,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9139,7 +9239,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -9149,11 +9250,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -9192,10 +9296,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9220,7 +9328,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -9230,11 +9339,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -9273,10 +9385,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9301,7 +9417,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -9311,11 +9428,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -9354,10 +9474,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9382,7 +9506,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -9392,11 +9517,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -9435,10 +9563,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9463,7 +9595,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -9473,11 +9606,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -9516,10 +9652,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9544,7 +9684,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -9554,11 +9695,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -9597,8 +9741,11 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
         "/d/employee-vendors": true,
@@ -9626,7 +9773,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -9636,11 +9784,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -9679,10 +9830,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9707,7 +9862,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -9717,11 +9873,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -9760,10 +9919,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9788,7 +9951,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -9798,11 +9962,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -9841,10 +10008,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9869,7 +10040,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -9879,11 +10051,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -9922,10 +10097,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9950,7 +10129,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -9960,11 +10140,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -10003,10 +10186,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -10031,7 +10218,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -10041,11 +10229,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -10084,10 +10275,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -10112,7 +10307,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -10122,11 +10318,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -10165,10 +10364,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -10193,7 +10396,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -10203,11 +10407,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -10246,10 +10453,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -10274,7 +10485,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -10284,11 +10496,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -10327,10 +10542,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -10355,7 +10574,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -10365,11 +10585,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -10408,10 +10631,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -10436,7 +10663,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -10446,11 +10674,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -10489,10 +10720,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -10517,7 +10752,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -10527,11 +10763,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -10570,10 +10809,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -10598,7 +10841,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -10608,11 +10852,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -10651,10 +10898,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -10679,7 +10930,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -10689,11 +10941,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -10732,10 +10987,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -10760,7 +11019,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -10770,11 +11030,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -10813,10 +11076,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -10841,7 +11108,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -10851,11 +11119,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -10894,10 +11165,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -10922,7 +11197,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -10932,11 +11208,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -10975,10 +11254,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -11003,7 +11286,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -11013,11 +11297,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -11056,10 +11343,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -11084,7 +11375,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -11094,11 +11386,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -11137,10 +11432,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -11165,7 +11464,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -11175,11 +11475,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -11218,10 +11521,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -11246,7 +11553,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -11256,11 +11564,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -11299,10 +11610,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -11327,7 +11642,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -11337,11 +11653,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -11380,10 +11699,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -11408,7 +11731,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -11418,11 +11742,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -11461,10 +11788,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -11489,7 +11820,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -11499,11 +11831,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -11587,7 +11922,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -11597,11 +11933,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -11647,6 +11986,7 @@
         "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -11671,7 +12011,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -11681,11 +12022,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -11724,10 +12068,14 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
+        "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -11752,7 +12100,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -11762,11 +12111,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,
@@ -11805,8 +12157,11 @@
         "/a/employee-qualification-remove": true,
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
+        "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
+        "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
         "/d/employee-vendors": true,
@@ -11834,7 +12189,8 @@
           "add-rate": true,
           "add-skill": true,
           "back": true,
-          "certifications": {
+          "certifications": true,
+          "certifications.table": {
             "remove": true
           },
           "edit": true,
@@ -11844,11 +12200,14 @@
           "h-skills": true,
           "h-team": true,
           "position": true,
-          "qualifications": {
+          "qualifications": true,
+          "qualifications.table": {
             "remove": true
           },
           "rates": true,
-          "skills": {
+          "rates.table": true,
+          "skills": true,
+          "skills.table": {
             "remove": true
           },
           "t-account": true,

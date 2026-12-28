@@ -9,16 +9,12 @@ using PEMS.Persistence.Seed;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1348: the entities a source, lookup or action may use, from the <c>entities</c> of the shipped permission sets (section <c>permissions</c> of a module): the key, the permissions and roles, each
-/// field as <c>read</c>, <c>write</c> or <c>read-write</c>, and narrow read <c>grants</c>. Read from the package of the application and never from a stored definition, so a
-/// change in the studio opens no data. A wrong row stops the start, as a wrong registration in code does.
-/// </summary>
+/// <summary>The entities a source, lookup or action may use, from the <c>entities</c> of the shipped permission sets (section <c>permissions</c> of a module).
+/// Read from the package of the application and never from a stored definition, so a change in the studio opens no data.</summary>
 internal static class EntityCatalogDefaults
 {
     private const string Section = "entities";
 
-    /// <summary>The tables of the database context by entity name (<c>IdentityUserRole</c> without its type arguments).</summary>
     private static readonly IReadOnlyDictionary<string, Type> Types = typeof(PEMSDbContext).GetProperties()
         .Where(p => p.PropertyType.IsGenericType && p.PropertyType.GetGenericTypeDefinition() == typeof(DbSet<>))
         .Select(p => p.PropertyType.GetGenericArguments()[0]).ToDictionary(t => t.Name.Split('`')[0], StringComparer.Ordinal);
@@ -70,7 +66,8 @@ internal static class EntityCatalogDefaults
         foreach (var (field, use) in row["fields"] as JsonObject ?? [])
         {
             var word = Str(use);
-            if (word is not ("read" or "write" or "read-write")) throw new InvalidOperationException($"{typeof(T).Name}: the field '{field}' is read, write or read-write.");
+            if (word is not ("read" or "write" or "read-write"))
+                throw new InvalidOperationException($"{typeof(T).Name}: the field '{field}' is read, write or read-write.");
             if (word != "write") e.Readable(field);
             if (word != "read") e.Writable(field);
         }
@@ -79,21 +76,27 @@ internal static class EntityCatalogDefaults
             var grant = Known(item, CatalogInputs.Of("permission-set.entity.grant"));
             var fields = Names(grant, "fields") ?? [];
             var holders = Names(grant, "roles");
-            if ((holders is null) == (grant["permission"] is null)) throw new InvalidOperationException($"{typeof(T).Name}: a grant names a permission or roles.");
+            if ((holders is null) == (grant["permission"] is null))
+                throw new InvalidOperationException($"{typeof(T).Name}: a grant names a permission or roles.");
             if (holders is null) e.ReadFields(Need(grant, "permission"), fields); else e.ReadFieldsForRoles(holders, fields);
         }
         // the identity framework finds a role by its normalized name: a new role needs it whatever the form sends
-        if (typeof(T) == typeof(ApplicationRole)) e.BeforeCreate(x => { var role = (ApplicationRole)(object)x; role.NormalizedName = role.Name?.ToUpperInvariant(); role.ConcurrencyStamp = Guid.NewGuid().ToString(); });
+        if (typeof(T) == typeof(ApplicationRole))
+            e.BeforeCreate(x => { var role = (ApplicationRole)(object)x; role.NormalizedName = role.Name?.ToUpperInvariant();
+                role.ConcurrencyStamp = Guid.NewGuid().ToString(); });
     });
 
-    private static Type TypeOf(string name) => Types.GetValueOrDefault(name) ?? throw new InvalidOperationException($"'{name}' is not a table of the application.");
+    private static Type TypeOf(string name) => Types.GetValueOrDefault(name)
+        ?? throw new InvalidOperationException($"'{name}' is not a table of the application.");
 
-    private static string Need(JsonObject node, string name) => Str(node[name]) is { Length: > 0 } word ? word : throw new InvalidOperationException($"'{name}' is required.");
+    private static string Need(JsonObject node, string name) => Str(node[name]) is { Length: > 0 } word ? word
+        : throw new InvalidOperationException($"'{name}' is required.");
 
     /// <summary>A name, null when it is not given; anything else than a name is refused, so a slip never leaves a permission out.</summary>
     private static string? Word(JsonObject node, string name) => node[name] is null ? null : Need(node, name);
 
-    /// <summary>The names of a list, null when it is not given; a list with anything else than names is refused, so a slip never leaves a role check out.</summary>
+    /// <summary>The names of a list, null when it is not given; a list with anything else than names is refused, so a slip never leaves a role check
+    /// out.</summary>
     private static string[]? Names(JsonObject node, string name) => node[name] switch
     {
         null => null,
@@ -104,6 +107,7 @@ internal static class EntityCatalogDefaults
     private static JsonObject Known(JsonNode? node, CatalogInputs inputs)
     {
         if (node is not JsonObject found) throw new InvalidOperationException($"{inputs.Key} is an object.");
-        return inputs.Unknown(found).FirstOrDefault() is { } unknown ? throw new InvalidOperationException($"'{unknown}' is not a property of {inputs.Key}.") : found;
+        return inputs.Unknown(found).FirstOrDefault() is { } unknown ? throw new InvalidOperationException($"'{unknown}' is not a property of {inputs.Key}.")
+            : found;
     }
 }

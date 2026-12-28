@@ -9,36 +9,7 @@
     "fa": "یک شاخص با ستون‌های مشترکی که همه‌ی فرآیندها به‌کار می‌برند تا داشبورد همه را یکسان بخواند."
   },
   "payload": {
-    "model": {
-      "module": "indicators",
-      "slug": "indicator",
-      "titleField": "name",
-      "legacy": {
-        "recordType": "indicators-indicator",
-        "columns": { "nameFa": "name-fa" },
-        "choices": [
-          { "column": "direction", "field": "direction-choice", "recordType": "indicators-option", "value": "code" },
-          { "column": "period", "field": "period-choice", "recordType": "indicators-option", "value": "code" },
-          { "column": "source", "field": "source-choice", "recordType": "indicators-option", "value": "code" },
-          { "column": "approval", "field": "approval-choice", "recordType": "indicators-option", "value": "code" }
-        ],
-        "views": [
-          {
-            "key": "indicators-indicators",
-            "columns": {
-              "directionName": "direction-choice",
-              "direction": "direction-choice",
-              "periodName": "period-choice",
-              "period": "period-choice",
-              "sourceName": "source-choice",
-              "source": "source-choice",
-              "approvalName": "approval-choice",
-              "approval": "approval-choice"
-            }
-          }
-        ]
-      }
-    },
+    "model": { "module": "indicators", "slug": "indicator", "titleField": "name" },
     "menu": {
       "links": [
         { "in": "erm", "order": 52, "key": "erm-indicators-link", "title": { "en": "Indicators", "fa": "شاخص‌ها" }, "icon": "bi-graph-up" },
@@ -113,7 +84,7 @@
           { "key": "period-choice_label", "sortable": false, "filterable": false },
           { "key": "target", "width": 120 },
           { "key": "approval-choice_label", "sortable": false, "filterable": false },
-          { "key": "is-active", "width": 90 }
+          { "key": "is-active", "header": { "en": "Active", "fa": "فعال" }, "width": 90 }
         ],
         "args": { "id": "indicators.indicator", "newPermission": "indicators.indicator.write" },
         "page": { "permission": "indicators.indicator.read" }

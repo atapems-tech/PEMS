@@ -44,7 +44,7 @@ public sealed class AiReviewShippedTests
             Assert.True(outcome.Ok, outcome.FormError?.ToString());
         }
 
-        var made = Assert.Single(await db.EquipmentTags.AsNoTracking().ToListAsync());
+        var made = Assert.Single(await db.Set<EquipmentTag>().AsNoTracking().ToListAsync());
         Assert.Equal(("P-101A", 7, "A1"), (made.TagNumber, made.EquipmentId, made.Area));
         Assert.All(await db.AIExtractedTags.AsNoTracking().ToListAsync(), t => Assert.Equal(("Approved", (int?)7, (int?)made.TagId), (t.ReviewStatus, t.LinkedEquipmentId, t.CreatedTagId)));
     }
@@ -56,7 +56,7 @@ public sealed class AiReviewShippedTests
     {
         await using var db = await WithTagAsync();
         Assert.False((await Run(db, "ai-tag-approve", ("extractedTagId", tag), ("equipmentId", equipment), ("attachmentId", 1))).Ok);
-        Assert.Empty(await db.EquipmentTags.AsNoTracking().ToListAsync());
+        Assert.Empty(await db.Set<EquipmentTag>().AsNoTracking().ToListAsync());
         Assert.Equal("Draft", (await db.AIExtractedTags.AsNoTracking().SingleAsync()).ReviewStatus);
     }
 
@@ -77,22 +77,22 @@ public sealed class AiReviewShippedTests
     {
         await using var db = Db();
         db.Equipments.Add(new Equipment { EquipmentId = 7, TagNumber = "80-ZSX-1", Name = "Switch", IsActive = true });
-        db.Instruments.Add(new Instrument { InstrumentId = 5, EquipmentId = 7, InstrumentType = "Switch", JunctionBox = "JB-OLD", IsActive = true });
-        db.TableExtractionRows.Add(new TableExtractionRow { TableExtractionRowId = 2, TableExtractionBatchId = 1, TagNumber = "80_ZSX_1", JunctionBox = "JB-1", CableNo = "C-9", IoChannel = "3", SignalClass = null, MatchStatus = "MatchedHasInstrument", MatchedEquipmentId = 7 });
+        db.Set<Instrument>().Add(new Instrument { InstrumentId = 5, EquipmentId = 7, InstrumentType = "Switch", JunctionBox = "JB-OLD", IsActive = true });
+        db.Set<TableExtractionRow>().Add(new TableExtractionRow { TableExtractionRowId = 2, TableExtractionBatchId = 1, TagNumber = "80_ZSX_1", JunctionBox = "JB-1", CableNo = "C-9", IoChannel = "3", SignalClass = null, MatchStatus = "MatchedHasInstrument", MatchedEquipmentId = 7 });
         await db.SaveChangesAsync();
 
         var outcome = await Run(db, "table-extraction-confirm-row", ("rowId", 2), ("equipmentId", 7), ("batchId", 1));
         Assert.True(outcome.Ok, outcome.FormError?.ToString());
 
-        var instrument = await db.Instruments.AsNoTracking().SingleAsync();
+        var instrument = await db.Set<Instrument>().AsNoTracking().SingleAsync();
         Assert.Equal(("JB-OLD", "C-9"), (instrument.JunctionBox, instrument.CableNumber));
-        var point = await db.IOPoints.AsNoTracking().SingleAsync();
+        var point = await db.Set<IOPoint>().AsNoTracking().SingleAsync();
         Assert.Equal((5, "80_ZSX_1", "3"), (point.InstrumentId, point.TagNumber, point.Channel));
-        var row = await db.TableExtractionRows.AsNoTracking().SingleAsync();
+        var row = await db.Set<TableExtractionRow>().AsNoTracking().SingleAsync();
         Assert.Equal(("Confirmed", (int?)5), (row.MatchStatus, row.ResultInstrumentId));
 
         Assert.False((await Run(db, "table-extraction-confirm-row", ("rowId", 2), ("equipmentId", 7), ("batchId", 1))).Ok);
-        Assert.Single(await db.IOPoints.AsNoTracking().ToListAsync());
+        Assert.Single(await db.Set<IOPoint>().AsNoTracking().ToListAsync());
     }
 
     [Fact]
@@ -100,12 +100,12 @@ public sealed class AiReviewShippedTests
     {
         await using var db = Db();
         db.DocumentAttachments.AddRange(new DocumentAttachment { AttachmentId = 1, FileName = "a.pdf", IntakeStage = "PendingManualClassification" }, new DocumentAttachment { AttachmentId = 2, FileName = "letter.pdf" });
-        db.AIDocumentClassifications.AddRange(new AIDocumentClassification { AIDocumentClassificationId = 1, AttachmentId = 1 }, new AIDocumentClassification { AIDocumentClassificationId = 2, AttachmentId = 1 });
+        db.Set<AIDocumentClassification>().AddRange(new AIDocumentClassification { AIDocumentClassificationId = 1, AttachmentId = 1 }, new AIDocumentClassification { AIDocumentClassificationId = 2, AttachmentId = 1 });
         await db.SaveChangesAsync();
 
         Assert.True((await Run(db, "intake-reject", ("attachmentId", 1))).Ok);
         Assert.Equal("Rejected", (await db.DocumentAttachments.AsNoTracking().SingleAsync(a => a.AttachmentId == 1)).IntakeStage);
-        Assert.Equal(new[] { "Draft", "Rejected" }, await db.AIDocumentClassifications.AsNoTracking().OrderBy(c => c.AIDocumentClassificationId).Select(c => c.ReviewStatus).ToArrayAsync());
+        Assert.Equal(new[] { "Draft", "Rejected" }, await db.Set<AIDocumentClassification>().AsNoTracking().OrderBy(c => c.AIDocumentClassificationId).Select(c => c.ReviewStatus).ToArrayAsync());
 
         Assert.False((await Run(db, "intake-reject", ("attachmentId", 2))).Ok);   // a file that is not in the queue
     }
@@ -134,10 +134,9 @@ public sealed class AiReviewShippedTests
             Assert.Equal(new[] { "SystemAdmin" }, payload["roles"]!.AsArray().Select(r => (string?)r));
             Assert.Equal(false, (bool?)payload["parameters"]!["create"]);
         }
-        var seed = (JsonObject)ShippedDefinitions.ContainerPayload("model", "ai.routing-rule")["seed"]!["ai-routing-rules"]!["payload"]!;
-        var text = seed.ToJsonString();
-        Assert.True(ReferenceDataKind.Options(text).OnlyEmpty);
-        var rows = ReferenceDataKind.Rows(text);
+        var text = ShippedDefinitions.Payload("reference-data", "ai-routing-rules").ToJsonString();
+        Assert.True(ReferenceDataPart.Options(text).OnlyEmpty);
+        var rows = ReferenceDataPart.Rows(text);
         Assert.Equal(17, rows.Count);
         Assert.Equal(6, rows.Count(r => r.Values["auto-route"] == "true"));
         Assert.All(rows.Where(r => r.Values["auto-route"] == "true"), r => Assert.Contains(r.Values["target-module"], new[] { "MDR", "VDR" }));   // only a drawing register is filled without a person
@@ -151,9 +150,4 @@ public sealed class AiReviewShippedTests
         Assert.Equal("$userId", (string?)Assert.Single(model["access"]!["rowAccess"]!["rules"]!.AsArray())!["where"]!["owner"]);
         Assert.Equal("$userId", (string?)ShippedDefinitions.Payload("action", "chat-clear")["parameters"]!["where"]!["owner"]);
     }
-
-    [Theory]
-    [InlineData("Admin/RoutingRules")]
-    [InlineData("Admin/RoutingRules/SetRule")]
-    public void The_old_addresses_of_the_routing_rules_lead_to_the_page(string oldAddress) => Assert.Equal("/p/routing-rules", ShippedRouteTable.Resolve(oldAddress));
 }

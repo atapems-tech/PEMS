@@ -4,40 +4,20 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "راهبرد تیمار", "en": "Treatment strategies" },
-  "description": { "fa": "فهرست مقادیر: راهبرد تیمار.", "en": "Value list: Treatment strategies." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "strategy",
-      "titleField": "title",
-      "legacy": { "recordType": "erm-strategy", "columns": { "titleFa": "title-fa", "displayOrder": "display-order" } }
-    },
+    "model": { "module": "erm", "slug": "strategy", "titleField": "title", "options": { "use": "erm.by-code" } },
     "fields": [
       { "slug": "code", "maxLength": 40, "required": true, "unique": true },
       { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
       { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "display-order", "type": "number" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
-    "access": {
-      "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" },
-      "derived": ["read", "create", "edit", "toggle"]
-    },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm.strategy.list": {
         "title": { "fa": "راهبرد تیمار", "en": "Treatment strategies" },
         "buttons": ["new", "edit", "toggle"],
         "columns": ["code", "title", "title-fa", "display-order", "is-active"]
-      }
-    },
-    "sources": {
-      "erm-strategy-options": {
-        "title": { "fa": "گزینه‌های راهبرد تیمار", "en": "Treatment strategies options" },
-        "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "code",
-        "label": "title"
       }
     }
   }

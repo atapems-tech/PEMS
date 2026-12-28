@@ -6,14 +6,13 @@
       "key": "roles-create",
       "kind": "action",
       "parameters": {
-        "defaults": {},
         "entity": "ApplicationRole",
         "map": {
           "description": "Description",
           "displayName": "DisplayName",
           "name": "Name"
         },
-        "redirect": "/Admin/PermissionMatrix#role-{Name}",
+        "redirect": "/p/permission-matrix",
         "required": [
           "Name"
         ],
@@ -47,7 +46,7 @@
               "en": "System roles cannot be deleted.",
               "fa": "نقش‌های سیستمی حذف نمی‌شوند."
             },
-            "when": "row.IsSystemRole or row.Name in ['ContractManager', 'DisciplineEngineer', 'DocumentController', 'EngineeringManager', 'EngineeringSupervisor', 'Finance', 'HSE', 'Legal', 'MaintenanceEngineer', 'QAManager', 'SystemAdmin', 'Viewer']"
+            "when": "row.IsSystemRole or (row.Name in ['ContractManager', 'DisciplineEngineer', 'DocumentController', 'EngineeringManager', 'EngineeringSupervisor', 'Finance', 'HSE', 'Legal', 'MaintenanceEngineer', 'QAManager', 'SystemAdmin', 'Viewer'])"
           }
         ],
         "entity": "ApplicationRole"
@@ -62,42 +61,48 @@
       "key": "roles-grid",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "displayName": "display-name",
+          "id": "id",
+          "isSystemRole": "is-system-role",
+          "sortOrder": "sort-order"
+        },
         "counts": [
           {
-            "entity": "IdentityUserRole",
-            "foreignKey": "RoleId",
-            "name": "users"
+            "name": "users",
+            "parent": "role",
+            "recordType": "core.user-role"
           },
           {
-            "entity": "RolePermissionGrant",
-            "foreignKey": "RoleId",
             "name": "permissions",
+            "parent": "role",
+            "recordType": "core.role-permission-grant",
             "where": {
-              "IsActive": true
+              "is-active": true
             }
           }
         ],
-        "entity": "ApplicationRole",
         "fields": [
-          "Name",
-          "DisplayName",
-          "Description",
-          "Category",
-          "Domain",
-          "IsSystemRole",
-          "SortOrder"
+          "name",
+          "display-name",
+          "description",
+          "category",
+          "domain",
+          "is-system-role",
+          "sort-order"
         ],
+        "recordType": "core.role",
         "search": [
-          "Name",
-          "DisplayName",
-          "Description"
+          "name",
+          "display-name",
+          "description"
         ],
         "sort": [
-          "SortOrder",
-          "Name"
+          "sort-order",
+          "name"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -122,7 +127,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -149,7 +153,6 @@
           "multiple": false,
           "name": "displayName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -186,7 +189,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "pattern": "[A-Za-z][A-Za-z0-9_]*",
           "readOnly": false,
           "reload": false,
@@ -230,7 +232,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -257,7 +258,6 @@
           "multiple": false,
           "name": "displayName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -294,7 +294,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "pattern": "[A-Za-z][A-Za-z0-9_]*",
           "readOnly": false,
           "reload": false,
@@ -347,6 +346,7 @@
                     "en": "Delete this record?",
                     "fa": "این رکورد حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Delete",
@@ -544,7 +544,6 @@
           }
         }
       },
-      "route": "roles",
       "template": "entity-list",
       "title": {
         "en": "Roles",
@@ -663,20 +662,6 @@
         "en": "Roles details",
         "fa": "جزئیات نقش‌ها"
       }
-    },
-    "redirect /Admin/Roles/{*rest}": {
-      "declared": "/p/roles",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/roles",
-      "kind": "redirect",
-      "sample": "/Admin/Roles"
-    },
-    "redirect /roles": {
-      "declared": "/p/roles",
-      "definition": "roles",
-      "goesTo": "/p/roles",
-      "kind": "redirect",
-      "sample": "/roles"
     }
   },
   "appliers": {},
@@ -692,7 +677,8 @@
       "roles-create"
     ],
     "page": [
-      "roles"
+      "roles",
+      "roles-details"
     ]
   },
   "facts": {

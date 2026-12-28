@@ -11,7 +11,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1300 (E2-IC1b of SCRUM-1250), heavy: the cut-over of an EF entity flow on a throwaway SQL Server database (the model table, the old workflow tables, a *StatusHistory table, the
+/// SCRUM-1300 (E2-IC1b of SCRUM-1250), heavy: the cut-over of an EF entity flow on a throwaway SQL Server database (the model table, the old workflow tables, the
 /// admin history, task, candidate and ledger tables). The model table stands in for the adopted dbo table (A7 resolves an adopted model to it through RecordSql). Written now, run with the heavy
 /// tier after R17. Synthetic data only.
 /// </summary>
@@ -33,8 +33,7 @@ public sealed class EntityFlowCutoverSqlTests
           "legacy": { "entity": "DeskMoc", "businessObjectType": "DeskMoc", "workflow": "desk-moc",
             "values": { "PendingRiskAssessment": "pending-risk-assessment", "PendingApproval": "pending-approval", "PendingSeniorApproval": "pending-senior-approval",
                         "Approved": "approved", "Implementing": "implementing", "PendingClosure": "pending-closure", "Closed": "closed", "Rejected": "rejected" },
-            "stages": { "RiskAssessment": "pending-risk-assessment", "Approval": "pending-approval" },
-            "histories": [] } }
+            "stages": { "RiskAssessment": "pending-risk-assessment", "Approval": "pending-approval" } } }
         """;
 
     private const string IsolationModel = """
@@ -48,8 +47,7 @@ public sealed class EntityFlowCutoverSqlTests
             { "slug": "isolate", "from": [ "requested" ], "to": "isolated" },
             { "slug": "verify", "from": [ "isolated" ], "to": "verified" } ],
           "legacy": { "entity": "IsolationPoint",
-            "values": { "Requested": "requested", "Isolated": "isolated", "Verified": "verified", "Deisolated": "deisolated", "Cancelled": "cancelled" },
-            "histories": [ { "table": "IsolationStatusHistories", "key": "IsolationPointId", "from": "FromStatus", "to": "ToStatus", "by": "ChangedById", "at": "ChangedDate", "comment": "Reason" } ] } }
+            "values": { "Requested": "requested", "Isolated": "isolated", "Verified": "verified", "Deisolated": "deisolated", "Cancelled": "cancelled" } } }
         """;
 
     private sealed record People(int Requester, int Manager, int Deputy);
@@ -164,28 +162,17 @@ public sealed class EntityFlowCutoverSqlTests
     }
 
     [Fact]
-    public async Task An_isolation_point_like_fixture_keeps_its_status_history_with_no_instance()
+    public async Task An_isolation_point_like_fixture_has_its_status_with_no_instance()
     {
         await using var sql = await DisposableSqlDatabase.CreateAsync();
         await using var db = sql.NewContext();
-        var p = await SeedAsync(sql, db, ("isolation-point", IsolationModel));
+        await SeedAsync(sql, db, ("isolation-point", IsolationModel));
         var point = await InsertAsync(sql, db, "isolation-point", "Verified");
-        // the history rows point at the model row's id; the fixture has no IsolationPoint entity row
-        await db.Database.ExecuteSqlRawAsync("ALTER TABLE [dbo].[IsolationStatusHistories] NOCHECK CONSTRAINT ALL;");
-        var t0 = new DateTime(2026, 3, 1, 8, 0, 0);
-        await db.Database.ExecuteSqlRawAsync(
-            "INSERT INTO [dbo].[IsolationStatusHistories] ([IsolationPointId], [FromStatus], [ToStatus], [ChangedById], [ChangedDate], [Reason]) VALUES ({0}, N'Requested', N'Isolated', {1}, {2}, N'locked'), ({0}, N'Isolated', N'Verified', {3}, {4}, NULL);",
-            point, p.Manager, t0, p.Deputy, t0.AddHours(1));
-
         var services = Services(db, new PublishedDefinition("workflow", "desk.isolation-point", "core", 1, IsolationFlow, "w1"),
             new PublishedDefinition("model", "desk.isolation-point", "core", 1, IsolationModel, "m1"));
-        var problems = await EntityFlowCutoverRun.ApplyAsync(services, default);
+        Assert.Empty(await EntityFlowCutoverRun.ApplyAsync(services, default));
 
         Assert.Equal(1, await CountAsync(sql, "[desk].[isolation-point] WHERE [id] = @id AND [status] = N'verified'", ("@id", point)));
-        Assert.Equal(1, await CountAsync(sql, "[admin].[workflow-history] WHERE [record] = @id AND [transition] = N'isolate' AND [legacy] = 1 AND [created-by] = N'cut.manager' AND [employee] = @e AND [comment] = N'locked'",
-            ("@id", point), ("@e", p.Manager)));
-        Assert.Equal(1, await CountAsync(sql, "[admin].[workflow-history] WHERE [record] = @id AND [transition] = N'verify' AND [legacy] = 1 AND [created-by] IS NULL AND [employee] = @e", ("@id", point), ("@e", p.Deputy)));
-        Assert.Contains(problems, x => x.Contains("no user", StringComparison.Ordinal));   // the deputy has no user: counted
         Assert.Equal(0, await CountAsync(sql, "[admin].[workflow-task] WHERE [model] = N'isolation-point'"));
     }
 
@@ -231,13 +218,13 @@ public sealed class EntityFlowCutoverSqlTests
         const string step = """
             { "fields": [ { "slug": "order", "type": "lookup", "target": "desk.order", "title": { "fa": "سفارش", "en": "Order" } },
                           { "slug": "state", "type": "text", "maxLength": 20, "title": { "fa": "حالت", "en": "State" } },
-                          { "slug": "assigned-to", "type": "lookup", "target": "entity:Employee", "title": { "fa": "مسئول", "en": "Assigned to" } } ] }
+                          { "slug": "assigned-to", "type": "lookup", "target": "organization.employee", "title": { "fa": "مسئول", "en": "Assigned to" } } ] }
             """;
         const string flow = """
             { "slug": "order", "model": "order",
               "statuses": [ { "slug": "review", "initial": true, "responsible": { "kind": "responsibility", "key": "Desk.Reviewer" } }, { "slug": "blocked" }, { "slug": "done", "final": true } ],
               "transitions": [ { "slug": "finish", "from": [ "review", "blocked" ], "to": "done" } ],
-              "legacy": { "entity": "DeskOrder", "businessObjectType": "DeskOrder", "workflow": "desk-order", "values": { "InReview": "review" }, "stages": {}, "histories": [],
+              "legacy": { "entity": "DeskOrder", "businessObjectType": "DeskOrder", "workflow": "desk-order", "values": { "InReview": "review" }, "stages": {},
                 "unstarted": { "otherwise": "blocked", "assigned": { "model": "desk.order-step", "match": "order", "employee": "assigned-to", "where": { "state": "Active" } } } } }
             """;
         await using var sql = await DisposableSqlDatabase.CreateAsync();
@@ -264,12 +251,8 @@ public sealed class EntityFlowCutoverSqlTests
     {
         await using var sql = await DisposableSqlDatabase.CreateAsync();
         await using var db = sql.NewContext();
-        var p = await SeedAsync(sql, db, ("isolation-point", IsolationModel));
+        await SeedAsync(sql, db, ("isolation-point", IsolationModel));
         var point = await InsertAsync(sql, db, "isolation-point", "Isolated");
-        await db.Database.ExecuteSqlRawAsync("ALTER TABLE [dbo].[IsolationStatusHistories] NOCHECK CONSTRAINT ALL;");
-        await db.Database.ExecuteSqlRawAsync(
-            "INSERT INTO [dbo].[IsolationStatusHistories] ([IsolationPointId], [FromStatus], [ToStatus], [ChangedById], [ChangedDate], [Reason]) VALUES ({0}, N'Requested', N'Isolated', {1}, {2}, NULL);",
-            point, p.Manager, new DateTime(2026, 3, 1, 8, 0, 0));
         var services = Services(db, new PublishedDefinition("workflow", "desk.isolation-point", "core", 1, IsolationFlow, "w1"),
             new PublishedDefinition("model", "desk.isolation-point", "core", 1, IsolationModel, "m1"));
 

@@ -155,7 +155,7 @@ public class RichTextFieldTests
         var form = JsonSerializer.Deserialize<FormDefinition>(RichTextForm, PemsJson.Options)!;
         Assert.Equal(FieldKind.RichText, form.Fields[0].Kind);
         Assert.Contains("\"kind\":\"richText\"", JsonSerializer.Serialize(form, PemsJson.Options));
-        Assert.Empty(new FormDefinitionKind().Validate(RichTextForm, new()));
+        Assert.Empty(new FormDefinitionPart().Validate(RichTextForm, new()));
     }
 
     [Fact]

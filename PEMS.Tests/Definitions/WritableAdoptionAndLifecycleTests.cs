@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -68,9 +69,9 @@ public sealed class WritableAdoptionAndLifecycleTests
         { Values = new Dictionary<string, AdoptedValues> { ["key"] = new("[KpiKey]", new Dictionary<string, string> { ["under-review"] = "UnderReview" }) } });
 
         Assert.Equal(", [ModifiedBy] = @p0", ModelAdoptions.Stamp(type, "@p0"));
-        Assert.False(ModelAdoptions.HasSystem(type, "updatedAtUtc"));
-        Assert.False(ModelAdoptions.HasSystem(type, "createdBy"));
-        Assert.True(ModelAdoptions.HasSystem(type, "createdAtUtc"));
+        Assert.False(ModelAdoptions.HasSystem(type, "updated-at"));
+        Assert.False(ModelAdoptions.HasSystem(type, "created-by"));
+        Assert.True(ModelAdoptions.HasSystem(type, "created-at"));
         Assert.Equal(new (string, object?)[] { ("[KpiKey]", "UnderReview") }, ModelAdoptions.WriteColumns(type, "key", "under-review").ToArray());
         Assert.Equal(("[KpiKey]", (object?)"Other"), ModelAdoptions.WriteColumn(type, "key", "Other"));      // an unlisted value is written as given
         Assert.Equal(("[TargetValue]", (object?)4m), ModelAdoptions.WriteColumn(type, "target", 4m));
@@ -78,7 +79,7 @@ public sealed class WritableAdoptionAndLifecycleTests
         // a model with its own table keeps every stamp
         var own = ModelRecords.Parse("adoptwa", "own", Kpi.Replace("\"adopt\"", "\"adopted-no\"", StringComparison.Ordinal));
         Assert.Equal(", [updated-at] = SYSUTCDATETIME(), [updated-by] = @p1", ModelAdoptions.Stamp(own, "@p1"));
-        Assert.True(ModelAdoptions.HasSystem(own, "createdBy"));
+        Assert.True(ModelAdoptions.HasSystem(own, "created-by"));
     }
 
     [Fact]

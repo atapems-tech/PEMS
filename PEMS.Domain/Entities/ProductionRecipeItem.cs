@@ -2,9 +2,6 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// PPC Stage 1: Line item of a ProductionRecipe / BOM (standard input, co-product, or by-product ratio per BaseOutputQuantity).
-/// </summary>
 public class ProductionRecipeItem : BaseEntity
 {
     public int ProductionRecipeItemId { get; set; }

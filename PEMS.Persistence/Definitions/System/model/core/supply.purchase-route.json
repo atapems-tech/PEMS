@@ -5,24 +5,8 @@
   "version": 1,
   "title": { "fa": "مسیر خرید", "en": "Purchase route" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "purchase-route",
-      "titleField": "code",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "supply-purchase-route",
-        "columns": {
-          "requestReference": "request-reference",
-          "purchaseModelId": "purchase-model",
-          "estimatedValue": "estimated-value",
-          "dealLevel": "deal-level",
-          "sealedOpening": "sealed-opening",
-          "splitSuspected": "split-suspected",
-          "splitNote": "split-note"
-        }
-      }
-    },
+    "model": { "module": "supply", "slug": "purchase-route", "titleField": "code" },
+    "shared": { "count-and-value": [{ "name": "count", "fn": "count" }, { "name": "value", "fn": "sum", "field": "estimated-value" }] },
     "menu": { "in": "sourcing", "order": 2 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "RT-{jyyyy}-{seq:4}" },
@@ -77,31 +61,10 @@
           "key": "supply-purchase-route-grid",
           "title": { "fa": "فهرست مسیر خرید", "en": "Purchase route list" },
           "description": null,
-          "fields": [
-            "code",
-            "request-reference",
-            "subject",
-            "purchase-model",
-            "estimated-value",
-            "deal-level",
-            "sealed-opening",
-            "split-suspected",
-            "buyer",
-            "status",
-            "is-active"
-          ],
+          "fields": ["code", "requestReference", "subject", "purchaseModelId", "estimatedValue", "dealLevel", "sealedOpening", "splitSuspected", "buyer", "status", "isActive"],
           "search": ["code", "request-reference", "subject"],
           "sort": ["-code"],
-          "lookups": { "purchaseModelIdName": "purchase-model.title" },
-          "as": {
-            "requestReference": "request-reference",
-            "purchaseModelId": "purchase-model",
-            "estimatedValue": "estimated-value",
-            "dealLevel": "deal-level",
-            "sealedOpening": "sealed-opening",
-            "splitSuspected": "split-suspected",
-            "isActive": "is-active"
-          }
+          "lookups": { "purchaseModelIdName": "purchase-model.title" }
         }
       },
       "supply-stats-routes-by-level": {
@@ -115,17 +78,11 @@
         ],
         "width": 160,
         "args": { "id": "supply-by-level", "idField": "dealLevel" },
-        "rows": {
-          "description": null,
-          "measures": [{ "name": "count", "fn": "count" }, { "name": "value", "fn": "sum", "field": "estimated-value" }],
-          "groupBy": "deal-level",
-          "as": { "dealLevel": "deal-level" }
-        }
+        "rows": { "description": null, "measures": { "use": "count-and-value" }, "groupBy": "deal-level", "as": ["dealLevel"] }
       }
     },
     "form": {
       "supply-purchase-route": {
-        "description": { "en": "New purchase route / Edit purchase route (one form, create and edit modes)", "fa": "مسیر خرید جدید / ویرایش مسیر خرید (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "مسیر خرید جدید", "en": "New purchase route" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش مسیر خرید", "en": "Edit purchase route" }, "warnOnLeave": true },
@@ -140,12 +97,6 @@
         ]
       }
     },
-    "sources": {
-      "supply-stats-routes": {
-        "title": { "fa": "درخواست‌های مسیردهی‌شده", "en": "Routed requests" },
-        "description": null,
-        "measures": [{ "name": "count", "fn": "count" }, { "name": "value", "fn": "sum", "field": "estimated-value" }]
-      }
-    }
+    "sources": { "supply-stats-routes": { "title": { "fa": "درخواست‌های مسیردهی‌شده", "en": "Routed requests" }, "description": null, "measures": { "use": "count-and-value" } } }
   }
 }

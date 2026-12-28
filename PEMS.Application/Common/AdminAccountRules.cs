@@ -2,10 +2,9 @@ using System.Security.Cryptography;
 
 namespace PEMS.Application.Common;
 
-/// <summary>قواعد خالص بازیابی حساب مدیر توسط مدیر دیگر (SCRUM-354): انقضای رمز موقت و تولید رمز موقتِ تصادفی.</summary>
+/// <summary>قواعد خالص بازیابی حساب مدیر توسط مدیر دیگر: انقضای رمز موقت و تولید رمز موقتِ تصادفی.</summary>
 public static class AdminAccountRules
 {
-    /// <summary>عمر رمز موقت بعد از ریست.</summary>
     public const int TemporaryPasswordLifetimeHours = 24;
 
     public const int TemporaryPasswordLength = 16;
@@ -16,16 +15,11 @@ public static class AdminAccountRules
     private const string Digits = "23456789";
     private const string Symbols = "@#$%&*?!";
 
-    /// <summary>رمز موقت منقضی‌شده: کاربر هنوز باید رمز را عوض کند و مهلت ثبت‌شده گذشته است.</summary>
     public static bool IsTemporaryPasswordExpired(bool mustChangePassword, DateTime? expiresAtUtc, DateTime nowUtc)
         => mustChangePassword && expiresAtUtc.HasValue && expiresAtUtc.Value <= nowUtc;
 
     public static DateTime ExpiryFrom(DateTime nowUtc) => nowUtc.AddHours(TemporaryPasswordLifetimeHours);
 
-    /// <summary>
-    /// رمز موقت تصادفی با منبع رمزنگاری (RandomNumberGenerator). هیچ مقدار ثابت یا مشتق‌شده از کاربر ندارد و حداقل دو حرف از هر دسته
-    /// (بزرگ، کوچک، رقم، نماد) دارد تا با هر سیاست معمول رمز سازگار باشد.
-    /// </summary>
     public static string GenerateTemporaryPassword()
     {
         var chars = new List<char>(TemporaryPasswordLength);

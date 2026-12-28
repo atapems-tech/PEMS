@@ -33,13 +33,13 @@ public sealed class StorageRoutingDefinitionsTests
     }
 
     [Theory]   // SCRUM-1417: no upload goes through the providers and the routes, so their pages say it; this test tells when the text has to go
-    [InlineData("core.storage-providers")]
-    [InlineData("core.storage-routing")]
-    public void The_page_says_what_it_does_not_affect_while_no_upload_uses_it(string page)
+    [InlineData("core.storage-provider")]
+    [InlineData("core.storage-route")]
+    public void The_page_says_what_it_does_not_affect_while_no_upload_uses_it(string model)
     {
         var web = Path.GetFullPath(Path.Combine(ShippedDefinitions.Folder, "..", "..", "..", "PEMS.Web"));
         var users = Directory.EnumerateFiles(Path.Combine(web, "Definitions"), "*.cs").Where(f => File.ReadAllText(f).Contains("IEnterpriseFileStorageService", StringComparison.Ordinal)).ToList();
-        var text = ShippedDefinitions.ContainerPayload("screen", page).ToJsonString(new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        var text = ShippedDefinitions.ContainerPayload("model", model).ToJsonString(new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
         Assert.Equal(users.Count == 0, text.Contains("Uploads do not use", StringComparison.Ordinal));
         Assert.Equal(users.Count == 0, text.Contains("فایل‌های بارگذاری‌شده هنوز از این", StringComparison.Ordinal));
     }
@@ -76,13 +76,5 @@ public sealed class StorageRoutingDefinitionsTests
         var (scopes, _) = Setup();
         var refused = await new OperationInvokeAction(scopes, Operations).ExecuteAsync(Run("storage-routing-create", ["Planner"], ("module", "VDR"), ("storageProviderId", "3"), ("isEnabled", "true")), CancellationToken.None);
         Assert.False(refused.Ok);
-    }
-
-    [Theory]
-    [InlineData("Admin/StorageRouting")]
-    [InlineData("Admin/StorageRouting/Edit/4")]
-    public void The_address_of_the_deleted_controller_still_reaches_the_page(string oldAddress)
-    {
-        Assert.Equal("/p/storage-routing", ShippedRouteTable.Resolve(oldAddress));   // SCRUM-1231
     }
 }

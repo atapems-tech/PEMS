@@ -10,11 +10,19 @@
   },
   "payload": {
     "flow": { "slug": "order", "model": "order" },
+    "shared": {
+      "hold": [
+        { "kind": "set-field", "field": "pre-hold-status" },
+        { "kind": "set-field", "field": "hold-reason" },
+        { "use": "production.event", "with": { "event": "OrderResumed" } }
+      ],
+      "held-event": { "use": "production.event", "with": { "event": "OrderHeld" }, "values": { "details": "record['hold-reason']" } }
+    },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "planned", "title": { "en": "Planned", "fa": "زمان‌بندی‌شده" } },
       { "slug": "released", "title": { "en": "Released", "fa": "آزادشده" } },
-      { "slug": "in-progress", "title": { "en": "InProgress", "fa": "در حال انجام" } },
+      { "slug": "in-progress", "title": { "en": "In progress", "fa": "در حال انجام" } },
       { "slug": "on-hold", "title": { "fa": "معلق", "en": "OnHold" } },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } },
       { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" } },
@@ -28,7 +36,7 @@
         "to": "planned",
         "gate": "edit",
         "inbox": false,
-        "effects": [{ "kind": "create-record", "model": "production.event", "values": { "event-type": "'OrderPlanned'", "employee": "user.employee" } }]
+        "effects": [{ "use": "production.event", "with": { "event": "OrderPlanned" } }]
       },
       {
         "slug": "release",
@@ -37,10 +45,7 @@
         "to": "released",
         "gate": "approve",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "pre-hold-status" },
-          { "kind": "create-record", "model": "production.event", "values": { "event-type": "'OrderReleased'", "employee": "user.employee" } }
-        ]
+        "effects": [{ "kind": "set-field", "field": "pre-hold-status" }, { "use": "production.event", "with": { "event": "OrderReleased" } }]
       },
       {
         "slug": "hold",
@@ -49,14 +54,7 @@
         "to": "on-hold",
         "gate": "hold",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "pre-hold-status", "value": "released" },
-          {
-            "kind": "create-record",
-            "model": "production.event",
-            "values": { "event-type": "'OrderHeld'", "employee": "user.employee", "details": "record['hold-reason']" }
-          }
-        ]
+        "effects": [{ "kind": "set-field", "field": "pre-hold-status", "value": "released" }, { "use": "held-event" }]
       },
       {
         "slug": "hold-running",
@@ -65,14 +63,7 @@
         "to": "on-hold",
         "gate": "hold",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "pre-hold-status", "value": "in-progress" },
-          {
-            "kind": "create-record",
-            "model": "production.event",
-            "values": { "event-type": "'OrderHeld'", "employee": "user.employee", "details": "record['hold-reason']" }
-          }
-        ]
+        "effects": [{ "kind": "set-field", "field": "pre-hold-status", "value": "in-progress" }, { "use": "held-event" }]
       },
       {
         "slug": "resume",
@@ -81,11 +72,7 @@
         "to": "released",
         "gate": "release-hold",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "pre-hold-status" },
-          { "kind": "set-field", "field": "hold-reason" },
-          { "kind": "create-record", "model": "production.event", "values": { "event-type": "'OrderResumed'", "employee": "user.employee" } }
-        ],
+        "effects": { "use": "hold" },
         "condition": "record['pre-hold-status'] == 'released'"
       },
       {
@@ -95,11 +82,7 @@
         "to": "in-progress",
         "gate": "release-hold",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "pre-hold-status" },
-          { "kind": "set-field", "field": "hold-reason" },
-          { "kind": "create-record", "model": "production.event", "values": { "event-type": "'OrderResumed'", "employee": "user.employee" } }
-        ],
+        "effects": { "use": "hold" },
         "condition": "record['pre-hold-status'] == 'in-progress'"
       },
       {
@@ -109,13 +92,7 @@
         "to": "cancelled",
         "gate": "delete",
         "inbox": false,
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "production.event",
-            "values": { "event-type": "'OrderCancelled'", "employee": "user.employee", "details": "record['cancellation-reason']" }
-          }
-        ],
+        "effects": [{ "use": "production.event", "with": { "event": "OrderCancelled" }, "values": { "details": "record['cancellation-reason']" } }],
         "guards": [
           {
             "when": "counts.active > 0",
@@ -131,10 +108,7 @@
         "to": "completed",
         "gate": "approve",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "actual-finish", "value": "now" },
-          { "kind": "create-record", "model": "production.event", "values": { "event-type": "'OrderCompleted'", "employee": "user.employee" } }
-        ],
+        "effects": [{ "kind": "set-field", "field": "actual-finish", "value": "now" }, { "use": "production.event", "with": { "event": "OrderCompleted" } }],
         "guards": [
           {
             "when": "counts.unfinished > 0",
@@ -155,7 +129,7 @@
         "to": "closed",
         "gate": "approve",
         "inbox": false,
-        "effects": [{ "kind": "create-record", "model": "production.event", "values": { "event-type": "'OrderClosed'", "employee": "user.employee" } }]
+        "effects": [{ "use": "production.event", "with": { "event": "OrderClosed" } }]
       },
       {
         "slug": "start",

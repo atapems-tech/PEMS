@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "مدل خرید", "en": "Purchase model" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "purchase-model",
-      "titleField": "title",
-      "legacy": { "recordType": "supply-purchase-model", "columns": { "titleFa": "title-fa", "documentsFa": "documents-fa", "sortOrder": "sort-order" } }
-    },
+    "model": { "module": "supply", "slug": "purchase-model", "titleField": "title" },
     "menu": { "in": "sourcing", "order": 17 },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
@@ -20,31 +15,18 @@
       { "slug": "documents-fa", "title": { "fa": "مدارک لازم (فارسی)", "en": "Required documents (fa)" }, "maxLength": 400 },
       { "slug": "sort-order", "type": "number" }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" }, "derived": "read" },
     "list": {
       "page": "/p/supply-purchase-models",
       "supply-purchase-models": {
+        "use": "supply.code-list",
+        "with": { "page": "supply-purchase-model", "en": "Purchase model", "fa": "مدل خرید" },
         "title": { "fa": "مدل‌های خرید", "en": "Purchase models" },
-        "description": null,
-        "permission": "Supply.View",
         "columns": [{ "key": "code" }, { "key": "title" }, "titleFa", "documents", "documentsFa", { "key": "sortOrder", "width": 160 }, { "key": "isActive", "width": 90 }],
-        "width": 200,
-        "buttons": [{ "key": "edit", "url": "/f/supply-purchase-model/{id}" }, { "key": "toggle", "url": "/a/supply-purchase-model-toggle" }],
-        "buttonsWidth": 240,
-        "args": { "newUrl": "/f/supply-purchase-model", "newLabel": { "fa": "جدید", "en": "New" } },
-        "rows": {
-          "key": "supply-purchase-model-grid",
-          "title": { "fa": "فهرست مدل خرید", "en": "Purchase model list" },
-          "description": null,
-          "search": ["code", "title", "title-fa"],
-          "sort": ["-code"],
-          "as": { "titleFa": "title-fa", "documentsFa": "documents-fa", "sortOrder": "sort-order", "isActive": "is-active" }
-        }
+        "rows": { "search": ["code", "title", "title-fa"], "as": ["titleFa", "documentsFa", "sortOrder", "isActive"] }
       }
     },
     "form": {
       "supply-purchase-model": {
-        "description": { "en": "New purchase model / Edit purchase model (one form, create and edit modes)", "fa": "مدل خرید جدید / ویرایش مدل خرید (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "مدل خرید جدید", "en": "New purchase model" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش مدل خرید", "en": "Edit purchase model" }, "warnOnLeave": true },

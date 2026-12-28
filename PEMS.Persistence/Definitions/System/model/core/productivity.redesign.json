@@ -9,17 +9,7 @@
     "fa": "فرآیندهای نامزد با پنج معیار نمره می‌گیرند؛ بیشترین جمع‌ها پروژه یا بازطراحی می‌شوند."
   },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "redesign",
-      "titleField": "process-name",
-      "legacy": {
-        "recordType": "productivity-redesign",
-        "columns": { "processName": "process-name" },
-        "choices": [{ "column": "decision", "field": "decision-choice", "recordType": "productivity-option", "value": "code" }],
-        "views": [{ "key": "productivity-redesigns", "columns": { "decisionName": "decision-choice", "decision": "decision-choice" } }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "redesign", "titleField": "process-name" },
     "menu": { "in": "productivity", "order": 15, "key": "productivity-redesign", "title": { "en": "Redesign priority", "fa": "اولویت بازطراحی" } },
     "fields": [
       { "slug": "process-name", "maxLength": 200, "required": true },

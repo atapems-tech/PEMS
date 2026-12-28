@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueRequestEquipment",
         "table": { "name": "PartCatalogueRequestEquipment", "key": "RequestEquipmentId" },
-        "same": ["equipment", "equipment-text", "installed-quantity"],
         "columns": { "request": "PartCatalogueRequestId" },
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
@@ -25,8 +24,8 @@
       {
         "slug": "equipment",
         "type": "lookup",
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
+        "target": "assets.equipment",
+        "targetLabel": "tag-number",
         "mustExist": { "message": { "en": "Invalid selection.", "fa": "انتخاب نامعتبر است." } }
       },
       { "slug": "equipment-text", "title": { "fa": "متن تجهیز", "en": "Equipment text" }, "maxLength": 300, "normalize": ["trim", "emptyNull"] },
@@ -53,30 +52,12 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "create", "delete"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "request" }] },
-      "gates": {
-        "edit": {
-          "permission": "PartCatalogue.Create",
-          "where": { "request.requester": "$userEmployee", "request.status": { "in": ["Draft", "Returned"] } },
-          "message": { "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست.", "en": "The request cannot be edited in its current status." }
-        },
-        "create": {
-          "anyOf": [{ "on": "request", "gate": "edit" }],
-          "message": { "en": "The request cannot be edited in its current status.", "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست." }
-        }
-      }
-    },
+    "access": { "use": "part-catalogue.access-while-editable" },
     "list": {
       "pc-request-equipment": {
         "title": { "en": "Part Catalogue request: Equipment", "fa": "درخواست کاتالوگ قطعه: Equipment" },
         "table": "data-grid",
-        "columns": [
-          { "key": "text", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 320 },
-          { "key": "installedQuantity", "header": { "en": "Installed quantity", "fa": "تعداد نصب" }, "width": 130 }
-        ],
+        "columns": [{ "key": "text", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 320 }, { "key": "installedQuantity", "width": 130 }],
         "buttons": [
           {
             "key": "remove",
@@ -90,12 +71,11 @@
         "args": { "id": "equipment", "texts": { "empty": { "en": "No equipment lines.", "fa": "ردیف تجهیزی وجود ندارد." } } },
         "rows": {
           "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-          "fields": ["installed-quantity", { "name": "equipment", "hidden": true }, { "name": "equipment-text", "hidden": true }],
+          "fields": ["installedQuantity", { "name": "equipment", "hidden": true }, { "name": "equipment-text", "hidden": true }],
           "where": { "request": "param:id" },
           "sort": ["id"],
-          "lookups": { "tag": "equipment.{TagNumber} - {Name}" },
-          "computed": [{ "name": "text", "expression": "if(row.equipment != null, row.tag, row['equipment-text'])" }, { "name": "canRemove", "gate": "edit" }],
-          "as": { "installedQuantity": "installed-quantity" }
+          "lookups": { "tag": "equipment.{tag-number} - {name}" },
+          "computed": [{ "name": "text", "expression": "if(row.equipment != null, row.tag, row['equipment-text'])" }, { "name": "canRemove", "gate": "edit" }]
         },
         "actions": {
           "pc-request-remove-equipment": {
@@ -145,13 +125,15 @@
             {
               "as": "line",
               "handler": "record.create",
-              "parameters": { "gate": "create", "map": { "request": "request", "equipment": "equipment", "text": "equipment-text", "quantity": "installed-quantity" } },
-              "values": { "id": "literal:", "request": "field:id", "equipment": "step:v.equipment", "text": "step:v.text", "quantity": "step:v.quantity" }
+              "id": "literal:",
+              "gate": "create",
+              "map": ["request", "equipment", { "text": "equipment-text", "quantity": "installed-quantity" }],
+              "values": { "step:v": ["equipment", "text", "quantity"], "request": "field:id" }
             }
           ]
         },
         "fields": [
-          { "field": "request", "name": "id", "kind": "number", "hidden": true, "optionsFrom": null },
+          { "field": "request", "name": "id", "kind": "number", "hidden": true },
           { "field": "equipment", "searchSource": "Equipment" },
           {
             "name": "equipmentText",

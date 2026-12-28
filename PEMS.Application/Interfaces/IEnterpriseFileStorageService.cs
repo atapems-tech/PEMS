@@ -2,8 +2,8 @@ using PEMS.Application.DTOs;
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>File storage over several providers: a module knows which file, not where it lies. It stands beside IFileStorageService, which the older controllers keep using.
-/// The physical path is always generated, {Module}/{Year}/{EntityId?}/{Guid}{Ext}, never taken from the file name the user sent.</summary>
+/// <summary>File storage over several providers: a module knows which file, not where it lies. The physical path is always generated,
+/// {Module}/{Year}/{EntityId?}/{Guid}{Ext}, never taken from the file name the user sent.</summary>
 public interface IEnterpriseFileStorageService
 {
     Task<EnterpriseStorageResultDto> SaveAsync(

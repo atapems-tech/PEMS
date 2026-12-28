@@ -66,7 +66,7 @@ public sealed class ScreenFieldsTests
 
         // the workbench refuses to publish a screen that names a field its model does not have
         Assert.True((await service.CreateAsync(new CreateDefinition("screen", "shop.order.list", "core", """{"en":"List","fa":"فهرست"}""", null,
-            """{ "purpose": "list", "fields": [ "code", "total" ] }""", "first"), User)).Success);
+            """{ "screen": { "purpose": "list", "fields": [ "code", "total" ] } }""", "first"), User)).Success);
         var published = await workbench.PublishAsync("core:screen:shop.order.list", User);
         Assert.False(published.Success);
         Assert.Contains("'total' is not a field of the model shop.order", published.Error);

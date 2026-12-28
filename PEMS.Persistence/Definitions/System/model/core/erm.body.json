@@ -6,15 +6,7 @@
   "title": { "fa": "ارکان حاکمیتی", "en": "Governance bodies" },
   "description": { "fa": "کمیته و کارگروه‌های ریسک؛ جلسات آن‌ها با رکورد جلسه ثبت می‌شود.", "en": "Risk committee and working groups; their meetings use the Meeting record." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "body",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "erm-body",
-        "columns": { "titleFa": "title-fa", "chairRole": "chair-role", "chairRoleFa": "chair-role-fa", "meetingsPerYear": "meetings-per-year", "documentRef": "document-ref" }
-      }
-    },
+    "model": { "module": "erm", "slug": "body", "titleField": "title" },
     "menu": { "in": "erm", "order": 13, "key": "erm-body-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "required": true },
@@ -26,34 +18,21 @@
       { "slug": "document-ref", "maxLength": 100, "title": { "fa": "منشور یا دستورالعمل", "en": "Charter or instruction" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" }, "derived": "read" },
     "list": {
       "erm-body": {
-        "columns": [{ "key": "code" }, { "key": "title", "width": 280 }, "chairRole", "meetingsPerYear", "isActive"],
+        "columns": ["code", { "key": "title", "width": 280 }, "chairRole", "meetingsPerYear", "isActive"],
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "جدید: ارکان حاکمیتی", "en": "New: Governance bodies" },
         "rows": {
           "title": { "fa": "فهرست ارکان حاکمیتی", "en": "Governance bodies list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["code", "title", "chair-role", "title-fa"],
           "sort": ["code"],
-          "as": {
-            "titleFa": "title-fa",
-            "chairRole": "chair-role",
-            "chairRoleFa": "chair-role-fa",
-            "meetingsPerYear": "meetings-per-year",
-            "documentRef": "document-ref",
-            "isActive": "is-active"
-          }
+          "as": ["titleFa", "chairRole", "chairRoleFa", "meetingsPerYear", "documentRef", "isActive"]
         }
       }
     },
     "form": {
       "erm-body": {
-        "description": {
-          "en": "New: Governance bodies / Edit: Governance bodies (one form, create and edit modes)",
-          "fa": "جدید: ارکان حاکمیتی / ویرایش: ارکان حاکمیتی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: ارکان حاکمیتی", "en": "New: Governance bodies" } },
@@ -64,7 +43,6 @@
     "detail": {
       "erm-body-details": {
         "title": { "fa": "جزئیات ارکان حاکمیتی", "en": "Governance bodies: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {
@@ -83,7 +61,7 @@
             { "id": "body-meeting", "component": "def:erm-body-meeting-grid", "inputs": { "asked": "?f.bodyId={{params.id|url}}" } },
             {
               "id": "body-meeting-new",
-              "blocks": [{ "href": "/f/erm-body-meeting?bodyId={{params.id|url}}", "text": { "fa": "جدید: جلسات ارکان", "en": "New: Body meetings" } }]
+              "blocks": [{ "href": "/f/erm-body-meeting?body={{params.id|url}}", "text": { "fa": "جدید: جلسات ارکان", "en": "New: Body meetings" } }]
             }
           ]
         }

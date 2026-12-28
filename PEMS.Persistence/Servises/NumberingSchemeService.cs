@@ -7,14 +7,11 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// SCRUM-40: مدیریت الگوهای شماره‌گذاری اسناد تدارکات. تخصیص خود شماره در NumberingService است؛ این‌جا فقط الگو ذخیره، اعتبارسنجی
-/// و پیش‌نمایش می‌شود (پیش‌نمایش شمارنده را مصرف نمی‌کند).
-/// </summary>
+/// <summary>مدیریت الگوهای شماره‌گذاری اسناد تدارکات. تخصیص خود شماره در NumberingService است؛ این‌جا فقط الگو ذخیره، اعتبارسنجی و پیش‌نمایش می‌شود
+/// (پیش‌نمایش شمارنده را مصرف نمی‌کند).</summary>
 public sealed class NumberingSchemeService(PEMSDbContext db, IDefinitionStore definitions, TimeProvider? clock = null) : INumberingSchemeService
 {
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
-    /// <summary>The document types that can be configured and the first pattern of each: <c>settings.numberingTypes</c> of the modules.</summary>
     private Task<IReadOnlyDictionary<string, string>> TypesAsync() => ModuleSettings.MapAsync(definitions, ModuleSettings.NumberingTypes);
 
     public async Task<IReadOnlyList<NumberingSchemeView>> GetAllAsync()

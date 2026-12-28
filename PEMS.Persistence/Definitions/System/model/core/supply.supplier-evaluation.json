@@ -5,29 +5,7 @@
   "version": 1,
   "title": { "fa": "ارزیابی عملکرد تأمین‌کننده", "en": "Supplier performance evaluation" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "supplier-evaluation",
-      "titleField": "code",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "supply-supplier-evaluation",
-        "columns": {
-          "vendorId": "vendor-id",
-          "purchaseOrderId": "purchase-order-id",
-          "kindId": "kind",
-          "evaluationDate": "evaluation-date",
-          "qualityScore": "quality-score",
-          "deliveryScore": "delivery-score",
-          "commercialScore": "commercial-score",
-          "serviceScore": "service-score",
-          "documentationScore": "documentation-score",
-          "hseScore": "hse-score",
-          "surveyScore": "survey-score",
-          "totalScore": "total-score"
-        }
-      }
-    },
+    "model": { "module": "supply", "slug": "supplier-evaluation", "titleField": "code" },
     "menu": { "in": "sourcing", "order": 8 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "SE-{jyyyy}-{seq:4}" },
@@ -91,11 +69,14 @@
         "max": 100
       },
       {
+        "let": {
+          "supply": "values['quality-score'] * settings['quality-weight'] + values['delivery-score'] * settings['delivery-weight'] + values['commercial-score'] * settings['commercial-weight']"
+        },
         "precision": 5,
         "slug": "total-score",
         "type": "decimal",
         "title": { "fa": "امتیاز وزنی", "en": "Weighted score" },
-        "formula": "values['quality-score'] * settings['quality-weight'] + values['delivery-score'] * settings['delivery-weight'] + values['commercial-score'] * settings['commercial-weight'] + values['service-score'] * settings['service-weight'] + values['documentation-score'] * settings['documentation-weight'] + values['hse-score'] * settings['hse-weight']",
+        "formula": "let.supply + values['service-score'] * settings['service-weight'] + values['documentation-score'] * settings['documentation-weight'] + values['hse-score'] * settings['hse-weight']",
         "settings": "supply.settings"
       },
       {
@@ -145,41 +126,26 @@
           "description": null,
           "fields": [
             "code",
-            "vendor-id",
-            "purchase-order-id",
-            "kind",
-            "evaluation-date",
+            "vendorId",
+            "purchaseOrderId",
+            "kindId",
+            "evaluationDate",
             "evaluator",
-            "quality-score",
-            "delivery-score",
-            "commercial-score",
-            "service-score",
-            "documentation-score",
-            "hse-score",
-            "survey-score",
-            "total-score",
+            "qualityScore",
+            "deliveryScore",
+            "commercialScore",
+            "serviceScore",
+            "documentationScore",
+            "hseScore",
+            "surveyScore",
+            "totalScore",
             "band",
             "status",
-            "is-active"
+            "isActive"
           ],
           "search": ["code", "band"],
           "sort": ["-code"],
-          "lookups": { "kindIdName": "kind.title" },
-          "as": {
-            "vendorId": "vendor-id",
-            "purchaseOrderId": "purchase-order-id",
-            "kindId": "kind",
-            "evaluationDate": "evaluation-date",
-            "qualityScore": "quality-score",
-            "deliveryScore": "delivery-score",
-            "commercialScore": "commercial-score",
-            "serviceScore": "service-score",
-            "documentationScore": "documentation-score",
-            "hseScore": "hse-score",
-            "surveyScore": "survey-score",
-            "totalScore": "total-score",
-            "isActive": "is-active"
-          }
+          "lookups": { "kindIdName": "kind.title" }
         }
       },
       "supply-stats-evaluations-by-level": {
@@ -194,10 +160,6 @@
     },
     "form": {
       "supply-supplier-evaluation": {
-        "description": {
-          "en": "New supplier performance evaluation / Edit supplier performance evaluation (one form, create and edit modes)",
-          "fa": "ارزیابی عملکرد تأمین‌کننده جدید / ویرایش ارزیابی عملکرد تأمین‌کننده (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "ارزیابی عملکرد تأمین‌کننده جدید", "en": "New supplier performance evaluation" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش ارزیابی عملکرد تأمین‌کننده", "en": "Edit supplier performance evaluation" }, "warnOnLeave": true },

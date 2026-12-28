@@ -2,19 +2,16 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.UI.Abstractions;
 
-/// <summary>
-/// SCRUM-1217 (guideline 10 section 0.4a): sorts a component's options into <b>settings</b> (how a rendered component looks and behaves: fixed
-/// values, never text) and <b>inputs</b> (what it shows: texts, values, items, bindings, state). The sorting is data, <c>component-settings.json</c>
-/// next to this file (an embedded resource), read the same way by tools/definitions/split_settings_inputs.py. A definition writes a rendered component as
-/// <c>{ "component": "button", "settings": { ... }, "inputs": { ... } }</c>.
-/// </summary>
+/// <summary>Sorts a component's options into <b>settings</b> (how a rendered component looks and behaves: fixed values, never text) and <b>inputs</b> (what it
+/// shows: texts, values, items, bindings, state).</summary>
 public static class ComponentSettings
 {
     public const string SettingsKey = "settings";
     public const string InputsKey = "inputs";
     public const string Css = "css";
 
-    private static readonly (HashSet<string> Shared, HashSet<string> Names, Dictionary<string, (HashSet<string> Settings, HashSet<string> Inputs)> Components) Data = Load();
+    private static readonly (HashSet<string> Shared, HashSet<string> Names,
+        Dictionary<string, (HashSet<string> Settings, HashSet<string> Inputs)> Components) Data = Load();
 
     /// <summary>The three settings every component has: variant, size and css.</summary>
     public static IReadOnlyCollection<string> Shared => Data.Shared;
@@ -30,7 +27,8 @@ public static class ComponentSettings
         return Data.Shared.Contains(option) || Data.Names.Contains(option);
     }
 
-    /// <summary>The options of a rendered component as one object for the component: its settings, then its inputs (a copy; the instance is not changed).</summary>
+    /// <summary>The options of a rendered component as one object for the component: its settings, then its inputs (a copy; the instance is not
+    /// changed).</summary>
     public static JsonObject Options(JsonObject instance)
     {
         var all = new JsonObject();
@@ -43,11 +41,8 @@ public static class ComponentSettings
     /// <summary>The prefix of a component-definition reference (<c>def:key</c>): its options are the template's arguments, all inputs.</summary>
     public const string DefinitionRefPrefix = "def:";
 
-    /// <summary>
-    /// Converts every rendered component under the node from the old one-list form <c>"options": { ... }</c> to <c>"settings"</c> and
-    /// <c>"inputs"</c>, in the place the options had; an empty group is left out. A rendered component is an object with a text
-    /// <c>component</c>. Returns how many were converted; an already converted definition gives 0.
-    /// </summary>
+    /// <summary>Converts every rendered component under the node from the old one-list form <c>"options": {... }</c> to <c>"settings"</c> and <c>"inputs"</c>,
+    /// in the place the options had; an empty group is left out.</summary>
     public static int Split(JsonNode? node)
     {
         var count = 0;

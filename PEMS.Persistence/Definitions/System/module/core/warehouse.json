@@ -4,81 +4,199 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Warehouse", "fa": "انبار" },
-  "description": {
-    "en": "The definitions of warehouse, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های انبار، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
-  },
   "payload": {
-    "module": { "slug": "warehouse" },
-    "contents": {
-      "models": [
-        "warehouse.import-batch",
-        "warehouse.import-row",
-        "warehouse.irn",
-        "warehouse.irn-disposition",
-        "warehouse.irn-history",
-        "warehouse.irn-line",
-        "warehouse.material-category",
-        "warehouse.material-item",
-        "warehouse.movement",
-        "warehouse.order-line",
-        "warehouse.reservation",
-        "warehouse.spare-part",
-        "warehouse.stock",
-        "warehouse.storage-location",
-        "warehouse.store-requisition",
-        "warehouse.store-requisition-history",
-        "warehouse.store-requisition-line",
-        "warehouse.unit",
-        "warehouse.warehouse"
+    "module": { "slug": "warehouse", "enabled": true },
+    "shared": {
+      "lines-of-intake": {
+        "from": "needs",
+        "join": {
+          "item": { "set": "materials", "on": "row.item" },
+          "unit": { "set": "units", "on": "coalesce(row.uom, item.uom)" },
+          "got": { "set": "supplies", "on": { "need": "row.id" } }
+        },
+        "add": {
+          "workOrderMaterialId": "row.id",
+          "stock": "row.supply == 'Stock'",
+          "material": "coalesce(item.code, '') + ' - ' + coalesce(item.description, '')",
+          "sourcedQuantity": "coalesce(got.quantity, 0)",
+          "unsourced": "row.stock ? max(0, row.quantity - row.sourcedQuantity) : 0",
+          "required": "trim(text(row.quantity) + ' ' + coalesce(unit.name, ''))",
+          "sourced": "row.stock ? text(row.sourcedQuantity) : '-'",
+          "requisitions": "coalesce(got.full, '')",
+          "requisitionNumbers": "coalesce(got.short, '')",
+          "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
+          "intakeOpen": "sets.intake.size > 0"
+        }
+      },
+      "toggle": {
+        "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+        "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+        "handler": "record.toggle",
+        "parameters": { "permission": "InventoryMasterData.Edit" }
+      },
+      "material": {
+        "slug": "material-item",
+        "type": "lookup",
+        "title": { "fa": "متریال", "en": "Material" },
+        "target": "supply.material-part",
+        "targetLabel": "{material-code} - {description}",
+        "labelWith": "model",
+        "required": true
+      },
+      "read-of-a-material": [
+        { "permission": "IRN.Create", "fields": ["material-code", "description", "is-stock-item", "is-active"] },
+        { "permission": "JobPlan.View", "fields": ["material-code", "description", "is-stock-item", "is-active"] },
+        { "permission": "Production.View", "fields": ["material-code", "description", "is-active"] },
+        { "permission": "StoreRequisition.View", "fields": ["material-code", "description", "is-stock-item", "is-active"] },
+        { "permission": "MrsImport.View", "fields": ["material-code"] },
+        { "permission": "WorkOrder.View", "fields": ["material-code", "description", "is-stock-item", "is-active"] }
       ],
-      "flows": ["warehouse.irn", "warehouse.irn-hold-resolution", "warehouse.store-requisition", "warehouse.warehouse-intake"],
-      "screens": ["core.inventory", "core.inventory-master-data"]
+      "intake-of-an-order": {
+        "orders": { "model": "work.work-order", "fields": { "id": "id", "number": "work-order-number", "status": "status" }, "where": { "id": "param:id", "is-active": true } },
+        "needs": {
+          "model": "work.work-order-material",
+          "fields": { "id": "id", "order": "work-order", "item": "material-item", "uom": "uom", "supply": "supply-code", "quantity": "required-quantity" },
+          "by": { "field": "work-order", "set": "orders", "column": "id" },
+          "sort": ["id"]
+        },
+        "materials": {
+          "model": "warehouse.material-item",
+          "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
+          "by": { "field": "id", "set": "needs", "column": "item" }
+        },
+        "units": { "model": "warehouse.unit", "fields": { "id": "id", "name": "name" } },
+        "linked": {
+          "model": "warehouse.store-requisition-line",
+          "fields": { "id": "id", "requisition": "store-requisition", "need": "work-order-material", "requested": "requested-quantity", "approved": "approved-quantity" },
+          "where": { "is-active": true },
+          "by": { "field": "work-order-material", "set": "needs", "column": "id" }
+        },
+        "requisitions": {
+          "model": "warehouse.store-requisition",
+          "fields": { "id": "id", "number": "requisition-number", "state": "state", "warehouse": "warehouse" },
+          "where": { "is-active": true, "state": { "notIn": ["rejected", "cancelled"] } },
+          "by": { "field": "id", "set": "linked", "column": "requisition" }
+        },
+        "sites": { "model": "warehouse.warehouse", "fields": { "id": "id", "code": "code" } },
+        "supplies": {
+          "from": "linked",
+          "join": { "head": { "set": "requisitions", "on": "row.requisition" }, "site": { "set": "sites", "on": "head.warehouse" } },
+          "when": "not isEmpty(head)",
+          "add": {
+            "let": {
+              "state": "pick(head.state, 'draft', 'Draft', 'submitted', 'Submitted', 'approved', 'Approved', 'reserved', 'Reserved', 'partially-issued', 'PartiallyIssued', 'issued', 'Issued', 'Closed')"
+            },
+            "quantity": "coalesce(row.approved, row.requested)",
+            "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + let.state + ' · ' + text(row.quantity)",
+            "short": "head.number + ' (' + coalesce(site.code, '') + ')'"
+          },
+          "sort": ["id"],
+          "group": {
+            "by": ["need"],
+            "measures": { "quantity": "sum", "full": { "fn": "join", "expr": "row.full", "separator": "; " }, "short": { "fn": "join", "expr": "row.short", "separator": ", " } }
+          }
+        },
+        "intake": {
+          "model": "admin.workflow-task",
+          "fields": { "id": "id", "status": "status" },
+          "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:id", "status": { "notIn": ["completed", "cancelled"] }, "closed-at": { "null": true } },
+          "limit": 1
+        }
+      },
+      "storage-location": {
+        "slug": "storage-location",
+        "type": "lookup",
+        "title": { "fa": "محل نگهداری", "en": "Storage location" },
+        "target": "warehouse.storage-location",
+        "targetLabel": "code",
+        "labelWith": "model"
+      },
+      "history-rows": {
+        "fields": ["id", "changed-date", "from-status", "to-status", "reason", { "name": "changed-by", "hidden": true }],
+        "sort": ["-changed-date"],
+        "lookups": [{ "name": "by", "field": "changed-by", "label": "{first-name} {last-name}" }],
+        "as": { "date": "changed-date", "from": "from-status", "to": "to-status" }
+      },
+      "master-entity": {
+        "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
+        "fields": { "Code": "read-write", "Name": "read-write", "IsActive": "read-write", "CreatedDate": "read-write" }
+      },
+      "master-form": {
+        "warnOnLeave": true,
+        "create": { "openIn": "dialog", "submitLabel": { "en": "Create", "fa": "ایجاد" }, "save": { "redirect": "/p/{page}", "handler": "record.create", "gate": "create" } },
+        "edit": { "save": { "redirect": "/p/{page}", "handler": "record.update", "parameters": { "permission": "InventoryMasterData.Edit", "required": ["name"] } } },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." }
+      },
+      "status-history": {
+        "kind": "create-record",
+        "model": "{history}",
+        "field": "{of}",
+        "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()" }
+      }
+    },
+    "access": {
+      "master-data": {
+        "models": ["warehouse.material-category", "warehouse.storage-location", "warehouse.unit", "warehouse.warehouse"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "none",
+        "gates": { "create": { "permission": "InventoryMasterData.Create" }, "edit": { "permission": "InventoryMasterData.Edit" } }
+      },
+      "replenishment": {
+        "models": ["warehouse.replenishment-history", "warehouse.replenishment-run", "warehouse.replenishment-source"],
+        "everyone": ["read", "create", "edit", "steps"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "ReplenishmentRecommendation.View" }] }
+      },
+      "requisition-lines": {
+        "models": ["warehouse.reservation", "warehouse.store-requisition-history", "warehouse.store-requisition-line"],
+        "everyone": ["read", "create", "edit", "steps"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "StoreRequisition.View" }] }
+      }
     },
     "seed": {
       "warehouse-warehouses": {
-        "version": 1,
         "title": { "en": "Warehouses", "fa": "انبارها" },
         "payload": {
           "list": "warehouse-warehouses",
           "owner": "application",
           "table": { "entity": "Warehouse", "key": "Code", "addOnly": true },
+          "columns": ["key", "name"],
           "rows": [
-            { "key": "WH-EL", "values": { "name": "انبار الکتریکال" } },
-            { "key": "WH-CH", "values": { "name": "انبار شیمیایی" } },
-            { "key": "WH-HV", "values": { "name": "انبار عایق/HV" } },
-            { "key": "WH-SF", "values": { "name": "انبار ایمنی" } },
-            { "key": "WH-TANK", "values": { "name": "انبار تانک" } },
-            { "key": "WH-ME", "values": { "name": "انبار مکانیکال" } },
-            { "key": "WH-GEN", "values": { "name": "انبار عمومی" } },
-            { "key": "WH-CV", "values": { "name": "انبار سیویل" } },
-            { "key": "WH-IN", "values": { "name": "انبار ابزار دقیق" } }
+            ["WH-EL", "انبار الکتریکال"],
+            ["WH-CH", "انبار شیمیایی"],
+            ["WH-HV", "انبار عایق/HV"],
+            ["WH-SF", "انبار ایمنی"],
+            ["WH-TANK", "انبار تانک"],
+            ["WH-ME", "انبار مکانیکال"],
+            ["WH-GEN", "انبار عمومی"],
+            ["WH-CV", "انبار سیویل"],
+            ["WH-IN", "انبار ابزار دقیق"]
           ]
         }
       },
       "warehouse-material-categories": {
-        "version": 1,
         "title": { "en": "Material categories", "fa": "دسته‌بندی‌های کالا" },
         "payload": {
           "list": "warehouse-material-categories",
           "owner": "platform",
           "table": { "entity": "MaterialCategory", "key": "Code", "addOnly": true },
+          "columns": ["key", "name"],
           "rows": [
-            { "key": "MECH", "values": { "name": "Mechanical" } },
-            { "key": "ELEC", "values": { "name": "Electrical" } },
-            { "key": "INST", "values": { "name": "Instrumentation" } },
-            { "key": "SAFT", "values": { "name": "Safety" } },
-            { "key": "CHEM", "values": { "name": "Chemical" } },
-            { "key": "CIVL", "values": { "name": "Civil" } },
-            { "key": "GEN", "values": { "name": "General" } },
-            { "key": "TANK", "values": { "name": "Tank & Storage" } }
+            ["MECH", "Mechanical"],
+            ["ELEC", "Electrical"],
+            ["INST", "Instrumentation"],
+            ["SAFT", "Safety"],
+            ["CHEM", "Chemical"],
+            ["CIVL", "Civil"],
+            ["GEN", "General"],
+            ["TANK", "Tank & Storage"]
           ]
         }
       }
     },
     "permissions": {
       "warehouse-access": {
-        "version": 1,
         "title": { "fa": "دسترسی پیش‌فرض انبار", "en": "Warehouse default access" },
         "description": {
           "fa": "مدیر انبار محاسبه‌ی تأمین را اجرا می‌کند و توصیه‌ها را رد یا بازگشایی می‌کند. فقط برای نقشی که در این ماژول ردیفی ندارد افزوده می‌شود.",
@@ -86,134 +204,67 @@
         },
         "payload": {
           "module": "Warehouse",
-          "matrix": [
-            { "role": "WH.Manager", "module": "ReplenishmentRecommendation", "create": true, "edit": true },
-            { "role": "MaintenanceEngineer", "module": "IRN", "create": true },
-            { "role": "EngineeringManager", "module": "IRN", "create": true },
-            { "role": "Viewer", "module": "IRN" },
-            { "role": "QAManager", "module": "IRN", "edit": true, "approve": true },
-            { "role": "MaintenanceEngineer", "module": "MaterialItem", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "MaterialItem", "create": true, "edit": true },
-            { "role": "EngineeringManager", "module": "MaterialItem", "create": true, "edit": true },
-            { "role": "Viewer", "module": "MaterialItem" },
-            { "role": "MaintenanceEngineer", "module": "StoreRequisition", "only": "new-module", "create": true },
-            { "role": "EngineeringSupervisor", "module": "StoreRequisition", "only": "new-module", "create": true, "approve": true },
-            { "role": "EngineeringManager", "module": "StoreRequisition", "only": "new-module", "create": true, "delete": true, "approve": true },
-            { "role": "Viewer", "module": "StoreRequisition", "only": "new-module" },
-            { "role": "MaintenanceEngineer", "module": "InventoryMasterData", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "InventoryMasterData", "create": true, "edit": true },
-            { "role": "EngineeringManager", "module": "InventoryMasterData", "create": true, "edit": true },
-            { "role": "Viewer", "module": "InventoryMasterData" }
-          ],
-          "actions": [
-            { "module": "StoreRequisition", "flag": "view", "actions": ["View"] },
-            { "module": "StoreRequisition", "flag": "create", "actions": ["Create", "Submit"] },
+          "resources": ["IRN", "InventoryMasterData", "MaterialItem", "ReplenishmentRecommendation", "StoreRequisition"],
+          "grants": [
+            { "roles": ["QAManager"], "permissions": ["IRN.Approve", "IRN.Edit"] },
+            { "permission": "IRN.Create", "roles": ["EngineeringManager", "MaintenanceEngineer"] },
+            { "permission": "IRN.View", "roles": ["EngineeringManager", "MaintenanceEngineer", "QAManager", "Viewer"] },
             {
-              "module": "StoreRequisition",
-              "flag": "approve",
-              "actions": ["Approve", "Reject", "SetApprovedQuantity", "Reserve", "Issue", "Close", "CloseShort", "Cancel"]
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"],
+              "permissions": ["InventoryMasterData.Create", "InventoryMasterData.Edit", "MaterialItem.Create", "MaterialItem.Edit"]
             },
             {
-              "module": "StoreRequisition",
-              "roles": ["WH.Manager"],
-              "actions": ["View", "Create", "Submit", "Approve", "Reject", "SetApprovedQuantity", "Reserve", "Issue", "Close", "CloseShort", "Cancel"]
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer"],
+              "permissions": ["InventoryMasterData.View", "MaterialItem.View"]
             },
-            { "module": "StoreRequisition", "roles": ["WH.Storekeeper"], "actions": ["View", "Create", "Submit", "Reserve", "Issue", "Close"] }
+            { "roles": ["WH.Manager"], "permissions": ["ReplenishmentRecommendation.Create", "ReplenishmentRecommendation.Edit", "ReplenishmentRecommendation.View"] },
+            {
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "WH.Manager"],
+              "permissions": ["StoreRequisition.Approve", "StoreRequisition.Cancel", "StoreRequisition.CloseShort", "StoreRequisition.Reject", "StoreRequisition.SetApprovedQuantity"]
+            },
+            {
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "WH.Manager", "WH.Storekeeper"],
+              "permissions": ["StoreRequisition.Close", "StoreRequisition.Issue", "StoreRequisition.Reserve"]
+            },
+            {
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "WH.Manager", "WH.Storekeeper"],
+              "permissions": ["StoreRequisition.Create", "StoreRequisition.Submit"]
+            },
+            { "permission": "StoreRequisition.Delete", "roles": ["EngineeringManager"] },
+            {
+              "permission": "StoreRequisition.View",
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer", "WH.Manager", "WH.Storekeeper"]
+            }
           ]
         }
       },
       "warehouse-role-defaults": {
-        "version": 1,
         "title": { "en": "Access of a new warehouse role", "fa": "دسترسی نقش تازه‌ی انبار" },
         "payload": {
           "module": "Warehouse",
-          "matrix": [
-            { "role": "WH.Manager", "module": "IRN", "only": "new-role", "edit": true },
-            { "role": "WH.Storekeeper", "module": "IRN", "only": "new-role", "create": true, "edit": true },
-            { "role": "PRC.Buyer", "module": "IRN", "only": "new-role" },
-            { "role": "WH.Manager", "module": "MaterialItem", "only": "new-role", "edit": true },
-            { "role": "WH.Storekeeper", "module": "MaterialItem", "only": "new-role", "create": true, "edit": true },
-            { "role": "WH.Manager", "module": "StoreRequisition", "only": "new-role", "approve": true },
-            { "role": "WH.Storekeeper", "module": "StoreRequisition", "only": "new-role", "create": true, "edit": true },
-            { "role": "WH.Manager", "module": "InventoryMasterData", "only": "new-role", "edit": true },
-            { "role": "WH.Storekeeper", "module": "InventoryMasterData", "only": "new-role", "create": true, "edit": true }
+          "resources": ["IRN", "InventoryMasterData", "MaterialItem", "StoreRequisition"],
+          "grants": [
+            {
+              "roles": ["WH.Storekeeper"],
+              "permissions": ["IRN.Create", "InventoryMasterData.Create", "MaterialItem.Create", "StoreRequisition.Create", "StoreRequisition.Edit"]
+            },
+            {
+              "roles": ["WH.Manager", "WH.Storekeeper"],
+              "permissions": ["IRN.Edit", "InventoryMasterData.Edit", "InventoryMasterData.View", "MaterialItem.Edit", "MaterialItem.View", "StoreRequisition.View"]
+            },
+            { "permission": "IRN.View", "roles": ["PRC.Buyer", "WH.Manager", "WH.Storekeeper"] },
+            { "permission": "StoreRequisition.Approve", "roles": ["WH.Manager"] }
           ]
         }
       },
       "warehouse-entities": {
-        "version": 1,
         "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Warehouse",
           "entities": {
-            "MaterialUOM": {
-              "key": "MaterialUOMId",
-              "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "Description": "read-write",
-                "ConversionFactor": "read-write",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              }
-            },
-            "MaterialCategory": {
-              "key": "MaterialCategoryId",
-              "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "Description": "read-write",
-                "ParentCategoryId": "read-write",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              }
-            },
-            "StorageLocation": {
-              "key": "StorageLocationId",
-              "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "WarehouseId": "read-write",
-                "ParentLocationId": "read-write",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              }
-            },
-            "MaterialItem": {
-              "key": "MaterialItemId",
-              "permissions": { "read": "MaterialItem.View" },
-              "fields": {
-                "MaterialCode": "read",
-                "MaterialType": "read",
-                "Description": "read",
-                "LongDescription": "read",
-                "CategoryId": "read",
-                "DisciplineId": "read",
-                "UomId": "read",
-                "VendorId": "read",
-                "Manufacturer": "read",
-                "ManufacturerPartNumber": "read",
-                "Model": "read",
-                "Size": "read",
-                "MaterialGrade": "read",
-                "Specification": "read",
-                "IsStockItem": "read",
-                "IsCritical": "read",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              },
-              "grants": [
-                { "permission": "IRN.Create", "fields": ["MaterialCode", "Description", "IsStockItem", "IsActive"] },
-                { "permission": "JobPlan.View", "fields": ["MaterialCode", "Description", "IsStockItem", "IsActive"] },
-                { "permission": "Production.View", "fields": ["MaterialCode", "Description", "IsActive"] },
-                { "permission": "StoreRequisition.View", "fields": ["MaterialCode", "Description", "IsStockItem", "IsActive"] },
-                { "permission": "MrsImport.View", "fields": ["MaterialCode"] },
-                { "permission": "WorkOrder.View", "fields": ["MaterialCode", "Description", "IsStockItem", "IsActive"] }
-              ]
-            },
+            "MaterialUOM": { "use": "master-entity", "key": "MaterialUOMId", "fields": { "Description": "read-write", "ConversionFactor": "read-write" } },
+            "MaterialCategory": { "use": "master-entity", "key": "MaterialCategoryId", "fields": { "Description": "read-write", "ParentCategoryId": "read-write" } },
+            "StorageLocation": { "use": "master-entity", "key": "StorageLocationId", "fields": { "WarehouseId": "read-write", "ParentLocationId": "read-write" } },
             "SparePart": {
               "key": "SparePartId",
               "fields": {
@@ -231,78 +282,7 @@
                 "CreatedDate": "read-write"
               }
             },
-            "Warehouse": {
-              "key": "WarehouseId",
-              "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
-              "fields": { "Code": "read-write", "Name": "read-write", "Description": "read-write", "IsActive": "read-write", "CreatedDate": "read-write" }
-            },
-            "MaterialStock": {
-              "key": "MaterialStockId",
-              "permissions": { "read": "MaterialItem.View" },
-              "fields": {
-                "MaterialItemId": "read",
-                "WarehouseId": "read",
-                "StorageLocationId": "read",
-                "OnHandQuantity": "read",
-                "ReservedQuantity": "read",
-                "MinimumQuantity": "read",
-                "MaximumQuantity": "read",
-                "ReorderPoint": "read",
-                "ReorderQuantity": "read",
-                "LastUpdated": "read",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              }
-            },
-            "InventoryTransaction": {
-              "key": "InventoryTransactionId",
-              "permissions": { "read": "MaterialItem.View" },
-              "fields": {
-                "MaterialItemId": "read",
-                "WarehouseId": "read",
-                "StorageLocationId": "read",
-                "TransactionType": "read",
-                "Quantity": "read",
-                "UomId": "read",
-                "ReferenceType": "read",
-                "ReferenceId": "read",
-                "WorkOrderId": "read",
-                "StoreRequisitionLineId": "read",
-                "MaterialReservationId": "read",
-                "EmployeeId": "read",
-                "TransactionDate": "read",
-                "Reason": "read",
-                "ProductionBatchId": "read"
-              }
-            },
-            "MrsImportBatch": {
-              "key": "MrsImportBatchId",
-              "permissions": { "read": "MrsImport.View" },
-              "fields": { "SourceFileName": "read", "SourceSheet": "read", "Status": "read", "TotalRows": "read", "ImportDate": "read" }
-            },
-            "MrsImportRow": {
-              "key": "MrsImportRowId",
-              "permissions": { "read": "MrsImport.View" },
-              "fields": {
-                "MrsImportRowId": "read",
-                "MrsImportBatchId": "read",
-                "RawMrsNo": "read",
-                "RawItemCode": "read",
-                "RawSupplier": "read",
-                "RawPoNo": "read",
-                "RawDescription": "read",
-                "RawUom": "read",
-                "RawQtyReceived": "read",
-                "RawQtyIssued": "read",
-                "RawInventory": "read",
-                "RawDateReceived": "read",
-                "ResolvedWarehouseCode": "read",
-                "MatchStatus": "read",
-                "MatchedMaterialItemId": "read",
-                "ReviewStatus": "read",
-                "ErrorMessage": "read"
-              }
-            }
+            "Warehouse": { "use": "master-entity", "key": "WarehouseId", "fields": { "Description": "read-write" } }
           }
         }
       }
@@ -314,9 +294,10 @@
         "permission": "IRN.Create",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "core.vendor",
+        "recordType": "supply.vendor",
         "label": "name"
       }
-    }
+    },
+    "settings": { "linkTargets": { "warehouse.irn-hold-resolution": "/p/irn-details?id={id}", "warehouse.warehouse-intake": "/p/warehouse-intake?id={id}" } }
   }
 }

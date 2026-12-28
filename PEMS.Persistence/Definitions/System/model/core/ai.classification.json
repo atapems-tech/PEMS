@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "AIDocumentClassifications", "key": "AIDocumentClassificationId" },
-        "same": ["confidence-level", "review-status"],
         "columns": {
           "file": "AttachmentId",
           "document": "DocumentId",
@@ -35,7 +34,7 @@
           "reviewed-by": "ReviewedById",
           "reviewed-at": "ReviewedDate"
         },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "ai.system-columns" },
         "write": true
       }
     },
@@ -68,16 +67,7 @@
         ]
       },
       { "slug": "target-module", "title": { "en": "Suggested module", "fa": "ماژول پیشنهادی" }, "maxLength": 50 },
-      {
-        "slug": "review-status",
-        "maxLength": 20,
-        "default": "Draft",
-        "choices": [
-          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
-          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
-        ]
-      },
+      { "slug": "review-status", "maxLength": 20, "default": "Draft", "choices": [{ "use": "ai.review-states" }] },
       { "slug": "reviewed-by", "type": "number", "title": { "en": "Reviewed by (user id)", "fa": "بررسی‌کننده (شناسه کاربر)" } },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "زمان بررسی" } }
     ],
@@ -89,7 +79,7 @@
         "columns": [
           { "key": "confidenceText", "header": { "en": "Confidence", "fa": "اطمینان" }, "width": 110 },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 },
-          { "key": "discipline" },
+          "discipline",
           { "key": "vendor", "width": 160 },
           { "key": "mr", "header": { "en": "Mr", "fa": "MR" } },
           { "key": "revision", "header": { "en": "Revision", "fa": "ویرایش" }, "width": 90 },
@@ -116,40 +106,38 @@
         "args": { "id": "classifications", "title": null },
         "rows": {
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "permission": "EngineeringDocuments.View",
-            "fields": [
-              "id",
-              "review-status",
-              "discipline-code",
-              "vendor-name",
-              "mr-number",
-              "revision-no",
-              "issue-purpose",
-              "document-type",
-              { "name": "confidence", "hidden": true },
-              { "name": "created-at", "hidden": true }
-            ],
-            "where": { "document": "param:id" },
-            "sort": ["-created-at", "-id"],
-            "computed": [
-              { "name": "confidenceText", "expression": "isEmpty(row.confidence) ? '' : text(round(number(row.confidence) * 100, 0)) + '%'" },
-              { "name": "canReview", "expression": "row['review-status'] == 'Draft'" },
-              { "name": "hasVendor", "expression": "isEmpty(row['vendor-name']) ? '' : 'true'" },
-              { "name": "hasMr", "expression": "isEmpty(row['mr-number']) ? '' : 'true'" },
-              { "name": "hasRevision", "expression": "isEmpty(row['revision-no']) ? '' : 'true'" },
-              { "name": "hasPurpose", "expression": "isEmpty(row['issue-purpose']) ? '' : 'true'" },
-              { "name": "statusText", "expression": "row['review-status']", "texts": "ai.classification.review-status" }
-            ],
-            "as": {
-              "status": "review-status",
-              "discipline": "discipline-code",
-              "vendor": "vendor-name",
-              "mr": "mr-number",
-              "revision": "revision-no",
-              "purpose": "issue-purpose",
-              "type": "document-type"
-            }
+          "opensRows": true,
+          "fields": [
+            "id",
+            "review-status",
+            "discipline-code",
+            "vendor-name",
+            "mr-number",
+            "revision-no",
+            "issue-purpose",
+            "document-type",
+            { "name": "confidence", "hidden": true },
+            { "name": "created-at", "hidden": true }
+          ],
+          "where": { "document": "param:id" },
+          "sort": ["-created-at", "-id"],
+          "computed": [
+            { "name": "confidenceText", "expression": "if(isEmpty(row.confidence), '', text(round(number(row.confidence) * 100, 0)) + '%')" },
+            { "name": "canReview", "expression": "row['review-status'] == 'Draft'" },
+            { "name": "hasVendor", "expression": "if(isEmpty(row['vendor-name']), '', 'true')" },
+            { "name": "hasMr", "expression": "if(isEmpty(row['mr-number']), '', 'true')" },
+            { "name": "hasRevision", "expression": "if(isEmpty(row['revision-no']), '', 'true')" },
+            { "name": "hasPurpose", "expression": "if(isEmpty(row['issue-purpose']), '', 'true')" },
+            { "name": "statusText", "expression": "row['review-status']", "texts": "ai.classification.review-status" }
+          ],
+          "as": {
+            "status": "review-status",
+            "discipline": "discipline-code",
+            "vendor": "vendor-name",
+            "mr": "mr-number",
+            "revision": "revision-no",
+            "purpose": "issue-purpose",
+            "type": "document-type"
           }
         }
       }
@@ -167,15 +155,15 @@
             { "as": "t", "handler": "values.compute", "compute": { "now": "now()" } },
             {
               "handler": "record.update",
-              "parameters": { "permission": "EngineeringDocuments.Create", "map": { "status": "review-status", "by": "reviewed-by", "at": "reviewed-at" } },
-              "values": { "status": "literal:Rejected", "by": "context:userId", "at": "step:t.now", "id": "field:classificationId" }
+              "id": "field:classificationId",
+              "permission": "EngineeringDocuments.Create",
+              "map": { "status": "review-status", "by": "reviewed-by", "at": "reviewed-at" },
+              "values": { "status": "literal:Rejected", "by": "context:userId", "at": "step:t.now" }
             }
           ]
         },
-        "fields": [
-          { "field": "document", "name": "documentId", "required": true, "hidden": true },
-          { "name": "classificationId", "kind": "number", "required": true, "hidden": true }
-        ]
+        "record": "classificationId",
+        "fields": [{ "field": "document", "name": "documentId", "required": true, "hidden": true }]
       },
       "eng-intel-approve-classification": {
         "title": { "en": "Approve and apply the classification", "fa": "تأیید و اعمال طبقه‌بندی" },
@@ -191,7 +179,6 @@
               "handler": "record.read",
               "id": "field:classificationId",
               "permission": "EngineeringDocuments.Approve",
-              "match": { "id": "id" },
               "missing": { "fa": "رکورد Classification یافت نشد.", "en": "The classification was not found." }
             },
             {
@@ -200,13 +187,12 @@
               "recordType": "documents.item",
               "id": "step:c.document",
               "permission": "EngineeringDocuments.Approve",
-              "match": { "id": "id" },
               "missing": { "fa": "مدرک مرتبط یافت نشد.", "en": "The document of this classification was not found." }
             },
             {
               "as": "byCode",
               "handler": "record.read",
-              "when": "values.applyDiscipline == 'true' and !isEmpty(trim(steps.c['discipline-code']))",
+              "when": "values.applyDiscipline == 'true' and not isEmpty(steps.c['discipline-code'])",
               "recordType": "organization.discipline",
               "permission": "EngineeringDocuments.Approve",
               "match": { "code": "code" },
@@ -216,7 +202,7 @@
             {
               "as": "byName",
               "handler": "record.read",
-              "when": "values.applyDiscipline == 'true' and !isEmpty(trim(steps.c['discipline-code'])) and steps.byCode.found != 'true'",
+              "when": "values.applyDiscipline == 'true' and not isEmpty(steps.c['discipline-code']) and steps.byCode.found != 'true'",
               "recordType": "organization.discipline",
               "permission": "EngineeringDocuments.Approve",
               "match": { "name": "code" },
@@ -226,7 +212,7 @@
             {
               "as": "m",
               "handler": "record.read",
-              "when": "values.applyMR == 'true' and !isEmpty(trim(steps.c['mr-number']))",
+              "when": "values.applyMR == 'true' and not isEmpty(steps.c['mr-number'])",
               "recordType": "supply.material-requisition",
               "permission": "EngineeringDocuments.Approve",
               "match": { "mr-number": "number" },
@@ -238,11 +224,11 @@
               "handler": "values.compute",
               "compute": {
                 "now": "now()",
-                "discipline": "!isEmpty(values.byCode) ? values.byCode : !isEmpty(values.byName) ? values.byName : values.oldDiscipline",
-                "mr": "!isEmpty(values.foundMr) ? values.foundMr : values.oldMr",
-                "revision": "values.applyRevision == 'true' and !isEmpty(trim(values.newRevision)) ? values.newRevision : values.oldRevision",
-                "purpose": "values.applyIssuePurpose == 'true' and !isEmpty(trim(values.newPurpose)) ? values.newPurpose : values.oldPurpose",
-                "type": "!isEmpty(trim(values.newType)) ? values.newType : values.oldType"
+                "discipline": "given(values.byCode, values.byName, values.oldDiscipline)",
+                "mr": "given(values.foundMr, values.oldMr)",
+                "revision": "if(values.applyRevision == 'true' and not isEmpty(values.newRevision), values.newRevision, values.oldRevision)",
+                "purpose": "if(values.applyIssuePurpose == 'true' and not isEmpty(values.newPurpose), values.newPurpose, values.oldPurpose)",
+                "type": "given(values.newType, values.oldType)"
               },
               "values": {
                 "byCode": "step:byCode.id",
@@ -276,31 +262,25 @@
             },
             {
               "handler": "record.update",
-              "when": "values.applyVendor == 'true' and !isEmpty(trim(steps.c['vendor-name']))",
-              "values": { "vendorName": "step:c.vendor-name", "id": "step:d.id" },
-              "parameters": {
-                "recordType": "documents.item",
-                "resolve": {
-                  "vendorId": {
-                    "from": "vendorName",
-                    "field": "vendor",
-                    "by": "Name",
-                    "create": { "values": { "Name": "{text}", "RiskLevel": "Unknown", "IsActive": true, "CreatedDate": "{now}" } }
-                  }
-                },
-                "map": { "vendorId": "vendor" }
-              }
+              "when": "values.applyVendor == 'true' and not isEmpty(steps.c['vendor-name'])",
+              "recordType": "documents.item",
+              "id": "step:d.id",
+              "resolve": { "use": "vdr.vendor-by-name" },
+              "map": { "vendorId": "vendor" },
+              "values": { "vendorName": "step:c.vendor-name" }
             },
             {
               "handler": "record.update",
-              "parameters": { "permission": "EngineeringDocuments.Approve", "map": { "status": "review-status", "by": "reviewed-by", "at": "reviewed-at" } },
-              "values": { "status": "literal:Approved", "by": "context:userId", "at": "step:v.now", "id": "step:c.id" }
+              "id": "step:c.id",
+              "permission": "EngineeringDocuments.Approve",
+              "map": { "status": "review-status", "by": "reviewed-by", "at": "reviewed-at" },
+              "values": { "status": "literal:Approved", "by": "context:userId", "at": "step:v.now" }
             }
           ]
         },
+        "record": "classificationId",
         "fields": [
           { "field": "document", "name": "documentId", "required": true, "hidden": true },
-          { "name": "classificationId", "kind": "number", "required": true, "hidden": true },
           { "name": "applyDiscipline", "kind": "checkbox", "label": { "en": "Apply the discipline", "fa": "اعمال دیسیپلین" } },
           { "name": "applyVendor", "kind": "checkbox", "label": { "en": "Apply the vendor", "fa": "اعمال فروشنده" } },
           { "name": "applyMR", "kind": "checkbox", "label": { "en": "Apply the related MR", "fa": "اعمال MR مرتبط" } },

@@ -10,14 +10,11 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Navigation;
 
-/// <summary>
-/// SCRUM-1387: which entries of the side menu a set of roles sees. It is worked out, never written: a link shows when the check that guards its address
-/// lets the roles in
-/// (<see cref="DefinitionPipeline.MayOpenAsync"/>) and, for a page that is open to everyone, when they may read one of the sources it shows; a submenu
-/// shows when it has a link to show. The own condition of an entry comes on top, for what the page cannot know. What an administrator set per role is asked
-/// last: Hide takes the entry (and all under it) from that role, Show lifts the own condition of an entry, never the check of its page. Hidden is not
-/// refused: nothing here decides about a request. The rights are read once.
-/// </summary>
+/// <summary>Which entries of the side menu a set of roles sees. It is worked out, never written: a link shows when the check that guards its address lets the
+/// roles in (<see cref="DefinitionPipeline.MayOpenAsync"/>) and, for a page that is open to everyone, when they may read one of the sources it shows; a
+/// submenu shows when it has a link to show. The own condition of an entry comes on top, for what the page cannot know. What an administrator set per role is
+/// asked last: Hide takes the entry (and all under it) from that role, Show lifts the own condition of an entry, never the check of its page. Hidden is not
+/// refused: nothing here decides about a request. The rights are read once.</summary>
 public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecutor sources, IDefinitionStore store, IDefinitionAccess access,
     INavigationVisibilityOverrideService overrides,
     PEMSDbContext db, IServiceProvider services)
@@ -69,10 +66,8 @@ public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecut
         return opens.Kind != "page" || !await pipeline.MayOpenAsync(opens, ct) || await ReadsAsync(opens, roles, ct);
     }
 
-    /// <summary>
-    /// For a page everyone may open: whether these roles find something on it. They do when they may read a source that not everyone reads; else no source
-    /// may be guarded, and a list whose model gives its rows to some roles only is no reason to come when nothing beside it is open.
-    /// </summary>
+    /// <summary>For a page everyone may open: whether these roles find something on it. They do when they may read a source that not everyone reads; else no
+    /// source may be guarded, and a list whose model gives its rows to some roles only is no reason to come when nothing beside it is open.</summary>
     private async Task<bool> ReadsAsync(PipelineRequest page, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (await store.GetPublishedAsync(page.Kind, page.Key, page.AppKey, ct) is not { } published
@@ -100,14 +95,12 @@ public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecut
             || (await RecordFieldGrants.GateAsync(services, parameters, roles, ct)).Type is not { } type || RecordRowAccess.Opens(type, roles);
     }
 
-    /// <summary>The sources a page shows: those of its parts, and those of the tables of the models that stand in it (<c>def:&lt;key&gt;</c>,
-    /// SCRUM-1428).</summary>
     private async Task<IEnumerable<string>> SourcesAsync(JsonObject page, string app, CancellationToken ct)
     {
-        var (seen, left) = (new HashSet<DefinitionRef>(), new Queue<DefinitionRef>(PageDefinitionKind.ReferencesOf(page.ToJsonString())));
+        var (seen, left) = (new HashSet<DefinitionRef>(), new Queue<DefinitionRef>(PageDefinitionPart.ReferencesOf(page.ToJsonString())));
         while (left.TryDequeue(out var used))
             if (seen.Add(used) && used.ToKind == "component-definition" && await store.GetPublishedAsync("component", used.ToKey, app, ct) is { } table)
-                foreach (var its in ComponentDefinitionKind.ReferencesOf(table.PayloadJson)) left.Enqueue(its);
+                foreach (var its in ComponentDefinitionPart.ReferencesOf(table.PayloadJson)) left.Enqueue(its);
         return seen.Where(r => r.ToKind == "data-source").Select(r => r.ToKey).Distinct(StringComparer.Ordinal);
     }
 
@@ -123,8 +116,6 @@ public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecut
             CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, Nobody, null, values);
     }
 
-    /// <summary>The own condition of an entry (<see cref="MenuDefinitions.Condition"/>): <c>|</c> = any of them, <c>&amp;</c> = all of them; a term nobody
-    /// knows is false.</summary>
     private async Task<bool> ConditionAsync(string rule, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         async Task<bool> HoldsAsync(string term) => term.Split(':', 2) switch

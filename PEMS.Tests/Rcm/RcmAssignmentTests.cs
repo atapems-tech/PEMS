@@ -29,7 +29,7 @@ public class RcmAssignmentTests
         Assert.Equal("Select at least one tag.", (await env.AssignAsync(draft, [], RcmTestFactory.Actor(2))).Error);
         Assert.Equal("The strategy was not found.", (await env.AssignAsync(9999, [tag.EquipmentId], RcmTestFactory.Actor(2))).Error);
         Assert.Equal("At most 2000 tags can be assigned in one operation.", (await env.AssignAsync(await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId, "Predictive"), Enumerable.Range(1, 2001), RcmTestFactory.Actor(5))).Error);
-        Assert.Empty(env.Ctx.MaintenanceStrategyAssignments);
+        Assert.Empty(env.Ctx.Set<MaintenanceStrategyAssignment>());
     }
 
     [Fact]
@@ -47,10 +47,10 @@ public class RcmAssignmentTests
         Assert.True(result.Success);
         Assert.Equal(2, result.Assigned);
         Assert.Equal(2, result.SkippedNotFound);
-        Assert.All(env.Ctx.MaintenanceStrategyAssignments, x => Assert.Equal("Active", x.Status));
-        Assert.All(env.Ctx.MaintenanceStrategyAssignments, x => Assert.Equal(((int?)5, true), (x.AssignedByEmployeeId, x.AssignedDate > DateTime.Now.AddMinutes(-5))));
+        Assert.All(env.Ctx.Set<MaintenanceStrategyAssignment>(), x => Assert.Equal("Active", x.Status));
+        Assert.All(env.Ctx.Set<MaintenanceStrategyAssignment>(), x => Assert.Equal(((int?)5, true), (x.AssignedByEmployeeId, x.AssignedDate > DateTime.Now.AddMinutes(-5))));
         Assert.Equal($"2 tag(s) assigned · 2 inactive or not found · #{inactive.EquipmentId} (NotFound), #9999 (NotFound)", result.Message);
-        var history = await env.Ctx.MaintenanceStrategyHistories.SingleAsync(h => h.Action == "Assigned");
+        var history = await env.Ctx.Set<MaintenanceStrategyHistory>().SingleAsync(h => h.Action == "Assigned");
         Assert.Equal(("2 tag(s): A-1, A-2", (int?)5, 1), (history.ChangesSummary, history.ActorEmployeeId, history.VersionNumber));
     }
 
@@ -67,7 +67,7 @@ public class RcmAssignmentTests
 
         Assert.Equal(0, second.Assigned);
         Assert.Equal(1, second.SkippedAlreadyAssigned);
-        Assert.Single(env.Ctx.MaintenanceStrategyAssignments);
+        Assert.Single(env.Ctx.Set<MaintenanceStrategyAssignment>());
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public class RcmAssignmentTests
 
         Assert.Equal("Tag BAD-1 is outside the equipment class of this strategy. | Tag BAD-2 is outside the equipment class of this strategy.", result.Error);
         Assert.Equal(0, result.Assigned);
-        Assert.Empty(env.Ctx.MaintenanceStrategyAssignments); // حتی تگ سالم هم ثبت نشد
+        Assert.Empty(env.Ctx.Set<MaintenanceStrategyAssignment>()); // حتی تگ سالم هم ثبت نشد
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public class RcmAssignmentTests
         var result = await env.AssignAsync(rtf, new[] { a.EquipmentId, b.EquipmentId, unrated.EquipmentId }, RcmTestFactory.Actor(5));
 
         Assert.Equal((2, 1), (result.Assigned, result.SkippedCriticality));
-        Assert.DoesNotContain(env.Ctx.MaintenanceStrategyAssignments, x => x.EquipmentId == a.EquipmentId);
+        Assert.DoesNotContain(env.Ctx.Set<MaintenanceStrategyAssignment>(), x => x.EquipmentId == a.EquipmentId);
     }
 
     [Fact]
@@ -188,7 +188,7 @@ public class RcmAssignmentTests
         var id = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "OV-1", classId);
         await env.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
-        var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
+        var assignmentId = env.Ctx.Set<MaintenanceStrategyAssignment>().Single().MaintenanceStrategyAssignmentId;
 
         Assert.StartsWith("The justification is mandatory", await env.RequestOverrideAsync(assignmentId, 14, null, "too short", RcmTestFactory.Actor(5)));
         Assert.StartsWith("Provide an interval", await env.RequestOverrideAsync(assignmentId, null, null, RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5)));
@@ -204,10 +204,10 @@ public class RcmAssignmentTests
 
         // پیش از تایید، Plan از Override استفاده نمی‌کند
         // (the plan form takes the override interval only when it is approved: PmPlanCreateShippedTests)
-        Assert.Equal("Pending", env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single().OverrideStatus);
+        Assert.Equal("Pending", env.Ctx.Set<MaintenanceStrategyAssignment>().AsNoTracking().Single().OverrideStatus);
 
         Assert.Null(await env.DecideOverrideAsync(assignmentId, true, null, RcmTestFactory.Actor(6)));
-        var after = env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single();
+        var after = env.Ctx.Set<MaintenanceStrategyAssignment>().AsNoTracking().Single();
         Assert.Equal(("Approved", (int?)14, (int?)5, (int?)6, true), (after.OverrideStatus, after.OverrideIntervalDays, after.OverrideRequestedByEmployeeId, after.OverrideApprovedByEmployeeId, after.OverrideApprovedAt.HasValue));
         Assert.Contains(await env.HistoryAsync(id), h => h.Action == "OverrideApproved");
     }
@@ -220,13 +220,13 @@ public class RcmAssignmentTests
         var id = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "OV-2", classId);
         await env.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
-        var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
+        var assignmentId = env.Ctx.Set<MaintenanceStrategyAssignment>().Single().MaintenanceStrategyAssignmentId;
         Assert.Null(await env.RequestOverrideAsync(assignmentId, 7, null, RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5)));
 
         Assert.Equal("A comment is required when rejecting.", await env.DecideOverrideAsync(assignmentId, false, "", RcmTestFactory.Actor(6)));
         Assert.Null(await env.DecideOverrideAsync(assignmentId, false, "Not justified by history.", RcmTestFactory.Actor(6)));
 
-        Assert.Equal("Rejected", env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single().OverrideStatus);
+        Assert.Equal("Rejected", env.Ctx.Set<MaintenanceStrategyAssignment>().AsNoTracking().Single().OverrideStatus);
     }
 
     // ---------- Unassign / tag view ----------
@@ -239,7 +239,7 @@ public class RcmAssignmentTests
         var id = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "U-1", classId);
         await env.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
-        var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
+        var assignmentId = env.Ctx.Set<MaintenanceStrategyAssignment>().Single().MaintenanceStrategyAssignmentId;
 
         Assert.Null(await env.UnassignAsync(assignmentId, "moved", RcmTestFactory.Actor(5)));
         Assert.Equal("The assignment is not active.", await env.UnassignAsync(assignmentId, null, RcmTestFactory.Actor(5)));

@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -10,16 +11,6 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class RecordLookupLabelTests
 {
-    public class W2Person
-    {
-        public int W2PersonId { get; set; }
-        public string FirstName { get; set; } = "";
-        public string LastName { get; set; } = "";
-        public string? NationalCode { get; set; }
-    }
-
-    private static EntityCatalog Catalog() => new EntityCatalog().Add<W2Person>("W2PersonId", b => b.Read("W2.Read").Readable("FirstName", "LastName"));
-
     private static List<DefinitionFieldError> Checked(string lookups)
     {
         var errors = new List<DefinitionFieldError>();
@@ -82,16 +73,17 @@ public sealed class RecordLookupLabelTests
 
     [Theory]
     [InlineData("""{ "name": "a", "field": "assigned-to", "label": "FullName", "labelAccess": "grid" }""", null)]
-    [InlineData("""{ "name": "d", "from": "departmentId", "target": "entity:Department", "label": "Name" }""", null)]                      // a column of an earlier lookup
+    [InlineData("""{ "name": "d", "from": "departmentId", "target": "organization.department", "label": "name" }""", null)]                      // a column of an earlier lookup
     [InlineData("""{ "name": "d", "from": "assignee", "target": "wq.group", "label": "title", "labelAccess": "grid" }""", null)]            // its label, of a model
     [InlineData("""{ "name": "a", "field": "assigned-to", "label": "FullName", "labelAccess": "model" }""", "/lookups/1/labelAccess")]
-    [InlineData("""{ "name": "d", "from": "later", "target": "entity:Department", "label": "Name" }""", "/lookups/1/from")]
-    [InlineData("""{ "name": "d", "from": "d", "target": "entity:Department", "label": "Name" }""", "/lookups/1/from")]                    // not itself
-    [InlineData("""{ "name": "d", "from": "departmentId", "field": "assigned-to", "target": "entity:Department", "label": "Name" }""", "/lookups/1/from")]
+    [InlineData("""{ "name": "d", "from": "later", "target": "organization.department", "label": "name" }""", "/lookups/1/from")]
+    [InlineData("""{ "name": "d", "from": "d", "target": "organization.department", "label": "name" }""", "/lookups/1/from")]                    // not itself
+    [InlineData("""{ "name": "d", "from": "departmentId", "field": "assigned-to", "target": "organization.department", "label": "name" }""", "/lookups/1/from")]
     [InlineData("""{ "name": "d", "from": "departmentId", "label": "Name" }""", "/lookups/1/target")]
     [InlineData("""{ "name": "d", "from": "departmentId", "target": "Department", "label": "Name" }""", "/lookups/1/target")]
-    [InlineData("""{ "name": "a", "field": "assigned-to", "target": "entity:Department", "label": "Name" }""", "/lookups/1/target")]       // the field names its target itself
-    [InlineData("""{ "name": "d", "from": "departmentId", "target": "entity:Department" }""", "/lookups/1/label")]
+    [InlineData("""{ "name": "d", "from": "departmentId", "target": "entity:Department", "label": "Name" }""", "/lookups/1/target")]       // a table is not a model
+    [InlineData("""{ "name": "a", "field": "assigned-to", "target": "organization.department", "label": "name" }""", "/lookups/1/target")]       // the field names its target itself
+    [InlineData("""{ "name": "d", "from": "departmentId", "target": "organization.department" }""", "/lookups/1/label")]
     [InlineData("""{ "name": "a", "field": "assigned-to", "label": "FullName", "labelacess": "grid" }""", "/lookups/1/labelacess")]        // a misspelled right is refused, not ignored
     public void A_lookup_names_the_right_of_its_label_and_may_start_at_an_earlier_lookup(string lookup, string? pointer)
         => Assert.Equal(pointer is null ? [] : new[] { pointer }, Checked($"[ {First}, {lookup} ]").Select(e => e.Pointer).ToArray());
@@ -100,8 +92,8 @@ public sealed class RecordLookupLabelTests
     public void A_chained_lookup_reads_its_id_from_the_column_of_the_earlier_one()
     {
         var type = ModelRecords.Parse("wq", "status", Status);
-        var chained = RecordLookups.SourceOf(type, (JsonObject)JsonNode.Parse("""{ "name": "d", "from": "departmentId", "target": "entity:Department", "label": "Name" }""")!)!;
-        Assert.Equal(("departmentId", "lookup", "entity:Department"), (chained.Name, chained.Type, chained.Target));
+        var chained = RecordLookups.SourceOf(type, (JsonObject)JsonNode.Parse("""{ "name": "d", "from": "departmentId", "target": "organization.department", "label": "name" }""")!)!;
+        Assert.Equal(("departmentId", "lookup", "organization.department"), (chained.Name, chained.Type, chained.Target));
         Assert.Same(type.Field("name"), RecordLookups.SourceOf(type, (JsonObject)JsonNode.Parse("""{ "name": "n", "field": "name" }""")!));
         Assert.Equal(12, RecordLookups.Id("12"));   // a column gives its value as a number or as text
         Assert.Equal(12, RecordLookups.Id(12L));
@@ -119,7 +111,7 @@ public sealed class RecordLookupLabelTests
     [Fact]
     public void A_models_text_field_names_its_persian_twin()
     {
-        var kind = new ModelDefinitionKind(Catalog());
+        var kind = new ModelDefinitionKind();
         Assert.Empty(kind.Validate(Status, new DefinitionLimits()));
         var type = ModelRecords.Parse("wq", "status", Status);
         Assert.Equal("name-fa", type.Twin("name")?.Name);
@@ -179,30 +171,35 @@ public sealed class RecordLookupLabelTests
         """;
 
     [Fact]
-    public void A_lookup_to_an_entity_may_be_labelled_by_a_template_of_readable_properties()
+    public void A_lookup_may_be_labelled_by_a_template_of_the_fields_of_its_model()
     {
-        var kind = new ModelDefinitionKind(Catalog());
-        const string template = "\"target\": \"entity:W2Person\", \"targetLabel\": \"{FirstName} {LastName}\", \"labelWith\": \"model\"";
+        var kind = new ModelDefinitionKind();
+        const string template = "\"target\": \"wq.person\", \"targetLabel\": \"{first-name} {last-name}\", \"labelWith\": \"model\"";
         Assert.Empty(kind.Validate(Task(template), new DefinitionLimits()));
-        Assert.Contains(kind.Validate(Task(template.Replace("{FirstName} {LastName}", "{First Name}", StringComparison.Ordinal)), new DefinitionLimits()), e => e.Pointer == "/fields/1/targetLabel");
-        Assert.Contains(kind.Validate(Task(template.Replace("{FirstName} {LastName}", "{first-name}", StringComparison.Ordinal)), new DefinitionLimits()), e => e.Pointer == "/fields/1/targetLabel");
+        Assert.Contains(kind.Validate(Task(template.Replace("{first-name} {last-name}", "{First Name}", StringComparison.Ordinal)), new DefinitionLimits()), e => e.Pointer == "/fields/1/targetLabel");
 
-        // the start check: every property the template reads is a readable property of the entity
+        // the start check: every name the template reads is a field of the model
         var type = ModelRecords.Parse("wq", "task", Task(template));
-        Assert.Empty(RecordEntityLookups.Problems(type, Catalog()));
-        var secret = ModelRecords.Parse("wq", "task", Task(template.Replace("{LastName}", "{NationalCode}", StringComparison.Ordinal)));
-        Assert.Contains(RecordEntityLookups.Problems(secret, Catalog()), p => p.Contains("'NationalCode' is not a readable property of W2Person", StringComparison.Ordinal));
-        Assert.Null(RecordEntityLookups.Problem(Catalog(), "W2Person", "FirstName"));   // a plain property, as before
-        Assert.NotNull(RecordEntityLookups.Problem(Catalog(), "W2Person", "NationalCode"));
+        var person = Person("person");
+        var types = new Dictionary<string, RecordType> { ["wq.task"] = type, ["wq.person"] = person };
+        Assert.Empty(LookupTargets.Problems(type, types));
+        var unknown = ModelRecords.Parse("wq", "task", Task(template.Replace("{last-name}", "{family}", StringComparison.Ordinal)));
+        Assert.Contains("'family' is not a field of wq.person", Assert.Single(LookupTargets.Problems(unknown, types)), StringComparison.Ordinal);
 
         // labelWith model covers what the field's own targetLabel reads, and nothing more
         var field = type.Field("assigned-to");
-        Assert.True(ModelLabelWith.Covers(field, "W2Person", "{FirstName} {LastName}"));
-        Assert.True(ModelLabelWith.Covers(field, "W2Person", new[] { "FirstName", "LastName" }));
-        Assert.True(ModelLabelWith.Covers(field, "W2Person", new[] { "LastName" }));
-        Assert.False(ModelLabelWith.Covers(field, "W2Person", new[] { "FirstName", "NationalCode" }));
-        Assert.False(ModelLabelWith.Covers(field, "W2Other", new[] { "FirstName" }));
-        Assert.False(ModelLabelWith.Covers(field, "W2Person", Array.Empty<string>()));
-        Assert.False(ModelLabelWith.Covers(ModelRecords.Parse("wq", "task", Task(template.Replace(", \"labelWith\": \"model\"", "", StringComparison.Ordinal))).Field("assigned-to"), "W2Person", new[] { "FirstName" }));
+        Assert.True(ModelLabelWith.Covers(field, person, ["first-name", "last-name"]));
+        Assert.True(ModelLabelWith.Covers(field, person, ["last-name"]));
+        Assert.False(ModelLabelWith.Covers(field, person, ["first-name", "national-code"]));
+        Assert.False(ModelLabelWith.Covers(field, Person("other"), ["first-name"]));
+        Assert.False(ModelLabelWith.Covers(field, person, []));
+        Assert.False(ModelLabelWith.Covers(ModelRecords.Parse("wq", "task", Task(template.Replace(", \"labelWith\": \"model\"", "", StringComparison.Ordinal))).Field("assigned-to"), person, ["first-name"]));
     }
+
+    private static RecordType Person(string slug) => ModelRecords.Parse("wq", slug, """
+        { "fields": [
+            { "slug": "first-name", "type": "text", "title": { "fa": "نام", "en": "First name" } },
+            { "slug": "last-name", "type": "text", "title": { "fa": "نام خانوادگی", "en": "Last name" } },
+            { "slug": "national-code", "type": "text", "title": { "fa": "کد ملی", "en": "National code" } } ] }
+        """);
 }

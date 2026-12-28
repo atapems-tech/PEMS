@@ -74,7 +74,7 @@ public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
     }
 
     private Task<WorkRequest> Wr(int id) => Ctx.WorkRequests.AsNoTracking().FirstAsync(x => x.WorkRequestId == id);
-    private Task<List<WorkRequestStatusHistory>> HistoryAsync(int id) => Ctx.WorkRequestStatusHistories.AsNoTracking().Where(h => h.WorkRequestId == id).OrderBy(h => h.WorkRequestStatusHistoryId).ToListAsync();
+    private Task<List<WorkRequestStatusHistory>> HistoryAsync(int id) => Ctx.Set<WorkRequestStatusHistory>().AsNoTracking().Where(h => h.WorkRequestId == id).OrderBy(h => h.WorkRequestStatusHistoryId).ToListAsync();
 
     [Fact]
     public async Task A_request_goes_from_draft_to_planned_and_every_step_is_in_its_history()
@@ -230,7 +230,7 @@ public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
     public async Task A_request_on_a_location_only_converts_with_the_equipment_chosen_in_the_form()
     {
         var place = new FunctionalLocation { Code = "FL-7", Name = "Area 7", IsActive = true };
-        Ctx.FunctionalLocations.Add(place);
+        Ctx.Set<FunctionalLocation>().Add(place);
         await Ctx.SaveChangesAsync();
         var id = await RequestAsync("Planned", r => { r.EquipmentId = null; r.FunctionalLocationId = place.FunctionalLocationId; });
 

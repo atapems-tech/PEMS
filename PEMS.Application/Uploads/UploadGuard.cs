@@ -1,9 +1,9 @@
 namespace PEMS.Application.Uploads;
 
-/// <summary>Upload settings from <c>env/*.env</c> (section <c>Uploads</c>, SCRUM-202).</summary>
+/// <summary>Upload settings from <c>env/*.env</c> (section <c>Uploads</c>).</summary>
 public sealed class UploadOptions
 {
-    /// <summary>Largest single file in megabytes (<c>Uploads__MaxFileSizeMb</c>). An action may set a smaller limit of its own.</summary>
+    /// <summary>Largest single file in megabytes (<c>Uploads__MaxFileSizeMb</c>).</summary>
     public int MaxFileSizeMb { get; set; } = 25;
 
     /// <summary>Largest request body in megabytes (<c>Uploads__MaxRequestSizeMb</c>): Kestrel, IIS and the multipart form reader follow it.</summary>
@@ -37,11 +37,7 @@ public static class MalwareScanModes
 /// <summary>Result of a malware scan.</summary>
 public enum MalwareScanVerdict { Clean, Infected, Failed }
 
-/// <summary>
-/// Malware-scan hook (SCRUM-202). Runs on-premise only: no cloud lookup, no external call. The default implementation
-/// does nothing (no scanner installed); <c>Uploads__MalwareScan__Mode=Command</c> runs a local scanner such as ClamAV
-/// <c>clamscan</c> or Windows Defender <c>MpCmdRun</c>. A failed scan refuses the upload (fail-closed).
-/// </summary>
+/// <summary>Malware-scan hook.</summary>
 public interface IMalwareScanner
 {
     /// <summary>True when a real scanner is configured.</summary>
@@ -76,10 +72,8 @@ public sealed record UploadCheckResult(bool Ok, string? Error, string? FileName)
     public static UploadCheckResult Reject(string error, string? fileName) => new(false, error, fileName);
 }
 
-/// <summary>
-/// The one check every uploaded file passes before an action sees it (SCRUM-202): extension allowlist of the action's
-/// profile, size limit, declared content type, first bytes, then the malware-scan hook.
-/// </summary>
+/// <summary>The one check every uploaded file passes before an action sees it: extension allowlist of the action's profile, size limit, declared content type,
+/// first bytes, then the malware-scan hook.</summary>
 public interface IUploadGuard
 {
     Task<UploadCheckResult> CheckAsync(UploadProfile profile, string? fileName, string? declaredContentType, long length,

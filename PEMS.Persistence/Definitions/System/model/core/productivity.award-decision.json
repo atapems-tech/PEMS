@@ -6,17 +6,7 @@
   "title": { "fa": "تصمیم جایزه", "en": "Award decision" },
   "description": { "en": "The decision to take part in an excellence award or to continue internal assessment.", "fa": "تصمیم مشارکت در جایزه‌ی تعالی یا ادامه‌ی ارزیابی داخلی." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "award-decision",
-      "titleField": "period",
-      "legacy": {
-        "recordType": "productivity-award-decision",
-        "columns": { "targetLevel": "target-level", "decidedBy": "decided-by", "decisionDate": "decision-date" },
-        "choices": [{ "column": "decision", "field": "decision-choice", "recordType": "productivity-option", "value": "code" }],
-        "views": [{ "key": "productivity-award-decisions", "columns": { "decisionName": "decision-choice", "decision": "decision-choice" } }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "award-decision", "titleField": "period" },
     "menu": { "in": "productivity", "order": 7, "key": "productivity-awards", "title": { "en": "Award decisions", "fa": "تصمیم‌های جایزه" } },
     "fields": [
       { "slug": "period", "maxLength": 20, "required": true },

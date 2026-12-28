@@ -6,16 +6,7 @@
   "title": { "fa": "کد رفتاری", "en": "Behaviour code" },
   "description": { "en": "Behaviour codes of a value.", "fa": "کدهای رفتاری یک ارزش." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "behaviour-code",
-      "titleField": "statement",
-      "legacy": {
-        "recordType": "productivity-behaviour-code",
-        "columns": { "valueId": "value", "statementFa": "statement-fa", "displayOrder": "display-order" },
-        "views": [{ "key": "productivity-behaviour-codes", "columns": { "valueIdName": "value" } }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "behaviour-code", "titleField": "statement" },
     "fields": [
       { "slug": "value", "type": "lookup", "title": { "en": "Value", "fa": "ارزش" }, "required": true, "target": "productivity.value" },
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },
@@ -23,7 +14,7 @@
       { "slug": "statement-fa", "title": { "en": "Behaviour (Persian)", "fa": "رفتار (فارسی)" }, "maxLength": 500 },
       { "slug": "display-order", "type": "number" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
+    "rules": { "unique": [{ "use": "productivity.unique-code" }] },
     "list": {
       "productivity.behaviour-code.list": {
         "title": { "fa": "کدهای رفتاری", "en": "Behaviour codes" },

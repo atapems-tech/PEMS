@@ -1,9 +1,5 @@
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق CMMS-10e: تاریخچه‌ی گذار وضعیت ShiftHandover - Append-only، دقیقاً همون شکل
-/// GasTestStatusHistory/SimopsConflictStatusHistory.
-/// </summary>
 public class ShiftHandoverStatusHistory
 {
     public int ShiftHandoverStatusHistoryId { get; set; }

@@ -57,7 +57,6 @@ public static class LetterTestWorld
         }
 
         ctx.Roles.Add(new ApplicationRole("Reviewers") { Id = 1, NormalizedName = "REVIEWERS" });
-        ctx.RolePermissions.Add(new RolePermission { RoleName = "Reviewers", ModuleName = "Correspondence", CanApprove = true });
         foreach (var u in new[] { Other, Approver1, Approver2 })
             ctx.UserRoles.Add(new IdentityUserRole<int> { UserId = u, RoleId = 1 });
 

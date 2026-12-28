@@ -7,7 +7,8 @@ namespace PEMS.UI.Components;
 // host and the date field as registered components. The classes come from FrameState / ButtonState / ControlState (plain C#, unit
 // tested); the page's own class is kept after the component's, every other attribute the page wrote follows in its order.
 
-/// <summary>What every frame component shares: the other attributes the page wrote on the tag. The class the page wrote is folded into the shared <c>css</c> setting by the tag helper (SCRUM-1217).</summary>
+/// <summary>What every frame component shares: the other attributes the page wrote on the tag. The class the page wrote is folded into the shared
+/// <c>css</c> setting by the tag helper (SCRUM-1217).</summary>
 public abstract record FrameOptions
 {
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
@@ -37,7 +38,8 @@ public sealed record ToastOptions : FrameOptions
     public string? Css { get; init; }
 }
 
-/// <summary>Inputs of <see cref="PemsButtonFrame"/>: the button classes around the page's own content and attributes (the label-driven button is <see cref="PemsButton"/>).</summary>
+/// <summary>Inputs of <see cref="PemsButtonFrame"/>: the button classes around the page's own content and attributes (the label-driven button is
+/// <see cref="PemsButton"/>).</summary>
 public sealed record ButtonFrameOptions : FrameOptions
 {
     /// <summary>neutral, primary, danger, success, warning, info, light or dark; "none" when the page passes the colour class in <see cref="Css"/>.</summary>
@@ -48,11 +50,13 @@ public sealed record ButtonFrameOptions : FrameOptions
     public bool Disabled { get; init; }
     /// <summary>button (default), a, label or span.</summary>
     public string As { get; init; } = "button";
-    /// <summary>A button with no Bootstrap button classes: only the page's own classes are written (tab links, icon buttons, menu items ...); tone, size and outline are ignored. No class attribute when there is none.</summary>
+    /// <summary>A button with no Bootstrap button classes: only the page's own classes are written (tab links, icon buttons, menu items ...); tone, size
+    /// and outline are ignored. No class attribute when there is none.</summary>
     public bool Plain { get; init; }
 }
 
-/// <summary>Inputs of <see cref="PemsChart"/>: the chart host (drawn by the Bklit island from <c>data-bk-chart</c>) and its accessible copy of the numbers.</summary>
+/// <summary>Inputs of <see cref="PemsChart"/>: the chart host (drawn by the Bklit island from <c>data-bk-chart</c>) and its accessible copy of the
+/// numbers.</summary>
 public sealed record ChartOptions
 {
     public BkChartSpec? Spec { get; init; }
@@ -68,7 +72,8 @@ public sealed record DateHidden
     public string? Form { get; init; }
 }
 
-/// <summary>Inputs of <see cref="PemsDate"/>: the visible input with every attribute already resolved (native date input, or the text input of the Jalali picker) and, for Jalali, the hidden input.</summary>
+/// <summary>Inputs of <see cref="PemsDate"/>: the visible input with every attribute already resolved (native date input, or the text input of the Jalali
+/// picker) and, for Jalali, the hidden input.</summary>
 public sealed record DateOptions
 {
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
@@ -81,8 +86,10 @@ internal static class FrameMarkup
     /// <summary>Class parts joined by one space, each trimmed, empty parts left out.</summary>
     public static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 
-    /// <summary>The frame element: class first (the component's classes, then the css setting), then the page's other attributes in their order, then the content.</summary>
-    public static RenderFragment Element(string tag, string css, IReadOnlyDictionary<string, object>? attributes, RenderFragment? content, bool disabled = false) => b =>
+    /// <summary>The frame element: class first (the component's classes, then the css setting), then the page's other attributes in their order, then the
+    /// content.</summary>
+    public static RenderFragment Element(string tag, string css, IReadOnlyDictionary<string, object>? attributes, RenderFragment? content,
+        bool disabled = false) => b =>
     {
         b.OpenElement(0, tag);
         if (!string.IsNullOrWhiteSpace(css)) b.AddAttribute(1, "class", css);   // a bare element with no class writes none
@@ -108,7 +115,8 @@ public sealed record InputOptions : FrameOptions
 
 // SCRUM-508: the Bootstrap icon as a registered component.
 
-/// <summary>Inputs of <see cref="PemsIcon"/>: a Bootstrap icon (<c>&lt;i class="bi bi-gear"&gt;</c>); the page's own attributes (aria-hidden, title, data-*) are kept.</summary>
+/// <summary>Inputs of <see cref="PemsIcon"/>: a Bootstrap icon (<c>&lt;i class="bi bi-gear"&gt;</c>); the page's own attributes (aria-hidden, title,
+/// data-*) are kept.</summary>
 public sealed record IconOptions : FrameOptions
 {
     /// <summary>The icon class, e.g. <c>bi-gear</c>.</summary>
@@ -125,10 +133,6 @@ public sealed record RowOptions : FrameOptions
 {
     /// <summary>Gutter on both axes (g-N), 0 to 5.</summary>
     public string? Gap { get; init; }
-    /// <summary>Horizontal gutter (gx-N).</summary>
-    public string? GapX { get; init; }
-    /// <summary>Vertical gutter (gy-N).</summary>
-    public string? GapY { get; init; }
     public string? Css { get; init; }
 }
 
@@ -147,20 +151,10 @@ public sealed record ColOptions : FrameOptions
 
 // SCRUM-508: the check / switch row and the page-number pager.
 
-/// <summary>Inputs of <see cref="PemsPager"/>: page-number links (<c>pagination</c>); <c>Href</c> holds <c>{page}</c> where the page number goes.</summary>
-public sealed record PagerOptions : FrameOptions
-{
-    public int Current { get; init; } = 1;
-    public int Total { get; init; } = 1;
-    public string Href { get; init; } = "?page={page}";
-    /// <summary>The shared size setting: sm, md (default) or lg.</summary>
-    public Size Size { get; init; } = Size.Medium;
-    public string? Css { get; init; }
-}
-
 // SCRUM-339 (slice 1): the page-level wrappers.
 
-/// <summary>Inputs of <see cref="PemsContentCard"/>: the white content panel of a page (<c>content-card</c>); the page's blocks are the child content.</summary>
+/// <summary>Inputs of <see cref="PemsContentCard"/>: the white content panel of a page (<c>content-card</c>); the page's blocks are the child
+/// content.</summary>
 public sealed record ContentCardOptions : FrameOptions
 {
     /// <summary>The element: div (default), section, article or details.</summary>
@@ -170,7 +164,8 @@ public sealed record ContentCardOptions : FrameOptions
 
 // SCRUM-339 (slice 2): the flex layout primitive (toolbars, button rows, label + value rows).
 
-/// <summary>Inputs of <see cref="PemsFlex"/>: a flex container (<c>d-flex</c>); the items are the child content. The page says "space between, centred, wrapping, gap 2", not the Bootstrap class names.</summary>
+/// <summary>Inputs of <see cref="PemsFlex"/>: a flex container (<c>d-flex</c>); the items are the child content. The page says "space between, centred,
+/// wrapping, gap 2", not the Bootstrap class names.</summary>
 public sealed record FlexOptions : FrameOptions
 {
     /// <summary>The element: div (default), span, li, header, footer, section, h5 or h6.</summary>
@@ -197,7 +192,8 @@ public sealed record TabContentOptions : FrameOptions
     public string? Css { get; init; }
 }
 
-/// <summary>Inputs of <see cref="PemsTab"/>: one tab of a tab strip (<c>li.nav-item</c> and the <c>nav-link</c> button that switches the pane <c>Target</c>); the label, icon and badge are the child content.</summary>
+/// <summary>Inputs of <see cref="PemsTab"/>: one tab of a tab strip (<c>li.nav-item</c> and the <c>nav-link</c> button that switches the pane
+/// <c>Target</c>); the label, icon and badge are the child content.</summary>
 public sealed record TabOptions : FrameOptions
 {
     /// <summary>The id of the pane this tab shows (without the #).</summary>
@@ -208,25 +204,28 @@ public sealed record TabOptions : FrameOptions
     public string? Css { get; init; }
 }
 
-/// <summary>Inputs of <see cref="PemsTabPane"/>: one tab pane (<c>tab-pane</c>, <c>fade</c>, <c>show active</c>); the pane's blocks are the child content.</summary>
+/// <summary>Inputs of <see cref="PemsTabPane"/>: one tab pane (<c>tab-pane</c>, <c>active</c>); the pane's blocks are the child
+/// content.</summary>
 public sealed record TabPaneOptions : FrameOptions
 {
-    /// <summary>The pane fades in (<c>fade</c>).</summary>
-    public bool Fade { get; init; }
-    /// <summary>The visible pane (<c>active</c>, and <c>show</c> when it fades).</summary>
+    /// <summary>The visible pane.</summary>
     public bool Active { get; init; }
     public string? Css { get; init; }
 }
 
-// SCRUM-510: the form element of an MVC page. The built-in form tag helper still computes the action, the method and the antiforgery token; the component writes the element.
+// SCRUM-510: the form element of an MVC page. The built-in form tag helper still computes the action, the method and the antiforgery token; the component
+// writes the element.
 
-/// <summary>Inputs of <see cref="PemsFormFrame"/>: the <c>form</c> element with the page's class and attributes (action, method, enctype, id, data-*); the controls and the antiforgery token are the child content. Not the descriptor-driven <c>form</c> component.</summary>
+/// <summary>Inputs of <see cref="PemsFormFrame"/>: the <c>form</c> element with the page's class and attributes (action, method, enctype, id, data-*); the
+/// controls and the antiforgery token are the child content. Not the descriptor-driven <c>form</c> component.</summary>
 public sealed record FormFrameOptions : FrameOptions
 {
     public string? Css { get; init; }
 }
 
-/// <summary>Inputs of <see cref="PemsNavLink"/>: a link that goes to another page (<c>a.nav-link</c>), as a tab or pill of a server-side strip (inside <c>li.nav-item</c>) or as a sidebar entry (<c>Item</c> false, <c>Sub</c> for the indented entries). The href is the page's (<c>asp-action</c>, <c>href</c>); the label, icon and badge are the child content.</summary>
+/// <summary>Inputs of <see cref="PemsNavLink"/>: a link that goes to another page (<c>a.nav-link</c>), as a tab or pill of a server-side strip (inside
+/// <c>li.nav-item</c>) or as a sidebar entry (<c>Item</c> false, <c>Sub</c> for the indented entries). The href is the page's (<c>asp-action</c>,
+/// <c>href</c>); the label, icon and badge are the child content.</summary>
 public sealed record NavLinkOptions : FrameOptions
 {
     /// <summary>Wrap the link in <c>li.nav-item</c> (a tab or pill strip). False for a sidebar entry.</summary>

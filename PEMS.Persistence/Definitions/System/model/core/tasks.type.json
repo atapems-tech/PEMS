@@ -14,14 +14,13 @@
       "adopt": {
         "entity": "WorkItemType",
         "table": { "name": "WorkItemTypes", "key": "WorkItemTypeId" },
-        "same": ["work-space", "name", "name-fa", "icon", "is-subtask", "sort-order"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
     },
     "fields": [
       { "slug": "work-space", "type": "lookup", "title": { "fa": "فضا", "en": "Space" }, "target": "tasks.work-space", "required": true },
-      { "slug": "name", "maxLength": 100, "normalize": ["trim"], "twin": "name-fa" },
+      { "slug": "name", "maxLength": 100, "normalize": ["trim"], "twin": "name-fa", "required": true },
       { "slug": "name-fa", "maxLength": 100, "normalize": ["trim", "emptyNull"] },
       { "slug": "icon", "title": { "fa": "آیکن (کلاس Bootstrap Icons)", "en": "Icon (Bootstrap Icons class)" }, "maxLength": 50, "normalize": ["trim"] },
       { "slug": "is-subtask", "type": "bool", "title": { "fa": "زیروظیفه", "en": "Subtask" } },
@@ -39,7 +38,6 @@
     },
     "access": {
       "everyone": ["read"],
-      "derived": "read",
       "rowAccess": {
         "default": "none",
         "rules": [
@@ -56,7 +54,8 @@
           { "permission": "Task.View", "where": { "exists": { "model": "tasks.item", "match": { "type": "id" }, "employee": "reporter" } } },
           { "permission": "Task.View", "where": { "exists": { "model": "tasks.item", "match": { "type": "id" }, "userId": "assigned-by-user" } } }
         ]
-      }
+      },
+      "derived": "read"
     },
     "list": {
       "task-admin-types": {
@@ -94,13 +93,7 @@
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-admin-space?id={workSpaceId}",
           "handler": "record.create",
-          "map": { "workSpaceId": "work-space", "name": "name", "nameFa": "name-fa", "icon": "icon", "isSubtask": "is-subtask" },
           "deny": [
-            { "when": "isEmpty(values.name)", "message": { "fa": "نام الزامی است (حداکثر ۱۵۰).", "en": "Name is required (max 150)." } },
-            {
-              "when": "len(trim(values.name)) > 100 or len(values.nameFa) > 100",
-              "message": { "fa": "یکی از مقادیر بیش از حد طولانی است.", "en": "A value is too long." }
-            },
             {
               "when": "isEmpty(values.icon) or not matches(trim(values.icon), '^bi-[a-z0-9-]{1,40}$')",
               "message": { "fa": "آیکن باید کلاس Bootstrap Icons باشد، مثلاً bi-bug.", "en": "Icon must be a Bootstrap Icons class such as bi-bug." }
@@ -108,9 +101,9 @@
           ],
           "unique": [{ "fields": ["work-space", "name"], "message": { "fa": "این نام در فضا وجود دارد.", "en": "This name already exists in the space." } }]
         },
+        "record": "work-space",
         "fields": [
-          { "field": "work-space", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "optionsFrom": null },
-          { "field": "name", "required": true },
+          "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
           { "field": "icon", "label": { "en": "Icon", "fa": "آیکون" }, "required": true, "default": "bi-check2-square", "pattern": "^bi-[a-z0-9-]+$", "maxLength": null },
           { "field": "is-subtask" }
@@ -125,11 +118,8 @@
           "redirect": "/p/task-admin-space?id={workSpaceId}",
           "steps": [{ "as": "type", "handler": "record.update", "id": "field:typeId", "writes": ["is-active"] }]
         },
-        "fields": [
-          { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
-          { "name": "typeId", "label": { "en": "Type id", "fa": "شناسه نوع" }, "kind": "number", "required": true },
-          { "name": "isActive", "kind": "checkbox" }
-        ]
+        "record": ["work-space", "typeId"],
+        "fields": [{ "name": "isActive", "kind": "checkbox" }]
       }
     }
   }

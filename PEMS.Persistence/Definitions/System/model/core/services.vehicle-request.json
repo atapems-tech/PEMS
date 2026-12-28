@@ -4,23 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "درخواست خودرو", "en": "Vehicle request" },
-  "description": { "en": "Vehicle request.", "fa": "درخواست خودرو." },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "vehicle-request",
-      "titleField": "number",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "services-vehicle-request",
-        "columns": { "requestDate": "request-date", "useFrom": "use-from", "returnBy": "return-by" },
-        "choices": [
-          { "column": "vehicleTypeId", "field": "vehicle-type", "recordType": "services-vehicle-type", "value": "code" },
-          { "column": "feasibilityId", "field": "feasibility", "recordType": "services-feasibility", "value": "code" }
-        ],
-        "views": [{ "key": "services-vehicle-request", "columns": { "vehicleTypeName": "vehicle-type", "feasibilityName": "feasibility" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "vehicle-request", "titleField": "number" },
     "menu": { "in": "services", "order": 11, "key": "services-vehicle-request" },
     "fields": [
       { "slug": "number", "maxLength": 30, "unique": true, "numbering": "VR-{jyyyy}-{seq:4}" },
@@ -57,7 +42,6 @@
       { "slug": "driver", "title": { "fa": "راننده", "en": "Driver" }, "maxLength": 100 },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "$or": [{ "requester": "$user" }, { "candidate": true }] } }] } },
     "list": {
       "services.vehicle-request.list": {
         "title": { "fa": "درخواست خودرو", "en": "Vehicle request" },
@@ -97,25 +81,7 @@
           "title": { "fa": "ثبت: درخواست خودرو", "en": "Create: Vehicle request" },
           "success": { "fa": "ثبت شد.", "en": "Saved." },
           "redirect": "/services/vehicle-request",
-          "steps": [
-            {
-              "as": "row",
-              "handler": "record.create",
-              "parameters": {
-                "map": {
-                  "vehicle-type": "vehicle-type",
-                  "unit": "unit",
-                  "use-from": "use-from",
-                  "return-by": "return-by",
-                  "origin": "origin",
-                  "destination": "destination",
-                  "notes": "notes"
-                },
-                "required": ["vehicle-type", "unit", "use-from", "origin", "destination"],
-                "defaults": { "request-date": "$now", "requester": "$user" }
-              }
-            }
-          ]
+          "steps": [{ "as": "row", "handler": "record.create", "defaults": { "request-date": "$now", "requester": "$user" } }]
         },
         "fields": ["vehicle-type", "unit", "use-from", "return-by", "origin", "destination", "notes"]
       }

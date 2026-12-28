@@ -10,6 +10,63 @@
   },
   "payload": {
     "flow": { "slug": "store-requisition", "model": "store-requisition" },
+    "shared": {
+      "log": {
+        "use": "warehouse.status-history",
+        "with": { "history": "warehouse.store-requisition-history", "of": "store-requisition" },
+        "values": { "reason": "posted.reason" }
+      },
+      "stock": {
+        "model": "warehouse.stock",
+        "match": { "material-item": "allocation['material-item']", "warehouse": "coalesce(allocation.warehouse, record.warehouse)" },
+        "where": { "is-active": true },
+        "onHand": "on-hand-quantity",
+        "reserved": "reserved-quantity",
+        "stamp": "last-updated"
+      },
+      "reservation": {
+        "model": "warehouse.reservation",
+        "line": "store-requisition-line",
+        "parent": "store-requisition",
+        "quantity": "quantity",
+        "consumed": "issued-quantity",
+        "status": "status",
+        "statuses": { "active": "Active", "partial": "PartiallyIssued", "full": "FullyIssued", "released": "Released" }
+      },
+      "release": {
+        "kind": "release",
+        "lines": { "model": "warehouse.store-requisition-line", "parent": "store-requisition" },
+        "balance": { "use": "stock" },
+        "allocation": { "use": "reservation" },
+        "ledger": {
+          "use": "stock-movement",
+          "values": {
+            "transaction-type": "'ReservationRelease'",
+            "store-requisition-line": "allocation['store-requisition-line']",
+            "reason": "isEmpty(posted.reason) ? 'آزادسازی رزرو StoreRequisition #' + record['requisition-number'] : posted.reason"
+          }
+        },
+        "texts": { "ambiguous": { "use": "ambiguous-lot" } }
+      },
+      "ambiguous-lot": {
+        "fa": "برای متریال ردیف {line} در این انبار چند ردیف موجودی فعال وجود دارد (ردیف‌های {ids})؛ ابتدا آن‌ها را یکی کنید.",
+        "en": "Several active stock rows fit the material of line {line} in this warehouse (rows {ids}); merge them first."
+      },
+      "stock-movement": {
+        "model": "warehouse.movement",
+        "values": {
+          "material-item": "allocation['material-item']",
+          "warehouse": "coalesce(allocation.warehouse, record.warehouse)",
+          "quantity": "quantity",
+          "reference-type": "'StoreRequisition'",
+          "reference-id": "record.id",
+          "work-order": "record['work-order']",
+          "material-reservation": "allocation.id",
+          "employee": "user.employee",
+          "transaction-date": "now()"
+        }
+      }
+    },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
@@ -22,21 +79,7 @@
       { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true }
     ],
     "transitions": [
-      {
-        "slug": "submit",
-        "title": { "fa": "ارسال", "en": "Submit" },
-        "from": ["draft"],
-        "to": "submitted",
-        "gate": "submit",
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "warehouse.store-requisition-history",
-            "field": "store-requisition",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
-        ]
-      },
+      { "slug": "submit", "title": { "fa": "ارسال", "en": "Submit" }, "from": ["draft"], "to": "submitted", "gate": "submit", "effects": [{ "use": "log" }] },
       {
         "slug": "set-approved",
         "title": { "fa": "تعیین مقدار تأییدشده‌ی یک ردیف", "en": "Set the approved quantity of a line" },
@@ -54,16 +97,9 @@
             "set": { "approved-quantity": "param:approved" }
           },
           {
-            "kind": "create-record",
-            "model": "warehouse.store-requisition-history",
-            "field": "store-requisition",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "changed-by": "user.employee",
-              "changed-date": "now()",
-              "reason": "'ApprovedQuantity: line ' + posted.line + ' -> ' + posted.approved"
-            }
+            "use": "warehouse.status-history",
+            "with": { "history": "warehouse.store-requisition-history", "of": "store-requisition" },
+            "values": { "reason": "'ApprovedQuantity: line ' + posted.line + ' -> ' + posted.approved" }
           }
         ]
       },
@@ -98,12 +134,7 @@
           },
           { "kind": "set-field", "field": "approved-by", "value": "employee" },
           { "kind": "set-field", "field": "approved-date", "value": "now" },
-          {
-            "kind": "create-record",
-            "model": "warehouse.store-requisition-history",
-            "field": "store-requisition",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
+          { "use": "log" }
         ]
       },
       {
@@ -164,18 +195,10 @@
             },
             "texts": {
               "short": { "fa": "موجودی قابل‌رزرو کافی نیست برای ردیف {line}.", "en": "There is not enough stock to reserve for line {line}." },
-              "ambiguous": {
-                "fa": "برای متریال ردیف {line} در این انبار چند ردیف موجودی فعال وجود دارد (ردیف‌های {ids})؛ ابتدا آن‌ها را یکی کنید.",
-                "en": "Several active stock rows fit the material of line {line} in this warehouse (rows {ids}); merge them first."
-              }
+              "ambiguous": { "use": "ambiguous-lot" }
             }
           },
-          {
-            "kind": "create-record",
-            "model": "warehouse.store-requisition-history",
-            "field": "store-requisition",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
+          { "use": "log" }
         ]
       },
       {
@@ -195,48 +218,21 @@
               "quantity": "coalesce(line['approved-quantity'], line['requested-quantity'])",
               "issued": "issued-quantity"
             },
-            "balance": {
-              "model": "warehouse.stock",
-              "match": { "material-item": "allocation['material-item']", "warehouse": "coalesce(allocation.warehouse, record.warehouse)" },
-              "where": { "is-active": true },
-              "onHand": "on-hand-quantity",
-              "reserved": "reserved-quantity",
-              "stamp": "last-updated"
-            },
-            "allocation": {
-              "model": "warehouse.reservation",
-              "line": "store-requisition-line",
-              "parent": "store-requisition",
-              "quantity": "quantity",
-              "consumed": "issued-quantity",
-              "status": "status",
-              "statuses": { "active": "Active", "partial": "PartiallyIssued", "full": "FullyIssued", "released": "Released" }
-            },
+            "balance": { "use": "stock" },
+            "allocation": { "use": "reservation" },
             "orphans": { "material-item": "material-item" },
             "only": "param:line",
             "amount": "param:quantity",
             "ledger": {
-              "model": "warehouse.movement",
+              "use": "stock-movement",
               "values": {
-                "material-item": "allocation['material-item']",
-                "warehouse": "coalesce(allocation.warehouse, record.warehouse)",
                 "transaction-type": "'Issue'",
-                "quantity": "quantity",
-                "reference-type": "'StoreRequisition'",
-                "reference-id": "record.id",
-                "work-order": "record['work-order']",
                 "store-requisition-line": "line.id",
-                "material-reservation": "allocation.id",
-                "employee": "user.employee",
-                "transaction-date": "now()",
                 "reason": "isEmpty(posted.reason) ? 'تحویل برای StoreRequisition #' + record['requisition-number'] : posted.reason"
               }
             },
             "texts": {
-              "ambiguous": {
-                "fa": "برای متریال ردیف {line} در این انبار چند ردیف موجودی فعال وجود دارد (ردیف‌های {ids})؛ ابتدا آن‌ها را یکی کنید.",
-                "en": "Several active stock rows fit the material of line {line} in this warehouse (rows {ids}); merge them first."
-              },
+              "ambiguous": { "use": "ambiguous-lot" },
               "noBalance": { "fa": "ردیف موجودی متریال ردیف {line} یافت نشد.", "en": "The stock row of the material of line {line} was not found." },
               "insufficient": {
                 "fa": "موجودی/رزرو متریال ردیف {line} برای تحویل کافی نیست.",
@@ -269,12 +265,7 @@
               "when": "coalesce(line['approved-quantity'], line['requested-quantity']) > 0 and line['issued-quantity'] < coalesce(line['approved-quantity'], line['requested-quantity'])"
             }
           },
-          {
-            "kind": "create-record",
-            "model": "warehouse.store-requisition-history",
-            "field": "store-requisition",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
+          { "use": "log" }
         ]
       },
       {
@@ -283,58 +274,7 @@
         "from": ["issued"],
         "to": "closed",
         "gate": "close",
-        "effects": [
-          {
-            "kind": "release",
-            "lines": { "model": "warehouse.store-requisition-line", "parent": "store-requisition" },
-            "balance": {
-              "model": "warehouse.stock",
-              "match": { "material-item": "allocation['material-item']", "warehouse": "coalesce(allocation.warehouse, record.warehouse)" },
-              "where": { "is-active": true },
-              "onHand": "on-hand-quantity",
-              "reserved": "reserved-quantity",
-              "stamp": "last-updated"
-            },
-            "allocation": {
-              "model": "warehouse.reservation",
-              "line": "store-requisition-line",
-              "parent": "store-requisition",
-              "quantity": "quantity",
-              "consumed": "issued-quantity",
-              "status": "status",
-              "statuses": { "active": "Active", "partial": "PartiallyIssued", "full": "FullyIssued", "released": "Released" }
-            },
-            "ledger": {
-              "model": "warehouse.movement",
-              "values": {
-                "material-item": "allocation['material-item']",
-                "warehouse": "coalesce(allocation.warehouse, record.warehouse)",
-                "transaction-type": "'ReservationRelease'",
-                "quantity": "quantity",
-                "reference-type": "'StoreRequisition'",
-                "reference-id": "record.id",
-                "work-order": "record['work-order']",
-                "store-requisition-line": "allocation['store-requisition-line']",
-                "material-reservation": "allocation.id",
-                "employee": "user.employee",
-                "transaction-date": "now()",
-                "reason": "isEmpty(posted.reason) ? 'آزادسازی رزرو StoreRequisition #' + record['requisition-number'] : posted.reason"
-              }
-            },
-            "texts": {
-              "ambiguous": {
-                "fa": "برای متریال ردیف {line} در این انبار چند ردیف موجودی فعال وجود دارد (ردیف‌های {ids})؛ ابتدا آن‌ها را یکی کنید.",
-                "en": "Several active stock rows fit the material of line {line} in this warehouse (rows {ids}); merge them first."
-              }
-            }
-          },
-          {
-            "kind": "create-record",
-            "model": "warehouse.store-requisition-history",
-            "field": "store-requisition",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
-        ]
+        "effects": [{ "use": "release" }, { "use": "log" }]
       },
       {
         "slug": "close-short",
@@ -343,61 +283,11 @@
         "to": "closed",
         "gate": "close-short",
         "effects": [
+          { "use": "release" },
           {
-            "kind": "release",
-            "lines": { "model": "warehouse.store-requisition-line", "parent": "store-requisition" },
-            "balance": {
-              "model": "warehouse.stock",
-              "match": { "material-item": "allocation['material-item']", "warehouse": "coalesce(allocation.warehouse, record.warehouse)" },
-              "where": { "is-active": true },
-              "onHand": "on-hand-quantity",
-              "reserved": "reserved-quantity",
-              "stamp": "last-updated"
-            },
-            "allocation": {
-              "model": "warehouse.reservation",
-              "line": "store-requisition-line",
-              "parent": "store-requisition",
-              "quantity": "quantity",
-              "consumed": "issued-quantity",
-              "status": "status",
-              "statuses": { "active": "Active", "partial": "PartiallyIssued", "full": "FullyIssued", "released": "Released" }
-            },
-            "ledger": {
-              "model": "warehouse.movement",
-              "values": {
-                "material-item": "allocation['material-item']",
-                "warehouse": "coalesce(allocation.warehouse, record.warehouse)",
-                "transaction-type": "'ReservationRelease'",
-                "quantity": "quantity",
-                "reference-type": "'StoreRequisition'",
-                "reference-id": "record.id",
-                "work-order": "record['work-order']",
-                "store-requisition-line": "allocation['store-requisition-line']",
-                "material-reservation": "allocation.id",
-                "employee": "user.employee",
-                "transaction-date": "now()",
-                "reason": "isEmpty(posted.reason) ? 'آزادسازی رزرو StoreRequisition #' + record['requisition-number'] : posted.reason"
-              }
-            },
-            "texts": {
-              "ambiguous": {
-                "fa": "برای متریال ردیف {line} در این انبار چند ردیف موجودی فعال وجود دارد (ردیف‌های {ids})؛ ابتدا آن‌ها را یکی کنید.",
-                "en": "Several active stock rows fit the material of line {line} in this warehouse (rows {ids}); merge them first."
-              }
-            }
-          },
-          {
-            "kind": "create-record",
-            "model": "warehouse.store-requisition-history",
-            "field": "store-requisition",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "changed-by": "user.employee",
-              "changed-date": "now()",
-              "reason": "'CloseShort: ' + coalesce(posted.reason, '')"
-            }
+            "use": "warehouse.status-history",
+            "with": { "history": "warehouse.store-requisition-history", "of": "store-requisition" },
+            "values": { "reason": "'CloseShort: ' + coalesce(posted.reason, '')" }
           }
         ]
       },
@@ -407,58 +297,7 @@
         "from": ["draft", "submitted", "approved"],
         "to": "rejected",
         "gate": "reject",
-        "effects": [
-          {
-            "kind": "release",
-            "lines": { "model": "warehouse.store-requisition-line", "parent": "store-requisition" },
-            "balance": {
-              "model": "warehouse.stock",
-              "match": { "material-item": "allocation['material-item']", "warehouse": "coalesce(allocation.warehouse, record.warehouse)" },
-              "where": { "is-active": true },
-              "onHand": "on-hand-quantity",
-              "reserved": "reserved-quantity",
-              "stamp": "last-updated"
-            },
-            "allocation": {
-              "model": "warehouse.reservation",
-              "line": "store-requisition-line",
-              "parent": "store-requisition",
-              "quantity": "quantity",
-              "consumed": "issued-quantity",
-              "status": "status",
-              "statuses": { "active": "Active", "partial": "PartiallyIssued", "full": "FullyIssued", "released": "Released" }
-            },
-            "ledger": {
-              "model": "warehouse.movement",
-              "values": {
-                "material-item": "allocation['material-item']",
-                "warehouse": "coalesce(allocation.warehouse, record.warehouse)",
-                "transaction-type": "'ReservationRelease'",
-                "quantity": "quantity",
-                "reference-type": "'StoreRequisition'",
-                "reference-id": "record.id",
-                "work-order": "record['work-order']",
-                "store-requisition-line": "allocation['store-requisition-line']",
-                "material-reservation": "allocation.id",
-                "employee": "user.employee",
-                "transaction-date": "now()",
-                "reason": "isEmpty(posted.reason) ? 'آزادسازی رزرو StoreRequisition #' + record['requisition-number'] : posted.reason"
-              }
-            },
-            "texts": {
-              "ambiguous": {
-                "fa": "برای متریال ردیف {line} در این انبار چند ردیف موجودی فعال وجود دارد (ردیف‌های {ids})؛ ابتدا آن‌ها را یکی کنید.",
-                "en": "Several active stock rows fit the material of line {line} in this warehouse (rows {ids}); merge them first."
-              }
-            }
-          },
-          {
-            "kind": "create-record",
-            "model": "warehouse.store-requisition-history",
-            "field": "store-requisition",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
-        ]
+        "effects": [{ "use": "release" }, { "use": "log" }]
       },
       {
         "slug": "cancel",
@@ -466,58 +305,7 @@
         "from": ["draft", "submitted", "approved", "reserved"],
         "to": "cancelled",
         "gate": "cancel",
-        "effects": [
-          {
-            "kind": "release",
-            "lines": { "model": "warehouse.store-requisition-line", "parent": "store-requisition" },
-            "balance": {
-              "model": "warehouse.stock",
-              "match": { "material-item": "allocation['material-item']", "warehouse": "coalesce(allocation.warehouse, record.warehouse)" },
-              "where": { "is-active": true },
-              "onHand": "on-hand-quantity",
-              "reserved": "reserved-quantity",
-              "stamp": "last-updated"
-            },
-            "allocation": {
-              "model": "warehouse.reservation",
-              "line": "store-requisition-line",
-              "parent": "store-requisition",
-              "quantity": "quantity",
-              "consumed": "issued-quantity",
-              "status": "status",
-              "statuses": { "active": "Active", "partial": "PartiallyIssued", "full": "FullyIssued", "released": "Released" }
-            },
-            "ledger": {
-              "model": "warehouse.movement",
-              "values": {
-                "material-item": "allocation['material-item']",
-                "warehouse": "coalesce(allocation.warehouse, record.warehouse)",
-                "transaction-type": "'ReservationRelease'",
-                "quantity": "quantity",
-                "reference-type": "'StoreRequisition'",
-                "reference-id": "record.id",
-                "work-order": "record['work-order']",
-                "store-requisition-line": "allocation['store-requisition-line']",
-                "material-reservation": "allocation.id",
-                "employee": "user.employee",
-                "transaction-date": "now()",
-                "reason": "isEmpty(posted.reason) ? 'آزادسازی رزرو StoreRequisition #' + record['requisition-number'] : posted.reason"
-              }
-            },
-            "texts": {
-              "ambiguous": {
-                "fa": "برای متریال ردیف {line} در این انبار چند ردیف موجودی فعال وجود دارد (ردیف‌های {ids})؛ ابتدا آن‌ها را یکی کنید.",
-                "en": "Several active stock rows fit the material of line {line} in this warehouse (rows {ids}); merge them first."
-              }
-            }
-          },
-          {
-            "kind": "create-record",
-            "model": "warehouse.store-requisition-history",
-            "field": "store-requisition",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
-        ]
+        "effects": [{ "use": "release" }, { "use": "log" }]
       }
     ]
   }

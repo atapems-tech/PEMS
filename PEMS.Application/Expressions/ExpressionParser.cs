@@ -10,7 +10,8 @@ public static partial class ExpressionCompiler
 
     private sealed class Parser
     {
-        private static readonly string[] Puncts = ["==", "!=", "<=", ">=", "&&", "||", "(", ")", "[", "]", ",", ".", "?", ":", "+", "-", "*", "/", "%", "!", "<", ">"];
+        private static readonly string[] Puncts = ["==", "!=", "<=", ">=", "&&", "||", "(", ")", "[", "]", ",", ".", "?", ":", "+", "-", "*", "/", "%", "!",
+            "<", ">"];
         private readonly List<Token> _tokens = [];
         private readonly ExpressionLimits _limits;
         private int _p, _nodes, _depth;
@@ -95,7 +96,6 @@ public static partial class ExpressionCompiler
             return Count(new Ternary(test, a, b));
         }
 
-        /// <summary>Parts of one strength from left to right: <paramref name="side"/>, then as long as <paramref name="next"/> names an operator, that operator and another side.</summary>
         private Node Chain(Func<Node> side, Func<string?> next)
         {
             var l = side();
@@ -113,7 +113,8 @@ public static partial class ExpressionCompiler
             return ParseCompare();
         }
 
-        private Node ParseCompare() => Chain(ParseAdd, () => Peek.Kind == T.Punct && Peek.Text is "==" or "!=" or "<" or "<=" or ">" or ">=" || IsWord("in") ? Peek.Text : null);
+        private Node ParseCompare() => Chain(ParseAdd, () => Peek.Kind == T.Punct && Peek.Text is "==" or "!=" or "<" or "<=" or ">" or ">=" || IsWord("in")
+            ? Peek.Text : null);
 
         private Node ParseAdd() => Chain(ParseMul, () => IsPunct("+") || IsPunct("-") ? Peek.Text : null);
 
@@ -174,25 +175,35 @@ public static partial class ExpressionCompiler
         {
             _p++;
             var args = Items(")");
-            if (!Functions.All.TryGetValue(name.Text, out var function)) throw new ExpressionException("unknown-function", $"\"{name.Text}\" is not a function.", name.Pos);
+            if (!Functions.All.TryGetValue(name.Text, out var function))
+                throw new ExpressionException("unknown-function", $"\"{name.Text}\" is not a function.", name.Pos);
             var (min, max) = (function.Min, function.Max);
             if (args.Count < min || args.Count > max)
-                throw new ExpressionException("arity", $"{name.Text} takes {(min == max ? min.ToString() : min + " to " + (max == int.MaxValue ? "any number of" : max.ToString()))} argument(s).", name.Pos);
-            // SCRUM-1250 (wave 2, P10): the permission is a fixed name, so the caller can resolve every asked one before the expression runs
-            if (name.Text == "hasPermission" && args[0] is not Literal { Value: string { Length: > 0 } }) throw new ExpressionException("syntax", "hasPermission takes one permission name as a text ('Module.Permission').", name.Pos);
-            return name.Text == "pick" ? Picked(args) : Count(new Call(name.Text, args));
+                throw new ExpressionException("arity",
+                    $"{name.Text} takes {(min == max ? min.ToString() : min + " to " + (max == int.MaxValue ? "any number of" : max.ToString()))} argument(s).",
+                    name.Pos);
+            // the permission is a fixed name, so the caller can resolve every asked one before the expression runs
+            if (name.Text == "hasPermission" && args[0] is not Literal { Value: string { Length: > 0 } })
+                throw new ExpressionException("syntax", "hasPermission takes one permission name as a text ('Module.Permission').", name.Pos);
+            return name.Text switch
+            {
+                "if" => Chosen(args, a => a),
+                "pick" => Chosen(args[1..], word => Count(new Binary("==", args[0], word))),
+                "given" => args[..^1].AsEnumerable().Reverse().Aggregate(args[^1],
+                    (other, a) => Count(new Call("if", [Count(new Call("isEmpty", [a])), other, a]))),
+                _ => Count(new Call(name.Text, args)),
+            };
         }
 
-        /// <summary><c>pick(value, 'a', x, 'b', y, other)</c>: what stands after the word the value is, else the last one, or null when none is left over.</summary>
-        private Node Picked(List<Node> args)
+        /// <summary>Pairs of a condition and its value, one <c>if</c> in the other: the value of the first condition that is true, else the last part, or null
+        /// when none is left over.</summary>
+        private Node Chosen(List<Node> parts, Func<Node, Node> condition)
         {
-            var picked = args.Count % 2 == 0 ? args[^1] : Count(new Literal(null));
-            for (var i = (args.Count - 1) / 2 * 2 - 1; i > 0; i -= 2)
-                picked = Count(new Call("if", [Count(new Binary("==", args[0], args[i])), args[i + 1], picked]));
-            return picked;
+            var chosen = parts.Count % 2 == 1 ? parts[^1] : Count(new Literal(null));
+            for (var i = parts.Count / 2 * 2 - 2; i >= 0; i -= 2) chosen = Count(new Call("if", [condition(parts[i]), parts[i + 1], chosen]));
+            return chosen;
         }
 
-        /// <summary>The parts between commas up to <paramref name="end"/>, which is read too.</summary>
         private List<Node> Items(string end)
         {
             var items = new List<Node>();

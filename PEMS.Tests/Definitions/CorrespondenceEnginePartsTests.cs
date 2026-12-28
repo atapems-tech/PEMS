@@ -94,34 +94,34 @@ public sealed class CorrespondenceEnginePartsTests
         Assert.NotEmpty(SlugWorkflowShape.Validate(JsonNode.Parse(Flow("""{ "age": { "setting": "S", "unit": "years" }, "transition": "archive" }"""))!.AsObject()));
     }
 
-    // ---------------------------------------------------------------- a row for every row of a platform table
-    private const string Party = """ { "slug": "name", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "code", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "kind", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "title": { "fa": "م", "en": "T" } } """;
+    // ---------------------------------------------------------------- a row for every row of another model
+    private const string Party = """ { "slug": "name", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "code", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "kind", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "vendor", "type": "lookup", "target": "supply.vendor", "title": { "fa": "م", "en": "T" } } """;
 
     private static List<DefinitionFieldError> Follow(string follows)
     {
         var errors = new List<DefinitionFieldError>();
-        RecordFollows.Validate(JsonNode.Parse(follows), Model(Party), EntityCatalog.Default(), errors);
+        RecordFollows.Validate(JsonNode.Parse(follows), Model(Party), errors);
         return errors;
     }
 
     [Fact]
-    public void A_model_that_follows_a_table_makes_its_rows_from_the_named_properties()
+    public void A_model_that_follows_another_makes_its_rows_from_the_named_fields()
     {
-        const string follows = """{ "entity": "Vendor", "field": "vendor", "values": { "name": "{Name}", "code": "{VendorCode}", "kind": "Vendor" } }""";
+        const string follows = """{ "field": "vendor", "values": { "name": "{name}", "code": "{vendor-code}", "kind": "Vendor" } }""";
         Assert.Empty(Follow(follows));
-        var row = RecordFollows.RowOf(RecordFollows.Parse(JsonNode.Parse(follows))!, new Dictionary<string, object?> { ["id"] = 7, ["Name"] = " Acme ", ["VendorCode"] = null });
+        var row = RecordFollows.RowOf(RecordFollows.Parse(JsonNode.Parse(follows))!, new Dictionary<string, object?> { ["id"] = 7, ["name"] = " North Works ", ["vendor-code"] = null });
         Assert.Equal(7, row["vendor"]);
-        Assert.Equal("Acme", row["name"]);
+        Assert.Equal("North Works", row["name"]);
         Assert.Null(row["code"]);
         Assert.Equal("Vendor", row["kind"]);
     }
 
     [Theory]
-    [InlineData("""{ "entity": "Nothing", "field": "vendor", "values": { "name": "{Name}" } }""", "/follows/entity")]
-    [InlineData("""{ "entity": "Vendor", "field": "name", "values": { "name": "{Name}" } }""", "/follows/field")]
-    [InlineData("""{ "entity": "Vendor", "field": "vendor", "values": { "other": "x" } }""", "/follows/values/other")]
-    [InlineData("""{ "entity": "Vendor", "field": "vendor", "values": { "name": "{Secret}" } }""", "/follows/values/name")]
-    [InlineData("""{ "entity": "Vendor", "field": "vendor" }""", "/follows/values")]
+    [InlineData("""{ "entity": "Vendor", "field": "vendor", "values": { "name": "{name}" } }""", "/follows/entity")]
+    [InlineData("""{ "field": "name", "values": { "name": "{name}" } }""", "/follows/field")]
+    [InlineData("""{ "field": "vendor", "values": { "other": "x" } }""", "/follows/values/other")]
+    [InlineData("""{ "field": "vendor", "values": { "name": "{not a name}" } }""", "/follows/values/name")]
+    [InlineData("""{ "field": "vendor" }""", "/follows/values")]
     public void A_wrong_follows_is_named(string follows, string pointer) => Assert.Contains(Follow(follows), e => e.Pointer == pointer);
 
     // ---------------------------------------------------------------- a picture inside a text

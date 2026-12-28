@@ -36,7 +36,8 @@ public class AccessSimulationRowDto
     public string? MatchedScopeValue { get; set; }
 }
 
-/// <summary>SCRUM-631: the diagnostic reports of the Admin Authorization pages (effective permissions of a role or a user, the permission simulator) as read operations, so the pages are definitions. Administrators only.</summary>
+/// <summary>The diagnostic reports of the Admin Authorization pages (effective permissions of a role or a user, the permission simulator) as read operations,
+/// so the pages are definitions.</summary>
 public interface IAuthorizationReportService
 {
     [PEMS.Application.Common.PemsOperation("Authorization", "EffectiveForRole", Roles = "SystemAdmin")]
@@ -48,7 +49,7 @@ public interface IAuthorizationReportService
     [PEMS.Application.Common.PemsOperation("Authorization", "AssignmentsOfUser", Roles = "SystemAdmin")]
     Task<List<RoleAssignmentReportRowDto>> AssignmentsOfUserAsync(int userId);
 
-    /// <summary>The real engine (Role, Scope, SoD) asked once; it writes one audit row, as the old simulator did.</summary>
+    /// <summary>The real engine (Role, Scope, SoD) asked once; it writes one audit row.</summary>
     [PEMS.Application.Common.PemsOperation("Authorization", "Simulate", Roles = "SystemAdmin")]
     Task<List<AccessSimulationRowDto>> SimulateAsync(int userId, string resourceName, string actionName, string? resourceId = null);
 }

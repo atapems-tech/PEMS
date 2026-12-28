@@ -43,7 +43,7 @@ public sealed class ParameterSettingsTests
                 "guards": [ { "when": "record.amount > settings['shop.settings']['most']", "message": { "fa": "زیاد است.", "en": "Too much." } } ] } ] }
             """;
         Assert.True(ParameterSettings.Asks(flow));
-        Assert.DoesNotContain(new WorkflowDefinitionKind().Validate(flow, new DefinitionLimits()), e => e.Pointer.Contains("guards"));
+        Assert.DoesNotContain(new WorkflowDefinitionPart().Validate(flow, new DefinitionLimits()), e => e.Pointer.Contains("guards"));
     }
 
     [Fact]
@@ -69,6 +69,13 @@ public sealed class ParameterSettingsTests
     }
 
     [Theory]
+    [InlineData("settings['shop.settings']['soon-days']", true)]
+    [InlineData("settings['shop.settings']['soon-days'] + 1", false)]
+    [InlineData("10", false)]
+    [InlineData(null, false)]
+    public void A_start_value_is_one_setting_or_a_plain_value(string? text, bool setting) => Assert.Equal(setting, ParameterSettings.IsSetting(text));
+
+    [Theory]
     [InlineData("values.a * settings.rate", true)]
     [InlineData("values.a * settings['rate-a']", true)]
     [InlineData("values['settings.x'] == 'settings.'", false)]
@@ -78,7 +85,7 @@ public sealed class ParameterSettingsTests
     [Fact]
     public void Every_setting_a_shipped_source_or_action_reads_has_a_shipped_value()
     {
-        var asked = ShippedDefinitions.All("data-source").Concat(ShippedDefinitions.All("action")).SelectMany(d =>
+        var asked = ShippedDefinitions.All("data-source").Concat(ShippedDefinitions.All("action")).Concat(ShippedDefinitions.All("form")).SelectMany(d =>
         {
             var found = new List<(string Place, string Model, string Field)>();
             ParameterSettings.Filled(d.Envelope["payload"]!, (model, field) => { found.Add(($"{d.Kind} {d.Key}", model, field)); return 1; });

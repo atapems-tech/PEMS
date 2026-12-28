@@ -6,7 +6,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1250 (ERP round 1): the reads of the material master and of the inventory home as sources of the models warehouse.material-item, warehouse.import-row and of the screen
-/// core.inventory (they were MaterialItemReads, MaterialItemPages, InventorySummary and four named queries), and the where entry "$when" the low-stock and critical filters use.
+/// warehouse.inventory (they were MaterialItemReads, MaterialItemPages, InventorySummary and four named queries), and the where entry "$when" the low-stock and critical filters use.
 /// Spec tests of the shapes; the reads against a database are not covered here.
 /// </summary>
 public sealed class StockReadsShippedTests
@@ -110,7 +110,7 @@ public sealed class StockReadsShippedTests
     [Fact]
     public void The_named_queries_of_the_material_pages_are_gone()
     {
-        Assert.DoesNotContain("\"provider\": \"computed\"", ShippedDefinitions.ContainerText("screen", "core.inventory"));
+        Assert.DoesNotContain("\"provider\": \"computed\"", ShippedDefinitions.ContainerText("screen", "warehouse.inventory"));
         Assert.DoesNotContain("\"provider\": \"computed\"", ShippedDefinitions.ContainerText("model", "warehouse.material-item"));
     }
 
@@ -150,7 +150,7 @@ public sealed class StockReadsShippedTests
     }
 
     [Theory]
-    [InlineData("irn-purchase-orders", "core.purchase-order")]
+    [InlineData("irn-purchase-orders", "supply.purchase-order")]
     [InlineData("irn-stock-materials", "warehouse.material-item")]   // SCRUM-1384: searched on the server, without a number
     public void The_choices_of_a_receipt_are_records_read_with_the_create_permission(string source, string model)
     {
@@ -182,8 +182,8 @@ public sealed class StockReadsShippedTests
         var rule = Assert.Single(type.Rules!);
         Assert.Equal("purchase-order", rule.Field);
         var count = Assert.Single(rule.Counts);
-        Assert.Equal("PurchaseOrder", count.Entity);
-        Assert.Equal(["PoId", "VendorId"], count.Match!.Select(m => m.Key));
+        Assert.Equal("supply.purchase-order", count.RecordType);
+        Assert.Equal(["id", "vendor-id"], count.Match!.Select(m => m.Key));
         // the create posts only what the form sends: the status and the receiver are never posted
         var map = (JsonObject)ShippedDefinitions.Payload("action", "irn-create")["parameters"]!["map"]!;
         Assert.DoesNotContain(map, m => (string?)m.Value is "status" or "state" or "received-by" or "irn-number");

@@ -4,30 +4,35 @@
       "key": "pm-work-orders",
       "kind": "data-source",
       "parameters": {
-        "entity": "WorkOrder",
+        "as": {
+          "completionDate": "completion-date",
+          "dueDate": "due-date",
+          "equipmentId": "equipment",
+          "workOrderId": "id"
+        },
         "fields": [
-          "EquipmentId",
-          "Status",
-          "DueDate",
-          "CompletionDate"
+          "equipment",
+          "status",
+          "due-date",
+          "completion-date"
         ],
         "lookups": [
           {
-            "entity": "Equipment",
-            "foreignKey": "EquipmentId",
-            "label": "EquipmentClassId",
+            "field": "equipment",
+            "label": "equipment-class",
             "labelAccess": "grid",
             "name": "equipmentClassId"
           }
         ],
         "permission": "Reliability.View",
+        "recordType": "work.work-order",
         "where": {
-          "MaintenancePlanId": {
+          "maintenance-plan": {
             "null": false
           }
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -40,7 +45,7 @@
         "stages": [
           {
             "compute": {
-              "state": "if(isEmpty(row.dueDate), 'none', if(row.status in ['Cancelled', 'Rejected'], 'cancelled', if(row.status in ['Completed', 'Closed'], if(isEmpty(row.completionDate), 'none', if(left(row.completionDate, 10) <= left(row.dueDate, 10), 'compliant', 'late')), if(left(row.dueDate, 10) < today(), 'overdue', 'notDue'))))"
+              "state": "if(isEmpty(row.dueDate), 'none', row.status in ['Cancelled', 'Rejected'], 'cancelled', row.status in ['Completed', 'Closed'], (if(isEmpty(row.completionDate), 'none', left(row.completionDate, 10) <= left(row.dueDate, 10), 'compliant', 'late')), (if(left(row.dueDate, 10) < today(), 'overdue', 'notDue')))"
             }
           }
         ]
@@ -64,14 +69,6 @@
   "group": "platform/pm",
   "menus": {},
   "roles": {
-    "DisciplineEngineer": {
-      "may": {
-        "/d/pm-work-orders": true,
-        "/d/pm-work-states": true
-      },
-      "menu": {},
-      "shows": {}
-    },
     "EngineeringManager": {
       "may": {
         "/d/pm-work-orders": true,
@@ -88,63 +85,7 @@
       "menu": {},
       "shows": {}
     },
-    "MNT.DisciplineHead": {
-      "may": {
-        "/d/pm-work-orders": true,
-        "/d/pm-work-states": true
-      },
-      "menu": {},
-      "shows": {}
-    },
-    "MNT.Expert": {
-      "may": {
-        "/d/pm-work-orders": true,
-        "/d/pm-work-states": true
-      },
-      "menu": {},
-      "shows": {}
-    },
-    "MNT.Manager": {
-      "may": {
-        "/d/pm-work-orders": true,
-        "/d/pm-work-states": true
-      },
-      "menu": {},
-      "shows": {}
-    },
-    "MNT.PlanningExpert": {
-      "may": {
-        "/d/pm-work-orders": true,
-        "/d/pm-work-states": true
-      },
-      "menu": {},
-      "shows": {}
-    },
-    "MNT.PlanningHead": {
-      "may": {
-        "/d/pm-work-orders": true,
-        "/d/pm-work-states": true
-      },
-      "menu": {},
-      "shows": {}
-    },
-    "MNT.SeniorExpert": {
-      "may": {
-        "/d/pm-work-orders": true,
-        "/d/pm-work-states": true
-      },
-      "menu": {},
-      "shows": {}
-    },
     "MaintenanceEngineer": {
-      "may": {
-        "/d/pm-work-orders": true,
-        "/d/pm-work-states": true
-      },
-      "menu": {},
-      "shows": {}
-    },
-    "OPS.IssueAuthority": {
       "may": {
         "/d/pm-work-orders": true,
         "/d/pm-work-states": true

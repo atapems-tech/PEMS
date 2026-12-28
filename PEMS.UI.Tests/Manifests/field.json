@@ -372,6 +372,8 @@
           "default": {
             "type": [
               "string",
+              "number",
+              "boolean",
               "null"
             ]
           },
@@ -452,26 +454,11 @@
             ],
             "pattern": "^-?(?:0|[1-9]\\d*)$"
           },
-          "mask": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "inputMode": {
             "type": [
               "string",
               "null"
             ]
-          },
-          "mergeFields": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/properties/options/items"
-            }
           },
           "itemRows": {
             "type": [
@@ -1031,12 +1018,6 @@
       "value": {
         "type": "string"
       },
-      "values": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      },
       "variant": {
         "type": "string",
         "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
@@ -1081,12 +1062,6 @@
       "type": "String",
       "kind": "option",
       "required": false
-    },
-    {
-      "name": "values",
-      "type": "IReadOnlyList`1",
-      "kind": "option",
-      "required": false
     }
   ],
   "sample": {
@@ -1107,7 +1082,6 @@
   "inputs": [
     "descriptor",
     "error",
-    "value",
-    "values"
+    "value"
   ]
 }

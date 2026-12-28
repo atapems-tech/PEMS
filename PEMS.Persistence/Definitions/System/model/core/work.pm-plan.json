@@ -10,28 +10,74 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "pm-plan", "titleField": "title" },
+    "shared": {
+      "read-assignment": {
+        "as": "a",
+        "handler": "record.read",
+        "recordType": "maintenance.strategy-assignment",
+        "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." },
+        "permission": "MaintenancePlan.Create"
+      },
+      "read-strategy": {
+        "as": "s",
+        "handler": "record.read",
+        "recordType": "maintenance.strategy",
+        "id": "step:a.strategy",
+        "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." },
+        "permission": "MaintenancePlan.Create"
+      },
+      "asked": {
+        "as": "asked",
+        "handler": "values.compute",
+        "values": { "posted": "field:planId", "row": "field:id" },
+        "parameters": { "values": { "id": "if(isEmpty(values.posted), values.row, values.posted)" } }
+      },
+      "due-plans": {
+        "is-active": true,
+        "$or": [{ "strategy-assignment": { "null": true } }, { "strategy-assignment.is-active": true, "strategy-assignment.status": "Active" }],
+        "strategy.strategy-type": { "notIn": ["RunToFailure", "Corrective"] },
+        "notExists": { "use": "open-orders" },
+        "next-due-date": { "lte": "$now" }
+      },
+      "read-job-plan": {
+        "as": "assignment",
+        "handler": "record.read",
+        "when": "not isEmpty(steps.plan['strategy-assignment'])",
+        "recordType": "maintenance.strategy-assignment",
+        "id": "step:plan.strategy-assignment",
+        "permission": "MaintenancePlan.Edit"
+      },
+      "plan-row": {
+        "permission": "MaintenanceStrategy.View",
+        "fields": ["planNumber", "title", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }],
+        "where": { "is-active": true },
+        "allRows": true
+      },
+      "no-domain": {
+        "message": {
+          "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ Work Order های تولیدشده حاکمیتی نمی‌شوند و قابل پیشروی نخواهند بود.",
+          "en": "Your organization domain / discipline is not defined; the generated Work Orders cannot be governed and will not be able to progress."
+        }
+      },
+      "from-job-plan": {
+        "handler": "record.createFrom",
+        "when": "not isEmpty(steps.plan['job-plan'])",
+        "source": { "permission": "MaintenancePlan.Edit", "match": { "job-plan": "jobPlan" } },
+        "parent": "work-order",
+        "limit": 5000,
+        "values": { "jobPlan": "step:plan.job-plan", "parentId": "step:order.id" }
+      },
+      "open-orders": {
+        "model": "work.work-order",
+        "match": { "maintenance-plan": "id" },
+        "expr": "row.status == 'Open' or row.status == 'Assigned' or row.status == 'InProgress' or row.status == 'OnHold' or row.status == 'Completed'"
+      }
+    },
     "menu": { "in": "cmms.sub.planning", "order": 20, "key": "cmms.plan", "title": { "en": "Maintenance Plan", "fa": "برنامه نگهداری" }, "icon": "bi-calendar-check" },
     "storage": {
       "adopt": {
         "entity": "MaintenancePlan",
         "table": { "name": "MaintenancePlans", "key": "MaintenancePlanId" },
-        "same": [
-          "plan-number",
-          "title",
-          "equipment",
-          "job-plan",
-          "trigger-type",
-          "interval-days",
-          "meter-type",
-          "meter-interval",
-          "last-execution-meter-reading",
-          "next-due-meter-reading",
-          "schedule-mode",
-          "last-execution-date",
-          "last-completion-date",
-          "next-due-date",
-          "description"
-        ],
         "columns": { "strategy": "MaintenanceStrategyId", "strategy-assignment": "MaintenanceStrategyAssignmentId" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
@@ -42,29 +88,25 @@
         "slug": "plan-number",
         "title": { "fa": "شماره برنامه", "en": "Plan number" },
         "maxLength": 50,
-        "numbering": "PM-{field:equipment.TagNumber}-{counter:MaintenancePlan:{field:equipment.TagNumber}:3}"
+        "numbering": "PM-{field:equipment.tag-number}-{counter:MaintenancePlan:{field:equipment.tag-number}:3}"
       },
       { "slug": "title", "required": true, "maxLength": 200 },
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model", "required": true },
       { "slug": "strategy", "type": "lookup", "title": { "fa": "استراتژی نگهداری", "en": "Maintenance strategy" }, "target": "maintenance.strategy", "required": true },
       { "slug": "strategy-assignment", "type": "lookup", "title": { "fa": "تخصیص استراتژی", "en": "Strategy assignment" }, "target": "maintenance.strategy-assignment" },
       {
         "slug": "job-plan",
         "type": "lookup",
-        "target": "entity:JobPlan",
-        "targetLabel": "JobPlanNumber",
+        "target": "work.job-plan",
+        "targetLabel": "job-plan-number",
         "labelWith": "model",
-        "mustExist": { "where": { "IsActive": true }, "message": { "fa": "دستورالعمل اجرا یافت نشد یا غیرفعال است.", "en": "The job plan was not found or is inactive." } }
+        "mustExist": { "where": { "is-active": true }, "message": { "fa": "دستورالعمل اجرا یافت نشد یا غیرفعال است.", "en": "The job plan was not found or is inactive." } }
       },
       {
         "slug": "trigger-type",
         "type": "choice",
         "title": { "fa": "نوع محرک", "en": "Trigger type" },
-        "choices": [
-          { "slug": "calendar", "value": "Calendar", "title": { "en": "Calendar", "fa": "تقویم" } },
-          { "slug": "meter", "value": "Meter", "title": { "en": "Meter", "fa": "کنتور" } },
-          { "slug": "both", "value": "Both", "title": { "en": "Both", "fa": "هر دو" } }
-        ],
+        "choices": [{ "use": "maintenance.trigger-types" }],
         "default": "Calendar"
       },
       { "slug": "interval-days", "type": "number", "title": { "fa": "بازه (روز)", "en": "Interval (days)" } },
@@ -96,6 +138,17 @@
       { "slug": "next-due-date", "type": "datetime", "title": { "fa": "سررسید بعدی", "en": "Next due" } },
       { "slug": "description", "multiline": true, "maxLength": 4000 }
     ],
+    "rules": {
+      "unique": [
+        {
+          "set": "form",
+          "fields": ["equipment", "title"],
+          "where": { "is-active": true },
+          "whenChanged": true,
+          "message": { "fa": "برنامه‌ای با این عنوان برای این تجهیز از قبل وجود دارد.", "en": "A plan with this title already exists for this equipment." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "edit", "delete"],
       "derived": "read",
@@ -106,7 +159,7 @@
     "list": {
       "maintenance-plans": {
         "title": { "en": "Maintenance Plans", "fa": "برنامه‌های نگهداری" },
-        "description": { "en": "Maintenance plans with their triggers and due dates (page definition)", "fa": "برنامه‌های نگهداری با محرک و سررسید (تعریف صفحه)" },
+        "description": { "en": "Maintenance plans with their triggers and due dates", "fa": "برنامه‌های نگهداری با محرک و سررسید" },
         "layout": "detail-page",
         "permission": "MaintenancePlan.View",
         "columns": [
@@ -147,7 +200,7 @@
                 { "href": "/f/maintenance-plan-generate-due", "text": { "en": "Generate every due work order", "fa": "ساخت همه‌ی دستورکارهای سررسید" } }
               ]
             },
-            { "id": "plans", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
+            { "id": "plans", "list": "data-grid", "settings": { "pageSize": 25, "height": 560 } }
           ]
         },
         "rows": {
@@ -155,61 +208,39 @@
           "title": { "fa": "فهرست برنامه‌های نگهداری", "en": "Maintenance plans" },
           "permission": "MaintenancePlan.View",
           "fields": [
-            "plan-number",
+            "planNumber",
             "title",
-            "equipment",
-            "strategy",
-            "trigger-type",
-            "interval-days",
-            "meter-type",
-            "meter-interval",
-            "last-execution-meter-reading",
-            "next-due-meter-reading",
-            "schedule-mode",
-            "last-execution-date",
-            "next-due-date",
+            "equipmentId",
+            "strategyId",
+            "triggerType",
+            "intervalDays",
+            "meterType",
+            "meterInterval",
+            "lastExecutionMeterReading",
+            "nextDueMeterReading",
+            "scheduleMode",
+            "lastExecutionDate",
+            "nextDueDate",
             { "name": "strategy-assignment", "hidden": true }
           ],
           "where": { "is-active": true },
           "sort": ["next-due-date"],
           "lookups": [
-            { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "columns": { "equipmentName": "Name" } },
+            { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "columns": { "equipmentName": "name" } },
             { "name": "strategyType", "field": "strategy", "label": "strategy-type", "labelAccess": "grid" }
           ],
-          "counts": [
-            {
-              "name": "criticalityClass",
-              "recordType": "assets.equipment-criticality",
-              "parent": "equipment",
-              "on": "equipment",
-              "measure": "min",
-              "field": "criticality-class",
-              "where": { "is-active": true },
-              "everyRow": true
-            }
-          ],
+          "counts": { "use": "work.criticality-of-equipment" },
           "computed": [
             {
+              "let": {
+                "by-meter": "row['next-due-meter-reading'] != null && row['last-execution-meter-reading'] != null && row['last-execution-meter-reading'] >= row['next-due-meter-reading']"
+              },
               "name": "isOverdue",
-              "expression": "(row['next-due-date'] != null && row['next-due-date'] < now()) || (row['next-due-meter-reading'] != null && row['last-execution-meter-reading'] != null && row['last-execution-meter-reading'] >= row['next-due-meter-reading'])"
+              "expression": "(row['next-due-date'] != null && row['next-due-date'] < now()) || let.by-meter"
             },
             { "name": "hasAssignment", "expression": "row['strategy-assignment'] != null" }
           ],
-          "as": {
-            "maintenancePlanId": "id",
-            "planNumber": "plan-number",
-            "equipmentId": "equipment",
-            "strategyId": "strategy",
-            "triggerType": "trigger-type",
-            "intervalDays": "interval-days",
-            "meterType": "meter-type",
-            "meterInterval": "meter-interval",
-            "lastExecutionMeterReading": "last-execution-meter-reading",
-            "nextDueMeterReading": "next-due-meter-reading",
-            "scheduleMode": "schedule-mode",
-            "lastExecutionDate": "last-execution-date",
-            "nextDueDate": "next-due-date"
-          }
+          "as": { "maintenancePlanId": "id" }
         },
         "actions": {
           "maintenance-plan-deactivate": {
@@ -227,7 +258,7 @@
         "title": { "en": "Plans by strategy version", "fa": "برنامه‌ها بر اساس نسخه" },
         "table": "def:related-table",
         "columns": [
-          { "key": "planNumber", "header": { "en": "Plan Number", "fa": "شماره برنامه" } },
+          "planNumber",
           { "key": "tag", "header": { "en": "Tag", "fa": "تگ" }, "sortable": false, "filterable": false },
           { "key": "title", "width": 240 },
           { "key": "version", "width": 80, "sortable": false, "filterable": false },
@@ -235,13 +266,11 @@
         ],
         "args": { "id": "strategy-plans", "title": null },
         "rows": {
-          "permission": "MaintenanceStrategy.View",
-          "fields": ["plan-number", "title", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }, { "name": "strategy-assignment", "hidden": true }],
-          "where": { "is-active": true, "strategy.exists": { "model": "maintenance.strategy", "match": { "family-id": "family-id" }, "where": { "id": "param:id" } } },
-          "allRows": true,
+          "use": "plan-row",
+          "where": { "strategy.exists": { "model": "maintenance.strategy", "match": { "family-id": "family-id" }, "where": { "id": "param:id" } } },
           "sort": ["plan-number"],
           "lookups": [
-            { "name": "tag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+            { "name": "tag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
             { "name": "planVersion", "field": "strategy", "label": "version-number", "labelAccess": "grid" },
             { "name": "assignmentStatus", "field": "strategy-assignment", "label": "status", "labelAccess": "grid", "columns": { "currentStrategy": "strategy" } }
           ],
@@ -249,14 +278,14 @@
             { "name": "version", "expression": "'v' + text(row.planVersion)" },
             { "name": "outOfSync", "expression": "row.currentStrategy != null and text(row.currentStrategy) != text(row.strategy)" }
           ],
-          "as": { "planNumber": "plan-number" }
+          "more": { "fields": [{ "name": "strategy-assignment", "hidden": true }] }
         }
       },
       "strategy-tag-plans": {
         "title": { "en": "Plans of a tag", "fa": "برنامه‌های تگ" },
         "table": "def:related-table",
         "columns": [
-          { "key": "planNumber", "header": { "en": "Plan Number", "fa": "شماره برنامه" } },
+          "planNumber",
           { "key": "title", "width": 240 },
           {
             "key": "strategyVersion",
@@ -270,13 +299,11 @@
         ],
         "args": { "id": "strategy-tag-plans", "title": null },
         "rows": {
-          "permission": "MaintenanceStrategy.View",
-          "fields": ["plan-number", "title", "next-due-date", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }],
-          "where": { "equipment": "param:equipmentId", "is-active": true },
-          "allRows": true,
+          "use": "plan-row",
+          "where": { "equipment": "param:equipmentId" },
           "sort": ["next-due-date"],
           "lookups": [{ "name": "strategyVersion", "field": "strategy", "label": "version-number", "labelAccess": "grid" }],
-          "as": { "planNumber": "plan-number", "nextDueDate": "next-due-date" }
+          "more": { "fields": ["nextDueDate"] }
         }
       }
     },
@@ -301,16 +328,13 @@
               "handler": "record.update-where",
               "where": { "id": "param:planId", "trigger-type": { "in": ["Meter", "Both"] }, "meter-interval": { "null": false } },
               "set": { "last-execution-meter-reading": "number(values.currentReading)", "next-due-meter-reading": "number(values.currentReading) + row['meter-interval']" },
-              "permission": "MaintenancePlan.Edit",
-              "values": { "planId": "field:planId", "currentReading": "field:currentReading" }
+              "permission": "MaintenancePlan.Edit"
             }
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "planId", "kind": "number", "label": { "fa": "شناسه‌ی برنامه", "en": "Plan id" }, "required": true },
-          { "name": "currentReading", "kind": "number", "label": { "fa": "قرائت فعلی", "en": "Current reading" }, "required": true }
-        ]
+        "record": "planId",
+        "fields": [{ "name": "currentReading", "kind": "number", "label": { "fa": "قرائت فعلی", "en": "Current reading" }, "required": true }]
       },
       "maintenance-plan-create": {
         "title": { "en": "New maintenance plan", "fa": "برنامه‌ی نگهداری جدید" },
@@ -326,21 +350,8 @@
           "success": { "fa": "برنامه‌ی نگهداری ایجاد شد.", "en": "Maintenance plan created." },
           "redirect": "/p/maintenance-plans",
           "steps": [
-            {
-              "as": "a",
-              "handler": "record.read",
-              "recordType": "maintenance.strategy-assignment",
-              "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." },
-              "permission": "MaintenancePlan.Create"
-            },
-            {
-              "as": "s",
-              "handler": "record.read",
-              "recordType": "maintenance.strategy",
-              "id": "step:a.strategy",
-              "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." },
-              "permission": "MaintenancePlan.Create"
-            },
+            { "use": "read-assignment" },
+            { "use": "read-strategy" },
             {
               "as": "t",
               "handler": "values.compute",
@@ -392,12 +403,10 @@
               ],
               "compute": { "title": "trim(text(values.title))" },
               "values": {
+                "step:t": ["status", "trigger"],
                 "type": "step:s.strategy-type",
-                "status": "step:t.status",
                 "aactive": "step:a.is-active",
                 "astatus": "step:a.status",
-                "title": "field:title",
-                "trigger": "step:t.trigger",
                 "interval": "field:intervalDays",
                 "due": "field:nextDueDate",
                 "allowpast": "field:allowPastDueDate"
@@ -461,42 +470,26 @@
               "as": "plan",
               "handler": "record.create",
               "writes": ["description"],
-              "parameters": {
-                "gate": "create",
-                "required": ["title"],
-                "unique": [
-                  {
-                    "fields": ["equipment", "title"],
-                    "where": { "is-active": true },
-                    "message": { "fa": "برنامه‌ای با این عنوان برای این تجهیز از قبل وجود دارد.", "en": "A plan with this title already exists for this equipment." }
-                  }
-                ],
-                "map": {
-                  "title": "title",
-                  "equipment": "equipment",
-                  "strategy": "strategy",
-                  "assignment": "strategy-assignment",
-                  "jobPlan": "job-plan",
-                  "trigger": "trigger-type",
-                  "interval": "interval-days",
-                  "due": "next-due-date",
-                  "meterType": "meter-type",
-                  "meterInterval": "meter-interval",
-                  "mode": "schedule-mode"
-                }
-              },
+              "gate": "create",
+              "map": [
+                "title",
+                "equipment",
+                "strategy",
+                "jobPlan",
+                "meterType",
+                "meterInterval",
+                { "assignment": "strategy-assignment", "trigger": "trigger-type", "interval": "interval-days", "due": "next-due-date", "mode": "schedule-mode" }
+              ],
+              "rules": "form",
               "values": {
+                "step:n": ["interval", "due", "mode"],
+                "step:a": ["equipment", "strategy"],
                 "title": "step:r.title",
-                "equipment": "step:a.equipment",
-                "strategy": "step:a.strategy",
                 "assignment": "step:a.id",
                 "jobPlan": "field:jobPlanId",
                 "trigger": "step:t.trigger",
-                "interval": "step:n.interval",
-                "due": "step:n.due",
                 "meterType": "step:n.metertype",
-                "meterInterval": "step:n.meterinterval",
-                "mode": "step:n.mode"
+                "meterInterval": "step:n.meterinterval"
               }
             }
           ]
@@ -511,21 +504,8 @@
             "permission": "MaintenancePlan.Create",
             "provider": "steps-row",
             "steps": [
-              {
-                "as": "a",
-                "handler": "record.read",
-                "recordType": "maintenance.strategy-assignment",
-                "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." },
-                "permission": "MaintenancePlan.Create"
-              },
-              {
-                "as": "s",
-                "handler": "record.read",
-                "recordType": "maintenance.strategy",
-                "id": "step:a.strategy",
-                "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." },
-                "permission": "MaintenancePlan.Create"
-              },
+              { "use": "read-assignment" },
+              { "use": "read-strategy" },
               {
                 "as": "e",
                 "handler": "record.read",
@@ -559,9 +539,10 @@
                 "as": "b",
                 "handler": "values.compute",
                 "compute": {
-                  "approved": "values.ostatus == 'Approved' and not isEmpty(values.ointerval)",
-                  "base": "if(values.ostatus == 'Approved' and not isEmpty(values.ointerval), values.ointerval, if(values.type in ['CBM', 'Predictive'] and not isEmpty(values.inspection), values.inspection, text(values.defaultinterval)))",
-                  "factor": "if(values.cls == 'A', 0.5, if(values.cls == 'C', 1.5, 1))",
+                  "let": { "override": "values.ostatus == 'Approved' and not isEmpty(values.ointerval)" },
+                  "approved": "let.override",
+                  "base": "if(let.override, values.ointerval, if(values.type in ['CBM', 'Predictive'] and not isEmpty(values.inspection), values.inspection, text(values.defaultinterval)))",
+                  "factor": "if(values.cls == 'A', settings['maintenance.settings']['class-a-factor'], if(values.cls == 'C', settings['maintenance.settings']['class-c-factor'], 1))",
                   "cls": "if(isEmpty(values.cls), 'Unrated', values.cls)"
                 },
                 "values": {
@@ -577,15 +558,15 @@
                 "as": "x",
                 "handler": "values.compute",
                 "compute": { "x": "if(isEmpty(values.base), '', text(number(values.base) * number(values.factor)))" },
-                "values": { "base": "step:b.base", "factor": "step:b.factor" }
+                "values": { "step:b": ["base", "factor"] }
               },
               {
                 "as": "i",
                 "handler": "values.compute",
                 "compute": {
-                  "days": "if(isEmpty(values.base), '', if(values.approved == 'true' or not (number(values.base) > 0), values.base, text(max(1, if(round(number(values.x) * 2) == number(values.x) * 2 and round(number(values.x)) != number(values.x) and round(round(number(values.x)) / 2) * 2 != round(number(values.x)), round(number(values.x)) - 1, round(number(values.x)))))))"
+                  "days": "if(isEmpty(values.base), '', if(values.approved == 'true' or not (number(values.base) > 0), values.base, text(max(1, roundEven(number(values.x))))))"
                 },
-                "values": { "base": "step:b.base", "approved": "step:b.approved", "x": "step:x.x" }
+                "values": { "step:b": ["base", "approved"], "x": "step:x.x" }
               },
               {
                 "as": "v",
@@ -621,11 +602,20 @@
               "suggestedInterval": "step:v.suggestedInterval",
               "scheduleMode": "literal:Fixed"
             }
+          },
+          "maintenance-plan-job-plans": {
+            "title": { "en": "Job plans", "fa": "طرح‌های کار" },
+            "description": { "en": "Active job plans", "fa": "طرح‌های کار فعال" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "work.job-plan",
+            "label": "{job-plan-number} - {title}",
+            "order": "job-plan-number"
           }
         },
         "fields": [
           { "name": "tag", "readOnly": true },
-          { "name": "strategy", "label": { "en": "Strategy", "fa": "استراتژی" }, "kind": "text", "readOnly": true, "optionsFrom": null, "required": null },
+          { "name": "strategy", "label": { "en": "Strategy", "fa": "استراتژی" }, "kind": "text", "readOnly": true, "required": null },
           { "name": "failureMode", "readOnly": true },
           { "field": "title", "minLength": 5, "messages": { "required": { "en": "The title is required.", "fa": "عنوان الزامی است." } } },
           { "field": "trigger-type" },
@@ -669,39 +659,11 @@
               "action": "maintenance-plan-follow-completion",
               "label": { "column": "plan-number" }
             },
-            {
-              "as": "waiting",
-              "handler": "record.measure",
-              "measures": [
-                {
-                  "name": "plans",
-                  "recordType": "work.pm-plan",
-                  "where": {
-                    "is-active": true,
-                    "$or": [{ "strategy-assignment": { "null": true } }, { "strategy-assignment.is-active": true, "strategy-assignment.status": "Active" }],
-                    "strategy.strategy-type": { "notIn": ["RunToFailure", "Corrective"] },
-                    "notExists": {
-                      "model": "work.work-order",
-                      "match": { "maintenance-plan": "id" },
-                      "expr": "row.status == 'Open' or row.status == 'Assigned' or row.status == 'InProgress' or row.status == 'OnHold' or row.status == 'Completed'"
-                    },
-                    "next-due-date": { "lte": "$now" }
-                  }
-                }
-              ]
-            },
+            { "as": "waiting", "handler": "record.measure", "measures": [{ "name": "plans", "recordType": "work.pm-plan", "where": { "use": "due-plans" } }] },
             {
               "as": "check",
               "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "values.plans != '0' and (isEmpty(values.domain) or isEmpty(values.own))",
-                  "message": {
-                    "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ Work Order های تولیدشده حاکمیتی نمی‌شوند و قابل پیشروی نخواهند بود.",
-                    "en": "Your organization domain / discipline is not defined; the generated Work Orders cannot be governed and will not be able to progress."
-                  }
-                }
-              ],
+              "refuse": [{ "use": "no-domain", "when": "values.plans != '0' and (isEmpty(values.domain) or isEmpty(values.own))" }],
               "compute": { "plans": "values.plans" },
               "values": { "plans": "step:waiting.plans", "domain": "step:creator.domain", "own": "step:creator.discipline" }
             },
@@ -734,22 +696,7 @@
           "maintenance-plan-due": {
             "title": { "fa": "برنامه‌های سررسیدشده‌ی بدون دستورکار باز", "en": "Due plans without an open work order" },
             "permission": "MaintenancePlan.Edit",
-            "parameters": {
-              "permission": "MaintenancePlan.Edit",
-              "fields": ["plan-number", "next-due-date"],
-              "where": {
-                "is-active": true,
-                "$or": [{ "strategy-assignment": { "null": true } }, { "strategy-assignment.is-active": true, "strategy-assignment.status": "Active" }],
-                "strategy.strategy-type": { "notIn": ["RunToFailure", "Corrective"] },
-                "notExists": {
-                  "model": "work.work-order",
-                  "match": { "maintenance-plan": "id" },
-                  "expr": "row.status == 'Open' or row.status == 'Assigned' or row.status == 'InProgress' or row.status == 'OnHold' or row.status == 'Completed'"
-                },
-                "next-due-date": { "lte": "$now" }
-              },
-              "sort": ["next-due-date"]
-            }
+            "parameters": { "permission": "MaintenancePlan.Edit", "fields": ["plan-number", "next-due-date"], "where": { "use": "due-plans" }, "sort": ["next-due-date"] }
           },
           "maintenance-plan-floating": {
             "title": { "fa": "برنامه‌های شناور با کار تکمیل‌شده", "en": "Floating plans with completed work" },
@@ -776,12 +723,7 @@
             "permission": "MaintenancePlan.Edit",
             "success": { "fa": "سررسید برنامه به‌روز شد.", "en": "The due date of the plan is up to date." },
             "steps": [
-              {
-                "as": "asked",
-                "handler": "values.compute",
-                "values": { "posted": "field:planId", "row": "field:id" },
-                "parameters": { "values": { "id": "if(isEmpty(values.posted), values.row, values.posted)" } }
-              },
+              { "use": "asked" },
               {
                 "as": "plan",
                 "handler": "record.read",
@@ -791,14 +733,7 @@
                 "permission": "MaintenancePlan.Edit",
                 "values": { "plan": "step:asked.id" }
               },
-              {
-                "as": "assignment",
-                "handler": "record.read",
-                "when": "not isEmpty(steps.plan['strategy-assignment'])",
-                "recordType": "maintenance.strategy-assignment",
-                "id": "step:plan.strategy-assignment",
-                "permission": "MaintenancePlan.Edit"
-              },
+              { "use": "read-job-plan" },
               {
                 "as": "done",
                 "handler": "record.read",
@@ -834,7 +769,7 @@
                   "newer": "values.done > values.last and number(text(values.interval)) > 0",
                   "due": "if(isEmpty(values.done) or not (number(text(values.interval)) > 0), '', addHours(values.done, 24 * number(values.interval)))"
                 },
-                "values": { "done": "step:base.done", "last": "step:base.last", "interval": "step:base.interval" }
+                "values": { "step:base": ["done", "last", "interval"] }
               },
               {
                 "as": "moved",
@@ -858,12 +793,7 @@
           "success": { "en": "The work order was generated from the plan; open it from the work orders.", "fa": "دستورکار از برنامه ساخته شد؛ از فهرست دستورکارها باز کنید." },
           "redirect": "/p/maintenance-plans",
           "steps": [
-            {
-              "as": "asked",
-              "handler": "values.compute",
-              "values": { "posted": "field:planId", "row": "field:id" },
-              "parameters": { "values": { "id": "if(isEmpty(values.posted), values.row, values.posted)" } }
-            },
+            { "use": "asked" },
             {
               "as": "plan",
               "handler": "record.read",
@@ -872,11 +802,7 @@
                 "is-active": true,
                 "$or": [{ "strategy-assignment": { "null": true } }, { "strategy-assignment.is-active": true, "strategy-assignment.status": "Active" }],
                 "strategy.strategy-type": { "notIn": ["RunToFailure", "Corrective"] },
-                "notExists": {
-                  "model": "work.work-order",
-                  "match": { "maintenance-plan": "id" },
-                  "expr": "row.status == 'Open' or row.status == 'Assigned' or row.status == 'InProgress' or row.status == 'OnHold' or row.status == 'Completed'"
-                }
+                "notExists": { "use": "open-orders" }
               },
               "missing": {
                 "fa": "این Plan یا وجود ندارد یا از قبل یک Work Order فعال (تکمیل‌نشده) دارد - برای جلوگیری از تکرار، Work Order جدید ساخته نشد.",
@@ -886,14 +812,7 @@
               "values": { "plan": "step:asked.id" }
             },
             { "as": "creator", "handler": "person.read", "values": { "employee": "context:employeeId" } },
-            {
-              "as": "assignment",
-              "handler": "record.read",
-              "when": "not isEmpty(steps.plan['strategy-assignment'])",
-              "recordType": "maintenance.strategy-assignment",
-              "id": "step:plan.strategy-assignment",
-              "permission": "MaintenancePlan.Edit"
-            },
+            { "use": "read-job-plan" },
             { "as": "strategy", "handler": "record.read", "recordType": "work.plan-strategy", "id": "step:plan.strategy", "permission": "MaintenancePlan.Edit" },
             {
               "as": "criticality",
@@ -918,15 +837,7 @@
             {
               "as": "base",
               "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "isEmpty(values.domain) or isEmpty(values.own)",
-                  "message": {
-                    "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ Work Order های تولیدشده حاکمیتی نمی‌شوند و قابل پیشروی نخواهند بود.",
-                    "en": "Your organization domain / discipline is not defined; the generated Work Orders cannot be governed and will not be able to progress."
-                  }
-                }
-              ],
+              "refuse": [{ "use": "no-domain", "when": "isEmpty(values.domain) or isEmpty(values.own)" }],
               "compute": {
                 "now": "now()",
                 "key": "replace(replace(replace(replace(lower(collapse(text(values.consequence))), ' ', ''), '-', ''), '_', ''), '‌', '')",
@@ -949,17 +860,20 @@
               "as": "next",
               "handler": "values.compute",
               "compute": {
-                "level": "min(4, max(if(values.key in ['safety', 'ایمنی', 'environmental', 'environment', 'زیستمحیطی', 'محیطزیست', 'hidden', 'پنهان'], 3, if(values.key in ['economic', 'nonoperational', 'اقتصادی', 'غیرعملیاتی'], 1, 2)), if(values.hidden == 'true', 3, 1)) + if(values.class == 'A', 1, 0))",
-                "moves": "values.mode != 'Floating' and number(text(values.interval)) > 0",
-                "first": "if(values.mode != 'Floating' and number(text(values.interval)) > 0, addHours(values.from, 24 * number(values.interval)), '')"
+                "let": {
+                  "by-consequence": "if(values.key in ['safety', 'ایمنی', 'environmental', 'environment', 'زیستمحیطی', 'محیطزیست', 'hidden', 'پنهان'], 3, if(values.key in ['economic', 'nonoperational', 'اقتصادی', 'غیرعملیاتی'], 1, 2))",
+                  "by-hidden-failure": "if(values.hidden == 'true', 3, 1)",
+                  "fixed": "values.mode != 'Floating' and number(text(values.interval)) > 0"
+                },
+                "level": "min(4, max(let.by-consequence, let.by-hidden-failure) + if(values.class == 'A', 1, 0))",
+                "moves": "let.fixed",
+                "first": "if(let.fixed, addHours(values.from, 24 * number(values.interval)), '')"
               },
               "values": {
-                "key": "step:base.key",
+                "step:base": ["key", "interval", "from"],
                 "hidden": "step:strategy.is-hidden-failure",
                 "class": "step:criticality.criticality-class",
-                "mode": "step:plan.schedule-mode",
-                "interval": "step:base.interval",
-                "from": "step:base.from"
+                "mode": "step:plan.schedule-mode"
               }
             },
             {
@@ -972,23 +886,20 @@
               "as": "made",
               "handler": "values.compute",
               "compute": {
+                "let": { "hours-ahead": "24 * (number(values.days) - number(values.days) % number(values.interval) + number(values.interval))" },
                 "priority": "if(values.level == '4', 'Critical', if(values.level == '3', 'High', if(values.level == '1', 'Low', 'Medium')))",
-                "due": "if(values.moves != 'true', text(values.due), if(values.first > values.now, values.first, addHours(values.first, 24 * (number(values.days) - number(values.days) % number(values.interval) + number(values.interval)))))",
+                "due": "if(values.moves != 'true', text(values.due), if(values.first > values.now, values.first, addHours(values.first, let.hours-ahead)))",
                 "organization": "if(values.usable == 'true', 'Maintenance', '')",
                 "description": "text(values.title) + if(text(values.text) == '', '', ' - ' + text(values.text)) + if(isEmpty(values.note), '', ' | ' + values.note) + if(isEmpty(values.skills), '', ' | Skills: ' + values.skills)",
                 "discipline": "if(values.usable == 'true', text(values.discipline), '')"
               },
               "values": {
-                "level": "step:next.level",
-                "moves": "step:next.moves",
-                "first": "step:next.first",
-                "now": "step:base.now",
+                "step:base": ["now", "interval", "note"],
+                "step:next": ["level", "moves", "first"],
                 "days": "step:late.days",
-                "interval": "step:base.interval",
                 "due": "step:plan.next-due-date",
                 "title": "step:plan.title",
                 "text": "step:plan.description",
-                "note": "step:base.note",
                 "skills": "step:strategy.required-skills",
                 "discipline": "step:discipline.id",
                 "usable": "step:discipline.is-active"
@@ -997,14 +908,14 @@
             {
               "as": "order",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "work.work-order",
-                "gate": "fromPlan",
-                "map": {
-                  "equipment": "equipment",
+              "recordType": "work.work-order",
+              "gate": "fromPlan",
+              "map": [
+                "equipment",
+                "priority",
+                {
                   "plan": "maintenance-plan",
                   "type": "work-order-type",
-                  "priority": "priority",
                   "due": "due-date",
                   "text": "description",
                   "forDiscipline": "responsible-discipline",
@@ -1013,7 +924,7 @@
                   "ownDiscipline": "originating-discipline",
                   "requestedBy": "originating-requested-by"
                 }
-              },
+              ],
               "values": {
                 "equipment": "step:plan.equipment",
                 "plan": "step:plan.id",
@@ -1029,52 +940,32 @@
               }
             },
             {
+              "use": "from-job-plan",
               "as": "tasks",
-              "handler": "record.createFrom",
-              "when": "not isEmpty(steps.plan['job-plan'])",
-              "parameters": {
-                "recordType": "work.order-task",
-                "source": { "recordType": "work.job-plan-task", "permission": "MaintenancePlan.Edit", "match": { "job-plan": "jobPlan" }, "order": "task-number" },
-                "map": { "task-number": "task-number", "title": "title", "description": "description" },
-                "parent": "work-order",
-                "limit": 5000
-              },
-              "values": { "jobPlan": "step:plan.job-plan", "parentId": "step:order.id" }
+              "recordType": "work.order-task",
+              "source": { "recordType": "work.job-plan-task", "order": "task-number" },
+              "map": ["task-number", "title", "description"]
             },
             {
+              "use": "from-job-plan",
               "as": "skills",
-              "handler": "record.createFrom",
-              "when": "not isEmpty(steps.plan['job-plan'])",
-              "parameters": {
-                "recordType": "work.order-skill",
-                "source": { "recordType": "work.job-plan-skill", "permission": "MaintenancePlan.Edit", "match": { "job-plan": "jobPlan" } },
-                "map": { "skill": "skill", "minimum-level": "minimum-level", "planned-hours": "planned-hours" },
-                "parent": "work-order",
-                "limit": 5000
-              },
-              "values": { "jobPlan": "step:plan.job-plan", "parentId": "step:order.id" }
+              "recordType": "work.order-skill",
+              "source": { "recordType": "work.job-plan-skill" },
+              "map": ["skill", "minimum-level", "planned-hours"]
             },
             {
+              "use": "from-job-plan",
               "as": "materials",
-              "handler": "record.createFrom",
-              "when": "not isEmpty(steps.plan['job-plan'])",
-              "parameters": {
-                "recordType": "work.work-order-material",
-                "source": { "recordType": "work.job-plan-material", "permission": "MaintenancePlan.Edit", "match": { "job-plan": "jobPlan" } },
-                "map": { "material-item": "material-item", "required-quantity": "required-quantity", "uom": "uom" },
-                "parent": "work-order",
-                "limit": 5000
-              },
-              "values": { "jobPlan": "step:plan.job-plan", "parentId": "step:order.id" }
+              "recordType": "work.work-order-material",
+              "source": { "recordType": "work.job-plan-material" },
+              "map": ["material-item", "required-quantity", "uom"]
             },
             {
               "as": "history",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "work.work-order-status",
-                "gate": "fromPlan",
-                "map": { "order": "work-order", "from": "from-status", "to": "to-status", "reason": "reason" }
-              },
+              "recordType": "work.work-order-status",
+              "gate": "fromPlan",
+              "map": { "order": "work-order", "from": "from-status", "to": "to-status", "reason": "reason" },
               "values": { "order": "step:order.id", "from": "literal:", "to": "literal:Open", "reason": "literal:Governed after generation" }
             },
             {
@@ -1088,18 +979,7 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "name": "planId", "kind": "number", "label": { "en": "Plan id", "fa": "شناسه‌ی برنامه" }, "required": true }]
-      }
-    },
-    "sources": {
-      "maintenance-plan-job-plans": {
-        "title": { "en": "Job plans", "fa": "طرح‌های کار" },
-        "description": { "en": "Active job plans", "fa": "طرح‌های کار فعال" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "work.job-plan",
-        "label": "{job-plan-number} - {title}",
-        "order": "job-plan-number"
+        "record": "planId"
       }
     }
   }

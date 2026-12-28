@@ -14,28 +14,35 @@
       "adopt": {
         "entity": "MeetingAttendee",
         "table": { "name": "MeetingAttendees", "key": "MeetingAttendeeId" },
-        "same": ["meeting", "employee", "external-name", "is-required", "attended"],
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
       { "slug": "meeting", "type": "lookup", "title": { "fa": "جلسه", "en": "Meeting" }, "target": "tasks.meeting", "required": true },
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "employee", "type": "lookup", "use": "tasks.person" },
       { "slug": "external-name", "title": { "fa": "نام بیرونی", "en": "Outside name" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
       { "slug": "is-required", "type": "bool", "title": { "fa": "الزامی", "en": "Required" }, "default": true },
       { "slug": "attended", "type": "bool", "title": { "fa": "حاضر", "en": "Attended" }, "default": false }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "meeting-attendees": {
         "title": { "en": "Attendees", "fa": "حاضران" },
         "table": "def:related-table",
-        "columns": [{ "key": "name", "width": 240 }, { "key": "isRequired", "header": { "en": "Required", "fa": "الزامی" }, "type": "bool" }, "attended"],
+        "columns": [{ "key": "name", "width": 240 }, { "key": "isRequired", "type": "bool" }, "attended"],
         "width": 90,
         "buttons": [{ "key": "mark", "label": { "en": "Mark attendance", "fa": "ثبت حضور" }, "url": "/f/meeting-mark-attended/{id}?meetingId={{params.id}}&attended=true" }],
         "buttonsWidth": 160,
         "args": { "id": "attendees" }
+      }
+    },
+    "sources": {
+      "meeting-attendees": {
+        "title": { "fa": "حاضران یک جلسه", "en": "Attendees of a meeting" },
+        "fields": ["external-name", "isRequired", "attended", { "name": "employee", "hidden": true }],
+        "where": { "meeting": "param:id" },
+        "lookups": { "employeeName": "employee.{first-name} {last-name}" },
+        "computed": [{ "name": "name", "expression": "coalesce(row.employeeName, row['external-name'], '-')" }]
       }
     }
   }

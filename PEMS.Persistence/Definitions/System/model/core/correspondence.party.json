@@ -14,11 +14,10 @@
       "adopt": {
         "entity": "CorrespondentParty",
         "table": { "name": "CorrespondentParties", "key": "CorrespondentPartyId" },
-        "same": ["name", "code", "party-type", "vendor", "is-provisional"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       },
-      "follows": { "entity": "Vendor", "field": "vendor", "values": { "name": "{Name}", "code": "{VendorCode}", "party-type": "Vendor" } }
+      "follows": { "field": "vendor", "values": { "name": "{name}", "code": "{vendor-code}", "party-type": "Vendor" } }
     },
     "fields": [
       { "slug": "name", "required": true, "maxLength": 200 },
@@ -35,13 +34,21 @@
           { "slug": "vendor", "value": "Vendor", "title": { "fa": "فروشنده", "en": "Vendor" } }
         ]
       },
-      { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name" },
+      { "slug": "vendor", "type": "lookup", "target": "supply.vendor", "targetLabel": "name" },
       { "slug": "is-provisional", "type": "bool", "title": { "fa": "موقت", "en": "Provisional" } }
     ],
     "access": {
       "everyone": ["read", "create"],
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Correspondence.Create" }, { "permission": "Correspondence.View" }] }
+    },
+    "sources": {
+      "letter-compose-parties-opts": {
+        "title": { "en": "Correspondents (letter compose)", "fa": "طرف‌های مکاتبه (نگارش نامه)" },
+        "kind": "provider",
+        "provider": "record-options",
+        "parameters": { "recordType": "correspondence.party", "label": "name", "permission": "Correspondence.Create" }
+      }
     }
   }
 }

@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "JobPlanRequiredSkills", "key": "JobPlanRequiredSkillId" },
-        "same": ["job-plan", "skill", "planned-hours"],
         "columns": { "minimum-level": "MinimumProficiencyLevel" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
@@ -18,25 +17,11 @@
     },
     "fields": [
       { "slug": "job-plan", "type": "lookup", "target": "work.job-plan", "required": true },
-      {
-        "slug": "skill",
-        "type": "lookup",
-        "title": { "en": "Skill", "fa": "مهارت" },
-        "target": "entity:Skill",
-        "targetLabel": "Name",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "skill", "use": "maintenance.skill" },
       { "slug": "minimum-level", "title": { "en": "Minimum level", "fa": "حداقل سطح" }, "multiline": true },
       { "slug": "planned-hours", "type": "decimal", "title": { "en": "Planned hours", "fa": "ساعت برنامه‌ریزی‌شده" } }
     ],
     "rules": { "unique": [{ "fields": ["job-plan", "skill"], "message": { "en": "This skill is already added.", "fa": "این مهارت قبلاً اضافه شده است." } }] },
-    "access": {
-      "everyone": ["read", "create", "delete"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "JobPlan.View" }] },
-      "gates": { "create": { "permission": "JobPlan.Edit" }, "delete": { "permission": "JobPlan.Edit" } }
-    },
     "list": {
       "job-plan-required-skills": {
         "title": { "en": "Required skills", "fa": "مهارت‌های لازم" },
@@ -44,7 +29,7 @@
         "columns": [
           { "key": "skill", "width": 220 },
           { "key": "minimumProficiencyLevel", "header": { "en": "Minimum proficiency", "fa": "حداقل تسلط" }, "width": 160 },
-          { "key": "plannedHours", "header": { "en": "Planned hours", "fa": "ساعت" }, "width": 100 }
+          { "key": "plannedHours", "width": 100 }
         ],
         "buttons": [
           {
@@ -63,16 +48,9 @@
             "en": "The skills a job plan requires, with the minimum proficiency and the planned hours",
             "fa": "مهارت‌های لازم یک طرح کار، با حداقل تسلط و ساعت برنامه‌ریزی‌شده"
           },
-          "fields": ["job-plan", "skill", "minimum-level", "planned-hours"],
-          "as": {
-            "skill": "skillText",
-            "jobPlanId": "job-plan",
-            "skillId": "skill",
-            "minimumProficiencyLevel": "minimum-level",
-            "plannedHours": "planned-hours",
-            "jobPlanRequiredSkillId": "id"
-          },
-          "lookups": { "skillText": "skill.Name" }
+          "fields": ["jobPlanId", "skillId", "minimum-level", "plannedHours"],
+          "lookups": { "skillText": "skill.name" },
+          "as": { "skill": "skillText", "minimumProficiencyLevel": "minimum-level", "jobPlanRequiredSkillId": "id" }
         },
         "actions": {
           "job-plan-remove-skill": {
@@ -93,12 +71,12 @@
           "redirect": "/p/job-plan-details?id={jobPlanId}",
           "handler": "record.create",
           "gate": "create",
-          "map": { "jobPlanId": "job-plan", "skillId": "skill", "minimumProficiencyLevel": "minimum-level", "plannedHours": "planned-hours" },
-          "required": ["job-plan", "skill"]
+          "map": ["*", { "minimumProficiencyLevel": "minimum-level" }],
+          "required": ["skill"]
         },
         "columns": 1,
         "fields": [
-          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "optionsFrom": null },
+          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" } },
           { "field": "skill", "optionsFrom": "job-plan-skills" },
           { "name": "minimumProficiencyLevel", "label": { "en": "Minimum proficiency", "fa": "حداقل تسلط" }, "maxLength": 50 },
           { "field": "planned-hours" }

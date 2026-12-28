@@ -20,11 +20,11 @@ public sealed class OrgChartTests
     public void The_root_carries_the_addresses_and_the_texts_the_script_needs()
     {
         var html = System.Net.WebUtility.HtmlDecode(Render());
-        Assert.Contains("id=\"pemsOrgChartRoot\"", html);
+        Assert.Contains("data-pems-org-chart", html);
         Assert.Contains("data-tree-url=\"/x/team-organization-tree\"", html);
         Assert.Contains("data-disciplines-url=\"/x/team-chart-disciplines\"", html);
         Assert.Contains("data-details-url-template=\"/p/team-details\"", html);
-        foreach (var name in new[] { "empty", "error", "vacant", "positions", "members", "view-details", "filter-empty", "no-discipline", "all-disciplines" })
+        foreach (var name in new[] { "empty", "error", "vacant", "positions", "root", "view-details", "filter-empty" })
             Assert.Contains($"data-{name}-text=\"", html);
     }
 
@@ -32,9 +32,9 @@ public sealed class OrgChartTests
     public void The_summary_the_vacancy_filter_and_the_legend_are_there()
     {
         var html = Render();
-        Assert.Matches(new Regex(@"<div[^>]*id=""orgChartSummary""[^>]*hidden"), html);   // hidden until a tree is loaded
-        foreach (var id in new[] { "orgChartStatTotal", "orgChartStatFilled", "orgChartStatVacant", "orgChartStatOccupancy", "orgChartFilterFilled", "orgChartFilterVacant", "orgChartProgressFilled", "orgChartProgressVacant" })
-            Assert.Contains($"id=\"{id}\"", html);
+        Assert.Matches(new Regex(@"<div[^>]*data-org=""summary""[^>]*hidden"), html);   // hidden until a tree is loaded
+        foreach (var part in new[] { "totalCount", "filledCount", "vacantCount", "occupancy", "filledChoice", "vacantChoice", "filledBar", "vacantBar" })
+            Assert.Contains($"data-org=\"{part}\"", html);
         Assert.Equal(3, Regex.Matches(html, "data-filter=\"(all|filled|vacant)\"").Count);
         Assert.Contains("data-filter=\"all\" aria-pressed=\"true\"", html);
         Assert.Equal(5, Regex.Matches(html, "class=\"pems-org-swatch\"").Count);
@@ -44,8 +44,8 @@ public sealed class OrgChartTests
     public void The_discipline_search_the_chart_states_and_the_toolbar_are_there()
     {
         var html = Render();
-        foreach (var id in new[] { "orgChartDisciplineSearch", "orgChartDisciplineFilter", "orgChartSearch", "orgChartLayout", "orgChartCompact", "orgChartLoading", "orgChartError", "orgChartEmpty", "orgChartViewport", "orgChartCanvas", "orgChartExpandAll", "orgChartCollapseAll", "orgChartZoomIn", "orgChartZoomOut", "orgChartFit", "orgChartFullscreen", "orgChartExportImage", "orgChartExportSvg", "orgChartRetry" })
-            Assert.Contains($"id=\"{id}\"", html);
+        foreach (var part in new[] { "filterSearch", "filter", "search", "layout", "compact", "loading", "error", "empty", "viewport", "canvas", "expandAll", "collapseAll", "zoomIn", "zoomOut", "fit", "fullscreen", "exportImage", "exportSvg", "retry" })
+            Assert.Contains($"data-org=\"{part}\"", html);
         Assert.Equal(5, Regex.Matches(html, @"<option").Count);   // one discipline placeholder plus four generic d3 layouts
     }
 
@@ -68,10 +68,10 @@ public sealed class OrgChartTests
         Assert.Contains("\"parent\":\"parentId\"", html);
         Assert.Contains("\"itemUrl\":\"/p/position-details?id={id}\"", html);
         Assert.Contains("\"kind\":\"Position\"", html);
-        Assert.Matches(new Regex(@"id=""orgChartDisciplineFilter""[^>]*hidden|hidden[^>]*id=""orgChartDisciplineFilter"""), html);
+        Assert.Matches(new Regex(@"data-org=""filter""[^>]*hidden|hidden[^>]*data-org=""filter"""), html);
         Assert.Matches(new Regex(@"class=""pems-org-legend""[^>]*hidden"), html);
-        foreach (var id in new[] { "orgChartExpandAll", "orgChartCollapseAll", "orgChartZoomIn", "orgChartZoomOut", "orgChartFit" })
-            Assert.Contains($"id=\"{id}\"", html);
+        foreach (var part in new[] { "expandAll", "collapseAll", "zoomIn", "zoomOut", "fit" })
+            Assert.Contains($"data-org=\"{part}\"", html);
     }
 
     [Theory]
@@ -94,17 +94,22 @@ public sealed class OrgChartTests
     }
 
     [Fact]
-    public void The_script_uses_d3_org_chart_for_both_data_shapes_and_breaks_row_cycles()
+    public void A_page_may_show_several_charts_and_a_link_is_there_only_when_it_is_named()
     {
-        var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-org-chart.js"));
-        Assert.Contains("new d3.OrgChart()", js);
-        Assert.Contains("function flattenTeam(tree)", js);
-        Assert.Contains("function flattenRows(items)", js);
-        Assert.Contains("while (p && index[p] && !seen[p])", js); // a cycle is anchored at the virtual root
-        Assert.Contains(".layout(presentation.layout || \"top\")", js);
-        Assert.Contains(".connections((presentation.connections || [])", js);
-        Assert.Contains(".exportImg({ full: true })", js);   // SCRUM-1036: the image name is chained first
-        Assert.Contains(".exportSvg()", js);
+        var html = Render("en", RowsChart);
+        Assert.DoesNotContain(" id=\"", html);
+        Assert.DoesNotContain("href=", html);   // no page of a module is guessed
+        Assert.Contains("id=\"positions\"", Render("en", RowsChart.Insert(1, "\"id\":\"positions\",")));
+    }
+
+    [Fact]
+    public void The_script_draws_with_d3_org_chart_every_chart_of_the_page()
+    {
+        var js = UiScripts.Read("pems-org-chart");
+        foreach (var part in new[] { "new d3.OrgChart()", ".layout('top')", ".exportImg({ full: true })", ".exportSvg()" })
+            Assert.Contains(part, js);
+        Assert.Contains("Dom.mount('[data-pems-org-chart]', startChart)", js);
+        Assert.DoesNotContain("getElementById", js);
     }
 
     // SCRUM-1299 (E2 IB8a): rows mode gets the team tree's discipline-style filter and staffing summary when the inputs name them
@@ -117,15 +122,15 @@ public sealed class OrgChartTests
         Assert.Contains("data-rows-url=\"/d/team-nodes\"", html);
         Assert.Contains("\"filter\":\"discipline\"", html);
         Assert.Contains("\"summary\":{\"vacant\":\"holder\",\"active\":\"is-active\",\"where\":{\"node-type\":\"Position\"}}", html);
-        Assert.DoesNotMatch(new Regex(@"id=""orgChartDisciplineFilter""[^>]*hidden|hidden[^>]*id=""orgChartDisciplineFilter"""), html);
-        Assert.DoesNotMatch(new Regex(@"id=""orgChartDisciplineSearch""[^>]*hidden|hidden[^>]*id=""orgChartDisciplineSearch"""), html);
-        Assert.Matches(new Regex(@"<div[^>]*id=""orgChartSummary""[^>]*hidden"), html);   // hidden until the rows are loaded, as for the team tree
+        Assert.DoesNotMatch(new Regex(@"data-org=""filter""[^>]*hidden|hidden[^>]*data-org=""filter"""), html);
+        Assert.DoesNotMatch(new Regex(@"data-org=""filterSearch""[^>]*hidden|hidden[^>]*data-org=""filterSearch"""), html);
+        Assert.Matches(new Regex(@"<div[^>]*data-org=""summary""[^>]*hidden"), html);   // hidden until the rows are loaded, as for the team tree
         Assert.Equal(3, Regex.Matches(html, "data-filter=\"(all|filled|vacant)\"").Count);
         Assert.Matches(new Regex(@"class=""pems-org-legend""[^>]*hidden"), html);         // the legend stays team-only
         Assert.Contains("\"filter\":\"discipline\"", System.Net.WebUtility.HtmlDecode(Render("fa", RowsChartWithFilterAndSummary)));
 
         // the script narrows the rows with the shared logic helpers, so the node tests cover what the page does
-        var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-org-chart.js"));
+        var js = UiScripts.Read("pems-org-chart");
         Assert.Contains("Logic.summarizeRows(", js);
         Assert.Contains("Logic.filterRowsByField(", js);
         Assert.Contains("Logic.filterRowsByVacancy(", js);
@@ -138,21 +143,19 @@ public sealed class OrgChartTests
         // parity: a rows chart that names neither keeps the SCRUM-1016 element exactly
         var html = System.Net.WebUtility.HtmlDecode(Render("en", RowsChart));
         Assert.Contains("data-rows=\"{\"id\":\"id\",\"parent\":\"parentId\",\"title\":\"positionTitle\",\"subtitle\":\"employeeName\",\"badge\":\"lifecycle\",\"itemUrl\":\"/p/position-details?id={id}\",\"kind\":\"Position\"}\"", html);
-        Assert.DoesNotContain("\"filter\"", html);
-        Assert.DoesNotContain("\"summary\"", html);
-        Assert.Matches(new Regex(@"id=""orgChartDisciplineFilter""[^>]*hidden|hidden[^>]*id=""orgChartDisciplineFilter"""), html);
-        Assert.Matches(new Regex(@"id=""orgChartDisciplineSearch""[^>]*hidden|hidden[^>]*id=""orgChartDisciplineSearch"""), html);
+        Assert.DoesNotContain("\"filter\":", html);
+        Assert.DoesNotContain("\"summary\":", html);
+        Assert.Matches(new Regex(@"data-org=""filter""[^>]*hidden|hidden[^>]*data-org=""filter"""), html);
+        Assert.Matches(new Regex(@"data-org=""filterSearch""[^>]*hidden|hidden[^>]*data-org=""filterSearch"""), html);
 
         // a blank filter or a summary without its vacant field is the same as none
         var blank = System.Net.WebUtility.HtmlDecode(Render("en", """{"rows":{"url":"/d/organization-chart-rows","title":"positionTitle","filter":" ","summary":{"vacant":""}}}"""));
-        Assert.DoesNotContain("\"filter\"", blank);
-        Assert.DoesNotContain("\"summary\"", blank);
-        Assert.Matches(new Regex(@"id=""orgChartDisciplineFilter""[^>]*hidden|hidden[^>]*id=""orgChartDisciplineFilter"""), blank);
+        Assert.DoesNotContain("\"filter\":", blank);
+        Assert.DoesNotContain("\"summary\":", blank);
+        Assert.Matches(new Regex(@"data-org=""filter""[^>]*hidden|hidden[^>]*data-org=""filter"""), blank);
 
         // and the team tree keeps its filter shown
         var team = Render();
-        Assert.DoesNotMatch(new Regex(@"id=""orgChartDisciplineFilter""[^>]*hidden|hidden[^>]*id=""orgChartDisciplineFilter"""), team);
+        Assert.DoesNotMatch(new Regex(@"data-org=""filter""[^>]*hidden|hidden[^>]*data-org=""filter"""), team);
     }
-
-    private static string Root([System.Runtime.CompilerServices.CallerFilePath] string here = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, ".."));
 }

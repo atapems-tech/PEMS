@@ -24,7 +24,7 @@ public sealed class ProcurementPackageShippedTests
         "procurement-package-communications", "procurement-package-approvals"
     ];
 
-    private static RecordType Type(string slug) => ModelRecords.Parse("core", slug, ShippedDefinitions.Payload("model", "core." + slug).ToJsonString());
+    private static RecordType Type(string slug) => ModelRecords.Parse("supply", slug, ShippedDefinitions.Payload("model", "supply." + slug).ToJsonString());
 
     private static JsonArray Steps(string action) => ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]!.AsArray();
 
@@ -79,7 +79,7 @@ public sealed class ProcurementPackageShippedTests
     [Fact]
     public void The_new_package_takes_its_number_from_the_scheme_of_its_document_type_and_starts_open_at_the_first_stage()
     {
-        var payload = ShippedDefinitions.Payload("model", "core.procurement-package");
+        var payload = ShippedDefinitions.Payload("model", "supply.procurement-package");
         var fields = payload["fields"]!.AsArray().ToDictionary(f => f!["slug"]!.GetValue<string>(), f => f!.AsObject());
 
         Assert.Equal("ProcurementPackage", fields["package-number"]["numberingScheme"]!["type"]!.GetValue<string>());
@@ -100,7 +100,7 @@ public sealed class ProcurementPackageShippedTests
         var deny = update["parameters"]!["deny"]!.AsArray().Select(d => d!["when"]!.GetValue<string>()).ToArray();
 
         Assert.Equal(4, deny.Length);
-        Assert.Contains("values.newStage != 'Approval'", deny[0]);
+        Assert.Equal("not (values.newStage in ['MR', 'VendorInquiry', 'TechnicalClarification', 'MRQ', 'Response', 'Approval', 'Closeout'])", deny[0]);
         Assert.Equal("values.newStage == 'Closeout'", deny[1]);
         Assert.Equal("row['package-status'] == 'Closed'", deny[2]);
         Assert.Equal("row['package-status'] == 'Cancelled'", deny[3]);
@@ -121,10 +121,10 @@ public sealed class ProcurementPackageShippedTests
         var rules = Type("procurement-package").Rules!;
         Assert.Equal(2, rules.Count);
         Assert.All(rules, r => Assert.Equal("update", r.On));
-        Assert.All(rules, r => Assert.All(r.Counts, c => Assert.Equal("InspectionTestPlan", c.Entity)));
+        Assert.All(rules, r => Assert.All(r.Counts, c => Assert.Equal("quality.itp", c.RecordType)));
         Assert.Contains("counts.plans == 0", rules[0].When);
         Assert.Contains("counts.plans > counts.closed", rules[1].When);
-        Assert.Equal("Closed", rules[1].Counts.Single(c => c.Name == "closed").Where!["Status"]!.GetValue<string>());
+        Assert.Equal("closed", rules[1].Counts.Single(c => c.Name == "closed").Where!["status"]!.GetValue<string>());
     }
 
     [Fact]
@@ -138,8 +138,7 @@ public sealed class ProcurementPackageShippedTests
 
         var approve = Steps("procurement-package-approve");
         Assert.Equal(new[] { "access.check", "record.read", "record.create", "record.update" }, approve.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
-        Assert.StartsWith("values.decision == 'Approved' and (", approve[3]!["when"]!.GetValue<string>());
-        Assert.EndsWith("steps.package.stage == 'Response')", approve[3]!["when"]!.GetValue<string>());
+        Assert.Equal("values.decision == 'Approved' and steps.package.stage in ['MR', 'VendorInquiry', 'TechnicalClarification', 'MRQ', 'Response']", approve[3]!["when"]!.GetValue<string>());
         Assert.Equal("literal:Approval", approve[3]!["values"]!["stage"]!.GetValue<string>());
     }
 
@@ -151,18 +150,18 @@ public sealed class ProcurementPackageShippedTests
         {
             var steps = Steps(action).Skip(first).ToArray();
             Assert.Equal(new[] { "record.read", "record.create", "record.update" }, steps.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
-            Assert.Equal("core.procurement-communication-response", steps[1]!["parameters"]!["recordType"]!.GetValue<string>());
+            Assert.Equal("supply.procurement-communication-response", steps[1]!["parameters"]!["recordType"]!.GetValue<string>());
             Assert.Equal("literal:Answered", steps[2]!["values"]!["actionStatus"]!.GetValue<string>());
             Assert.Equal("step:response.responded-by-name", steps[2]!["values"]!["respondedBy"]!.GetValue<string>());
             Assert.All(steps.Skip(1), s => Assert.Equal(gate, s!["parameters"]!["gate"]!.GetValue<string>()));
         }
         // the tender's clarification carries its tender and is written under the tender's own edit right
         var raise = Steps("tender-raise-clarification");
-        Assert.Equal("core.tender", raise[0]!["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("supply.tender", raise[0]!["parameters"]!["recordType"]!.GetValue<string>());
         Assert.Equal("step:tender.package", raise[1]!["values"]!["packageId"]!.GetValue<string>());
         Assert.Equal("tender", raise[2]!["parameters"]!["map"]!["tenderId"]!.GetValue<string>());
         Assert.Equal("Tender.Edit", ShippedDefinitions.Payload("action", "tender-raise-clarification")["permission"]!.GetValue<string>());
-        Assert.Equal("Tender.Edit", ShippedDefinitions.Payload("model", "core.procurement-communication")["gates"]!["clarify"]!["permission"]!.GetValue<string>());
+        Assert.Equal("Tender.Edit", ShippedDefinitions.Payload("model", "supply.procurement-communication")["gates"]!["clarify"]!["permission"]!.GetValue<string>());
     }
 
     [Fact]

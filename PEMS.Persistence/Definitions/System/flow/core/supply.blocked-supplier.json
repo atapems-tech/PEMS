@@ -21,7 +21,7 @@
         "action": "Approve",
         "roles": ["Supply.ProcessOwner"]
       },
-      { "slug": "reject-proposed", "title": { "fa": "رد", "en": "Reject" }, "from": ["proposed"], "to": "rejected", "action": "Reject", "roles": ["Supply.ProcessOwner"] },
+      { "use": "supply.reject-draft", "with": { "from": "proposed" }, "roles": ["Supply.ProcessOwner"] },
       {
         "slug": "approve-active",
         "title": { "fa": "تأیید", "en": "Approve" },
@@ -30,14 +30,13 @@
         "action": "Approve",
         "roles": ["Supply.ProcessOwner"]
       },
-      { "slug": "reject-active", "title": { "fa": "رد", "en": "Reject" }, "from": ["active"], "to": "rejected", "action": "Reject", "roles": ["Supply.ProcessOwner"] }
+      { "use": "supply.reject-draft", "with": { "from": "active" }, "roles": ["Supply.ProcessOwner"] }
     ],
     "legacy": {
       "workflow": "supply-blocking",
       "module": "Supply",
       "context": "SupplierBlocking",
-      "recordType": "supply-blocked-supplier",
-      "stages": { "proposed": "proposed", "active": "active" },
+      "stages": ["proposed", "active"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "proposed",

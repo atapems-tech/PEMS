@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "WorkRequestStatusHistories", "key": "WorkRequestStatusHistoryId" },
-        "same": ["work-request", "from-status", "to-status", "changed-by", "changed-date", "reason"],
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -22,7 +21,7 @@
       { "slug": "work-request", "type": "lookup", "title": { "en": "Work request", "fa": "درخواست کار" }, "target": "work.work-request" },
       { "slug": "from-status" },
       { "slug": "to-status" },
-      { "slug": "changed-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "default": "$employee" },
+      { "slug": "changed-by", "use": "work.changed-by" },
       { "slug": "changed-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" }, "default": "$now" },
       { "slug": "reason" }
     ],
@@ -46,11 +45,10 @@
         "args": { "id": "status-history" },
         "rows": {
           "permission": "WorkRequest.View",
-          "fields": ["from-status", "to-status", "reason", "changed-date", { "name": "changed-by", "hidden": true }],
+          "fields": ["fromStatus", "toStatus", "reason", "changedDate", { "name": "changed-by", "hidden": true }],
           "where": { "work-request": "param:id" },
           "sort": ["-changed-date"],
-          "lookups": [{ "name": "changedBy", "field": "changed-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }],
-          "as": { "fromStatus": "from-status", "toStatus": "to-status", "changedDate": "changed-date" }
+          "lookups": [{ "name": "changedBy", "field": "changed-by", "label": "{first-name} {last-name}", "labelAccess": "grid" }]
         }
       }
     }

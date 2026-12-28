@@ -10,18 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "ProductionRecipeItems", "key": "ProductionRecipeItemId" },
-        "same": [
-          "production-recipe",
-          "sequence-no",
-          "material-code",
-          "material-name",
-          "item-type",
-          "standard-quantity-per-base",
-          "unit",
-          "scrap-allowance-percent",
-          "is-critical",
-          "notes"
-        ],
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -57,9 +45,9 @@
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
-      "gates": { "create": { "permission": "Production.Edit" } }
+      "gates": { "create": { "permission": "Production.Edit" } },
+      "derived": "none"
     },
     "list": {
       "production-recipe-items": {
@@ -82,30 +70,20 @@
         "rows": {
           "description": { "en": "BOM components of one production recipe", "fa": "اقلام و اجزای BOM یک فرمول تولید" },
           "fields": [
-            "production-recipe",
-            "sequence-no",
-            "material-code",
-            "material-name",
-            "item-type",
-            "standard-quantity-per-base",
+            "productionRecipeId",
+            "sequenceNo",
+            "materialCode",
+            "materialName",
+            "itemType",
+            "standardQuantityPerBase",
             "unit",
-            "scrap-allowance-percent",
-            "is-critical",
+            "scrapAllowancePercent",
+            "isCritical",
             "notes"
           ],
-          "as": {
-            "productionRecipeId": "production-recipe",
-            "sequenceNo": "sequence-no",
-            "materialCode": "material-code",
-            "materialName": "material-name",
-            "itemType": "item-type",
-            "standardQuantityPerBase": "standard-quantity-per-base",
-            "scrapAllowancePercent": "scrap-allowance-percent",
-            "isCritical": "is-critical",
-            "productionRecipeItemId": "id"
-          },
           "search": ["material-code", "material-name"],
-          "sort": ["sequence-no"]
+          "sort": ["sequence-no"],
+          "as": { "productionRecipeItemId": "id" }
         }
       }
     },
@@ -120,19 +98,7 @@
           "redirect": "/p/production-recipes",
           "handler": "record.create",
           "gate": "create",
-          "map": {
-            "productionRecipeId": "production-recipe",
-            "sequence": "sequence-no",
-            "componentCode": "material-code",
-            "componentName": "material-name",
-            "itemType": "item-type",
-            "quantityPerBaseOutput": "standard-quantity-per-base",
-            "unit": "unit",
-            "scrapAllowancePercent": "scrap-allowance-percent",
-            "isCritical": "is-critical",
-            "notes": "notes"
-          },
-          "required": ["production-recipe", "material-code", "material-name", "standard-quantity-per-base"],
+          "required": ["standard-quantity-per-base"],
           "defaults": { "item-type": "RawMaterial" },
           "deny": [
             {
@@ -146,7 +112,7 @@
           ]
         },
         "fields": [
-          { "field": "production-recipe", "kind": "number", "label": { "en": "Recipe ID", "fa": "شناسه فرمول" }, "optionsFrom": null },
+          { "field": "production-recipe", "kind": "number" },
           { "field": "sequence-no", "name": "sequence", "min": null },
           { "field": "material-code", "name": "componentCode" },
           { "field": "material-name", "name": "componentName" },

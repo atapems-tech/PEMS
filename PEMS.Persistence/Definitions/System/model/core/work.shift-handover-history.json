@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "ShiftHandoverStatusHistories", "key": "ShiftHandoverStatusHistoryId" },
-        "same": ["shift-handover", "to-status", "changed-by", "changed-date", "reason"],
         "columns": { "from-status": { "column": "FromStatus", "empty": "" } },
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
@@ -21,8 +20,8 @@
     },
     "fields": [
       { "slug": "shift-handover", "type": "lookup", "title": { "en": "Shift handover", "fa": "تحویل شیفت" }, "target": "work.shift-handover", "required": true },
-      { "slug": "from-status", "multiline": true },
-      { "slug": "to-status", "multiline": true, "required": true },
+      { "slug": "from-status", "choices": "work.shift-handover.status", "multiline": true },
+      { "slug": "to-status", "choices": "work.shift-handover.status", "multiline": true, "required": true },
       { "slug": "changed-by", "type": "lookup", "target": "organization.employee" },
       { "slug": "changed-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" }, "default": "$now" },
       { "slug": "reason", "multiline": true }
@@ -53,17 +52,10 @@
         "args": { "id": "history", "idField": "shiftHandoverStatusHistoryId" },
         "rows": {
           "title": { "en": "Status history", "fa": "تاریخچه وضعیت" },
-          "fields": ["shift-handover", "from-status", "to-status", "changed-by", "changed-date", "reason"],
-          "as": {
-            "shiftHandoverId": "shift-handover",
-            "fromStatus": "from-status",
-            "toStatus": "to-status",
-            "changedById": "changed-by",
-            "changedDate": "changed-date",
-            "shiftHandoverStatusHistoryId": "id"
-          },
+          "fields": ["shiftHandoverId", "fromStatus", "toStatus", "changedById", "changedDate", "reason"],
           "sort": ["-changed-date"],
-          "lookups": { "changedBy": "changed-by.{first-name} {last-name}" }
+          "lookups": { "changedBy": "changed-by.{first-name} {last-name}" },
+          "as": { "shiftHandoverStatusHistoryId": "id" }
         }
       }
     }

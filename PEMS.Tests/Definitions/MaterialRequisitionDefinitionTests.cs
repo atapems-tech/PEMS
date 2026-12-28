@@ -22,7 +22,7 @@ public sealed class MaterialRequisitionDefinitionTests
 
     private static JsonObject Section(string key, string section, string name) => (JsonObject)File("model", key)[section]![name]!["payload"]!;
 
-    private static RecordType Type(string key) => ModelRecords.Parse("core", key[(key.IndexOf('.') + 1)..], ShippedDefinitions.Payload("model", key));
+    private static RecordType Type(string key) => ModelRecords.Parse(key[..key.IndexOf('.')], key[(key.IndexOf('.') + 1)..], ShippedDefinitions.Payload("model", key));
 
     // ---------------------------------------------------------------- the shipped models
 
@@ -123,10 +123,8 @@ public sealed class MaterialRequisitionDefinitionTests
             var text = File(kind, key).ToJsonString();
             Assert.DoesNotContain("\"model\":\"MaterialRequisition\"", text, StringComparison.Ordinal);
         }
-        var sources = (JsonObject)File("model", Requisition)["sources"]!;
-        foreach (var key in new[] { "mr-grid", "mr-detail", "mr-items", "mr-quotations", "mr-letters", "mr-part-lookup", "mr-part-exact" }) Assert.NotNull(sources[key]);
-        Assert.NotNull(File("model", Quotation)["sources"]!["mrq-grid"]);
-        Assert.DoesNotContain("operation", File("model", Quotation)["actions"]!.ToJsonString(), StringComparison.Ordinal);
+        foreach (var key in new[] { "mr-grid", "mr-detail", "mr-items", "mr-quotations", "mr-letters", "mr-part-lookup", "mr-part-exact", "mrq-grid" }) Assert.True(ShippedDefinitions.Exists("data-source", key), key);
+        Assert.DoesNotContain("operation", File("model", Quotation)["actions"]?.ToJsonString() ?? "", StringComparison.Ordinal);
     }
 
     // ---------------------------------------------------------------- lines of record.create

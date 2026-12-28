@@ -3,16 +3,12 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1399: the stages an installation changed in an old workflow, carried one by one by the rule of a customized container (<see cref="DefinitionMembers.Upgrade"/>): a stage with the steps that
-/// leave it is one member. What nobody changed since it was shipped is the product's; a changed one is tried in the delivered flow, and one that does not fit is left out and told. Pure.
-/// </summary>
+/// <summary>The stages an installation changed in an old workflow, carried one by one by the rule of a customized container
+/// (<see cref="DefinitionMembers.Upgrade"/>): a stage with the steps that leave it is one member. Pure.</summary>
 public static class LegacyFlowStages
 {
-    /// <summary>
-    /// The delivered flow with the stages that differ between <paramref name="was"/> (the version shipped before, laid over it) and <paramref name="mine"/> (the one in force); null when nothing
-    /// is carried. <paramref name="problem"/> answers what is wrong with a flow, or null.
-    /// </summary>
+    /// <summary>The delivered flow with the stages that differ between <paramref name="was"/> (the version shipped before, laid over it) and
+    /// <paramref name="mine"/> (the one in force); null when nothing is carried.</summary>
     public static (JsonObject? Flow, IReadOnlyList<string> Left) Carry(JsonObject delivered, JsonObject was, JsonObject mine, Func<JsonObject, string?> problem)
     {
         var flow = (JsonObject)delivered.DeepClone();
@@ -36,7 +32,8 @@ public static class LegacyFlowStages
         if (!order.SequenceEqual(Items(was, "statuses").Select(Slug)))
             flow["statuses"] = new JsonArray(Items(flow, "statuses").OrderBy(s => order.IndexOf(Slug(s))).Select(s => s.DeepClone()).ToArray());
         return (JsonNode.DeepEquals(flow, delivered) ? null : flow,
-            waiting.Select(s => $"the changes of the stage '{Str(Find(mine, "statuses", s)!["title"]?["en"]) ?? s}': {Refusal(Put(flow, mine, s), s, problem)}").ToList());
+            waiting.Select(s => $"the changes of the stage '{Str(Find(mine, "statuses", s)!["title"]?["en"]) ?? s}': {Refusal(Put(flow, mine, s), s, problem)}")
+                .ToList());
     }
 
     internal static IEnumerable<JsonObject> Items(JsonObject flow, string list) => Objects(flow[list]);
@@ -49,13 +46,12 @@ public static class LegacyFlowStages
     private static JsonObject? Find(JsonObject flow, string list, string? slug) => Items(flow, list).FirstOrDefault(i => Slug(i) == slug);
     private static IEnumerable<JsonObject> Steps(JsonObject flow, string stage) => Items(flow, "transitions").Where(t => Leaves(t, stage));
 
-    /// <summary>A stage as one member: the status and the steps that leave it.</summary>
-    private static JsonArray Member(JsonObject flow, string stage) => new([Find(flow, "statuses", stage)?.DeepClone(), .. Steps(flow, stage).Select(t => t.DeepClone())]);
+    private static JsonArray Member(JsonObject flow, string stage)
+        => new([Find(flow, "statuses", stage)?.DeepClone(), .. Steps(flow, stage).Select(t => t.DeepClone())]);
 
     private static string? Refusal(JsonObject flow, string stage, Func<JsonObject, string?> problem)
         => Steps(flow, stage).Any(OfPeople) ? problem(flow) : "nobody could leave it.";
 
-    /// <summary><paramref name="flow"/> with the stage of <paramref name="mine"/>, the ends its steps reach, and where a running approval of an added stage goes on.</summary>
     private static JsonObject Put(JsonObject flow, JsonObject mine, string stage)
     {
         var result = (JsonObject)flow.DeepClone();
@@ -64,21 +60,20 @@ public static class LegacyFlowStages
         foreach (var gone in Steps(result, stage).Where(t => own.All(o => Slug(o) != Slug(t))).ToList()) steps.Remove(gone);
         foreach (var step in own) Set(steps, step);
         Set(statuses, Find(mine, "statuses", stage)!);
-        foreach (var end in own.Select(t => Find(mine, "statuses", Str(t["to"]))).OfType<JsonObject>().Where(s => s["final"] is not null && Find(result, "statuses", Slug(s)) is null).ToList())
+        foreach (var end in own.Select(t => Find(mine, "statuses", Str(t["to"]))).OfType<JsonObject>()
+            .Where(s => s["final"] is not null && Find(result, "statuses", Slug(s)) is null).ToList())
             Set(statuses, end);
         TakePlaces(result["legacy"] as JsonObject, mine["legacy"] as JsonObject, result);
         TakePlaces(result["legacy"]?["stages"] as JsonObject, mine["legacy"]?["stages"] as JsonObject, result);
         return result;
     }
 
-    /// <summary>The entries of <paramref name="theirs"/> that name a status the flow has now.</summary>
     private static void TakePlaces(JsonObject? places, JsonObject? theirs, JsonObject flow)
     {
         foreach (var (name, status) in theirs ?? [])
             if (places is not null && !places.ContainsKey(name) && Str(status) is { } slug && Find(flow, "statuses", slug) is not null) places[name] = slug;
     }
 
-    /// <summary>Puts an item in place of the one with its slug, or behind the others.</summary>
     private static void Set(JsonArray list, JsonObject item)
     {
         var at = list.ToList().FindIndex(i => i is JsonObject o && Slug(o) == Slug(item));

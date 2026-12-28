@@ -1,0 +1,17 @@
+{
+  "addresses": {},
+  "appliers": {},
+  "definitions": {
+    "layout": [
+      "detail-page"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/detail",
+  "menus": {},
+  "roles": {},
+  "workflows": {}
+}

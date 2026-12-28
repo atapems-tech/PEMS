@@ -1,197 +1,233 @@
-// PEMS.UI file preview annotations (SCRUM-775): pins and notes on the pages of a PDF or on an image shown by <pems-file-preview>.
-// <div class="pems-file-preview" data-pems-annotate='{...}'> is written by the file-preview component when it gets annotation urls; this script adds the page bar, a pin layer and the note form.
-//   listUrl    GET  -> { items: [{ id, page, x, y, note }] }   (a data source of a stored definition, /d/{key}?f.fileId=...; the server checks the record permission)
-//   saveUrl    POST { id?, fileId, page, x, y, note }  (JSON, antiforgery token; a stored action, /a/{action}, with the record permission and guards) -> { id } optional
+// PEMS.UI file preview annotations: pins and notes on the pages of a PDF or on an image shown by <pems-file-preview>.
+// <div class="pems-file-preview" data-pems-annotate='{...}'> is written by the file-preview component when it gets annotation urls; this script adds the page
+// bar, a pin layer and the note form.
+//   listUrl    GET  -> { items: [{ id, page, x, y, note }] }   (a data source of a stored definition; the server checks the record permission)
+//   saveUrl    POST { id?, fileId, page, x, y, note }  (JSON, antiforgery token; a stored action with the record permission and guards) -> { id } optional
 //   deleteUrl  POST { id }                             (a stored action)
-// Without saveUrl the pins are read only. x and y are percent from the left and the top of the page, so a pin keeps its place in RTL and LTR (the layer mirrors the value, the page does not).
-// Keyboard: the annotate toggle turns the layer into a focusable area, arrow keys move the crosshair, Enter puts a pin and opens its note; pins are buttons. All markup is a registered script template (fp-*).
-// Pure helpers (clamp, mirror, pageSrc) are exported through the module.exports guard for the Node test tools/js-tests/pems-annotate.test.js; the page part needs window and never runs there.
+// Without saveUrl the pins are read only. x and y are percent from the left and the top of the page, so a pin keeps its place in RTL and LTR (the layer mirrors
+// the value, the page does not). Keyboard: the annotate toggle turns the layer into a focusable area, arrow keys move the crosshair, Enter puts a pin and
+// opens its note; pins are buttons. All markup is a registered script template (fp-*).
+// The pure helpers (clamp, mirror, pageSrc) are exported for the Node test tools/js-tests/pems-annotate.test.js; the page part needs window and never
+// runs there.
 (function () {
     'use strict';
 
     // ---- pure helpers (no DOM) ----
-    function clamp(v) { return Math.max(0, Math.min(100, v)); }                 // a percent coordinate stays on the page
+    function clampPercent(v) { return Math.max(0, Math.min(100, v)); }                 // a percent coordinate stays on the page
     function mirror(x, rtl) { return rtl ? 100 - x : x; }                       // x is stored from the left; an RTL layer draws it from the right
     function pageSrc(base, page) { return String(base || '').split('#')[0] + '#page=' + page; }   // the PDF frame shows one page
-    var helpers = { clamp: clamp, mirror: mirror, pageSrc: pageSrc };
+    var helpers = { clamp: clampPercent, mirror: mirror, pageSrc: pageSrc };
     if (typeof module === 'object' && module.exports) { module.exports = helpers; return; }
 
     if (window.PemsAnnotate) return;
 
-    function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
-    function slot(el, name) { return el.matches('[data-slot="' + name + '"]') ? el : el.querySelector('[data-slot="' + name + '"]'); }
-    function token() { var el = document.querySelector('input[name="__RequestVerificationToken"]'); return el ? el.value : ''; }
-    function post(url, body) {
-        return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'RequestVerificationToken': token() }, body: JSON.stringify(body) })
-            .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
-            .then(function (t) { try { return t ? JSON.parse(t) : {}; } catch (e) { return {}; } });
+    var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot;
+
+    // a stored action may answer with nothing: then the answer is empty, not an error
+    function postForAnswer(url, body) {
+        return Dom.postJson(url, body).then(function (r) { return r.json().catch(function () { return {}; }); });
     }
-    function load(url) {
-        return fetch(url, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
-            .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
-            .then(function (data) { var list = data && data.items ? data.items : data; return Array.isArray(list) ? list : []; });
+    function loadNotes(url) {
+        return Dom.getJson(url).then(function (data) {
+            var list = data && data.items ? data.items : data;
+            return Array.isArray(list) ? list : [];
+        });
     }
 
-    function init(root) {
-        if (root.getAttribute('data-pems-annotate-ready') !== null) return;
-        var frame = root.querySelector('iframe');
-        if (!frame) return;
-        root.setAttribute('data-pems-annotate-ready', '');
+    // ---- one preview `v`: its elements, the page in view, the notes and the note form that is open
+
+    function sayNote(v, text) { v.status.textContent = text || ''; }
+
+    function placeAt(v, el, x, y) {
+        el.style.setProperty('--x', String(mirror(x, v.rtl)));
+        el.style.setProperty('--y', String(y));
+    }
+
+    function buildPreview(root, frame) {
         var cfg = JSON.parse(root.getAttribute('data-pems-annotate')), T = cfg.texts || {};
-        var canEdit = !!cfg.saveUrl, base = frame.getAttribute('src') || frame.getAttribute('data-pems-src') || '';
-        var rtl = getComputedStyle(root).direction === 'rtl';
-        var page = 1, items = [], annotating = false, ghost = { x: 50, y: 50 }, open = null;
-
-        var bar = tpl('fp-bar', { prev: T.previous, next: T.next, pageLabel: T.page, annotate: T.annotate });
-        var stage = tpl('fp-stage'), layer = slot(tpl('fp-layer'), 'layer');
-        var pageInput = slot(bar, 'page'), toggle = slot(bar, 'annotate'), status = slot(bar, 'status');
+        var bar = tpl('fp-bar', { prev: T.previous, next: T.next, pageLabel: T.page, annotate: T.annotate }), stage = tpl('fp-stage');
+        var v = {
+            root: root, frame: frame, cfg: cfg, T: T, bar: bar, stage: stage, layer: slot(tpl('fp-layer'), 'layer'),
+            pageInput: slot(bar, 'page'), toggle: slot(bar, 'annotate'), status: slot(bar, 'status'),
+            base: frame.getAttribute('src') || frame.getAttribute('data-pems-src') || '', rtl: Dom.isRtl(root),
+            page: 1, items: [], annotating: false, ghost: { x: 50, y: 50 }, open: null
+        };
         root.insertBefore(bar, frame);
         root.insertBefore(stage, frame);
         stage.appendChild(frame);
-        stage.appendChild(layer);
-        if (!canEdit) toggle.hidden = true;
-        function say(text) { status.textContent = text || ''; }
-        function place(el, x, y) { el.style.setProperty('--x', String(mirror(x, rtl))); el.style.setProperty('--y', String(y)); }
-
-        function goto(n) {
-            page = Math.max(1, n); pageInput.value = String(page);
-            frame.setAttribute('src', pageSrc(base, page));
-            close(); draw();
-        }
-        function draw() {
-            layer.querySelectorAll('.pems-file-preview__pin').forEach(function (p) { p.remove(); });
-            items.filter(function (a) { return (+a.page || 1) === page; }).forEach(function (a, i) { layer.appendChild(pinFor(a, i + 1)); });
-        }
-        function pinFor(a, n) {
-            var pin = tpl('fp-pin', { pin: String(n) });
-            place(pin, +a.x || 0, +a.y || 0);
-            pin.setAttribute('title', String(a.note || ''));
-            pin.setAttribute('aria-label', (T.pin || '') + ' ' + n + (a.note ? ': ' + a.note : ''));
-            pin.addEventListener('click', function (e) { e.stopPropagation(); edit(a, pin); });
-            return pin;
-        }
-        function close() { if (open) { open.remove(); open = null; } }
-        function edit(a, anchor) {
-            close();
-            var form = tpl('fp-note', { label: T.note, save: T.save, remove: T.remove, cancel: T.cancel });
-            var text = slot(form, 'text'), del = slot(form, 'remove'), save = slot(form, 'save');
-            text.value = String(a.note || '');
-            text.readOnly = !canEdit; save.hidden = !canEdit;
-            del.hidden = !(canEdit && a.id != null && cfg.deleteUrl);
-            place(form, +a.x || 0, +a.y || 0);
-            form.addEventListener('submit', function (e) {
-                e.preventDefault();
-                var note = text.value.trim(); if (!note) { text.focus(); return; }
-                var body = { id: a.id == null ? null : a.id, fileId: cfg.fileId, page: page, x: +a.x, y: +a.y, note: note };
-                save.disabled = true;
-                post(cfg.saveUrl, body).then(function (res) {
-                    a.note = note; a.page = page;
-                    if (a.id == null && res && res.id != null) a.id = res.id;
-                    if (items.indexOf(a) < 0) items.push(a);
-                    close(); draw(); say('');
-                    if (a.id == null) reload();   // the action answered without the new id: read the list again
-                }).catch(function () { save.disabled = false; say(T.error); });
-            });
-            del.addEventListener('click', function () {
-                post(cfg.deleteUrl, { id: a.id }).then(function () { items = items.filter(function (x) { return x !== a; }); close(); draw(); say(''); })
-                    .catch(function () { say(T.error); });
-            });
-            function leave() { close(); draw(); if (anchor) anchor.focus(); }
-            slot(form, 'cancel').addEventListener('click', leave);
-            form.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); leave(); } });
-            layer.appendChild(form); open = form; text.focus();
-        }
-        function addAt(x, y) { edit({ id: null, page: page, x: Math.round(clamp(x) * 10) / 10, y: Math.round(clamp(y) * 10) / 10, note: '' }, null); }
-
-        toggle.addEventListener('click', function () {
-            annotating = !annotating;
-            toggle.setAttribute('aria-pressed', annotating ? 'true' : 'false');
-            (stage.closest('.pems-file-preview__modal') || root).classList.toggle('is-annotating', annotating);
-            if (annotating) { layer.setAttribute('tabindex', '0'); layer.setAttribute('aria-label', T.annotate || ''); layer.focus(); }
-            else { layer.removeAttribute('tabindex'); layer.removeAttribute('aria-label'); close(); }
-        });
-        layer.addEventListener('click', function (e) {
-            if (!annotating || e.target !== layer) return;
-            var r = layer.getBoundingClientRect(); if (!r.width || !r.height) return;
-            addAt((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
-        });
-        layer.addEventListener('keydown', function (e) {
-            if (!annotating || e.target !== layer) return;
-            var step = e.shiftKey ? 1 : 5, dx = { ArrowLeft: -step, ArrowRight: step }[e.key] || 0, dy = { ArrowUp: -step, ArrowDown: step }[e.key] || 0;
-            if (dx || dy) { e.preventDefault(); ghost.x = clamp(ghost.x + dx); ghost.y = clamp(ghost.y + dy); say(Math.round(ghost.x) + '%, ' + Math.round(ghost.y) + '%'); }
-            else if (e.key === 'Enter') { e.preventDefault(); addAt(ghost.x, ghost.y); }
-        });
-        slot(bar, 'prev').addEventListener('click', function () { goto(page - 1); });
-        slot(bar, 'next').addEventListener('click', function () { goto(page + 1); });
-        pageInput.addEventListener('change', function () { goto(parseInt(pageInput.value, 10) || 1); });
-        pageInput.value = '1';
-
-        function reload() {
-            if (!cfg.listUrl) return;
-            say(T.loading);
-            load(cfg.listUrl).then(function (list) { items = list; say(''); draw(); }).catch(function () { say(T.error); });
-        }
-        if (root.getAttribute('data-pems-variant') !== 'modal') reload();
-        root.pemsAnnotate = { reload: reload, page: function () { return page; } };
+        stage.appendChild(v.layer);
+        if (!cfg.saveUrl) v.toggle.hidden = true;
+        v.pageInput.value = '1';
+        return v;
     }
 
-    function initModal(root) {
-        if (root.getAttribute('data-pems-modal-ready') !== null) return;
+    function reloadNotes(v) {
+        if (!v.cfg.listUrl) return;
+        sayNote(v, v.T.loading);
+        loadNotes(v.cfg.listUrl).then(function (list) { v.items = list; sayNote(v, ''); drawPins(v); }).catch(function () { sayNote(v, v.T.error); });
+    }
+
+    // ---- the pins of the page in view
+
+    function goTo(v, n) {
+        v.page = Math.max(1, n);
+        v.pageInput.value = String(v.page);
+        v.frame.setAttribute('src', pageSrc(v.base, v.page));
+        closeNote(v);
+        drawPins(v);
+    }
+
+    function drawPins(v) {
+        v.layer.querySelectorAll('.pems-file-preview__pin').forEach(function (p) { p.remove(); });
+        v.items.filter(function (a) { return (+a.page || 1) === v.page; }).forEach(function (a, i) { v.layer.appendChild(pinFor(v, a, i + 1)); });
+    }
+
+    function pinFor(v, a, n) {
+        var pin = tpl('fp-pin', { pin: String(n) });
+        placeAt(v, pin, +a.x || 0, +a.y || 0);
+        pin.setAttribute('title', String(a.note || ''));
+        pin.setAttribute('aria-label', (v.T.pin || '') + ' ' + n + (a.note ? ': ' + a.note : ''));
+        pin.addEventListener('click', function (e) { e.stopPropagation(); edit(v, a, pin); });
+        return pin;
+    }
+
+    // ---- the note of a pin
+
+    function closeNote(v) { if (v.open) v.open.remove(); v.open = null; }
+
+    function edit(v, a, anchor) {
+        var T = v.T, canEdit = !!v.cfg.saveUrl, form = tpl('fp-note', { label: T.note, save: T.save, remove: T.remove, cancel: T.cancel });
+        var text = slot(form, 'text'), del = slot(form, 'remove'), save = slot(form, 'save');
+        function leaveForm() { closeNote(v); drawPins(v); if (anchor) anchor.focus(); }
+        closeNote(v);
+        text.value = String(a.note || '');
+        text.readOnly = !canEdit;
+        save.hidden = !canEdit;
+        del.hidden = !(canEdit && a.id != null && v.cfg.deleteUrl);
+        placeAt(v, form, +a.x || 0, +a.y || 0);
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var note = text.value.trim();
+            if (note) saveNote(v, a, note, save); else text.focus();
+        });
+        del.addEventListener('click', function () { removeNote(v, a); });
+        slot(form, 'cancel').addEventListener('click', leaveForm);
+        form.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); leaveForm(); } });
+        v.layer.appendChild(form);
+        v.open = form;
+        text.focus();
+    }
+
+    function saveNote(v, a, note, button) {
+        var body = { id: a.id == null ? null : a.id, fileId: v.cfg.fileId, page: v.page, x: +a.x, y: +a.y, note: note };
+        button.disabled = true;
+        postForAnswer(v.cfg.saveUrl, body).then(function (res) {
+            a.note = note;
+            a.page = v.page;
+            if (a.id == null && res && res.id != null) a.id = res.id;
+            if (v.items.indexOf(a) < 0) v.items.push(a);
+            closeNote(v);
+            drawPins(v);
+            sayNote(v, '');
+            if (a.id == null) reloadNotes(v);   // the action answered without the new id: read the list again
+        }).catch(function () { button.disabled = false; sayNote(v, v.T.error); });
+    }
+
+    function removeNote(v, a) {
+        postForAnswer(v.cfg.deleteUrl, { id: a.id })
+            .then(function () { v.items = v.items.filter(function (x) { return x !== a; }); closeNote(v); drawPins(v); sayNote(v, ''); })
+            .catch(function () { sayNote(v, v.T.error); });
+    }
+
+    function addAt(v, x, y) {
+        function tenth(n) { return Math.round(clampPercent(n) * 10) / 10; }
+        edit(v, { id: null, page: v.page, x: tenth(x), y: tenth(y), note: '' }, null);
+    }
+
+    // ---- putting pins: with a click, or with the arrows and Enter
+
+    function setAnnotating(v, on) {
+        v.annotating = on;
+        v.toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+        (v.stage.closest('.pems-file-preview__modal') || v.root).classList.toggle('is-annotating', on);
+        if (on) {
+            v.layer.setAttribute('tabindex', '0');
+            v.layer.setAttribute('aria-label', v.T.annotate || '');
+            v.layer.focus();
+        } else {
+            v.layer.removeAttribute('tabindex');
+            v.layer.removeAttribute('aria-label');
+            closeNote(v);
+        }
+    }
+
+    function onLayerKey(v, e) {
+        if (!v.annotating || e.target !== v.layer) return;
+        var step = e.shiftKey ? 1 : 5, ghost = v.ghost;
+        var by = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+        if (!by && e.key !== 'Enter') return;
+        e.preventDefault();
+        if (!by) { addAt(v, ghost.x, ghost.y); return; }
+        ghost.x = clampPercent(ghost.x + by[0]);
+        ghost.y = clampPercent(ghost.y + by[1]);
+        sayNote(v, Math.round(ghost.x) + '%, ' + Math.round(ghost.y) + '%');
+    }
+
+    function initPreview(root) {
         var frame = root.querySelector('iframe');
-        if (!frame) return;
+        if (!frame || root.hasAttribute('data-pems-annotate-ready')) return;
+        root.setAttribute('data-pems-annotate-ready', '');
+        var v = buildPreview(root, frame);
+        v.toggle.addEventListener('click', function () { setAnnotating(v, !v.annotating); });
+        v.layer.addEventListener('click', function (e) {
+            var r = v.layer.getBoundingClientRect();
+            if (!v.annotating || e.target !== v.layer || !r.width || !r.height) return;
+            addAt(v, (e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
+        });
+        v.layer.addEventListener('keydown', function (e) { onLayerKey(v, e); });
+        slot(v.bar, 'prev').addEventListener('click', function () { goTo(v, v.page - 1); });
+        slot(v.bar, 'next').addEventListener('click', function () { goTo(v, v.page + 1); });
+        v.pageInput.addEventListener('change', function () { goTo(v, parseInt(v.pageInput.value, 10) || 1); });
+        if (root.getAttribute('data-pems-variant') !== 'modal') reloadNotes(v);
+        root.pemsAnnotate = { reload: function () { reloadNotes(v); }, page: function () { return v.page; } };
+    }
+
+    /** A preview that opens in a window over the page: a button in its place, the file is read when it opens first. */
+    function initModal(root) {
+        var frame = root.querySelector('iframe'), rtl = Dom.isRtl(root);
+        if (!frame || root.hasAttribute('data-pems-modal-ready')) return;
         root.setAttribute('data-pems-modal-ready', '');
-        var origSrc = frame.getAttribute('src') || frame.getAttribute('data-pems-src') || '';
-        var title = frame.getAttribute('title') || (getComputedStyle(root).direction === 'rtl' ? 'پیش‌نمایش مدرک' : 'Document preview');
-        var triggerText = getComputedStyle(root).direction === 'rtl' ? 'پیش‌نمایش و پین نظر' : 'Preview & annotate';
-        if (origSrc) {
-            frame.setAttribute('data-pems-src', origSrc);
+        var source = frame.getAttribute('src') || frame.getAttribute('data-pems-src') || '', loaded = false;
+        var title = frame.getAttribute('title') || (rtl ? 'پیش‌نمایش مدرک' : 'Document preview');
+        var label = rtl ? 'پیش‌نمایش و پین نظر' : 'Preview & annotate';
+        var trigger = tpl('fp-trigger', { label: label }), button = slot(trigger, 'btn');
+        var modal = tpl('fp-modal', { title: title }), closer = slot(modal, 'close');
+        if (source) {
+            frame.setAttribute('data-pems-src', source);
             frame.removeAttribute('src');
         }
-        var triggerWrap = tpl('fp-trigger', { label: triggerText });
-        var triggerBtn = slot(triggerWrap, 'btn');
-        triggerBtn.setAttribute('title', title);
-        triggerBtn.setAttribute('aria-label', triggerText + ' — ' + title);
-
-        var modal = tpl('fp-modal', { title: title });
-        var body = slot(modal, 'body');
-        var closeBtn = slot(modal, 'close');
-        var backdrop = slot(modal, 'backdrop');
-
-        while (root.firstChild) body.appendChild(root.firstChild);
-        root.appendChild(triggerWrap);
+        button.setAttribute('title', title);
+        button.setAttribute('aria-label', label + ' — ' + title);
+        while (root.firstChild) slot(modal, 'body').appendChild(root.firstChild);
+        root.appendChild(trigger);
         document.body.appendChild(modal);
 
-        var loaded = false;
-        function openModal() {
-            if (!loaded && origSrc) {
+        function hide() { modal.hidden = true; button.focus(); }
+        button.addEventListener('click', function () {
+            if (!loaded && source) {
                 loaded = true;
-                frame.setAttribute('src', origSrc);
-                if (root.pemsAnnotate && root.pemsAnnotate.reload) root.pemsAnnotate.reload();
+                frame.setAttribute('src', source);
+                if (root.pemsAnnotate) root.pemsAnnotate.reload();
             }
             modal.hidden = false;
-            if (closeBtn && closeBtn.focus) closeBtn.focus();
-        }
-        function closeModal() {
-            modal.hidden = true;
-            if (triggerBtn && triggerBtn.focus) triggerBtn.focus();
-        }
-        triggerBtn.addEventListener('click', openModal);
-        closeBtn.addEventListener('click', closeModal);
-        backdrop.addEventListener('click', closeModal);
-        modal.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !modal.hidden) { e.stopPropagation(); closeModal(); }
+            closer.focus();
         });
+        closer.addEventListener('click', hide);
+        slot(modal, 'backdrop').addEventListener('click', hide);
+        modal.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) { e.stopPropagation(); hide(); } });
     }
 
-    function scan(scope) {
-        var ctx = scope || document;
-        ctx.querySelectorAll('[data-pems-annotate]').forEach(init);
-        ctx.querySelectorAll('.pems-file-preview[data-pems-variant="modal"]').forEach(initModal);
-    }
-    function boot() {
-        scan(document);
-        new MutationObserver(function (list) { list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('[data-pems-annotate]')) init(n); if (n.matches && n.matches('.pems-file-preview[data-pems-variant="modal"]')) initModal(n); scan(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
-    }
-    window.PemsAnnotate = { init: init, scan: scan };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    var scanPages = Dom.mount('[data-pems-annotate]', initPreview);
+    var scanModals = Dom.mount('.pems-file-preview[data-pems-variant="modal"]', initModal);
+    window.PemsAnnotate = { init: initPreview, scan: function (scope) { scanPages(scope); scanModals(scope); } };
 })();

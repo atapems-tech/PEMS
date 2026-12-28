@@ -113,8 +113,8 @@ public sealed class RecordFindableTests
     }
 
     [Theory]
-    [InlineData("core.knowledge-base", "EngineeringDocuments.View|Correspondence.View")]
-    [InlineData("core.ai-insights", "EngineeringDocuments.View|VDR.View|Inspection.View")]
+    [InlineData("ai.knowledge-base", "EngineeringDocuments.View|Correspondence.View")]
+    [InlineData("ai.insights", "EngineeringDocuments.View|VDR.View|Inspection.View")]
     public void The_pages_of_the_search_and_their_sources_name_their_right(string screen, string right)
     {
         var payload = ShippedDefinitions.ContainerPayload("screen", screen);

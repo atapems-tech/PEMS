@@ -10,7 +10,7 @@
     "storage": {
       "adopt": {
         "entity": "Alarm",
-        "same": ["instrument", "alarm-tag", "alarm-type", "priority", "set-point", "unit", "description", "action"],
+        "table": { "name": "Alarms", "key": "AlarmId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -30,17 +30,7 @@
         ],
         "required": true
       },
-      {
-        "slug": "priority",
-        "type": "choice",
-        "choices": [
-          { "slug": "low", "value": "Low", "title": { "en": "Low", "fa": "کم" } },
-          { "slug": "medium", "value": "Medium", "title": { "en": "Medium", "fa": "متوسط" } },
-          { "slug": "high", "value": "High", "title": { "en": "High", "fa": "زیاد" } },
-          { "slug": "critical", "value": "Critical", "title": { "en": "Critical", "fa": "بحرانی" } }
-        ],
-        "required": true
-      },
+      { "slug": "priority", "type": "choice", "choices": [{ "use": "work.low-to-critical" }], "required": true },
       { "scale": 4, "slug": "set-point", "type": "decimal", "title": { "fa": "نقطه تنظیم", "en": "Set point" } },
       { "slug": "unit", "maxLength": 50 },
       { "slug": "description", "maxLength": 2000, "multiline": true },
@@ -67,7 +57,7 @@
         "args": { "id": "alarms", "idField": "alarmId" },
         "rows": {
           "title": { "en": "Instrument alarms", "fa": "آلارم‌های ابزار" },
-          "as": { "instrumentId": "instrument", "alarmTag": "alarm-tag", "alarmType": "alarm-type", "setPoint": "set-point", "isActive": "is-active", "alarmId": "id" },
+          "as": ["instrumentId", "alarmTag", "alarmType", "setPoint", "isActive", { "alarmId": "id" }],
           "search": ["alarm-tag", "alarm-type", "priority", "description"],
           "sort": ["alarm-type"],
           "where": { "is-active": true }
@@ -79,8 +69,8 @@
         "title": { "en": "Add a cause and effect", "fa": "ثبت علت و معلول" },
         "submitLabel": { "en": "Add", "fa": "افزودن" },
         "warnOnLeave": true,
+        "record": "alarmId",
         "fields": [
-          { "name": "alarmId", "label": { "en": "Alarm id (shown in the alarms table)", "fa": "شناسه آلارم (در جدول آلارم‌ها)" }, "kind": "number", "required": true },
           { "name": "cause", "label": { "en": "Cause", "fa": "علت" }, "required": true, "maxLength": 500 },
           { "name": "effect", "label": { "en": "Effect", "fa": "معلول" }, "required": true, "maxLength": 500 },
           { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "kind": "select", "optionsFrom": "assets.cause-effect.action-type.options" },
@@ -96,20 +86,10 @@
           "title": { "en": "Add alarm", "fa": "ثبت آلارم" },
           "success": { "en": "Alarm recorded.", "fa": "آلارم ثبت شد." },
           "redirect": "/p/instrument-passport?id={instrumentId}",
-          "handler": "record.create",
-          "map": {
-            "instrumentId": "instrument",
-            "alarmTag": "alarm-tag",
-            "alarmType": "alarm-type",
-            "priority": "priority",
-            "setPoint": "set-point",
-            "unit": "unit",
-            "description": "description",
-            "action": "action"
-          }
+          "handler": "record.create"
         },
         "fields": [
-          { "field": "instrument", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "optionsFrom": null },
+          { "field": "instrument", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" } },
           { "field": "alarm-tag" },
           { "field": "alarm-type" },
           "priority",

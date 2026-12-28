@@ -7,21 +7,20 @@
   "description": { "fa": "مقدار یک پارامتر در یک تست گاز و نتیجه‌ی آن.", "en": "The value of one parameter in a gas test and its result." },
   "payload": {
     "model": { "module": "permits", "slug": "gas-reading", "titleField": "parameter" },
-    "storage": {
-      "adopt": {
-        "entity": "GasReading",
-        "table": { "name": "GasReadings", "key": "GasReadingId" },
-        "same": ["gas-test", "parameter", "value", "unit", "result"],
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
-    },
+    "storage": { "adopt": { "entity": "GasReading", "table": { "name": "GasReadings", "key": "GasReadingId" }, "write": true, "system": { "use": "permits.system-columns" } } },
     "fields": [
       { "slug": "gas-test", "type": "lookup", "title": { "fa": "تست گاز", "en": "Gas test" }, "target": "permits.gas-test", "required": true },
       { "slug": "parameter", "title": { "fa": "پارامتر", "en": "Parameter" }, "required": true },
       { "slug": "value", "type": "decimal", "title": { "fa": "مقدار", "en": "Value" }, "required": true },
       { "slug": "unit", "required": true },
-      { "slug": "result" }
+      {
+        "slug": "result",
+        "choices": [
+          { "slug": "pass", "value": "Pass", "title": { "fa": "قبول", "en": "Pass" } },
+          { "slug": "fail", "value": "Fail", "title": { "fa": "رد", "en": "Fail" } },
+          { "slug": "unknown", "value": "Unknown", "title": { "fa": "نامشخص", "en": "Unknown" } }
+        ]
+      }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],

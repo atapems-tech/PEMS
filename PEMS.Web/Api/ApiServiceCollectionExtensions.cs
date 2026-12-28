@@ -15,7 +15,7 @@ public static class ApiServiceCollectionExtensions
     {
         services.Configure<Microsoft.AspNetCore.Antiforgery.AntiforgeryOptions>(o => o.HeaderName = ApiControllerBase.AntiforgeryHeader);
         services.AddSingleton<Microsoft.AspNetCore.Mvc.Infrastructure.ProblemDetailsFactory, ApiProblemDetailsFactory>();
-        services.Configure<MvcOptions>(o => o.Filters.Add<PEMS.Web.Diagnostics.ProblemTraceIdFilter>());   // SCRUM-464: traceId in every problem body
+        services.Configure<MvcOptions>(o => o.Filters.Add<PEMS.Web.Diagnostics.ProblemTraceIdFilter>());   // traceId in every problem body
         services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
         services.AddScoped<IAuthorizationHandler, PermissionRequirementHandler>();
 
@@ -51,7 +51,8 @@ public static class ApiServiceCollectionExtensions
                     Type = Microsoft.OpenApi.SecuritySchemeType.ApiKey,
                     In = Microsoft.OpenApi.ParameterLocation.Cookie,
                     Name = "Authentication:Cookie:Name",
-                    Description = "The sign-in cookie issued by /Account/Login; its name is the setting Authentication:Cookie:Name. Unsafe verbs also need the X-CSRF-TOKEN header.",
+                    Description = "The sign-in cookie issued by /Account/Login; its name is the setting Authentication:Cookie:Name. "
+                        + "Unsafe verbs also need the X-CSRF-TOKEN header.",
                 };
                 doc.Security = new List<Microsoft.OpenApi.OpenApiSecurityRequirement>
                 {

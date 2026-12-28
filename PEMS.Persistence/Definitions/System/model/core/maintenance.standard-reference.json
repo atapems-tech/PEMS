@@ -13,21 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "StandardReferences", "key": "StandardReferenceId" },
-        "same": [
-          "code",
-          "organization",
-          "standard-number",
-          "title",
-          "title-fa",
-          "category",
-          "description",
-          "is-system-default",
-          "edition",
-          "published-date",
-          "effective-from",
-          "effective-to",
-          "status"
-        ],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -42,10 +27,19 @@
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
       { "slug": "edition", "title": { "en": "Edition", "fa": "ویرایش" }, "multiline": true },
-      { "slug": "published-date", "type": "datetime", "title": { "en": "Published on", "fa": "تاریخ انتشار" } },
       { "slug": "effective-from", "type": "datetime", "title": { "en": "Effective from", "fa": "از تاریخ" } },
       { "slug": "effective-to", "type": "datetime", "title": { "en": "Effective to", "fa": "تا تاریخ" } },
-      { "slug": "status", "maxLength": 30, "default": "Current" }
+      {
+        "slug": "status",
+        "choices": [
+          { "slug": "current", "value": "Current", "title": { "en": "Current", "fa": "معتبر" } },
+          { "slug": "superseded", "value": "Superseded", "title": { "en": "Superseded", "fa": "جایگزین‌شده" } },
+          { "slug": "withdrawn", "value": "Withdrawn", "title": { "en": "Withdrawn", "fa": "پس‌گرفته‌شده" } },
+          { "slug": "under-revision", "value": "UnderRevision", "title": { "en": "Under revision", "fa": "در حال بازنگری" } }
+        ],
+        "maxLength": 30,
+        "default": "Current"
+      }
     ],
     "rules": {
       "unique": [
@@ -74,29 +68,18 @@
     },
     "list": {
       "mmd-standards": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "standard-reference", "tab": "standards", "id": "standardReferenceId" },
         "title": { "en": "Standard references", "fa": "استانداردهای مرجع" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": [{ "key": "code", "width": 130 }, { "key": "title", "width": 260 }, "organization", "standardNumber", { "key": "isActive", "width": 80 }],
         "width": 150,
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-standard-reference-active?id={standardReferenceId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-standards", "idField": "standardReferenceId" },
         "rows": {
-          "fields": ["code", "title", "organization", "standard-number", "is-active"],
-          "as": { "standardNumber": "standard-number", "isActive": "is-active", "standardReferenceId": "id" },
+          "fields": ["code", "title", "organization", "standardNumber", "isActive"],
           "search": ["code", "title", "organization", "standard-number"],
           "sort": ["organization", "standard-number"],
           "where": { "is-active": true },
-          "asStored": true
+          "asStored": true,
+          "as": { "standardReferenceId": "id" }
         }
       }
     },
@@ -109,9 +92,7 @@
           "success": { "en": "Standard reference created.", "fa": "مرجع استاندارد ساخته شد." },
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
-          "gate": "create",
-          "map": { "code": "code", "organization": "organization", "standardNumber": "standard-number", "title": "title", "category": "category", "description": "description" },
-          "required": ["code", "organization", "standard-number", "title"]
+          "gate": "create"
         },
         "columns": 1,
         "fields": [
@@ -124,16 +105,9 @@
         ]
       },
       "mmd-toggle-standard-reference-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate standard reference", "fa": "فعال یا غیرفعال کردن استاندارد مرجع" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Standard reference status updated.", "fa": "وضعیت مرجع استاندارد به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "Standard reference status updated.", "fa": "وضعیت مرجع استاندارد به‌روزرسانی شد." } }
       }
     }
   }

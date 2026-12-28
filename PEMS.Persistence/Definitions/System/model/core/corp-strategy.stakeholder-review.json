@@ -4,17 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پایش ذی‌نفع", "en": "Stakeholder review" },
-  "description": { "fa": "جدول پایش ذی‌نفع", "en": "Table of stakeholder review records" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "stakeholder-review",
-      "titleField": "stakeholder",
-      "legacy": {
-        "recordType": "corp-strategy-stakeholder-review",
-        "columns": { "stakeholderId": "stakeholder", "reviewYear": "review-year", "findingFa": "finding-fa", "followUp": "follow-up", "followUpFa": "follow-up-fa" }
-      }
-    },
+    "model": { "module": "corp-strategy", "slug": "stakeholder-review", "titleField": "stakeholder" },
     "menu": { "in": "corp-strategy", "order": 23, "key": "corp-strategy-stakeholder-review-link" },
     "fields": [
       { "slug": "stakeholder", "type": "lookup", "title": { "fa": "ذی‌نفع", "en": "Stakeholder" }, "target": "corp-strategy.stakeholder", "required": true },
@@ -27,10 +18,8 @@
       { "slug": "follow-up", "title": { "fa": "پیگیری (انگلیسی)", "en": "Follow-up (English)" }, "multiline": true, "maxLength": 2000, "twin": "follow-up-fa" },
       { "slug": "follow-up-fa", "title": { "fa": "پیگیری (فارسی)", "en": "Follow-up (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-stakeholder-review": {
-        "description": { "fa": "فهرست پایش ذی‌نفع (تعریف صفحه)", "en": "Stakeholder review list (page definition)" },
         "columns": ["stakeholderName", "reviewYear", "half", "satisfaction", "trendName", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
@@ -47,23 +36,14 @@
         },
         "rows": {
           "title": { "fa": "ردیف‌های پایش ذی‌نفع", "en": "Stakeholder review rows" },
-          "description": { "fa": "خواندن جدول پایش ذی‌نفع", "en": "Reads the stakeholder review table" },
           "search": ["stakeholder"],
           "sort": ["stakeholder"],
           "lookups": { "stakeholderName": "stakeholder.title", "trendName": "trend.title" },
-          "as": {
-            "stakeholderId": "stakeholder",
-            "reviewYear": "review-year",
-            "findingFa": "finding-fa",
-            "followUp": "follow-up",
-            "followUpFa": "follow-up-fa",
-            "isActive": "is-active"
-          }
+          "as": ["stakeholderId", "reviewYear", "findingFa", "followUp", "followUpFa", "isActive"]
         },
         "actions": {
           "corp-strategy-stakeholder-review-export": {
             "title": { "fa": "خروجی اکسل: پایش ذی‌نفع", "en": "Excel export: Stakeholder review" },
-            "description": { "fa": "فایل اکسل فهرست پایش ذی‌نفع", "en": "Excel file of the stakeholder review list" },
             "handler": "file.export",
             "dataSource": "corp-strategy-stakeholder-review-grid",
             "format": "xlsx",
@@ -75,42 +55,22 @@
       "corp-strategy-stakeholder-review-grid": {
         "title": { "fa": "پایش ذی‌نفع", "en": "Stakeholder review" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "reviewYear", "header": { "fa": "سال", "en": "Year" }, "type": "number" },
-          "half",
-          "satisfaction",
-          { "key": "trendName", "header": { "fa": "روند", "en": "Trend" } }
-        ],
+        "columns": [{ "key": "reviewYear", "type": "number" }, "half", "satisfaction", { "key": "trendName", "header": { "fa": "روند", "en": "Trend" } }],
         "width": 160,
         "args": { "id": "corp-strategy-stakeholder-stakeholder-review" }
       }
     },
     "form": {
       "corp-strategy-stakeholder-review": {
-        "description": {
-          "en": "New stakeholder review / Edit: Stakeholder review (one form, create and edit modes)",
-          "fa": "پایش ذی‌نفع جدید / ویرایش: پایش ذی‌نفع (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "پایش ذی‌نفع جدید", "en": "New stakeholder review" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: پایش ذی‌نفع", "en": "Edit: Stakeholder review" }, "actionKey": "corp-strategy-stakeholder-review-update", "warnOnLeave": true },
-        "fields": [
-          "stakeholder",
-          "review-year",
-          "half",
-          "satisfaction",
-          { "name": "trend", "optionsFrom": "corp-strategy-trend-options" },
-          "finding",
-          "finding-fa",
-          "follow-up",
-          "follow-up-fa"
-        ]
+        "fields": ["stakeholder", "review-year", "half", "satisfaction", "trend", "finding", "finding-fa", "follow-up", "follow-up-fa"]
       }
     },
     "detail": {
       "corp-strategy-stakeholder-review-details": {
         "title": { "fa": "جزئیات پایش ذی‌نفع", "en": "Stakeholder review: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "record": ["stakeholderName", "reviewYear", "half", "satisfaction", "trendName", "finding", "findingFa", "followUp", "followUpFa", "isActive"]
       }
     }

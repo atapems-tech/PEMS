@@ -14,7 +14,7 @@ public sealed partial class DefinitionService
         var v = version is { } n ? def.Versions.FirstOrDefault(x => x.VersionNumber == n) : def.PublishedVersion;
         if (v == null) return DefinitionOutcome<DefinitionPackage>.Fail(version != null ? DefinitionFailure.NotFound : DefinitionFailure.Conflict,
             version != null ? "not-found" : "not-published");
-        // SCRUM-1223: a version that is not served leaves with its own title
+        // A version that is not served leaves with its own title
         var (title, description) = v.TitleJson is { } own && v.DefinitionVersionId != def.PublishedVersionId ? (own, v.DescriptionJson)
             : (def.TitleJson, def.DescriptionJson);
         var item = new DefinitionPackageItem(def.Kind, def.Key, def.AppKey, title, description, v.PayloadJson, v.ContentHash, v.VersionNumber);
@@ -27,7 +27,8 @@ public sealed partial class DefinitionService
     {
         var errors = new List<DefinitionFieldError>();
         if (package.Format != DefinitionPackage.CurrentFormat)
-            errors.Add(Err("/format", "unsupported-format", "Def_Err_Format", $"Expected '{DefinitionPackage.CurrentFormat}'.", $"قالب باید «{DefinitionPackage.CurrentFormat}» باشد."));
+            errors.Add(Err("/format", "unsupported-format", "Def_Err_Format",
+                $"Expected '{DefinitionPackage.CurrentFormat}'.", $"قالب باید «{DefinitionPackage.CurrentFormat}» باشد."));
         if (package.Items.Count == 0) errors.Add(Err("/items", "empty", "Def_Err_Empty", "The package has no items.", "بسته هیچ موردی ندارد."));
         var items = package.Items.Select((item, i) => item with { PayloadJson = ImportedPayload(package.Items, i, errors) ?? "" }).ToList();
         if (errors.Count > 0) return DefinitionOutcome<DefinitionImportResult>.Invalid(errors);
@@ -41,9 +42,10 @@ public sealed partial class DefinitionService
         for (var i = 0; i < items.Count; i++)
         {
             var row = rows.GetValueOrDefault((items[i].AppKey, items[i].Kind, items[i].Key));
-            if (await IsHereAsync(row, items[i], shipped, ct)) continue;
+            if (IsHere(row, items[i], shipped)) continue;
             if (row != null && OpenDraft(row) != null)
-                errors.Add(Err($"/items/{i}/key", "draft-exists", "Def_Err_DraftExists", "This definition has an open draft; publish or discard it first.", "این تعریف پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید."));
+                errors.Add(Err($"/items/{i}/key", "draft-exists", "Def_Err_DraftExists",
+                    "This definition has an open draft; publish or discard it first.", "این تعریف پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید."));
             work.Add((items[i], row));
         }
         if (errors.Count > 0) return DefinitionOutcome<DefinitionImportResult>.Invalid(errors);
@@ -88,7 +90,7 @@ public sealed partial class DefinitionService
             if (HasProductTitle(row)) (draft.TitleJson, draft.DescriptionJson) = (product.TitleJson, product.DescriptionJson);
         }
         if (merges.Count > 0 && !await SaveAsync(ct)) return null;
-        // SCRUM-1257: an imported draft of the four kinds joins the importer's open change set, so it goes through the same check and publish
+        // An imported draft of the four kinds joins the importer's open change set, so it goes through the same check and publish
         foreach (var def in written)
             if (OpenDraft(def) is { } draft) await DraftedAsync(def, draft, actor, ct);
         var added = work.Count(w => w.Row == null);
@@ -99,47 +101,43 @@ public sealed partial class DefinitionService
         => new(item.Kind, item.Key, item.AppKey, item.TitleJson, item.DescriptionJson, item.PayloadJson);
 
     /// <summary>
-    /// SCRUM-1273: true when an import of <paramref name="item"/> would bring nothing: the open draft or what is served already is as the item, or (for the
+    /// True when an import of <paramref name="item"/> would bring nothing: the open draft or what is served already is as the item, or (for the
     /// product's own package) the item is the shipped version the customer changed.
     /// </summary>
-    private async Task<bool> IsHereAsync(Definition? row, DefinitionPackageItem item, bool shipped, CancellationToken ct)
+    private static bool IsHere(Definition? row, DefinitionPackageItem item, bool shipped)
     {
         var hash = Hash(item.PayloadJson);
         bool Is(DefinitionVersion? v) => v?.ContentHash == hash
             && (v.TitleJson is null || SameTexts(v.TitleJson, v.DescriptionJson, item.TitleJson, item.DescriptionJson));
         if (row != null && OpenDraft(row) is { } draft) return Is(draft) || Is(ProductOf(row, draft));
         if (row != null && shipped && row.IsCustomized && Is(ShippedOf(row))) return true;
-        if (await HolderAsync(item.AppKey, item.Kind, item.Key, ct) is { } held)
-        {
-            var now = (await ExportHeldAsync(held, null, ct)).Value?.Items[0];
-            if (now?.ContentHash == hash && SameTexts(now.TitleJson, now.DescriptionJson, item.TitleJson, item.DescriptionJson)) return true;
-            if (!held.SameRow) return false;   // what is served is in the container, not in the row
-        }
         return row?.PublishedVersion?.ContentHash == hash && SameTexts(row.TitleJson, row.DescriptionJson, item.TitleJson, item.DescriptionJson);
     }
 
     private static bool SameTexts(string? title, string? description, string? otherTitle, string? otherDescription)
         => DefinitionMembers.SameJson(title, otherTitle) && DefinitionMembers.SameJson(description, otherDescription);
 
-    /// <summary>The canonical payload of item <paramref name="i"/> of a package; what is wrong with the item goes into <paramref name="errors"/>.</summary>
     private string? ImportedPayload(IReadOnlyList<DefinitionPackageItem> items, int i, List<DefinitionFieldError> errors)
     {
         var item = items[i];
         var at = $"/items/{i}";
-        if (!Known(item.Kind)) errors.Add(UnknownKind(at + "/kind", item.Kind));
+        if (!DefinitionSections.IsContainerKind(item.Kind)) errors.Add(UnknownKind(at + "/kind", item.Kind));
         if (item.Key.Length is 0 or > 200 || !KeyPattern.IsMatch(item.Key))
             errors.Add(Err(at + "/key", "invalid-key", "Def_Err_InvalidKey", "The key is not valid.", "کلید معتبر نیست."));
         if (item.AppKey.Length is 0 or > 100 || !AppKeyPattern.IsMatch(item.AppKey))
             errors.Add(Err(at + "/appKey", "invalid-app-key", "Def_Err_InvalidAppKey", "The app key is not valid.", "کلید برنامه معتبر نیست."));
         if (!IsJsonValue(item.TitleJson))
-            errors.Add(Err(at + "/title", "invalid-json", "Def_Err_InvalidJson", "The title must be a string or a language map.", "عنوان باید متن یا فهرستی از متن هر زبان باشد."));
+            errors.Add(Err(at + "/title", "invalid-json", "Def_Err_InvalidJson",
+                "The title must be a string or a language map.", "عنوان باید متن یا فهرستی از متن هر زبان باشد."));
         var canonical = Canonicalize(item.PayloadJson, out var error);
         if (error != null) { errors.Add(error with { Pointer = at + "/payload" }); return null; }
         if (!string.Equals(Hash(canonical!), item.ContentHash, StringComparison.OrdinalIgnoreCase))
-            errors.Add(Err(at + "/contentHash", "hash-mismatch", "Def_Err_Hash", "The payload does not match its content hash; the package was changed.", "محتوا با اثر انگشت آن هم‌خوان نیست؛ بسته تغییر کرده است."));
-        if (Known(item.Kind)) errors.AddRange(Check(item.Kind, canonical!).Select(e => e with { Pointer = at + "/payload" + e.Pointer }));
+            errors.Add(Err(at + "/contentHash", "hash-mismatch", "Def_Err_Hash",
+                "The payload does not match its content hash; the package was changed.", "محتوا با اثر انگشت آن هم‌خوان نیست؛ بسته تغییر کرده است."));
+        if (DefinitionSections.IsContainerKind(item.Kind)) errors.AddRange(Check(item.Kind, canonical!).Select(e => e with { Pointer = at + "/payload" + e.Pointer }));
         if (items.Take(i).Any(o => o.AppKey == item.AppKey && o.Kind == item.Kind && o.Key == item.Key))
-            errors.Add(Err(at + "/key", "duplicate-in-package", "Def_Err_Duplicate", "The same definition appears twice in the package.", "یک تعریف دو بار در بسته آمده است."));
+            errors.Add(Err(at + "/key", "duplicate-in-package", "Def_Err_Duplicate",
+                "The same definition appears twice in the package.", "یک تعریف دو بار در بسته آمده است."));
         return canonical;
     }
 }

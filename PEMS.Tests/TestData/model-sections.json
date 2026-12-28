@@ -7,24 +7,24 @@
     "version": 3,
     "title": { "en": "Order", "fa": "سفارش" },
     "payload": {
-      "model": { "module": "shop", "slug": "order", "titleField": "code", "origin": { "kind": "record-type", "key": "shop-order", "props": ["titleField", "fields"] } },
+      "model": { "module": "shop", "slug": "order", "titleField": "code" },
       "fields": [
-        { "name": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "required": true, "maxLength": 40 },
-        { "name": "unitId", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "shop-unit" },
-        { "name": "due", "type": "date", "title": { "en": "Due", "fa": "موعد" } },
-        { "name": "amount", "type": "decimal", "title": { "en": "Amount", "fa": "مبلغ" }, "min": 0 },
-        { "name": "note", "type": "text", "title": { "en": "Note", "fa": "یادداشت" }, "multiline": true }
+        { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "required": true, "maxLength": 40 },
+        { "slug": "unit", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "shop.unit" },
+        { "slug": "due", "type": "date", "title": { "en": "Due", "fa": "موعد" } },
+        { "slug": "amount", "type": "decimal", "title": { "en": "Amount", "fa": "مبلغ" }, "min": 0 },
+        { "slug": "note", "type": "text", "title": { "en": "Note", "fa": "یادداشت" }, "multiline": true }
       ],
       "list": {
         "page": "/p/shop-orders",
         "shop-order": {
           "title": { "en": "Orders", "fa": "سفارش‌ها" },
-          "columns": ["code", "unitName", { "key": "due", "type": null, "width": 90 }, "amount", "isActive"],
+          "columns": ["code", "unitName", { "key": "due", "type": null, "width": 90 }, "amount", "is-active"],
           "width": 120,
           "buttons": ["open", "edit", "toggle", { "key": "print", "url": "/a/shop-order-print" }],
           "new": { "en": "New order", "fa": "سفارش تازه" },
           "permission": "Shop.View",
-          "rows": { "sort": ["-due"], "lookups": { "unitName": "unitId.title" } },
+          "rows": { "sort": ["-due"], "lookups": { "unitName": "unit.title" } },
           "actions": {
             "shop-order-export": { "title": { "en": "Export", "fa": "خروجی" }, "handler": "file.export", "columns": ["code", "unitName", { "field": "amount", "format": "n0" }] }
           }
@@ -49,13 +49,13 @@
           "columns": ["code", "due"],
           "buttons": ["open"],
           "args": { "id": "unit-orders" },
-          "rows": { "where": { "unitId": "param:unit" } }
+          "rows": { "where": { "unit": "param:unit" } }
         },
         "shop-order-sums": {
           "title": { "en": "Sums", "fa": "جمع‌ها" },
           "table": "data-grid",
           "columns": ["unitName", "amount"],
-          "settings": { "pageSize": 10, "density": null },
+          "settings": { "pageSize": 10 },
           "args": { "url": "/d/shop-order-count", "id": "sums" }
         },
         "shop-order-mine": {
@@ -82,9 +82,9 @@
       "form": {
         "shop-order": {
           "openIn": "dialog",
-          "create": { "title": { "en": "New order", "fa": "سفارش تازه" }, "save": { "handler": "record.save", "permission": "Shop.Edit", "map": ["code", "unitId"] } },
+          "create": { "title": { "en": "New order", "fa": "سفارش تازه" }, "save": { "handler": "record.save", "permission": "Shop.Edit", "map": ["code", "unit"] } },
           "edit": { "title": { "en": "Edit order", "fa": "ویرایش سفارش" } },
-          "fields": ["code", { "name": "unitId", "required": true }, "note", { "name": "extra", "kind": "number" }]
+          "fields": ["code", { "name": "unit", "required": true }, "note", { "name": "extra", "kind": "number" }]
         },
         "shop-order-close": {
           "title": { "en": "Close", "fa": "بستن" },
@@ -102,7 +102,6 @@
       "title": { "en": "Orders", "fa": "سفارش‌ها" },
       "payload": {
         "layout": "list-page",
-        "route": "shop-order",
         "permission": "Shop.View",
         "template": "entity-list",
         "args": {
@@ -113,7 +112,7 @@
             { "key": "unitName", "header": { "en": "Unit", "fa": "واحد" }, "width": 120 },
             { "key": "due", "header": { "en": "Due", "fa": "موعد" }, "width": 90 },
             { "key": "amount", "header": { "en": "Amount", "fa": "مبلغ" }, "type": "number", "width": 120 },
-            { "key": "isActive", "type": "bool", "width": 120 },
+            { "key": "is-active", "type": "bool", "width": 120 },
             {
               "key": "_actions",
               "type": "actions",
@@ -128,9 +127,6 @@
               ]
             }
           ],
-          "variant": "minimal",
-          "fit": "viewport",
-          "density": "compact",
           "newUrl": "/f/shop-order",
           "newLabel": { "en": "New order", "fa": "سفارش تازه" }
         }
@@ -145,10 +141,10 @@
         "kind": "grid",
         "provider": "record",
         "parameters": {
-          "recordType": "shop-order",
-          "fields": ["code", "unitId", "due", "amount", "note", "isActive"],
+          "recordType": "shop.order",
+          "fields": ["code", "unit", "due", "amount", "note", "is-active"],
           "sort": ["-due"],
-          "lookups": [{ "name": "unitName", "field": "unitId", "label": "title" }]
+          "lookups": [{ "name": "unitName", "field": "unit", "label": "title" }]
         }
       },
       "description": { "en": "Orders", "fa": "سفارش‌ها" },
@@ -176,7 +172,6 @@
       "title": { "en": "Order: details", "fa": "جزئیات سفارش" },
       "payload": {
         "layout": "detail-page",
-        "route": "shop-order-details",
         "regions": {
           "content": [
             {
@@ -215,7 +210,6 @@
       "title": { "en": "Board", "fa": "تابلو" },
       "payload": {
         "layout": "dashboard-page",
-        "route": "shop-order-board",
         "regions": {
           "content": [{ "id": "n", "component": "kpi", "inputs": { "url": "/d/shop-order-count" } }],
           "side": [
@@ -238,7 +232,7 @@
     "sources shop-order-count": {
       "version": 1,
       "title": { "en": "Board", "fa": "تابلو" },
-      "payload": { "kind": "grid", "provider": "record-aggregate", "parameters": { "recordType": "shop-order", "kind": "x", "measures": ["count"] } },
+      "payload": { "kind": "grid", "provider": "record-aggregate", "parameters": { "recordType": "shop.order", "kind": "x", "measures": ["count"] } },
       "description": { "en": "Board", "fa": "تابلو" },
       "at": "/views/shop-order-board"
     },
@@ -255,7 +249,7 @@
         },
         "fields": [
           { "name": "code", "label": { "en": "Code", "fa": "کد" }, "kind": "text", "required": true, "maxLength": 40 },
-          { "name": "unitId", "label": { "en": "Unit", "fa": "واحد" }, "kind": "select", "optionsFrom": "shop-unit-options", "required": true },
+          { "name": "unit", "label": { "en": "Unit", "fa": "واحد" }, "kind": "select", "optionsFrom": "shop.unit.options", "required": true },
           { "name": "note", "label": { "en": "Note", "fa": "یادداشت" }, "kind": "textarea", "span": 2 },
           { "name": "extra", "kind": "number" }
         ]
@@ -270,7 +264,7 @@
         "permission": "Shop.Edit",
         "kind": "handler",
         "handler": "record.save",
-        "parameters": { "recordType": "shop-order", "map": { "code": "code", "unitId": "unitId" } }
+        "parameters": { "recordType": "shop.order", "map": { "code": "code", "unit": "unit" } }
       },
       "description": { "en": "New order", "fa": "سفارش تازه" },
       "at": "/form/shop-order"
@@ -300,7 +294,6 @@
       "title": { "fa": "سفارش‌های دیرشده", "en": "Late orders" },
       "payload": {
         "layout": "list-page",
-        "route": "shop-order-late",
         "permission": "Shop.View",
         "regions": {
           "content": [
@@ -339,7 +332,7 @@
       "payload": {
         "kind": "grid",
         "provider": "record",
-        "parameters": { "recordType": "shop-order", "fields": ["code", "unitId", "due", "amount", "note", "isActive"], "where": { "due": "param:unit?" } }
+        "parameters": { "recordType": "shop.order", "fields": ["code", "unit", "due", "amount", "note", "is-active"], "where": { "due": "param:unit?" } }
       },
       "description": { "fa": "سفارش‌های دیرشده", "en": "Late orders" },
       "at": "/list/shop-order-late"
@@ -349,7 +342,6 @@
       "title": { "fa": "سفارش‌های من", "en": "My orders" },
       "payload": {
         "layout": "list-page",
-        "route": "shop-order-mine",
         "regions": {
           "content": [
             {
@@ -359,9 +351,6 @@
                 "url": "/d/shop-order-own",
                 "id": "mine",
                 "viewsKey": "shop-order-mine",
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact",
                 "columns": [{ "key": "code", "header": { "en": "Code", "fa": "کد" } }],
                 "newUrl": "/f/shop-order-mine",
                 "newLabel": { "fa": "سفارش تازه", "en": "New order" }
@@ -376,13 +365,13 @@
     "sources shop-order-own": {
       "version": 1,
       "title": { "fa": "سفارش‌های من", "en": "My orders" },
-      "payload": { "kind": "grid", "provider": "record", "parameters": { "recordType": "shop-order", "fields": ["code", "unitId", "due", "amount", "note", "isActive"] } },
+      "payload": { "kind": "grid", "provider": "record", "parameters": { "recordType": "shop.order", "fields": ["code", "unit", "due", "amount", "note", "is-active"] } },
       "description": { "fa": "سفارش‌های من", "en": "My orders" },
       "at": "/list/shop-order-mine"
     },
-    "components shop-order-of-unit": {"version": 1, "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "payload": {"parameters": {"asked": {"type": "string"}}, "instances": [{"id": "table", "component": "def:related-table", "inputs": {"url": "/d/shop-order-of-unit${asked}", "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "density": "compact", "columns": [{"key": "code", "header": {"en": "Code", "fa": "کد"}}, {"key": "due", "header": {"en": "Due", "fa": "موعد"}, "type": "date"}, {"key": "_actions", "type": "actions", "width": 260, "sortable": false, "filterable": false, "actions": [{"url": "/p/shop-order-of-unit-details?id={id}", "method": "get", "key": "open"}]}], "id": "unit-orders"}}]}, "description": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "at": "/list/shop-order-of-unit"},
-    "sources shop-order-of-unit": {"version": 1, "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop-order", "fields": ["code", "unitId", "due", "amount", "note", "isActive"], "where": {"unitId": "param:unit"}}}, "description": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "at": "/list/shop-order-of-unit"},
-    "components shop-order-sums": {"version": 1, "title": {"en": "Sums", "fa": "جمع‌ها"}, "payload": {"parameters": {"asked": {"type": "string"}}, "instances": [{"id": "table", "component": "data-grid", "settings": {"variant": "embedded", "pageSize": 10}, "inputs": {"url": "/d/shop-order-count${asked}", "columns": [{"key": "unitName"}, {"key": "amount", "header": {"en": "Amount", "fa": "مبلغ"}, "type": "number"}], "id": "sums"}}]}, "description": {"en": "Sums", "fa": "جمع‌ها"}, "at": "/list/shop-order-sums"}
+    "components shop-order-of-unit": {"version": 1, "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "payload": {"parameters": {"asked": {"type": "string"}}, "instances": [{"id": "table", "component": "def:related-table", "inputs": {"url": "/d/shop-order-of-unit${asked}", "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "columns": [{"key": "code", "header": {"en": "Code", "fa": "کد"}}, {"key": "due", "header": {"en": "Due", "fa": "موعد"}, "type": "date"}, {"key": "_actions", "type": "actions", "width": 260, "sortable": false, "filterable": false, "actions": [{"url": "/p/shop-order-of-unit-details?id={id}", "method": "get", "key": "open"}]}], "id": "unit-orders"}}]}, "description": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "at": "/list/shop-order-of-unit"},
+    "sources shop-order-of-unit": {"version": 1, "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop.order", "fields": ["code", "unit", "due", "amount", "note", "is-active"], "where": {"unit": "param:unit"}}}, "description": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "at": "/list/shop-order-of-unit"},
+    "components shop-order-sums": {"version": 1, "title": {"en": "Sums", "fa": "جمع‌ها"}, "payload": {"parameters": {"asked": {"type": "string"}}, "instances": [{"id": "table", "component": "data-grid", "settings": {"pageSize": 10}, "inputs": {"url": "/d/shop-order-count${asked}", "columns": [{"key": "unitName"}, {"key": "amount", "header": {"en": "Amount", "fa": "مبلغ"}, "type": "number"}], "id": "sums"}}]}, "description": {"en": "Sums", "fa": "جمع‌ها"}, "at": "/list/shop-order-sums"}
   },
   "short": [
     {
@@ -393,7 +382,7 @@
       "title": { "en": "Item", "fa": "کالا" },
       "payload": {
         "model": { "module": "shop", "slug": "item" },
-        "storage": { "adopt": { "entity": "Item", "same": ["item-code", "supplier"], "columns": { "note": "Remarks" }, "write": true } },
+        "storage": { "adopt": { "entity": "Item", "columns": { "note": "Remarks" }, "write": true } },
         "fields": [
           { "slug": "item-code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "required": true, "maxLength": 40 },
           { "slug": "supplier", "type": "lookup", "title": { "en": "Supplier", "fa": "تامین‌کننده" }, "target": "shop.supplier", "required": true },
@@ -502,7 +491,7 @@
       "version": 1,
       "title": { "en": "Item", "fa": "کالا" },
       "payload": {
-        "screen": { "module": "shop", "slug": "item-details", "origin": { "kind": "page", "key": "item-details" } },
+        "screen": { "module": "shop", "slug": "item-details" },
         "pages": {
           "item-details": {
             "version": 3,
@@ -549,12 +538,10 @@
           "title": { "en": "Item", "fa": "کالا" },
           "payload": {
             "layout": "detail-page",
-            "route": "item-details",
             "permission": "Shop.View",
             "details": {
               "title": { "en": "More", "fa": "بیشتر" },
               "payload": {
-                "route": "item-details-details",
                 "regions": {
                   "content": [
                     {
@@ -702,7 +689,6 @@
           "title": { "en": "Tools", "fa": "ابزارها" },
           "payload": {
             "layout": "dashboard-page",
-            "route": "tool-board",
             "args": { "fields": [{ "key": "name", "label": { "en": "Tool name", "fa": "نام ابزار" } }, { "key": "date", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" }] },
             "regions": {
               "content": [

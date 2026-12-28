@@ -79,7 +79,7 @@
                 }
               ],
               "values": {
-                "category": "isEmpty(values.read) ? 'Other' : values.read"
+                "category": "given(values.read, 'Other')"
               }
             },
             "values": {
@@ -141,9 +141,9 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "level": "number(values.high) > 0 ? 'High' : (number(values.medium) > 0 ? 'Medium' : 'Low')",
-                "stage": "number(values.high) == 0 and number(values.medium) > 0 ? 'PendingEngineeringReview' : 'PendingManualClassification'",
-                "target": "isEmpty(values.routed) ? 'Unrouted' : values.routed"
+                "level": "if(number(values.high) > 0, 'High', number(values.medium) > 0, 'Medium', 'Low')",
+                "stage": "if(number(values.high) == 0 and number(values.medium) > 0, 'PendingEngineeringReview', 'PendingManualClassification')",
+                "target": "given(values.routed, 'Unrouted')"
               }
             },
             "values": {
@@ -238,25 +238,21 @@
               "pass": [
                 "attachmentId",
                 "targetModule",
-                "category",
                 "documentType",
                 "disciplineCode",
                 "projectId",
                 "area",
                 "revisionNo",
                 "issuePurpose",
-                "vendorName",
-                "mrNumber"
+                "vendorName"
               ]
             },
             "values": {
               "area": "step:h.area",
               "attachmentId": "field:id",
-              "category": "step:c.category",
               "disciplineCode": "step:h.discipline",
               "documentType": "step:h.documentType",
               "issuePurpose": "step:h.issuePurpose",
-              "mrNumber": "step:h.relatedMRNumber",
               "projectId": "step:f.project",
               "revisionNo": "step:h.revisionNo",
               "targetModule": "step:v.target",
@@ -438,11 +434,11 @@
                 }
               ],
               "values": {
-                "by": "isEmpty(values.vendor) ? 'Unknown Vendor' : values.vendor",
-                "docType": "isEmpty(values.type) ? 'Other' : values.type",
-                "number": "not isEmpty(values.ending) and endsWith(lower(values.file), lower(values.ending)) ? left(values.file, len(values.file) - len(values.ending)) : values.file",
-                "project": "isEmpty(values.projectId) ? values.own : values.projectId",
-                "rev": "isEmpty(values.revision) ? '00' : values.revision"
+                "by": "given(values.vendor, 'Unknown Vendor')",
+                "docType": "given(values.type, 'Other')",
+                "number": "if(not isEmpty(values.ending) and endsWith(lower(values.file), lower(values.ending)), left(values.file, len(values.file) - len(values.ending)), values.file)",
+                "project": "given(values.projectId, values.own)",
+                "rev": "given(values.revision, '00')"
               }
             },
             "values": {
@@ -536,7 +532,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "made": "isEmpty(values.doc) ? coalesce(values.vdr, '') : values.doc"
+                "made": "given(values.doc, coalesce(values.vdr, ''))"
               }
             },
             "values": {
@@ -852,14 +848,44 @@
             }
           },
           {
+            "texts": {
+              "aiStatusText": {
+                "of": "ai-status",
+                "texts": "ai.file.ai-status"
+              },
+              "confidenceLevelText": {
+                "of": "confidenceLevel",
+                "texts": "ai.classification.confidence-level"
+              },
+              "reviewStatusText": {
+                "of": "reviewStatus",
+                "texts": "ai.classification.review-status"
+              },
+              "routedModuleText": {
+                "of": "routed-module",
+                "texts": "ai.routing-rule.target-module"
+              },
+              "stageText": {
+                "of": "intake-stage",
+                "texts": "ai.file.intake-stage"
+              },
+              "suggestedModuleText": {
+                "of": "suggestedModule",
+                "texts": "ai.routing-rule.target-module"
+              }
+            }
+          },
+          {
             "select": {
               "aiError": "ai-error",
               "aiStatus": "ai-status",
+              "aiStatusText": "aiStatusText",
               "area": "area",
               "attachmentId": "id",
               "category": "category",
               "confidence": "confidence",
               "confidenceLevel": "confidenceLevel",
+              "confidenceLevelText": "confidenceLevelText",
               "discipline": "discipline",
               "documentType": "documentType",
               "equipmentTag": "equipmentTag",
@@ -869,11 +895,15 @@
               "project": "projectName",
               "projectHint": "projectHint",
               "reviewStatus": "reviewStatus",
+              "reviewStatusText": "reviewStatusText",
               "revision": "revision",
               "routedModule": "routed-module",
+              "routedModuleText": "routedModuleText",
               "stage": "intake-stage",
+              "stageText": "stageText",
               "subsystem": "subsystem",
               "suggestedModule": "suggestedModule",
+              "suggestedModuleText": "suggestedModuleText",
               "system": "system",
               "unit": "unit",
               "vendor": "vendor"
@@ -889,12 +919,12 @@
       "key": "intake-disciplines",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Discipline",
-        "label": "Name",
-        "value": "Code"
+        "byGrant": true,
+        "label": "name",
+        "recordType": "organization.discipline",
+        "value": "code"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -914,7 +944,7 @@
         "lookups": [
           {
             "field": "project",
-            "label": "ProjectName",
+            "label": "project-name",
             "labelAccess": "grid",
             "name": "projectName"
           }
@@ -1158,8 +1188,28 @@
         },
         "computed": [
           {
-            "expression": "isEmpty(row['ai-confidence']) ? '' : text(round(row['ai-confidence'] * 100, 0)) + ' %'",
+            "expression": "if(isEmpty(row['ai-confidence']), '', text(round(row['ai-confidence'] * 100, 0)) + ' %')",
             "name": "confidence"
+          },
+          {
+            "expression": "row['ai-status']",
+            "name": "aiStatusText",
+            "texts": "ai.file.ai-status"
+          },
+          {
+            "expression": "row['intake-stage']",
+            "name": "stageText",
+            "texts": "ai.file.intake-stage"
+          },
+          {
+            "expression": "row['routed-module']",
+            "name": "routedModuleText",
+            "texts": "ai.routing-rule.target-module"
+          },
+          {
+            "expression": "row.suggestedModule",
+            "name": "suggestedModuleText",
+            "texts": "ai.routing-rule.target-module"
           }
         ],
         "counts": [
@@ -1193,7 +1243,7 @@
         "lookups": [
           {
             "field": "project",
-            "label": "ProjectName",
+            "label": "project-name",
             "labelAccess": "grid",
             "name": "projectName"
           }
@@ -1278,17 +1328,16 @@
         "attachmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "File id",
-            "fa": "شناسه‌ی فایل"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "attachmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1319,17 +1368,16 @@
         "attachmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "File id",
-            "fa": "شناسه‌ی فایل"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "attachmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1356,15 +1404,13 @@
       "fieldOrder": [
         "attachmentId",
         "targetModule",
-        "category",
         "documentType",
         "projectId",
         "disciplineCode",
         "area",
         "revisionNo",
         "issuePurpose",
-        "vendorName",
-        "mrNumber"
+        "vendorName"
       ],
       "fields": {
         "area": {
@@ -1374,13 +1420,12 @@
           "kind": "text",
           "label": {
             "en": "Area",
-            "fa": "منطقه"
+            "fa": "ناحیه"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "area",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1395,45 +1440,19 @@
         "attachmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "File id",
-            "fa": "شناسه‌ی فایل"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "attachmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "category": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Category",
-            "fa": "دسته"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "category",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -1456,7 +1475,6 @@
           "name": "disciplineCode",
           "optionsFrom": "intake-disciplines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1481,7 +1499,6 @@
           "multiple": false,
           "name": "documentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1506,32 +1523,6 @@
           "multiple": false,
           "name": "issuePurpose",
           "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "mrNumber": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "MR number",
-            "fa": "شماره MR"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "mrNumber",
-          "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1557,7 +1548,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1576,13 +1566,12 @@
           "kind": "text",
           "label": {
             "en": "Revision",
-            "fa": "بازنگری"
+            "fa": "ویرایش"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "revisionNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1606,59 +1595,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "targetModule",
-          "options": [
-            {
-              "label": {
-                "en": "MDR",
-                "fa": "MDR"
-              },
-              "value": "MDR"
-            },
-            {
-              "label": {
-                "en": "VDR",
-                "fa": "VDR"
-              },
-              "value": "VDR"
-            },
-            {
-              "label": {
-                "en": "MR",
-                "fa": "MR"
-              },
-              "value": "MR"
-            },
-            {
-              "label": {
-                "en": "MRQ",
-                "fa": "MRQ"
-              },
-              "value": "MRQ"
-            },
-            {
-              "label": {
-                "en": "Contract",
-                "fa": "Contract"
-              },
-              "value": "Contract"
-            },
-            {
-              "label": {
-                "en": "CMMS",
-                "fa": "CMMS"
-              },
-              "value": "CMMS"
-            },
-            {
-              "label": {
-                "en": "Unrouted",
-                "fa": "Unrouted"
-              },
-              "value": "Unrouted"
-            }
-          ],
+          "optionsFrom": "ai.routing-rule.target-module.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1683,7 +1621,6 @@
           "multiple": false,
           "name": "vendorName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1710,15 +1647,13 @@
       "fieldOrder": [
         "attachmentId",
         "targetModule",
-        "category",
         "documentType",
         "projectId",
         "disciplineCode",
         "area",
         "revisionNo",
         "issuePurpose",
-        "vendorName",
-        "mrNumber"
+        "vendorName"
       ],
       "fields": {
         "area": {
@@ -1728,13 +1663,12 @@
           "kind": "text",
           "label": {
             "en": "Area",
-            "fa": "منطقه"
+            "fa": "ناحیه"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "area",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1749,45 +1683,19 @@
         "attachmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "File id",
-            "fa": "شناسه‌ی فایل"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "attachmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "category": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Category",
-            "fa": "دسته"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "category",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -1810,7 +1718,6 @@
           "name": "disciplineCode",
           "optionsFrom": "intake-disciplines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1835,7 +1742,6 @@
           "multiple": false,
           "name": "documentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1860,32 +1766,6 @@
           "multiple": false,
           "name": "issuePurpose",
           "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "mrNumber": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "MR number",
-            "fa": "شماره MR"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "mrNumber",
-          "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1911,7 +1791,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1930,13 +1809,12 @@
           "kind": "text",
           "label": {
             "en": "Revision",
-            "fa": "بازنگری"
+            "fa": "ویرایش"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "revisionNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1960,59 +1838,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "targetModule",
-          "options": [
-            {
-              "label": {
-                "en": "MDR",
-                "fa": "MDR"
-              },
-              "value": "MDR"
-            },
-            {
-              "label": {
-                "en": "VDR",
-                "fa": "VDR"
-              },
-              "value": "VDR"
-            },
-            {
-              "label": {
-                "en": "MR",
-                "fa": "MR"
-              },
-              "value": "MR"
-            },
-            {
-              "label": {
-                "en": "MRQ",
-                "fa": "MRQ"
-              },
-              "value": "MRQ"
-            },
-            {
-              "label": {
-                "en": "Contract",
-                "fa": "Contract"
-              },
-              "value": "Contract"
-            },
-            {
-              "label": {
-                "en": "CMMS",
-                "fa": "CMMS"
-              },
-              "value": "CMMS"
-            },
-            {
-              "label": {
-                "en": "Unrouted",
-                "fa": "Unrouted"
-              },
-              "value": "Unrouted"
-            }
-          ],
+          "optionsFrom": "ai.routing-rule.target-module.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2037,7 +1864,6 @@
           "multiple": false,
           "name": "vendorName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2082,50 +1908,6 @@
                 "fa": "مرحله"
               },
               "name": "stage",
-              "options": [
-                {
-                  "label": {
-                    "en": "Uploaded",
-                    "fa": "بارگذاری‌شده"
-                  },
-                  "value": "Uploaded"
-                },
-                {
-                  "label": {
-                    "en": "Classifying",
-                    "fa": "در حال طبقه‌بندی"
-                  },
-                  "value": "Classifying"
-                },
-                {
-                  "label": {
-                    "en": "PendingEngineeringReview",
-                    "fa": "در انتظار بررسی مهندسی"
-                  },
-                  "value": "PendingEngineeringReview"
-                },
-                {
-                  "label": {
-                    "en": "PendingManualClassification",
-                    "fa": "در انتظار طبقه‌بندی دستی"
-                  },
-                  "value": "PendingManualClassification"
-                },
-                {
-                  "label": {
-                    "en": "Routed",
-                    "fa": "مسیریابی‌شده"
-                  },
-                  "value": "Routed"
-                },
-                {
-                  "label": {
-                    "en": "Rejected",
-                    "fa": "ردشده"
-                  },
-                  "value": "Rejected"
-                }
-              ],
               "value": "{{params.stage}}"
             }
           },
@@ -2137,12 +1919,12 @@
           "columnOrder": [
             "fileName",
             "project",
-            "aiStatus",
-            "stage",
-            "routedModule",
+            "aiStatusText",
+            "stageText",
+            "routedModuleText",
             "confidence",
             "predictedCategory",
-            "suggestedModule",
+            "suggestedModuleText",
             "uploadDate",
             "_actions"
           ],
@@ -2150,6 +1932,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "review",
                   "label": {
                     "en": "Review",
@@ -2176,7 +1959,7 @@
               "type": "actions",
               "width": 120
             },
-            "aiStatus": {
+            "aiStatusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2186,7 +1969,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "aiStatus",
+              "key": "aiStatusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2261,7 +2044,7 @@
               "type": "text",
               "width": 180
             },
-            "routedModule": {
+            "routedModuleText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2271,14 +2054,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "routedModule",
+              "key": "routedModuleText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
               "width": 130
             },
-            "stage": {
+            "stageText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2288,14 +2071,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "stage",
+              "key": "stageText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
               "width": 200
             },
-            "suggestedModule": {
+            "suggestedModuleText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2305,7 +2088,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "suggestedModule",
+              "key": "suggestedModuleText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2337,7 +2120,9 @@
         }
       },
       "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
-      "route": "intake",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
       "title": {
         "en": "AI Intake Queue",
         "fa": "صف دریافت هوشمند"
@@ -2365,13 +2150,13 @@
           "fieldOrder": [
             "fileName",
             "project",
-            "aiStatus",
+            "aiStatusText",
             "aiError",
-            "stage",
-            "routedModule",
+            "stageText",
+            "routedModuleText",
             "confidence",
-            "confidenceLevel",
-            "suggestedModule",
+            "confidenceLevelText",
+            "suggestedModuleText",
             "category",
             "documentType",
             "discipline",
@@ -2385,7 +2170,7 @@
             "issuePurpose",
             "vendor",
             "mrNumber",
-            "reviewStatus"
+            "reviewStatusText"
           ],
           "fields": {
             "aiError": {
@@ -2396,8 +2181,8 @@
               },
               "wide": true
             },
-            "aiStatus": {
-              "key": "aiStatus",
+            "aiStatusText": {
+              "key": "aiStatusText",
               "label": {
                 "en": "AI status",
                 "fa": "وضعیت هوش مصنوعی"
@@ -2424,8 +2209,8 @@
                 "fa": "اطمینان"
               }
             },
-            "confidenceLevel": {
-              "key": "confidenceLevel",
+            "confidenceLevelText": {
+              "key": "confidenceLevelText",
               "label": {
                 "en": "Confidence level",
                 "fa": "سطح اطمینان"
@@ -2488,8 +2273,8 @@
                 "fa": "اشاره‌ی پروژه"
               }
             },
-            "reviewStatus": {
-              "key": "reviewStatus",
+            "reviewStatusText": {
+              "key": "reviewStatusText",
               "label": {
                 "en": "Review status",
                 "fa": "وضعیت بررسی"
@@ -2499,18 +2284,18 @@
               "key": "revision",
               "label": {
                 "en": "Revision",
-                "fa": "بازنگری"
+                "fa": "ویرایش"
               }
             },
-            "routedModule": {
-              "key": "routedModule",
+            "routedModuleText": {
+              "key": "routedModuleText",
               "label": {
                 "en": "Routed to",
                 "fa": "مسیریابی به"
               }
             },
-            "stage": {
-              "key": "stage",
+            "stageText": {
+              "key": "stageText",
               "label": {
                 "en": "Stage",
                 "fa": "مرحله"
@@ -2523,8 +2308,8 @@
                 "fa": "زیرسیستم"
               }
             },
-            "suggestedModule": {
-              "key": "suggestedModule",
+            "suggestedModuleText": {
+              "key": "suggestedModuleText",
               "label": {
                 "en": "Suggested module",
                 "fa": "ماژول پیشنهادی"
@@ -2558,32 +2343,10 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "intake-review",
       "title": {
         "en": "Review an intake file",
         "fa": "بررسی فایل دریافتی"
       }
-    },
-    "redirect /Intake/Review/{id}": {
-      "declared": "/p/intake-review?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/intake-review?id=1",
-      "kind": "redirect",
-      "sample": "/Intake/Review/1"
-    },
-    "redirect /intake": {
-      "declared": "/p/intake",
-      "definition": "intake",
-      "goesTo": "/p/intake",
-      "kind": "redirect",
-      "sample": "/intake"
-    },
-    "redirect /intake-review": {
-      "declared": "/p/intake-review",
-      "definition": "intake-review",
-      "goesTo": "/p/intake-review",
-      "kind": "redirect",
-      "sample": "/intake-review"
     }
   },
   "appliers": {},

@@ -4,48 +4,38 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "هدف سالانه", "en": "Yearly target" },
-  "description": { "fa": "جدول هدف سالانه", "en": "Table of yearly target records" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "objective-target",
-      "titleField": "objective",
-      "legacy": { "recordType": "corp-strategy-objective-target", "columns": { "objectiveId": "objective", "planYear": "plan-year" } }
-    },
+    "model": { "module": "corp-strategy", "slug": "objective-target", "titleField": "objective" },
     "menu": { "in": "corp-strategy", "order": 34, "key": "corp-strategy-objective-target-link" },
     "fields": [
       { "slug": "objective", "type": "lookup", "title": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "target": "corp-strategy.objective", "required": true },
       { "slug": "plan-year", "type": "number", "title": { "fa": "سال برنامه", "en": "Plan year" }, "required": true },
       { "scale": 4, "slug": "target", "type": "decimal", "title": { "fa": "مقدار هدف", "en": "Target" }, "required": true }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-objective-target": {
-        "description": { "fa": "فهرست هدف سالانه (تعریف صفحه)", "en": "Yearly target list (page definition)" },
         "columns": ["objectiveName", "planYear", "target", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "هدف سالانه جدید", "en": "New yearly target" },
         "rows": {
           "title": { "fa": "ردیف‌های هدف سالانه", "en": "Yearly target rows" },
-          "description": { "fa": "خواندن جدول هدف سالانه", "en": "Reads the yearly target table" },
           "search": ["objective"],
           "sort": ["objective"],
           "lookups": { "objectiveName": "objective.title" },
-          "as": { "objectiveId": "objective", "planYear": "plan-year", "isActive": "is-active" }
+          "as": ["objectiveId", "planYear", "isActive"]
         }
       },
       "corp-strategy-objective-target-grid": {
         "title": { "fa": "هدف سالانه", "en": "Yearly target" },
         "table": "def:related-table",
-        "columns": [{ "key": "planYear", "header": { "fa": "سال برنامه", "en": "Plan year" }, "type": "number" }, "target"],
+        "columns": [{ "key": "planYear", "type": "number" }, "target"],
         "width": 160,
         "args": { "id": "corp-strategy-objective-objective-target" }
       }
     },
     "form": {
       "corp-strategy-objective-target": {
-        "description": { "en": "New yearly target / Edit: Yearly target (one form, create and edit modes)", "fa": "هدف سالانه جدید / ویرایش: هدف سالانه (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "هدف سالانه جدید", "en": "New yearly target" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: هدف سالانه", "en": "Edit: Yearly target" }, "actionKey": "corp-strategy-objective-target-update", "warnOnLeave": true },
@@ -53,11 +43,7 @@
       }
     },
     "detail": {
-      "corp-strategy-objective-target-details": {
-        "title": { "fa": "جزئیات هدف سالانه", "en": "Yearly target: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
-        "record": ["objectiveName", "planYear", "target", "isActive"]
-      }
+      "corp-strategy-objective-target-details": { "title": { "fa": "جزئیات هدف سالانه", "en": "Yearly target: details" }, "record": ["objectiveName", "planYear", "target", "isActive"] }
     }
   }
 }

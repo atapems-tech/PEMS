@@ -4,10 +4,9 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1087: numbers of a record binding as a person reads them: <c>"record": { "source": "/d/totals", "first": true, "map": { "value": "cost" }, "numbers": { "value": 1 } }</c> shows the mapped
-/// input <c>value</c> with grouped thousands and at most that many decimals (0 to 6; the last ones are kept: 1 gives 12,340.0). A value that is no number stays as it is, an empty one empty.
-/// </summary>
+/// <summary>Numbers of a record binding as a person reads them: <c>"record": { "source": "/d/totals", "first": true, "map": { "value": "cost" }, "numbers": {
+/// "value": 1 } }</c> shows the mapped input <c>value</c> with grouped thousands and at most that many decimals (0 to 6; the last ones are kept: 1 gives
+/// 12,340.0).</summary>
 public static class RecordNumberText
 {
     public const string Key = "numbers";
@@ -16,7 +15,9 @@ public static class RecordNumberText
     public static void Check(JsonNode? node, JsonNode? map, string at, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonObject { Count: > 0 } numbers || numbers.Any(n => (map as JsonObject)?.ContainsKey(n.Key) != true || n.Value is not JsonValue v || !v.TryGetValue<int>(out var decimals) || decimals is < 0 or > 6))
+        if (node is not JsonObject { Count: > 0 } numbers
+            || numbers.Any(n => (map as JsonObject)?.ContainsKey(n.Key) != true || WholeNumber(n.Value) is not { } decimals
+            || decimals is < 0 or > 6))
             errors.WrongType(at + "/" + Key, "numbers is an object: an input of map to its number of decimals (0 to 6).");
     }
 
@@ -31,5 +32,6 @@ public static class RecordNumberText
 
     /// <summary>The number of the text with grouped thousands; the text itself when it is no number.</summary>
     public static string? Text(string? value, int decimals)
-        => decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number.ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture) : value;
+        => decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
+            ? number.ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture) : value;
 }

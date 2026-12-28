@@ -10,48 +10,137 @@
   },
   "payload": {
     "module": { "slug": "ai" },
+    "shared": {
+      "file-being-read": {
+        "as": "f",
+        "handler": "record.read",
+        "recordType": "ai.file",
+        "id": "field:id",
+        "match": { "id": "id" },
+        "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." },
+        "where": { "ai-status": "Processing" },
+        "gate": "analyse",
+        "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
+      },
+      "words-read-from-a-file": {
+        "success": "success",
+        "described": "described",
+        "error": "error",
+        "summary": "summary",
+        "confidence": "confidence",
+        "keywords": "keywords",
+        "tags": "equipmentTagsKeys",
+        "category": "category",
+        "documentType": "documentType",
+        "discipline": "discipline",
+        "area": "area",
+        "revisionNo": "revisionNo",
+        "issuePurpose": "issuePurpose",
+        "vendorName": "vendorName",
+        "relatedMRNumber": "relatedMRNumber",
+        "documentNo": "documentNo"
+      },
+      "review-states": [
+        { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
+        { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+        { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
+      ],
+      "system-columns": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+      "columns-of-a-relationship": [
+        { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" } },
+        { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
+        { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
+        { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+        { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
+        { "key": "isConfirmed", "type": "bool" },
+        { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+        "priority"
+      ]
+    },
+    "access": {
+      "extracted-from-files": {
+        "models": ["ai.extracted-spec", "ai.extracted-tag"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "AIExtraction.View" }] }
+      },
+      "extracted-from-tables": {
+        "models": ["ai.table-batch", "ai.table-row"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "TableExtraction.View" }] }
+      }
+    },
     "permissions": {
       "ai-defaults": {
-        "version": 1,
         "title": { "en": "Default access of AI extraction", "fa": "دسترسی پیش‌فرض استخراج هوشمند" },
         "payload": {
           "module": "Ai",
-          "matrix": [
-            { "role": "EngineeringManager", "module": "AIExtraction", "create": true, "approve": true },
-            { "role": "EngineeringSupervisor", "module": "AIExtraction", "create": true, "approve": true },
-            { "role": "DisciplineEngineer", "module": "AIExtraction", "create": true },
-            { "role": "MaintenanceEngineer", "module": "AIExtraction", "create": true, "approve": true },
-            { "role": "Viewer", "module": "AIExtraction" },
-            { "role": "EngineeringManager", "module": "TableExtraction", "create": true, "approve": true },
-            { "role": "EngineeringSupervisor", "module": "TableExtraction", "create": true, "approve": true },
-            { "role": "DisciplineEngineer", "module": "TableExtraction", "create": true, "approve": true },
-            { "role": "MaintenanceEngineer", "module": "TableExtraction", "create": true, "approve": true },
-            { "role": "Viewer", "module": "TableExtraction" },
-            { "role": "EngineeringManager", "module": "Relationship", "create": true, "approve": true },
-            { "role": "EngineeringSupervisor", "module": "Relationship", "create": true, "approve": true },
-            { "role": "DisciplineEngineer", "module": "Relationship", "create": true, "approve": true },
-            { "role": "MaintenanceEngineer", "module": "Relationship", "create": true, "approve": true },
-            { "role": "DocumentController", "module": "Relationship", "create": true },
-            { "role": "Viewer", "module": "Relationship" }
+          "resources": ["AIExtraction", "Relationship", "TableExtraction"],
+          "grants": [
+            { "permission": "AIExtraction.Approve", "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"] },
+            {
+              "roles": ["DisciplineEngineer", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"],
+              "permissions": ["AIExtraction.Create", "Relationship.Approve", "TableExtraction.Approve", "TableExtraction.Create"]
+            },
+            {
+              "roles": ["DisciplineEngineer", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer"],
+              "permissions": ["AIExtraction.View", "TableExtraction.View"]
+            },
+            {
+              "permission": "Relationship.Create",
+              "roles": ["DisciplineEngineer", "DocumentController", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"]
+            },
+            {
+              "permission": "Relationship.View",
+              "roles": ["DisciplineEngineer", "DocumentController", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer"]
+            }
           ]
         }
       }
     },
-    "menu": { "title": { "en": "AI & Knowledge", "fa": "هوش مصنوعی و دانش" }, "icon": "bi-robot", "order": 200, "hidden": true },
-    "contents": {
-      "models": [
-        "ai.chat-message",
-        "ai.classification",
-        "ai.confidence-setting",
-        "ai.extracted-spec",
-        "ai.extracted-tag",
-        "ai.file",
-        "ai.routing-rule",
-        "ai.settings",
-        "ai.table-batch",
-        "ai.table-row"
-      ],
-      "screens": ["core.ai-insights", "core.knowledge-base", "core.relationship-explorer", "core.relationship-gap-report"]
+    "seed": {
+      "ai-confidence-settings": {
+        "title": { "en": "AI confidence thresholds", "fa": "آستانه‌های اطمینان هوش مصنوعی" },
+        "payload": {
+          "list": "ai-confidence-settings",
+          "owner": "platform",
+          "recordType": "ai.confidence-setting",
+          "addMissing": ["high"],
+          "onlyEmpty": true,
+          "rows": [{ "key": "default", "values": { "high": 0.85, "medium": 0.5 } }]
+        }
+      },
+      "ai-routing-rules": {
+        "title": { "en": "AI routing rules", "fa": "قواعد مسیریابی هوش مصنوعی" },
+        "payload": {
+          "list": "ai-routing-rules",
+          "owner": "platform",
+          "recordType": "ai.routing-rule",
+          "addMissing": ["category"],
+          "onlyEmpty": true,
+          "columns": ["key", "category", "target-module", "auto-route"],
+          "rows": [
+            ["Engineering-Drawing", "Engineering Drawing", "MDR", true],
+            ["Calculation", "Calculation", "MDR", true],
+            ["Specification", "Specification", "MDR", true],
+            ["Vendor-Drawing", "Vendor Drawing", "VDR", true],
+            ["Vendor-Datasheet", "Vendor Datasheet", "VDR", true],
+            ["Vendor-Manual", "Vendor Manual", "VDR", true],
+            ["Material-Requisition", "Material Requisition", "MR", false],
+            ["Material-Requisition-Query", "Material Requisition Query", "MRQ", false],
+            ["Technical-Bid", "Technical Bid", "MRQ", false],
+            ["Purchase-Order", "Purchase Order", "MR", false],
+            ["Contract", "Contract", "Contract", false],
+            ["Inspection-Report", "Inspection Report", "CMMS", false],
+            ["Commissioning-Report", "Commissioning Report", "CMMS", false],
+            ["Construction-Package", "Construction Package", "CMMS", false],
+            ["Correspondence", "Correspondence", "Unrouted", false],
+            ["Meeting-Minutes", "Meeting Minutes", "Unrouted", false],
+            ["Other", "Other", "Unrouted", false]
+          ]
+        }
+      }
     },
     "sources": {
       "ai-file-content": {
@@ -109,13 +198,19 @@
           }
         },
         "head": {
+          "let": {
+            "base": "settings['ai.settings']['confidence-base']",
+            "tagsFound": "if(row.equipmentTagsCount > 0, settings['ai.settings']['confidence-tags'], 0)",
+            "specificationsFound": "if(row.specificationsCount > 0, settings['ai.settings']['confidence-specifications'], 0)",
+            "readAsText": "if(row.usedOcr, 0, settings['ai.settings']['confidence-text'])"
+          },
           "summary": {
             "en": "isEmpty(row.title) ? 'The document holds ' + text(row.equipmentTagsCount) + ' equipment tags and ' + text(row.specificationsCount) + ' specifications' : row.title",
             "fa": "isEmpty(row.title) ? 'مدرک شامل ' + text(row.equipmentTagsCount) + ' تگ تجهیز و ' + text(row.specificationsCount) + ' مشخصه فنی استخراج‌شده' : row.title"
           },
-          "words": "(isEmpty(row.discipline) ? '' : row.discipline + ', ') + (isEmpty(row.documentType) ? '' : row.documentType + ', ') + (isEmpty(row.equipmentTagsKeys) ? '' : row.equipmentTagsKeys + ', ')",
-          "keywords": "isEmpty(row.words) ? null : left(row.words, len(row.words) - 2)",
-          "confidence": "round(settings['ai.settings']['confidence-base'] + (row.equipmentTagsCount > 0 ? settings['ai.settings']['confidence-tags'] : 0) + (row.specificationsCount > 0 ? settings['ai.settings']['confidence-specifications'] : 0) + (row.usedOcr ? 0 : settings['ai.settings']['confidence-text']), 1)"
+          "words": "if(isEmpty(row.discipline), '', row.discipline + ', ') + if(isEmpty(row.documentType), '', row.documentType + ', ') + if(isEmpty(row.equipmentTagsKeys), '', row.equipmentTagsKeys + ', ')",
+          "keywords": "if(isEmpty(row.words), null, left(row.words, len(row.words) - 2))",
+          "confidence": "round(let.base + let.tagsFound + let.specificationsFound + let.readAsText, 1)"
         },
         "part": "head"
       },
@@ -158,8 +253,6 @@
             "as": "f",
             "handler": "record.read",
             "recordType": "ai.file",
-            "id": "field:id",
-            "match": { "id": "id" },
             "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." },
             "gate": "analyse",
             "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
@@ -187,17 +280,7 @@
         "title": { "en": "Note a failed analysis of a file", "fa": "ثبت خطای تحلیل فایل" },
         "success": { "en": "Noted.", "fa": "ثبت شد." },
         "steps": [
-          {
-            "as": "f",
-            "handler": "record.read",
-            "recordType": "ai.file",
-            "id": "field:id",
-            "match": { "id": "id" },
-            "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." },
-            "where": { "ai-status": "Processing" },
-            "gate": "analyse",
-            "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
-          },
+          { "use": "file-being-read" },
           {
             "handler": "record.update-where",
             "recordType": "ai.file",
@@ -221,41 +304,14 @@
         "title": { "en": "Read a file and note what was found", "fa": "خواندن فایل و ثبت یافته‌ها" },
         "success": { "en": "The file was analysed.", "fa": "فایل تحلیل شد." },
         "steps": [
-          {
-            "as": "f",
-            "handler": "record.read",
-            "recordType": "ai.file",
-            "id": "field:id",
-            "match": { "id": "id" },
-            "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." },
-            "where": { "ai-status": "Processing" },
-            "gate": "analyse",
-            "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
-          },
+          { "use": "file-being-read" },
           {
             "as": "h",
             "handler": "rows.read",
             "id": "field:id",
             "source": "ai-file-read-head",
             "args": { "id": "param:id" },
-            "first": {
-              "success": "success",
-              "described": "described",
-              "error": "error",
-              "summary": "summary",
-              "confidence": "confidence",
-              "keywords": "keywords",
-              "tags": "equipmentTagsKeys",
-              "category": "category",
-              "documentType": "documentType",
-              "discipline": "discipline",
-              "area": "area",
-              "revisionNo": "revisionNo",
-              "issuePurpose": "issuePurpose",
-              "vendorName": "vendorName",
-              "relatedMRNumber": "relatedMRNumber",
-              "documentNo": "documentNo"
-            }
+            "first": { "use": "ai.words-read-from-a-file" }
           },
           {
             "handler": "values.compute",

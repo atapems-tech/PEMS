@@ -49,49 +49,49 @@
             }
           },
           {
-            "handler": "entity.update",
+            "handler": "record.update",
             "parameters": {
-              "entity": "Vendor",
               "map": {
-                "vendorCode": "VendorCode"
+                "vendorCode": "vendor-code"
               },
-              "permission": "VDR.Edit"
+              "permission": "VDR.Edit",
+              "recordType": "supply.vendor"
             },
             "values": {
               "id": "step:item.vendor",
               "vendorCode": "field:vendorCode"
             },
-            "when": "!isEmpty(values.vendorCode) && !isEmpty(steps.item.vendor)"
+            "when": "not isEmpty(values.vendorCode) and not isEmpty(steps.item.vendor)"
           },
           {
-            "handler": "entity.update",
+            "handler": "record.update",
             "parameters": {
-              "entity": "Project",
               "map": {
-                "plantCode": "PlantCode"
+                "plantCode": "plant-code"
               },
-              "permission": "VDR.Edit"
+              "permission": "VDR.Edit",
+              "recordType": "core.project"
             },
             "values": {
               "id": "step:item.project",
               "plantCode": "field:plantCode"
             },
-            "when": "!isEmpty(values.plantCode) && !isEmpty(steps.item.project)"
+            "when": "not isEmpty(values.plantCode) and not isEmpty(steps.item.project)"
           },
           {
-            "handler": "entity.update",
+            "handler": "record.update",
             "parameters": {
-              "entity": "Project",
               "map": {
-                "unitCode": "UnitCode"
+                "unitCode": "unit-code"
               },
-              "permission": "VDR.Edit"
+              "permission": "VDR.Edit",
+              "recordType": "core.project"
             },
             "values": {
               "id": "step:item.project",
               "unitCode": "field:unitCode"
             },
-            "when": "!isEmpty(values.unitCode) && !isEmpty(steps.item.project)"
+            "when": "not isEmpty(values.unitCode) and not isEmpty(steps.item.project)"
           },
           {
             "handler": "record.update",
@@ -106,7 +106,7 @@
               "id": "field:id",
               "materialCode": "field:materialCode"
             },
-            "when": "!isEmpty(values.materialCode)"
+            "when": "not isEmpty(values.materialCode)"
           },
           {
             "as": "number",
@@ -117,7 +117,7 @@
                 "document-number",
                 "document-no"
               ],
-              "pattern": "{field:project.PlantCode}-{field:project.UnitCode}-{field:vendor.VendorCode}-{code:discipline:discipline.Code|discipline-code}-{code:document-type:document-type-code}-{field:material-code}-{tail:mr.MRNumber:4:digits}-{counter:VdrDocument:VDRItem:{id}:3}-{field:revision-no:int}",
+              "pattern": "{field:project.plant-code}-{field:project.unit-code}-{field:vendor.vendor-code}-{code:discipline:discipline.code|discipline-code}-{code:document-type:document-type-code}-{field:material-code}-{tail:mr.mr-number:4:digits}-{counter:VdrDocument:VDRItem:{id}:3}-{field:revision-no:int}",
               "recordType": "vdr.item",
               "require": {
                 "material-code": {
@@ -128,15 +128,15 @@
                   "en": "This document is not linked to a real MR yet (only the raw MR number is recorded). Per the project procedure, confirm the link in the Relationship Explorer before the official numbering.",
                   "fa": "این مدرک هنوز به یک MR واقعی وصل نشده (فقط شماره‌ی خام MR ثبت شده). طبق روال پروژه، پیش از شماره‌گذاری رسمی باید این ارتباط از طریق Relationship Explorer تأیید شود."
                 },
-                "project.PlantCode": {
+                "project.plant-code": {
                   "en": "The project of this document has no plant code (PlantCode).",
                   "fa": "پروژه‌ی این مدرک کد پلنت (PlantCode) ندارد."
                 },
-                "project.UnitCode": {
+                "project.unit-code": {
                   "en": "The project of this document has no unit code (UnitCode).",
                   "fa": "پروژه‌ی این مدرک کد واحد (UnitCode) ندارد."
                 },
-                "vendor.VendorCode": {
+                "vendor.vendor-code": {
                   "en": "The vendor of this document has no vendor code (VendorCode).",
                   "fa": "فروشنده‌ی این مدرک کد فروشنده (VendorCode) ندارد."
                 }
@@ -172,34 +172,34 @@
             }
           },
           {
-            "handler": "entity.update",
+            "handler": "record.update",
             "parameters": {
-              "entity": "Project",
               "map": {
-                "jobNumber": "JobNumber"
+                "jobNumber": "job-number"
               },
-              "permission": "VDR.Edit"
+              "permission": "VDR.Edit",
+              "recordType": "core.project"
             },
             "values": {
               "id": "step:item.project",
               "jobNumber": "field:jobNumber"
             },
-            "when": "!isEmpty(values.jobNumber) && !isEmpty(steps.item.project)"
+            "when": "not isEmpty(values.jobNumber) and not isEmpty(steps.item.project)"
           },
           {
-            "handler": "entity.update",
+            "handler": "record.update",
             "parameters": {
-              "entity": "Project",
               "map": {
-                "unitCode": "UnitCode"
+                "unitCode": "unit-code"
               },
-              "permission": "VDR.Edit"
+              "permission": "VDR.Edit",
+              "recordType": "core.project"
             },
             "values": {
               "id": "step:item.project",
               "unitCode": "field:unitCode"
             },
-            "when": "!isEmpty(values.unitCode) && !isEmpty(steps.item.project)"
+            "when": "not isEmpty(values.unitCode) and not isEmpty(steps.item.project)"
           },
           {
             "handler": "record.update",
@@ -214,7 +214,7 @@
               "id": "field:id",
               "typologyCode": "field:typologyCode"
             },
-            "when": "!isEmpty(values.typologyCode)"
+            "when": "not isEmpty(values.typologyCode)"
           },
           {
             "as": "number",
@@ -224,18 +224,18 @@
               "into": [
                 "vendor-format-number"
               ],
-              "pattern": "{field:project.JobNumber}-{code:discipline:discipline.Code|discipline-code}-VD-{code:typology:typology-code}-{field:project.UnitCode}-{tail:mr.MRNumber:4:digits}-{tail:equipment.TagNumber:6:upper}-{counter:VdrVendorDocument:VDRItem:{id}:3}",
+              "pattern": "{field:project.job-number}-{code:discipline:discipline.code|discipline-code}-VD-{code:typology:typology-code}-{field:project.unit-code}-{tail:mr.mr-number:4:digits}-{tail:equipment.tag-number:6:upper}-{counter:VdrVendorDocument:VDRItem:{id}:3}",
               "recordType": "vdr.item",
               "require": {
                 "mr": {
                   "en": "This document is not linked to a real MR yet (only the raw MR number is recorded). Per the project procedure, confirm the link in the Relationship Explorer before the official numbering.",
                   "fa": "این مدرک هنوز به یک MR واقعی وصل نشده (فقط شماره‌ی خام MR ثبت شده). طبق روال پروژه، پیش از شماره‌گذاری رسمی باید این ارتباط از طریق Relationship Explorer تأیید شود."
                 },
-                "project.JobNumber": {
+                "project.job-number": {
                   "en": "The project of this document has no job number (JobNumber).",
                   "fa": "پروژه‌ی این مدرک شماره‌ی کار (JobNumber) ندارد."
                 },
-                "project.UnitCode": {
+                "project.unit-code": {
                   "en": "The project of this document has no unit code (UnitCode).",
                   "fa": "پروژه‌ی این مدرک کد واحد (UnitCode) ندارد."
                 },
@@ -310,7 +310,7 @@
         "lookups": [
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendorName"
           }
         ],
@@ -318,7 +318,7 @@
         "search": [
           "document-number",
           "document-description",
-          "vendor.Name"
+          "vendor.name"
         ],
         "searchParam": "search",
         "sort": [
@@ -356,7 +356,6 @@
           "multiple": false,
           "name": "allowManualEntry",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -397,7 +396,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -422,7 +420,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -449,7 +446,6 @@
           "multiple": false,
           "name": "padWidth",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -475,7 +471,6 @@
           "multiple": false,
           "name": "pattern",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -516,7 +511,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -561,7 +555,6 @@
           "multiple": false,
           "name": "allowManualEntry",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -602,7 +595,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -627,7 +619,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -654,7 +645,6 @@
           "multiple": false,
           "name": "padWidth",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -680,7 +670,6 @@
           "multiple": false,
           "name": "pattern",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -721,7 +710,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -758,14 +746,13 @@
           "kind": "text",
           "label": {
             "en": "Material code",
-            "fa": "کد مواد"
+            "fa": "کد متریال"
           },
           "labelHidden": false,
           "maxLength": 20,
           "multiple": false,
           "name": "materialCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -791,7 +778,6 @@
           "multiple": false,
           "name": "plantCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -817,7 +803,6 @@
           "multiple": false,
           "name": "unitCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -843,7 +828,6 @@
           "multiple": false,
           "name": "vendorCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -880,14 +864,13 @@
           "kind": "text",
           "label": {
             "en": "Material code",
-            "fa": "کد مواد"
+            "fa": "کد متریال"
           },
           "labelHidden": false,
           "maxLength": 20,
           "multiple": false,
           "name": "materialCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -913,7 +896,6 @@
           "multiple": false,
           "name": "plantCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -939,7 +921,6 @@
           "multiple": false,
           "name": "unitCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -965,7 +946,6 @@
           "multiple": false,
           "name": "vendorCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1008,7 +988,6 @@
           "multiple": false,
           "name": "jobNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1027,14 +1006,13 @@
           "kind": "text",
           "label": {
             "en": "Typology code",
-            "fa": "کد تایپولوژی"
+            "fa": "کد تیپولوژی"
           },
           "labelHidden": false,
           "maxLength": 20,
           "multiple": false,
           "name": "typologyCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1060,7 +1038,6 @@
           "multiple": false,
           "name": "unitCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1103,7 +1080,6 @@
           "multiple": false,
           "name": "jobNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1122,14 +1098,13 @@
           "kind": "text",
           "label": {
             "en": "Typology code",
-            "fa": "کد تایپولوژی"
+            "fa": "کد تیپولوژی"
           },
           "labelHidden": false,
           "maxLength": 20,
           "multiple": false,
           "name": "typologyCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1155,7 +1130,6 @@
           "multiple": false,
           "name": "unitCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1190,7 +1164,8 @@
         "links": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/p/numbering-vdr"
+            "blocks[0].href": "/p/numbering-vdr",
+            "blocks[1].href": "/p/numbering-preview"
           }
         },
         "list": {
@@ -1210,6 +1185,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -1412,6 +1388,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -1598,7 +1575,6 @@
           }
         }
       },
-      "route": "numbering",
       "title": {
         "en": "Document numbering",
         "fa": "شماره‌گذاری اسناد"
@@ -1749,7 +1725,6 @@
           }
         }
       },
-      "route": "numbering-preview",
       "template": "entity-list",
       "title": {
         "en": "Numbering preview",
@@ -1776,6 +1751,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "official",
                   "label": {
                     "en": "Official number",
@@ -1787,6 +1763,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "vendor",
                   "label": {
                     "en": "Vendor-format number",
@@ -1818,7 +1795,7 @@
               "filterable": false,
               "header": {
                 "en": "Description",
-                "fa": "شرح"
+                "fa": "شرح مدرک"
               },
               "hidden": false,
               "hideZero": false,
@@ -1835,7 +1812,7 @@
               "filterable": false,
               "header": {
                 "en": "Document number",
-                "fa": "شماره‌ی مدرک"
+                "fa": "شماره مدرک"
               },
               "hidden": false,
               "hideZero": false,
@@ -1888,40 +1865,11 @@
           }
         }
       },
-      "route": "numbering-vdr",
       "template": "entity-list",
       "title": {
         "en": "VDR document numbers",
         "fa": "شماره‌ی مدارک VDR"
       }
-    },
-    "redirect /Admin/Numbering/{*rest}": {
-      "declared": "/p/numbering",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/numbering",
-      "kind": "redirect",
-      "sample": "/Admin/Numbering"
-    },
-    "redirect /numbering": {
-      "declared": "/p/numbering",
-      "definition": "numbering",
-      "goesTo": "/p/numbering",
-      "kind": "redirect",
-      "sample": "/numbering"
-    },
-    "redirect /numbering-preview": {
-      "declared": "/p/numbering-preview",
-      "definition": "numbering-preview",
-      "goesTo": "/p/numbering-preview",
-      "kind": "redirect",
-      "sample": "/numbering-preview"
-    },
-    "redirect /numbering-vdr": {
-      "declared": "/p/numbering-vdr",
-      "definition": "numbering-vdr",
-      "goesTo": "/p/numbering-vdr",
-      "kind": "redirect",
-      "sample": "/numbering-vdr"
     }
   },
   "appliers": {},

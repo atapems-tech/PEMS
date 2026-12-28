@@ -6,7 +6,7 @@
   "title": { "fa": "مقادیر شاخص‌ها", "en": "KRI values" },
   "description": { "fa": "مقادیر دوره‌ای یک شاخص.", "en": "Periodic values of a KRI." },
   "payload": {
-    "model": { "module": "erm", "slug": "kri-value", "titleField": "period", "legacy": { "recordType": "erm-kri-value", "columns": { "kriId": "kri" } } },
+    "model": { "module": "erm", "slug": "kri-value", "titleField": "period" },
     "menu": { "in": "erm", "order": 11, "key": "erm-kri-value-link" },
     "fields": [
       { "slug": "kri", "type": "lookup", "target": "erm.kri", "title": { "fa": "شاخص", "en": "KRI" }, "required": true },
@@ -14,7 +14,6 @@
       { "slug": "value", "type": "decimal", "title": { "fa": "مقدار", "en": "Value" }, "required": true },
       { "slug": "verified", "type": "bool", "title": { "fa": "تأییدشده", "en": "Verified" }, "default": false }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-kri-value": {
         "columns": ["kriCode", "period", "value", "verified"],
@@ -22,11 +21,10 @@
         "new": { "fa": "جدید: مقادیر شاخص‌ها", "en": "New: KRI values" },
         "rows": {
           "title": { "fa": "فهرست مقادیر شاخص‌ها", "en": "KRI values list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["period"],
           "sort": ["kri"],
           "lookups": { "kriCode": "kri.code" },
-          "as": { "kriId": "kri", "isActive": "is-active" }
+          "as": ["kriId", "isActive"]
         }
       },
       "erm-kri-value-grid": {
@@ -38,10 +36,6 @@
     },
     "form": {
       "erm-kri-value": {
-        "description": {
-          "en": "New: KRI values / Edit: KRI values (one form, create and edit modes)",
-          "fa": "جدید: مقادیر شاخص‌ها / ویرایش: مقادیر شاخص‌ها (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: مقادیر شاخص‌ها", "en": "New: KRI values" } },

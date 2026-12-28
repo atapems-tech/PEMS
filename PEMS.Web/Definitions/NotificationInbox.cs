@@ -7,17 +7,12 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1087: the notifications of the signed-in user as a data source and as an action. Whose they are is always the user of the request, never a value of the request.
-//   { "kind": "grid", "provider": "notifications" }                                 rows: notificationId, title, message, createdDate (sortable text), created (a date as the reader reads
-//                                                                                   it), status (Unread, Read, Dismissed), isRead, isUnread; the filter "filter" is all, unread, read or dismissed
-//   { "kind": "grid", "provider": "notifications", "parameters": { "count": true } }  one row { unread }: how many active ones are not read
-//   { "kind": "handler", "handler": "notification.mark", "parameters": { "mark": "read" | "dismissed", "all": true } }   without all: the one whose id was posted
-public sealed class NotificationsProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey, CatalogInputs.Of("source:notifications")), IGridDataProvider
+// The notifications of the signed-in user as a data source and as an action. Whose they are is always the user of the request, never a value of the request.
+public sealed class NotificationsProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey),
+    IGridDataProvider
 {
     public const string ProviderKey = "notifications", Filter = "filter";
     public const int PageSize = 100, MaxPages = 10;
-
-    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors) => errors.Expect(parameters?["count"], IsYesNo, "/count", "count is true or false.");
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -25,7 +20,8 @@ public sealed class NotificationsProvider(IServiceScopeFactory scopes) : Definit
         var service = scope.ServiceProvider.GetRequiredService<INotificationService>();
         var user = SignedInUser.From(scope.ServiceProvider, request.UserName).Id;
         if (string.Equals(request.Parameters.GetValueOrDefault("count"), "true", StringComparison.OrdinalIgnoreCase))
-            return ([new Dictionary<string, object?>(StringComparer.Ordinal) { ["unread"] = user is { } counted ? await service.GetUnreadCountAsync(counted) : 0 }], 1);
+            return ([new Dictionary<string, object?>(StringComparer.Ordinal) { ["unread"] = user is { } counted ? await service.GetUnreadCountAsync(counted)
+                : 0 }], 1);
         if (user is not { } reader) return ([], 0);
         var filter = request.Grid.Filters.FirstOrDefault(f => f.Field == Filter)?.Value;
         var rows = new List<Dictionary<string, object?>>();
@@ -38,7 +34,6 @@ public sealed class NotificationsProvider(IServiceScopeFactory scopes) : Definit
         return GridRows.Page(rows, request.Grid, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Filter });
     }
 
-    /// <summary>One notification as a row. Pure.</summary>
     public static Dictionary<string, object?> Row(NotificationDto n) => new(StringComparer.Ordinal)
     {
         ["notificationId"] = n.NotificationId,
@@ -52,15 +47,15 @@ public sealed class NotificationsProvider(IServiceScopeFactory scopes) : Definit
     };
 }
 
-/// <summary>Marks one notification of the signed-in user, or all of them, as read or dismissed (see the head of the file). The bell of the user's open pages is told by the service.</summary>
-public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:notification.mark")), IActionHandler
+/// <summary>Marks one notification of the signed-in user, or all of them, as read or dismissed (see the head of the file).</summary>
+public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey),
+    IActionHandler
 {
     public const string HandlerKey = "notification.mark";
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (Str(parameters?["mark"]) is not ("read" or "dismissed")) errors.Required("/mark", "mark is read or dismissed.");
-        errors.Expect(parameters?["all"], IsYesNo, "/all", "all is true or false.");
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -69,7 +64,7 @@ public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : Defini
         var service = scope.ServiceProvider.GetRequiredService<INotificationService>();
         var dismiss = Str(invocation.Parameters?["mark"]) == "dismissed";
         var all = On(invocation.Parameters?["all"]);
-        var missing = ActionOutcome.Refused(Msg("Notification not found.", "اعلان پیدا نشد."));
+        var missing = ActionOutcome.Refused(EngineText("notification.notificationNotFound"));
         if (SignedInUser.From(scope.ServiceProvider, invocation.UserName).Id is not { } user) return missing;
         if (all) { await (dismiss ? service.DismissAllAsync(user) : service.MarkAllAsReadAsync(user)); return ActionOutcome.Done(); }
         if (!int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id)) return missing;
@@ -77,7 +72,7 @@ public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : Defini
     }
 }
 
-/// <summary>The page a notification of the signed-in user leads to; opening it marks it read. Someone else's is not found.</summary>
+/// <summary>The page a notification of the signed-in user leads to; opening it marks it read.</summary>
 public sealed class NotificationLinkTarget : ILinkTarget
 {
     public string Key => "notification";

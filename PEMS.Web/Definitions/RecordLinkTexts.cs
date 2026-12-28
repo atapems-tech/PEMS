@@ -3,11 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): a read-time column of a record grid that shows the rows a link-list field (ModelAdoption.Links, P4) links, as one text:
-//   "linkTexts": [ { "name": "causes", "field": "causes", "entity": "Name", "label": "Name", "second": "NameFa", "active": "IsActive", "separator": ", " } ]
-// "field" is one of the grid's fields (the comma list of linked ids), "entity" the catalog entity of the linked rows, "label" its property shown, "second" a property added after " / "
-// when it is not empty, "active" a bool property: only the rows where it is true are shown. The texts are in the order of the label. The linked rows are read with the entity's own
-// read rights (RecordEntityLookups.ValuesAsync): a reader without them sees an empty column.
+// A read-time column of a record grid that shows the rows a link-list field (ModelAdoption.Links, P4) links, as one text: "linkTexts".
 public static class RecordLinkTexts
 {
     public const string Key = "linkTexts";
@@ -31,42 +27,46 @@ public static class RecordLinkTexts
                 errors.WrongType(at + "/name", "name is a new column of the rows (letters and digits, a letter first).");
             if (Str(column["field"]) is not { } field || !fields.Contains(field))
                 errors.NotExposed(at + "/field", "field is one of the fields of the source: the link-list field whose linked rows are shown.");
-            if (!RecordSql.IsProperty(Str(column["entity"])))
-                errors.Required(at + "/entity", "A link text names the entity of the linked rows (entity).");
-            if (!RecordSql.IsProperty(Str(column["label"]))) errors.Required(at + "/label", "A link text names the property shown (label).");
+            if (!IsModelName(column["model"])) errors.Required(at + "/model", "A link text names the model of the linked rows (model).");
+            if (!IsSlug(column["label"])) errors.Required(at + "/label", "A link text names the field shown (label).");
             foreach (var optional in new[] { "second", "active" })
-                if (column[optional] is { } given && !RecordSql.IsProperty(Str(given)))
-                    errors.WrongType($"{at}/{optional}", $"{optional} names a property of the entity.");
-            if (column["separator"] is { } separator && Str(separator) is not { Length: >= 1 and <= 5 })
-                errors.WrongType(at + "/separator", "separator is a text of 1 to 5 characters (\", \" when left out).");
+                if (column[optional] is { } given && !IsSlug(given))
+                    errors.WrongType($"{at}/{optional}", $"{optional} names a field of the model.");
         }
     }
 
     /// <summary>The text of one row: the labels of the linked rows in the order of the label, the inactive ones left out. Pure.</summary>
-    public static string Compose(IEnumerable<int> ids, IReadOnlyDictionary<int, Dictionary<string, object?>> values, string label, string? second, string? active, string separator)
-        => string.Join(separator, ids.Distinct().Select(id => values.GetValueOrDefault(id)).OfType<Dictionary<string, object?>>()
+    public static string Compose(IEnumerable<int> ids, IReadOnlyDictionary<int, Dictionary<string, object?>> values, string label, string? second,
+        string? active)
+        => string.Join(", ", ids.Distinct().Select(id => values.GetValueOrDefault(id)).OfType<Dictionary<string, object?>>()
             .Where(row => active is null || row.GetValueOrDefault(active) is true)
-            .Select(row => (Label: Convert.ToString(row.GetValueOrDefault(label)) ?? "", Second: second is null ? null : Convert.ToString(row.GetValueOrDefault(second))))
+            .Select(row => (Label: Convert.ToString(row.GetValueOrDefault(label)) ?? "", Second: second is null ? null
+                : Convert.ToString(row.GetValueOrDefault(second))))
             .OrderBy(x => x.Label, StringComparer.CurrentCulture)
             .Select(x => string.IsNullOrWhiteSpace(x.Second) ? x.Label : x.Label + " / " + x.Second));
 
     /// <summary>Adds the link texts of the request to the rows of the page.</summary>
-    internal static async Task ApplyAsync(IServiceProvider services, IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
+    internal static async Task ApplyAsync(IServiceProvider services, IReadOnlyList<Dictionary<string, object?>> rows,
+        IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (rows.Count == 0 || parameters.GetValueOrDefault(Key) is not { } json || JsonNode.Parse(json) is not JsonArray list) return;
         static List<int> Ids(object? value)
-            => (Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            => (Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) ?? "")
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Select(t => int.TryParse(t, out var n) ? n : 0).Where(n => n > 0).ToList();
         foreach (var column in list.OfType<JsonObject>())
         {
-            if (Str(column["name"]) is not { } name || Str(column["field"]) is not { } field || Str(column["entity"]) is not { } entity || Str(column["label"]) is not { } label) continue;
+            if (Str(column["name"]) is not { } name || Str(column["field"]) is not { } field || Str(column["model"]) is not { } key
+                || Str(column["label"]) is not { } label) continue;
             var second = Str(column["second"]);
             var active = Str(column["active"]);
             var linked = rows.Select(row => Ids(row.GetValueOrDefault(field))).ToList();
             var properties = new[] { label, second, active }.OfType<string>().Distinct(StringComparer.Ordinal).ToList();
-            var values = await RecordEntityLookups.ValuesAsync(services, entity, properties, linked.SelectMany(x => x).Distinct().ToList(), roles, ct);
+            var values = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is { } target
+                && await RecordFieldGrants.ReaderAsync(services, target, column, properties, roles, ct) is not null
+                ? await LookupTargets.RowsAsync(services, key, properties, linked.SelectMany(x => x).Distinct().ToList(), ct) : null;
             for (var i = 0; i < rows.Count; i++)
-                rows[i][name] = values is null ? "" : Compose(linked[i], values, label, second, active, Str(column["separator"]) ?? ", ");
+                rows[i][name] = values is null ? "" : Compose(linked[i], values, label, second, active);
         }
     }
 }

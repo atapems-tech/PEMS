@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "DisciplineTasks", "key": "DisciplineTaskId" },
-        "same": ["discipline", "project", "title", "description", "type", "responsible-employee", "due-date", "status", "completed-date"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -32,7 +31,16 @@
       },
       { "slug": "responsible-employee", "type": "lookup", "title": { "en": "Responsible", "fa": "مسئول" }, "target": "organization.employee" },
       { "slug": "due-date", "type": "datetime", "title": { "en": "Due", "fa": "سررسید" } },
-      { "slug": "status", "multiline": true, "default": "Open" },
+      {
+        "slug": "status",
+        "multiline": true,
+        "default": "Open",
+        "choices": [
+          { "slug": "open", "value": "Open", "title": { "en": "Open", "fa": "باز" } },
+          { "slug": "in-progress", "value": "InProgress", "title": { "en": "In progress", "fa": "در جریان" } },
+          { "slug": "completed", "value": "Completed", "title": { "en": "Completed", "fa": "تکمیل" } }
+        ]
+      },
       { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed at", "fa": "زمان تکمیل" } }
     ],
     "access": {
@@ -45,7 +53,7 @@
       "dw-tasks": {
         "title": { "en": "Discipline workspace tasks", "fa": "وظایف فضای کاری دیسیپلین" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
+        "settings": { "variant": "minimal", "pageSize": 25 },
         "width": 120,
         "columns": [
           { "key": "type", "type": "badge" },
@@ -69,7 +77,7 @@
             ]
           }
         ],
-        "args": { "id": "tasks", "idField": "disciplineTaskId", "rowToneField": "overdue", "dockLinks": { "from": "add-task", "to": "toolbar", "icons": ["bi-plus-lg"] } }
+        "args": { "id": "tasks", "idField": "disciplineTaskId", "rowToneField": "overdue", "dockLinks": { "from": "add-task", "icons": ["bi-plus-lg"] } }
       }
     },
     "form": {
@@ -105,6 +113,68 @@
           { "field": "project", "optionsFrom": "report-projects" },
           { "field": "responsible-employee", "optionsFrom": "team-employees", "searched": true },
           { "field": "due-date", "kind": "date" }
+        ]
+      }
+    },
+    "sources": {
+      "dw-tasks": {
+        "title": { "en": "Discipline workspace tasks", "fa": "وظایف فضای کاری دیسیپلین" },
+        "fields": ["discipline", "project", "type", "title", "responsible-employee", "due-date", "status"],
+        "as": {
+          "project": "projectText",
+          "disciplineId": "discipline",
+          "projectId": "project",
+          "responsibleEmployeeId": "responsible-employee",
+          "dueDate": "due-date",
+          "disciplineTaskId": "id"
+        },
+        "sort": ["due-date"],
+        "where": { "is-active": true },
+        "lookups": { "projectText": "project.project-name", "responsible": "responsible-employee.{first-name} {last-name}" },
+        "computed": [{ "name": "overdue", "expression": "if(row.status != \"Completed\" and diffDays(row['due-date'], today()) <= 0, \"Yes\", \"\")" }]
+      }
+    },
+    "actions": {
+      "discipline-task-completed": {
+        "title": { "en": "Complete task", "fa": "تکمیل وظیفه" },
+        "success": { "en": "Status changed.", "fa": "وضعیت تغییر کرد." },
+        "steps": [
+          {
+            "as": "task",
+            "handler": "record.update",
+            "recordType": "workspace.discipline-task",
+            "permission": "DisciplineWorkspace.Edit",
+            "map": { "status": "status", "completedDate": "completed-date" },
+            "values": { "status": "literal:Completed", "completedDate": "literal:$now" }
+          }
+        ]
+      },
+      "discipline-task-in-progress": {
+        "title": { "en": "Task in progress", "fa": "وظیفه در جریان" },
+        "success": { "en": "Status changed.", "fa": "وضعیت تغییر کرد." },
+        "steps": [
+          {
+            "as": "task",
+            "handler": "record.update",
+            "recordType": "workspace.discipline-task",
+            "permission": "DisciplineWorkspace.Edit",
+            "map": { "status": "status" },
+            "values": { "status": "literal:InProgress" }
+          }
+        ]
+      },
+      "discipline-task-open": {
+        "title": { "en": "Reopen task", "fa": "بازگشایی وظیفه" },
+        "success": { "en": "Status changed.", "fa": "وضعیت تغییر کرد." },
+        "steps": [
+          {
+            "as": "task",
+            "handler": "record.update",
+            "recordType": "workspace.discipline-task",
+            "permission": "DisciplineWorkspace.Edit",
+            "map": { "status": "status" },
+            "values": { "status": "literal:Open" }
+          }
         ]
       }
     }

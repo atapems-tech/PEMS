@@ -103,19 +103,11 @@
         }
       },
       "permission": "EngineeringDocuments.View|Correspondence.View",
-      "route": "knowledge-base",
       "template": "entity-list",
       "title": {
         "en": "Knowledge base semantic search",
         "fa": "جستجوی معنایی پایگاه دانش"
       }
-    },
-    "redirect /knowledge-base": {
-      "declared": "/p/knowledge-base",
-      "definition": "knowledge-base",
-      "goesTo": "/p/knowledge-base",
-      "kind": "redirect",
-      "sample": "/knowledge-base"
     }
   },
   "appliers": {},

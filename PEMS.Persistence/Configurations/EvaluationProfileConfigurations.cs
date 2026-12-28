@@ -3,13 +3,7 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>
-/// طبق «PEMS — Standards-Based Mechanical Equipment Passport &amp; Condition Monitoring» فاز ۱:
-/// همه‌ی FKهای این پروفایل به جداول مرجع/طبقه‌بندی اختیاری‌اند (Restrict) - دقیقاً همان قرارداد
-/// FailureTaxonomyConfigurations برای StandardReference/EquipmentClass. حذف یک EvaluationProfile
-/// هرگز نباید زنجیره‌ای به ConditionMonitoringPoint/ConditionReading برسد؛ چون آن دو Nullable FK
-/// دارند، Restrict به‌تنهایی کافی است - رکورد پایش وضعیت هرگز به‌خاطر حذف پروفایل ناپدید نمی‌شود.
-/// </summary>
+/// <summary>FKهای پروفایل به جداول مرجع اختیاری و Restrict هستند (همان قرارداد FailureTaxonomyConfigurations): رکورد پایش وضعیت هرگز به‌خاطر حذف پروفایل ناپدید نمی‌شود.</summary>
 public sealed class EvaluationProfileConfiguration() : Mapping<EvaluationProfile>(builder =>
 {
     builder.HasIndex(x => x.Code).IsUnique();
@@ -22,8 +16,7 @@ public sealed class EvaluationProfileConfiguration() : Mapping<EvaluationProfile
 
 public sealed class EvaluationLimitConfiguration() : Mapping<EvaluationLimit>(builder =>
 {
-    // فرزند مستقیم پروفایل - بدون مسیر چندگانه به Equipment، پس Cascade امن است
-    // (همان الگوی ConditionReading -> ConditionMonitoringPoint).
+    // فرزند مستقیم پروفایل - بدون مسیر چندگانه به Equipment، پس Cascade امن است.
     builder.PartOf(x => x.EvaluationProfile, x => x.Limits);
 
     builder.HasIndex(x => new { x.EvaluationProfileId, x.Status })

@@ -93,14 +93,13 @@ public sealed class WriteInputsWave2Tests
         var delete = RecordUpserts.ForDelete(invocation with { Parameters = Obj("""{ "recordType": "wq.link", "key": ["source"], "gate": "edit", "map": { "from": "source" } }""") }, 9);
         Assert.Equal("9", delete.Values["id"]);
         Assert.Equal("""{"recordType":"wq.link","missing":"ok","gate":"edit"}""", delete.Parameters!.ToJsonString());
-        Assert.Equal("This already exists.", RecordUpserts.ExistsMessage(p).Texts["en"]);
     }
 
     [Fact]
     public void The_save_checks_the_upsert_inputs()
     {
         var save = new RecordSaveAction(null!);
-        Assert.Empty(save.ValidateParameters(Obj("""{ "recordType": "wq.link", "key": ["source", "target"], "map": { "from": "source", "to": "target" }, "onExisting": "keep", "existsMessage": { "fa": "هست", "en": "Exists" } }""")));
+        Assert.Empty(save.ValidateParameters(Obj("""{ "recordType": "wq.link", "key": ["source", "target"], "map": { "from": "source", "to": "target" }, "onExisting": "keep" }""")));
         Assert.Equal(["/key"], save.ValidateParameters(Obj("""{ "recordType": "wq.link", "key": ["kind"], "map": { "from": "source" } }""")).Select(e => e.Pointer));
         Assert.Equal(["/onExisting"], save.ValidateParameters(Obj("""{ "recordType": "wq.link", "key": ["source"], "map": { "from": "source" }, "onExisting": "merge" }""")).Select(e => e.Pointer));
         Assert.Equal(["/remove"], save.ValidateParameters(Obj("""{ "recordType": "wq.link", "map": { "from": "source" }, "remove": "values.x == 1" }""")).Select(e => e.Pointer));
@@ -278,7 +277,8 @@ public sealed class WriteInputsWave2Tests
         Assert.False((await bulk.ExecuteAsync(Post("1,x", "assign"), default)).Ok);
         Assert.Empty(calls);
         Assert.Null(RecordBulkAction.Ids("1,-2"));
-        Assert.Equal([5, 6], RecordBulkAction.Ids(" 5 ,6, 5 ")!);
+        Assert.Equal(["5", "6", "12-mr"], RecordBulkAction.Ids(" 5 ,6, 05,12-mr")!);   // a word names a row of one of several tables
+        Assert.Null(RecordBulkAction.Ids("0"));
         Assert.Contains("/actions", bulk.ValidateParameters(Obj("""{ "ids": "ids", "choose": "action" }""")).Select(e => e.Pointer));
         Assert.Contains("/pass", bulk.ValidateParameters(Obj("""{ "ids": "ids", "choose": "action", "actions": { "a": "k" }, "pass": { "id": "x" } }""")).Select(e => e.Pointer));
     }

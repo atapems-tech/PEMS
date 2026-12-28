@@ -5,11 +5,9 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// تنها پیاده‌سازی «درخواست‌دهنده ← سمت اصلیِ معتبر ← ParentPosition (level بار) ← دارنده‌ی معتبر». هم Enterprise Actor Resolver
-/// و هم صفحه‌ی نمایش مدیر مستقیم از همین استفاده می‌کنند؛ هیچ منطق مشابهی جای دیگر نیست. فقط می‌خواند.
-/// بدون میان‌بر مدیرعامل/Admin/Department/Team Supervisor/اولین مدیر موجود.
-/// </summary>
+/// <summary>تنها پیاده‌سازی «درخواست‌دهنده ← سمت اصلیِ معتبر ← ParentPosition (level بار) ← دارنده‌ی معتبر». هم Enterprise Actor Resolver و هم صفحه‌ی نمایش
+/// مدیر مستقیم از همین استفاده می‌کنند؛ هیچ منطق مشابهی جای دیگر نیست. فقط می‌خواند. بدون میان‌بر مدیرعامل/Admin/Department/Team Supervisor/اولین مدیر
+/// موجود.</summary>
 public static class OrganizationManagerChain
 {
     public static async Task<ManagerChainResult> WalkAsync(PEMSDbContext ctx, int employeeId, int level, DateTime now, CancellationToken ct = default)
@@ -49,7 +47,8 @@ public static class OrganizationManagerChain
             if (!parentId.HasValue)
             {
                 if (step == 1) return Fail(result, OrganizationIssueCodes.RootPosition,
-                    T($"«{PName(current)}» بالاترین سمت است و مدیر مستقیم ندارد.", $"'{PName(current)}' is a root position without a parent; there is no Direct Manager."));
+                    T($"«{PName(current)}» بالاترین سمت است ", $"'{PName(current)}' is a root position without a parent; ")
+                        + T("و مدیر مستقیم ندارد.", "there is no Direct Manager."));
                 result.NoSuperior = true;
                 result.Path.Add(T("مقام بالاتر: ندارد (سمت مدیر مستقیم بالاترین سمت است)", "Superior: none (the direct manager position is the root)"));
                 return result;
@@ -76,7 +75,6 @@ public static class OrganizationManagerChain
         result.IssueCode = code; result.Detail = detail; result.Path.Add("✗ " + code); return result;
     }
 
-    /// <summary>Who holds the position found at the end of the chain, or why nobody can act for it.</summary>
     private static async Task<ManagerChainResult> AddHoldersAsync(PEMSDbContext ctx, ManagerChainResult result, int positionId, string position, int employeeId,
         DateTime now, CancellationToken ct)
     {

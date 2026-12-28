@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "RequiredSkill",
         "table": { "name": "RequiredSkills", "key": "RequiredSkillId" },
-        "same": ["work-order", "skill", "planned-hours"],
         "columns": { "minimum-level": "MinimumProficiencyLevel" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
@@ -22,18 +21,19 @@
     },
     "fields": [
       { "slug": "work-order", "type": "lookup", "target": "work.work-order", "required": true },
-      {
-        "slug": "skill",
-        "type": "lookup",
-        "title": { "en": "Skill", "fa": "مهارت" },
-        "target": "entity:Skill",
-        "targetLabel": "Name",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "skill", "use": "maintenance.skill" },
       { "slug": "minimum-level", "title": { "en": "Minimum level", "fa": "حداقل سطح" }, "maxLength": 4000 },
       { "slug": "planned-hours", "type": "decimal", "title": { "en": "Planned hours", "fa": "ساعت برنامه‌ریزی‌شده" } }
     ],
+    "rules": {
+      "unique": [
+        {
+          "set": "form",
+          "fields": ["work-order", "skill"],
+          "message": { "fa": "این مهارت از قبل به‌عنوان پیش‌نیاز این WorkOrder ثبت شده.", "en": "This skill is already a required skill of this work order." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "delete"],
       "derived": "read",
@@ -47,7 +47,7 @@
         "columns": [
           { "key": "skill", "width": 220 },
           { "key": "minimumProficiencyLevel", "header": { "en": "Minimum Level", "fa": "حداقل سطح" } },
-          { "key": "plannedHours", "width": 110, "header": { "en": "Planned Hours", "fa": "ساعت برنامه‌ریزی‌شده" } }
+          { "key": "plannedHours", "width": 110 }
         ],
         "buttons": [
           {
@@ -63,18 +63,11 @@
           "permission": "WorkOrder.View",
           "parameters": {
             "permission": "WorkOrder.View",
-            "fields": ["work-order", "skill", "minimum-level", "planned-hours"],
+            "fields": ["workOrderId", "skillId", "minimum-level", "plannedHours"],
             "where": { "work-order": "param:workOrderId" },
-            "lookups": [{ "name": "skillName", "field": "skill", "label": "Name", "labelAccess": "grid" }],
+            "lookups": [{ "name": "skillName", "field": "skill", "label": "name", "labelAccess": "grid" }],
             "phase": { "recordType": "work.work-order", "record": "work-order", "columns": { "canRemove": "controls:RequiredSkills" } },
-            "as": {
-              "requiredSkillId": "id",
-              "workOrderId": "work-order",
-              "skillId": "skill",
-              "skill": "skillName",
-              "minimumProficiencyLevel": "minimum-level",
-              "plannedHours": "planned-hours"
-            }
+            "as": { "requiredSkillId": "id", "skill": "skillName", "minimumProficiencyLevel": "minimum-level" }
           }
         }
       }
@@ -90,47 +83,24 @@
           "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
-            {
-              "handler": "phase.check",
-              "recordType": "work.work-order",
-              "part": "RequiredSkills",
-              "action": "Add",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:skillId" }
-            },
+            { "use": "work.part-check", "with": { "part": "RequiredSkills", "action": "Add", "row": "skillId" } },
             {
               "as": "skill",
               "handler": "record.create",
               "writes": ["work-order", "skill", "planned-hours"],
-              "parameters": {
-                "gate": "add",
-                "unique": [
-                  {
-                    "fields": ["work-order", "skill"],
-                    "message": { "fa": "این مهارت از قبل به‌عنوان پیش‌نیاز این WorkOrder ثبت شده.", "en": "This skill is already a required skill of this work order." }
-                  }
-                ],
-                "map": { "minimumProficiencyLevel": "minimum-level" }
-              },
-              "values": { "minimumProficiencyLevel": "field:minimumProficiencyLevel" }
+              "gate": "add",
+              "rules": "form",
+              "map": { "minimumProficiencyLevel": "minimum-level" }
             },
             {
-              "handler": "phase.record",
-              "recordType": "work.work-order",
-              "part": "RequiredSkills",
-              "action": "Add",
-              "audit": "SkillId={skillId}; Level={minimumProficiencyLevel}; PlannedHours={plannedHours}",
-              "values": {
-                "recordId": "field:workOrderId",
-                "recordRef": "field:skillId",
-                "skillId": "field:skillId",
-                "minimumProficiencyLevel": "field:minimumProficiencyLevel",
-                "plannedHours": "field:plannedHours"
-              }
+              "use": "work.part-note",
+              "with": { "part": "RequiredSkills", "action": "Add", "row": "skillId" },
+              "audit": "SkillId={skillId}; Level={minimumProficiencyLevel}; PlannedHours={plannedHours}"
             }
           ]
         },
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
+          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
           { "field": "skill", "optionsFrom": "work-order-skill-options-opts", "optionsArgs": { "id": "workOrderId" } },
           {
             "name": "minimumProficiencyLevel",
@@ -139,7 +109,10 @@
             "optionsFrom": "organization.employee-skill.proficiency-level.options"
           },
           { "field": "planned-hours", "step": "0.5" }
-        ]
+        ],
+        "reads": {
+          "work-order-skill-options-opts": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "maintenance.skill", "label": "name" }
+        }
       },
       "work-order-remove-required-skill": {
         "title": { "en": "Remove the required skill", "fa": "حذف مهارت موردنیاز" },
@@ -151,50 +124,26 @@
           "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
-            {
-              "handler": "phase.check",
-              "recordType": "work.work-order",
-              "part": "RequiredSkills",
-              "action": "Remove",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:requiredSkillId" }
-            },
+            { "use": "work.part-check", "with": { "part": "RequiredSkills", "action": "Remove", "row": "requiredSkillId" } },
             { "as": "was", "handler": "record.read", "id": "field:requiredSkillId", "permission": "WorkOrder.Edit" },
             {
               "handler": "record.delete",
               "id": "field:requiredSkillId",
               "permission": "WorkOrder.Edit",
-              "deny": [
-                {
-                  "when": "row['work-order'] != number(values.workOrderId)",
-                  "message": { "fa": "این ردیف به این Work Order تعلق ندارد.", "en": "This row does not belong to this work order." }
-                }
-              ],
+              "deny": [{ "use": "work.of-another-order" }],
               "values": { "workOrderId": "field:workOrderId" }
             },
             {
-              "handler": "phase.record",
-              "recordType": "work.work-order",
-              "part": "RequiredSkills",
-              "action": "Remove",
+              "use": "work.part-note",
+              "with": { "part": "RequiredSkills", "action": "Remove", "row": "requiredSkillId" },
               "before": "SkillId={skill}; Level={level}; PlannedHours={hours}",
-              "values": {
-                "recordId": "field:workOrderId",
-                "recordRef": "field:requiredSkillId",
-                "skill": "step:was.skill",
-                "level": "step:was.minimum-level",
-                "hours": "step:was.planned-hours"
-              }
+              "values": { "skill": "step:was.skill", "level": "step:was.minimum-level", "hours": "step:was.planned-hours" }
             }
           ]
         },
-        "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
-          { "name": "requiredSkillId", "kind": "number", "label": { "en": "Required skill id", "fa": "شناسه مهارت موردنیاز" }, "required": true }
-        ]
+        "record": "requiredSkillId",
+        "fields": [{ "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" }]
       }
-    },
-    "sources": {
-      "work-order-skill-options-opts": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "maintenance.skill", "label": "name" }
     }
   }
 }

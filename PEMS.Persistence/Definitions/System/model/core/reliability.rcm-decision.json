@@ -9,11 +9,21 @@
     "fa": "تصمیم نگهداری یک تحلیل RCM برای یک ردیف FMEA روی جدول RCMDecisions: تصمیم، نوع استراتژی، الگوی PM پیشنهادی و دلایل."
   },
   "payload": {
-    "model": { "module": "reliability", "slug": "rcm-decision", "workflow": "rcm-decision" },
+    "model": { "module": "reliability", "slug": "rcm-decision" },
+    "shared": {
+      "strategy-type": "if(let.{word} in let.preventive, 'Preventive', let.{word} in let.predictive, 'Predictive', let.{word} in let.condition, 'CBM', let.{word} in let.corrective, 'Corrective', let.{word}-rare)",
+      "plan-fields": { "jobPlan": "job-plan", "trigger": "trigger-type", "interval": "interval-days", "meterType": "meter-type", "meterInterval": "meter-interval" },
+      "plan-of-the-template": {
+        "jobPlan": "step:t.job-plan",
+        "trigger": "step:t.trigger-type",
+        "interval": "step:t.interval-days",
+        "meterType": "step:t.meter-type",
+        "meterInterval": "step:t.meter-interval"
+      }
+    },
     "storage": {
       "adopt": {
         "table": { "name": "RCMDecisions", "key": "RCMDecisionId" },
-        "same": ["decision-type", "rationale", "consequence-category", "approved-by", "approved-at"],
         "columns": {
           "analysis": "RCMAnalysisId",
           "item": "FMEAItemId",
@@ -50,8 +60,8 @@
         "slug": "pm-template",
         "type": "lookup",
         "title": { "en": "PM template", "fa": "الگوی PM" },
-        "target": "entity:PMTemplate",
-        "targetLabel": "Name",
+        "target": "maintenance.pm-template",
+        "targetLabel": "name",
         "labelWith": "model"
       },
       { "slug": "rationale", "title": { "en": "Rationale", "fa": "دلیل" }, "multiline": true, "maxLength": 4000 },
@@ -97,37 +107,35 @@
             {
               "as": "open",
               "handler": "values.compute",
-              "compute": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" },
+              "compute": { "status": "if(values.state == 'draft', 'DRAFT', values.state == 'under-review', 'UNDER_REVIEW', upper(values.state))" },
               "values": { "state": "step:analysis.state" }
             },
             {
               "as": "draft",
               "handler": "values.compute",
               "values": { "state": "step:analysis.state", "status": "step:open.status" },
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.state != 'draft'",
-                    "message": {
-                      "en": "Cannot add decisions to an RCM analysis with status '{status}'. Only DRAFT analyses are editable.",
-                      "fa": "به تحلیل RCM با وضعیت «{status}» نمی‌توان تصمیم افزود؛ فقط تحلیل پیش‌نویس قابل ویرایش است."
-                    }
+              "refuse": [
+                {
+                  "when": "values.state != 'draft'",
+                  "message": {
+                    "en": "Cannot add decisions to an RCM analysis with status '{status}'. Only DRAFT analyses are editable.",
+                    "fa": "به تحلیل RCM با وضعیت «{status}» نمی‌توان تصمیم افزود؛ فقط تحلیل پیش‌نویس قابل ویرایش است."
                   }
-                ],
-                "values": { "ok": "'true'" }
-              }
+                }
+              ]
             },
             {
               "as": "new",
               "handler": "record.create",
-              "writes": ["decision-type", "consequence-category", "strategy-type", "rationale"],
-              "parameters": { "gate": "create", "map": { "rcmAnalysisId": "analysis", "fmeaItemId": "item", "recommendedPMTemplateId": "pm-template" } },
-              "values": { "id": "literal:", "rcmAnalysisId": "field:rcmAnalysisId", "fmeaItemId": "field:fmeaItemId", "recommendedPMTemplateId": "field:recommendedPMTemplateId" }
+              "id": "literal:",
+              "gate": "create",
+              "map": { "rcmAnalysisId": "analysis", "fmeaItemId": "item", "recommendedPMTemplateId": "pm-template" },
+              "writes": ["decision-type", "consequence-category", "strategy-type", "rationale"]
             }
           ]
         },
+        "record": "equipmentClassId",
         "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
           {
             "name": "rcmAnalysisId",
             "kind": "select",
@@ -154,29 +162,23 @@
             "searched": true,
             "optionsArgs": { "equipmentClassId": "equipmentClassId" }
           },
-          { "field": "consequence-category", "label": { "en": "Consequence category", "fa": "دسته پیامد" }, "required": true, "maxLength": null },
-          { "field": "rationale", "label": { "en": "Rationale", "fa": "توجیه" }, "kind": "text", "maxLength": 1000, "span": null }
+          { "field": "consequence-category", "required": true, "maxLength": null },
+          { "field": "rationale", "kind": "text", "maxLength": 1000, "span": null }
         ]
       },
       "rcm-decision-approve": {
-        "title": { "en": "Approve the RCM decision", "fa": "تأیید تصمیم RCM" },
-        "submitLabel": { "en": "Approve the RCM decision", "fa": "تأیید تصمیم RCM" },
-        "step": {
+        "use": "reliability.step-of-the-class",
+        "with": {
           "take": "approve",
-          "id": "rcmDecisionId",
-          "deny": [{ "when": "row.state != 'draft'", "message": { "en": "This decision is not ready for approval.", "fa": "این تصمیم آماده‌ی تایید نیست." } }],
-          "permission": "RCMFMEA.Approve"
+          "record": "rcmDecisionId",
+          "right": "RCMFMEA.Approve",
+          "from": "draft",
+          "refusal": { "en": "This decision is not ready for approval.", "fa": "این تصمیم آماده‌ی تایید نیست." }
         },
-        "save": {
-          "title": { "en": "Approve RCM decision", "fa": "تأیید تصمیم RCM" },
-          "permission": "RCMFMEA.Approve",
-          "success": { "en": "RCM decision approved.", "fa": "تصمیم RCM تایید شد." },
-          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
-        },
-        "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
-          { "name": "rcmDecisionId", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }
-        ]
+        "title": { "en": "Approve the RCM decision", "fa": "تأیید تصمیم RCM" },
+        "success": { "en": "RCM decision approved.", "fa": "تصمیم RCM تایید شد." },
+        "record": ["equipmentClassId", "rcmDecisionId"],
+        "fields": []
       },
       "rcm-decision-apply": {
         "title": { "en": "Apply the RCM decision to equipment", "fa": "اعمال تصمیم RCM روی تجهیز" },
@@ -246,10 +248,28 @@
                 }
               ],
               "compute": {
-                "fromCode": "if(lower(trim(text(values.code))) in ['pm','preventive','پیشگیرانه'], 'Preventive', if(lower(trim(text(values.code))) in ['pdm','predictive','پیش‌بینانه','پیش‌بینی'], 'Predictive', if(lower(trim(text(values.code))) in ['cbm','مبتنی بر وضعیت','پایش وضعیت'], 'CBM', if(lower(trim(text(values.code))) in ['cm','corrective','اصلاحی'], 'Corrective', if(lower(trim(text(values.code))) in ['rtf','run_to_failure','run-to-failure','runtofailure','run to failure','اجرا تا خرابی'], 'RunToFailure', if(lower(trim(text(values.code))) in ['failure_finding','failure-finding','failurefinding','failure finding'], 'FailureFinding', if(lower(trim(text(values.code))) in ['redesign','بازطراحی'], 'Redesign', '')))))))",
-                "fromDecision": "if(lower(trim(text(values.decision))) in ['pm','preventive','پیشگیرانه'], 'Preventive', if(lower(trim(text(values.decision))) in ['pdm','predictive','پیش‌بینانه','پیش‌بینی'], 'Predictive', if(lower(trim(text(values.decision))) in ['cbm','مبتنی بر وضعیت','پایش وضعیت'], 'CBM', if(lower(trim(text(values.decision))) in ['cm','corrective','اصلاحی'], 'Corrective', if(lower(trim(text(values.decision))) in ['rtf','run_to_failure','run-to-failure','runtofailure','run to failure','اجرا تا خرابی'], 'RunToFailure', if(lower(trim(text(values.decision))) in ['failure_finding','failure-finding','failurefinding','failure finding'], 'FailureFinding', if(lower(trim(text(values.decision))) in ['redesign','بازطراحی'], 'Redesign', '')))))))",
-                "consequence": "if(lower(trim(text(values.consequence))) in ['safety','ایمنی'], 'Safety', if(lower(trim(text(values.consequence))) in ['environmental','environment','زیست‌محیطی','زیست محیطی','محیط زیست','محیط‌زیست'], 'Environmental', if(lower(trim(text(values.consequence))) in ['economic','nonoperational','non_operational','non-operational','اقتصادی','غیرعملیاتی'], 'NonOperational', if(lower(trim(text(values.consequence))) in ['hidden','پنهان'], 'Hidden', 'Operational'))))",
-                "shown": "if(isEmpty(values.code), values.decision, values.code)"
+                "let": {
+                  "code": "lower(trim(text(values.code)))",
+                  "decision": "lower(trim(text(values.decision)))",
+                  "effect": "lower(trim(text(values.consequence)))",
+                  "preventive": "['pm','preventive','پیشگیرانه']",
+                  "predictive": "['pdm','predictive','پیش‌بینانه','پیش‌بینی']",
+                  "condition": "['cbm','مبتنی بر وضعیت','پایش وضعیت']",
+                  "corrective": "['cm','corrective','اصلاحی']",
+                  "to-failure": "['rtf','run_to_failure','run-to-failure','runtofailure','run to failure','اجرا تا خرابی']",
+                  "finding": "['failure_finding','failure-finding','failurefinding','failure finding']",
+                  "redesign": "['redesign','بازطراحی']",
+                  "safety": "['safety','ایمنی']",
+                  "environmental": "['environmental','environment','زیست‌محیطی','زیست محیطی','محیط زیست','محیط‌زیست']",
+                  "economic": "['economic','nonoperational','non_operational','non-operational','اقتصادی','غیرعملیاتی']",
+                  "hidden": "['hidden','پنهان']",
+                  "code-rare": "if(let.code in let.to-failure, 'RunToFailure', let.code in let.finding, 'FailureFinding', let.code in let.redesign, 'Redesign', '')",
+                  "decision-rare": "if(let.decision in let.to-failure, 'RunToFailure', let.decision in let.finding, 'FailureFinding', let.decision in let.redesign, 'Redesign', '')"
+                },
+                "fromCode": { "use": "strategy-type", "with": { "word": "code" } },
+                "fromDecision": { "use": "strategy-type", "with": { "word": "decision" } },
+                "consequence": "if(let.effect in let.safety, 'Safety', let.effect in let.environmental, 'Environmental', let.effect in let.economic, 'NonOperational', let.effect in let.hidden, 'Hidden', 'Operational')",
+                "shown": "given(values.code, values.decision)"
               },
               "values": {
                 "own": "step:q.equipment-class",
@@ -270,7 +290,7 @@
                   "message": { "en": "The decision type '{shown}' does not map to a strategy type.", "fa": "نوع تصمیم «{shown}» به نوع استراتژی نگاشت نمی‌شود." }
                 },
                 {
-                  "when": "values.consequence in ['Safety','Environmental','Hidden'] and if(isEmpty(values.type), values.other, values.type) in ['RunToFailure','Corrective']",
+                  "when": "values.consequence in ['Safety','Environmental','Hidden'] and given(values.type, values.other) in ['RunToFailure','Corrective']",
                   "message": {
                     "en": "By the RCM decision logic (SAE JA1011) a run-to-failure or corrective strategy is not allowed for the consequence {consequence}.",
                     "fa": "طبق منطق تصمیم RCM (SAE JA1011) برای پیامد {consequence} استراتژی اجرا تا خرابی یا اصلاحی مجاز نیست."
@@ -278,8 +298,8 @@
                 }
               ],
               "compute": {
-                "type": "if(isEmpty(values.type), values.other, values.type)",
-                "hidden": "if(values.consequence == 'Hidden', 'true', 'false')",
+                "type": "given(values.type, values.other)",
+                "hidden": "values.consequence == 'Hidden'",
                 "note": "trim('Applied by ' + text(values.actor) + ' from RCM Decision #' + text(values.id) + ' (approved by ' + text(values.by) + ' on ' + left(text(values.at), 10) + '). ' + text(values.why))",
                 "comment": "'From approved RCM Decision #' + text(values.id)"
               },
@@ -343,25 +363,17 @@
               "as": "nh",
               "handler": "record.create",
               "when": "steps.s.found != 'true'",
-              "parameters": {
-                "recordType": "maintenance.strategy-history",
-                "gate": "fromDecision",
-                "map": { "strategy": "strategy", "action": "action", "status": "to-status", "comment": "comment", "actor": "actor-name" }
-              },
-              "values": {
-                "id": "literal:",
-                "strategy": "step:ns.id",
-                "action": "literal:Created",
-                "status": "literal:Active",
-                "comment": "step:z.comment",
-                "actor": "context:userName"
-              }
+              "recordType": "maintenance.strategy-history",
+              "id": "literal:",
+              "gate": "fromDecision",
+              "values": { "strategy": "step:ns.id", "action": "literal:Created", "status": "literal:Active", "comment": "step:z.comment", "actor": "context:userName" },
+              "map": ["strategy", "action", "comment", { "status": "to-status", "actor": "actor-name" }]
             },
             {
               "as": "sid",
               "handler": "values.compute",
               "values": { "old": "step:s.id", "new": "step:ns.id" },
-              "parameters": { "values": { "id": "if(isEmpty(values.old), values.new, values.old)" } }
+              "parameters": { "values": { "id": "given(values.old, values.new)" } }
             },
             {
               "as": "g",
@@ -377,8 +389,11 @@
               "as": "ng",
               "handler": "record.create",
               "when": "steps.g.found != 'true'",
-              "parameters": { "recordType": "maintenance.strategy-assignment", "gate": "fromDecision", "map": { "strategy": "strategy", "equipment": "equipment" } },
-              "values": { "id": "literal:", "strategy": "step:sid.id", "equipment": "field:equipmentId" }
+              "recordType": "maintenance.strategy-assignment",
+              "id": "literal:",
+              "gate": "fromDecision",
+              "values": { "strategy": "step:sid.id", "equipment": "field:equipmentId" },
+              "map": ["strategy", "equipment"]
             },
             {
               "as": "t",
@@ -394,7 +409,7 @@
               "as": "gid",
               "handler": "values.compute",
               "id": "field:rcmDecisionId",
-              "compute": { "id": "if(isEmpty(values.old), values.new, values.old)", "title": "text(values.name) + ' (from RCM Decision #' + text(values.id) + ')'" },
+              "compute": { "id": "given(values.old, values.new)", "title": "text(values.name) + ' (from RCM Decision #' + text(values.id) + ')'" },
               "values": { "old": "step:g.id", "new": "step:ng.id", "name": "step:t.name" }
             },
             {
@@ -412,72 +427,33 @@
               "as": "pa",
               "handler": "values.compute",
               "values": { "now": "step:p.strategy-assignment", "new": "step:gid.id" },
-              "parameters": { "values": { "id": "if(isEmpty(values.now), values.new, values.now)" } }
+              "parameters": { "values": { "id": "given(values.now, values.new)" } }
             },
             {
               "as": "up",
               "handler": "record.update",
               "when": "steps.p.found == 'true'",
-              "parameters": {
-                "recordType": "work.pm-plan",
-                "gate": "fromDecision",
-                "map": {
-                  "jobPlan": "job-plan",
-                  "trigger": "trigger-type",
-                  "interval": "interval-days",
-                  "meterType": "meter-type",
-                  "meterInterval": "meter-interval",
-                  "assignment": "strategy-assignment"
-                },
-                "permission": "RCMFMEA.Approve"
-              },
-              "values": {
-                "id": "step:p.id",
-                "jobPlan": "step:t.job-plan",
-                "trigger": "step:t.trigger-type",
-                "interval": "step:t.interval-days",
-                "meterType": "step:t.meter-type",
-                "meterInterval": "step:t.meter-interval",
-                "assignment": "step:pa.id"
-              }
+              "recordType": "work.pm-plan",
+              "id": "step:p.id",
+              "gate": "fromDecision",
+              "map": { "use": "plan-fields", "assignment": "strategy-assignment" },
+              "permission": "RCMFMEA.Approve",
+              "values": { "use": "plan-of-the-template", "assignment": "step:pa.id" }
             },
             {
               "as": "np",
               "handler": "record.create",
               "when": "not isEmpty(steps.t.id) and steps.p.found != 'true'",
-              "parameters": {
-                "recordType": "work.pm-plan",
-                "gate": "fromDecision",
-                "map": {
-                  "jobPlan": "job-plan",
-                  "trigger": "trigger-type",
-                  "interval": "interval-days",
-                  "meterType": "meter-type",
-                  "meterInterval": "meter-interval",
-                  "title": "title",
-                  "equipment": "equipment",
-                  "strategy": "strategy",
-                  "assignment": "strategy-assignment"
-                }
-              },
-              "values": {
-                "id": "literal:",
-                "jobPlan": "step:t.job-plan",
-                "trigger": "step:t.trigger-type",
-                "interval": "step:t.interval-days",
-                "meterType": "step:t.meter-type",
-                "meterInterval": "step:t.meter-interval",
-                "title": "step:gid.title",
-                "equipment": "field:equipmentId",
-                "strategy": "step:sid.id",
-                "assignment": "step:gid.id"
-              }
+              "recordType": "work.pm-plan",
+              "id": "literal:",
+              "gate": "fromDecision",
+              "values": { "use": "plan-of-the-template", "title": "step:gid.title", "equipment": "field:equipmentId", "strategy": "step:sid.id", "assignment": "step:gid.id" },
+              "map": ["title", "equipment", "strategy", { "use": "plan-fields", "assignment": "strategy-assignment" }]
             }
           ]
         },
+        "record": ["equipmentClassId", "rcmDecisionId"],
         "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
-          { "name": "rcmDecisionId", "kind": "number", "label": { "en": "RCM decision id", "fa": "شناسه تصمیم RCM" }, "required": true },
           {
             "name": "equipmentId",
             "kind": "select",
@@ -494,8 +470,8 @@
         "title": { "en": "RCM decisions of a class, as stored", "fa": "تصمیم‌های RCM یک کلاس، چنان‌که ذخیره شده" },
         "permission": "RCMFMEA.View",
         "fields": [
-          "decision-type",
-          "consequence-category",
+          "decisionType",
+          "consequenceCategory",
           "state",
           { "name": "analysis", "hidden": true },
           { "name": "item", "hidden": true },
@@ -507,45 +483,9 @@
         "lookups": [
           { "name": "rcmRevision", "field": "analysis", "label": "revision", "columns": { "rcmState": "state" } },
           { "name": "strategyTypeName", "field": "strategy-type", "label": "name", "permission": "RCMFMEA.View" },
-          { "name": "pmTemplateName", "field": "pm-template", "label": "Name" }
+          { "name": "pmTemplateName", "field": "pm-template", "label": "name" }
         ],
-        "as": { "rcmDecisionId": "id", "decisionType": "decision-type", "consequenceCategory": "consequence-category", "fmeaItemId": "item" }
-      },
-      "rcm-item-modes": {
-        "title": { "en": "Failure mode of each FMEA item of a class", "fa": "حالت خرابی هر ردیف FMEA یک کلاس" },
-        "permission": "RCMFMEA.View",
-        "recordType": "reliability.fmea-item",
-        "fields": ["id", { "name": "failure-mode", "hidden": true }],
-        "where": { "analysis.equipment-class": "param:id" },
-        "sort": ["id"],
-        "lookups": [{ "name": "failureModeName", "field": "failure-mode", "label": "name", "permission": "RCMFMEA.View" }]
-      },
-      "rcm-fmea-decisions": {
-        "title": { "fa": "تصمیم‌های RCM یک کلاس تجهیز", "en": "RCM decisions of an equipment class" },
-        "permission": "RCMFMEA.View",
-        "source": "rcm-decision-rows",
-        "args": { "id": "param:id" },
-        "stages": [
-          {
-            "join": {
-              "source": "rcm-item-modes",
-              "args": { "id": "param:id" },
-              "match": { "fmeaItemId": "id" },
-              "columns": { "failureModeName": "failureModeName" },
-              "default": ""
-            }
-          },
-          {
-            "compute": { "status": "upper(row.state)", "rcmStatus": "if(row.rcmState == 'draft', 'DRAFT', if(row.rcmState == 'under-review', 'UNDER_REVIEW', upper(row.rcmState)))" }
-          },
-          {
-            "texts": {
-              "decisionTypeText": { "of": "decisionType", "texts": "reliability.rcm-decision.decision-type" },
-              "consequenceText": { "of": "consequenceCategory", "texts": "reliability.rcm-decision.consequence-category" },
-              "statusText": { "of": "state", "texts": "reliability.rcm-decision.state" }
-            }
-          }
-        ]
+        "as": { "rcmDecisionId": "id", "fmeaItemId": "item" }
       },
       "rcm-equipment-options": {
         "title": { "en": "RCM equipment choices", "fa": "گزینه‌های تجهیز" },

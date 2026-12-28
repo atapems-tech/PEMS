@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "ContractDisciplineReview",
         "table": { "name": "ContractDisciplineReviews", "key": "ContractDisciplineReviewId" },
-        "same": ["contract", "is-required", "reviewer", "decision", "comment", "review-date"],
         "columns": { "discipline": "DisciplineRole" },
         "write": true,
         "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": null }
@@ -24,8 +23,18 @@
       { "slug": "contract", "type": "lookup", "target": "supply.contract", "required": true },
       { "slug": "discipline", "title": { "en": "Discipline", "fa": "رشته" }, "required": true, "maxLength": 100 },
       { "slug": "is-required", "type": "bool", "title": { "en": "Required", "fa": "الزامی" }, "default": true },
-      { "slug": "reviewer", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
-      { "slug": "decision", "maxLength": 30, "default": "Pending" },
+      { "slug": "reviewer", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
+      {
+        "slug": "decision",
+        "maxLength": 30,
+        "default": "Pending",
+        "choices": [
+          { "slug": "pending", "value": "Pending", "title": { "en": "Pending", "fa": "در انتظار" } },
+          { "slug": "approved", "value": "Approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
+          { "slug": "rejected", "value": "Rejected", "title": { "en": "Rejected", "fa": "ردشده" } },
+          { "slug": "returned-for-revision", "value": "ReturnedForRevision", "title": { "en": "Returned for revision", "fa": "برگشت برای اصلاح" } }
+        ]
+      },
       { "slug": "comment", "title": { "en": "Comment", "fa": "توضیح" }, "multiline": true },
       { "slug": "review-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" } }
     ],
@@ -60,10 +69,10 @@
         "rows": {
           "title": { "en": "Contract: Discipline reviews", "fa": "قرارداد: بازبینی‌های رشته‌ای" },
           "permission": "Contracts.View",
-          "fields": ["discipline", "is-required", "decision", "comment", "review-date", { "name": "reviewer", "hidden": true }],
+          "fields": ["discipline", "isRequired", "decision", "comment", "reviewDate", { "name": "reviewer", "hidden": true }],
           "where": { "contract": "param:id" },
-          "lookups": { "reviewerName": "reviewer.{FirstName} {LastName}" },
-          "as": { "disciplineRole": "discipline", "isRequired": "is-required", "reviewDate": "review-date" }
+          "lookups": { "reviewerName": "reviewer.{first-name} {last-name}" },
+          "as": { "disciplineRole": "discipline" }
         }
       }
     }

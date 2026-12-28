@@ -5,11 +5,8 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// پیاده‌سازی واقعی آپلود روی FTP Server طبق بخش ۵.۲ سند، با تنظیمات از appsettings.json
-/// (کلید "Ftp") - Host/Username/Password باید توسط کاربر برای محیط واقعی پر شوند؛ در این نسخه
-/// خالی هستند (نمی‌توان سرور FTP واقعی حدس زد).
-/// </summary>
+/// <summary>پیاده‌سازی واقعی آپلود روی FTP Server طبق بخش ۵.۲ سند، با تنظیمات از appsettings.json (کلید "Ftp") - Host/Username/Password باید توسط کاربر برای
+/// محیط واقعی پر شوند؛ در این نسخه خالی هستند (نمی‌توان سرور FTP واقعی حدس زد).</summary>
 public class FtpUploadService : IFtpUploadService
 {
     private readonly string _host;
@@ -35,7 +32,8 @@ public class FtpUploadService : IFtpUploadService
     {
         if (!IsConfigured)
             throw new InvalidOperationException(
-                T("نشانی و نام کاربری سرور FTP تنظیم نشده است؛ ابتدا آن‌ها را در تنظیمات (Ftp:Host و Ftp:Username) پر کنید.", "The address and user name of the FTP server are not set; fill in the settings Ftp:Host and Ftp:Username first."));
+                T("نشانی و نام کاربری سرور FTP تنظیم نشده است؛ ابتدا آن‌ها را در تنظیمات (Ftp:Host و Ftp:Username) پر کنید.",
+                    "The address and user name of the FTP server are not set; fill in the settings Ftp:Host and Ftp:Username first."));
 
         using var client = new AsyncFtpClient(_host, _username, _password, _port);
 

@@ -65,9 +65,9 @@ public sealed class SideModelInputsTests
     [Fact]
     public void A_link_list_with_a_target_shows_the_names_and_keeps_its_maximum()
     {
-        var links = AdoptedLinks.Parse(JsonNode.Parse("""{ "links": "Member", "key": "GroupId", "value": "PersonId", "target": "entity:Person", "targetLabel": "Name", "max": 2 }"""));
+        var links = AdoptedLinks.Parse(JsonNode.Parse("""{ "links": "Member", "key": "GroupId", "value": "PersonId", "target": "shop.person", "targetLabel": "name", "max": 2 }"""));
         Assert.NotNull(links);
-        Assert.Equal(("entity:Person", "Name", 2), (links.Target, links.TargetLabel, links.Max));
+        Assert.Equal(("shop.person", "name", 2), (links.Target, links.TargetLabel, links.Max));
         var rows = new List<Dictionary<string, object?>> { new() { ["people"] = "4,2,9" }, new() { ["people"] = null } };
         RecordLinkTargets.Fill(links, "people", "names", rows, new Dictionary<int, string?> { [2] = "Ana", [4] = "Ben" });
         Assert.Equal("#9, Ana, Ben", rows[0]["names"]);
@@ -85,14 +85,14 @@ public sealed class SideModelInputsTests
     }
 
     [Theory]
-    [InlineData("EmployeeId.Position", true)]
-    [InlineData("Employee.Position", false)]
-    [InlineData("EmployeeId.Unit.Name", false)]
-    [InlineData("EmployeeId.", false)]
+    [InlineData("employee-id.position", true)]
+    [InlineData("EmployeeId.Position", false)]
+    [InlineData("employee-id.unit.name", false)]
+    [InlineData("employee-id.", false)]
     public void A_label_may_follow_one_key_of_the_target(string name, bool path)
     {
         Assert.Equal(path, RecordLookups.IsPath(name));
-        Assert.Equal("{FullName}", RecordLookups.WithoutPaths("{FullName} {EmployeeId.Position}").Trim());
+        Assert.Equal("{full-name}", RecordLookups.WithoutPaths("{full-name} {employee-id.position}").Trim());
     }
 
     [Fact]

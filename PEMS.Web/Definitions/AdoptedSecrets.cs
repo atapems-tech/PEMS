@@ -6,24 +6,23 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1398: no model adopts a secret column (<see cref="SecretColumns"/>), whatever its definition says: not as a field, a system column, the key, a value map, a reference, nor in a side row or
-/// a link list. Asked twice: when a definition is checked, so it is not published, and when the table of a model is registered at start, so a stored one is not read.
-/// </summary>
+/// <summary>No model adopts a secret column (<see cref="SecretColumns"/>), whatever its definition says: not as a field, a system column, the key, a value map,
+/// a reference, nor in a side row or a link list. Asked twice: when a definition is checked, so it is not published, and when the table of a model is
+/// registered at start, so a stored one is not read.</summary>
 public static class AdoptedSecrets
 {
     /// <summary>The definition check; nothing without the database <paramref name="model"/> (a check outside the application).</summary>
     public static void Check(JsonNode? adopt, EntityCatalog catalog, IModel? model, List<DefinitionFieldError> errors)
     {
         if (model is null || ModelAdoption.Parse(adopt) is not { } parsed || Of(parsed, catalog, model) is not { Count: > 0 } found) return;
-        var names = string.Join(", ", found);
-        errors.Add(new("/adopt", "secret-column", "Def_Err_Type", $"A model cannot adopt a secret column: {names}.", $"مدل نمی‌تواند ستونِ محرمانه را بپذیرد: {names}."));
+        errors.Add(DefinitionFieldError.Told("/adopt", "secret-column", "Def_Err_Type", InBoth("model.secretColumnNotAdopted", string.Join(", ", found))));
     }
 
     /// <summary>The secret columns an adoption names, as <c>table.column</c>.</summary>
     public static IReadOnlyList<string> Of(ModelAdoption adopt, EntityCatalog catalog, IModel model)
     {
-        string?[] own = [.. adopt.Columns.Values, .. adopt.System.Values, .. adopt.Values.Values.Select(v => v.Column), .. adopt.References.Values.SelectMany(r => new[] { r.Id, r.Type })];
+        string?[] own = [.. adopt.Columns.Values, .. adopt.System.Values, .. adopt.Values.Values.Select(v => v.Column),
+            .. adopt.References.Values.SelectMany(r => new[] { r.Id, r.Type })];
         var found = adopt.Store is { } store
             ? Plain(model, store.Schema, store.Name, [.. own, store.Key]).Concat(store.Base is { } b ? Plain(model, b.Schema, b.Name, [.. own, b.Key]) : [])
             : Mapped(catalog.Get(adopt.Entity) is { } entity ? model.FindEntityType(entity.ClrType) : null, own);
@@ -34,13 +33,14 @@ public static class AdoptedSecrets
         return found.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
-    /// <summary>Whether the property or column <paramref name="name"/> of the adopted table is a secret one: the audit log shows that it changed, never a value.</summary>
+    /// <summary>Whether the property or column <paramref name="name"/> of the adopted table is a secret one: the audit log shows that it changed, never a
+    /// value.</summary>
     public static bool Has(ModelAdoption? adopt, IModel? model, string name)
         => adopt is not null && model is not null && (adopt.Store is { } store
             ? Plain(model, store.Schema, store.Name, [name]).Concat(store.Base is { } b ? Plain(model, b.Schema, b.Name, [name]) : [])
             : Mapped(model.GetEntityTypes().FirstOrDefault(t => t.ClrType.Name == adopt.Entity), [name])).Any();
 
-    /// <summary>Every table an adoption reads or writes: its own, its base, its side rows and its link lists. An entity is resolved by <paramref name="model"/>; without it only named tables are told.</summary>
+    /// <summary>Every table an adoption reads or writes: its own, its base, its side rows and its link lists.</summary>
     public static IEnumerable<(string? Schema, string Table)> Tables(ModelAdoption adopt, EntityCatalog catalog, IModel? model)
     {
         var found = adopt.Store is { } store ? new List<(string?, string)> { (store.Schema, store.Name) }
@@ -51,12 +51,14 @@ public static class AdoptedSecrets
         return found;
 
         IEnumerable<(string?, string)> Of(Type? type) => type is null ? [] : Mapping(model?.FindEntityType(type));
-        IEnumerable<(string?, string)> Named(string entity) => Mapping(model?.GetEntityTypes().FirstOrDefault(t => t.ClrType.Name == entity && t.GetTableName() is not null));
+        IEnumerable<(string?, string)> Named(string entity)
+            => Mapping(model?.GetEntityTypes().FirstOrDefault(t => t.ClrType.Name == entity && t.GetTableName() is not null));
         static IEnumerable<(string?, string)> Mapping(IEntityType? type) => type?.GetTableName() is { } table ? [(type.GetSchema(), table)] : [];
     }
 
     private static IEnumerable<string> Side(IModel model, string? table, string entity, string?[] names)
-        => table is not null ? Plain(model, "dbo", table, names) : Mapped(model.GetEntityTypes().FirstOrDefault(t => t.ClrType.Name == entity && t.GetTableName() is not null), names);
+        => table is not null ? Plain(model, "dbo", table, names)
+            : Mapped(model.GetEntityTypes().FirstOrDefault(t => t.ClrType.Name == entity && t.GetTableName() is not null), names);
 
     private static IEnumerable<string> Plain(IModel model, string schema, string table, string?[] names)
         => names.OfType<string>().Where(n => SecretColumns.Contains(model, schema, table, n)).Select(n => $"{table}.{n}");

@@ -15,7 +15,7 @@
                 {
                   "exceptActor": true,
                   "kind": "notify",
-                  "link": "/Task/Details/{id}",
+                  "link": "/p/task-details?id={id}",
                   "text": {
                     "en": "{title}",
                     "fa": "{title}"
@@ -38,15 +38,6 @@
                 "related-type": "Meeting",
                 "reporter": "$employee"
               },
-              "deny": [
-                {
-                  "message": {
-                    "en": "Title is required.",
-                    "fa": "عنوان الزامی است."
-                  },
-                  "when": "isEmpty(trim(values.title))"
-                }
-              ],
               "map": {
                 "assignedToEmployeeId": "assigned-to",
                 "description": "description",
@@ -62,7 +53,7 @@
           }
         ]
       },
-      "redirect": "/Meeting/Details/{relatedId}",
+      "redirect": "/p/meeting-details?id={relatedId}",
       "success": {
         "en": "The action item was added.",
         "fa": "اقدام افزوده شد."
@@ -83,7 +74,7 @@
                 {
                   "exceptActor": true,
                   "kind": "notify",
-                  "link": "/Task/Details/{id}",
+                  "link": "/p/task-details?id={id}",
                   "text": {
                     "en": "{title}",
                     "fa": "{title}"
@@ -105,15 +96,6 @@
                 "assigned-by-user": "$userId",
                 "reporter": "$employee"
               },
-              "deny": [
-                {
-                  "message": {
-                    "en": "Title is required.",
-                    "fa": "عنوان الزامی است."
-                  },
-                  "when": "isEmpty(trim(values.title))"
-                }
-              ],
               "gate": "create-personal",
               "map": {
                 "assignedToEmployeeId": "assigned-to",
@@ -189,6 +171,7 @@
       "parameters": {
         "steps": [
           {
+            "as": "move",
             "handler": "workflow.transition",
             "parameters": {
               "recordType": "tasks.item",
@@ -201,6 +184,7 @@
             "values": {
               "comment": "field:completionNote",
               "id": "field:taskItemId",
+              "status": "field:status",
               "transition": "field:status"
             }
           }
@@ -229,55 +213,30 @@
         },
         "computed": [
           {
-            "expression": "coalesce(row.statusName, row.status)",
-            "name": "statusText",
-            "texts": {
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "لغوشده"
-              },
-              "completed": {
-                "en": "Completed",
-                "fa": "تکمیل‌شده"
-              },
-              "in-progress": {
-                "en": "In progress",
-                "fa": "در حال انجام"
-              },
-              "open": {
-                "en": "Open",
-                "fa": "باز"
-              }
-            }
+            "expression": "row.status",
+            "name": "statusWord",
+            "texts": "tasks.item.status"
+          },
+          {
+            "expression": "coalesce(row.statusName, row.statusWord)",
+            "name": "statusText"
           },
           {
             "expression": "row.priority",
             "name": "priorityText",
-            "texts": {
-              "High": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "Low": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "Normal": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "Urgent": {
-                "en": "Urgent",
-                "fa": "فوری"
-              }
-            }
+            "texts": "tasks.item.priority"
           },
           {
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'",
+            "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
-            "expression": "isEmpty(row['related-type']) ? null : row['related-type'] + ' #' + text(row['related-id'])",
+            "expression": "row['related-type']",
+            "name": "relatedName",
+            "texts": "tasks.item.related-type"
+          },
+          {
+            "expression": "if(isEmpty(row['related-type']), null, row.relatedName + ' #' + text(row['related-id']))",
             "name": "relatedText"
           },
           {
@@ -285,7 +244,7 @@
             "name": "canTransition"
           },
           {
-            "expression": "row.canTransition == true && row['work-space'] == null",
+            "expression": "row.canTransition == true and row['work-space'] == null",
             "name": "canMove"
           }
         ],
@@ -310,7 +269,7 @@
         "lookups": [
           {
             "field": "assigned-to",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "assigneeName"
           },
           {
@@ -355,16 +314,7 @@
           {
             "expression": "row.roleCode",
             "name": "roleLabel",
-            "texts": {
-              "Lead": {
-                "en": "Lead",
-                "fa": "سرپرست"
-              },
-              "Member": {
-                "en": "Member",
-                "fa": "عضو"
-              }
-            }
+            "texts": "tasks.member.role"
           }
         ],
         "fields": [
@@ -375,18 +325,18 @@
         "lookups": [
           {
             "columns": {
-              "employeeActive": "IsActive"
+              "employeeActive": "is-active"
             },
             "field": "employee",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "name"
           }
         ],
         "recordType": "tasks.member",
         "sort": [
           "-is-active",
-          "employee.FirstName",
-          "employee.LastName"
+          "employee.first-name",
+          "employee.last-name"
         ],
         "where": {
           "work-space": "param:id"
@@ -467,7 +417,7 @@
         "lookups": [
           {
             "field": "owner-department",
-            "label": "Name",
+            "label": "name",
             "name": "department"
           }
         ],
@@ -497,20 +447,7 @@
           {
             "expression": "row.categoryCode",
             "name": "categoryLabel",
-            "texts": {
-              "Done": {
-                "en": "Done",
-                "fa": "انجام‌شده"
-              },
-              "InProgress": {
-                "en": "In progress",
-                "fa": "در حال انجام"
-              },
-              "ToDo": {
-                "en": "To do",
-                "fa": "برای انجام"
-              }
-            }
+            "texts": "tasks.status.category"
           }
         ],
         "fields": [
@@ -625,48 +562,18 @@
             }
           },
           {
-            "expression": "coalesce(row.statusName, row.status)",
-            "name": "statusText",
-            "texts": {
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "لغوشده"
-              },
-              "completed": {
-                "en": "Completed",
-                "fa": "تکمیل‌شده"
-              },
-              "in-progress": {
-                "en": "In progress",
-                "fa": "در حال انجام"
-              },
-              "open": {
-                "en": "Open",
-                "fa": "باز"
-              }
-            }
+            "expression": "row.status",
+            "name": "statusWord",
+            "texts": "tasks.item.status"
+          },
+          {
+            "expression": "coalesce(row.statusName, row.statusWord)",
+            "name": "statusText"
           },
           {
             "expression": "row.priority",
             "name": "priorityText",
-            "texts": {
-              "High": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "Low": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "Normal": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "Urgent": {
-                "en": "Urgent",
-                "fa": "فوری"
-              }
-            }
+            "texts": "tasks.item.priority"
           },
           {
             "expression": "coalesce(row.assigneeName, '@unassigned')",
@@ -679,7 +586,7 @@
             }
           },
           {
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'",
+            "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
@@ -730,7 +637,7 @@
           },
           {
             "field": "assigned-to",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "assigneeName"
           }
         ],
@@ -790,19 +697,17 @@
       "key": "task-assignee-options-opts",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Employee",
         "field": "assigned-to",
-        "label": "{FirstName} {LastName}",
+        "label": "{first-name} {last-name}",
         "model": "tasks.item",
-        "orderBy": [
-          "FirstName",
-          "LastName"
+        "order": [
+          "first-name",
+          "last-name"
         ],
-        "value": "EmployeeId"
+        "recordType": "organization.employee"
       },
       "permission": "Task.Create",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -880,48 +785,18 @@
             "name": "keyText"
           },
           {
-            "expression": "coalesce(row.statusName, row.status)",
-            "name": "statusText",
-            "texts": {
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "لغوشده"
-              },
-              "completed": {
-                "en": "Completed",
-                "fa": "تکمیل‌شده"
-              },
-              "in-progress": {
-                "en": "In progress",
-                "fa": "در حال انجام"
-              },
-              "open": {
-                "en": "Open",
-                "fa": "باز"
-              }
-            }
+            "expression": "row.status",
+            "name": "statusWord",
+            "texts": "tasks.item.status"
+          },
+          {
+            "expression": "coalesce(row.statusName, row.statusWord)",
+            "name": "statusText"
           },
           {
             "expression": "row.priority",
             "name": "priorityText",
-            "texts": {
-              "High": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "Low": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "Normal": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "Urgent": {
-                "en": "Urgent",
-                "fa": "فوری"
-              }
-            }
+            "texts": "tasks.item.priority"
           },
           {
             "expression": "coalesce(row.assigneeName, '@unassigned')",
@@ -934,7 +809,7 @@
             }
           },
           {
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'",
+            "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
@@ -1003,7 +878,7 @@
           },
           {
             "field": "assigned-to",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "assigneeName"
           },
           {
@@ -1059,23 +934,10 @@
           {
             "expression": "row.stateCode",
             "name": "stateLabel",
-            "texts": {
-              "active": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "closed": {
-                "en": "Closed",
-                "fa": "بسته"
-              },
-              "future": {
-                "en": "Planned",
-                "fa": "برنامه‌ریزی‌شده"
-              }
-            }
+            "texts": "tasks.sprint.status"
           },
           {
-            "expression": "trim(coalesce(left(text(row['start-date']), 10), '') + (row['start-date'] != null or row['end-date'] != null ? ' - ' : '') + coalesce(left(text(row['end-date']), 10), ''))",
+            "expression": "trim(coalesce(left(text(row['start-date']), 10), '') + if(row['start-date'] != null or row['end-date'] != null, ' - ', '') + coalesce(left(text(row['end-date']), 10), ''))",
             "name": "period"
           },
           {
@@ -1180,11 +1042,11 @@
             }
           },
           {
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.statusCategory != 'Done'",
+            "expression": "row['due-date'] < today() and row['is-active'] == true and row.statusCategory != 'Done'",
             "name": "late"
           },
           {
-            "expression": "row.late == true ? '@overdue' : ''",
+            "expression": "if(row.late == true, '@overdue', '')",
             "name": "lateWord",
             "texts": {
               "@overdue": {
@@ -1194,37 +1056,24 @@
             }
           },
           {
-            "expression": "row.who + (row['story-points'] != null ? ' - ' + text(row['story-points']) : '') + (row['due-date'] != null ? ' - ' + left(text(row['due-date']), 10) + (row.late == true ? ' (' + row.lateWord + ')' : '') : '')",
+            "expression": "if(row['due-date'] == null, '', ' - ' + left(text(row['due-date']), 10) + if(row.late == true, ' (' + row.lateWord + ')', ''))",
+            "name": "cardDue"
+          },
+          {
+            "expression": "row.who + if(row['story-points'] != null, ' - ' + text(row['story-points']), '') + row.cardDue",
             "name": "cardSubtitle"
           },
           {
             "expression": "row.priority",
             "name": "badgeText",
-            "texts": {
-              "High": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "Low": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "Normal": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "Urgent": {
-                "en": "Urgent",
-                "fa": "فوری"
-              }
-            }
+            "texts": "tasks.item.priority"
           },
           {
             "gate": "transition",
             "name": "canTransition"
           },
           {
-            "expression": "row.canTransition == true ? coalesce(row.targets, '') : ''",
+            "expression": "if(row.canTransition == true, coalesce(row.targets, ''), '')",
             "name": "allowedTargets"
           }
         ],
@@ -1262,7 +1111,7 @@
         "lookups": [
           {
             "field": "assigned-to",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "assigneeName"
           },
           {
@@ -1316,7 +1165,7 @@
         },
         "computed": [
           {
-            "expression": "row.category == 'Done' ? 'success' : row.category == 'InProgress' ? 'info' : 'neutral'",
+            "expression": "if(row.category == 'Done', 'success', row.category == 'InProgress', 'info', 'neutral')",
             "name": "toneText"
           }
         ],
@@ -1362,7 +1211,11 @@
             "name": "canCreate"
           },
           {
-            "expression": "row.sprintName == null ? '@none' : row.sprintName + ' - ' + coalesce(left(text(row.sprintStart), 10), '') + ' - ' + coalesce(left(text(row.sprintEnd), 10), '') + (isEmpty(row.sprintGoal) ? '' : ' - ' + row.sprintGoal)",
+            "expression": "' - ' + coalesce(left(text(row.sprintStart), 10), '') + ' - ' + coalesce(left(text(row.sprintEnd), 10), '')",
+            "name": "sprintDates"
+          },
+          {
+            "expression": "if(row.sprintName == null, '@none', row.sprintName + row.sprintDates + if(isEmpty(row.sprintGoal), '', ' - ' + row.sprintGoal))",
             "name": "sprintLine",
             "texts": {
               "@none": {
@@ -1451,7 +1304,7 @@
         },
         "computed": [
           {
-            "expression": "row['is-deleted'] == true ? '@deleted' : row.body",
+            "expression": "if(row['is-deleted'] == true, '@deleted', row.body)",
             "name": "bodyShown",
             "texts": {
               "@deleted": {
@@ -1504,55 +1357,30 @@
         },
         "computed": [
           {
-            "expression": "coalesce(row.statusName, row.status)",
-            "name": "statusText",
-            "texts": {
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "لغوشده"
-              },
-              "completed": {
-                "en": "Completed",
-                "fa": "تکمیل‌شده"
-              },
-              "in-progress": {
-                "en": "In progress",
-                "fa": "در حال انجام"
-              },
-              "open": {
-                "en": "Open",
-                "fa": "باز"
-              }
-            }
+            "expression": "row.status",
+            "name": "statusWord",
+            "texts": "tasks.item.status"
+          },
+          {
+            "expression": "coalesce(row.statusName, row.statusWord)",
+            "name": "statusText"
           },
           {
             "expression": "row.priority",
             "name": "priorityText",
-            "texts": {
-              "High": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "Low": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "Normal": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "Urgent": {
-                "en": "Urgent",
-                "fa": "فوری"
-              }
-            }
+            "texts": "tasks.item.priority"
           },
           {
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'",
+            "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
-            "expression": "isEmpty(row['related-type']) ? null : row['related-type'] + ' #' + text(row['related-id'])",
+            "expression": "row['related-type']",
+            "name": "relatedName",
+            "texts": "tasks.item.related-type"
+          },
+          {
+            "expression": "if(isEmpty(row['related-type']), null, row.relatedName + ' #' + text(row['related-id']))",
             "name": "relatedText"
           },
           {
@@ -1560,7 +1388,7 @@
             "name": "canTransition"
           },
           {
-            "expression": "row.canTransition == true && row['work-space'] == null",
+            "expression": "row.canTransition == true and row['work-space'] == null",
             "name": "canMove"
           }
         ],
@@ -1585,7 +1413,7 @@
         "lookups": [
           {
             "field": "assigned-to",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "assigneeName"
           },
           {
@@ -1652,33 +1480,20 @@
             "name": "keyText"
           },
           {
-            "expression": "coalesce(row.statusName, row.status)",
-            "name": "statusText",
-            "texts": {
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "لغوشده"
-              },
-              "completed": {
-                "en": "Completed",
-                "fa": "تکمیل‌شده"
-              },
-              "in-progress": {
-                "en": "In progress",
-                "fa": "در حال انجام"
-              },
-              "open": {
-                "en": "Open",
-                "fa": "باز"
-              }
-            }
+            "expression": "row.status",
+            "name": "statusWord",
+            "texts": "tasks.item.status"
           },
           {
-            "expression": "coalesce(row.statusCat, row.status == 'in-progress' ? 'InProgress' : row.status == 'completed' || row.status == 'cancelled' ? 'Done' : 'ToDo')",
+            "expression": "coalesce(row.statusName, row.statusWord)",
+            "name": "statusText"
+          },
+          {
+            "expression": "coalesce(row.statusCat, if(row.status == 'in-progress', 'InProgress', row.status == 'completed' or row.status == 'cancelled', 'Done', 'ToDo'))",
             "name": "statusCategory"
           },
           {
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'",
+            "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
@@ -1688,24 +1503,7 @@
           {
             "expression": "row.priority",
             "name": "priorityText",
-            "texts": {
-              "High": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "Low": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "Normal": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "Urgent": {
-                "en": "Urgent",
-                "fa": "فوری"
-              }
-            }
+            "texts": "tasks.item.priority"
           },
           {
             "expression": "coalesce(row.sprintName, '@backlog')",
@@ -1728,11 +1526,16 @@
             }
           },
           {
-            "expression": "isEmpty(row['related-type']) ? null : row['related-type'] + ' #' + text(row['related-id'])",
+            "expression": "row['related-type']",
+            "name": "relatedName",
+            "texts": "tasks.item.related-type"
+          },
+          {
+            "expression": "if(isEmpty(row['related-type']), null, row.relatedName + ' #' + text(row['related-id']))",
             "name": "relatedText"
           },
           {
-            "expression": "row['related-type'] == 'Letter' ? '/Letter/Details/' + text(row['related-id']) : row['related-type'] == 'Meeting' ? '/p/meeting-details?id=' + text(row['related-id']) : null",
+            "expression": "if(row['related-type'] == 'Letter', '/p/letter-details?id=' + text(row['related-id']), row['related-type'] == 'Meeting', '/p/meeting-details?id=' + text(row['related-id']))",
             "name": "relatedLink"
           },
           {
@@ -1740,11 +1543,11 @@
             "name": "isLegacy"
           },
           {
-            "expression": "row.watching > 0 ? 'false' : 'true'",
+            "expression": "if(row.watching > 0, 'false', 'true')",
             "name": "watchNext"
           },
           {
-            "expression": "row['is-active'] == true ? 'true' : 'false'",
+            "expression": "if(row['is-active'] == true, 'true', 'false')",
             "name": "archiveNext"
           },
           {
@@ -1764,11 +1567,11 @@
             "name": "canArchive"
           },
           {
-            "expression": "row.canEdit == true && row.subtaskIds != null && row.parent == null && row['work-space'] != null",
+            "expression": "row.canEdit == true and row.subtaskIds != null and row.parent == null and row['work-space'] != null",
             "name": "canCreateSubtask"
           },
           {
-            "expression": "row['work-space'] == null ? 'tm-transition-legacy' : 'tm-transition-item'",
+            "expression": "if(row['work-space'] == null, 'tm-transition-legacy', 'tm-transition-item')",
             "name": "transitionForm"
           },
           {
@@ -1860,12 +1663,12 @@
           },
           {
             "field": "assigned-to",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "assigneeName"
           },
           {
             "field": "reporter",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "reporterName"
           }
         ],
@@ -1935,11 +1738,11 @@
             }
           },
           {
-            "expression": "row.visible ? coalesce(row.otherKey, '#' + text(row.other)) : null",
+            "expression": "if(row.visible, coalesce(row.otherKey, '#' + text(row.other)), null)",
             "name": "keyShown"
           },
           {
-            "expression": "row.visible ? row.otherTitle0 : '@restricted'",
+            "expression": "if(row.visible, row.otherTitle0, '@restricted')",
             "name": "titleShown",
             "texts": {
               "@restricted": {
@@ -1949,25 +1752,12 @@
             }
           },
           {
-            "expression": "row.visible ? (row.otherStatus0 == 'in-progress' ? 'InProgress' : row.otherStatus0 == 'completed' || row.otherStatus0 == 'cancelled' ? 'Done' : 'ToDo') : null",
+            "expression": "if(row.visible, pick(row.otherStatus0, 'in-progress', 'InProgress', 'completed', 'Done', 'cancelled', 'Done', 'ToDo'), null)",
             "name": "statusShown",
-            "texts": {
-              "Done": {
-                "en": "Done",
-                "fa": "انجام‌شده"
-              },
-              "InProgress": {
-                "en": "In progress",
-                "fa": "در حال انجام"
-              },
-              "ToDo": {
-                "en": "To do",
-                "fa": "برای انجام"
-              }
-            }
+            "texts": "tasks.status.category"
           },
           {
-            "expression": "row.visible ? row.other : 0",
+            "expression": "if(row.visible, row.other, 0)",
             "name": "otherIdShown"
           },
           {
@@ -2098,7 +1888,7 @@
         "lookups": [
           {
             "field": "owner-department",
-            "label": "Name",
+            "label": "name",
             "name": "ownerDepartment"
           }
         ],
@@ -2123,13 +1913,13 @@
             },
             {
               "exists": {
-                "employee": "EmployeeId",
-                "entity": "Employee",
+                "employee": "id",
                 "match": {
-                  "DepartmentId": "owner-department"
+                  "department": "owner-department"
                 },
+                "model": "organization.employee",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               }
             }
@@ -2166,85 +1956,6 @@
         }
       },
       "provider": "record-aggregate",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/task-overdue-count": {
-      "key": "task-overdue-count",
-      "kind": "data-source",
-      "parameters": {
-        "allRows": true,
-        "measures": [
-          {
-            "fn": "count",
-            "name": "count"
-          }
-        ],
-        "recordType": "tasks.item",
-        "where": {
-          "assigned-to": "param:employee",
-          "due-date": {
-            "lt": "$now"
-          },
-          "status": {
-            "notIn": [
-              "completed",
-              "cancelled"
-            ]
-          }
-        }
-      },
-      "permission": "Task.View",
-      "provider": "record-aggregate",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/task-related-items": {
-      "key": "task-related-items",
-      "kind": "data-source",
-      "parameters": {
-        "allRows": true,
-        "as": {
-          "assignedTo": "assigneeName",
-          "dueDate": "due-date",
-          "isOverdue": "overdue"
-        },
-        "computed": [
-          {
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row.status != 'completed' && row.status != 'cancelled'",
-            "name": "overdue"
-          }
-        ],
-        "fields": [
-          "title",
-          "assigned-to",
-          "due-date",
-          "priority",
-          "status",
-          "is-active",
-          {
-            "hidden": true,
-            "name": "created-at"
-          }
-        ],
-        "lookups": [
-          {
-            "field": "assigned-to",
-            "label": "{FirstName} {LastName}",
-            "name": "assigneeName"
-          }
-        ],
-        "recordType": "tasks.item",
-        "sort": [
-          "-created-at"
-        ],
-        "where": {
-          "is-active": true,
-          "related-id": "param:relatedId",
-          "related-type": "param:relatedType"
-        }
-      },
-      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -2305,48 +2016,18 @@
             }
           },
           {
-            "expression": "coalesce(row.statusName, row.status)",
-            "name": "statusText",
-            "texts": {
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "لغوشده"
-              },
-              "completed": {
-                "en": "Completed",
-                "fa": "تکمیل‌شده"
-              },
-              "in-progress": {
-                "en": "In progress",
-                "fa": "در حال انجام"
-              },
-              "open": {
-                "en": "Open",
-                "fa": "باز"
-              }
-            }
+            "expression": "row.status",
+            "name": "statusWord",
+            "texts": "tasks.item.status"
+          },
+          {
+            "expression": "coalesce(row.statusName, row.statusWord)",
+            "name": "statusText"
           },
           {
             "expression": "row.priority",
             "name": "priorityText",
-            "texts": {
-              "High": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "Low": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "Normal": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "Urgent": {
-                "en": "Urgent",
-                "fa": "فوری"
-              }
-            }
+            "texts": "tasks.item.priority"
           },
           {
             "expression": "coalesce(row.assigneeName, '@unassigned')",
@@ -2359,7 +2040,7 @@
             }
           },
           {
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'",
+            "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
@@ -2409,7 +2090,7 @@
           },
           {
             "field": "assigned-to",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "assigneeName"
           }
         ],
@@ -2450,7 +2131,6 @@
           "name": "assignedToEmployeeId",
           "optionsFrom": "task-assignee-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2476,7 +2156,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2502,7 +2181,6 @@
           "multiple": false,
           "name": "dueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2527,38 +2205,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "priority",
-          "options": [
-            {
-              "label": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "value": "Low"
-            },
-            {
-              "label": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "value": "Normal"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Urgent",
-                "fa": "فوری"
-              },
-              "value": "Urgent"
-            }
-          ],
+          "optionsFrom": "tasks.item.priority.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2584,7 +2232,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2630,7 +2277,6 @@
           "name": "assignedToEmployeeId",
           "optionsFrom": "task-assignee-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2656,7 +2302,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2682,7 +2327,6 @@
           "multiple": false,
           "name": "dueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2707,38 +2351,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "priority",
-          "options": [
-            {
-              "label": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "value": "Low"
-            },
-            {
-              "label": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "value": "Normal"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Urgent",
-                "fa": "فوری"
-              },
-              "value": "Urgent"
-            }
-          ],
+          "optionsFrom": "tasks.item.priority.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2764,7 +2378,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2801,14 +2414,13 @@
           "kind": "textArea",
           "label": {
             "en": "Completion note",
-            "fa": "یادداشت پایان"
+            "fa": "یادداشت تکمیل"
           },
           "labelHidden": false,
           "maxLength": 2000,
           "multiple": false,
           "name": "completionNote",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2864,7 +2476,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2879,17 +2490,16 @@
         "taskItemId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "taskItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2925,14 +2535,13 @@
           "kind": "textArea",
           "label": {
             "en": "Completion note",
-            "fa": "یادداشت پایان"
+            "fa": "یادداشت تکمیل"
           },
           "labelHidden": false,
           "maxLength": 2000,
           "multiple": false,
           "name": "completionNote",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2988,7 +2597,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3003,17 +2611,16 @@
         "taskItemId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "taskItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3041,19 +2648,11 @@
       "layout": "list-page",
       "partOrder": [
         "links",
-        "list",
-        "list.new",
-        "list.grid"
+        "new",
+        "grid"
       ],
       "parts": {
-        "links": {
-          "component": "content-blocks",
-          "links": {
-            "blocks[0].href": "/p/task-followup",
-            "blocks[1].href": "/p/task-manager"
-          }
-        },
-        "list": {
+        "grid": {
           "columnOrder": [
             "key",
             "title",
@@ -3070,6 +2669,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3081,6 +2681,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "move",
                   "label": {
                     "en": "Move",
@@ -3129,222 +2730,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Completion Note",
-                "fa": "یادداشت تکمیل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "completionNote",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 200
-            },
-            "due": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Due",
-                "fa": "سررسید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "due",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "date",
-              "width": 120
-            },
-            "key": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Key",
-                "fa": "کلید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "key",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 100
-            },
-            "overdue": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Overdue",
-                "fa": "عقب‌افتاده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "overdue",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "bool",
-              "width": 90
-            },
-            "priority": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Priority",
-                "fa": "اولویت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "priority",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 100
-            },
-            "related": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Related",
-                "fa": "مرتبط"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "related",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "status": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Status",
-                "fa": "وضعیت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "status",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 130
-            },
-            "title": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Title",
-                "fa": "عنوان"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "title",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 260
-            }
-          },
-          "component": "def:entity-list",
-          "links": {
-            "newUrl": "/f/task-create",
-            "url": "/d/task-action-items"
-          }
-        },
-        "list.grid": {
-          "columnOrder": [
-            "key",
-            "title",
-            "assignedTo",
-            "due",
-            "priority",
-            "status",
-            "overdue",
-            "related",
-            "completionNote",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/task-details?id={id}",
-                  "values": {}
-                },
-                {
-                  "key": "move",
-                  "label": {
-                    "en": "Move",
-                    "fa": "انتقال"
-                  },
-                  "method": "get",
-                  "showWhen": "row.canMove == true",
-                  "tone": "secondary",
-                  "url": "/f/task-update-status?taskItemId={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 300
-            },
-            "assignedTo": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Assigned To",
-                "fa": "تخصیص‌یافته به"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "assignedTo",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 160
-            },
-            "completionNote": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Completion Note",
+                "en": "Completion note",
                 "fa": "یادداشت تکمیل"
               },
               "hidden": false,
@@ -3482,7 +2868,14 @@
             "url": "/d/task-action-items"
           }
         },
-        "list.new": {
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/task-followup",
+            "blocks[1].href": "/p/task-manager"
+          }
+        },
+        "new": {
           "component": "button",
           "label": {
             "en": "New personal task",
@@ -3494,7 +2887,7 @@
         }
       },
       "permission": "Task.View",
-      "route": "task-actions",
+      "template": "entity-list",
       "title": {
         "en": "Tasks to do",
         "fa": "اقدام وظایف"
@@ -3506,18 +2899,11 @@
       "layout": "list-page",
       "partOrder": [
         "links",
-        "spaces",
-        "spaces.new",
-        "spaces.grid"
+        "new",
+        "grid"
       ],
       "parts": {
-        "links": {
-          "component": "content-blocks",
-          "links": {
-            "blocks[0].href": "/p/task-manager"
-          }
-        },
-        "spaces": {
+        "grid": {
           "columnOrder": [
             "key",
             "name",
@@ -3531,155 +2917,7 @@
             "_actions": {
               "actions": [
                 {
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/task-admin-space?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 160
-            },
-            "active": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "active",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "bool",
-              "width": 90
-            },
-            "department": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Department",
-                "fa": "واحد"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "department",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 200
-            },
-            "key": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Key",
-                "fa": "کلید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "key",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 100
-            },
-            "members": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Members",
-                "fa": "اعضا"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "members",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 100
-            },
-            "name": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Name",
-                "fa": "نام"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "name",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 260
-            },
-            "openItems": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Open Items",
-                "fa": "اقلام باز"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "openItems",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 110
-            }
-          },
-          "component": "def:entity-list",
-          "links": {
-            "newUrl": "/f/tm-create-space",
-            "url": "/d/task-admin-spaces"
-          }
-        },
-        "spaces.grid": {
-          "columnOrder": [
-            "key",
-            "name",
-            "department",
-            "members",
-            "openItems",
-            "active",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3814,7 +3052,13 @@
             "url": "/d/task-admin-spaces"
           }
         },
-        "spaces.new": {
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/task-manager"
+          }
+        },
+        "new": {
           "component": "button",
           "label": {
             "en": "New space",
@@ -3826,7 +3070,7 @@
         }
       },
       "permission": "Task.View",
-      "route": "task-admin",
+      "template": "entity-list",
       "title": {
         "en": "Task manager administration",
         "fa": "مدیریت فضاهای کاری"
@@ -3839,15 +3083,19 @@
       "partOrder": [
         "head",
         "tools",
+        "tools.table",
         "h-members",
         "members",
-        "members.grid",
+        "members.table",
+        "members.table.grid",
         "h-types",
         "types",
-        "types.grid",
+        "types.table",
+        "types.table.grid",
         "h-statuses",
         "statuses",
-        "statuses.grid",
+        "statuses.table",
+        "statuses.table.grid",
         "h-transitions",
         "transitions"
       ],
@@ -3878,7 +3126,7 @@
               "key": "description",
               "label": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "wide": true
             },
@@ -3914,6 +3162,9 @@
           }
         },
         "members": {
+          "component": "def:task-admin-members"
+        },
+        "members.table": {
           "columnOrder": [
             "name",
             "role",
@@ -3924,6 +3175,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "change",
                   "label": {
                     "en": "Change",
@@ -4007,7 +3259,7 @@
             "url": "/d/task-admin-members?f.id={{params.id|url}}"
           }
         },
-        "members.grid": {
+        "members.table.grid": {
           "columnOrder": [
             "name",
             "role",
@@ -4018,6 +3270,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "change",
                   "label": {
                     "en": "Change",
@@ -4102,6 +3355,9 @@
           }
         },
         "statuses": {
+          "component": "def:task-admin-statuses"
+        },
+        "statuses.table": {
           "columnOrder": [
             "name",
             "nameFa",
@@ -4114,6 +3370,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -4231,7 +3488,7 @@
             "url": "/d/task-admin-statuses?f.id={{params.id|url}}"
           }
         },
-        "statuses.grid": {
+        "statuses.table.grid": {
           "columnOrder": [
             "name",
             "nameFa",
@@ -4244,6 +3501,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -4362,6 +3620,9 @@
           }
         },
         "tools": {
+          "component": "def:task-admin-space-head"
+        },
+        "tools.table": {
           "columnOrder": [
             "name",
             "_actions"
@@ -4370,6 +3631,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -4381,6 +3643,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "add-member",
                   "label": {
                     "en": "Add a member",
@@ -4392,6 +3655,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "add-type",
                   "label": {
                     "en": "Add a type",
@@ -4403,6 +3667,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "add-status",
                   "label": {
                     "en": "Add a status",
@@ -4414,6 +3679,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "list",
                   "label": {
                     "en": "List",
@@ -4470,6 +3736,9 @@
           }
         },
         "types": {
+          "component": "def:task-admin-types"
+        },
+        "types.table": {
           "columnOrder": [
             "name",
             "icon",
@@ -4481,6 +3750,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle",
@@ -4581,7 +3851,7 @@
             "url": "/d/task-admin-types?f.id={{params.id|url}}"
           }
         },
-        "types.grid": {
+        "types.table.grid": {
           "columnOrder": [
             "name",
             "icon",
@@ -4593,6 +3863,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle",
@@ -4699,7 +3970,6 @@
         "Instance \"head\": the record cannot be read here.": true,
         "Instance \"transitions\": the matrix cannot be read here.": true
       },
-      "route": "task-admin-space",
       "title": {
         "en": "Space administration",
         "fa": "مدیریت فضا"
@@ -4752,36 +4022,6 @@
                 "fa": "اولویت"
               },
               "name": "priority",
-              "options": [
-                {
-                  "label": {
-                    "en": "Low",
-                    "fa": "کم"
-                  },
-                  "value": "Low"
-                },
-                {
-                  "label": {
-                    "en": "Normal",
-                    "fa": "عادی"
-                  },
-                  "value": "Normal"
-                },
-                {
-                  "label": {
-                    "en": "High",
-                    "fa": "زیاد"
-                  },
-                  "value": "High"
-                },
-                {
-                  "label": {
-                    "en": "Urgent",
-                    "fa": "فوری"
-                  },
-                  "value": "Urgent"
-                }
-              ],
               "value": "{{params.priority}}"
             },
             "spaceKey": {
@@ -4881,6 +4121,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -4946,7 +4187,7 @@
               "filterable": true,
               "header": {
                 "en": "Due date",
-                "fa": "مهلت"
+                "fa": "سررسید"
               },
               "hidden": false,
               "hideZero": false,
@@ -5101,7 +4342,7 @@
             "bulkActions[assign].formUrl": "/f/tm-all-bulk-assign?spaceKey={{params.spaceKey|url}}",
             "bulkActions[sprint].formUrl": "/f/tm-all-bulk-sprint?spaceKey={{params.spaceKey|url}}",
             "bulkActions[status].formUrl": "/f/tm-all-bulk-status?spaceKey={{params.spaceKey|url}}",
-            "url": "/d/task-all-work?f.spaceKey={{params.spaceKey|url}}&f.text={{params.text|url}}&f.assignee={{params.assignee|url}}&f.statusCategory={{params.statusCategory|url}}&f.priority={{params.priority|url}}&f.includeArchived={{params.includeArchived|url}}&f.typeId={{params.typeId|url}}"
+            "url": "/d/task-all-work?f.text={{params.text|url}}&f.spaceKey={{params.spaceKey|url}}&f.assignee={{params.assignee|url}}&f.statusCategory={{params.statusCategory|url}}&f.priority={{params.priority|url}}&f.typeId={{params.typeId|url}}&f.includeArchived={{params.includeArchived|url}}"
           }
         },
         "links": {
@@ -5115,7 +4356,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "task-all-work",
       "title": {
         "en": "All work",
         "fa": "همه‌ی کارها"
@@ -5128,9 +4368,12 @@
       "partOrder": [
         "head",
         "tools",
+        "tools.table",
         "sprints",
-        "sprints.grid",
-        "items"
+        "sprints.table",
+        "sprints.table.grid",
+        "items",
+        "items.table"
       ],
       "parts": {
         "head": {
@@ -5147,7 +4390,7 @@
               "key": "description",
               "label": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "wide": true
             },
@@ -5183,6 +4426,9 @@
           }
         },
         "items": {
+          "component": "def:task-backlog-items"
+        },
+        "items.table": {
           "columnOrder": [
             "key",
             "title",
@@ -5201,6 +4447,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5208,10 +4455,11 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/Task/Details/{id}",
+                  "url": "/p/task-details?id={id}",
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "up",
                   "label": {
                     "en": "Move up",
@@ -5224,6 +4472,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "down",
                   "label": {
                     "en": "Move down",
@@ -5236,6 +4485,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "sprint",
                   "label": {
                     "en": "Sprint",
@@ -5302,7 +4552,7 @@
               "filterable": true,
               "header": {
                 "en": "Due date",
-                "fa": "مهلت"
+                "fa": "سررسید"
               },
               "hidden": false,
               "hideZero": false,
@@ -5461,6 +4711,9 @@
           }
         },
         "sprints": {
+          "component": "def:task-backlog-sprints"
+        },
+        "sprints.table": {
           "columnOrder": [
             "name",
             "state",
@@ -5473,6 +4726,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "start",
                   "label": {
                     "en": "Start",
@@ -5485,6 +4739,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "complete",
                   "label": {
                     "en": "Complete",
@@ -5497,6 +4752,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -5615,7 +4871,7 @@
             "url": "/d/task-backlog-sprints?f.key={{params.key|url}}"
           }
         },
-        "sprints.grid": {
+        "sprints.table.grid": {
           "columnOrder": [
             "name",
             "state",
@@ -5628,6 +4884,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "start",
                   "label": {
                     "en": "Start",
@@ -5640,6 +4897,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "complete",
                   "label": {
                     "en": "Complete",
@@ -5652,6 +4910,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -5771,6 +5030,9 @@
           }
         },
         "tools": {
+          "component": "def:task-backlog-head"
+        },
+        "tools.table": {
           "columnOrder": [
             "name",
             "_actions"
@@ -5779,6 +5041,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "board",
                   "label": {
                     "en": "Board",
@@ -5790,6 +5053,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "filter",
                   "label": {
                     "en": "Filter",
@@ -5801,6 +5065,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "create",
                   "label": {
                     "en": "Create",
@@ -5813,6 +5078,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "new-sprint",
                   "label": {
                     "en": "New sprint",
@@ -5825,6 +5091,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "spaces",
                   "label": {
                     "en": "Spaces",
@@ -5879,7 +5146,6 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "task-backlog",
       "title": {
         "en": "Backlog",
         "fa": "بک‌لاگ"
@@ -5892,6 +5158,7 @@
       "partOrder": [
         "head",
         "tools",
+        "tools.table",
         "board-hint",
         "board"
       ],
@@ -5900,7 +5167,7 @@
           "component": "data-view",
           "links": {
             "groupsUrl": "/d/task-board-groups?f.key={{params.key|url}}",
-            "itemUrl": "/Task/Details/{id}",
+            "itemUrl": "/p/task-details?id={id}",
             "moveUrl": "/a/tm-move",
             "url": "/d/task-board-cards?f.key={{params.key|url}}"
           }
@@ -5923,7 +5190,7 @@
               "key": "description",
               "label": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "wide": true
             },
@@ -5967,6 +5234,9 @@
           }
         },
         "tools": {
+          "component": "def:task-board-head"
+        },
+        "tools.table": {
           "columnOrder": [
             "name",
             "_actions"
@@ -5975,6 +5245,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "backlog",
                   "label": {
                     "en": "Backlog",
@@ -5986,6 +5257,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "filter",
                   "label": {
                     "en": "Filter",
@@ -5997,6 +5269,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "create",
                   "label": {
                     "en": "Create",
@@ -6009,6 +5282,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "spaces",
                   "label": {
                     "en": "Spaces",
@@ -6063,7 +5337,6 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "task-board",
       "title": {
         "en": "Board",
         "fa": "بُرد"
@@ -6079,18 +5352,23 @@
         "add-subtask",
         "head",
         "tools",
+        "tools.table",
         "h-subtasks",
         "task-subtasks",
-        "task-subtasks.grid",
+        "task-subtasks.table",
+        "task-subtasks.table.grid",
         "h-links",
         "task-links",
-        "task-links.grid",
+        "task-links.table",
+        "task-links.table.grid",
         "h-comments",
         "task-comments",
-        "task-comments.grid",
+        "task-comments.table",
+        "task-comments.table.grid",
         "h-history",
         "task-history",
-        "task-history.grid"
+        "task-history.table",
+        "task-history.table.grid"
       ],
       "parts": {
         "add-subtask": {
@@ -6195,7 +5473,7 @@
               "key": "completionNote",
               "label": {
                 "en": "Completion note",
-                "fa": "یادداشت پایان"
+                "fa": "یادداشت تکمیل"
               },
               "wide": true
             },
@@ -6211,7 +5489,7 @@
               "key": "description",
               "label": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "wide": true
             },
@@ -6322,6 +5600,9 @@
           }
         },
         "task-comments": {
+          "component": "def:task-comments"
+        },
+        "task-comments.table": {
           "columnOrder": [
             "author",
             "created",
@@ -6332,6 +5613,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Delete",
@@ -6416,7 +5698,7 @@
             "url": "/d/task-comments?f.id={{params.id|url}}"
           }
         },
-        "task-comments.grid": {
+        "task-comments.table.grid": {
           "columnOrder": [
             "author",
             "created",
@@ -6427,6 +5709,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Delete",
@@ -6512,6 +5795,9 @@
           }
         },
         "task-history": {
+          "component": "def:task-history"
+        },
+        "task-history.table": {
           "columnOrder": [
             "timestamp",
             "userName",
@@ -6593,7 +5879,7 @@
             "url": "/d/task-history?f.id={{params.id|url}}"
           }
         },
-        "task-history.grid": {
+        "task-history.table.grid": {
           "columnOrder": [
             "timestamp",
             "userName",
@@ -6676,6 +5962,9 @@
           }
         },
         "task-links": {
+          "component": "def:task-links"
+        },
+        "task-links.table": {
           "columnOrder": [
             "type",
             "otherKey",
@@ -6687,6 +5976,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -6699,6 +5989,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
@@ -6800,7 +6091,7 @@
             "url": "/d/task-links?f.id={{params.id|url}}"
           }
         },
-        "task-links.grid": {
+        "task-links.table.grid": {
           "columnOrder": [
             "type",
             "otherKey",
@@ -6812,6 +6103,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -6824,6 +6116,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
@@ -6926,6 +6219,9 @@
           }
         },
         "task-subtasks": {
+          "component": "def:task-subtasks"
+        },
+        "task-subtasks.table": {
           "columnOrder": [
             "key",
             "title",
@@ -6941,6 +6237,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -6989,7 +6286,7 @@
               "filterable": true,
               "header": {
                 "en": "Due date",
-                "fa": "مهلت"
+                "fa": "سررسید"
               },
               "hidden": false,
               "hideZero": false,
@@ -7109,7 +6406,7 @@
             "url": "/d/task-subtasks?f.id={{params.id|url}}"
           }
         },
-        "task-subtasks.grid": {
+        "task-subtasks.table.grid": {
           "columnOrder": [
             "key",
             "title",
@@ -7125,6 +6422,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -7173,7 +6471,7 @@
               "filterable": true,
               "header": {
                 "en": "Due date",
-                "fa": "مهلت"
+                "fa": "سررسید"
               },
               "hidden": false,
               "hideZero": false,
@@ -7294,6 +6592,9 @@
           }
         },
         "tools": {
+          "component": "def:task-head"
+        },
+        "tools.table": {
           "columnOrder": [
             "key",
             "_actions"
@@ -7302,6 +6603,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -7314,6 +6616,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "status",
                   "label": {
                     "en": "Status",
@@ -7326,6 +6629,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "assign",
                   "label": {
                     "en": "Assign",
@@ -7338,6 +6642,11 @@
                   "values": {}
                 },
                 {
+                  "group": {
+                    "en": "Files & comments",
+                    "fa": "فایل‌ها و نظرات"
+                  },
+                  "inDialog": false,
                   "key": "comment",
                   "label": {
                     "en": "Comment",
@@ -7350,6 +6659,11 @@
                   "values": {}
                 },
                 {
+                  "group": {
+                    "en": "Links",
+                    "fa": "پیوندها"
+                  },
+                  "inDialog": false,
                   "key": "link",
                   "label": {
                     "en": "Link",
@@ -7362,6 +6676,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "subtask",
                   "label": {
                     "en": "Subtask",
@@ -7374,6 +6689,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "watch",
                   "label": {
                     "en": "Watch",
@@ -7385,6 +6701,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "archive",
                   "label": {
                     "en": "Archive",
@@ -7397,6 +6714,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "related",
                   "label": {
                     "en": "Related",
@@ -7409,6 +6727,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "space",
                   "label": {
                     "en": "Space",
@@ -7421,6 +6740,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "list",
                   "label": {
                     "en": "List",
@@ -7476,7 +6796,6 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "task-details",
       "title": {
         "en": "Task",
         "fa": "وظیفه"
@@ -7488,18 +6807,10 @@
       "layout": "list-page",
       "partOrder": [
         "links",
-        "list",
-        "list.grid"
+        "grid"
       ],
       "parts": {
-        "links": {
-          "component": "content-blocks",
-          "links": {
-            "blocks[0].href": "/p/task-actions",
-            "blocks[1].href": "/TaskManager"
-          }
-        },
-        "list": {
+        "grid": {
           "columnOrder": [
             "key",
             "title",
@@ -7516,6 +6827,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -7523,10 +6835,11 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/Task/Details/{id}",
+                  "url": "/p/task-details?id={id}",
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "move",
                   "label": {
                     "en": "Move",
@@ -7575,221 +6888,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Completion Note",
-                "fa": "یادداشت تکمیل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "completionNote",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 200
-            },
-            "due": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Due",
-                "fa": "سررسید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "due",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "date",
-              "width": 120
-            },
-            "key": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Key",
-                "fa": "کلید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "key",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 100
-            },
-            "overdue": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Overdue",
-                "fa": "عقب‌افتاده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "overdue",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "bool",
-              "width": 90
-            },
-            "priority": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Priority",
-                "fa": "اولویت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "priority",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 100
-            },
-            "related": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Related",
-                "fa": "مرتبط"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "related",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "status": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Status",
-                "fa": "وضعیت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "status",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 130
-            },
-            "title": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Title",
-                "fa": "عنوان"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "title",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 260
-            }
-          },
-          "component": "def:entity-list",
-          "links": {
-            "url": "/d/task-followup-items"
-          }
-        },
-        "list.grid": {
-          "columnOrder": [
-            "key",
-            "title",
-            "assignedTo",
-            "due",
-            "priority",
-            "status",
-            "overdue",
-            "related",
-            "completionNote",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/Task/Details/{id}",
-                  "values": {}
-                },
-                {
-                  "key": "move",
-                  "label": {
-                    "en": "Move",
-                    "fa": "انتقال"
-                  },
-                  "method": "get",
-                  "showWhen": "row.canMove == true",
-                  "tone": "secondary",
-                  "url": "/f/task-update-status?taskItemId={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 300
-            },
-            "assignedTo": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Assigned To",
-                "fa": "تخصیص‌یافته به"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "assignedTo",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 160
-            },
-            "completionNote": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Completion Note",
+                "en": "Completion note",
                 "fa": "یادداشت تکمیل"
               },
               "hidden": false,
@@ -7926,10 +7025,17 @@
           "links": {
             "url": "/d/task-followup-items"
           }
+        },
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/task-actions",
+            "blocks[1].href": "/p/task-manager"
+          }
         }
       },
       "permission": "Task.View",
-      "route": "task-followup",
+      "template": "entity-list",
       "title": {
         "en": "Follow-up of tasks",
         "fa": "پیگیری وظایف"
@@ -7955,6 +7061,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "admin",
                   "label": {
                     "en": "Administration",
@@ -8027,6 +7134,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "backlog",
                   "label": {
                     "en": "Backlog",
@@ -8038,6 +7146,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "board",
                   "label": {
                     "en": "Board",
@@ -8136,7 +7245,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Owner Department",
+                "en": "Owner department",
                 "fa": "واحد مالک"
               },
               "hidden": false,
@@ -8186,6 +7295,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "backlog",
                   "label": {
                     "en": "Backlog",
@@ -8197,6 +7307,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "board",
                   "label": {
                     "en": "Board",
@@ -8295,7 +7406,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Owner Department",
+                "en": "Owner department",
                 "fa": "واحد مالک"
               },
               "hidden": false,
@@ -8333,116 +7444,10 @@
         }
       },
       "permission": "Task.View",
-      "route": "task-manager",
       "title": {
         "en": "Task manager",
         "fa": "مدیریت وظایف"
       }
-    },
-    "redirect /Task": {
-      "declared": "/p/task-actions",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/task-actions",
-      "kind": "redirect",
-      "sample": "/Task"
-    },
-    "redirect /Task/Index": {
-      "declared": "/p/task-actions",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/task-actions",
-      "kind": "redirect",
-      "sample": "/Task/Index"
-    },
-    "redirect /TaskManager/Admin": {
-      "declared": "/p/task-admin",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/task-admin",
-      "kind": "redirect",
-      "sample": "/TaskManager/Admin"
-    },
-    "redirect /TaskManager/AdminSpace/{id}": {
-      "declared": "/p/task-admin-space?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/task-admin-space?id=1",
-      "kind": "redirect",
-      "sample": "/TaskManager/AdminSpace/1"
-    },
-    "redirect /TaskManager/AllWork": {
-      "declared": "/p/task-all-work",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/task-all-work",
-      "kind": "redirect",
-      "sample": "/TaskManager/AllWork"
-    },
-    "redirect /TaskManager/Space": {
-      "declared": "/p/task-backlog",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/task-backlog",
-      "kind": "redirect",
-      "sample": "/TaskManager/Space"
-    },
-    "redirect /task-actions": {
-      "declared": "/p/task-actions",
-      "definition": "task-actions",
-      "goesTo": "/p/task-actions",
-      "kind": "redirect",
-      "sample": "/task-actions"
-    },
-    "redirect /task-admin": {
-      "declared": "/p/task-admin",
-      "definition": "task-admin",
-      "goesTo": "/p/task-admin",
-      "kind": "redirect",
-      "sample": "/task-admin"
-    },
-    "redirect /task-admin-space": {
-      "declared": "/p/task-admin-space",
-      "definition": "task-admin-space",
-      "goesTo": "/p/task-admin-space",
-      "kind": "redirect",
-      "sample": "/task-admin-space"
-    },
-    "redirect /task-all-work": {
-      "declared": "/p/task-all-work",
-      "definition": "task-all-work",
-      "goesTo": "/p/task-all-work",
-      "kind": "redirect",
-      "sample": "/task-all-work"
-    },
-    "redirect /task-backlog": {
-      "declared": "/p/task-backlog",
-      "definition": "task-backlog",
-      "goesTo": "/p/task-backlog",
-      "kind": "redirect",
-      "sample": "/task-backlog"
-    },
-    "redirect /task-board": {
-      "declared": "/p/task-board",
-      "definition": "task-board",
-      "goesTo": "/p/task-board",
-      "kind": "redirect",
-      "sample": "/task-board"
-    },
-    "redirect /task-details": {
-      "declared": "/p/task-details",
-      "definition": "task-details",
-      "goesTo": "/p/task-details",
-      "kind": "redirect",
-      "sample": "/task-details"
-    },
-    "redirect /task-followup": {
-      "declared": "/p/task-followup",
-      "definition": "task-followup",
-      "goesTo": "/p/task-followup",
-      "kind": "redirect",
-      "sample": "/task-followup"
-    },
-    "redirect /task-manager": {
-      "declared": "/p/task-manager",
-      "definition": "task-manager",
-      "goesTo": "/p/task-manager",
-      "kind": "redirect",
-      "sample": "/task-manager"
     }
   },
   "appliers": {},
@@ -8451,6 +7456,21 @@
       "task-add-meeting-item",
       "task-create",
       "task-update-status"
+    ],
+    "component": [
+      "task-admin-members",
+      "task-admin-space-head",
+      "task-admin-statuses",
+      "task-admin-types",
+      "task-backlog-head",
+      "task-backlog-items",
+      "task-backlog-sprints",
+      "task-board-head",
+      "task-comments",
+      "task-head",
+      "task-history",
+      "task-links",
+      "task-subtasks"
     ],
     "data-source": [
       "task-action-items",
@@ -8476,8 +7496,6 @@
       "task-manager-head",
       "task-manager-spaces",
       "task-open-count",
-      "task-overdue-count",
-      "task-related-items",
       "task-sprint-head",
       "task-subtasks"
     ],
@@ -8537,7 +7555,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8551,7 +7568,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8565,7 +7581,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8579,7 +7594,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8593,7 +7607,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8624,8 +7637,6 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
-        "/d/task-overdue-count": true,
-        "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
         "/f/task-create": true,
@@ -8648,26 +7659,19 @@
       },
       "shows": {
         "/p/task-actions": {
+          "grid": {
+            "move": true,
+            "open": true
+          },
           "links": true,
-          "list": {
-            "move": true,
-            "open": true
-          },
-          "list.grid": {
-            "move": true,
-            "open": true
-          },
-          "list.new": true
+          "new": true
         },
         "/p/task-admin": {
+          "grid": {
+            "open": true
+          },
           "links": true,
-          "spaces": {
-            "open": true
-          },
-          "spaces.grid": {
-            "open": true
-          },
-          "spaces.new": true
+          "new": true
         },
         "/p/task-admin-space": {
           "h-members": true,
@@ -8675,19 +7679,22 @@
           "h-transitions": true,
           "h-types": true,
           "head": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "change": true
           },
-          "members.grid": {
+          "members.table.grid": {
             "change": true
           },
-          "statuses": {
+          "statuses": true,
+          "statuses.table": {
             "edit": true
           },
-          "statuses.grid": {
+          "statuses.table.grid": {
             "edit": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "add-member": true,
             "add-status": true,
             "add-type": true,
@@ -8695,10 +7702,11 @@
             "list": true
           },
           "transitions": true,
-          "types": {
+          "types": true,
+          "types.table": {
             "toggle": true
           },
-          "types.grid": {
+          "types.table.grid": {
             "toggle": true
           }
         },
@@ -8711,23 +7719,26 @@
         },
         "/p/task-backlog": {
           "head": true,
-          "items": {
+          "items": true,
+          "items.table": {
             "down": true,
             "open": true,
             "sprint": true,
             "up": true
           },
-          "sprints": {
+          "sprints": true,
+          "sprints.table": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "sprints.grid": {
+          "sprints.table.grid": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "board": true,
             "create": true,
             "filter": true,
@@ -8739,7 +7750,8 @@
           "board": true,
           "board-hint": true,
           "head": true,
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "backlog": true,
             "create": true,
             "filter": true,
@@ -8755,29 +7767,34 @@
           "h-links": true,
           "h-subtasks": true,
           "head": true,
-          "task-comments": {
+          "task-comments": true,
+          "task-comments.table": {
             "delete": true
           },
-          "task-comments.grid": {
+          "task-comments.table.grid": {
             "delete": true
           },
           "task-history": true,
-          "task-history.grid": true,
-          "task-links": {
+          "task-history.table": true,
+          "task-history.table.grid": true,
+          "task-links": true,
+          "task-links.table": {
             "open": true,
             "remove": true
           },
-          "task-links.grid": {
+          "task-links.table.grid": {
             "open": true,
             "remove": true
           },
-          "task-subtasks": {
+          "task-subtasks": true,
+          "task-subtasks.table": {
             "open": true
           },
-          "task-subtasks.grid": {
+          "task-subtasks.table.grid": {
             "open": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "archive": true,
             "assign": true,
             "comment": true,
@@ -8792,15 +7809,11 @@
           }
         },
         "/p/task-followup": {
-          "links": true,
-          "list": {
+          "grid": {
             "move": true,
             "open": true
           },
-          "list.grid": {
-            "move": true,
-            "open": true
-          }
+          "links": true
         },
         "/p/task-manager": {
           "head": {
@@ -8823,7 +7836,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8837,7 +7849,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8851,7 +7862,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8865,7 +7875,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8879,7 +7888,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8893,7 +7901,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8907,7 +7914,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8938,8 +7944,6 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
-        "/d/task-overdue-count": true,
-        "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
         "/f/task-create": true,
@@ -8962,26 +7966,19 @@
       },
       "shows": {
         "/p/task-actions": {
+          "grid": {
+            "move": true,
+            "open": true
+          },
           "links": true,
-          "list": {
-            "move": true,
-            "open": true
-          },
-          "list.grid": {
-            "move": true,
-            "open": true
-          },
-          "list.new": true
+          "new": true
         },
         "/p/task-admin": {
+          "grid": {
+            "open": true
+          },
           "links": true,
-          "spaces": {
-            "open": true
-          },
-          "spaces.grid": {
-            "open": true
-          },
-          "spaces.new": true
+          "new": true
         },
         "/p/task-admin-space": {
           "h-members": true,
@@ -8989,19 +7986,22 @@
           "h-transitions": true,
           "h-types": true,
           "head": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "change": true
           },
-          "members.grid": {
+          "members.table.grid": {
             "change": true
           },
-          "statuses": {
+          "statuses": true,
+          "statuses.table": {
             "edit": true
           },
-          "statuses.grid": {
+          "statuses.table.grid": {
             "edit": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "add-member": true,
             "add-status": true,
             "add-type": true,
@@ -9009,10 +8009,11 @@
             "list": true
           },
           "transitions": true,
-          "types": {
+          "types": true,
+          "types.table": {
             "toggle": true
           },
-          "types.grid": {
+          "types.table.grid": {
             "toggle": true
           }
         },
@@ -9025,23 +8026,26 @@
         },
         "/p/task-backlog": {
           "head": true,
-          "items": {
+          "items": true,
+          "items.table": {
             "down": true,
             "open": true,
             "sprint": true,
             "up": true
           },
-          "sprints": {
+          "sprints": true,
+          "sprints.table": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "sprints.grid": {
+          "sprints.table.grid": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "board": true,
             "create": true,
             "filter": true,
@@ -9053,7 +8057,8 @@
           "board": true,
           "board-hint": true,
           "head": true,
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "backlog": true,
             "create": true,
             "filter": true,
@@ -9069,29 +8074,34 @@
           "h-links": true,
           "h-subtasks": true,
           "head": true,
-          "task-comments": {
+          "task-comments": true,
+          "task-comments.table": {
             "delete": true
           },
-          "task-comments.grid": {
+          "task-comments.table.grid": {
             "delete": true
           },
           "task-history": true,
-          "task-history.grid": true,
-          "task-links": {
+          "task-history.table": true,
+          "task-history.table.grid": true,
+          "task-links": true,
+          "task-links.table": {
             "open": true,
             "remove": true
           },
-          "task-links.grid": {
+          "task-links.table.grid": {
             "open": true,
             "remove": true
           },
-          "task-subtasks": {
+          "task-subtasks": true,
+          "task-subtasks.table": {
             "open": true
           },
-          "task-subtasks.grid": {
+          "task-subtasks.table.grid": {
             "open": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "archive": true,
             "assign": true,
             "comment": true,
@@ -9106,15 +8116,11 @@
           }
         },
         "/p/task-followup": {
-          "links": true,
-          "list": {
+          "grid": {
             "move": true,
             "open": true
           },
-          "list.grid": {
-            "move": true,
-            "open": true
-          }
+          "links": true
         },
         "/p/task-manager": {
           "head": {
@@ -9154,8 +8160,6 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
-        "/d/task-overdue-count": true,
-        "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
         "/f/task-create": true,
@@ -9178,26 +8182,19 @@
       },
       "shows": {
         "/p/task-actions": {
+          "grid": {
+            "move": true,
+            "open": true
+          },
           "links": true,
-          "list": {
-            "move": true,
-            "open": true
-          },
-          "list.grid": {
-            "move": true,
-            "open": true
-          },
-          "list.new": true
+          "new": true
         },
         "/p/task-admin": {
+          "grid": {
+            "open": true
+          },
           "links": true,
-          "spaces": {
-            "open": true
-          },
-          "spaces.grid": {
-            "open": true
-          },
-          "spaces.new": true
+          "new": true
         },
         "/p/task-admin-space": {
           "h-members": true,
@@ -9205,19 +8202,22 @@
           "h-transitions": true,
           "h-types": true,
           "head": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "change": true
           },
-          "members.grid": {
+          "members.table.grid": {
             "change": true
           },
-          "statuses": {
+          "statuses": true,
+          "statuses.table": {
             "edit": true
           },
-          "statuses.grid": {
+          "statuses.table.grid": {
             "edit": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "add-member": true,
             "add-status": true,
             "add-type": true,
@@ -9225,10 +8225,11 @@
             "list": true
           },
           "transitions": true,
-          "types": {
+          "types": true,
+          "types.table": {
             "toggle": true
           },
-          "types.grid": {
+          "types.table.grid": {
             "toggle": true
           }
         },
@@ -9241,23 +8242,26 @@
         },
         "/p/task-backlog": {
           "head": true,
-          "items": {
+          "items": true,
+          "items.table": {
             "down": true,
             "open": true,
             "sprint": true,
             "up": true
           },
-          "sprints": {
+          "sprints": true,
+          "sprints.table": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "sprints.grid": {
+          "sprints.table.grid": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "board": true,
             "create": true,
             "filter": true,
@@ -9269,7 +8273,8 @@
           "board": true,
           "board-hint": true,
           "head": true,
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "backlog": true,
             "create": true,
             "filter": true,
@@ -9285,29 +8290,34 @@
           "h-links": true,
           "h-subtasks": true,
           "head": true,
-          "task-comments": {
+          "task-comments": true,
+          "task-comments.table": {
             "delete": true
           },
-          "task-comments.grid": {
+          "task-comments.table.grid": {
             "delete": true
           },
           "task-history": true,
-          "task-history.grid": true,
-          "task-links": {
+          "task-history.table": true,
+          "task-history.table.grid": true,
+          "task-links": true,
+          "task-links.table": {
             "open": true,
             "remove": true
           },
-          "task-links.grid": {
+          "task-links.table.grid": {
             "open": true,
             "remove": true
           },
-          "task-subtasks": {
+          "task-subtasks": true,
+          "task-subtasks.table": {
             "open": true
           },
-          "task-subtasks.grid": {
+          "task-subtasks.table.grid": {
             "open": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "archive": true,
             "assign": true,
             "comment": true,
@@ -9322,15 +8332,11 @@
           }
         },
         "/p/task-followup": {
-          "links": true,
-          "list": {
+          "grid": {
             "move": true,
             "open": true
           },
-          "list.grid": {
-            "move": true,
-            "open": true
-          }
+          "links": true
         },
         "/p/task-manager": {
           "head": {
@@ -9370,8 +8376,6 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
-        "/d/task-overdue-count": true,
-        "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
         "/f/task-create": true,
@@ -9394,26 +8398,19 @@
       },
       "shows": {
         "/p/task-actions": {
+          "grid": {
+            "move": true,
+            "open": true
+          },
           "links": true,
-          "list": {
-            "move": true,
-            "open": true
-          },
-          "list.grid": {
-            "move": true,
-            "open": true
-          },
-          "list.new": true
+          "new": true
         },
         "/p/task-admin": {
+          "grid": {
+            "open": true
+          },
           "links": true,
-          "spaces": {
-            "open": true
-          },
-          "spaces.grid": {
-            "open": true
-          },
-          "spaces.new": true
+          "new": true
         },
         "/p/task-admin-space": {
           "h-members": true,
@@ -9421,19 +8418,22 @@
           "h-transitions": true,
           "h-types": true,
           "head": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "change": true
           },
-          "members.grid": {
+          "members.table.grid": {
             "change": true
           },
-          "statuses": {
+          "statuses": true,
+          "statuses.table": {
             "edit": true
           },
-          "statuses.grid": {
+          "statuses.table.grid": {
             "edit": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "add-member": true,
             "add-status": true,
             "add-type": true,
@@ -9441,10 +8441,11 @@
             "list": true
           },
           "transitions": true,
-          "types": {
+          "types": true,
+          "types.table": {
             "toggle": true
           },
-          "types.grid": {
+          "types.table.grid": {
             "toggle": true
           }
         },
@@ -9457,23 +8458,26 @@
         },
         "/p/task-backlog": {
           "head": true,
-          "items": {
+          "items": true,
+          "items.table": {
             "down": true,
             "open": true,
             "sprint": true,
             "up": true
           },
-          "sprints": {
+          "sprints": true,
+          "sprints.table": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "sprints.grid": {
+          "sprints.table.grid": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "board": true,
             "create": true,
             "filter": true,
@@ -9485,7 +8489,8 @@
           "board": true,
           "board-hint": true,
           "head": true,
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "backlog": true,
             "create": true,
             "filter": true,
@@ -9501,29 +8506,34 @@
           "h-links": true,
           "h-subtasks": true,
           "head": true,
-          "task-comments": {
+          "task-comments": true,
+          "task-comments.table": {
             "delete": true
           },
-          "task-comments.grid": {
+          "task-comments.table.grid": {
             "delete": true
           },
           "task-history": true,
-          "task-history.grid": true,
-          "task-links": {
+          "task-history.table": true,
+          "task-history.table.grid": true,
+          "task-links": true,
+          "task-links.table": {
             "open": true,
             "remove": true
           },
-          "task-links.grid": {
+          "task-links.table.grid": {
             "open": true,
             "remove": true
           },
-          "task-subtasks": {
+          "task-subtasks": true,
+          "task-subtasks.table": {
             "open": true
           },
-          "task-subtasks.grid": {
+          "task-subtasks.table.grid": {
             "open": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "archive": true,
             "assign": true,
             "comment": true,
@@ -9538,15 +8548,11 @@
           }
         },
         "/p/task-followup": {
-          "links": true,
-          "list": {
+          "grid": {
             "move": true,
             "open": true
           },
-          "list.grid": {
-            "move": true,
-            "open": true
-          }
+          "links": true
         },
         "/p/task-manager": {
           "head": {
@@ -9586,8 +8592,6 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
-        "/d/task-overdue-count": true,
-        "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
         "/f/task-create": true,
@@ -9610,26 +8614,19 @@
       },
       "shows": {
         "/p/task-actions": {
+          "grid": {
+            "move": true,
+            "open": true
+          },
           "links": true,
-          "list": {
-            "move": true,
-            "open": true
-          },
-          "list.grid": {
-            "move": true,
-            "open": true
-          },
-          "list.new": true
+          "new": true
         },
         "/p/task-admin": {
+          "grid": {
+            "open": true
+          },
           "links": true,
-          "spaces": {
-            "open": true
-          },
-          "spaces.grid": {
-            "open": true
-          },
-          "spaces.new": true
+          "new": true
         },
         "/p/task-admin-space": {
           "h-members": true,
@@ -9637,19 +8634,22 @@
           "h-transitions": true,
           "h-types": true,
           "head": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "change": true
           },
-          "members.grid": {
+          "members.table.grid": {
             "change": true
           },
-          "statuses": {
+          "statuses": true,
+          "statuses.table": {
             "edit": true
           },
-          "statuses.grid": {
+          "statuses.table.grid": {
             "edit": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "add-member": true,
             "add-status": true,
             "add-type": true,
@@ -9657,10 +8657,11 @@
             "list": true
           },
           "transitions": true,
-          "types": {
+          "types": true,
+          "types.table": {
             "toggle": true
           },
-          "types.grid": {
+          "types.table.grid": {
             "toggle": true
           }
         },
@@ -9673,23 +8674,26 @@
         },
         "/p/task-backlog": {
           "head": true,
-          "items": {
+          "items": true,
+          "items.table": {
             "down": true,
             "open": true,
             "sprint": true,
             "up": true
           },
-          "sprints": {
+          "sprints": true,
+          "sprints.table": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "sprints.grid": {
+          "sprints.table.grid": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "board": true,
             "create": true,
             "filter": true,
@@ -9701,7 +8705,8 @@
           "board": true,
           "board-hint": true,
           "head": true,
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "backlog": true,
             "create": true,
             "filter": true,
@@ -9717,29 +8722,34 @@
           "h-links": true,
           "h-subtasks": true,
           "head": true,
-          "task-comments": {
+          "task-comments": true,
+          "task-comments.table": {
             "delete": true
           },
-          "task-comments.grid": {
+          "task-comments.table.grid": {
             "delete": true
           },
           "task-history": true,
-          "task-history.grid": true,
-          "task-links": {
+          "task-history.table": true,
+          "task-history.table.grid": true,
+          "task-links": true,
+          "task-links.table": {
             "open": true,
             "remove": true
           },
-          "task-links.grid": {
+          "task-links.table.grid": {
             "open": true,
             "remove": true
           },
-          "task-subtasks": {
+          "task-subtasks": true,
+          "task-subtasks.table": {
             "open": true
           },
-          "task-subtasks.grid": {
+          "task-subtasks.table.grid": {
             "open": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "archive": true,
             "assign": true,
             "comment": true,
@@ -9754,15 +8764,11 @@
           }
         },
         "/p/task-followup": {
-          "links": true,
-          "list": {
+          "grid": {
             "move": true,
             "open": true
           },
-          "list.grid": {
-            "move": true,
-            "open": true
-          }
+          "links": true
         },
         "/p/task-manager": {
           "head": {
@@ -9785,7 +8791,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9799,7 +8804,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9813,7 +8817,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9827,7 +8830,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9841,7 +8843,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9855,7 +8856,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9869,7 +8869,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9883,7 +8882,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9897,7 +8895,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9911,7 +8908,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9925,7 +8921,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9939,7 +8934,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9953,7 +8947,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9967,7 +8960,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9981,7 +8973,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9995,7 +8986,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10009,7 +8999,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10023,7 +9012,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10037,7 +9025,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10051,7 +9038,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10065,7 +9051,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10079,7 +9064,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10093,7 +9077,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10107,7 +9090,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10121,7 +9103,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10152,8 +9133,6 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
-        "/d/task-overdue-count": true,
-        "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
         "/f/task-create": true,
@@ -10176,26 +9155,19 @@
       },
       "shows": {
         "/p/task-actions": {
+          "grid": {
+            "move": true,
+            "open": true
+          },
           "links": true,
-          "list": {
-            "move": true,
-            "open": true
-          },
-          "list.grid": {
-            "move": true,
-            "open": true
-          },
-          "list.new": true
+          "new": true
         },
         "/p/task-admin": {
+          "grid": {
+            "open": true
+          },
           "links": true,
-          "spaces": {
-            "open": true
-          },
-          "spaces.grid": {
-            "open": true
-          },
-          "spaces.new": true
+          "new": true
         },
         "/p/task-admin-space": {
           "h-members": true,
@@ -10203,19 +9175,22 @@
           "h-transitions": true,
           "h-types": true,
           "head": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "change": true
           },
-          "members.grid": {
+          "members.table.grid": {
             "change": true
           },
-          "statuses": {
+          "statuses": true,
+          "statuses.table": {
             "edit": true
           },
-          "statuses.grid": {
+          "statuses.table.grid": {
             "edit": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "add-member": true,
             "add-status": true,
             "add-type": true,
@@ -10223,10 +9198,11 @@
             "list": true
           },
           "transitions": true,
-          "types": {
+          "types": true,
+          "types.table": {
             "toggle": true
           },
-          "types.grid": {
+          "types.table.grid": {
             "toggle": true
           }
         },
@@ -10239,23 +9215,26 @@
         },
         "/p/task-backlog": {
           "head": true,
-          "items": {
+          "items": true,
+          "items.table": {
             "down": true,
             "open": true,
             "sprint": true,
             "up": true
           },
-          "sprints": {
+          "sprints": true,
+          "sprints.table": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "sprints.grid": {
+          "sprints.table.grid": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "board": true,
             "create": true,
             "filter": true,
@@ -10267,7 +9246,8 @@
           "board": true,
           "board-hint": true,
           "head": true,
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "backlog": true,
             "create": true,
             "filter": true,
@@ -10283,29 +9263,34 @@
           "h-links": true,
           "h-subtasks": true,
           "head": true,
-          "task-comments": {
+          "task-comments": true,
+          "task-comments.table": {
             "delete": true
           },
-          "task-comments.grid": {
+          "task-comments.table.grid": {
             "delete": true
           },
           "task-history": true,
-          "task-history.grid": true,
-          "task-links": {
+          "task-history.table": true,
+          "task-history.table.grid": true,
+          "task-links": true,
+          "task-links.table": {
             "open": true,
             "remove": true
           },
-          "task-links.grid": {
+          "task-links.table.grid": {
             "open": true,
             "remove": true
           },
-          "task-subtasks": {
+          "task-subtasks": true,
+          "task-subtasks.table": {
             "open": true
           },
-          "task-subtasks.grid": {
+          "task-subtasks.table.grid": {
             "open": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "archive": true,
             "assign": true,
             "comment": true,
@@ -10320,15 +9305,11 @@
           }
         },
         "/p/task-followup": {
-          "links": true,
-          "list": {
+          "grid": {
             "move": true,
             "open": true
           },
-          "list.grid": {
-            "move": true,
-            "open": true
-          }
+          "links": true
         },
         "/p/task-manager": {
           "head": {
@@ -10351,7 +9332,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10365,7 +9345,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10379,7 +9358,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10393,7 +9371,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10407,7 +9384,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10421,7 +9397,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10435,7 +9410,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10449,7 +9423,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10463,7 +9436,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10477,7 +9449,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10491,7 +9462,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10505,7 +9475,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10536,8 +9505,6 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
-        "/d/task-overdue-count": true,
-        "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
         "/f/task-create": true,
@@ -10560,26 +9527,19 @@
       },
       "shows": {
         "/p/task-actions": {
+          "grid": {
+            "move": true,
+            "open": true
+          },
           "links": true,
-          "list": {
-            "move": true,
-            "open": true
-          },
-          "list.grid": {
-            "move": true,
-            "open": true
-          },
-          "list.new": true
+          "new": true
         },
         "/p/task-admin": {
+          "grid": {
+            "open": true
+          },
           "links": true,
-          "spaces": {
-            "open": true
-          },
-          "spaces.grid": {
-            "open": true
-          },
-          "spaces.new": true
+          "new": true
         },
         "/p/task-admin-space": {
           "h-members": true,
@@ -10587,19 +9547,22 @@
           "h-transitions": true,
           "h-types": true,
           "head": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "change": true
           },
-          "members.grid": {
+          "members.table.grid": {
             "change": true
           },
-          "statuses": {
+          "statuses": true,
+          "statuses.table": {
             "edit": true
           },
-          "statuses.grid": {
+          "statuses.table.grid": {
             "edit": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "add-member": true,
             "add-status": true,
             "add-type": true,
@@ -10607,10 +9570,11 @@
             "list": true
           },
           "transitions": true,
-          "types": {
+          "types": true,
+          "types.table": {
             "toggle": true
           },
-          "types.grid": {
+          "types.table.grid": {
             "toggle": true
           }
         },
@@ -10623,23 +9587,26 @@
         },
         "/p/task-backlog": {
           "head": true,
-          "items": {
+          "items": true,
+          "items.table": {
             "down": true,
             "open": true,
             "sprint": true,
             "up": true
           },
-          "sprints": {
+          "sprints": true,
+          "sprints.table": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "sprints.grid": {
+          "sprints.table.grid": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "board": true,
             "create": true,
             "filter": true,
@@ -10651,7 +9618,8 @@
           "board": true,
           "board-hint": true,
           "head": true,
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "backlog": true,
             "create": true,
             "filter": true,
@@ -10667,29 +9635,34 @@
           "h-links": true,
           "h-subtasks": true,
           "head": true,
-          "task-comments": {
+          "task-comments": true,
+          "task-comments.table": {
             "delete": true
           },
-          "task-comments.grid": {
+          "task-comments.table.grid": {
             "delete": true
           },
           "task-history": true,
-          "task-history.grid": true,
-          "task-links": {
+          "task-history.table": true,
+          "task-history.table.grid": true,
+          "task-links": true,
+          "task-links.table": {
             "open": true,
             "remove": true
           },
-          "task-links.grid": {
+          "task-links.table.grid": {
             "open": true,
             "remove": true
           },
-          "task-subtasks": {
+          "task-subtasks": true,
+          "task-subtasks.table": {
             "open": true
           },
-          "task-subtasks.grid": {
+          "task-subtasks.table.grid": {
             "open": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "archive": true,
             "assign": true,
             "comment": true,
@@ -10704,15 +9677,11 @@
           }
         },
         "/p/task-followup": {
-          "links": true,
-          "list": {
+          "grid": {
             "move": true,
             "open": true
           },
-          "list.grid": {
-            "move": true,
-            "open": true
-          }
+          "links": true
         },
         "/p/task-manager": {
           "head": {
@@ -10735,7 +9704,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10749,7 +9717,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10763,7 +9730,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10777,7 +9743,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10791,7 +9756,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10805,7 +9769,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10819,7 +9782,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10833,7 +9795,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10847,7 +9808,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10861,7 +9821,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10875,7 +9834,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10889,7 +9847,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10903,7 +9860,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10917,7 +9873,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10931,7 +9886,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10945,7 +9899,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10959,7 +9912,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10973,7 +9925,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10987,7 +9938,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -11001,7 +9951,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -11015,7 +9964,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -11029,7 +9977,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -11043,7 +9990,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -11080,8 +10026,6 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
-        "/d/task-overdue-count": true,
-        "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
         "/f/task-create": true,
@@ -11104,26 +10048,19 @@
       },
       "shows": {
         "/p/task-actions": {
+          "grid": {
+            "move": true,
+            "open": true
+          },
           "links": true,
-          "list": {
-            "move": true,
-            "open": true
-          },
-          "list.grid": {
-            "move": true,
-            "open": true
-          },
-          "list.new": true
+          "new": true
         },
         "/p/task-admin": {
+          "grid": {
+            "open": true
+          },
           "links": true,
-          "spaces": {
-            "open": true
-          },
-          "spaces.grid": {
-            "open": true
-          },
-          "spaces.new": true
+          "new": true
         },
         "/p/task-admin-space": {
           "h-members": true,
@@ -11131,19 +10068,22 @@
           "h-transitions": true,
           "h-types": true,
           "head": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "change": true
           },
-          "members.grid": {
+          "members.table.grid": {
             "change": true
           },
-          "statuses": {
+          "statuses": true,
+          "statuses.table": {
             "edit": true
           },
-          "statuses.grid": {
+          "statuses.table.grid": {
             "edit": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "add-member": true,
             "add-status": true,
             "add-type": true,
@@ -11151,10 +10091,11 @@
             "list": true
           },
           "transitions": true,
-          "types": {
+          "types": true,
+          "types.table": {
             "toggle": true
           },
-          "types.grid": {
+          "types.table.grid": {
             "toggle": true
           }
         },
@@ -11167,23 +10108,26 @@
         },
         "/p/task-backlog": {
           "head": true,
-          "items": {
+          "items": true,
+          "items.table": {
             "down": true,
             "open": true,
             "sprint": true,
             "up": true
           },
-          "sprints": {
+          "sprints": true,
+          "sprints.table": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "sprints.grid": {
+          "sprints.table.grid": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "board": true,
             "create": true,
             "filter": true,
@@ -11195,7 +10139,8 @@
           "board": true,
           "board-hint": true,
           "head": true,
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "backlog": true,
             "create": true,
             "filter": true,
@@ -11211,29 +10156,34 @@
           "h-links": true,
           "h-subtasks": true,
           "head": true,
-          "task-comments": {
+          "task-comments": true,
+          "task-comments.table": {
             "delete": true
           },
-          "task-comments.grid": {
+          "task-comments.table.grid": {
             "delete": true
           },
           "task-history": true,
-          "task-history.grid": true,
-          "task-links": {
+          "task-history.table": true,
+          "task-history.table.grid": true,
+          "task-links": true,
+          "task-links.table": {
             "open": true,
             "remove": true
           },
-          "task-links.grid": {
+          "task-links.table.grid": {
             "open": true,
             "remove": true
           },
-          "task-subtasks": {
+          "task-subtasks": true,
+          "task-subtasks.table": {
             "open": true
           },
-          "task-subtasks.grid": {
+          "task-subtasks.table.grid": {
             "open": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "archive": true,
             "assign": true,
             "comment": true,
@@ -11248,15 +10198,11 @@
           }
         },
         "/p/task-followup": {
-          "links": true,
-          "list": {
+          "grid": {
             "move": true,
             "open": true
           },
-          "list.grid": {
-            "move": true,
-            "open": true
-          }
+          "links": true
         },
         "/p/task-manager": {
           "head": {
@@ -11296,8 +10242,6 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
-        "/d/task-overdue-count": true,
-        "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
         "/f/task-create": true,
@@ -11320,26 +10264,19 @@
       },
       "shows": {
         "/p/task-actions": {
+          "grid": {
+            "move": true,
+            "open": true
+          },
           "links": true,
-          "list": {
-            "move": true,
-            "open": true
-          },
-          "list.grid": {
-            "move": true,
-            "open": true
-          },
-          "list.new": true
+          "new": true
         },
         "/p/task-admin": {
+          "grid": {
+            "open": true
+          },
           "links": true,
-          "spaces": {
-            "open": true
-          },
-          "spaces.grid": {
-            "open": true
-          },
-          "spaces.new": true
+          "new": true
         },
         "/p/task-admin-space": {
           "h-members": true,
@@ -11347,19 +10284,22 @@
           "h-transitions": true,
           "h-types": true,
           "head": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "change": true
           },
-          "members.grid": {
+          "members.table.grid": {
             "change": true
           },
-          "statuses": {
+          "statuses": true,
+          "statuses.table": {
             "edit": true
           },
-          "statuses.grid": {
+          "statuses.table.grid": {
             "edit": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "add-member": true,
             "add-status": true,
             "add-type": true,
@@ -11367,10 +10307,11 @@
             "list": true
           },
           "transitions": true,
-          "types": {
+          "types": true,
+          "types.table": {
             "toggle": true
           },
-          "types.grid": {
+          "types.table.grid": {
             "toggle": true
           }
         },
@@ -11383,23 +10324,26 @@
         },
         "/p/task-backlog": {
           "head": true,
-          "items": {
+          "items": true,
+          "items.table": {
             "down": true,
             "open": true,
             "sprint": true,
             "up": true
           },
-          "sprints": {
+          "sprints": true,
+          "sprints.table": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "sprints.grid": {
+          "sprints.table.grid": {
             "complete": true,
             "edit": true,
             "start": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "board": true,
             "create": true,
             "filter": true,
@@ -11411,7 +10355,8 @@
           "board": true,
           "board-hint": true,
           "head": true,
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "backlog": true,
             "create": true,
             "filter": true,
@@ -11427,29 +10372,34 @@
           "h-links": true,
           "h-subtasks": true,
           "head": true,
-          "task-comments": {
+          "task-comments": true,
+          "task-comments.table": {
             "delete": true
           },
-          "task-comments.grid": {
+          "task-comments.table.grid": {
             "delete": true
           },
           "task-history": true,
-          "task-history.grid": true,
-          "task-links": {
+          "task-history.table": true,
+          "task-history.table.grid": true,
+          "task-links": true,
+          "task-links.table": {
             "open": true,
             "remove": true
           },
-          "task-links.grid": {
+          "task-links.table.grid": {
             "open": true,
             "remove": true
           },
-          "task-subtasks": {
+          "task-subtasks": true,
+          "task-subtasks.table": {
             "open": true
           },
-          "task-subtasks.grid": {
+          "task-subtasks.table.grid": {
             "open": true
           },
-          "tools": {
+          "tools": true,
+          "tools.table": {
             "archive": true,
             "assign": true,
             "comment": true,
@@ -11464,15 +10414,11 @@
           }
         },
         "/p/task-followup": {
-          "links": true,
-          "list": {
+          "grid": {
             "move": true,
             "open": true
           },
-          "list.grid": {
-            "move": true,
-            "open": true
-          }
+          "links": true
         },
         "/p/task-manager": {
           "head": {
@@ -11495,7 +10441,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -11509,7 +10454,6 @@
         "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
         "/d/task-open-count": true,
-        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,

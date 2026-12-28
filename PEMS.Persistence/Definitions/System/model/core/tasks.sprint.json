@@ -9,12 +9,11 @@
     "en": "The sprints of a space on the Sprints table: planned, active, then closed; the lead of the space plans, starts and completes them."
   },
   "payload": {
-    "model": { "module": "tasks", "slug": "sprint", "titleField": "name", "workflow": "sprint" },
+    "model": { "module": "tasks", "slug": "sprint", "titleField": "name" },
     "storage": {
       "adopt": {
         "entity": "Sprint",
         "table": { "name": "Sprints", "key": "SprintId" },
-        "same": ["work-space", "name", "goal", "start-date", "end-date", "completed-date"],
         "columns": { "status": { "column": "State", "values": { "future": "Future", "active": "Active", "closed": "Closed" } } },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
@@ -29,6 +28,14 @@
       { "slug": "status", "type": "status", "title": { "fa": "حالت", "en": "State" } },
       { "slug": "completed-date", "type": "datetime", "title": { "fa": "زمان تکمیل", "en": "Completed at" } }
     ],
+    "rules": {
+      "validation": [
+        {
+          "when": "values['start-date'] > values['end-date']",
+          "message": { "en": "Start date must not be after the end/due date.", "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
       "derived": "read",
@@ -36,15 +43,7 @@
       "gates": {
         "create": {
           "permission": "Task.Edit",
-          "values": {
-            "exists": {
-              "model": "tasks.member",
-              "match": { "work-space": "work-space" },
-              "employee": "employee",
-              "where": { "role": "Lead", "is-active": true },
-              "activeEmployee": true
-            }
-          },
+          "values": { "use": "tasks.lead-of-the-space" },
           "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." }
         },
         "lead": { "permission": "Task.Edit", "any": ["lead"], "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
@@ -67,24 +66,14 @@
           "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." }
         }
       },
-      "conditions": {
-        "lead": {
-          "exists": {
-            "model": "tasks.member",
-            "match": { "work-space": "work-space" },
-            "employee": "employee",
-            "where": { "role": "Lead", "is-active": true },
-            "activeEmployee": true
-          }
-        }
-      }
+      "conditions": { "lead": { "use": "tasks.lead-of-the-space" } }
     },
     "list": {
       "task-backlog-sprints": {
         "title": { "fa": "اسپرینت‌های باز یک فضا", "en": "Open sprints of a space" },
         "table": "def:related-table",
         "columns": [
-          { "key": "name" },
+          "name",
           { "key": "state", "width": 110, "header": { "en": "State", "fa": "حالت" } },
           "period",
           { "key": "counts", "width": 220, "header": { "en": "Counts", "fa": "تعداد‌ها" } },
@@ -117,7 +106,7 @@
             { "name": "stateLabel", "expression": "row.stateCode", "texts": "tasks.sprint.status" },
             {
               "name": "period",
-              "expression": "trim(coalesce(left(text(row['start-date']), 10), '') + (row['start-date'] != null or row['end-date'] != null ? ' - ' : '') + coalesce(left(text(row['end-date']), 10), ''))"
+              "expression": "trim(coalesce(left(text(row['start-date']), 10), '') + if(row['start-date'] != null or row['end-date'] != null, ' - ', '') + coalesce(left(text(row['end-date']), 10), ''))"
             },
             { "name": "counts", "expression": "'' + text(row.toDoCount) + ' / ' + text(row.inProgressCount) + ' / ' + text(row.doneCount)" },
             { "name": "canStart", "gate": "start" },
@@ -138,25 +127,10 @@
           "redirect": "/p/task-backlog?key={key}",
           "redirectBack": true,
           "handler": "record.create",
-          "gate": "create",
-          "map": { "workSpaceId": "work-space", "name": "name", "goal": "goal", "startDate": "start-date", "endDate": "end-date" },
-          "deny": [
-            { "when": "isEmpty(values.name) or len(trim(values.name)) > 150", "message": { "fa": "نام الزامی است (حداکثر ۱۵۰).", "en": "Name is required (max 150)." } },
-            { "when": "len(values.goal) > 1000", "message": { "fa": "یکی از مقادیر بیش از حد طولانی است.", "en": "A value is too long." } },
-            {
-              "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate",
-              "message": { "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد.", "en": "Start date must not be after the end/due date." }
-            }
-          ]
+          "gate": "create"
         },
-        "fields": [
-          { "field": "work-space", "kind": "number", "label": { "fa": "شناسه فضا", "en": "Space id" }, "optionsFrom": null },
-          { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },
-          "name",
-          { "field": "goal", "span": 2 },
-          { "field": "start-date" },
-          { "field": "end-date" }
-        ]
+        "record": "work-space",
+        "fields": [{ "use": "space-key" }, "name", { "field": "goal", "span": 2 }, { "field": "start-date" }, { "field": "end-date" }]
       },
       "tm-update-sprint": {
         "title": { "fa": "ویرایش اسپرینت", "en": "Edit the sprint" },
@@ -172,22 +146,9 @@
               "as": "sprint",
               "handler": "record.update",
               "id": "field:sprintId",
-              "writes": ["name", "goal", "start-date", "end-date"],
-              "parameters": {
-                "gate": "manage",
-                "deny": [
-                  { "when": "row.status == 'closed'", "message": { "fa": "اسپرینت بسته شده است.", "en": "The sprint is closed." } },
-                  {
-                    "when": "isEmpty(values.name) or len(trim(values.name)) > 150",
-                    "message": { "fa": "نام الزامی است (حداکثر ۱۵۰).", "en": "Name is required (max 150)." }
-                  },
-                  { "when": "len(values.goal) > 1000", "message": { "fa": "یکی از مقادیر بیش از حد طولانی است.", "en": "A value is too long." } },
-                  {
-                    "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate",
-                    "message": { "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد.", "en": "Start date must not be after the end/due date." }
-                  }
-                ]
-              }
+              "gate": "manage",
+              "deny": [{ "when": "row.status == 'closed'", "message": { "fa": "اسپرینت بسته شده است.", "en": "The sprint is closed." } }],
+              "writes": ["name", "goal", "start-date", "end-date"]
             }
           ]
         },
@@ -195,69 +156,49 @@
           "task-sprint-head": {
             "title": { "fa": "اسپرینت", "en": "Sprint" },
             "permission": "Task.View",
-            "fields": ["work-space", "name", "goal", "start-date", "end-date"],
+            "fields": ["work-space", "name", "goal", "startDate", "endDate"],
             "where": { "id": "param:id" },
             "asStored": true,
-            "as": { "key": "work-space", "startDate": "start-date", "endDate": "end-date" }
+            "as": { "key": "work-space" }
           }
         },
-        "fields": [
-          { "name": "sprintId", "kind": "number", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "required": true },
-          { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },
-          "name",
-          { "field": "goal", "span": 2 },
-          { "field": "start-date" },
-          { "field": "end-date" }
-        ]
+        "record": "sprintId",
+        "fields": [{ "use": "space-key" }, "name", { "field": "goal", "span": 2 }, { "field": "start-date" }, { "field": "end-date" }]
       },
       "tm-start-sprint": {
+        "use": "step-of-the-sprint",
+        "with": { "take": "start" },
         "title": { "fa": "شروع اسپرینت", "en": "Start the sprint" },
-        "submitLabel": { "fa": "شروع اسپرینت", "en": "Start the sprint" },
-        "step": { "take": "start", "id": "sprintId" },
-        "save": {
-          "title": { "fa": "اسپرینت شروع شد.", "en": "The sprint was started." },
-          "success": { "fa": "اسپرینت شروع شد.", "en": "The sprint was started." },
-          "redirect": "/p/task-backlog?key={key}",
-          "redirectBack": true
-        },
-        "fields": [
-          { "name": "sprintId", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "kind": "number", "required": true },
-          { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true }
-        ]
+        "success": { "fa": "اسپرینت شروع شد.", "en": "The sprint was started." }
       },
       "tm-complete-sprint": {
+        "use": "step-of-the-sprint",
+        "with": { "take": "complete" },
         "title": { "fa": "اتمام اسپرینت", "en": "Complete the sprint" },
-        "submitLabel": { "fa": "اتمام اسپرینت", "en": "Complete the sprint" },
-        "step": { "take": "complete", "id": "sprintId", "values": { "moveTo": "field:moveTo" } },
-        "save": {
-          "title": { "fa": "اسپرینت پایان یافت.", "en": "The sprint was completed." },
-          "success": { "fa": "اسپرینت پایان یافت.", "en": "The sprint was completed." },
-          "redirect": "/p/task-backlog?key={key}",
-          "redirectBack": true
-        },
-        "fields": [
-          { "name": "sprintId", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "kind": "number", "required": true },
-          { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },
-          {
-            "name": "moveTo",
-            "label": { "fa": "انتقال کارهای ناتمام به", "en": "Move the unfinished tasks to" },
-            "kind": "select",
-            "optionsSource": {
-              "kind": "provider",
-              "provider": "record-options",
-              "permission": "Task.View",
-              "parameters": {
-                "recordType": "tasks.sprint",
-                "value": "id",
-                "label": "{name}",
-                "order": "start-date",
-                "first": [{ "value": "", "label": { "fa": "بک‌لاگ", "en": "Backlog" } }],
-                "where": { "work-space.key": "param:key", "status": "future" }
-              }
-            },
-            "optionsArgs": { "key": "key" }
-          }
-        ]
+        "success": { "fa": "اسپرینت پایان یافت.", "en": "The sprint was completed." },
+        "more": {
+          "fields": [
+            {
+              "name": "moveTo",
+              "label": { "fa": "انتقال کارهای ناتمام به", "en": "Move the unfinished tasks to" },
+              "kind": "select",
+              "optionsSource": {
+                "kind": "provider",
+                "provider": "record-options",
+                "permission": "Task.View",
+                "parameters": {
+                  "recordType": "tasks.sprint",
+                  "value": "id",
+                  "label": "{name}",
+                  "order": "start-date",
+                  "first": [{ "value": "", "label": { "fa": "بک‌لاگ", "en": "Backlog" } }],
+                  "where": { "work-space.key": "param:key", "status": "future" }
+                }
+              },
+              "optionsArgs": { "key": "key" }
+            }
+          ]
+        }
       }
     },
     "sources": {
@@ -283,6 +224,10 @@
         "first": [{ "value": "0", "label": { "fa": "بک‌لاگ", "en": "Backlog" } }],
         "where": { "work-space.key": "param:key", "status": { "ne": "closed" } }
       }
+    },
+    "shared": {
+      "space-key": { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },
+      "step-of-the-sprint": { "step": { "take": "{take}", "id": "sprintId" }, "redirect": "/p/task-backlog?key={key}", "redirectBack": true, "columns": 2, "fields": [{ "use": "space-key" }] }
     }
   }
 }

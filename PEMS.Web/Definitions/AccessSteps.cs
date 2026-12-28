@@ -10,26 +10,16 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): the access-control decision and the access event as steps of action.steps, so an action made of record steps keeps what the `guard` of operation.invoke
-// gives an action that calls a service.
-//   { "handler": "access.check", "parameters": { "resource": "Shop", "action": "Approve", "mode": "strict", "sod": { "fa": "...", "en": "..." }, "denied": { "fa": "...", "en": "..." } },
-//     "values": { "resourceId": "field:id" } }
-//   { "handler": "access.record", "parameters": { "resource": "Shop", "action": "Edit", "reason": "Edited the order" }, "values": { "resourceId": "step:order.id" } }
-// access.check asks IAccessControlService.AuthorizeAsync for the signed-in user (permission, scope, policy and separation of duties; the service writes its own audit row). mode "sod"
-// (default) stops only a separation-of-duties refusal; mode "strict" stops everything except an explicit allow, and a user who cannot be identified. `sod` and `denied` are the two refusal
-// texts (defaults: the texts of the guard). Without a resourceId the decision is about the resource as a whole (a create).
-// access.record writes one Allow event of the signed-in user for the record: the row a separation-of-duties policy reads later (who created it, who edited it). A user who cannot be
-// identified writes nothing (the event could not be attributed). resource, action and reason are data of the definition; the engine names no module.
+// The access-control decision and the access event as steps of action.steps, so an action made of record steps keeps what the `guard` of operation.invoke gives
+// an action that calls a service.
 
 /// <summary>The shared parts of the two access steps.</summary>
 internal static class AccessSteps
 {
     public const string ResourceIdValue = "resourceId";
 
-    public static void Named(JsonObject? parameters, CatalogInputs known, List<DefinitionFieldError> errors)
+    public static void Named(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        foreach (var key in (parameters ?? []).Select(p => p.Key).Where(k => !known.Contains(k)))
-            errors.Add(new("/" + key, "unknown-parameter", "Def_Err_UnknownField", $"'{key}' is not a setting of this step ({string.Join(", ", known)})."));
         foreach (var name in new[] { "resource", "action" })
             if (Str(parameters?[name]) is not { Length: > 0 and <= 100 } text || !text.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_'))
                 errors.Required("/" + name, $"{name} is the {name} name of the access decision (letters and digits, at most 100).");
@@ -43,23 +33,22 @@ internal static class AccessSteps
     /// <summary>Writes that an unknown user was refused; a failure to write never becomes an allow.</summary>
     public static Task UnknownUserAsync(IServiceProvider services, string resource, string action, string? resourceId, string? ipAddress)
         => SideWork.TryAsync(services.GetService<ILoggerFactory>(), "The audit of an unknown user", () => services.GetRequiredService<IAccessControlService>()
-            .RecordDenialAsync(null, resource, action, resourceId, ipAddress, AccessDecisionReason.DeniedByPolicy, "The signed-in user could not be identified."));
+            .RecordDenialAsync(null, resource, action, resourceId, ipAddress, AccessDecisionReason.DeniedByPolicy,
+                "The signed-in user could not be identified."));
 
-    public static string? ResourceId(ActionInvocation invocation) => invocation.Values.GetValueOrDefault(ResourceIdValue) is { } id && !string.IsNullOrWhiteSpace(id) ? id.Trim() : null;
+    public static string? ResourceId(ActionInvocation invocation) => invocation.Values.GetValueOrDefault(ResourceIdValue) is { } id
+        && !string.IsNullOrWhiteSpace(id) ? id.Trim() : null;
 }
 
 public sealed class AccessCheckAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "access.check";
-    private static readonly CatalogInputs Known = CatalogInputs.Of("action:access.check");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        AccessSteps.Named(parameters, Known, errors);
-        if (parameters?["mode"] is { } mode && Str(mode) is not ("sod" or "strict"))
-            errors.WrongType("/mode", "mode is sod (only a separation-of-duties refusal stops the step) or strict (anything but an explicit allow stops it).");
+        AccessSteps.Named(parameters, errors);
         foreach (var name in new[] { "sod", "denied" })
-            if (parameters?[name] is { } text && !KindChecks.IsText(text)) errors.WrongType("/" + name, name + " is a text in fa and en.");
+            if (parameters?[name] is { } text && !IsInBoth(text)) errors.WrongType("/" + name, name + " is a text in fa and en.");
     }
 
     /// <summary>The refusal of a decision, or null when the step goes on. Pure, so the rule is tested without a database.</summary>
@@ -95,7 +84,8 @@ public sealed class AccessCheckAction(IServiceScopeFactory scopes) : DefinitionH
         AccessDecision? decision;
         try
         {
-            decision = await access.AuthorizeAsync(new AccessControlRequest { UserId = userId.Value, ResourceName = resource, ActionName = action, ResourceId = resourceId, IpAddress = invocation.IpAddress });
+            decision = await access.AuthorizeAsync(new AccessControlRequest { UserId = userId.Value, ResourceName = resource, ActionName = action,
+                ResourceId = resourceId, IpAddress = invocation.IpAddress });
         }
         catch (Exception fault) when (strict && fault is not OperationCanceledException)
         {
@@ -112,19 +102,20 @@ public sealed class AccessCheckAction(IServiceScopeFactory scopes) : DefinitionH
 public sealed class AccessRecordAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "access.record";
-    private static readonly CatalogInputs Known = CatalogInputs.Of("action:access.record");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        AccessSteps.Named(parameters, Known, errors);
+        AccessSteps.Named(parameters, errors);
         if (parameters?["reason"] is { } reason && Str(reason) is not { Length: > 0 and <= 500 })
             errors.WrongType("/reason", "reason is the text kept with the event (at most 500 characters).");
     }
 
     /// <summary>The event row of an allowed act of <paramref name="userId"/> on the record. Pure.</summary>
-    public static AuthorizationAuditLog Event(int userId, string resource, string action, string resourceId, string? reason, string? ipAddress, DateTime now) => new()
+    public static AuthorizationAuditLog Event(int userId, string resource, string action, string resourceId, string? reason, string? ipAddress, DateTime now)
+        => new()
     {
-        UserId = userId, ResourceName = resource, ActionName = action, ResourceId = resourceId, Decision = AccessDecisionReason.Allow.ToString(), Reason = reason, IpAddress = ipAddress, Timestamp = now,
+        UserId = userId, ResourceName = resource, ActionName = action, ResourceId = resourceId, Decision = AccessDecisionReason.Allow.ToString(),
+            Reason = reason, IpAddress = ipAddress, Timestamp = now,
     };
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)

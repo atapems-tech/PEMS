@@ -67,18 +67,6 @@
           "null"
         ]
       },
-      "opens": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "rowKey": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
       "confirm": {
         "oneOf": [
           {
@@ -122,12 +110,6 @@
           "null"
         ]
       },
-      "skin": {
-        "enum": [
-          "bootstrap",
-          "pems"
-        ]
-      },
       "variant": {
         "type": "string",
         "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
@@ -159,10 +141,8 @@
     "tone",
     "size",
     "type",
-    "opens",
     "outline",
     "css",
-    "skin",
     "variant"
   ],
   "inputs": [
@@ -171,7 +151,6 @@
     "name",
     "value",
     "href",
-    "rowKey",
     "confirm",
     "icon",
     "busy"

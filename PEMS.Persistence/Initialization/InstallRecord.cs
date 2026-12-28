@@ -4,10 +4,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Initialization;
 
-/// <summary>
-/// SCRUM-1397: what is written of an install: a row of <see cref="AppliedPackage"/> of kind <see cref="Kind"/> with the hash of the content, whether it
-/// ended well, its time and what it did. Only the newest row counts, so an application that goes back to an older version installs that one again.
-/// </summary>
+/// <summary>What is written of an install: a row of <see cref="AppliedPackage"/> of kind <see cref="Kind"/> with the hash of the content, whether it ended
+/// well, its time and what it did. Only the newest row counts, so an application that goes back to an older version installs that one again.</summary>
 public static class InstallRecord
 {
     /// <summary>The kind of the record: the content of the product itself, beside the packages run by an administrator.</summary>

@@ -1,7 +1,8 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("security-key-form", Category = "forms", Icon = "bi-fingerprint")]
 @inject IPemsLocale Locale
-<form method="post" id="@Options.Id" @attributes="Options.Attributes" class="@FrameMarkup.Join("pems-security-key", Options.Css)" data-pems-security-key="@(Options.Antiforgery?.Token ?? "")">
+<form method="post" id="@Options.Id" @attributes="Options.Attributes" class="@FrameMarkup.Join("pems-security-key", Options.Css)"
+    data-pems-security-key="@(Options.Antiforgery?.Token ?? "")">
     <div class="alert alert-danger py-2 px-3 small" role="alert" data-pems-security-key-error="@Locale.Text(Options.FailedText)" hidden></div>
     <div class="row g-2 align-items-end">
         <div class="col-md-4">

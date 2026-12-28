@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Extensions.Caching.Memory;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
+using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.UI.Manifest;
@@ -12,14 +13,15 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>SCRUM-1420: every shipped model and flow is changed as an administrator changes it in the designers (a new field, a column, an option, another type, a next status), checked, published and read back.</summary>
+[Collection(PublishedPieces.Name)]
 public sealed class EveryModelEditedTests
 {
     private const string User = "tester";
     private static readonly string[] Rules = ["access", "conditions", "reminders", "rules"];
     private static readonly string[] Plain = ["number", "decimal", "date", "datetime"];
-    private static readonly IDefinitionKind[] Kinds = BuildKinds();
+    private static readonly IDefinitionPart[] Kinds = BuildKinds();
 
-    private static IDefinitionKind[] BuildKinds()
+    private static IDefinitionPart[] BuildKinds()
     {
         var registry = new PemsComponentRegistry();
         return ShippedKinds.Build(registry, new ComponentManifestCatalog(registry));
@@ -81,7 +83,7 @@ public sealed class EveryModelEditedTests
             }
             if (fields.FirstOrDefault(f => f["choices"] is JsonArray) is { } choice)
                 await TryAsync("option", () => _designer.SaveModelChoiceAsync(Reference, (string)choice["slug"]!, null, "trial-option", "Trial option", "گزینه آزمایشی", User, (string?)choice["type"] is "number" or "decimal" ? "987" : null));
-            if (fields.FirstOrDefault(f => Plain.Contains((string?)f["type"]) && IsFree(before, f)) is { } plain)
+            if (FixedModels.Shipped.PlatformOf(key) is null && fields.FirstOrDefault(f => Plain.Contains((string?)f["type"]) && IsFree(before, f)) is { } plain)
                 await TryAsync("type", () => _studio.SaveTypeChangeAsync(Reference, (string)plain["slug"]!, "text", "convert", User));
         }
 
@@ -161,9 +163,10 @@ public sealed class EveryModelEditedTests
         {
             var key = Path.GetFileNameWithoutExtension(file);
             var db = new DefinitionTestWorld().NewContext();
-            var service = new DefinitionService(db, Kinds, new DefinitionLimits(), new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions())));
+            var store = new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions()));
+            var service = new DefinitionService(db, Kinds, new DefinitionLimits(), store, null, null, ShippedPackageWorld.ModelChecks(store));
             var payload = (JsonObject)JsonNode.Parse(ShippedDefinitions.ContainerText(kind, key))!["payload"]!;   // as the file holds it, with its short entries
-            if (DefinitionSections.Expand(kind, key, payload).Definitions.FirstOrDefault(d => d.Kind == (kind == "flow" ? "workflow" : kind)) is not { } shown) continue;   // it holds lists and actions only
+            if (DefinitionSections.Expand(kind, key, payload).Definitions.FirstOrDefault(d => d.Kind == (DefinitionSections.HeadNames[kind])) is not { } shown) continue;   // it holds lists and actions only
             var made = await service.CreateAsync(new CreateDefinition(kind, key, "core", """{"en":"Trial","fa":"آزمایش"}""", null, payload.ToJsonString(), "shipped"), User);
             if (!made.Success) { refused.Add($"{kind} {key}, stored: {string.Join("; ", made.Errors?.Select(e => $"{e.Pointer} {e.Message}") ?? [])}"); continue; }
             var editor = new Editor(service, kind, key, $"core:{shown.Kind}:{shown.Key}");
@@ -171,6 +174,7 @@ public sealed class EveryModelEditedTests
             await change(editor);
             await editor.PublishAsync("published");
             if (!(await editor.StoredAsync()).ToJsonString().Contains($"\"{added}\"", StringComparison.Ordinal)) refused.Add($"{kind} {key}: '{added}' is not there after the publish.");
+            if (kind == "model" && (await store.GetPublishedAsync(kind, key))?.PayloadJson.Contains($"\"{added}\"", StringComparison.Ordinal) == false) refused.Add($"{kind} {key}: the users do not get '{added}'.");
             if (kind == "model") { await editor.SavedByTheFormsAsync(); await editor.ShownByTheListsAsync(); }
             refused.AddRange(editor.Refused);
             foreach (var what in editor.Done) done[what] = done.GetValueOrDefault(what) + 1;

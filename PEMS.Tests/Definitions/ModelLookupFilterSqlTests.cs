@@ -44,6 +44,32 @@ public sealed class ModelLookupFilterSqlTests
         Assert.Single(await h.ColumnAsync("ticket", "stage"));
     }
 
+    /// <summary>SCRUM-1484: a value list may be a model, whose own columns have other names than those of an old table.</summary>
+    [Theory]
+    [InlineData("qa-job-state")]
+    [InlineData("@module.state")]   // the model named itself, without a list between
+    public async Task A_choice_whose_value_list_is_a_model_shows_the_title_of_its_row(string list)
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("state", """
+            { "titleField": "name",
+              "fields": [
+                { "slug": "code", "type": "text", "maxLength": 20, "title": { "fa": "کد", "en": "Code" } },
+                { "slug": "name", "type": "text", "maxLength": 100, "title": { "fa": "نام", "en": "Name" } } ] }
+            """), ("job", """
+            { "fields": [ { "slug": "state", "type": "choice", "list": "$list", "title": { "fa": "وضعیت", "en": "State" } } ] }
+            """.Replace("$list", list, StringComparison.Ordinal)));
+        h.List("qa-job-state", "state");
+        var planned = await h.CreateAsync("state", new JsonObject { ["code"] = "code", ["name"] = "name" }, Values(("code", "PLANNED"), ("name", "Planned")));
+        Assert.True(planned.Ok);
+        Assert.True((await h.CreateAsync("job", new JsonObject { ["state"] = "state" }, Values(("state", "PLANNED")))).Ok);
+        var request = new GridDataRequest(GridRequest.FromQuery([]), "en", ["Tester"], "tester", new Dictionary<string, string>
+        {
+            ["recordType"] = h.Key("job"), ["fields"] = """["state"]""", ["lookups"] = """[{ "name": "stateTitle", "field": "state", "label": "name" }]""",
+        });
+        var (items, _) = await new RecordGridProvider(h.Scopes).QueryAsync(request, CancellationToken.None);
+        Assert.Equal("Planned", Convert.ToString(Assert.IsType<Dictionary<string, object?>>(Assert.Single(items))["stateTitle"], CultureInfo.InvariantCulture));
+    }
+
     [Fact]
     public async Task The_options_grid_with_f_approach_returns_only_that_approachs_stages()
     {

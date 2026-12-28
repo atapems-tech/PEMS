@@ -1,0 +1,17 @@
+{
+  "addresses": {},
+  "appliers": {},
+  "definitions": {
+    "component": [
+      "related-table"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/related",
+  "menus": {},
+  "roles": {},
+  "workflows": {}
+}

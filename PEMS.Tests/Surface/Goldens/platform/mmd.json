@@ -1,15 +1,11 @@
 {
   "addresses": {
     "/a/mmd-add-evaluation-limit": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "mmd-add-evaluation-limit",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
         "deny": [
           {
             "message": {
@@ -26,28 +22,16 @@
             "when": "isEmpty(values.lowValue) and isEmpty(values.highValue)"
           }
         ],
-        "entity": "EvaluationLimit",
-        "exists": [
-          {
-            "entity": "EvaluationProfile",
-            "field": "EvaluationProfileId",
-            "message": {
-              "en": "The evaluation profile is not valid.",
-              "fa": "پروفایل ارزیابی معتبر نیست."
-            }
-          }
-        ],
+        "gate": "create",
         "map": {
-          "evaluationProfileId": "EvaluationProfileId",
-          "highInclusive": "HighInclusive",
-          "highValue": "HighValue",
-          "lowInclusive": "LowInclusive",
-          "lowValue": "LowValue",
-          "status": "Status"
+          "evaluationProfileId": "evaluation-profile",
+          "highInclusive": "high-inclusive",
+          "highValue": "high-value",
+          "lowInclusive": "low-inclusive",
+          "lowValue": "low-value",
+          "status": "status"
         },
-        "required": [
-          "EvaluationProfileId"
-        ]
+        "recordType": "maintenance.evaluation-limit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -56,35 +40,18 @@
       }
     },
     "/a/mmd-create-certification": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "mmd-create-certification",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "Certification",
+        "gate": "create",
         "map": {
-          "description": "Description",
-          "disciplineId": "DisciplineId",
-          "name": "Name"
+          "description": "description",
+          "disciplineId": "discipline",
+          "name": "name"
         },
-        "required": [
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Name"
-            ],
-            "message": {
-              "en": "A certification with the same name already exists.",
-              "fa": "گواهینامه‌ای با همین نام از قبل وجود دارد."
-            }
-          }
-        ]
+        "recordType": "maintenance.certification"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -93,35 +60,19 @@
       }
     },
     "/a/mmd-create-condition-priority-mapping": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "mmd-create-condition-priority-mapping",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true,
-          "IsSystemDefault": false
-        },
-        "entity": "ConditionPriorityMapping",
+        "gate": "create",
         "map": {
-          "condition": "Condition",
-          "priority": "Priority"
+          "condition": "condition",
+          "priority": "priority"
         },
+        "recordType": "maintenance.condition-priority",
         "required": [
-          "Condition",
-          "Priority"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Condition"
-            ],
-            "message": {
-              "en": "A mapping for this condition already exists.",
-              "fa": "نگاشتی برای این وضعیت از قبل وجود دارد."
-            }
-          }
+          "priority"
         ]
       },
       "redirect": "/p/maintenance-master-data",
@@ -131,38 +82,19 @@
       }
     },
     "/a/mmd-create-equipment-class": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "mmd-create-equipment-class",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true,
-          "IsSystemDefault": false
-        },
-        "entity": "EquipmentClass",
+        "gate": "create",
         "map": {
-          "code": "Code",
-          "description": "Description",
-          "name": "Name",
-          "nameFa": "NameFa"
+          "code": "code",
+          "description": "description",
+          "name": "name",
+          "nameFa": "name-fa"
         },
-        "required": [
-          "Code",
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Code"
-            ],
-            "message": {
-              "en": "An equipment class with the same code already exists.",
-              "fa": "کلاس تجهیزی با همین کد از قبل وجود دارد."
-            }
-          }
-        ]
+        "recordType": "assets.equipment-class"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -171,16 +103,11 @@
       }
     },
     "/a/mmd-create-evaluation-profile": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "mmd-create-evaluation-profile",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true,
-          "Version": 1
-        },
         "deny": [
           {
             "message": {
@@ -190,36 +117,18 @@
             "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name)) or isEmpty(trim(values.variableType))"
           }
         ],
-        "entity": "EvaluationProfile",
+        "gate": "create",
         "map": {
-          "code": "Code",
-          "effectiveFrom": "EffectiveFrom",
-          "equipmentClassId": "EquipmentClassId",
-          "name": "Name",
-          "nameFa": "NameFa",
-          "operatingCondition": "OperatingCondition",
-          "standardReferenceId": "StandardReferenceId",
-          "variableType": "VariableType"
+          "code": "code",
+          "effectiveFrom": "effective-from",
+          "equipmentClassId": "equipment-class",
+          "name": "name",
+          "nameFa": "name-fa",
+          "operatingCondition": "operating-condition",
+          "standardReferenceId": "standard-reference",
+          "variableType": "variable-type"
         },
-        "transform": {
-          "EffectiveFrom": [
-            {
-              "kind": "default",
-              "value": "$now"
-            }
-          ]
-        },
-        "unique": [
-          {
-            "fields": [
-              "Code"
-            ],
-            "message": {
-              "en": "An evaluation profile with this code already exists.",
-              "fa": "پروفایل ارزیابی با همین کد از قبل وجود دارد."
-            }
-          }
-        ]
+        "recordType": "maintenance.evaluation-profile"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -228,47 +137,20 @@
       }
     },
     "/a/mmd-create-group": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "mmd-create-group",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "MaintenanceGroup",
+        "gate": "create",
         "map": {
-          "code": "Code",
-          "description": "Description",
-          "disciplineId": "DisciplineId",
-          "name": "Name"
+          "code": "code",
+          "description": "description",
+          "disciplineId": "discipline",
+          "name": "name"
         },
-        "required": [
-          "Code",
-          "Name",
-          "DisciplineId"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Code"
-            ],
-            "message": {
-              "en": "A maintenance group with the same code or name already exists.",
-              "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد."
-            }
-          },
-          {
-            "fields": [
-              "Name"
-            ],
-            "message": {
-              "en": "A maintenance group with the same code or name already exists.",
-              "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد."
-            }
-          }
-        ]
+        "recordType": "organization.maintenance-group",
+        "rules": "mmd"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -277,16 +159,11 @@
       }
     },
     "/a/mmd-create-maintenance-activity": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "mmd-create-maintenance-activity",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true,
-          "IsSystemDefault": false
-        },
         "deny": [
           {
             "message": {
@@ -296,40 +173,16 @@
             "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))"
           }
         ],
-        "entity": "MaintenanceActivity",
-        "exists": [
-          {
-            "active": "IsActive",
-            "entity": "MaintenanceGroup",
-            "field": "MaintenanceGroupId",
-            "message": {
-              "en": "The selected maintenance group is not valid or not active.",
-              "fa": "گروه تعمیراتی انتخاب‌شده معتبر یا فعال نیست."
-            }
-          }
-        ],
+        "gate": "create",
         "map": {
-          "code": "Code",
-          "description": "Description",
-          "maintenanceGroupId": "MaintenanceGroupId",
-          "maintenanceTypeId": "MaintenanceTypeId",
-          "name": "Name",
-          "nameFa": "NameFa"
+          "code": "code",
+          "description": "description",
+          "maintenanceGroupId": "group",
+          "maintenanceTypeId": "maintenance-type",
+          "name": "name",
+          "nameFa": "name-fa"
         },
-        "required": [
-          "MaintenanceGroupId"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Code"
-            ],
-            "message": {
-              "en": "A maintenance activity with this code already exists.",
-              "fa": "فعالیت تعمیراتی با همین کد از قبل وجود دارد."
-            }
-          }
-        ]
+        "recordType": "maintenance.activity"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -338,38 +191,19 @@
       }
     },
     "/a/mmd-create-maintenance-strategy-type": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "mmd-create-maintenance-strategy-type",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true,
-          "IsSystemDefault": false
-        },
-        "entity": "MaintenanceStrategyType",
+        "gate": "create",
         "map": {
-          "code": "Code",
-          "description": "Description",
-          "name": "Name",
-          "nameFa": "NameFa"
+          "code": "code",
+          "description": "description",
+          "name": "name",
+          "nameFa": "name-fa"
         },
-        "required": [
-          "Code",
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Code"
-            ],
-            "message": {
-              "en": "A strategy type with the same code already exists.",
-              "fa": "نوع استراتژی با همین کد از قبل وجود دارد."
-            }
-          }
-        ]
+        "recordType": "maintenance.strategy-type"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -378,38 +212,19 @@
       }
     },
     "/a/mmd-create-maintenance-type": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "mmd-create-maintenance-type",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true,
-          "IsSystemDefault": false
-        },
-        "entity": "MaintenanceType",
+        "gate": "create",
         "map": {
-          "code": "Code",
-          "description": "Description",
-          "name": "Name",
-          "nameFa": "NameFa"
+          "code": "code",
+          "description": "description",
+          "name": "name",
+          "nameFa": "name-fa"
         },
-        "required": [
-          "Code",
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Code"
-            ],
-            "message": {
-              "en": "A maintenance type with the same code already exists.",
-              "fa": "نوع نگهداری با همین کد از قبل وجود دارد."
-            }
-          }
-        ]
+        "recordType": "maintenance.type"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -418,35 +233,18 @@
       }
     },
     "/a/mmd-create-qualification": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "mmd-create-qualification",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "Qualification",
+        "gate": "create",
         "map": {
-          "description": "Description",
-          "disciplineId": "DisciplineId",
-          "name": "Name"
+          "description": "description",
+          "disciplineId": "discipline",
+          "name": "name"
         },
-        "required": [
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Name"
-            ],
-            "message": {
-              "en": "A qualification with the same name already exists.",
-              "fa": "صلاحیتی با همین نام از قبل وجود دارد."
-            }
-          }
-        ]
+        "recordType": "maintenance.qualification"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -455,35 +253,18 @@
       }
     },
     "/a/mmd-create-skill": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "mmd-create-skill",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "Skill",
+        "gate": "create",
         "map": {
-          "description": "Description",
-          "disciplineId": "DisciplineId",
-          "name": "Name"
+          "description": "description",
+          "disciplineId": "discipline",
+          "name": "name"
         },
-        "required": [
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Name"
-            ],
-            "message": {
-              "en": "A skill with the same name already exists.",
-              "fa": "مهارتی با همین نام از قبل وجود دارد."
-            }
-          }
-        ]
+        "recordType": "maintenance.skill"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -492,52 +273,21 @@
       }
     },
     "/a/mmd-create-standard-reference": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "mmd-create-standard-reference",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true,
-          "IsSystemDefault": false
-        },
-        "entity": "StandardReference",
+        "gate": "create",
         "map": {
-          "category": "Category",
-          "code": "Code",
-          "description": "Description",
-          "organization": "Organization",
-          "standardNumber": "StandardNumber",
-          "title": "Title"
+          "category": "category",
+          "code": "code",
+          "description": "description",
+          "organization": "organization",
+          "standardNumber": "standard-number",
+          "title": "title"
         },
-        "required": [
-          "Code",
-          "Organization",
-          "StandardNumber",
-          "Title"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Code"
-            ],
-            "message": {
-              "en": "This standard (its code, or its organization and number) is already registered.",
-              "fa": "این استاندارد (کد یا ترکیب سازمان/شماره) از قبل ثبت شده است."
-            }
-          },
-          {
-            "fields": [
-              "Organization",
-              "StandardNumber"
-            ],
-            "message": {
-              "en": "This standard (its code, or its organization and number) is already registered.",
-              "fa": "این استاندارد (کد یا ترکیب سازمان/شماره) از قبل ثبت شده است."
-            }
-          }
-        ]
+        "recordType": "maintenance.standard-reference"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -546,15 +296,11 @@
       }
     },
     "/a/mmd-create-sub-group": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "mmd-create-sub-group",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
         "deny": [
           {
             "message": {
@@ -564,56 +310,19 @@
             "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))"
           }
         ],
-        "entity": "MaintenanceGroup",
-        "exists": [
-          {
-            "entity": "Discipline",
-            "field": "DisciplineId",
-            "message": {
-              "en": "The discipline was not found.",
-              "fa": "دیسیپلین یافت نشد."
-            }
-          },
-          {
-            "entity": "MaintenanceGroup",
-            "field": "ParentMaintenanceGroupId",
-            "message": {
-              "en": "The parent group was not found.",
-              "fa": "گروه والد یافت نشد."
-            }
-          }
-        ],
+        "gate": "create",
         "map": {
-          "code": "Code",
-          "description": "Description",
-          "disciplineId": "DisciplineId",
-          "name": "Name",
-          "parentMaintenanceGroupId": "ParentMaintenanceGroupId"
+          "code": "code",
+          "description": "description",
+          "disciplineId": "discipline",
+          "name": "name",
+          "parentMaintenanceGroupId": "parent-group"
         },
+        "recordType": "organization.maintenance-group",
         "required": [
-          "DisciplineId",
-          "ParentMaintenanceGroupId"
+          "parent-group"
         ],
-        "unique": [
-          {
-            "fields": [
-              "Name"
-            ],
-            "message": {
-              "en": "A maintenance group with the same code or name already exists.",
-              "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد."
-            }
-          },
-          {
-            "fields": [
-              "Code"
-            ],
-            "message": {
-              "en": "A maintenance group with the same code or name already exists.",
-              "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد."
-            }
-          }
-        ]
+        "rules": "mmd"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -622,18 +331,16 @@
       }
     },
     "/a/mmd-move-group": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "mmd-move-group",
       "kind": "action",
       "parameters": {
-        "entity": "MaintenanceGroup",
         "map": {
-          "newParentMaintenanceGroupId": "ParentMaintenanceGroupId"
+          "newParentMaintenanceGroupId": "parent-group"
         },
-        "tree": {
-          "parent": "ParentMaintenanceGroupId"
-        }
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "organization.maintenance-group"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -642,13 +349,13 @@
       }
     },
     "/a/mmd-toggle-certification-active": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "mmd-toggle-certification-active",
       "kind": "action",
       "parameters": {
-        "entity": "Certification",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.certification"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -657,13 +364,13 @@
       }
     },
     "/a/mmd-toggle-condition-priority-mapping-active": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "mmd-toggle-condition-priority-mapping-active",
       "kind": "action",
       "parameters": {
-        "entity": "ConditionPriorityMapping",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.condition-priority"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -672,13 +379,13 @@
       }
     },
     "/a/mmd-toggle-equipment-class-active": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "mmd-toggle-equipment-class-active",
       "kind": "action",
       "parameters": {
-        "entity": "EquipmentClass",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "assets.equipment-class"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -687,13 +394,13 @@
       }
     },
     "/a/mmd-toggle-evaluation-limit-active": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "mmd-toggle-evaluation-limit-active",
       "kind": "action",
       "parameters": {
-        "entity": "EvaluationLimit",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.evaluation-limit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -702,13 +409,13 @@
       }
     },
     "/a/mmd-toggle-evaluation-profile-active": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "mmd-toggle-evaluation-profile-active",
       "kind": "action",
       "parameters": {
-        "entity": "EvaluationProfile",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.evaluation-profile"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -717,13 +424,13 @@
       }
     },
     "/a/mmd-toggle-failure-mode-active": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "mmd-toggle-failure-mode-active",
       "kind": "action",
       "parameters": {
-        "entity": "FailureMode",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.failure-mode"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -732,13 +439,13 @@
       }
     },
     "/a/mmd-toggle-group-active": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "mmd-toggle-group-active",
       "kind": "action",
       "parameters": {
-        "entity": "MaintenanceGroup",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "organization.maintenance-group"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -747,13 +454,13 @@
       }
     },
     "/a/mmd-toggle-maintenance-activity-active": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "mmd-toggle-maintenance-activity-active",
       "kind": "action",
       "parameters": {
-        "entity": "MaintenanceActivity",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.activity"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -762,13 +469,13 @@
       }
     },
     "/a/mmd-toggle-maintenance-strategy-type-active": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "mmd-toggle-maintenance-strategy-type-active",
       "kind": "action",
       "parameters": {
-        "entity": "MaintenanceStrategyType",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.strategy-type"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -777,13 +484,13 @@
       }
     },
     "/a/mmd-toggle-maintenance-type-active": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "mmd-toggle-maintenance-type-active",
       "kind": "action",
       "parameters": {
-        "entity": "MaintenanceType",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.type"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -792,13 +499,13 @@
       }
     },
     "/a/mmd-toggle-p-m-template-active": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "mmd-toggle-p-m-template-active",
       "kind": "action",
       "parameters": {
-        "entity": "PMTemplate",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.pm-template"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -807,13 +514,13 @@
       }
     },
     "/a/mmd-toggle-qualification-active": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "mmd-toggle-qualification-active",
       "kind": "action",
       "parameters": {
-        "entity": "Qualification",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.qualification"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -822,13 +529,13 @@
       }
     },
     "/a/mmd-toggle-skill-active": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "mmd-toggle-skill-active",
       "kind": "action",
       "parameters": {
-        "entity": "Skill",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.skill"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -837,13 +544,13 @@
       }
     },
     "/a/mmd-toggle-standard-reference-active": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "mmd-toggle-standard-reference-active",
       "kind": "action",
       "parameters": {
-        "entity": "StandardReference",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.standard-reference"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -852,17 +559,18 @@
       }
     },
     "/a/mmd-update-condition-priority-mapping": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "mmd-update-condition-priority-mapping",
       "kind": "action",
       "parameters": {
-        "entity": "ConditionPriorityMapping",
         "map": {
-          "priority": "Priority"
+          "priority": "priority"
         },
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.condition-priority",
         "required": [
-          "Priority"
+          "priority"
         ]
       },
       "redirect": "/p/maintenance-master-data",
@@ -875,43 +583,49 @@
       "key": "mmd-activities",
       "kind": "data-source",
       "parameters": {
-        "entity": "MaintenanceActivity",
+        "as": {
+          "displayOrder": "display-order",
+          "isActive": "is-active",
+          "maintenanceActivityId": "id",
+          "maintenanceGroupId": "group",
+          "maintenanceTypeId": "maintenance-type"
+        },
+        "asStored": true,
         "fields": [
-          "Code",
-          "Name",
-          "MaintenanceGroupId",
-          "MaintenanceTypeId",
-          "IsActive",
-          "DisplayOrder"
+          "code",
+          "name",
+          "group",
+          "maintenance-type",
+          "is-active",
+          "display-order"
         ],
         "lookups": [
           {
-            "entity": "MaintenanceGroup",
-            "foreignKey": "MaintenanceGroupId",
-            "label": "Name",
+            "field": "group",
+            "label": "name",
             "name": "maintenanceGroup"
           },
           {
-            "entity": "MaintenanceType",
-            "foreignKey": "MaintenanceTypeId",
-            "label": "Name",
+            "field": "maintenance-type",
+            "label": "name",
             "name": "maintenanceType"
           }
         ],
+        "recordType": "maintenance.activity",
         "search": [
-          "Code",
-          "Name"
+          "code",
+          "name"
         ],
         "sort": [
-          "MaintenanceGroupId",
-          "DisplayOrder",
-          "Name"
+          "group",
+          "display-order",
+          "name"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -919,31 +633,35 @@
       "key": "mmd-certifications",
       "kind": "data-source",
       "parameters": {
-        "entity": "Certification",
+        "as": {
+          "certificationId": "id",
+          "disciplineId": "discipline",
+          "isActive": "is-active"
+        },
         "fields": [
-          "Name",
-          "DisciplineId",
-          "IsActive"
+          "name",
+          "discipline",
+          "is-active"
         ],
         "lookups": [
           {
-            "entity": "Discipline",
-            "foreignKey": "DisciplineId",
-            "label": "Name",
+            "field": "discipline",
+            "label": "name",
             "name": "detail"
           }
         ],
+        "recordType": "maintenance.certification",
         "search": [
-          "Name"
+          "name"
         ],
         "sort": [
-          "Name"
+          "name"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -951,34 +669,48 @@
       "key": "mmd-condition-priorities",
       "kind": "data-source",
       "parameters": {
-        "entity": "ConditionPriorityMapping",
+        "as": {
+          "conditionPriorityMappingId": "id",
+          "isActive": "is-active"
+        },
         "fields": [
-          "Condition",
-          "Priority",
-          "IsActive"
+          "condition",
+          "priority",
+          "is-active"
         ],
+        "recordType": "maintenance.condition-priority",
         "search": [
-          "Condition",
-          "Priority"
+          "condition",
+          "priority"
         ],
         "sort": [
-          "Condition"
+          "condition"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/d/mmd-conditions-choices": {
+      "key": "mmd-conditions-choices",
+      "kind": "data-source",
+      "parameters": {
+        "activeOnly": false,
+        "label": "condition",
+        "recordType": "maintenance.condition-priority"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
     },
     "/d/mmd-disciplines-choices": {
       "key": "mmd-disciplines-choices",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Discipline",
-        "label": "Name",
-        "value": "DisciplineId"
+        "label": "name",
+        "recordType": "organization.discipline"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -986,28 +718,35 @@
       "key": "mmd-equipment-classes",
       "kind": "data-source",
       "parameters": {
-        "entity": "EquipmentClass",
+        "as": {
+          "displayOrder": "display-order",
+          "equipmentClassId": "id",
+          "isActive": "is-active",
+          "nameFa": "name-fa"
+        },
+        "asStored": true,
         "fields": [
-          "Code",
-          "Name",
-          "NameFa",
-          "IsActive",
-          "DisplayOrder"
+          "code",
+          "name",
+          "name-fa",
+          "is-active",
+          "display-order"
         ],
+        "recordType": "assets.equipment-class",
         "search": [
-          "Code",
-          "Name",
-          "NameFa"
+          "code",
+          "name",
+          "name-fa"
         ],
         "sort": [
-          "DisplayOrder",
-          "Name"
+          "display-order",
+          "name"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1015,12 +754,10 @@
       "key": "mmd-equipment-classes-choices",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "EquipmentClass",
-        "label": "Name",
-        "value": "EquipmentClassId"
+        "label": "name",
+        "recordType": "assets.equipment-class"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1028,34 +765,41 @@
       "key": "mmd-evaluation-limits",
       "kind": "data-source",
       "parameters": {
-        "entity": "EvaluationLimit",
+        "as": {
+          "evaluationLimitId": "id",
+          "evaluationProfileId": "evaluation-profile",
+          "highInclusive": "high-inclusive",
+          "highValue": "high-value",
+          "isActive": "is-active",
+          "lowInclusive": "low-inclusive",
+          "lowValue": "low-value"
+        },
         "fields": [
-          "EvaluationLimitId",
-          "EvaluationProfileId",
-          "Status",
-          "LowValue",
-          "HighValue",
-          "LowInclusive",
-          "HighInclusive",
-          "IsActive"
+          "evaluation-profile",
+          "status",
+          "low-value",
+          "high-value",
+          "low-inclusive",
+          "high-inclusive",
+          "is-active"
         ],
         "lookups": [
           {
-            "entity": "EvaluationProfile",
-            "foreignKey": "EvaluationProfileId",
-            "label": "Code",
+            "field": "evaluation-profile",
+            "label": "code",
             "name": "evaluationProfile"
           }
         ],
+        "recordType": "maintenance.evaluation-limit",
         "search": [
-          "Status"
+          "status"
         ],
         "sort": [
-          "EvaluationProfileId",
-          "EvaluationLimitId"
+          "evaluation-profile",
+          "id"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1063,47 +807,53 @@
       "key": "mmd-evaluation-profiles",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "equipmentClassId": "equipment-class",
+          "evaluationProfileId": "id",
+          "isActive": "is-active",
+          "standardReferenceId": "standard-reference",
+          "variableType": "variable-type"
+        },
+        "asStored": true,
         "counts": [
           {
-            "entity": "EvaluationLimit",
-            "foreignKey": "EvaluationProfileId",
-            "name": "limitCount"
+            "name": "limitCount",
+            "parent": "evaluation-profile",
+            "recordType": "maintenance.evaluation-limit"
           }
         ],
-        "entity": "EvaluationProfile",
         "fields": [
-          "Code",
-          "Name",
-          "VariableType",
-          "StandardReferenceId",
-          "EquipmentClassId",
-          "IsActive"
+          "code",
+          "name",
+          "variable-type",
+          "standard-reference",
+          "equipment-class",
+          "is-active"
         ],
         "lookups": [
           {
-            "entity": "StandardReference",
-            "foreignKey": "StandardReferenceId",
-            "label": "Code",
+            "field": "standard-reference",
+            "label": "code",
             "name": "standardReference"
           },
           {
-            "entity": "EquipmentClass",
-            "foreignKey": "EquipmentClassId",
-            "label": "Name",
+            "field": "equipment-class",
+            "label": "name",
             "name": "equipmentClass"
           }
         ],
+        "recordType": "maintenance.evaluation-profile",
         "search": [
-          "Code",
-          "Name",
-          "VariableType"
+          "code",
+          "name",
+          "variable-type"
         ],
         "sort": [
-          "VariableType",
-          "Code"
+          "variable-type",
+          "code"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1140,7 +890,7 @@
         "lookups": [
           {
             "field": "equipment-class",
-            "label": "Name",
+            "label": "name",
             "name": "equipmentClass"
           },
           {
@@ -1177,33 +927,38 @@
       "key": "mmd-groups",
       "kind": "data-source",
       "parameters": {
-        "entity": "MaintenanceGroup",
+        "as": {
+          "disciplineId": "discipline",
+          "isActive": "is-active",
+          "maintenanceGroupId": "id"
+        },
         "fields": [
-          "Code",
-          "Name",
-          "DisciplineId",
-          "IsActive"
+          "code",
+          "name",
+          "discipline",
+          "is-active"
         ],
         "lookups": [
           {
-            "entity": "Discipline",
-            "foreignKey": "DisciplineId",
-            "label": "Name",
+            "field": "discipline",
+            "label": "name",
             "name": "detail"
           }
         ],
+        "permission": "MaintenanceMasterData.View",
+        "recordType": "organization.maintenance-group",
         "search": [
-          "Code",
-          "Name"
+          "code",
+          "name"
         ],
         "sort": [
-          "Name"
+          "name"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1211,12 +966,10 @@
       "key": "mmd-groups-choices",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "MaintenanceGroup",
-        "label": "Name",
-        "value": "MaintenanceGroupId"
+        "label": "name",
+        "recordType": "organization.maintenance-group"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1224,28 +977,35 @@
       "key": "mmd-maintenance-types",
       "kind": "data-source",
       "parameters": {
-        "entity": "MaintenanceType",
+        "as": {
+          "displayOrder": "display-order",
+          "isActive": "is-active",
+          "maintenanceTypeId": "id",
+          "nameFa": "name-fa"
+        },
+        "asStored": true,
         "fields": [
-          "Code",
-          "Name",
-          "NameFa",
-          "IsActive",
-          "DisplayOrder"
+          "code",
+          "name",
+          "name-fa",
+          "is-active",
+          "display-order"
         ],
+        "recordType": "maintenance.type",
         "search": [
-          "Code",
-          "Name",
-          "NameFa"
+          "code",
+          "name",
+          "name-fa"
         ],
         "sort": [
-          "DisplayOrder",
-          "Name"
+          "display-order",
+          "name"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1253,12 +1013,10 @@
       "key": "mmd-maintenance-types-choices",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "MaintenanceType",
-        "label": "Name",
-        "value": "MaintenanceTypeId"
+        "label": "name",
+        "recordType": "maintenance.type"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1266,43 +1024,50 @@
       "key": "mmd-pm-templates",
       "kind": "data-source",
       "parameters": {
-        "entity": "PMTemplate",
+        "as": {
+          "displayOrder": "display-order",
+          "equipmentClassId": "equipment-class",
+          "isActive": "is-active",
+          "maintenanceStrategyTypeId": "maintenance-strategy-type",
+          "pMTemplateId": "id"
+        },
+        "asStored": true,
         "fields": [
-          "Code",
-          "Name",
-          "EquipmentClassId",
-          "MaintenanceStrategyTypeId",
-          "IsActive",
-          "DisplayOrder"
+          "code",
+          "name",
+          "equipment-class",
+          "maintenance-strategy-type",
+          "is-active",
+          "display-order"
         ],
         "lookups": [
           {
-            "entity": "EquipmentClass",
-            "foreignKey": "EquipmentClassId",
-            "label": "Name",
+            "field": "equipment-class",
+            "label": "name",
             "name": "equipmentClass"
           },
           {
-            "entity": "MaintenanceStrategyType",
-            "foreignKey": "MaintenanceStrategyTypeId",
-            "label": "Name",
+            "byGrant": true,
+            "field": "maintenance-strategy-type",
+            "label": "name",
             "name": "maintenanceStrategyType"
           }
         ],
+        "recordType": "maintenance.pm-template",
         "search": [
-          "Code",
-          "Name"
+          "code",
+          "name"
         ],
         "sort": [
-          "EquipmentClassId",
-          "DisplayOrder",
-          "Name"
+          "equipment-class",
+          "display-order",
+          "name"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1310,11 +1075,11 @@
       "key": "mmd-profiles-choices",
       "kind": "data-source",
       "parameters": {
-        "entity": "EvaluationProfile",
-        "label": "Code",
-        "value": "EvaluationProfileId"
+        "activeOnly": false,
+        "label": "code",
+        "recordType": "maintenance.evaluation-profile"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1322,31 +1087,35 @@
       "key": "mmd-qualifications",
       "kind": "data-source",
       "parameters": {
-        "entity": "Qualification",
+        "as": {
+          "disciplineId": "discipline",
+          "isActive": "is-active",
+          "qualificationId": "id"
+        },
         "fields": [
-          "Name",
-          "DisciplineId",
-          "IsActive"
+          "name",
+          "discipline",
+          "is-active"
         ],
         "lookups": [
           {
-            "entity": "Discipline",
-            "foreignKey": "DisciplineId",
-            "label": "Name",
+            "field": "discipline",
+            "label": "name",
             "name": "detail"
           }
         ],
+        "recordType": "maintenance.qualification",
         "search": [
-          "Name"
+          "name"
         ],
         "sort": [
-          "Name"
+          "name"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1354,31 +1123,35 @@
       "key": "mmd-skills",
       "kind": "data-source",
       "parameters": {
-        "entity": "Skill",
+        "as": {
+          "disciplineId": "discipline",
+          "isActive": "is-active",
+          "skillId": "id"
+        },
         "fields": [
-          "Name",
-          "DisciplineId",
-          "IsActive"
+          "name",
+          "discipline",
+          "is-active"
         ],
         "lookups": [
           {
-            "entity": "Discipline",
-            "foreignKey": "DisciplineId",
-            "label": "Name",
+            "field": "discipline",
+            "label": "name",
             "name": "detail"
           }
         ],
+        "recordType": "maintenance.skill",
         "search": [
-          "Name"
+          "name"
         ],
         "sort": [
-          "Name"
+          "name"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1386,29 +1159,35 @@
       "key": "mmd-standards",
       "kind": "data-source",
       "parameters": {
-        "entity": "StandardReference",
+        "as": {
+          "isActive": "is-active",
+          "standardNumber": "standard-number",
+          "standardReferenceId": "id"
+        },
+        "asStored": true,
         "fields": [
-          "Code",
-          "Title",
-          "Organization",
-          "StandardNumber",
-          "IsActive"
+          "code",
+          "title",
+          "organization",
+          "standard-number",
+          "is-active"
         ],
+        "recordType": "maintenance.standard-reference",
         "search": [
-          "Code",
-          "Title",
-          "Organization",
-          "StandardNumber"
+          "code",
+          "title",
+          "organization",
+          "standard-number"
         ],
         "sort": [
-          "Organization",
-          "StandardNumber"
+          "organization",
+          "standard-number"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1416,12 +1195,10 @@
       "key": "mmd-standards-choices",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "StandardReference",
-        "label": "Code",
-        "value": "StandardReferenceId"
+        "label": "code",
+        "recordType": "maintenance.standard-reference"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1429,28 +1206,36 @@
       "key": "mmd-strategy-types",
       "kind": "data-source",
       "parameters": {
-        "entity": "MaintenanceStrategyType",
+        "as": {
+          "displayOrder": "display-order",
+          "isActive": "is-active",
+          "maintenanceStrategyTypeId": "id",
+          "nameFa": "name-fa"
+        },
+        "asStored": true,
         "fields": [
-          "Code",
-          "Name",
-          "NameFa",
-          "IsActive",
-          "DisplayOrder"
+          "code",
+          "name",
+          "name-fa",
+          "is-active",
+          "display-order"
         ],
+        "permission": "MaintenanceMasterData.View",
+        "recordType": "maintenance.strategy-type",
         "search": [
-          "Code",
-          "Name",
-          "NameFa"
+          "code",
+          "name",
+          "name-fa"
         ],
         "sort": [
-          "DisplayOrder",
-          "Name"
+          "display-order",
+          "name"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1478,7 +1263,6 @@
           "name": "evaluationProfileId",
           "optionsFrom": "mmd-profiles-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1503,7 +1287,6 @@
           "multiple": false,
           "name": "highInclusive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1528,7 +1311,6 @@
           "multiple": false,
           "name": "highValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1553,7 +1335,6 @@
           "multiple": false,
           "name": "lowInclusive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1578,7 +1359,6 @@
           "multiple": false,
           "name": "lowValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1604,7 +1384,6 @@
           "multiple": false,
           "name": "status",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1650,7 +1429,6 @@
           "name": "evaluationProfileId",
           "optionsFrom": "mmd-profiles-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1675,7 +1453,6 @@
           "multiple": false,
           "name": "highInclusive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1700,7 +1477,6 @@
           "multiple": false,
           "name": "highValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1725,7 +1501,6 @@
           "multiple": false,
           "name": "lowInclusive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1750,7 +1525,6 @@
           "multiple": false,
           "name": "lowValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1776,7 +1550,6 @@
           "multiple": false,
           "name": "status",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1819,7 +1592,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1845,7 +1617,6 @@
           "name": "disciplineId",
           "optionsFrom": "mmd-disciplines-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1871,7 +1642,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1914,7 +1684,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1940,7 +1709,6 @@
           "name": "disciplineId",
           "optionsFrom": "mmd-disciplines-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1966,7 +1734,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2008,7 +1775,6 @@
           "multiple": false,
           "name": "condition",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2034,7 +1800,6 @@
           "multiple": false,
           "name": "priority",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2076,7 +1841,6 @@
           "multiple": false,
           "name": "condition",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2102,7 +1866,6 @@
           "multiple": false,
           "name": "priority",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2146,7 +1909,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2172,7 +1934,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2198,7 +1959,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2224,7 +1984,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2268,7 +2027,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2294,7 +2052,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2320,7 +2077,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2346,7 +2102,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2394,7 +2149,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2420,7 +2174,6 @@
           "multiple": false,
           "name": "effectiveFrom",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2446,7 +2199,6 @@
           "name": "equipmentClassId",
           "optionsFrom": "mmd-equipment-classes-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2472,7 +2224,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2498,7 +2249,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2524,7 +2274,6 @@
           "multiple": false,
           "name": "operatingCondition",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2550,7 +2299,6 @@
           "name": "standardReferenceId",
           "optionsFrom": "mmd-standards-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2576,7 +2324,6 @@
           "multiple": false,
           "name": "variableType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2624,7 +2371,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2650,7 +2396,6 @@
           "multiple": false,
           "name": "effectiveFrom",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2676,7 +2421,6 @@
           "name": "equipmentClassId",
           "optionsFrom": "mmd-equipment-classes-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2702,7 +2446,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2728,7 +2471,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2754,7 +2496,6 @@
           "multiple": false,
           "name": "operatingCondition",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2780,7 +2521,6 @@
           "name": "standardReferenceId",
           "optionsFrom": "mmd-standards-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2806,7 +2546,6 @@
           "multiple": false,
           "name": "variableType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2850,7 +2589,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2876,7 +2614,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2902,7 +2639,6 @@
           "name": "disciplineId",
           "optionsFrom": "mmd-disciplines-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2928,7 +2664,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2972,7 +2707,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2998,7 +2732,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3024,7 +2757,6 @@
           "name": "disciplineId",
           "optionsFrom": "mmd-disciplines-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3050,7 +2782,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3096,7 +2827,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3122,7 +2852,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3148,7 +2877,6 @@
           "name": "maintenanceGroupId",
           "optionsFrom": "mmd-groups-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3174,7 +2902,6 @@
           "name": "maintenanceTypeId",
           "optionsFrom": "mmd-maintenance-types-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3200,7 +2927,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3226,7 +2952,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3272,7 +2997,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3298,7 +3022,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3324,7 +3047,6 @@
           "name": "maintenanceGroupId",
           "optionsFrom": "mmd-groups-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3350,7 +3072,6 @@
           "name": "maintenanceTypeId",
           "optionsFrom": "mmd-maintenance-types-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3376,7 +3097,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3402,7 +3122,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3446,7 +3165,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3472,7 +3190,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3498,7 +3215,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3524,7 +3240,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3568,7 +3283,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3594,7 +3308,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3620,7 +3333,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3646,7 +3358,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3690,7 +3401,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3716,7 +3426,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3742,7 +3451,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3768,7 +3476,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3812,7 +3519,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3838,7 +3544,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3864,7 +3569,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3890,7 +3594,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3933,7 +3636,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3959,7 +3661,6 @@
           "name": "disciplineId",
           "optionsFrom": "mmd-disciplines-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3985,7 +3686,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4028,7 +3728,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4054,7 +3753,6 @@
           "name": "disciplineId",
           "optionsFrom": "mmd-disciplines-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4080,7 +3778,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4123,7 +3820,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4149,7 +3845,6 @@
           "name": "disciplineId",
           "optionsFrom": "mmd-disciplines-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4175,7 +3870,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4218,7 +3912,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4244,7 +3937,6 @@
           "name": "disciplineId",
           "optionsFrom": "mmd-disciplines-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4270,7 +3962,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4316,7 +4007,6 @@
           "multiple": false,
           "name": "category",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4342,7 +4032,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4368,7 +4057,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4394,7 +4082,6 @@
           "multiple": false,
           "name": "organization",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4420,7 +4107,6 @@
           "multiple": false,
           "name": "standardNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4446,7 +4132,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4492,7 +4177,6 @@
           "multiple": false,
           "name": "category",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4518,7 +4202,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4544,7 +4227,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4570,7 +4252,6 @@
           "multiple": false,
           "name": "organization",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4596,7 +4277,6 @@
           "multiple": false,
           "name": "standardNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4622,7 +4302,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4667,7 +4346,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4693,7 +4371,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4719,7 +4396,6 @@
           "name": "disciplineId",
           "optionsFrom": "mmd-disciplines-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4745,7 +4421,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4771,7 +4446,6 @@
           "name": "parentMaintenanceGroupId",
           "optionsFrom": "mmd-groups-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4816,7 +4490,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4842,7 +4515,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4868,7 +4540,6 @@
           "name": "disciplineId",
           "optionsFrom": "mmd-disciplines-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4894,7 +4565,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4920,7 +4590,6 @@
           "name": "parentMaintenanceGroupId",
           "optionsFrom": "mmd-groups-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4962,7 +4631,6 @@
           "name": "id",
           "optionsFrom": "mmd-groups-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4988,7 +4656,6 @@
           "name": "newParentMaintenanceGroupId",
           "optionsFrom": "mmd-groups-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5030,7 +4697,6 @@
           "name": "id",
           "optionsFrom": "mmd-groups-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5056,7 +4722,6 @@
           "name": "newParentMaintenanceGroupId",
           "optionsFrom": "mmd-groups-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5086,7 +4751,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5096,7 +4761,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5126,7 +4790,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5136,7 +4800,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5166,7 +4829,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5176,7 +4839,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5206,7 +4868,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5216,7 +4878,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5246,7 +4907,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5256,7 +4917,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5286,7 +4946,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5296,7 +4956,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5326,7 +4985,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5336,7 +4995,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5366,7 +5024,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5376,7 +5034,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5406,7 +5063,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5416,7 +5073,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5446,7 +5102,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5456,7 +5112,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5486,7 +5141,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5496,7 +5151,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5526,7 +5180,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5536,7 +5190,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5566,7 +5219,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5576,7 +5229,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5606,7 +5258,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5616,7 +5268,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5646,7 +5297,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5656,7 +5307,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5686,7 +5336,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5696,7 +5346,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5726,7 +5375,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5736,7 +5385,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5766,7 +5414,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5776,7 +5424,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5806,7 +5453,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5816,7 +5463,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5846,7 +5492,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5856,7 +5502,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5886,7 +5531,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5896,7 +5541,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5926,7 +5570,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5936,7 +5580,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5966,7 +5609,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -5976,7 +5619,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6006,7 +5648,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -6016,7 +5658,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6046,7 +5687,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -6056,7 +5697,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6086,7 +5726,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -6096,7 +5736,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6126,7 +5765,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -6136,7 +5775,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6166,7 +5804,7 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
             "en": "Record",
@@ -6176,7 +5814,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6208,16 +5845,16 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Record",
-            "fa": "رکورد"
+            "en": "Condition",
+            "fa": "وضعیت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
+          "optionsFrom": "mmd-conditions-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6243,7 +5880,6 @@
           "multiple": false,
           "name": "priority",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6275,16 +5911,16 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Record",
-            "fa": "رکورد"
+            "en": "Condition",
+            "fa": "وضعیت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
+          "optionsFrom": "mmd-conditions-choices",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6310,7 +5946,6 @@
           "multiple": false,
           "name": "priority",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6366,10 +6001,27 @@
       "mmd-toggle-standard-reference-active",
       "mmd-update-condition-priority-mapping"
     ],
+    "component": [
+      "mmd-activities",
+      "mmd-certifications",
+      "mmd-condition-priorities",
+      "mmd-equipment-classes",
+      "mmd-evaluation-limits",
+      "mmd-evaluation-profiles",
+      "mmd-failure-modes",
+      "mmd-groups",
+      "mmd-maintenance-types",
+      "mmd-pm-templates",
+      "mmd-qualifications",
+      "mmd-skills",
+      "mmd-standards",
+      "mmd-strategy-types"
+    ],
     "data-source": [
       "mmd-activities",
       "mmd-certifications",
       "mmd-condition-priorities",
+      "mmd-conditions-choices",
       "mmd-disciplines-choices",
       "mmd-equipment-classes",
       "mmd-equipment-classes-choices",
@@ -6429,6 +6081,24 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -6493,6 +6163,24 @@
     },
     "Admin": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -6557,6 +6245,24 @@
     },
     "Avl.Manager": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -6621,6 +6327,24 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -6685,6 +6409,24 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -6749,7 +6491,24 @@
     },
     "ContractManager": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -6814,6 +6573,24 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -6878,6 +6655,24 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -6942,6 +6737,24 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -7006,6 +6819,24 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -7070,6 +6901,24 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -7134,6 +6983,24 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -7198,6 +7065,24 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -7262,8 +7147,24 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
         "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -7328,7 +7229,24 @@
     },
     "DocumentController": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -7425,6 +7343,7 @@
         "/d/mmd-activities": true,
         "/d/mmd-certifications": true,
         "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
         "/d/mmd-equipment-classes": true,
         "/d/mmd-equipment-classes-choices": true,
@@ -7538,6 +7457,7 @@
         "/d/mmd-activities": true,
         "/d/mmd-certifications": true,
         "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
         "/d/mmd-equipment-classes": true,
         "/d/mmd-equipment-classes-choices": true,
@@ -7619,6 +7539,24 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -7683,6 +7621,24 @@
     },
     "Erm.Committee": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -7747,6 +7703,24 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -7811,6 +7785,24 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -7875,6 +7867,24 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -7939,6 +7949,24 @@
     },
     "Finance": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8003,6 +8031,24 @@
     },
     "HSE": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8067,6 +8113,24 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8131,6 +8195,24 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8195,6 +8277,24 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8259,6 +8359,24 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8323,6 +8441,24 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8387,6 +8523,24 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8451,6 +8605,24 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8515,6 +8687,24 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8579,6 +8769,24 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8643,6 +8851,24 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8707,6 +8933,24 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8771,6 +9015,24 @@
     },
     "Legal": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8835,7 +9097,24 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8900,7 +9179,24 @@
     },
     "MNT.Expert": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8965,7 +9261,24 @@
     },
     "MNT.Manager": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -9030,7 +9343,24 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -9095,7 +9425,24 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -9160,7 +9507,24 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -9257,6 +9621,7 @@
         "/d/mmd-activities": true,
         "/d/mmd-certifications": true,
         "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
         "/d/mmd-equipment-classes": true,
         "/d/mmd-equipment-classes-choices": true,
@@ -9338,6 +9703,24 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -9402,6 +9785,24 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -9466,7 +9867,24 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -9531,7 +9949,24 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -9596,7 +10031,24 @@
     },
     "PRC.Manager": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -9661,6 +10113,24 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -9725,6 +10195,24 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -9789,6 +10277,24 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -9853,6 +10359,24 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -9917,6 +10441,24 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -9981,6 +10523,24 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -10045,6 +10605,24 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -10109,6 +10687,24 @@
     },
     "QAManager": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -10173,6 +10769,24 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -10237,6 +10851,24 @@
     },
     "Services.Analyst": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -10301,6 +10933,24 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -10365,6 +11015,24 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -10429,6 +11097,24 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -10493,6 +11179,24 @@
     },
     "Services.Manager": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -10557,6 +11261,24 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -10621,6 +11343,24 @@
     },
     "Services.Requester": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -10685,6 +11425,24 @@
     },
     "Services.Security": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -10749,6 +11507,24 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -10813,6 +11589,24 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -10877,6 +11671,24 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -10941,6 +11753,24 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -11005,6 +11835,24 @@
     },
     "Supply.Committee": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -11069,6 +11917,24 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -11133,6 +11999,24 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -11197,6 +12081,24 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -11261,6 +12163,24 @@
     },
     "Supply.Manager": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -11325,6 +12245,24 @@
     },
     "Supply.Planner": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -11389,6 +12327,24 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -11453,6 +12409,24 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -11517,6 +12491,24 @@
     },
     "Survey.Manager": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -11581,6 +12573,24 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
+        "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -11677,6 +12687,7 @@
         "/d/mmd-activities": true,
         "/d/mmd-certifications": true,
         "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
         "/d/mmd-equipment-classes": true,
         "/d/mmd-equipment-classes-choices": true,
@@ -11761,6 +12772,7 @@
         "/d/mmd-activities": true,
         "/d/mmd-certifications": true,
         "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
         "/d/mmd-equipment-classes": true,
         "/d/mmd-equipment-classes-choices": true,
@@ -11842,7 +12854,24 @@
     },
     "WH.Manager": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -11907,7 +12936,24 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/d/mmd-activities": true,
+        "/d/mmd-certifications": true,
+        "/d/mmd-condition-priorities": true,
+        "/d/mmd-conditions-choices": true,
         "/d/mmd-disciplines-choices": true,
+        "/d/mmd-equipment-classes": true,
+        "/d/mmd-equipment-classes-choices": true,
+        "/d/mmd-evaluation-limits": true,
+        "/d/mmd-evaluation-profiles": true,
+        "/d/mmd-groups-choices": true,
+        "/d/mmd-maintenance-types": true,
+        "/d/mmd-maintenance-types-choices": true,
+        "/d/mmd-pm-templates": true,
+        "/d/mmd-profiles-choices": true,
+        "/d/mmd-qualifications": true,
+        "/d/mmd-skills": true,
+        "/d/mmd-standards": true,
+        "/d/mmd-standards-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,

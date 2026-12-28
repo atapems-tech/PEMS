@@ -7,9 +7,9 @@ namespace PEMS.Tests.Licensing;
 public class SurfaceAndPackageTests
 {
     [Theory]
-    [InlineData("/Account/Login", true)] [InlineData("/account/logout", true)] [InlineData("/Admin/License", true)] [InlineData("/Admin/License/Upload", true)] [InlineData("/p/license", true)] [InlineData("/f/license-upload", true)] [InlineData("/f/license-requests", false)]
-    [InlineData("/QuickSetup", true)] [InlineData("/health/database", true)] [InlineData("/Culture/Set", true)]
-    [InlineData("/", false)] [InlineData("/Equipment", false)] [InlineData("/Admin/Users", false)] [InlineData("/Admin/LicenseFake", false)]
+    [InlineData("/Account/Login", true)] [InlineData("/account/logout", true)] [InlineData("/Admin/License", false)] [InlineData("/p/license", true)] [InlineData("/f/license-upload", true)] [InlineData("/f/license-requests", false)]
+    [InlineData("/p/quick-setup", true)] [InlineData("/health/database", true)] [InlineData("/Culture/Set", true)]
+    [InlineData("/", false)] [InlineData("/Equipment", false)] [InlineData("/Admin/Users", false)] [InlineData("/p/licenses", false)]
     [InlineData("/Accounting", false)] [InlineData("/api/work-orders", false)] [InlineData(null, false)]
     public void Only_allowlisted_surfaces_are_free(string? path, bool free)
         => Assert.Equal(free, LicenceFreeSurfaces.IsFree(path));
@@ -45,7 +45,7 @@ public class SurfaceAndPackageTests
         var write = await Run(LicenseState.Restricted, "POST", "/Equipment/Create");
         Assert.False((bool)write.Items["reached"]!);
         Assert.Equal(403, write.Response.StatusCode);
-        Assert.True((bool)(await Run(LicenseState.Restricted, "POST", "/Admin/License/Upload")).Items["reached"]!);
+        Assert.True((bool)(await Run(LicenseState.Restricted, "POST", "/a/license-upload")).Items["reached"]!);
         Assert.True((bool)(await Run(LicenseState.Restricted, "POST", "/Account/Login")).Items["reached"]!);
     }
 
@@ -55,7 +55,7 @@ public class SurfaceAndPackageTests
         var page = await Run(LicenseState.ActivationRequired, "GET", "/Equipment");
         Assert.False((bool)page.Items["reached"]!);
         Assert.Equal(302, page.Response.StatusCode);
-        Assert.Equal("/Admin/License", page.Response.Headers.Location.ToString());
+        Assert.Equal("/p/license", page.Response.Headers.Location.ToString());
 
         var api = await Run(LicenseState.ActivationRequired, "GET", "/api/x", accept: "application/json");
         Assert.Equal(403, api.Response.StatusCode);

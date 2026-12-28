@@ -1,9 +1,6 @@
 namespace PEMS.Application.DTOs;
 
-/// <summary>
-/// تعریف پیش‌فرض یک آیتم سیستمی سایدبار (کاتالوگ کد). فیلدهای «مالکیت کد» (مسیر، قاعده‌ی نمایش، فعال‌سازی) در هر همگام‌سازی به‌روز
-/// می‌شوند؛ فیلدهای «مالکیت مدیر» (ترتیب، والد، آیکون، عنوان جایگزین، نمایان/پنهان، شمارنده) فقط هنگام درج اولیه نوشته می‌شوند.
-/// </summary>
+/// <summary>تعریف پیش‌فرض یک آیتم سیستمی سایدبار (کاتالوگ کد).</summary>
 public sealed record NavigationMenuItemDefinition(
     string Key,
     string? ParentKey,
@@ -23,7 +20,7 @@ public sealed record NavigationMenuItemDefinition(
     string? BadgeKey = null,
     string? TitleEn = null,
     string? TitleFa = null,
-    bool HiddenByDefault = false);   // B12 (SCRUM-1142): inserted switched off (IsActive false); after that the administrator owns it
+    bool HiddenByDefault = false);   // B12: inserted switched off (IsActive false); after that the administrator owns it
 
 /// <summary>یک آیتم ذخیره‌شده (برای ساخت سایدبار و صفحه‌ی مدیریت).</summary>
 public sealed class NavigationMenuItemDto
@@ -52,7 +49,7 @@ public sealed class NavigationMenuItemDto
     public string? RowVersion { get; set; }
 }
 
-/// <summary>ویرایش مدیر: فقط فیلدهای «مالکیت مدیر». مسیر و قاعده‌ی آیتم سیستمی از این‌جا تغییر نمی‌کند.</summary>
+/// <summary>ویرایش مدیر: فقط فیلدهای «مالکیت مدیر».</summary>
 public sealed class NavigationMenuItemEditInput
 {
     public string Key { get; set; } = "";
@@ -75,7 +72,6 @@ public sealed class NavigationMenuCustomLinkInput
     public string? Area { get; set; }
     public string Controller { get; set; } = "";
     public string Action { get; set; } = "Index";
-    /// <summary>«Resource.Action» از فهرست مجوزهای فعال، یا خالی = بدون شرط مجوز.</summary>
     public string? RequiredPermission { get; set; }
 }
 

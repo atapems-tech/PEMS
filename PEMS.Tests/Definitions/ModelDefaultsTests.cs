@@ -34,6 +34,24 @@ public sealed class ModelDefaultsTests
     }
 
     [Fact]
+    public void A_model_says_how_it_offers_its_rows_and_a_choice_field_names_it_as_its_list()
+    {
+        Assert.Equal("""{"recordType":"survey.question","label":"title"}""", ModelDefaults.Options(Info())["parameters"]!.ToJsonString());
+        const string State = """
+            { "titleField": "title", "options": { "value": "code", "order": "-rank" }, "fields": [
+                { "slug": "code", "type": "text" }, { "slug": "title", "type": "text" }, { "slug": "rank", "type": "number" },
+                { "slug": "group", "type": "choice", "list": "survey.group" }, { "slug": "old", "type": "choice", "list": "survey-old" } ] }
+            """;
+        var info = ModelInfo.From(new("model", "survey.state", "core", 1, State, "h", """{ "fa": "وضعیت", "en": "State" }"""))!;
+        Assert.Equal("""{"recordType":"survey.state","label":"title","value":"code","order":"-rank"}""", ModelDefaults.Options(info)["parameters"]!.ToJsonString());
+        var form = (JsonArray)ModelDefaults.Form(info)["fields"]!;
+        Assert.Equal(["survey.group.options", "survey-old-options"], form.Select(f => (string?)f!["optionsFrom"]).OfType<string>());
+        Assert.Contains(new ModelDefinitionKind().References(State), r => r is { ToKind: "model", ToKey: "survey.group" });
+        Assert.Contains(new ModelDefinitionKind().Validate(State.Replace("\"value\": \"code\"", "\"value\": \"none\"", StringComparison.Ordinal), new DefinitionLimits()),
+            e => e.Pointer == "/options/value");
+    }
+
+    [Fact]
     public void The_model_gives_its_titles_and_the_text_resources_win()
     {
         var info = Info();

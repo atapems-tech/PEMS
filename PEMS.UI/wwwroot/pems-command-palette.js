@@ -1,31 +1,18 @@
-// PEMS command palette (SCRUM-64). Ctrl+K / Cmd+K (or a click in the top-bar search box) opens one dialog that finds:
+// PEMS command palette. Ctrl+K / Cmd+K (or a click in the top-bar search box) opens one dialog that finds:
 //   - menus: read from the rendered sidebar (#pemsSidebar), which the server has already filtered by permission;
 //   - actions: GET data-actions-url, each action already checked by the server against the rule of its page;
 //   - records: GET data-search-url?q=, only modules whose access rule the user passes, each with its row scope.
 // Nothing here decides access: the browser only shows what the server returned or rendered for this user.
 // Texts come from data-* attributes of the <script> tag (both resx files). Offline: no library, no external call.
-// Pure helpers (normalize, matches, filterLocal) are exported for Node tests; the DOM part only runs in a browser.
-(function (root, factory) {
-    if (typeof module === "object" && module.exports) module.exports = factory();
-    else root.PemsCommandPalette = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+(function () {
     "use strict";
+
+    var Dom = window.PemsDom, normalize = Dom.normalize;
 
     var MAX_MENUS = 8, MAX_ACTIONS = 6, MIN_RECORD_CHARS = 2, DEBOUNCE_MS = 220;
 
-    // Same normalisation as the sidebar search: Arabic/Persian letter forms, ZWNJ and tatweel, case, spaces.
-    function normalize(text) {
-        return String(text == null ? "" : text)
-            .replace(/ي|ى/g, "ی")
-            .replace(/ك/g, "ک")
-            .replace(/[‌​‍ـ]/g, "")
-            .replace(/\s+/g, " ")
-            .trim()
-            .toLowerCase();
-    }
-
     // Every word of the query must appear in the text (spaces inside Persian compounds are ignored).
-    function matches(text, query) {
+    function hasEveryWord(text, query) {
         var hay = normalize(text).replace(/ /g, "");
         var words = normalize(query).split(" ").filter(Boolean);
         return words.length > 0 && words.every(function (w) { return hay.indexOf(w) !== -1; });
@@ -35,18 +22,13 @@
     function filterLocal(items, query, max) {
         var q = normalize(query);
         if (!q) return items.slice(0, max);
-        var hits = items.filter(function (it) { return matches(it.label + " " + (it.sub || ""), q); });
+        var hits = items.filter(function (it) { return hasEveryWord(it.label + " " + (it.sub || ""), q); });
         hits.sort(function (a, b) {
             var sa = normalize(a.label).indexOf(q) === 0 ? 0 : 1, sb = normalize(b.label).indexOf(q) === 0 ? 0 : 1;
             return sa - sb;
         });
         return hits.slice(0, max);
     }
-
-    function format(template, value) { return String(template || "").split("{0}").join(String(value)); }
-
-    // the markup is the page's registered template (script-templates, set shell); this file only fills it
-    function tpl(doc, name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name, doc), values || {}); }
 
     // Menu links of the sidebar the server rendered for this user (hidden-by-filter items included, real links only).
     function readMenus(doc) {
@@ -71,236 +53,215 @@
         return out;
     }
 
-    function init(doc, cfg) {
-        if (doc.querySelector(".pems-cp-backdrop")) return null;
-        var t = cfg.texts || {};
-        var uid = "pems-cp-" + Math.random().toString(36).slice(2, 8);
+    // ---- one palette `p`: its elements, the lists it searches, and the state of the search
 
-        // ---- markup (built once, hidden until opened) ----
-        var backdrop = tpl(doc, "cp-palette", { esc: "Esc", keys: t.keys || "" });
-        var dialog = backdrop.querySelector(".pems-cp");
-        dialog.setAttribute("aria-label", t.title || "Command palette");
-        var input = backdrop.querySelector(".pems-cp-input");
-        input.placeholder = t.placeholder || "";
-        input.setAttribute("aria-label", t.placeholder || t.title || "Search");
-        input.setAttribute("aria-controls", uid + "-list");
-        var list = backdrop.querySelector(".pems-cp-list");
-        list.id = uid + "-list";
-        list.setAttribute("aria-label", t.title || "Results");
-        var status = backdrop.querySelector(".pems-cp-status");
+    function buildPalette(doc, cfg) {
+        var t = cfg.texts || {}, uid = "pems-cp-" + Math.random().toString(36).slice(2, 8);
+        var backdrop = Dom.tpl("cp-palette", { esc: "Esc", keys: t.keys || "" }, doc);   // built once, hidden until opened
+        var p = {
+            doc: doc, cfg: cfg, t: t, uid: uid, backdrop: backdrop, dialog: backdrop.querySelector(".pems-cp"), input: backdrop.querySelector(".pems-cp-input"),
+            list: backdrop.querySelector(".pems-cp-list"), status: backdrop.querySelector(".pems-cp-status"),
+            menus: null, actions: null, actionsLoading: false, records: idle(""), options: [], active: -1, moved: false,
+            timer: null, controller: null, opener: null, seq: 0
+        };
+        p.dialog.setAttribute("aria-label", t.title || "Command palette");
+        p.input.placeholder = t.placeholder || "";
+        p.input.setAttribute("aria-label", t.placeholder || t.title || "Search");
+        p.input.setAttribute("aria-controls", uid + "-list");
+        p.list.id = uid + "-list";
+        p.list.setAttribute("aria-label", t.title || "Results");
         doc.body.appendChild(backdrop);
+        return p;
+    }
 
-        // ---- state ----
-        var menus = null, actions = null, actionsLoading = null;
-        var records = { query: "", groups: [], state: "idle" };   // idle | loading | done | error
-        var options = [], active = -1, timer = null, controller = null, opener = null, seq = 0, moved = false;
+    /** Records of a question nobody asked yet. The states: idle, loading, done, error. */
+    function idle(query) { return { query: query, groups: [], state: "idle" }; }
 
-        function loadActions() {
-            if (actions || actionsLoading || !cfg.actionsUrl) return;
-            var url = cfg.actionsUrl + (cfg.actionsUrl.indexOf("?") < 0 ? "?" : "&") + "returnUrl=" +
-                encodeURIComponent(location.pathname + location.search);
-            actionsLoading = fetch(url, { headers: { Accept: "application/json" }, credentials: "same-origin" })
-                .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-                .then(function (data) { actions = (data.items || []).map(function (a) { return { label: a.label, url: a.url, icon: a.icon }; }); })
-                .catch(function () { actions = []; })
-                .then(function () { actionsLoading = null; render(); });
+    function loadActions(p) {
+        if (p.actions || p.actionsLoading || !p.cfg.actionsUrl) return;
+        p.actionsLoading = true;
+        Dom.getJson(Dom.withQuery(p.cfg.actionsUrl, "returnUrl=" + encodeURIComponent(location.pathname + location.search)))
+            .then(function (data) { p.actions = data.items || []; })
+            .catch(function () { p.actions = []; })
+            .then(function () { p.actionsLoading = false; renderPalette(p); });
+    }
+
+    function stopSearch(p) {
+        clearTimeout(p.timer);
+        if (p.controller) p.controller.abort();
+        p.controller = null;
+    }
+
+    function searchRecords(p, q) {
+        stopSearch(p);
+        if (normalize(q).length < MIN_RECORD_CHARS || !p.cfg.searchUrl) { p.records = idle(q); return; }
+        // while a longer question is answered, the records of its beginning stay on screen
+        p.records = { query: q, groups: p.records.query && q.indexOf(p.records.query) === 0 ? p.records.groups : [], state: "loading" };
+        var mine = ++p.seq;
+        function showRecords(groups, state) { if (mine === p.seq) { p.records = { query: q, groups: groups, state: state }; renderPalette(p); } }
+        p.timer = setTimeout(function () {
+            p.controller = new AbortController();
+            Dom.getJson(Dom.withQuery(p.cfg.searchUrl, "q=" + encodeURIComponent(q)), { signal: p.controller.signal })
+                .then(function (data) { showRecords(data.groups || [], "done"); })
+                .catch(function (e) { if (e.name !== "AbortError") showRecords([], "error"); });
+        }, DEBOUNCE_MS);
+    }
+
+    // ---- rendering
+
+    function addGroup(p, title, items, kind) {
+        if (!items.length) return;
+        var group = Dom.tpl("cp-group", { title: title || null }, p.doc);
+        if (title) {
+            var id = p.uid + "-g" + p.list.children.length;
+            group.querySelector(".pems-cp-group-title").id = id;
+            group.setAttribute("aria-labelledby", id);
         }
-
-        function searchRecords(q) {
-            clearTimeout(timer);
-            if (controller) { controller.abort(); controller = null; }
-            if (normalize(q).length < MIN_RECORD_CHARS || !cfg.searchUrl) {
-                records = { query: q, groups: [], state: "idle" };
-                return;
-            }
-            records = { query: q, groups: records.query && q.indexOf(records.query) === 0 ? records.groups : [], state: "loading" };
-            var mine = ++seq;
-            timer = setTimeout(function () {
-                controller = typeof AbortController === "function" ? new AbortController() : null;
-                fetch(cfg.searchUrl + (cfg.searchUrl.indexOf("?") < 0 ? "?" : "&") + "q=" + encodeURIComponent(q), {
-                    headers: { Accept: "application/json" }, credentials: "same-origin", signal: controller ? controller.signal : undefined
-                })
-                    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-                    .then(function (data) { if (mine === seq) { records = { query: q, groups: data.groups || [], state: "done" }; render(); } })
-                    .catch(function (e) { if (mine === seq && (!e || e.name !== "AbortError")) { records = { query: q, groups: [], state: "error" }; render(); } });
-            }, DEBOUNCE_MS);
-        }
-
-        // ---- rendering ----
-        function addGroup(title, items, kind) {
-            if (!items.length) return;
-            var gid = uid + "-g" + list.children.length;
-            var group = tpl(doc, "cp-group", { title: title ? title : null });
-            if (title) {
-                var h = group.querySelector(".pems-cp-group-title");
-                h.id = gid;
-                group.setAttribute("aria-labelledby", gid);
-            }
-            items.forEach(function (it) {
-                var a = tpl(doc, "cp-option", {
-                    root: { addClass: "pems-cp-" + kind, attrs: { href: it.url } },
-                    icon: { addClass: it.icon || "bi-arrow-right-short" }, label: it.label, sub: it.sub ? it.sub : null
-                });
-                a.id = uid + "-o" + options.length;
-                a.addEventListener("mousemove", function () { moved = true; setActive(options.indexOf(a), false); });
-                options.push(a);
-                group.appendChild(a);
-            });
-            list.appendChild(group);
-        }
-
-        function render() {
-            if (backdrop.hidden) return;
-            var q = input.value;
-            // keep the highlighted entry only when the user moved to it; otherwise start on the first one
-            var keep = moved && active >= 0 && options[active] ? options[active].getAttribute("href") : null;
-            list.textContent = "";
-            options = [];
-
-            if (menus === null) menus = readMenus(doc);
-            addGroup(t.actions || "Actions", filterLocal(actions || [], q, q ? MAX_ACTIONS : MAX_ACTIONS), "action");
-            if (normalize(q)) addGroup(t.menus || "Menus", filterLocal(menus, q, MAX_MENUS), "menu");
-            records.groups.forEach(function (g) {
-                addGroup(g.title, g.items.map(function (x) { return { label: x.label, sub: x.sub, url: x.url, icon: x.icon }; }), "record");
-            });
-            if (normalize(q).length >= MIN_RECORD_CHARS && cfg.allUrl) {
-                addGroup("", [{ label: format(t.showAll, q.trim()), url: cfg.allUrl + "?q=" + encodeURIComponent(q.trim()), icon: "bi-search" }], "all");
-            }
-
-            var msg = "";
-            if (records.state === "loading") msg = t.loading || "";
-            else if (records.state === "error") msg = t.error || "";
-            else if (normalize(q) && normalize(q).length < MIN_RECORD_CHARS) msg = t.minChars || "";
-            else if (normalize(q) && options.length <= 1) msg = t.empty || "";
-            else if (records.state === "done") msg = format(t.count, records.groups.reduce(function (n, g) { return n + g.items.length; }, 0));
-            status.textContent = msg;
-            dialog.setAttribute("aria-busy", records.state === "loading" ? "true" : "false");
-
-            var idx = keep ? options.map(function (o) { return o.getAttribute("href"); }).indexOf(keep) : -1;
-            setActive(idx >= 0 ? idx : (options.length ? 0 : -1), false);
-        }
-
-        function setActive(i, scroll) {
-            if (active >= 0 && options[active]) {
-                options[active].classList.remove("active");
-                options[active].setAttribute("aria-selected", "false");
-            }
-            active = i;
-            if (i >= 0 && options[i]) {
-                options[i].classList.add("active");
-                options[i].setAttribute("aria-selected", "true");
-                input.setAttribute("aria-activedescendant", options[i].id);
-                if (scroll !== false && options[i].scrollIntoView) options[i].scrollIntoView({ block: "nearest" });
-            } else {
-                input.removeAttribute("aria-activedescendant");
-            }
-        }
-
-        // ---- open / close ----
-        function open(initial) {
-            if (!backdrop.hidden) { input.focus(); input.select(); return; }
-            opener = doc.activeElement;
-            backdrop.hidden = false;
-            doc.documentElement.classList.add("pems-cp-open");
-            input.value = initial || "";
-            records = { query: "", groups: [], state: "idle" };
-            menus = null;
-            loadActions();
-            searchRecords(input.value);
-            render();
-            input.focus();
-            input.select();
-        }
-
-        function close() {
-            if (backdrop.hidden) return;
-            backdrop.hidden = true;
-            doc.documentElement.classList.remove("pems-cp-open");
-            clearTimeout(timer);
-            if (controller) { controller.abort(); controller = null; }
-            if (opener && opener.focus && opener !== doc.body) { try { opener.focus({ preventScroll: true }); } catch (e) { /* element gone */ } }
-            opener = null;
-        }
-
-        function go(i, newTab) {
-            var a = options[i];
-            if (!a) return;
-            var href = a.getAttribute("href");
-            if (newTab) { window.open(href, "_blank", "noopener"); return; }
-            close();
-            location.assign(href);
-        }
-
-        input.addEventListener("input", function () { moved = false; searchRecords(input.value); render(); });
-        input.addEventListener("keydown", function (e) {
-            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-                e.preventDefault();
-                if (!options.length) return;
-                var n = options.length;
-                moved = true;
-                setActive(((active < 0 ? -1 : active) + (e.key === "ArrowDown" ? 1 : -1) + n) % n);
-            } else if (e.key === "Home" && options.length && e.ctrlKey) {
-                e.preventDefault(); setActive(0);
-            } else if (e.key === "End" && options.length && e.ctrlKey) {
-                e.preventDefault(); setActive(options.length - 1);
-            } else if (e.key === "Enter") {
-                e.preventDefault();
-                go(active, e.ctrlKey || e.metaKey);
-            } else if (e.key === "Escape") {
-                e.preventDefault();
-                close();
-            } else if (e.key === "Tab") {
-                e.preventDefault();   // focus stays in the dialog: the input is its only tab stop
-            }
+        items.forEach(function (it) {
+            var a = Dom.tpl("cp-option", {
+                root: { addClass: "pems-cp-" + kind, attrs: { href: it.url } },
+                icon: { addClass: it.icon || "bi-arrow-right-short" }, label: it.label, sub: it.sub || null
+            }, p.doc);
+            a.id = p.uid + "-o" + p.options.length;
+            a.addEventListener("mousemove", function () { p.moved = true; setActive(p, p.options.indexOf(a), false); });
+            p.options.push(a);
+            group.appendChild(a);
         });
-        backdrop.addEventListener("mousedown", function (e) { if (e.target === backdrop) close(); });
-        list.addEventListener("click", function (e) {
-            var a = e.target.closest ? e.target.closest("a.pems-cp-option") : null;
+        p.list.appendChild(group);
+    }
+
+    function messageOf(p, asked) {
+        var t = p.t, records = p.records;
+        if (records.state === "loading") return t.loading || "";
+        if (records.state === "error") return t.error || "";
+        if (asked && asked.length < MIN_RECORD_CHARS) return t.minChars || "";
+        if (asked && p.options.length <= 1) return t.empty || "";
+        return records.state === "done" ? Dom.fmt(t.count, records.groups.reduce(function (n, g) { return n + g.items.length; }, 0)) : "";
+    }
+
+    function hrefOf(option) { return option.getAttribute("href"); }
+
+    function renderPalette(p) {
+        if (p.backdrop.hidden) return;
+        var q = p.input.value, asked = normalize(q), t = p.t;
+        // keep the highlighted entry only when the user moved to it; otherwise start on the first one
+        var keep = p.moved && p.options[p.active] ? hrefOf(p.options[p.active]) : null;
+        p.list.textContent = "";
+        p.options = [];
+        p.menus = p.menus || readMenus(p.doc);
+        addGroup(p, t.actions || "Actions", filterLocal(p.actions || [], q, MAX_ACTIONS), "action");
+        if (asked) addGroup(p, t.menus || "Menus", filterLocal(p.menus, q, MAX_MENUS), "menu");
+        p.records.groups.forEach(function (g) { addGroup(p, g.title, g.items, "record"); });
+        if (asked.length >= MIN_RECORD_CHARS && p.cfg.allUrl) {
+            var text = q.trim();
+            addGroup(p, "", [{ label: Dom.fmt(t.showAll, text), url: p.cfg.allUrl + "?q=" + encodeURIComponent(text), icon: "bi-search" }], "all");
+        }
+        p.status.textContent = messageOf(p, asked);
+        p.dialog.setAttribute("aria-busy", p.records.state === "loading" ? "true" : "false");
+        var kept = keep ? p.options.map(hrefOf).indexOf(keep) : -1;
+        setActive(p, kept >= 0 ? kept : p.options.length ? 0 : -1, false);
+    }
+
+    function setActive(p, i, scroll) {
+        function markOption(option, on) { option.classList.toggle("active", on); option.setAttribute("aria-selected", on ? "true" : "false"); }
+        var next = p.options[i];
+        if (p.options[p.active]) markOption(p.options[p.active], false);
+        p.active = i;
+        if (!next) { p.input.removeAttribute("aria-activedescendant"); return; }
+        markOption(next, true);
+        p.input.setAttribute("aria-activedescendant", next.id);
+        if (scroll !== false) next.scrollIntoView({ block: "nearest" });
+    }
+
+    // ---- open, close, and what the keys do
+
+    function openPalette(p, initial) {
+        if (p.backdrop.hidden) {
+            p.opener = p.doc.activeElement;
+            p.backdrop.hidden = false;
+            p.doc.documentElement.classList.add("pems-cp-open");
+            p.input.value = initial || "";
+            p.records = idle("");
+            p.menus = null;
+            loadActions(p);
+            searchRecords(p, p.input.value);
+            renderPalette(p);
+        }
+        p.input.focus();
+        p.input.select();
+    }
+
+    function closePalette(p) {
+        if (p.backdrop.hidden) return;
+        p.backdrop.hidden = true;
+        p.doc.documentElement.classList.remove("pems-cp-open");
+        stopSearch(p);
+        if (p.opener && p.opener !== p.doc.body) p.opener.focus({ preventScroll: true });
+        p.opener = null;
+    }
+
+    function go(p, option, newTab) {
+        if (!option) return;
+        var href = hrefOf(option);
+        if (newTab) { window.open(href, "_blank", "noopener"); return; }
+        closePalette(p);
+        location.assign(href);
+    }
+
+    function step(p, by) {
+        var n = p.options.length;
+        if (!n) return;
+        p.moved = true;
+        setActive(p, (Math.max(p.active, -1) + by + n) % n);
+    }
+
+    function onPaletteKey(p, e) {
+        var jump = e.ctrlKey && p.options.length > 0, last = p.options.length - 1;
+        if (e.key === "ArrowDown") step(p, 1);
+        else if (e.key === "ArrowUp") step(p, -1);
+        else if (e.key === "Home" && jump) setActive(p, 0);
+        else if (e.key === "End" && jump) setActive(p, last);
+        else if (e.key === "Enter") go(p, p.options[p.active], e.ctrlKey || e.metaKey);
+        else if (e.key === "Escape") closePalette(p);
+        else if (e.key !== "Tab") return;   // Tab does nothing: the input is the only tab stop of the dialog
+        e.preventDefault();
+    }
+
+    function wirePalette(p) {
+        p.input.addEventListener("input", function () { p.moved = false; searchRecords(p, p.input.value); renderPalette(p); });
+        p.input.addEventListener("keydown", function (e) { onPaletteKey(p, e); });
+        p.backdrop.addEventListener("mousedown", function (e) { if (e.target === p.backdrop) closePalette(p); });
+        p.list.addEventListener("click", function (e) {
+            var a = e.target.closest("a.pems-cp-option");
             if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;   // let the browser open new tabs
             e.preventDefault();
-            go(options.indexOf(a), false);
+            go(p, a, false);
         });
-
-        doc.addEventListener("keydown", function (e) {
-            if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K" || e.code === "KeyK")) {
-                e.preventDefault();
-                if (backdrop.hidden) open(""); else close();
-            }
+        p.doc.addEventListener("keydown", function (e) {
+            if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.key !== "k" && e.key !== "K" && e.code !== "KeyK")) return;
+            e.preventDefault();
+            if (p.backdrop.hidden) openPalette(p, ""); else closePalette(p);
         });
-
-        // The top-bar search box opens the palette with what was typed; without JavaScript it stays a normal form.
-        Array.prototype.forEach.call(doc.querySelectorAll("[data-pems-command-palette-trigger]"), function (box) {
-            function fromBox(e) {
-                if (e) e.preventDefault();
-                var v = box.value || "";
-                box.blur();
-                open(v);
-            }
-            box.addEventListener("focus", function () { fromBox(); });
-            box.addEventListener("keydown", function (e) { if (e.key === "Enter") fromBox(e); });
+        // the top-bar search box opens the palette with what was typed; without JavaScript it stays a normal form
+        p.doc.querySelectorAll("[data-pems-command-palette-trigger]").forEach(function (box) {
+            function fromBox() { var v = box.value || ""; box.blur(); openPalette(p, v); }
+            box.addEventListener("focus", fromBox);
+            box.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); fromBox(); } });
         });
-        Array.prototype.forEach.call(doc.querySelectorAll("[data-pems-command-palette-open]"), function (btn) {
-            btn.addEventListener("click", function (e) { e.preventDefault(); open(""); });
+        p.doc.querySelectorAll("[data-pems-command-palette-open]").forEach(function (btn) {
+            btn.addEventListener("click", function (e) { e.preventDefault(); openPalette(p, ""); });
         });
-
-        return { open: open, close: close, input: input, list: list };
     }
 
-    if (typeof document !== "undefined") {
-        var script = document.currentScript;
-        var ds = script ? script.dataset : {};
-        var start = function () {
-            init(document, {
-                searchUrl: ds.searchUrl, actionsUrl: ds.actionsUrl, allUrl: ds.allUrl,
-                texts: {
-                    title: ds.title, placeholder: ds.placeholder, menus: ds.menus, actions: ds.actions, empty: ds.empty,
-                    loading: ds.loading, error: ds.error, keys: ds.keys, minChars: ds.minChars, showAll: ds.showAll, count: ds.count
-                }
-            });
-        };
-        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
-        else start();
+    function initPalette(doc, cfg) {
+        if (doc.querySelector(".pems-cp-backdrop")) return null;
+        var p = buildPalette(doc, cfg);
+        wirePalette(p);
+        return { open: function (initial) { openPalette(p, initial); }, close: function () { closePalette(p); }, input: p.input, list: p.list };
     }
 
-    return { normalize: normalize, matches: matches, filterLocal: filterLocal, readMenus: readMenus, init: init };
-});
+    var ds = document.currentScript.dataset;
+    Dom.ready(function () { initPalette(document, { searchUrl: ds.searchUrl, actionsUrl: ds.actionsUrl, allUrl: ds.allUrl, texts: ds }); });
+
+    window.PemsCommandPalette = { normalize: normalize, matches: hasEveryWord, filterLocal: filterLocal, readMenus: readMenus, init: initPalette };
+})();

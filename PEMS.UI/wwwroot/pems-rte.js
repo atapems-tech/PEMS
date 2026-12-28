@@ -1,4 +1,4 @@
-// PEMS.UI rich-text editor (SCRUM-59). Loaded once by the layout. The one editor of PEMS: form fields of kind RichText and the Letter pages.
+// PEMS.UI rich-text editor. Loaded once by the layout. The one editor of PEMS: form fields of kind RichText and the Letter pages.
 //
 // Every <textarea data-pems-rte> becomes a Quill editor (vendored Quill 1.3.7, BSD-3-Clause, PEMS.Web/wwwroot/lib/quill). Quill is loaded
 // only when such a field is on the page. The textarea stays the form value: it is updated on every change and on submit, so the form posts
@@ -9,7 +9,6 @@
 //   data-pems-rte-upload="/X/Y"       the image button uploads to this URL (antiforgery token from the form, answer { url }); without it
 //                                     there is no image button (images are never pasted as Base64)
 //   data-pems-rte-label="..."         accessible name of the editing area (default: the field's <label>)
-//   data-pems-rte-merge='[{"name":"code","label":"Code"}]'   the merge fields of the form definition (SCRUM-776): a picker in the toolbar inserts {{name}} at the cursor
 // On a data-pems-rte-for element the upload and label attributes are read from that element.
 // Texts and the Quill folder are inputs: the layout puts them on <body data-pems-rte-texts='{json}' data-pems-rte-lib="/lib/quill/">
 // (the first element on the page carrying them is used, so a partial in a layout without them can bring its own).
@@ -99,7 +98,7 @@
         return (host.getAttribute('dir') || '').toLowerCase() === 'rtl';
     }
 
-    function labelOf(textarea, source) {
+    function editorLabel(textarea, source) {
         var given = source.getAttribute('data-pems-rte-label');
         if (given) return given;
         if (textarea.id) {
@@ -128,7 +127,8 @@
             var lab = p.querySelector('.ql-picker-label');
             if (lab) { lab.setAttribute('aria-label', t(cls)); lab.setAttribute('title', t(cls)); }
             p.querySelectorAll('.ql-picker-item').forEach(function (it) {
-                if (!it.getAttribute('aria-label')) it.setAttribute('aria-label', t(cls) + ' ' + (it.getAttribute('data-label') || it.getAttribute('data-value') || ''));
+                var value = it.getAttribute('data-label') || it.getAttribute('data-value') || '';
+                if (!it.getAttribute('aria-label')) it.setAttribute('aria-label', t(cls) + ' ' + value);
             });
         });
         tb.querySelectorAll('select').forEach(function (s) {
@@ -162,113 +162,78 @@
                         var range = quill.getSelection(true);
                         quill.insertEmbed(range.index, 'image', res.url || res.result);
                     })
-                    .catch(function () { if (window.PemsErrors) window.PemsErrors.show(t('uploadFailed')); });   // SCRUM-549: a toast, never a browser pop-up
+                    .catch(function () { if (window.PemsErrors) window.PemsErrors.show(t('uploadFailed')); });
             };
             input.click();
         };
     }
 
-    // SCRUM-776: the "insert field" picker. The list comes from the form definition (data-pems-rte-merge on the textarea); a choice inserts the plain-text token {{name}}
-    // at the cursor (or the end), replacing a selection. Only names of the safe token shape are accepted; the server and the record view treat the token as text.
-    function mergePicker(quill, textarea) {
-        var raw = textarea.getAttribute('data-pems-rte-merge'), list;
-        if (!raw) return;
-        try { list = JSON.parse(raw); } catch (e) { return; }
-        list = (list || []).filter(function (m) { return m && /^[A-Za-z][A-Za-z0-9_.]*$/.test(String(m.name)); });
-        if (!list.length) return;
-        var box = window.PemsTemplate.clone('rte-merge'), select = box.querySelector('select');
-        var items = [{ value: '', text: t('mergeField') }].concat(list.map(function (m) { return { value: String(m.name), text: String(m.label || m.name) }; }));
-        window.PemsTemplate.options(select, items);
-        select.setAttribute('aria-label', t('mergeField'));
-        select.setAttribute('title', t('mergeField'));
-        var saved = null;
-        quill.on('selection-change', function (range) { if (range) saved = range; });
-        select.addEventListener('change', function () {
-            var name = select.value; select.value = '';
-            if (!name) return;
-            var at = saved || { index: Math.max(0, quill.getLength() - 1), length: 0 };
-            if (at.length) quill.deleteText(at.index, at.length, 'user');
-            quill.insertText(at.index, '{{' + name + '}}', 'user');
-            quill.setSelection(at.index + name.length + 4, 0, 'user');
-            quill.focus();
-        });
-        quill.getModule('toolbar').container.appendChild(box);
-    }
-
     function isEmpty(quill) { return quill.getText().trim().length === 0 && !quill.root.querySelector('img'); }
 
-    function build(Quill, textarea, source) {
-        if (textarea.dataset.pemsRteInit === 'done') return;
-        textarea.dataset.pemsRteInit = 'done';
-        register(Quill);
+    function countText(quill, isRtl) {
+        var raw = quill.getText().replace(/\u00a0/g, ' ').trim(), chars = raw.length, words = raw ? raw.split(/\s+/).length : 0;
+        if (isRtl) return words.toLocaleString('fa-IR') + ' کلمه · ' + chars.toLocaleString('fa-IR') + ' نویسه';
+        return words + (words === 1 ? ' word' : ' words') + ' · ' + chars + (chars === 1 ? ' char' : ' chars');
+    }
 
-        var upload = source.getAttribute('data-pems-rte-upload');
-        var readOnly = textarea.readOnly || textarea.disabled;
-        var isRtl = pageIsRtl(textarea);
-        var holder = window.PemsTemplate.clone('rte-box');
-        var area = holder.querySelector('.pems-rte-box__area') || holder.firstElementChild;
-        var footer = holder.querySelector('[data-slot="footer"]');
-        var countEl = holder.querySelector('[data-slot="count"]');
-        if (footer && readOnly) footer.hidden = true;
-        // the editor sits directly under its textarea, inside the field's own column
-        textarea.parentNode.insertBefore(holder, textarea.nextSibling);
-        textarea.hidden = true;
-        textarea.style.display = 'none';      // a page rule giving the textarea a display would beat [hidden]
-
-        // a hidden required control blocks the submit without showing why: the check moves to the editor (the server checks again)
-        var required = textarea.required;
-        textarea.required = false;
-
-        var quill = new Quill(area, {
-            theme: 'snow',
-            readOnly: readOnly,
-            modules: { toolbar: readOnly ? false : toolbar(!!upload) }
-        });
-        if (!readOnly) nameToolbar(quill, labelOf(textarea, source), textarea.getAttribute('aria-describedby'));
-        else { quill.root.setAttribute('aria-label', labelOf(textarea, source)); quill.root.setAttribute('aria-readonly', 'true'); }
-        if (upload && !readOnly) quill.getModule('toolbar').addHandler('image', uploadHandler(quill, upload, textarea));
-
-        if (textarea.value) {
-            quill.clipboard.dangerouslyPasteHTML(textarea.value);   // the stored value was sanitized by the server
-        } else if (isRtl) {
-            quill.formatLine(0, 1, { direction: 'rtl', align: 'right' });
+    /** The editor in its box; what the user may do depends on the field. */
+    function createEditor(Quill, area, textarea, source, readOnly) {
+        var upload = source.getAttribute('data-pems-rte-upload'), label = editorLabel(textarea, source);
+        var quill = new Quill(area, { theme: 'snow', readOnly: readOnly, modules: { toolbar: readOnly ? false : toolbar(!!upload) } });
+        if (readOnly) {
+            quill.root.setAttribute('aria-label', label);
+            quill.root.setAttribute('aria-readonly', 'true');
+        } else {
+            nameToolbar(quill, label, textarea.getAttribute('aria-describedby'));
+            if (upload) quill.getModule('toolbar').addHandler('image', uploadHandler(quill, upload, textarea));
         }
-        quill.history.clear();
-        if (!readOnly) mergePicker(quill, textarea);
+        return quill;
+    }
 
-        function updateCount() {
-            if (!countEl || readOnly) return;
-            var raw = quill.getText().replace(/\u00a0/g, ' ').trim();
-            var chars = raw.length;
-            var words = raw ? raw.split(/\s+/).filter(Boolean).length : 0;
-            countEl.textContent = isRtl
-                ? (words.toLocaleString('fa-IR') + ' کلمه · ' + chars.toLocaleString('fa-IR') + ' نویسه')
-                : (words + (words === 1 ? ' word' : ' words') + ' · ' + chars + (chars === 1 ? ' char' : ' chars'));
-        }
-        updateCount();
-
-        function sync() { textarea.value = isEmpty(quill) ? '' : quill.root.innerHTML; }
+    /** Keeps the textarea, the form value, equal to what the editor shows; a required field is checked here, because its textarea is hidden. */
+    function followEditor(quill, textarea, holder, required, changed) {
+        var form = textarea.form || textarea.closest('form');
+        function syncText() { textarea.value = isEmpty(quill) ? '' : quill.root.innerHTML; }
         quill.on('text-change', function () {
-            sync();
-            updateCount();
+            syncText();
+            changed();
             holder.classList.remove('pems-rte-box--invalid');
             // the value changes from code, so input/change do not fire; pages that track edits (draft autosave) listen to this
             textarea.dispatchEvent(new Event('rte-change', { bubbles: true }));
         });
+        if (form) form.addEventListener('submit', function (e) {
+            syncText();
+            if (!required || textarea.value) return;
+            e.preventDefault();
+            holder.classList.add('pems-rte-box--invalid');
+            quill.root.setAttribute('aria-invalid', 'true');
+            quill.focus();
+        });
+    }
+
+    function buildEditor(Quill, textarea, source) {
+        if (textarea.dataset.pemsRteInit === 'done') return;
+        textarea.dataset.pemsRteInit = 'done';
+        register(Quill);
+
+        var readOnly = textarea.readOnly || textarea.disabled, isRtl = pageIsRtl(textarea), required = textarea.required;
+        var holder = window.PemsTemplate.clone('rte-box'), count = holder.querySelector('[data-slot="count"]');
+        if (readOnly) holder.querySelector('[data-slot="footer"]').hidden = true;
+        // the editor sits directly under its textarea, inside the field's own column
+        textarea.parentNode.insertBefore(holder, textarea.nextSibling);
+        textarea.hidden = true;
+        textarea.style.display = 'none';      // a page rule giving the textarea a display would beat [hidden]
+        textarea.required = false;            // a hidden required control blocks the submit without showing why
         if (textarea.getAttribute('aria-invalid') === 'true') holder.classList.add('pems-rte-box--invalid');
 
-        var form = textarea.form || textarea.closest('form');
-        if (form) {
-            form.addEventListener('submit', function (e) {
-                sync();
-                if (required && !textarea.value) {
-                    e.preventDefault();
-                    holder.classList.add('pems-rte-box--invalid');
-                    quill.root.setAttribute('aria-invalid', 'true');
-                    quill.focus();
-                }
-            });
-        }
+        var quill = createEditor(Quill, holder.querySelector('.pems-rte-box__area'), textarea, source, readOnly);
+        if (textarea.value) quill.clipboard.dangerouslyPasteHTML(textarea.value);   // the stored value was sanitized by the server
+        else if (isRtl) quill.formatLine(0, 1, { direction: 'rtl', align: 'right' });
+        quill.history.clear();
+
+        function showCount() { if (!readOnly) count.textContent = countText(quill, isRtl); }
+        showCount();
+        followEditor(quill, textarea, holder, required, showCount);
         textarea.quillEditor = quill;
     }
 
@@ -282,15 +247,15 @@
         return list.filter(function (p) { return p[0].dataset.pemsRteInit !== 'done'; });
     }
 
-    function init(root) {
+    function initEditors(root) {
         var list = targets(root);
         if (!list.length) return Promise.resolve();
         return loadQuill().then(function (Quill) {
-            list.forEach(function (p) { build(Quill, p[0], p[1]); });
+            list.forEach(function (p) { buildEditor(Quill, p[0], p[1]); });
         }).catch(function () { /* Quill could not load: the plain textareas stay and still post */ });
     }
 
-    window.PemsRte = { init: init };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(document); });
-    else init(document);
+    window.PemsRte = { init: initEditors };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initEditors(document); });
+    else initEditors(document);
 })();

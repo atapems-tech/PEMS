@@ -100,7 +100,7 @@ public sealed class LetterSideModelsShippedTests
         Assert.Equal(["personal", "shared", "changed"], steps.Select(s => s!["as"]!.GetValue<string>()));
         Assert.Equal("$userId", steps[0]!["parameters"]!["defaults"]!["owner"]!.GetValue<string>());
         Assert.Null(steps[1]!["parameters"]!["defaults"]!["owner"]);
-        Assert.Equal("!hasPermission('Correspondence.Approve')", steps[1]!["parameters"]!["deny"]![0]!["when"]!.GetValue<string>());
+        Assert.Equal("not hasPermission('Correspondence.Approve')", steps[1]!["parameters"]!["deny"]![0]!["when"]!.GetValue<string>());
         Assert.Equal("edit", steps[2]!["parameters"]!["gate"]!.GetValue<string>());
         // exactly one of the three runs
         foreach (var (id, personal, runs) in new[] { ("", "true", "personal"), ("", "false", "shared"), ("", "", "shared"), ("4", "true", "changed"), ("4", "", "changed") })
@@ -130,7 +130,7 @@ public sealed class LetterSideModelsShippedTests
         var adopt = ModelAdoption.Parse(ShippedDefinitions.Payload("model", "correspondence.contact-group")["adopt"]);
         Assert.NotNull(adopt);
         var columns = ShippedDefinitions.Payload("model", "correspondence.contact-group")["adopt"]!["columns"]!;
-        foreach (var (field, value, target) in new[] { ("employees", "EmployeeId", "entity:Employee"), ("parties", "CorrespondentPartyId", "entity:CorrespondentParty") })
+        foreach (var (field, value, target) in new[] { ("employees", "EmployeeId", "organization.employee"), ("parties", "CorrespondentPartyId", "correspondence.party") })
         {
             var links = AdoptedLinks.Parse(columns[field]);
             Assert.NotNull(links);

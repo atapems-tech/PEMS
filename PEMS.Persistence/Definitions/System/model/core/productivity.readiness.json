@@ -9,16 +9,7 @@
     "fa": "آمادگی ADKAR واحدهای متأثر از برنامه (فرم F13)؛ نخستین مؤلفه با نمره‌ی ۲ یا کمتر شکاف اصلی است."
   },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "readiness",
-      "titleField": "code",
-      "legacy": {
-        "recordType": "productivity-readiness",
-        "columns": { "programId": "program", "assessDate": "assess-date", "affectedUnits": "affected-units", "mainGap": "main-gap" },
-        "views": [{ "key": "productivity-readiness", "columns": { "programIdName": "program" } }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "readiness", "titleField": "code" },
     "menu": { "in": "productivity", "order": 13, "key": "productivity-readiness", "title": { "en": "Readiness assessments", "fa": "ارزیابی‌های آمادگی" } },
     "fields": [
       { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "RD-{seq:2}" },
@@ -34,6 +25,10 @@
       { "slug": "reinforcement", "type": "number", "title": { "en": "Reinforcement (1-5)", "fa": "تقویت (۱ تا ۵)" }, "required": true, "min": 1, "max": 5 },
       { "slug": "evidence", "title": { "en": "Evidence", "fa": "شواهد" }, "multiline": true },
       {
+        "let": {
+          "gapToWant": "if(values.awareness <= settings['gap-level'], 'awareness', values.desire <= settings['gap-level'], 'desire')",
+          "gapToDo": "if(values.knowledge <= settings['gap-level'], 'knowledge', values.ability <= settings['gap-level'], 'ability', values.reinforcement <= settings['gap-level'], 'reinforcement')"
+        },
         "slug": "main-gap",
         "type": "choice",
         "title": { "en": "Main gap", "fa": "شکاف اصلی" },
@@ -45,7 +40,7 @@
           { "slug": "reinforcement", "title": { "en": "Reinforcement", "fa": "تقویت" } },
           { "slug": "none", "title": { "en": "No gap", "fa": "بدون شکاف" } }
         ],
-        "formula": "if(values.awareness <= settings['gap-level'], 'awareness', if(values.desire <= settings['gap-level'], 'desire', if(values.knowledge <= settings['gap-level'], 'knowledge', if(values.ability <= settings['gap-level'], 'ability', if(values.reinforcement <= settings['gap-level'], 'reinforcement', 'none')))))",
+        "formula": "coalesce(let.gapToWant, let.gapToDo, 'none')",
         "settings": "productivity.settings"
       }
     ],
@@ -123,7 +118,6 @@
     "sources": {
       "productivity.readiness.by-gap": {
         "title": { "en": "Readiness assessments by main ADKAR gap", "fa": "ارزیابی‌های آمادگی به تفکیک شکاف اصلی ADKAR" },
-        "description": { "en": "Readiness assessments by main ADKAR gap (dashboard).", "fa": "ارزیابی‌های آمادگی به تفکیک شکاف اصلی ADKAR (داشبورد)." },
         "permission": "productivity.readiness.read",
         "groupBy": "main-gap",
         "measures": [{ "name": "assessments", "fn": "count" }],

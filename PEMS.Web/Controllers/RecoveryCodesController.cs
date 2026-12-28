@@ -13,17 +13,15 @@ using PEMS.Web.Resources;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>
-/// SCRUM-355: کدهای بازیابی یکبارمصرف در پروفایل مدیر - تعداد باقی‌مانده و تولید مجموعه‌ی جدید (با رمز فعلی).
-/// کدها فقط در پاسخ همان POST نمایش داده می‌شوند (no-store) و پس از آن قابل دیدن نیستند.
-/// </summary>
+/// <summary>کدهای بازیابی یکبارمصرف در پروفایل مدیر - تعداد باقی‌مانده و تولید مجموعه‌ی جدید (با رمز فعلی). کدها فقط در پاسخ همان POST نمایش داده می‌شوند
+/// (no-store) و پس از آن قابل دیدن نیستند.</summary>
 [Authorize(Roles = SystemRoles.SystemAdmin)]
 public class RecoveryCodesController : Controller
 {
     private readonly IAdminRecoveryCodeService _codes;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IStringLocalizer<SharedResource> _localizer;
-    private readonly CodePages _pages;   // SCRUM-1370: AcceptedPages/account-recovery.json
+    private readonly CodePages _pages;   // AcceptedPages/account-recovery.json
 
     public RecoveryCodesController(IAdminRecoveryCodeService codes,
         UserManager<ApplicationUser> userManager, IStringLocalizer<SharedResource> localizer, CodePages pages)

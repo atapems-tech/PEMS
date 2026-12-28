@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "IOPoints", "key": "IOPointId" },
-        "same": ["instrument", "tag-number", "channel", "address", "description", "rack", "signal-type", "slot"],
         "columns": { "io-type": { "column": "IOType", "empty": "" }, "plc-name": "PLCName" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
@@ -48,18 +47,10 @@
         "args": { "id": "io-points", "idField": "iOPointId" },
         "rows": {
           "title": { "en": "Instrument IO points", "fa": "نقاط IO ابزار" },
-          "fields": ["instrument", "tag-number", "io-type", "signal-type", "plc-name", "rack", "slot", "channel", "address", "description", "is-active"],
-          "as": {
-            "instrumentId": "instrument",
-            "tagNumber": "tag-number",
-            "iOType": "io-type",
-            "signalType": "signal-type",
-            "pLCName": "plc-name",
-            "isActive": "is-active",
-            "iOPointId": "id"
-          },
+          "fields": ["instrumentId", "tagNumber", "io-type", "signalType", "plc-name", "rack", "slot", "channel", "address", "description", "isActive"],
           "search": ["tag-number", "plc-name", "address", "description"],
-          "where": { "is-active": true }
+          "where": { "is-active": true },
+          "as": { "iOType": "io-type", "pLCName": "plc-name", "iOPointId": "id" }
         }
       }
     }

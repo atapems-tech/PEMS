@@ -4,25 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "تنظیمات استراتژی", "en": "Strategy settings" },
-  "description": { "fa": "جدول تنظیمات استراتژی", "en": "Table of strategy settings records" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "settings",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "corp-strategy-settings",
-        "columns": {
-          "titleFa": "title-fa",
-          "mandatoryTotal": "mandatory-total",
-          "mandatoryShare": "mandatory-share",
-          "watchTotal": "watch-total",
-          "achievedThreshold": "achieved-threshold",
-          "nearThreshold": "near-threshold",
-          "swotAlpha": "swot-alpha"
-        }
-      }
-    },
+    "model": { "module": "corp-strategy", "slug": "settings", "titleField": "title" },
     "menu": { "in": "corp-strategy", "order": 48, "key": "corp-strategy-settings-link" },
     "fields": [
       { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
@@ -80,48 +63,22 @@
         "default": 50
       }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-settings": {
-        "description": { "fa": "فهرست تنظیمات استراتژی (تعریف صفحه)", "en": "Strategy settings list (page definition)" },
-        "columns": [
-          "title",
-          { "key": "titleFa" },
-          "mandatoryTotal",
-          "mandatoryShare",
-          "watchTotal",
-          "achievedThreshold",
-          "nearThreshold",
-          "swotAlpha",
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": ["title", "titleFa", "mandatoryTotal", "mandatoryShare", "watchTotal", "achievedThreshold", "nearThreshold", "swotAlpha", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "تنظیمات استراتژی جدید", "en": "New strategy settings" },
         "rows": {
           "title": { "fa": "ردیف‌های تنظیمات استراتژی", "en": "Strategy settings rows" },
-          "description": { "fa": "خواندن جدول تنظیمات استراتژی", "en": "Reads the strategy settings table" },
           "search": ["title", "title-fa"],
           "sort": ["title"],
-          "as": {
-            "titleFa": "title-fa",
-            "mandatoryTotal": "mandatory-total",
-            "mandatoryShare": "mandatory-share",
-            "watchTotal": "watch-total",
-            "achievedThreshold": "achieved-threshold",
-            "nearThreshold": "near-threshold",
-            "swotAlpha": "swot-alpha",
-            "isActive": "is-active"
-          }
+          "as": ["titleFa", "mandatoryTotal", "mandatoryShare", "watchTotal", "achievedThreshold", "nearThreshold", "swotAlpha", "isActive"]
         }
       }
     },
     "form": {
       "corp-strategy-settings": {
-        "description": {
-          "en": "New strategy settings / Edit: Strategy settings (one form, create and edit modes)",
-          "fa": "تنظیمات استراتژی جدید / ویرایش: تنظیمات استراتژی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "تنظیمات استراتژی جدید", "en": "New strategy settings" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: تنظیمات استراتژی", "en": "Edit: Strategy settings" }, "actionKey": "corp-strategy-settings-update", "warnOnLeave": true },
@@ -131,7 +88,6 @@
     "detail": {
       "corp-strategy-settings-details": {
         "title": { "fa": "جزئیات تنظیمات استراتژی", "en": "Strategy settings: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "record": ["title", "titleFa", "mandatoryTotal", "mandatoryShare", "watchTotal", "achievedThreshold", "nearThreshold", "swotAlpha", "isActive"]
       }
     }

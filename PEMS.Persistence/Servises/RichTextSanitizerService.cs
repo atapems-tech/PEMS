@@ -5,11 +5,8 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// پیاده‌سازی پاک‌سازی HTML با HtmlSanitizer (کتابخانه‌ی Ganss.Xss) - تگ‌ها و ویژگی‌های
-/// موردنیاز ادیتور متن غنی (Bold/Italic/Underline/Font/Size/Color/Alignment/RTL-LTR/Lists/
-/// Table/Link) مجاز هستند؛ هر اسکریپت یا رویداد جاوااسکریپت حذف می‌شود.
-/// </summary>
+/// <summary>پیاده‌سازی پاک‌سازی HTML با HtmlSanitizer (کتابخانه‌ی Ganss.Xss) - تگ‌ها و ویژگی‌های موردنیاز ادیتور متن غنی
+/// (Bold/Italic/Underline/Font/Size/Color/Alignment/RTL-LTR/Lists/ Table/Link) مجاز هستند؛ هر اسکریپت یا رویداد جاوااسکریپت حذف می‌شود.</summary>
 public class RichTextSanitizerService : IRichTextSanitizerService
 {
     private readonly HtmlSanitizer _sanitizer;
@@ -36,7 +33,7 @@ public class RichTextSanitizerService : IRichTextSanitizerService
             _sanitizer.AllowedAttributes.Add(attr);
         }
 
-        // SCRUM-59: links and images only to http(s), mailto or a relative URL of PEMS (no javascript:, data:, vbscript:)
+        // Links and images only to http(s), mailto or a relative URL of PEMS (no javascript:, data:, vbscript:)
         _sanitizer.AllowedSchemes.Clear();
         foreach (var scheme in new[] { "http", "https", "mailto" })
         {
@@ -47,8 +44,8 @@ public class RichTextSanitizerService : IRichTextSanitizerService
         {
             if (e.Node is not IElement element) return;
 
-            // SCRUM-59: only the editor's own classes (ql-align-right, ql-direction-rtl, ql-indent-1, ql-font-tahoma, ...). Any other class
-            // could pull page CSS into stored content (for example a full-screen overlay that imitates a login form).
+            // Only the editor's own classes (ql-align-right, ql-direction-rtl, ql-indent-1, ql-font-tahoma, ...). Any other class could pull page CSS into
+            // stored content (for example a full-screen overlay that imitates a login form).
             var classes = element.GetAttribute("class");
             if (classes is not null)
             {

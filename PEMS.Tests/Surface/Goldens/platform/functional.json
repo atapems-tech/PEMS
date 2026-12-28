@@ -15,11 +15,7 @@
           "plant": "plant",
           "unit": "unit"
         },
-        "recordType": "assets.functional-location",
-        "required": [
-          "code",
-          "name"
-        ]
+        "recordType": "assets.functional-location"
       },
       "permission": "FunctionalLocation.Create",
       "redirect": "/p/functional-locations",
@@ -142,7 +138,6 @@
           "multiple": false,
           "name": "area",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -168,7 +163,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -194,7 +188,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -220,7 +213,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -246,7 +238,6 @@
           "name": "parentId",
           "optionsFrom": "asset-location-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -265,14 +256,13 @@
           "kind": "text",
           "label": {
             "en": "Plant",
-            "fa": "واحد"
+            "fa": "کارخانه"
           },
           "labelHidden": false,
           "maxLength": 100,
           "multiple": false,
           "name": "plant",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -298,7 +288,6 @@
           "multiple": false,
           "name": "unit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -345,7 +334,6 @@
           "multiple": false,
           "name": "area",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -371,7 +359,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -397,7 +384,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -423,7 +409,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -449,7 +434,6 @@
           "name": "parentId",
           "optionsFrom": "asset-location-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -468,14 +452,13 @@
           "kind": "text",
           "label": {
             "en": "Plant",
-            "fa": "واحد"
+            "fa": "کارخانه"
           },
           "labelHidden": false,
           "maxLength": 100,
           "multiple": false,
           "name": "plant",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -501,7 +484,6 @@
           "multiple": false,
           "name": "unit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -550,6 +532,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -717,7 +700,7 @@
               "filterable": true,
               "header": {
                 "en": "Plant",
-                "fa": "واحد"
+                "fa": "کارخانه"
               },
               "hidden": false,
               "hideZero": false,
@@ -764,19 +747,11 @@
         }
       },
       "permission": "FunctionalLocation.View",
-      "route": "functional-locations",
       "template": "entity-list",
       "title": {
         "en": "Functional locations",
         "fa": "محل‌های عملکردی"
       }
-    },
-    "redirect /functional-locations": {
-      "declared": "/p/functional-locations",
-      "definition": "functional-locations",
-      "goesTo": "/p/functional-locations",
-      "kind": "redirect",
-      "sample": "/functional-locations"
     }
   },
   "appliers": {},

@@ -59,17 +59,14 @@ public class LocalFileStorageProvider : IFileStorageService
     private static string NormalizeFolder(string logicalFolder) =>
         logicalFolder.Trim('/', '\\').Replace('\\', '/');
 
-    // طبق کامنت بالای کلاس: پیشوند قدیمی "/uploads/" را نادیده می‌گیرد تا مقادیر موجود
-    // دیتابیس بدون تغییر کار کنند
+    // پیشوند قدیمی "/uploads/" را نادیده می‌گیرد تا مقادیر موجود دیتابیس بدون تغییر کار کنند
     private string ResolvePhysicalPath(string key)
     {
         var normalized = key.Replace('\\', '/').TrimStart('/');
         if (normalized.StartsWith("uploads/", StringComparison.OrdinalIgnoreCase))
             normalized = normalized["uploads/".Length..];
 
-        // طبق بند صریح ممیزی (Path Traversal): حتی اگر یک Key ناسالم از جایی نشت کند، حاصل
-        // نهایی باید همیشه زیرمجموعه‌ی _rootPath بماند - GetFullPath هر ".." را حل می‌کند و اینجا
-        // نتیجه با ریشه مقایسه می‌شود، نه صرفاً اعتماد به ورودی
+        // the result must stay below the root, whatever the key holds: ".." is resolved first, then compared
         var combined = Path.GetFullPath(Path.Combine(_rootPath, normalized));
         var rootFull = Path.GetFullPath(_rootPath);
 

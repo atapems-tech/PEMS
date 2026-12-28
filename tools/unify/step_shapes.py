@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""SCRUM-1444: the short way to write a step of `steps`, the same rules as PEMS.Application/Definitions/StepShapes.cs.
+"""The short way to write a step of `steps`, the same rules as PEMS.Application/Definitions/StepShapes.cs.
 
     python tools/unify/step_shapes.py --write [module ...]    # writes the steps of the containers short (of every module when none is named)
     python tools/unify/step_shapes.py --check                 # answers 1 when a step could be shorter, or when its short form is not the same step
     python tools/unify/step_shapes.py --largest 15            # the largest step lists with their number of values
 
-- a parameter of the handler stands on the step itself, without `parameters`; the parameter `values` is written `compute` there, because `values` are what the step is given;
+- a parameter of the handler stands on the step itself, without `parameters`; the parameter `values` is written `compute` there, because `values` are what the
+step is given;
 - a step on the rows of the model it stands in names no `recordType`;
+- the `map` of a write may be a list of names: a name in camel case stands for the field of that name;
+- in `values`, `"field": ["reason"]` is `"reason": "field:reason"` and `"step:v": ["note"]` is `"note": "step:v.note"`;
+- `"first": ["code", { "text": "name" }]` of rows.read takes the column `code` under its own name;
+- the row sets a step or a source reads are short too (set_shapes.py);
 - `id` is the value `id`; a step that works on one record and says none takes the posted one.
 
 Each step is kept short only when it gives back the same step. Standard library only.
@@ -19,12 +24,16 @@ import re
 import sys
 
 import model_sections as ms
+import name_lists
+import set_shapes
 from model_sections import size
+from section_sources import name_list
 
 STEP = {"as", "handler", "when", "writes", "parameters", "values", "afterRefusal"}   # what a step says itself, whatever its handler reads
-ID, COMPUTE, POSTED, READ = "id", "compute", "field:id", "record.read"
+ID, COMPUTE, POSTED, READ, FIRST = "id", "compute", "field:id", "record.read", "first"
 # the handlers that work on rows of one model: without a recordType, the model the step stands in
-ON_MODEL = {"record.create", "record.create-rows", "record.createFrom", "record.delete", "record.merge", "record.number", "record.read", "record.save", "record.toggle", "record.update",
+ON_MODEL = {"record.create", "record.create-rows", "record.createFrom", "record.delete", "record.merge", "record.number", "record.read", "record.save",
+    "record.toggle", "record.update",
             "record.update-where", "phase.check", "phase.record", "workflow.cancel", "workflow.start", "workflow.transition"}
 ON_ONE = {"record.delete", "record.read", "record.toggle", "record.update", "workflow.transition"}   # the handlers that work on the record the value `id` names
 
@@ -43,7 +52,7 @@ def whole_step(step: dict, record: str | None) -> dict:
     if not all(isinstance(step.get(part) or {}, dict) for part in ("parameters", "values")):
         return step   # the check of the steps says what is wrong
     handler, declared = step["handler"], inputs(step["handler"])
-    out, parameters, values = {}, dict(step.get("parameters") or {}), dict(step.get("values") or {})
+    out, parameters, values = {}, dict(step.get("parameters") or {}), whole_values(step.get("values") or {})
     for name, value in step.items():
         parameter = "values" if name == COMPUTE else name
         if name in STEP or parameter not in declared and name != ID:
@@ -52,6 +61,8 @@ def whole_step(step: dict, record: str | None) -> dict:
             into = parameters if parameter in declared else values
             both = isinstance(into.get(parameter), dict) and isinstance(value, dict)
             into[parameter] = {**into[parameter], **value} if both else value
+    if isinstance(parameters.get(FIRST), list):
+        parameters[FIRST] = name_list(parameters[FIRST], str)
     if record and handler in ON_MODEL:
         parameters.setdefault("recordType", record)
     if handler in ON_ONE and not (handler == READ and "match" in parameters):
@@ -59,10 +70,39 @@ def whole_step(step: dict, record: str | None) -> dict:
     return out | ({"parameters": parameters} if parameters else {}) | ({"values": values} if values else {})
 
 
+def whole_values(values: dict) -> dict:
+    """`"field": ["reason"]` is `"reason": "field:reason"`, and `"step:v": ["note"]` is `"note": "step:v.note"`."""
+    out = {}
+    for name, value in values.items():
+        out |= {n: said(name, n) for n in value} if isinstance(value, list) else {name: value}
+    return out
+
+
+def said(source: str, name: str) -> str:
+    return f"{source}{'.' if ':' in source else ':'}{name}"
+
+
+def short_values(values: dict) -> dict:
+    """The values with those that keep their name in a list under their source; a single one says it as shortly by itself."""
+    names = {}
+    for name, value in values.items():
+        source = value[:-len(name) - 1] if isinstance(value, str) else ""
+        if source and source not in values and value == said(source, name) and re.fullmatch(r"[a-z]+(:[A-Za-z][A-Za-z0-9-]*)?", source):
+            names.setdefault(source, []).append(name)
+    many = {source: found for source, found in names.items() if len(found) > 1}
+    listed = {name for found in many.values() for name in found}
+    return {**many, **{k: v for k, v in values.items() if k not in listed}}
+
+
 def whole(doc: dict) -> dict:
-    """The container with every step written out."""
-    record = ms.Model(doc["key"], doc).record
-    return mapped(doc, lambda step, _: whole_step(step, record))
+    """The container with every step and row set written out."""
+    doc = {**doc, "payload": set_shapes.whole(doc["payload"])}
+    m = ms.Model(doc["key"], doc)
+
+    def written(step: dict, _) -> dict:
+        full = whole_step(step, m.record)
+        return {**full, "parameters": m.with_map(full["parameters"])} if isinstance(full.get("parameters"), dict) else full
+    return mapped(doc, written)
 
 
 def mapped(doc: dict, change) -> dict:
@@ -79,8 +119,8 @@ def mapped(doc: dict, change) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ writing short
-def short_step(step: dict, record: str | None, flat: bool = True) -> dict:
-    """The shortest way to write a step. `flat`: its parameters stand on the step itself."""
+def short_step(step: dict, record: str | None) -> dict:
+    """The shortest way to write a step."""
     full, handler = whole_step(step, record), step.get("handler")
     declared = inputs(handler)
     parameters, values = dict(full.get("parameters") or {}), dict(full.get("values") or {})
@@ -89,33 +129,26 @@ def short_step(step: dict, record: str | None, flat: bool = True) -> dict:
         parameters.pop("recordType")
     if handler in ON_ONE and values.get(ID) == POSTED and not (handler == READ and "match" in parameters):
         values.pop(ID)
+    if isinstance(parameters.get(FIRST), dict):
+        parameters[FIRST] = name_lists.short_names(parameters[FIRST], str)
     if ID in values and ID not in declared:
         out[ID] = values.pop(ID)
-    if flat and not like_text(parameters.get("values")) and all(name in declared and (name == "values" or name not in STEP) for name in parameters):
+    if not name_lists.like_text(parameters.get("values")) and all(name in declared and (name == "values" or name not in STEP) for name in parameters):
         out.update({COMPUTE if name == "values" else name: value for name, value in parameters.items()})
     elif parameters:
         out["parameters"] = parameters
     if values:
-        out["values"] = values
+        out["values"] = short_values(values)
     last = {name: i for i, name in enumerate(["as", "handler", "when", "recordType", ID, "writes"])}
     out = {k: out[k] for k in sorted(out, key=lambda k: last.get(k, 50 if k != "values" else 99))}
     return out if ms.same(whole_step(out, record), full) and size(out) < size(step) else step
-
-
-def like_text(node) -> bool:
-    """True for names that read as languages (`id`, `ok`): the checks of the stored files take such a part for a text, unless it is called `values`."""
-    return isinstance(node, dict) and all(re.fullmatch("[a-z]{2}(-[A-Za-z]{2})?", name) for name in node)
 
 
 def short(doc: dict) -> dict:
     """The container with every step written short."""
     record = ms.Model(doc["key"], doc).record
 
-    def written(step: dict, place: tuple) -> dict:
-        # the form designer (DefinitionStudio.Lines.cs) finds what a form writes in the `map` and the model under the `parameters` of its steps
-        nested = place[0] == ms.FORM and place[-2] == "save" and ("writes" in step or "map" in whole_step(step, None).get("parameters", {}))
-        return short_step(step, record, not nested)
-    new = mapped(doc, written)
+    new = mapped({**doc, "payload": set_shapes.short(doc["payload"])}, lambda step, _: short_step(step, record))
     assert ms.same(whole(new), whole(doc)), doc["key"]
     return new
 

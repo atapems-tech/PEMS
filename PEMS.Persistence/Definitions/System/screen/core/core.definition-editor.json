@@ -10,6 +10,14 @@
   },
   "payload": {
     "screen": { "module": "core", "slug": "definition-editor" },
+    "menu": {
+      "in": "definition-studio",
+      "order": 40,
+      "key": "definition-studio.sidebar",
+      "url": "/p/definition-editor?ref=core:menu:sidebar-menu&pointer=/items",
+      "title": { "en": "Sidebar menu", "fa": "منوی کناری" },
+      "icon": "bi-menu-button-wide"
+    },
     "pages": {
       "definition-editor": {
         "parts": {
@@ -113,6 +121,17 @@
               ]
             },
             {
+              "id": "fixed",
+              "component": "card-list",
+              "settings": { "showHeader": true },
+              "inputs": {
+                "id": "studio-fixed",
+                "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+                "empty": { "en": "Everything here can be changed.", "fa": "هر چیزی در اینجا قابل تغییر است." }
+              },
+              "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:{{params.ref|url}}&f.pointer=eq:{{params.pointer|url}}", "into": "items" } }
+            },
+            {
               "id": "definition-editor-parts",
               "grid": "/d/definition-payload-grid?f.ref=eq:{{params.ref|url}}&f.pointer=eq:{{params.pointer|url}}",
               "idField": "rowId",
@@ -128,12 +147,13 @@
                   "actions": [
                     { "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" },
                     { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" },
-                    { "key": "up", "url": "/a/designer-move-up", "method": "post", "icon": "bi-arrow-up" },
-                    { "key": "down", "url": "/a/designer-move-down", "method": "post", "icon": "bi-arrow-down" },
-                    { "key": "json", "label": { "en": "As JSON", "fa": "به شکل JSON" }, "url": "{raw.jsonUrl}", "icon": "bi-braces" },
+                    { "key": "up", "url": "/a/designer-move-up", "showWhen": "row.readOnly == ''", "method": "post", "icon": "bi-arrow-up" },
+                    { "key": "down", "url": "/a/designer-move-down", "showWhen": "row.readOnly == ''", "method": "post", "icon": "bi-arrow-down" },
+                    { "key": "json", "label": { "en": "As JSON", "fa": "به شکل JSON" }, "url": "{raw.jsonUrl}", "showWhen": "row.jsonUrl != ''", "icon": "bi-braces" },
                     {
                       "key": "remove",
                       "url": "/a/designer-remove-row",
+                      "showWhen": "row.readOnly == ''",
                       "method": "post",
                       "tone": "danger",
                       "confirm": { "en": "Remove this part from the draft?", "fa": "این بخش از پیش‌نویس حذف شود؟" }
@@ -278,13 +298,97 @@
             "span": 2,
             "helpText": { "en": "The JSON payload of the definition, checked by the kind when you save.", "fa": "بار JSON تعریف؛ هنگام ذخیره توسط نوع آن بررسی می‌شود." }
           },
+          {
+            "name": "fixed",
+            "kind": "textArea",
+            "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+            "readOnly": true,
+            "rows": 4,
+            "maxLength": 20000,
+            "span": 2,
+            "visible": "!isEmpty(values.fixed)"
+          },
           { "name": "changeSummary", "label": { "en": "What changed", "fa": "چه تغییر کرد" }, "maxLength": 500, "span": 2 }
+        ]
+      },
+      "designer-set-value": {
+        "title": { "en": "Set a value of a definition draft", "fa": "تنظیم مقدار در پیش‌نویس" },
+        "submitLabel": { "en": "Set", "fa": "تنظیم" },
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "Value", "args": { "reference": "param:ref", "pointer": "param:pointer" } },
+        "save": {
+          "title": { "en": "Set a value of the draft", "fa": "تنظیم مقدار پیش‌نویس" },
+          "success": { "en": "The value was set in the draft.", "fa": "مقدار در پیش‌نویس تنظیم شد." },
+          "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "SetValue",
+          "args": { "reference": "field:ref", "pointer": "field:pointer", "valueJson": "field:value", "actor": "context:userName" }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          {
+            "name": "ref",
+            "label": { "en": "Definition", "fa": "تعریف" },
+            "required": true,
+            "maxLength": 300,
+            "placeholder": { "en": "appKey:kind:key, for example core:form:department-create", "fa": "appKey:kind:key" }
+          },
+          { "name": "pointer", "required": true, "maxLength": 300, "placeholder": { "en": "/columns/0/header", "fa": "/columns/0/header" } },
+          { "name": "back", "label": { "en": "Back to", "fa": "بازگشت به" }, "hidden": true, "maxLength": 300, "default": "/" },
+          {
+            "name": "value",
+            "kind": "textArea",
+            "label": { "en": "Value (JSON)", "fa": "مقدار (JSON)" },
+            "required": true,
+            "maxLength": 100000,
+            "span": 2,
+            "readOnlyWhen": "!isEmpty(values.whole)"
+          },
+          { "name": "whole", "label": { "en": "Whole part fixed", "fa": "کل بخش ثابت" }, "hidden": true, "maxLength": 5 },
+          {
+            "name": "fixed",
+            "kind": "textArea",
+            "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+            "readOnly": true,
+            "rows": 2,
+            "maxLength": 20000,
+            "span": 2,
+            "visible": "!isEmpty(values.fixed)"
+          }
+        ]
+      },
+      "designer-part": {
+        "title": { "en": "Edit a part", "fa": "ویرایش یک بخش" },
+        "submitLabel": { "en": "Save in the draft", "fa": "ذخیره در پیش‌نویس" },
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "fieldsFrom": {
+          "source": "definition-part",
+          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "navigation-menu-permissions" },
+          "nameArgs": { "ref": "ref" }
+        },
+        "links": [{ "label": { "en": "As JSON", "fa": "به شکل JSON" }, "href": "/f/designer-set-value?ref={ref}&pointer={pointer}&back={back}" }],
+        "description": { "en": "The inputs of one part of a definition, from the definition catalog", "fa": "ورودی‌های یک بخش از تعریف، از کاتالوگ تعریف‌ها" },
+        "save": {
+          "title": { "en": "Save the inputs of a part", "fa": "ذخیره ورودی‌های یک بخش" },
+          "success": { "en": "The part was saved in the draft.", "fa": "بخش در پیش‌نویس ذخیره شد." },
+          "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "SavePart",
+          "args": { "reference": "field:ref", "pointer": "field:pointer", "valuesJson": "fields:part-", "actor": "context:userName" }
+        },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "required": true, "hidden": true, "maxLength": 300 },
+          { "name": "pointer", "hidden": true, "maxLength": 300, "default": "/" },
+          { "name": "back", "label": { "en": "Back to", "fa": "بازگشت به" }, "hidden": true, "maxLength": 300, "default": "/" }
         ]
       }
     },
     "sources": {
       "definition-schema-grid": {
-        "version": 1,
         "title": { "en": "Expected parts of a definition", "fa": "اجزای مورد انتظار یک تعریف" },
         "description": {
           "en": "The properties the kind of a definition expects at a pointer, declared by the kind or learned from its published definitions",
@@ -293,7 +397,6 @@
         "payload": { "kind": "grid", "provider": "definition-schema", "permission": "Definitions.View", "parameters": {} }
       },
       "definition-upstream-grid": {
-        "version": 1,
         "title": { "en": "Difference from the shipped version", "fa": "تفاوت با نسخه ارسال‌شده محصول" },
         "description": {
           "en": "What the published version of a shipped definition changes against the payload the product ships, by JSON pointer",
@@ -319,6 +422,15 @@
         "handler": "operation.invoke",
         "model": "Definition",
         "action": "ResetToShipped",
+        "args": { "reference": "field:id", "actor": "context:userName" }
+      },
+      "definition-editor-publish": {
+        "title": { "en": "Publish the draft (editor)", "fa": "انتشار پیش‌نویس (ویرایشگر)" },
+        "success": { "en": "The draft was published.", "fa": "پیش‌نویس منتشر شد." },
+        "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
+        "handler": "operation.invoke",
+        "model": "Definition",
+        "action": "Publish",
         "args": { "reference": "field:id", "actor": "context:userName" }
       }
     }

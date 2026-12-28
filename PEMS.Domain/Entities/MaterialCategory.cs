@@ -2,11 +2,6 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق سند Inventory & Material Management بخش ۶: دسته‌بندی سلسله‌مراتبی متریال - جدا از
-/// Discipline (مثلاً "Bearings" زیر "Mechanical" یه Category هست، نه یه Discipline).
-/// همون الگوی خودارجاعی FunctionalLocation.
-/// </summary>
 public class MaterialCategory : BaseEntity
 {
     public int MaterialCategoryId { get; set; }

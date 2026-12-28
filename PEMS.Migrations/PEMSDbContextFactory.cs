@@ -4,14 +4,11 @@ using PEMS.Shared.Configuration;
 
 namespace PEMS.Persistence.Context;
 
-/// <summary>
-/// Design-time DbContext factory (dotnet ef). It never guesses the target database: the connection string comes from
-/// the environment variable ConnectionStrings__PEMSConnection, or from the environment files (env/&lt;name&gt;.env and
-/// env/&lt;name&gt;.secrets.env, name = PEMS_ENV, default "local"). There is no hard-coded fallback; the selected
-/// target is always printed so a migration is never run against an unintended database.
-/// (Microsoft.Extensions.Configuration.* is deliberately not used here: an assembly conflict in this project's
-/// dependency graph breaks the IConfigurationBuilder extension methods, so the dependency-free EnvFiles reader is used.)
-/// </summary>
+/// <summary>Design-time DbContext factory (dotnet ef). It never guesses the target database: the connection string comes from the environment variable
+/// ConnectionStrings__PEMSConnection, or from the environment files (env/&lt;name&gt;.env and env/&lt;name&gt;.secrets.env, name = PEMS_ENV, default
+/// "local"). There is no hard-coded fallback; the selected target is always printed so a migration is never run against an unintended database.
+/// (Microsoft.Extensions.Configuration.* is deliberately not used here: an assembly conflict in this project's dependency graph breaks the
+/// IConfigurationBuilder extension methods, so the dependency-free EnvFiles reader is used.)</summary>
 public class PEMSDbContextFactory : IDesignTimeDbContextFactory<PEMSDbContext>
 {
     private const string ConnectionKey = "ConnectionStrings:PEMSConnection";

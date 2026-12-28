@@ -1,0 +1,170 @@
+{
+  "kind": "screen",
+  "key": "work.cmms-operations",
+  "appKey": "core",
+  "version": 1,
+  "title": { "en": "CMMS operations dashboard", "fa": "داشبورد عملیات CMMS" },
+  "description": { "en": "Work requests, work orders, PM compliance and maintenance types", "fa": "درخواست‌ها، دستورکارها، تطابق PM و نوع تعمیرات" },
+  "payload": {
+    "screen": { "module": "work", "slug": "cmms-operations" },
+    "menu": { "in": "sec.cmms", "order": 150, "key": "cmms.operations", "title": { "en": "CMMS Operations", "fa": "عملیات CMMS" }, "icon": "bi-speedometer2" },
+    "pages": {
+      "cmms-operations": {
+        "parts": {
+          "content": [
+            {
+              "id": "links",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "cmms-operations-links",
+                "blocks": [
+                  { "href": "/p/maintenance-backlog", "text": { "en": "Maintenance Backlog", "fa": "بک‌لاگ نگهداری" } },
+                  { "href": "/p/work-requests", "text": { "en": "Work Requests", "fa": "درخواست‌های کار" } },
+                  { "href": "/p/work-orders", "text": { "en": "Work Orders", "fa": "دستورکارها" } },
+                  { "href": "/p/reliability-intelligence", "text": { "en": "Maintenance Intelligence", "fa": "هوش نگهداری" } }
+                ]
+              }
+            },
+            {
+              "source": "/d/cmms-ops-wr-totals",
+              "tiles": [
+                {
+                  "id": "wr-total",
+                  "value": "workRequestTotal",
+                  "label": { "en": "Work requests (total active)", "fa": "درخواست‌های کار (کل فعال)" },
+                  "icon": "bi-clipboard-check"
+                },
+                {
+                  "id": "wr-pending",
+                  "value": "workRequestPendingAction",
+                  "label": { "en": "WR pending action (submitted, under review, approved)", "fa": "درخواست‌های منتظر اقدام" },
+                  "icon": "bi-hourglass-split",
+                  "settings": { "tone": "warning" }
+                }
+              ]
+            },
+            {
+              "source": "/d/cmms-ops-wo-totals",
+              "tiles": [
+                { "id": "wo-total", "value": "workOrderTotal", "label": { "en": "Work orders (total active)", "fa": "دستورکارها (کل فعال)" }, "icon": "bi-tools" },
+                {
+                  "id": "wo-overdue",
+                  "value": "workOrderOverdue",
+                  "label": { "en": "Work orders overdue (due date passed)", "fa": "دستورکارهای معوق (گذشتن از سررسید)" },
+                  "icon": "bi-alarm",
+                  "settings": { "tone": "danger" }
+                }
+              ]
+            },
+            { "id": "wr-title", "blocks": [{ "level": 6, "text": { "en": "Work request: by status", "fa": "درخواست کار: به تفکیک وضعیت" } }] },
+            { "id": "wr-status", "component": "def:cmms-ops-wr-status" },
+            { "id": "wo-title", "blocks": [{ "level": 6, "text": { "en": "Work order: by status", "fa": "دستورکار: به تفکیک وضعیت" } }] },
+            { "id": "wo-status", "component": "def:cmms-ops-wo-status" },
+            { "id": "pm-title", "blocks": [{ "level": 6, "text": { "en": "PM compliance", "fa": "تطابق PM" } }] },
+            {
+              "id": "pm",
+              "record": "/d/cmms-ops-pm",
+              "bindings": { "record": { "source": "/d/cmms-ops-pm", "first": true } },
+              "fields": [
+                "dataStatus",
+                { "key": "compliancePercent", "label": { "en": "Compliance", "fa": "تطابق" } },
+                { "key": "compliantCount", "label": { "en": "Compliant", "fa": "منطبق" }, "type": "number" },
+                { "key": "completedLateCount", "label": { "en": "Completed late", "fa": "با تأخیر انجام‌شده" }, "type": "number" },
+                { "key": "overdueCount", "label": { "en": "Overdue", "fa": "معوق" }, "type": "number" },
+                { "key": "notYetDueCount", "label": { "en": "Not yet due", "fa": "هنوز سررسید نشده" }, "type": "number" }
+              ]
+            },
+            { "id": "types-title", "blocks": [{ "level": 6, "text": { "en": "Maintenance type breakdown", "fa": "تفکیک نوع تعمیرات" } }] },
+            {
+              "id": "type-summary",
+              "record": "/d/cmms-ops-type-summary",
+              "bindings": { "record": { "source": "/d/cmms-ops-type-summary", "first": true } },
+              "fields": ["dataStatus", { "key": "emergencyWorkRatio", "label": { "en": "Emergency work ratio", "fa": "نسبت کار اضطراری" } }]
+            },
+            { "id": "types", "component": "def:cmms-ops-types" }
+          ]
+        },
+        "layout": "detail-page",
+        "permission": "WorkOrder.View",
+        "reads": {
+          "cmms-ops-pm": {
+            "title": { "en": "PM compliance", "fa": "تطابق PM" },
+            "recordType": "work.work-order",
+            "where": { "maintenance-plan": { "null": false } },
+            "measures": [
+              { "name": "total", "fn": "count" },
+              { "name": "compliantCount", "fn": "count", "where": { "status": { "in": ["Completed", "Closed"] }, "$expr": "row['completion-date'] <= row['due-date']" } },
+              {
+                "name": "completedLateCount",
+                "fn": "count",
+                "where": { "status": { "in": ["Completed", "Closed"] }, "$expr": "row['completion-date'] > row['due-date']" }
+              },
+              {
+                "name": "overdueCount",
+                "fn": "count",
+                "where": { "status": { "notIn": ["Cancelled", "Rejected", "Completed", "Closed"] }, "$expr": "row['due-date'] < today()" }
+              },
+              {
+                "name": "notYetDueCount",
+                "fn": "count",
+                "where": { "status": { "notIn": ["Cancelled", "Rejected", "Completed", "Closed"] }, "$expr": "row['due-date'] >= today()" }
+              },
+              { "name": "determined", "fn": "expr", "expr": "measures.compliantCount + measures.completedLateCount + measures.overdueCount" },
+              { "name": "percent", "fn": "expr", "expr": "measures.determined == 0 ? null : round(measures.compliantCount * 100 / measures.determined, 1)" },
+              {
+                "name": "dataStatus",
+                "fn": "expr",
+                "expr": "measures.total == 0 ? 'NOT_READY' : (measures.determined == 0 ? 'INSUFFICIENT_DATA' : (measures.determined < settings['maintenance.settings']['ready-from-plans'] ? 'PARTIAL' : 'READY'))"
+              },
+              {
+                "name": "compliancePercent",
+                "fn": "expr",
+                "expr": "isEmpty(measures.percent) ? 'N/A' : text(measures.percent) + (measures.percent == round(measures.percent, 0) ? '.0' : '') + '%'"
+              }
+            ],
+            "maxRows": 200000
+          },
+          "cmms-ops-type-summary": {
+            "title": { "en": "Maintenance type summary", "fa": "خلاصه‌ی نوع تعمیرات" },
+            "recordType": "work.work-order",
+            "measures": [
+              { "name": "total", "fn": "count" },
+              { "name": "emergency", "fn": "count", "where": { "work-order-type": "Emergency" } },
+              { "name": "percent", "fn": "expr", "expr": "measures.total == 0 ? null : round(measures.emergency * 100 / measures.total, 1)" },
+              { "name": "dataStatus", "fn": "expr", "expr": "measures.total == 0 ? 'NOT_READY' : 'READY'" },
+              {
+                "name": "emergencyWorkRatio",
+                "fn": "expr",
+                "expr": "isEmpty(measures.percent) ? 'N/A' : text(measures.percent) + (measures.percent == round(measures.percent, 0) ? '.0' : '') + '%'"
+              }
+            ],
+            "maxRows": 200000
+          },
+          "cmms-ops-wo-totals": {
+            "title": { "en": "Work order totals", "fa": "جمع‌های دستورکارها" },
+            "recordType": "work.work-order",
+            "where": { "is-active": true },
+            "measures": [
+              { "name": "workOrderTotal", "fn": "count" },
+              { "name": "workOrderOverdue", "fn": "count", "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] }, "due-date": { "lt": "$now" } } }
+            ],
+            "maxRows": 200000
+          },
+          "cmms-ops-wr-totals": {
+            "title": { "en": "Work request totals", "fa": "جمع‌های درخواست‌های کار" },
+            "parameters": {
+              "recordType": "work.work-request",
+              "where": { "is-active": true },
+              "measures": [
+                { "name": "workRequestTotal", "fn": "count" },
+                { "name": "workRequestPendingAction", "fn": "count", "where": { "status": { "in": ["submitted", "under-review", "approved"] } } }
+              ],
+              "maxRows": 200000,
+              "permission": "WorkOrder.View"
+            }
+          }
+        }
+      }
+    }
+  }
+}

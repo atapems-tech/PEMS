@@ -13,6 +13,6 @@ internal static class HostRequests
 
     public static List<string> Roles(this ClaimsPrincipal user) => user.Claims.Where(c => c.Type == ClaimTypes.Role).Select(c => c.Value).ToList();
 
-    public static Dictionary<string, string?> Values(this IQueryCollection query, StringComparer? names = null)
-        => query.ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), names ?? StringComparer.Ordinal);
+    public static Dictionary<string, string?> Values(this IQueryCollection query)
+        => query.ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);
 }

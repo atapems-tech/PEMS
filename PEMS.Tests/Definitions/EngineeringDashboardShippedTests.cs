@@ -67,7 +67,7 @@ public sealed class EngineeringDashboardShippedTests
         Assert.Equal(3, allowed.Count);
         Assert.Equal("$userDisciplines", (string?)allowed[0]!["discipline"]);
         Assert.True(allowed[1]!.AsObject().ContainsKey("discipline") && allowed[1]!["discipline"] is null);
-        Assert.Equal("Employee", (string?)allowed[2]!["notExists"]!["entity"]);   // a user without an employee is not held to a discipline, as before
+        Assert.Equal(EngineeringDocumentAccessShippedTests.NoEmployee, allowed[2]!.ToJsonString());   // a user without an employee is not held to a discipline, as before
     }
 
     /// <summary>SCRUM-1385: another discipline chosen by a user held to the own one changes nothing: the chosen one narrows who may see them all, and a user who is no employee.</summary>
@@ -85,7 +85,7 @@ public sealed class EngineeringDashboardShippedTests
         var held = RecordWhereWhen.Apply(where, Asked)!;
         Assert.Equal("$userDisciplines", (string?)held["$or"]![0]!["discipline"]);
         var chosen = Assert.Single(held["$all"]!.AsArray())!["$or"]!.AsArray();
-        Assert.Equal("Employee", (string?)chosen[2]!["exists"]!["entity"]);   // true for every employee, so the choice does not narrow the own discipline
+        Assert.Equal(EngineeringDocumentAccessShippedTests.NoEmployee.Replace("notExists", "exists", StringComparison.Ordinal), chosen[2]!.ToJsonString());   // true for every employee, so the choice does not narrow the own discipline
         Assert.Null(RecordWhereWhen.Apply(where, null)!["$all"]);
     }
 

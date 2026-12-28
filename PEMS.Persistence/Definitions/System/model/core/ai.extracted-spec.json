@@ -10,12 +10,28 @@
   },
   "payload": {
     "model": { "module": "ai", "slug": "extracted-spec", "titleField": "field-name" },
+    "shared": {
+      "the-specification": {
+        "as": "r",
+        "handler": "record.read",
+        "id": "field:id",
+        "permission": "AIExtraction.Approve",
+        "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
+      },
+      "decided": {
+        "handler": "record.update-where",
+        "id": "field:id",
+        "permission": "AIExtraction.Approve",
+        "where": { "id": "param:id" },
+        "set": { "review-status": "'Approved'", "reviewed-by": "values.actor", "reviewed-at": "now()" },
+        "values": { "actor": "context:employeeId" }
+      }
+    },
     "storage": {
       "adopt": {
         "table": { "name": "AIExtractedSpecifications", "key": "ExtractedSpecificationId" },
-        "same": ["field-name", "field-value", "unit", "confidence", "review-status", "review-comment", "reviewed-by"],
         "columns": { "file": "AttachmentId", "related-tag": "RelatedTagNumber", "reviewed-at": "ReviewedDate" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "ai.system-columns" },
         "write": true
       }
     },
@@ -26,37 +42,20 @@
       { "slug": "field-value", "title": { "en": "Value", "fa": "مقدار" } },
       { "slug": "unit" },
       { "slug": "confidence", "type": "decimal" },
-      {
-        "slug": "review-status",
-        "maxLength": 20,
-        "default": "Draft",
-        "choices": [
-          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
-          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
-        ]
-      },
+      { "slug": "review-status", "maxLength": 20, "default": "Draft", "choices": "ai.classification.review-status" },
       { "slug": "review-comment", "title": { "en": "Review comment", "fa": "یادداشت بررسی" } },
-      {
-        "slug": "reviewed-by",
-        "type": "lookup",
-        "title": { "en": "Reviewed by", "fa": "بررسی‌کننده" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
-      },
+      { "slug": "reviewed-by", "type": "lookup", "title": { "en": "Reviewed by", "fa": "بررسی‌کننده" }, "use": "tasks.person" },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "زمان بررسی" } }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "permission": "AIExtraction.View" }] } },
     "list": {
       "ai-extraction-specs": {
         "title": { "en": "AI extracted specifications", "fa": "مشخصات استخراج‌شده" },
         "table": "data-grid",
         "settings": { "pageSize": 25, "height": 360 },
         "columns": [
-          { "key": "relatedTag", "header": { "en": "Related tag", "fa": "تگ مرتبط" }, "width": 160 },
-          { "key": "field", "header": { "en": "Field", "fa": "فیلد" }, "width": 180 },
-          { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 200 },
+          { "key": "relatedTag", "width": 160 },
+          { "key": "field", "width": 180 },
+          { "key": "value", "width": 200 },
           { "key": "unit", "width": 100 },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 }
         ],
@@ -71,7 +70,33 @@
           }
         ],
         "buttonsWidth": 220,
-        "args": { "id": "ai-specs", "idField": "extractedSpecificationId" }
+        "args": { "id": "ai-specs", "idField": "extractedSpecificationId" },
+        "rows": {
+          "permission": "AIExtraction.View",
+          "opensRows": true,
+          "fields": ["id", "file", "relatedTag", "field-name", "field-value", "unit", "review-status"],
+          "where": { "file": "param:id" },
+          "sort": ["id"],
+          "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-spec.review-status" }],
+          "as": { "extractedSpecificationId": "id", "attachmentId": "file", "field": "field-name", "value": "field-value", "status": "review-status" }
+        },
+        "actions": {
+          "ai-spec-approve": {
+            "title": { "en": "Approve an extracted specification", "fa": "تأیید مشخصه استخراج‌شده" },
+            "permission": "AIExtraction.Approve",
+            "success": { "en": "Specification approved.", "fa": "مشخصه تأیید شد." },
+            "steps": [{ "use": "the-specification" }, { "use": "decided" }]
+          },
+          "ai-spec-reject": {
+            "title": { "en": "Reject an extracted specification", "fa": "رد مشخصه استخراج‌شده" },
+            "permission": "AIExtraction.Create",
+            "success": { "en": "Specification rejected.", "fa": "مشخصه رد شد." },
+            "steps": [
+              { "use": "the-specification", "permission": "AIExtraction.Create" },
+              { "use": "decided", "permission": "AIExtraction.Create", "set": { "review-status": "'Rejected'" } }
+            ]
+          }
+        }
       }
     }
   }

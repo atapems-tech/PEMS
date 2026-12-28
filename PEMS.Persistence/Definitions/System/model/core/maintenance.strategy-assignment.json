@@ -10,11 +10,33 @@
   },
   "payload": {
     "model": { "module": "maintenance", "slug": "strategy-assignment", "titleField": "status" },
+    "shared": {
+      "counts": [{ "name": "planCount", "recordType": "work.pm-plan", "parent": "strategy-assignment", "where": { "is-active": true }, "everyRow": true }],
+      "usable": {
+        "permission": "MaintenanceStrategy.Approve",
+        "parameters": { "recordType": "maintenance.strategy", "permission": "MaintenanceStrategy.Approve", "where": { "is-active": true, "status": { "in": ["Approved", "Active"] } } }
+      },
+      "tag-row": {
+        "parameters": {
+          "recordType": "assets.equipment",
+          "fields": ["tagNumber", "name", "equipment-class", "functional-location"],
+          "as": { "equipmentClassId": "equipment-class", "functionalLocationId": "functional-location", "equipmentId": "id" }
+        }
+      },
+      "place-choices": {
+        "permission": "MaintenanceStrategy.Approve",
+        "parameters": {
+          "recordType": "assets.functional-location",
+          "permission": "MaintenanceStrategy.Approve",
+          "where": { "is-active": true },
+          "measures": [{ "name": "rows", "fn": "count" }]
+        }
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "MaintenanceStrategyAssignment",
         "table": { "name": "MaintenanceStrategyAssignments", "key": "MaintenanceStrategyAssignmentId" },
-        "same": ["equipment", "status", "override-status", "override-interval-days", "override-justification", "assigned-date", "override-task-note", "override-approved-at"],
         "columns": {
           "strategy": "MaintenanceStrategyId",
           "override-requested-by": "OverrideRequestedByEmployeeId",
@@ -27,9 +49,31 @@
     },
     "fields": [
       { "slug": "strategy", "type": "lookup", "title": { "fa": "استراتژی نگهداری", "en": "Maintenance strategy" }, "target": "maintenance.strategy", "required": true },
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "required": true },
-      { "slug": "status", "required": true, "maxLength": 20, "default": "Active" },
-      { "slug": "override-status", "title": { "fa": "وضعیت بازه‌ی جایگزین", "en": "Override status" }, "required": true, "maxLength": 20, "default": "None" },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "required": true },
+      {
+        "slug": "status",
+        "choices": [
+          { "slug": "active", "value": "Active", "title": { "en": "Active", "fa": "فعال" } },
+          { "slug": "suspended", "value": "Suspended", "title": { "en": "Suspended", "fa": "معلق" } },
+          { "slug": "retired", "value": "Retired", "title": { "en": "Retired", "fa": "بایگانی‌شده" } }
+        ],
+        "required": true,
+        "maxLength": 20,
+        "default": "Active"
+      },
+      {
+        "slug": "override-status",
+        "title": { "fa": "وضعیت بازه‌ی جایگزین", "en": "Override status" },
+        "choices": [
+          { "slug": "none", "value": "None", "title": { "en": "None", "fa": "ندارد" } },
+          { "slug": "pending", "value": "Pending", "title": { "en": "Pending approval", "fa": "در انتظار تایید" } },
+          { "slug": "approved", "value": "Approved", "title": { "en": "Approved", "fa": "تاییدشده" } },
+          { "slug": "rejected", "value": "Rejected", "title": { "en": "Rejected", "fa": "ردشده" } }
+        ],
+        "required": true,
+        "maxLength": 20,
+        "default": "None"
+      },
       { "slug": "override-interval-days", "type": "number", "title": { "fa": "بازه‌ی جایگزین (روز)", "en": "Override interval (days)" } },
       { "slug": "override-justification", "title": { "fa": "توجیه استثنا", "en": "Override justification" }, "maxLength": 1000 },
       { "slug": "assigned-date", "type": "datetime", "title": { "fa": "تاریخ تخصیص", "en": "Assigned date" }, "default": "$now" },
@@ -37,8 +81,8 @@
         "slug": "assigned-by",
         "type": "lookup",
         "title": { "fa": "تخصیص‌دهنده", "en": "Assigned by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "override-task-note", "title": { "fa": "یادداشت وظیفه", "en": "Task note" }, "maxLength": 1000 },
@@ -46,16 +90,16 @@
         "slug": "override-requested-by",
         "type": "lookup",
         "title": { "fa": "درخواست‌کننده‌ی استثنا", "en": "Override requested by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       {
         "slug": "override-approved-by",
         "type": "lookup",
         "title": { "fa": "تصمیم‌گیرنده‌ی استثنا", "en": "Override decided by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "override-approved-at", "type": "datetime", "title": { "fa": "تاریخ تصمیم استثنا", "en": "Override decided at" } }
@@ -65,29 +109,17 @@
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "MaintenanceStrategy.View" }] },
       "gates": {
-        "requestOverride": {
-          "permission": "MaintenanceStrategy.Edit",
-          "where": { "override-status": "None", "strategy.status": { "in": ["Approved", "Active"] } },
-          "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-        },
-        "decideOverride": {
-          "permission": "MaintenanceStrategy.Approve",
-          "where": { "override-status": "Pending" },
-          "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-        },
-        "unassign": {
-          "permission": "MaintenanceStrategy.Approve",
-          "where": { "is-active": true },
-          "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-        },
+        "requestOverride": { "permission": "MaintenanceStrategy.Edit", "where": { "override-status": "None", "strategy.status": { "in": ["Approved", "Active"] } } },
+        "decideOverride": { "permission": "MaintenanceStrategy.Approve", "where": { "override-status": "Pending" } },
+        "unassign": { "permission": "MaintenanceStrategy.Approve", "where": { "is-active": true } },
         "fromDecision": { "permission": "RCMFMEA.Approve" },
-        "assign": { "permission": "MaintenanceStrategy.Approve", "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." } }
+        "assign": { "permission": "MaintenanceStrategy.Approve" }
       }
     },
     "list": {
       "maintenance-plan-assignments": {
         "title": { "en": "New maintenance plan", "fa": "برنامه‌ی نگهداری جدید" },
-        "description": { "en": "Pick the tag and strategy for the new plan (page definition)", "fa": "انتخاب تگ و استراتژی برای برنامه‌ی جدید (تعریف صفحه)" },
+        "description": { "en": "Pick the tag and strategy for the new plan", "fa": "انتخاب تگ و استراتژی برای برنامه‌ی جدید" },
         "columns": [
           { "key": "tag", "header": { "en": "Tag", "fa": "تگ" } },
           { "key": "strategyType", "header": { "en": "Strategy type", "fa": "نوع استراتژی" } },
@@ -105,7 +137,7 @@
           "permission": "MaintenancePlan.Create",
           "parameters": {
             "permission": "MaintenancePlan.Create",
-            "fields": ["equipment", "strategy"],
+            "fields": ["equipmentId", "strategy"],
             "where": {
               "is-active": true,
               "status": "Active",
@@ -117,7 +149,7 @@
             },
             "sort": ["equipment", "strategy"],
             "lookups": [
-              { "name": "tag", "field": "equipment", "label": "TagNumber", "columns": { "equipmentClassId": "EquipmentClassId" }, "labelAccess": "grid" },
+              { "name": "tag", "field": "equipment", "label": "tag-number", "columns": { "equipmentClassId": "equipment-class" }, "labelAccess": "grid" },
               {
                 "name": "strategyType",
                 "field": "strategy",
@@ -128,15 +160,15 @@
               {
                 "name": "failureModeName",
                 "from": "failureModeId",
-                "target": "entity:FailureMode",
-                "label": "Name",
-                "columns": { "failureModeNameFa": "NameFa" },
+                "target": "maintenance.failure-mode",
+                "label": "name",
+                "columns": { "failureModeNameFa": "name-fa" },
                 "labelAccess": "grid"
               },
-              { "name": "equipmentClass", "from": "equipmentClassId", "target": "entity:EquipmentClass", "label": "Name", "labelAccess": "grid" }
+              { "name": "equipmentClass", "from": "equipmentClassId", "target": "assets.equipment-class", "label": "name", "labelAccess": "grid" }
             ],
             "computed": [{ "name": "failureMode", "expression": "isEmpty(row['failureModeName']) ? row['failureModeNameFa'] : row['failureModeName']" }],
-            "as": { "maintenanceStrategyAssignmentId": "id", "equipmentId": "equipment", "maintenanceStrategyId": "strategy" }
+            "as": { "maintenanceStrategyAssignmentId": "id", "maintenanceStrategyId": "strategy" }
           }
         }
       },
@@ -149,9 +181,9 @@
           { "key": "equipmentClass", "header": { "en": "Equipment Class", "fa": "کلاس تجهیز" }, "sortable": false, "filterable": false },
           { "key": "status", "width": 110 },
           { "key": "override", "header": { "en": "Override", "fa": "استثنا" }, "sortable": false, "filterable": false },
-          { "key": "overrideJustification", "width": 240, "header": { "en": "Override Justification", "fa": "توجیه استثنا" } },
+          { "key": "overrideJustification", "width": 240 },
           { "key": "planCount", "width": 80, "type": "number", "header": { "en": "Plan Count", "fa": "تعداد برنامه" }, "sortable": false, "filterable": false },
-          { "key": "assignedDate", "width": 120, "type": "date", "header": { "en": "Assigned Date", "fa": "تاریخ تخصیص" } }
+          { "key": "assignedDate", "width": 120, "type": "date" }
         ],
         "width": 160,
         "buttons": [
@@ -189,30 +221,26 @@
           "permission": "MaintenanceStrategy.View",
           "fields": [
             "status",
-            "override-justification",
-            "assigned-date",
-            "equipment",
+            "overrideJustification",
+            "assignedDate",
+            "equipmentId",
             { "name": "override-status", "hidden": true },
             { "name": "override-interval-days", "hidden": true },
             { "name": "strategy", "hidden": true }
           ],
           "where": { "strategy": "param:id", "is-active": true },
-          "sort": ["equipment.TagNumber"],
+          "sort": ["equipment.tag-number"],
           "lookups": [
-            { "name": "tag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid", "columns": { "classId": "EquipmentClassId" } },
-            { "name": "equipmentName", "field": "equipment", "label": "Name", "labelAccess": "grid" },
-            { "name": "equipmentClass", "from": "classId", "target": "entity:EquipmentClass", "label": "Name", "labelAccess": "grid" }
+            { "name": "tag", "field": "equipment", "label": "tag-number", "labelAccess": "grid", "columns": { "classId": "equipment-class" } },
+            { "name": "equipmentName", "field": "equipment", "label": "name", "labelAccess": "grid" },
+            { "name": "equipmentClass", "from": "classId", "target": "assets.equipment-class", "label": "name", "labelAccess": "grid" }
           ],
-          "counts": [{ "name": "planCount", "recordType": "work.pm-plan", "parent": "strategy-assignment", "where": { "is-active": true }, "everyRow": true }],
+          "counts": { "use": "counts" },
           "computed": [
             {
               "name": "overrideText",
               "expression": "row['override-status'] == 'None' ? '' : row['override-status']",
-              "texts": {
-                "Pending": { "fa": "در انتظار تایید", "en": "Pending approval" },
-                "Approved": { "fa": "تاییدشده", "en": "Approved" },
-                "Rejected": { "fa": "ردشده", "en": "Rejected" }
-              }
+              "texts": "maintenance.strategy-assignment.override-status"
             },
             {
               "name": "override",
@@ -221,8 +249,7 @@
             { "name": "canRequestOverride", "gate": "requestOverride" },
             { "name": "canDecideOverride", "gate": "decideOverride" },
             { "name": "canUnassign", "gate": "unassign" }
-          ],
-          "as": { "equipmentId": "equipment", "overrideJustification": "override-justification", "assignedDate": "assigned-date" }
+          ]
         }
       },
       "strategy-tag-assignments": {
@@ -231,7 +258,7 @@
         "columns": [
           { "key": "maintenanceStrategyId", "width": 110, "type": "number", "header": { "en": "Strategy", "fa": "استراتژی" } },
           { "key": "strategyVersion", "type": "number", "header": { "en": "Strategy Version", "fa": "نسخه‌ی استراتژی" }, "sortable": false, "filterable": false },
-          { "key": "overrideStatus", "width": 130, "header": { "en": "Override Status", "fa": "وضعیت استثنا" } },
+          { "key": "overrideStatus", "width": 130 },
           { "key": "planCount", "type": "number", "header": { "en": "Plan Count", "fa": "تعداد برنامه" }, "sortable": false, "filterable": false }
         ],
         "width": 90,
@@ -243,12 +270,12 @@
         "args": { "id": "strategy-tag-assignments", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",
-          "fields": ["strategy", "override-status", { "name": "equipment", "hidden": true }],
+          "fields": ["strategy", "overrideStatus", { "name": "equipment", "hidden": true }],
           "where": { "equipment": "param:equipmentId", "is-active": true },
           "sort": ["strategy"],
           "lookups": [{ "name": "strategyVersion", "field": "strategy", "label": "version-number", "labelAccess": "grid" }],
-          "counts": [{ "name": "planCount", "recordType": "work.pm-plan", "parent": "strategy-assignment", "where": { "is-active": true }, "everyRow": true }],
-          "as": { "maintenanceStrategyId": "strategy", "overrideStatus": "override-status" }
+          "counts": { "use": "counts" },
+          "as": { "maintenanceStrategyId": "strategy" }
         }
       },
       "strategy-bulk-assign": {
@@ -265,11 +292,12 @@
         "width": 110,
         "args": {
           "id": "strategy-bulk-assign",
-          "url": "/d/strategy-candidates?f.strategyId={{params.strategyId|url}}&f.classId={{params.classId|url}}&f.disciplineId={{params.disciplineId|url}}&f.equipmentType={{params.equipmentType|url}}&f.plant={{params.plant|url}}&f.area={{params.area|url}}&f.unit={{params.unit|url}}&f.tagSearch={{params.tagSearch|url}}&f.tagList={{params.tagList|url}}",
+          "url": "/d/strategy-candidates",
           "selectable": true,
           "bulkActions": [{ "key": "assign", "label": { "en": "Assign the strategy", "fa": "تخصیص استراتژی" }, "formUrl": "/f/strategy-assign?strategyId={{params.strategyId|url}}" }],
           "bulkPosition": "bottom",
-          "viewsKey": null
+          "viewsKey": null,
+          "filtered": true
         },
         "parts": {
           "content": [
@@ -321,7 +349,7 @@
                   "source": "strategy-places",
                   "args": { "functionalLocationId": "rows:functionalLocationId" },
                   "match": { "functionalLocationId": "functionalLocationId" },
-                  "columns": { "plant": "plant", "area": "area", "unit": "unit" }
+                  "columns": ["plant", "area", "unit"]
                 }
               },
               { "join": { "source": "class-line", "match": { "equipmentClassId": "id", "askedClass": "overId" }, "columns": { "classHit": "overId" } } },
@@ -329,9 +357,19 @@
               { "join": { "source": "strategy-disciplines", "match": { "disciplineId": "disciplineId" }, "columns": { "ownName": "name", "ownActive": "isActive" } } },
               {
                 "compute": {
+                  "let": {
+                    "class": "isEmpty(param.classId) or not isEmpty(row.classHit)",
+                    "discipline": "isEmpty(param.disciplineId) or text(row.disciplineId) == param.disciplineId or (row.ownActive == true and lower(trim(row.ownName)) == lower(trim(row.askedName)))",
+                    "type": "isEmpty(param.equipmentType) or lower(coalesce(row.equipmentType, '')) == lower(param.equipmentType)",
+                    "plant": "isEmpty(param.plant) or lower(coalesce(row.plant, '')) == lower(param.plant)",
+                    "area": "isEmpty(param.area) or lower(coalesce(row.area, '')) == lower(param.area)",
+                    "unit": "isEmpty(param.unit) or lower(coalesce(row.unit, '')) == lower(param.unit)",
+                    "words": "isEmpty(param.tagSearch) or contains(lower(row.tagNumber), lower(trim(param.tagSearch)))",
+                    "tags": "collapse(replace(replace(replace(lower(param.tagList), '\\n', ','), '\\r', ','), ';', ','))"
+                  },
                   "narrowed": "not (isEmpty(param.classId) and isEmpty(param.disciplineId) and isEmpty(param.equipmentType) and isEmpty(param.plant) and isEmpty(param.area) and isEmpty(param.unit) and isEmpty(param.tagSearch))",
-                  "fits": "(isEmpty(param.classId) or not isEmpty(row.classHit)) and (isEmpty(param.disciplineId) or text(row.disciplineId) == param.disciplineId or (row.ownActive == true and lower(trim(row.ownName)) == lower(trim(row.askedName)))) and (isEmpty(param.equipmentType) or lower(coalesce(row.equipmentType, '')) == lower(param.equipmentType)) and (isEmpty(param.plant) or lower(coalesce(row.plant, '')) == lower(param.plant)) and (isEmpty(param.area) or lower(coalesce(row.area, '')) == lower(param.area)) and (isEmpty(param.unit) or lower(coalesce(row.unit, '')) == lower(param.unit)) and (isEmpty(param.tagSearch) or contains(lower(row.tagNumber), lower(trim(param.tagSearch))))",
-                  "listed": "not isEmpty(param.tagList) and contains(',' + replace(replace(collapse(replace(replace(replace(lower(param.tagList), '\\n', ','), '\\r', ','), ';', ',')), ', ', ','), ' ,', ',') + ',', ',' + lower(row.tagNumber) + ',')"
+                  "fits": "let.class and let.discipline and let.type and let.plant and let.area and let.unit and let.words",
+                  "listed": "not isEmpty(param.tagList) and contains(',' + replace(replace(let.tags, ', ', ','), ' ,', ',') + ',', ',' + lower(row.tagNumber) + ',')"
                 }
               },
               { "where": "(row.narrowed and row.fits) or row.listed" },
@@ -367,34 +405,17 @@
           "strategy-disciplines": {
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
             "permission": "MaintenanceStrategy.Approve",
-            "parameters": {
-              "recordType": "organization.discipline",
-              "fields": ["name", "is-active"],
-              "permission": "MaintenanceStrategy.Approve",
-              "as": { "isActive": "is-active", "disciplineId": "id" }
-            }
+            "parameters": { "recordType": "organization.discipline", "fields": ["name", "isActive"], "permission": "MaintenanceStrategy.Approve", "as": { "disciplineId": "id" } }
           },
           "strategy-bulk-areas": {
+            "use": "place-choices",
             "title": { "en": "Areas", "fa": "نواحی" },
-            "permission": "MaintenanceStrategy.Approve",
-            "parameters": {
-              "recordType": "assets.functional-location",
-              "permission": "MaintenanceStrategy.Approve",
-              "groupBy": "area",
-              "where": { "is-active": true, "$expr": "row.area != null and row.area != ''" },
-              "measures": [{ "name": "rows", "fn": "count" }]
-            }
+            "parameters": { "groupBy": "area", "where": { "$expr": "row.area != null and row.area != ''" } }
           },
           "strategy-bulk-plants": {
+            "use": "place-choices",
             "title": { "en": "Plants", "fa": "کارخانه‌ها" },
-            "permission": "MaintenanceStrategy.Approve",
-            "parameters": {
-              "recordType": "assets.functional-location",
-              "permission": "MaintenanceStrategy.Approve",
-              "groupBy": "plant",
-              "where": { "is-active": true, "$expr": "row.plant != null and row.plant != ''" },
-              "measures": [{ "name": "rows", "fn": "count" }]
-            }
+            "parameters": { "groupBy": "plant", "where": { "$expr": "row.plant != null and row.plant != ''" } }
           },
           "strategy-bulk-types": {
             "title": { "en": "Equipment types", "fa": "انواع تجهیز" },
@@ -403,20 +424,48 @@
               "recordType": "assets.equipment",
               "permission": "MaintenanceStrategy.Approve",
               "groupBy": "equipment-type",
-              "as": { "equipmentType": "equipment-type" },
+              "as": ["equipmentType"],
               "where": { "is-active": true, "$expr": "row['equipment-type'] != null and row['equipment-type'] != ''" },
               "measures": [{ "name": "rows", "fn": "count" }]
             }
           },
           "strategy-bulk-units": {
+            "use": "place-choices",
             "title": { "en": "Units", "fa": "واحدها" },
+            "parameters": { "groupBy": "unit", "where": { "$expr": "row.unit != null and row.unit != ''" } }
+          },
+          "strategy-strategies-opts": {
+            "title": { "en": "Usable strategies", "fa": "استراتژی‌های قابل استفاده" },
             "permission": "MaintenanceStrategy.Approve",
+            "kind": "provider",
+            "provider": "rows-options",
+            "source": "strategy-usable",
+            "value": "id",
+            "label": "{classShown} · {strategyType} · {modeShown} · v{version}",
+            "maxRows": 500
+          },
+          "strategy-usable": {
+            "title": { "en": "Usable strategies", "fa": "استراتژی‌های قابل استفاده" },
+            "use": "usable",
             "parameters": {
-              "recordType": "assets.functional-location",
-              "permission": "MaintenanceStrategy.Approve",
-              "groupBy": "unit",
-              "where": { "is-active": true, "$expr": "row.unit != null and row.unit != ''" },
-              "measures": [{ "name": "rows", "fn": "count" }]
+              "fields": [
+                "strategyType",
+                "version-number",
+                { "name": "equipment-class", "hidden": true },
+                { "name": "failure-mode", "hidden": true },
+                { "name": "failure-mode-code", "hidden": true }
+              ],
+              "sort": ["equipment-class.name", "failure-mode-code"],
+              "limit": 500,
+              "lookups": [
+                { "name": "className", "field": "equipment-class", "label": "name", "labelAccess": "grid" },
+                { "name": "modeName", "field": "failure-mode", "label": "name", "labelAccess": "grid" }
+              ],
+              "computed": [
+                { "name": "classShown", "expression": "isEmpty(row.className) ? '-' : row.className" },
+                { "name": "modeShown", "expression": "isEmpty(row.modeName) ? row['failure-mode-code'] : row.modeName" }
+              ],
+              "as": { "version": "version-number" }
             }
           }
         }
@@ -505,10 +554,8 @@
             {
               "handler": "record.create",
               "when": "steps.r.receive != '0'",
-              "parameters": {
-                "recordType": "maintenance.strategy-history",
-                "map": { "strategyKey": "strategy", "version": "version-number", "action": "action", "summary": "changes-summary" }
-              },
+              "recordType": "maintenance.strategy-history",
+              "map": { "strategyKey": "strategy", "version": "version-number", "action": "action", "summary": "changes-summary" },
               "values": { "strategyKey": "field:strategyId", "version": "step:s.version-number", "action": "literal:Assigned", "summary": "text:{r.receive} tag(s): {r.tags}" }
             },
             {
@@ -520,14 +567,7 @@
                 },
                 "message": { "en": "{en}", "fa": "{fa}" }
               },
-              "values": {
-                "receive": "step:r.receive",
-                "already": "step:r.already",
-                "conflict": "step:r.conflict",
-                "critical": "step:r.critical",
-                "missing": "step:r.missing",
-                "skipped": "step:r.skipped"
-              }
+              "values": { "step:r": ["receive", "already", "conflict", "critical", "missing", "skipped"] }
             }
           ],
           "failure": { "en": "The assignment failed and was rolled back; no tag was assigned.", "fa": "تخصیص ناموفق بود و بازگردانده شد؛ هیچ تگی تخصیص نیافت." }
@@ -535,7 +575,41 @@
         "fields": [
           { "field": "strategy", "label": { "en": "Strategy", "fa": "استراتژی" }, "optionsFrom": "strategy-strategies-opts" },
           { "name": "ids", "label": { "en": "Equipment", "fa": "تجهیزات" }, "required": true, "hidden": true }
-        ]
+        ],
+        "reads": {
+          "strategy-assign-plan": {
+            "title": { "en": "What an assignment does with each chosen tag", "fa": "نتیجه‌ی تخصیص برای هر تگ انتخاب‌شده" },
+            "permission": "MaintenanceStrategy.Approve",
+            "parameters": {
+              "source": "strategy-target",
+              "args": { "strategyId": "param:strategyId" },
+              "permission": "MaintenanceStrategy.Approve",
+              "maxRows": 50000,
+              "stages": [
+                { "compute": { "ids": "param.ids" } },
+                { "split": { "column": "ids", "as": "equipmentId" } },
+                { "group": { "by": ["equipmentId"], "measures": { "times": { "calc": "count" } } } },
+                {
+                  "join": {
+                    "source": "strategy-tag-fit",
+                    "args": { "strategyId": "param:strategyId", "equipmentId": "rows:equipmentId" },
+                    "match": { "equipmentId": "equipmentId" },
+                    "columns": ["inScope", "conflict", { "tag": "tagNumber" }]
+                  }
+                },
+                {
+                  "compute": {
+                    "missing": "isEmpty(row.tag) ? 0 : 1",
+                    "shown": "isEmpty(row.tag) ? '#' + text(row.equipmentId) : row.tag",
+                    "reason": "isEmpty(row.tag) ? 'NotFound' : row.inScope ? row.conflict : 'TagClassMismatch'"
+                  }
+                },
+                { "sort": ["missing", "shown"] },
+                { "select": { "equipmentId": "equipmentId", "shown": "shown", "reason": "reason" } }
+              ]
+            }
+          }
+        }
       }
     },
     "views": {
@@ -620,15 +694,11 @@
             }
           },
           "strategy-tag-equipment": {
+            "use": "tag-row",
             "title": { "en": "The equipment of the page", "fa": "تجهیز صفحه" },
             "permission": "MaintenanceStrategy.View",
-            "parameters": {
-              "recordType": "assets.equipment",
-              "permission": "MaintenanceStrategy.View",
-              "fields": ["tag-number", "name", "equipment-class", "functional-location", "area"],
-              "as": { "tagNumber": "tag-number", "equipmentClassId": "equipment-class", "functionalLocationId": "functional-location", "equipmentId": "id" },
-              "where": { "id": "param:equipmentId" }
-            }
+            "parameters": { "permission": "MaintenanceStrategy.View", "where": { "id": "param:equipmentId" } },
+            "more": { "parameters": { "fields": ["area"] } }
           },
           "strategy-tag-criticality": {
             "title": { "en": "Criticality of the equipment of the page", "fa": "بحرانیت تجهیز صفحه" },
@@ -665,29 +735,7 @@
           "transient": ["strategy-id", "class-code", "strategy-type", "mode-code"],
           "skipRowWhen": { "allBlank": ["strategy-id", "class-code", "strategy-type", "mode-code", "equipment"] },
           "normalizers": { "strategy-type": "compact" },
-          "values": {
-            "strategy-type": {
-              "preventive": "Preventive",
-              "پیشگیرانه": "Preventive",
-              "pm": "Preventive",
-              "predictive": "Predictive",
-              "پیشبینانه": "Predictive",
-              "پیشبینی": "Predictive",
-              "pdm": "Predictive",
-              "cbm": "CBM",
-              "مبتنیبروضعیت": "CBM",
-              "پایشوضعیت": "CBM",
-              "corrective": "Corrective",
-              "اصلاحی": "Corrective",
-              "cm": "Corrective",
-              "runtofailure": "RunToFailure",
-              "rtf": "RunToFailure",
-              "اجراتاخرابی": "RunToFailure",
-              "failurefinding": "FailureFinding",
-              "redesign": "Redesign",
-              "بازطراحی": "Redesign"
-            }
-          },
+          "values": { "strategy-type": { "use": "maintenance.strategy-type-words" } },
           "lookups": { "equipment": { "match": ["code"], "code": "TagNumber", "name": "Name" } },
           "find": {
             "strategy": {
@@ -763,61 +811,30 @@
         "permission": "MaintenanceStrategy.Approve",
         "parameters": {
           "recordType": "maintenance.strategy",
-          "fields": ["family-id", "failure-mode", "strategy-type", "equipment-class"],
+          "fields": ["familyId", "failure-mode", "strategyType", "equipment-class"],
           "permission": "MaintenanceStrategy.Approve",
           "where": { "id": "param:strategyId" },
           "asStored": true,
-          "as": { "familyId": "family-id", "modeId": "failure-mode", "strategyType": "strategy-type", "strategyClass": "equipment-class" }
-        }
-      },
-      "strategy-usable": {
-        "title": { "en": "Usable strategies", "fa": "استراتژی‌های قابل استفاده" },
-        "permission": "MaintenanceStrategy.Approve",
-        "parameters": {
-          "recordType": "maintenance.strategy",
-          "fields": [
-            "strategy-type",
-            "version-number",
-            { "name": "equipment-class", "hidden": true },
-            { "name": "failure-mode", "hidden": true },
-            { "name": "failure-mode-code", "hidden": true }
-          ],
-          "permission": "MaintenanceStrategy.Approve",
-          "where": { "is-active": true, "status": { "in": ["Approved", "Active"] } },
-          "sort": ["equipment-class.Name", "failure-mode-code"],
-          "limit": 500,
-          "lookups": [
-            { "name": "className", "field": "equipment-class", "label": "Name", "labelAccess": "grid" },
-            { "name": "modeName", "field": "failure-mode", "label": "Name", "labelAccess": "grid" }
-          ],
-          "computed": [
-            { "name": "classShown", "expression": "isEmpty(row.className) ? '-' : row.className" },
-            { "name": "modeShown", "expression": "isEmpty(row.modeName) ? row['failure-mode-code'] : row.modeName" }
-          ],
-          "as": { "strategyType": "strategy-type", "version": "version-number" }
+          "as": { "modeId": "failure-mode", "strategyClass": "equipment-class" }
         }
       },
       "strategy-usable-codes": {
         "title": { "en": "Usable strategies by their codes", "fa": "استراتژی‌های قابل استفاده با کدهایشان" },
+        "use": "usable",
         "description": { "en": "The approved and active strategies with the codes of their class and failure mode", "fa": "استراتژی‌های تأییدشده و فعال با کد کلاس و حالت خرابی" },
-        "permission": "MaintenanceStrategy.Approve",
         "parameters": {
-          "recordType": "maintenance.strategy",
-          "fields": ["strategy-type", { "name": "equipment-class", "hidden": true }, { "name": "failure-mode", "hidden": true }],
-          "permission": "MaintenanceStrategy.Approve",
-          "where": { "is-active": true, "status": { "in": ["Approved", "Active"] } },
+          "fields": ["strategyType", { "name": "equipment-class", "hidden": true }, { "name": "failure-mode", "hidden": true }],
           "lookups": [
-            { "name": "classCode", "field": "equipment-class", "label": "Code", "labelAccess": "grid" },
-            { "name": "modeCode", "field": "failure-mode", "label": "Code", "labelAccess": "grid" }
-          ],
-          "as": { "strategyType": "strategy-type" }
+            { "name": "classCode", "field": "equipment-class", "label": "code", "labelAccess": "grid" },
+            { "name": "modeCode", "field": "failure-mode", "label": "code", "labelAccess": "grid" }
+          ]
         }
       },
       "strategy-active-assignments": {
         "title": { "en": "Active assignments with their strategy", "fa": "تخصیص‌های فعال با استراتژی آن‌ها" },
         "permission": "MaintenanceStrategy.Approve",
         "parameters": {
-          "fields": ["equipment", "strategy"],
+          "fields": ["equipmentId", "strategyId"],
           "permission": "MaintenanceStrategy.Approve",
           "where": { "is-active": true, "status": "Active" },
           "lookups": [
@@ -828,27 +845,15 @@
               "columns": { "familyId": "family-id", "modeId": "failure-mode" },
               "labelAccess": "grid"
             }
-          ],
-          "as": { "equipmentId": "equipment", "strategyId": "strategy" }
+          ]
         }
       },
       "strategy-equipment": {
+        "use": "tag-row",
         "title": { "en": "Active equipment", "fa": "تجهیزات فعال" },
         "permission": "MaintenanceStrategy.Approve",
-        "parameters": {
-          "recordType": "assets.equipment",
-          "fields": ["tag-number", "name", "equipment-type", "equipment-class", "discipline", "functional-location"],
-          "permission": "MaintenanceStrategy.Approve",
-          "as": {
-            "tagNumber": "tag-number",
-            "equipmentType": "equipment-type",
-            "equipmentClassId": "equipment-class",
-            "disciplineId": "discipline",
-            "functionalLocationId": "functional-location",
-            "equipmentId": "id"
-          },
-          "where": { "is-active": true }
-        }
+        "parameters": { "permission": "MaintenanceStrategy.Approve", "where": { "is-active": true }, "as": { "disciplineId": "discipline" } },
+        "more": { "parameters": { "fields": ["equipmentType", "discipline"] } }
       },
       "strategy-tag-fit": {
         "title": { "en": "Which tags may receive the strategy", "fa": "کدام تگ‌ها می‌توانند استراتژی را بگیرند" },
@@ -869,7 +874,7 @@
                 "source": "strategy-target",
                 "args": { "strategyId": "param:strategyId" },
                 "match": { "askedStrategy": "id" },
-                "columns": { "familyId": "familyId", "modeId": "modeId", "strategyType": "strategyType", "strategyClass": "strategyClass" }
+                "columns": ["familyId", "modeId", "strategyType", "strategyClass"]
               }
             },
             {
@@ -899,8 +904,9 @@
             { "join": { "source": "class-line", "match": { "equipmentClassId": "id", "strategyClass": "overId" }, "columns": { "classHit": "overId" } } },
             {
               "compute": {
+                "let": { "blocked": "row.criticality == 'A' and row.strategyType in ['RunToFailure', 'Corrective']" },
                 "inScope": "isEmpty(row.strategyClass) or not isEmpty(row.classHit)",
-                "conflict": "isEmpty(row.strategyType) ? '' : not isEmpty(row.sameStrategy) ? 'AlreadyAssigned' : not isEmpty(row.sameMode) ? 'ConflictingStrategy' : row.criticality == 'A' and row.strategyType in ['RunToFailure', 'Corrective'] ? 'CriticalityBlocks' : 'None'"
+                "conflict": "isEmpty(row.strategyType) ? '' : not isEmpty(row.sameStrategy) ? 'AlreadyAssigned' : not isEmpty(row.sameMode) ? 'ConflictingStrategy' : let.blocked ? 'CriticalityBlocks' : 'None'"
               }
             },
             {
@@ -919,48 +925,6 @@
             }
           ]
         }
-      },
-      "strategy-assign-plan": {
-        "title": { "en": "What an assignment does with each chosen tag", "fa": "نتیجه‌ی تخصیص برای هر تگ انتخاب‌شده" },
-        "permission": "MaintenanceStrategy.Approve",
-        "parameters": {
-          "source": "strategy-target",
-          "args": { "strategyId": "param:strategyId" },
-          "permission": "MaintenanceStrategy.Approve",
-          "maxRows": 50000,
-          "stages": [
-            { "compute": { "ids": "param.ids" } },
-            { "split": { "column": "ids", "as": "equipmentId" } },
-            { "group": { "by": ["equipmentId"], "measures": { "times": { "calc": "count" } } } },
-            {
-              "join": {
-                "source": "strategy-tag-fit",
-                "args": { "strategyId": "param:strategyId", "equipmentId": "rows:equipmentId" },
-                "match": { "equipmentId": "equipmentId" },
-                "columns": { "tag": "tagNumber", "inScope": "inScope", "conflict": "conflict" }
-              }
-            },
-            {
-              "compute": {
-                "missing": "isEmpty(row.tag) ? 0 : 1",
-                "shown": "isEmpty(row.tag) ? '#' + text(row.equipmentId) : row.tag",
-                "reason": "isEmpty(row.tag) ? 'NotFound' : row.inScope ? row.conflict : 'TagClassMismatch'"
-              }
-            },
-            { "sort": ["missing", "shown"] },
-            { "select": { "equipmentId": "equipmentId", "shown": "shown", "reason": "reason" } }
-          ]
-        }
-      },
-      "strategy-strategies-opts": {
-        "title": { "en": "Usable strategies", "fa": "استراتژی‌های قابل استفاده" },
-        "permission": "MaintenanceStrategy.Approve",
-        "kind": "provider",
-        "provider": "rows-options",
-        "source": "strategy-usable",
-        "value": "id",
-        "label": "{classShown} · {strategyType} · {modeShown} · v{version}",
-        "maxRows": 500
       }
     }
   }

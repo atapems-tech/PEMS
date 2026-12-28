@@ -6,35 +6,11 @@
   "title": { "fa": "پرسش چک‌لیست شواهد", "en": "Evidence checklist question" },
   "description": { "en": "Questions per criterion and the state of their evidence (no score).", "fa": "پرسش‌های هر معیار و وضعیت شاهد آن‌ها (بدون نمره)." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "evidence-question",
-      "titleField": "question",
-      "legacy": {
-        "recordType": "productivity-evidence-question",
-        "columns": { "questionFa": "question-fa", "evidenceRef": "evidence-ref" },
-        "choices": [{ "column": "evidenceState", "field": "evidence-state", "recordType": "productivity-option", "value": "code" }],
-        "views": [{ "key": "productivity-evidence-questions", "columns": { "evidenceStateName": "evidence-state", "evidenceState": "evidence-state" } }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "evidence-question", "titleField": "question" },
     "menu": { "in": "productivity", "order": 3, "key": "productivity-evidence", "title": { "en": "Evidence checklist", "fa": "چک‌لیست شواهد" } },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },
-      {
-        "slug": "criterion",
-        "type": "choice",
-        "title": { "en": "EFQM criterion", "fa": "معیار EFQM" },
-        "required": true,
-        "choices": [
-          { "slug": "c1", "title": { "en": "Purpose, vision and strategy", "fa": "مأموریت، چشم‌انداز و استراتژی" } },
-          { "slug": "c2", "title": { "en": "Organizational culture and leadership", "fa": "فرهنگ سازمانی و رهبری" } },
-          { "slug": "c3", "title": { "en": "Engaging stakeholders", "fa": "درگیرسازی ذی‌نفعان" } },
-          { "slug": "c4", "title": { "en": "Creating sustainable value", "fa": "ایجاد ارزش پایدار" } },
-          { "slug": "c5", "title": { "en": "Driving performance and transformation", "fa": "هدایت عملکرد و تحول" } },
-          { "slug": "c6", "title": { "en": "Stakeholder perceptions", "fa": "برداشت ذی‌نفعان" } },
-          { "slug": "c7", "title": { "en": "Strategic and operational performance", "fa": "عملکرد راهبردی و عملیاتی" } }
-        ]
-      },
+      { "slug": "criterion", "type": "choice", "title": { "en": "EFQM criterion", "fa": "معیار EFQM" }, "required": true, "choices": "productivity.assessment.criterion" },
       { "slug": "question", "maxLength": 500, "required": true },
       { "slug": "question-fa", "title": { "en": "Question (Persian)", "fa": "پرسش (فارسی)" }, "maxLength": 500 },
       {
@@ -50,7 +26,7 @@
       },
       { "slug": "evidence-ref", "title": { "en": "Evidence reference", "fa": "ارجاع شاهد" }, "maxLength": 300 }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
+    "rules": { "unique": [{ "use": "productivity.unique-code" }] },
     "list": {
       "productivity.evidence-question.list": {
         "title": { "fa": "چک‌لیست شواهد", "en": "Evidence checklist" },

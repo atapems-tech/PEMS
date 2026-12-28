@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PEMS.Domain.Entities;
+using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Cmms;
 
@@ -74,12 +75,12 @@ public class WorkOrderDisciplineScopeTests : WorkOrderGovernanceTestBase
         // how many
         await Refused("cannot be negative", LaborAsync(id, Executor, emp, -1));
         await Refused("greater than zero", LaborAsync(id, Executor, emp, 0));
-        Assert.Empty(Ctx.WorkOrderLabors);
+        Assert.Empty(Ctx.Set<WorkOrderLabor>());
 
         var team = AddTeam(Mech, "MechCrew2");
         var (ok, err) = await LaborAsync(id, Executor, emp, 4, team: team);
         Assert.True(ok, err);
-        var row = await Ctx.WorkOrderLabors.AsNoTracking().SingleAsync();
+        var row = await Ctx.Set<WorkOrderLabor>().AsNoTracking().SingleAsync();
         Assert.Equal((id, emp, (int?)team, 4m, 400m), (row.WorkOrderId, (int?)row.EmployeeId, row.TeamId, row.RegularHours, row.LaborCost));
     }
 
@@ -92,7 +93,7 @@ public class WorkOrderDisciplineScopeTests : WorkOrderGovernanceTestBase
         await RunToInProgressAsync(id);
         await Do(id, "hold", DisciplineHead);
         Assert.False((await LaborAsync(id, Executor, Executor.EmployeeId, 4)).Success);
-        Assert.Empty(Ctx.WorkOrderLabors);
+        Assert.Empty(Ctx.Set<WorkOrderLabor>());
     }
 
     /// <summary>The rate is the one in force on the day of the work, the latest of them.</summary>
@@ -106,14 +107,14 @@ public class WorkOrderDisciplineScopeTests : WorkOrderGovernanceTestBase
         {
             EmployeeId = emp, RateType = "Normal", Rate = rate, EffectiveFrom = DateTime.Today.AddDays(from), EffectiveTo = to is { } days ? DateTime.Today.AddDays(days) : null, IsActive = active,
         };
-        Ctx.EmployeeLaborRates.AddRange(Rate(80, -100, -50), Rate(100, -49, null), Rate(120, -10, null), Rate(300, 5, null), Rate(500, -5, null, active: false));
+        Ctx.Set<EmployeeLaborRate>().AddRange(Rate(80, -100, -50), Rate(100, -49, null), Rate(120, -10, null), Rate(300, 5, null), Rate(500, -5, null, active: false));
         await Ctx.SaveChangesAsync();
 
         foreach (var (day, rate) in new[] { (0, 120m), (-20, 100m), (-60, 80m) })
         {
             var (ok, error) = await LaborAsync(id, Executor, emp, 1, on: DateTime.Today.AddDays(day));
             Assert.True(ok, error);
-            Assert.Equal(rate, (await Ctx.WorkOrderLabors.AsNoTracking().OrderByDescending(l => l.WorkOrderLaborId).FirstAsync()).LaborCost);
+            Assert.Equal(rate, (await Ctx.Set<WorkOrderLabor>().AsNoTracking().OrderByDescending(l => l.WorkOrderLaborId).FirstAsync()).LaborCost);
         }
         Assert.Contains("No normal hourly rate", (await LaborAsync(id, Executor, emp, 1, on: DateTime.Today.AddDays(-200))).Error);
     }

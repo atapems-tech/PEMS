@@ -1,170 +1,114 @@
-// PEMS sidebar menu search. Adds a search box to the top of #pemsSidebar (both the static and the data-driven
-// sidebar share that id and the .nav-section-title / .collapse / .nav-link structure) and filters the existing items
-// client-side: sections with a match are expanded, everything else is hidden, and clearing the box restores exactly the
-// expanded/collapsed state the user had. The markup of the sidebar partials is not touched.
-// Pure helpers (normalize/matches) are exported for Node tests; the DOM part only runs in a browser.
-(function (root, factory) {
-    if (typeof module === "object" && module.exports) module.exports = factory();
-    else root.PemsSidebarSearch = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+// PEMS sidebar menu search. Adds a search box to the top of #pemsSidebar (both the static and the data-driven sidebar share that id and the
+// .nav-section-title / .collapse / .nav-link structure) and filters the existing items in the browser: sections with a match are expanded, everything else is
+// hidden, and clearing the box restores exactly the expanded/collapsed state the user had. The markup of the sidebar is not touched.
+(function () {
     "use strict";
+
+    var Dom = window.PemsDom, normalize = Dom.normalize;
 
     var HIDDEN = "pems-sb-hidden";
 
-    // Persian text is typed with Arabic or Persian letter forms and sometimes with ZWNJ; compare on a normalised form
-    function normalize(text) {
-        return String(text == null ? "" : text)
-            .replace(/ي|ى/g, "ی")
-            .replace(/ك/g, "ک")
-            .replace(/[‌​‍ـ]/g, "")
-            .replace(/\s+/g, " ")
-            .trim()
-            .toLowerCase();
-    }
-
     // q must already be normalised. Spaces are ignored on both sides: Persian compounds are written both as
     // "ابزار دقیق" and "ابزاردقیق", and a user should find the item either way.
-    function matches(label, q) {
+    function containsQuery(label, q) {
         var needle = q.replace(/ /g, "");
         return needle !== "" && normalize(label).replace(/ /g, "").indexOf(needle) !== -1;
     }
 
-    function format(template, n) {
-        return String(template || "").split("{0}").join(String(n));
+    // ---- the entries: { title, body } for a section with its links below it, { link } for a link beside the sections
+
+    function entriesOf(nav) {
+        return Array.prototype.map.call(nav.children, function (el) {
+            var body = el.nextElementSibling;
+            if (el.classList.contains("nav-section-title")) return { title: el, body: body && body.classList.contains("collapse") ? body : null };
+            return el.classList.contains("nav-link") ? { link: el } : null;
+        }).filter(Boolean);
     }
 
-    function init(doc, cfg) {
+    function label(el) { return (el.querySelector(".nav-label") || el).textContent; }
+
+    function showEntry(el, on) { el.classList.toggle(HIDDEN, !on); }
+
+    function expand(section, on) {
+        if (!section.body) return;
+        section.body.classList.toggle("show", on);
+        section.title.setAttribute("aria-expanded", on ? "true" : "false");
+        var chevron = section.title.querySelector(".nav-section-chevron");
+        if (chevron) chevron.classList.toggle("rotated", on);
+    }
+
+    /** Shows a link that matches, or that stands under a title that does; gives how many are shown (1 or 0). */
+    function filterLink(link, q, all) {
+        var on = all || containsQuery(label(link), q);
+        showEntry(link, on);
+        return on ? 1 : 0;
+    }
+
+    /** A sub-heading is shown only while at least one item below it (up to the next sub-heading) is shown. */
+    function filterSubheadings(body) {
+        var head = null;
+        Array.prototype.forEach.call(body.children, function (c) {
+            if (c.classList.contains("nav-subheading")) { head = c; showEntry(head, false); }
+            else if (head && c.matches("a.nav-link:not(." + HIDDEN + ")")) showEntry(head, true);
+        });
+    }
+
+    function filterSection(section, q) {
+        var all = containsQuery(section.title.textContent, q), shown = 0;
+        if (section.body) {
+            section.body.querySelectorAll("a.nav-link").forEach(function (link) { shown += filterLink(link, q, all); });
+            filterSubheadings(section.body);
+            showEntry(section.body, all || shown > 0);
+        }
+        showEntry(section.title, all || shown > 0);
+        if (all || shown > 0) expand(section, true);
+        return shown;
+    }
+
+    function initSearch(doc, cfg) {
         var nav = doc.getElementById("pemsSidebar");
         if (!nav || nav.querySelector(".pems-sb-search")) return null;
-
-        // markup: the page's registered templates (script-templates, set shell)
-        var wrap = window.PemsTemplate.clone("sb-search", doc);
-        var input = wrap.querySelector("input");
+        var box = Dom.tpl("sb-search", null, doc), input = box.querySelector("input"), status = Dom.tpl("sb-status", null, doc);
+        var saved = null, timer = null;   // saved: which sections were expanded before the first keystroke
         input.placeholder = cfg.placeholder || "";
         input.setAttribute("aria-label", cfg.placeholder || "Search menu");
-
-        var status = window.PemsTemplate.clone("sb-status", doc);
-
-        nav.insertBefore(wrap, nav.firstChild);
-        nav.insertBefore(status, wrap.nextElementSibling);
-
-        var saved = null;   // expanded state of every section before the first keystroke
-
-        function units() {
-            var out = [];
-            Array.prototype.forEach.call(nav.children, function (el) {
-                if (el === wrap || el === status) return;
-                if (el.classList.contains("nav-section-title")) {
-                    var body = el.nextElementSibling;
-                    out.push({ type: "section", title: el, body: body && body.classList.contains("collapse") ? body : null });
-                } else if (el.classList.contains("nav-link")) {
-                    out.push({ type: "link", el: el });
-                }
-            });
-            return out;
-        }
-
-        function label(el) {
-            var l = el.querySelector(".nav-label");
-            return (l || el).textContent;
-        }
-
-        function hide(el, hidden) { el.classList.toggle(HIDDEN, !!hidden); }
-
-        function expand(u, on) {
-            if (!u.body) return;
-            u.body.classList.toggle("show", on);
-            u.title.setAttribute("aria-expanded", on ? "true" : "false");
-            var chevron = u.title.querySelector(".nav-section-chevron");
-            if (chevron) chevron.classList.toggle("rotated", on);
-        }
+        nav.insertBefore(box, nav.firstChild);
+        nav.insertBefore(status, box.nextElementSibling);
 
         function restore() {
-            Array.prototype.forEach.call(nav.querySelectorAll("." + HIDDEN), function (el) { el.classList.remove(HIDDEN); });
-            if (saved) saved.forEach(function (s) { expand(s.u, s.shown); });
+            nav.querySelectorAll("." + HIDDEN).forEach(function (el) { showEntry(el, true); });
+            (saved || []).forEach(function (s) { expand(s.section, s.shown); });
             saved = null;
             status.textContent = "";
+            return 0;
         }
 
-        function filter(raw) {
-            var q = normalize(raw);
-            if (!q) { restore(); return 0; }
-
-            var all = units();
-            if (!saved) saved = all.filter(function (u) { return u.type === "section" && u.body; })
-                .map(function (u) { return { u: u, shown: u.body.classList.contains("show") }; });
-
-            var total = 0;
-            all.forEach(function (u) {
-                if (u.type === "link") {
-                    var visible = matches(label(u.el), q);
-                    hide(u.el, !visible);
-                    if (visible) total++;
-                    return;
-                }
-
-                var titleMatch = matches(u.title.textContent, q);
-                var anyVisible = false;
-                if (u.body) {
-                    Array.prototype.forEach.call(u.body.querySelectorAll("a.nav-link"), function (l) {
-                        var vis = titleMatch || matches(label(l), q);
-                        hide(l, !vis);
-                        if (vis) { anyVisible = true; total++; }
-                    });
-
-                    // a sub-heading is shown only while at least one item below it (up to the next sub-heading) is shown
-                    var head = null, headHasVisible = false;
-                    Array.prototype.forEach.call(u.body.children, function (c) {
-                        if (c.classList.contains("nav-subheading")) {
-                            if (head) hide(head, !headHasVisible);
-                            head = c; headHasVisible = false;
-                        } else if (c.matches("a.nav-link") && !c.classList.contains(HIDDEN)) {
-                            headHasVisible = true;
-                        }
-                    });
-                    if (head) hide(head, !headHasVisible);
-                }
-
-                var show = titleMatch || anyVisible;
-                hide(u.title, !show);
-                if (u.body) hide(u.body, !show);
-                if (show) expand(u, true);
-            });
-
-            status.textContent = total > 0 ? format(cfg.results, total) : (cfg.empty || "");
+        function filterMenu(raw) {
+            var q = normalize(raw), entries = entriesOf(nav);
+            if (!q) return restore();
+            saved = saved || entries.filter(function (e) { return e.body; })
+                .map(function (e) { return { section: e, shown: e.body.classList.contains("show") }; });
+            var total = entries.reduce(function (n, e) { return n + (e.link ? filterLink(e.link, q, false) : filterSection(e, q)); }, 0);
+            status.textContent = total > 0 ? Dom.fmt(cfg.results, total) : (cfg.empty || "");
             return total;
         }
 
-        function firstVisibleLink() {
-            return nav.querySelector("a.nav-link:not(." + HIDDEN + ")");
-        }
-
-        var timer = null;
         input.addEventListener("input", function () {
             clearTimeout(timer);
-            timer = setTimeout(function () { filter(input.value); }, 80);
+            timer = setTimeout(function () { filterMenu(input.value); }, 80);
         });
         input.addEventListener("keydown", function (e) {
-            if (e.key === "Escape") {
-                input.value = "";
-                filter("");
-            } else if (e.key === "Enter") {
-                var first = firstVisibleLink();
-                if (input.value.trim() && first) { e.preventDefault(); first.click(); }
-            } else if (e.key === "ArrowDown") {
-                var link = firstVisibleLink();
-                if (link) { e.preventDefault(); link.focus(); }
-            }
+            var first = nav.querySelector("a.nav-link:not(." + HIDDEN + ")");
+            if (e.key === "Escape") { input.value = ""; filterMenu(""); }
+            if (!first || (e.key !== "ArrowDown" && !(e.key === "Enter" && input.value.trim()))) return;
+            e.preventDefault();
+            if (e.key === "Enter") first.click(); else first.focus();
         });
-
-        return { input: input, status: status, filter: filter };
+        return { input: input, status: status, filter: filterMenu };
     }
 
-    // auto-start in the browser: the script is loaded at the end of <body>, so the sidebar already exists
-    if (typeof document !== "undefined" && document.currentScript) {
-        var ds = document.currentScript.dataset || {};
-        init(document, { placeholder: ds.placeholder, results: ds.results, empty: ds.empty });
-    }
+    // the script is loaded at the end of <body>, so the sidebar already exists; its texts are the data-* attributes of the script tag
+    initSearch(document, document.currentScript.dataset);
 
-    return { normalize: normalize, matches: matches, init: init };
-});
+    window.PemsSidebarSearch = { normalize: normalize, matches: containsQuery, init: initSearch };
+})();

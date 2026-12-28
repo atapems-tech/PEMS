@@ -5,8 +5,7 @@ using PEMS.Domain.Entities.Definitions;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>SCRUM-1397: what a customer changed in a definition moves along when the product holds it in another container
-/// (<see cref="MovedMembers"/>).</summary>
+/// <summary>What a customer changed in a definition moves along when the product holds it in another container (<see cref="MovedMembers"/>).</summary>
 public sealed partial class DefinitionService
 {
     private sealed record CustomizedRow(int Id, StoredContainer Stored, string? ShippedJson);
@@ -14,10 +13,8 @@ public sealed partial class DefinitionService
     public async Task<MovedMembersResult> CarryMovedAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default)
     {
         var (carried, left) = (new List<string>(), new List<string>());
-        // a menu row an administrator changed is served beside the containers (DefinitionStore.BuildSectionsAsync): it has nothing to move
-        var kinds = ArchivedKinds.Concat(DefinitionSections.ContainerKinds).Where(k => k != MenuSection.Kind).Distinct().ToList();
-        var rows = await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.Origin == DefinitionOrigin.System && d.IsCustomized
-            && d.PublishedVersionId != null)
+        var rows = await _db.Definitions.AsNoTracking().Where(OfFourKinds)
+            .Where(d => d.PublishedVersionId != null && d.Origin == DefinitionOrigin.System && d.IsCustomized)
             .Select(d => new CustomizedRow(d.DefinitionId,
                 new StoredContainer(d.Kind, d.Key, d.AppKey, d.PublishedVersion!.VersionNumber, d.PublishedVersion.PayloadJson, d.TitleJson, d.DescriptionJson),
                 d.Versions.Where(v => v.DefinitionVersionId == d.ShippedVersionId).Select(v => v.PayloadJson).FirstOrDefault())).ToListAsync(ct);
@@ -28,7 +25,7 @@ public sealed partial class DefinitionService
         var moved = rows.SelectMany(r => MovedMembers.Changed(r.Stored, r.ShippedJson, product).Select(m => (Row: r.Stored, Member: m))).ToList();
         foreach (var target in moved.GroupBy(m => (m.Member.Now.ContainerKind, m.Member.Now.ContainerAppKey, m.Member.Now.ContainerKey)))
             await CarryIntoAsync(target.Key, target.ToList(), actor, carried, left, ct);
-        await TakeOutMovedAsync(rows.Where(r => DefinitionSections.IsStoredContainer(r.Stored.Kind, r.Stored.PayloadJson)).ToList(), product, actor, left, ct);
+        await TakeOutMovedAsync(rows, product, actor, left, ct);
         _db.ChangeTracker.Clear();
         return new(carried, left);
     }
@@ -49,8 +46,8 @@ public sealed partial class DefinitionService
         _db.ChangeTracker.Clear();
         var (kind, appKey, key) = target;
         var def = await _db.Definitions.Include(d => d.Versions).FirstOrDefaultAsync(d => d.AppKey == appKey && d.Kind == kind && d.Key == key, ct);
-        var shipped = def is { Origin: DefinitionOrigin.System } && ShippedOf(def) is { } product ? ContainerOf(kind, product.PayloadJson) : null;
-        var mine = def?.PublishedVersion is { } current ? ContainerOf(kind, current.PayloadJson) : null;
+        var shipped = def is { Origin: DefinitionOrigin.System } && ShippedOf(def) is { } product ? ServedDefinitions.Parse(product.PayloadJson) : null;
+        var mine = def?.PublishedVersion is { } current ? ServedDefinitions.Parse(current.PayloadJson) : null;
         string? merged = null;
         var fits = new List<string>();
         foreach (var (row, member) in moved)
@@ -60,7 +57,7 @@ public sealed partial class DefinitionService
                 ? "it was removed there, and the product's is served." : null;
             var (trial, payload) = ((JsonObject?)mine?.DeepClone(), (string?)null);
             reason ??= MovedMembers.Put(kind, key, trial!, shipped!, member.Mine!)
-                ?? ProblemOf(kind, payload = DefinitionMembers.Upgrade(kind, key, shipped, trial!, shipped!)?.PayloadJson);
+                ?? ProblemOf(kind, payload = DefinitionMembers.Upgrade(kind, key, shipped, trial!, shipped!).PayloadJson);
             if (reason is not null) { left.Add($"{name} (now in {kind} {key}): {reason}"); continue; }
             (mine, merged) = (trial, payload);
             fits.Add(name);
@@ -89,7 +86,8 @@ public sealed partial class DefinitionService
             {
                 empty.Add(id);
                 left.AddRange(DefinitionMembers.Changed(row.Kind, row.Key, shippedJson, row.PayloadJson)
-                    .Where(c => shippedJson is not null && MenuSection.Holds((c.After ?? c.Before)!))
+                    .Where(c => shippedJson is not null && MenuSection.Holds((c.After ?? c.Before)!)
+                        && MovedMembers.Elsewhere(row, (c.After ?? c.Before)!, product) is null)
                     .Select(_ => $"{row.Kind} {row.Key}: its place in the menu: the product's is served."));
                 continue;
             }
@@ -98,6 +96,6 @@ public sealed partial class DefinitionService
             if (await PublishUpdateAsync(def, def.PublishedVersion!, rest, "Product update: other containers hold what is no longer here", actor,
                 _clock.GetUtcNow().UtcDateTime, ct)) _store.Evict(row.Kind);
         }
-        await ArchiveRowsAsync(empty, (_, _) => true, ct);
+        await ArchiveRowsAsync(empty, ct);
     }
 }

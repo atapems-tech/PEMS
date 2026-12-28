@@ -22,7 +22,7 @@ public enum DatabaseSetupState
     DatabaseNewerThanApplication = 5
 }
 
-/// <summary>Pure rule that tells an install from an update. Kept free of EF so it is trivially testable.</summary>
+/// <summary>Pure rule that tells an install from an update.</summary>
 public static class DatabaseSetupClassifier
 {
     public static DatabaseSetupState Classify(
@@ -54,20 +54,18 @@ public class DatabaseUpdateStatusDto
     public string? LatestKnownMigration { get; set; }
     public List<string> PendingMigrations { get; set; } = new();
 
-    /// <summary>SCRUM-767: migrations in the database that this application does not contain (a feature branch, or a newer version).</summary>
+    /// <summary>Migrations in the database that this application does not contain (a feature branch, or a newer version).</summary>
     public List<string> UnknownMigrations { get; set; } = new();
 
-    /// <summary>
-    /// SCRUM-767: the database came from another branch: it has migrations this version does not know, and this version has some it never got. Nothing can be applied safely, and a start would meet missing
-    /// tables. A newer database with nothing pending (a roll-back of the application) is not this case.
-    /// </summary>
+    /// <summary>The database came from another branch: it has migrations this version does not know, and this version has some it never got.</summary>
     public bool IsMixed => UnknownMigrations.Count > 0 && PendingMigrations.Count > 0;
     public List<DatabaseUpdateRunDto> RecentRuns { get; set; } = new();
 
-    /// <summary>SCRUM-280: setting Database:BackupBeforeUpdate - an update first takes a COPY_ONLY backup and stops if it fails.</summary>
+    /// <summary>Setting Database:BackupBeforeUpdate - an update first takes a COPY_ONLY backup and stops if it fails.</summary>
     public bool BackupBeforeUpdate { get; set; }
 
-    /// <summary>SCRUM-1397: the newest install of the definitions: its time, whether it ended well, and what it did. Null while the schema is not up to date or nothing was installed.</summary>
+    /// <summary>The newest install of the definitions: its time, whether it ended well, and what it did. Null while the schema is not up to date or nothing was
+    /// installed.</summary>
     public DateTime? InstalledAtUtc { get; set; }
     public bool? InstallSucceeded { get; set; }
     public string? InstallSummary { get; set; }
@@ -97,6 +95,6 @@ public class DatabaseUpdateResultDto
     public DatabaseSetupState StateBefore { get; set; }
     public DatabaseSetupState StateAfter { get; set; }
 
-    /// <summary>SCRUM-280: the pre-update backup file (path on the SQL Server machine), when one was taken.</summary>
+    /// <summary>The pre-update backup file (path on the SQL Server machine), when one was taken.</summary>
     public string? BackupFile { get; set; }
 }

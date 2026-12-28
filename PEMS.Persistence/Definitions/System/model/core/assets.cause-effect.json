@@ -13,7 +13,7 @@
     "storage": {
       "adopt": {
         "entity": "CauseEffect",
-        "same": ["alarm", "cause", "effect", "action-type", "trip-signal", "description"],
+        "table": { "name": "CauseEffects", "key": "CauseEffectId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -57,10 +57,9 @@
         "args": { "id": "cause-effects" },
         "rows": {
           "title": { "en": "Instrument causeeffects", "fa": "ابزار CauseEffects" },
-          "fields": ["id", "alarm", "cause", "effect", "action-type", "trip-signal"],
+          "fields": ["id", "alarm", "cause", "effect", "actionType", "tripSignal"],
           "where": { "alarm.instrument": "param:id", "alarm.is-active": true, "is-active": true },
-          "lookups": { "alarmTag": "alarm.{alarm-tag}" },
-          "as": { "actionType": "action-type", "tripSignal": "trip-signal" }
+          "lookups": { "alarmTag": "alarm.{alarm-tag}" }
         }
       }
     },
@@ -70,7 +69,70 @@
         "success": { "en": "Cause and effect recorded.", "fa": "Cause & Effect ثبت شد." },
         "redirect": "/p/instruments",
         "handler": "record.create",
-        "map": { "alarmId": "alarm", "cause": "cause", "effect": "effect", "actionType": "action-type", "tripSignal": "trip-signal", "description": "description" }
+        "map": ["alarmId", "cause", "effect", "actionType", "tripSignal", "description"]
+      },
+      "instrument-raise-work-request": {
+        "title": { "en": "Raise a work request from a cause and effect", "fa": "ثبت درخواست کار از علت و معلول" },
+        "payload": {
+          "success": { "en": "The work request was created.", "fa": "درخواست کار ساخته شد." },
+          "redirect": "/p/instruments",
+          "redirectBack": true,
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              { "as": "ce", "handler": "record.read", "parameters": { "recordType": "assets.cause-effect" }, "values": { "id": "field:id" } },
+              { "as": "alarm", "handler": "record.read", "parameters": { "recordType": "assets.alarm" }, "values": { "id": "step:ce.alarm" } },
+              { "as": "inst", "handler": "record.read", "parameters": { "recordType": "assets.instrument" }, "values": { "id": "step:alarm.instrument" } },
+              {
+                "as": "text",
+                "handler": "values.compute",
+                "values": {
+                  "cause": "step:ce.cause",
+                  "effect": "step:ce.effect",
+                  "employee": "context:employeeId",
+                  "alarmTag": "step:alarm.alarm-tag",
+                  "alarmType": "step:alarm.alarm-type",
+                  "alarmPriority": "step:alarm.priority",
+                  "actionType": "step:ce.action-type",
+                  "tripSignal": "step:ce.trip-signal",
+                  "equipment": "step:inst.equipment"
+                },
+                "parameters": {
+                  "refuse": [{ "when": "isEmpty(values.employee)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }],
+                  "values": {
+                    "title": "'I&C Alarm/Trip - ' + values.alarmTag + ' - Equipment #' + values.equipment",
+                    "condition": "'آلارم ' + values.alarmTag + ' (' + values.alarmType + '): علت «' + values.cause + '» → نتیجه «' + values.effect + '»' + (isEmpty(values.actionType) ? '' : (' - اقدام: ' + values.actionType)) + (isEmpty(values.tripSignal) ? '' : (' (سیگنال: ' + values.tripSignal + ')')) + '.'",
+                    "priority": "(values.alarmPriority == 'Critical' or values.alarmPriority == 'High') ? values.alarmPriority : 'High'"
+                  }
+                }
+              },
+              {
+                "as": "request",
+                "handler": "record.create",
+                "values": {
+                  "title": "step:text.title",
+                  "description": "step:text.condition",
+                  "reportedCondition": "step:text.condition",
+                  "requestedBy": "context:employeeId",
+                  "equipmentId": "step:inst.equipment",
+                  "requestedPriority": "step:text.priority"
+                },
+                "parameters": {
+                  "recordType": "work.work-request",
+                  "map": {
+                    "title": "title",
+                    "description": "description",
+                    "requestedBy": "requested-by",
+                    "reportedCondition": "reported-condition",
+                    "requestedPriority": "requested-priority",
+                    "equipmentId": "equipment"
+                  }
+                }
+              }
+            ]
+          }
+        }
       }
     }
   }

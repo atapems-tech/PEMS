@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "EngineeringRelationships", "key": "EngineeringRelationshipId" },
-        "same": ["source-type", "source-id", "target-type", "target-id", "relationship-type", "confidence", "review-status"],
         "columns": { "ai-proposed": "IsAIProposed" },
         "write": true,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
@@ -42,11 +41,7 @@
         "title": { "en": "Review status", "fa": "وضعیت بازبینی" },
         "maxLength": 30,
         "default": "Draft",
-        "choices": [
-          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
-          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
-        ]
+        "choices": [{ "use": "ai.review-states" }]
       }
     ],
     "access": { "everyone": ["read", "create"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Relationship.View" }] } },

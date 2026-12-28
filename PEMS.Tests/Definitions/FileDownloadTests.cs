@@ -22,7 +22,7 @@ public sealed class FileDownloadTests
 
     [Theory]
     [InlineData("""{ "prefix": "vdr/comments" }""", null)]
-    [InlineData("""{ "prefix": "vdr/comments", "field": "fileKey", "fileName": "report.pdf", "maxMb": 20 }""", null)]
+    [InlineData("""{ "prefix": "vdr/comments", "field": "fileKey", "maxMb": 20 }""", null)]
     [InlineData("""{ }""", "/prefix")]
     [InlineData("""{ "prefix": "../etc" }""", "/prefix")]
     [InlineData("""{ "prefix": "a//b" }""", "/prefix")]

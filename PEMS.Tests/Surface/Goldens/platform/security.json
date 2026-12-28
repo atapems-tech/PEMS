@@ -4,30 +4,40 @@
       "key": "security-events-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "SecurityEvent",
+        "as": {
+          "actorUserName": "actor-user-name",
+          "eventType": "event-type",
+          "failureReason": "failure-reason",
+          "forwardedToSiemAt": "forwarded-to-siem-at",
+          "ipAddress": "ip-address",
+          "occurredAtUtc": "occurred-at-utc",
+          "securityEventId": "id",
+          "targetUserName": "target-user-name"
+        },
         "fields": [
-          "OccurredAtUtc",
-          "EventType",
-          "Method",
-          "Result",
-          "FailureReason",
-          "ActorUserName",
-          "TargetUserName",
-          "IpAddress",
-          "ForwardedToSiemAt"
+          "occurred-at-utc",
+          "event-type",
+          "method",
+          "result",
+          "failure-reason",
+          "actor-user-name",
+          "target-user-name",
+          "ip-address",
+          "forwarded-to-siem-at"
         ],
+        "recordType": "core.security-event",
         "search": [
-          "EventType",
-          "Method",
-          "FailureReason",
-          "ActorUserName",
-          "TargetUserName"
+          "event-type",
+          "method",
+          "failure-reason",
+          "actor-user-name",
+          "target-user-name"
         ],
         "sort": [
-          "-OccurredAtUtc"
+          "-occurred-at-utc"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -212,7 +222,6 @@
           }
         }
       },
-      "route": "security-events",
       "template": "entity-list",
       "title": {
         "en": "Security events",
@@ -319,20 +328,6 @@
         "en": "Security events details",
         "fa": "جزئیات رویدادهای امنیتی"
       }
-    },
-    "redirect /Admin/SecurityEvents/{*rest}": {
-      "declared": "/p/security-events",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/security-events",
-      "kind": "redirect",
-      "sample": "/Admin/SecurityEvents"
-    },
-    "redirect /security-events": {
-      "declared": "/p/security-events",
-      "definition": "security-events",
-      "goesTo": "/p/security-events",
-      "kind": "redirect",
-      "sample": "/security-events"
     }
   },
   "appliers": {},
@@ -341,7 +336,8 @@
       "security-events-grid"
     ],
     "page": [
-      "security-events"
+      "security-events",
+      "security-events-details"
     ]
   },
   "facts": {

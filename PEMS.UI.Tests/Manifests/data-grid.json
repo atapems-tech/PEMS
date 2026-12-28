@@ -140,6 +140,29 @@
                       "null"
                     ]
                   },
+                  "group": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "minProperties": 1,
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  },
+                  "opensRow": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "inDialog": {
+                    "type": "boolean"
+                  },
                   "values": {
                     "type": "object",
                     "additionalProperties": {
@@ -682,6 +705,76 @@
                 }
               }
             ]
+          },
+          "dayOverdue": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "daysOverdue": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "dueToday": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "dayLeft": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "daysLeft": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -902,12 +995,6 @@
           "from": {
             "type": "string"
           },
-          "to": {
-            "type": "string"
-          },
-          "nav": {
-            "type": "string"
-          },
           "icons": {
             "type": "array",
             "items": {
@@ -1116,72 +1203,6 @@
         },
         "additionalProperties": false
       },
-      "rowDetail": {
-        "type": [
-          "object",
-          "null"
-        ],
-        "properties": {
-          "key": {
-            "type": "string"
-          },
-          "column": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "columns": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "key": {
-                  "type": "string"
-                },
-                "header": {
-                  "oneOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "object",
-                      "minProperties": 1,
-                      "additionalProperties": {
-                        "type": "string"
-                      }
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "key",
-                "header"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "toggleLabel": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "object",
-                "minProperties": 1,
-                "additionalProperties": {
-                  "type": "string"
-                }
-              }
-            ]
-          }
-        },
-        "required": [
-          "key",
-          "columns"
-        ],
-        "additionalProperties": false
-      },
       "rowToneField": {
         "type": [
           "string",
@@ -1193,6 +1214,9 @@
           "string",
           "null"
         ]
+      },
+      "showToolbar": {
+        "type": "boolean"
       },
       "attributes": {
         "type": [
@@ -1375,9 +1399,9 @@
     "facets",
     "dockLinks",
     "settings",
-    "rowDetail",
     "rowToneField",
     "bulkPosition",
+    "showToolbar",
     "attributes"
   ]
 }

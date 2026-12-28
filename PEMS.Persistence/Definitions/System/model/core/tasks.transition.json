@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "WorkItemStatusTransition",
         "table": { "name": "WorkItemStatusTransitions", "key": "WorkItemStatusTransitionId" },
-        "same": ["work-space", "from-status", "to-status"],
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -33,37 +32,6 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read"],
-      "derived": "read",
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          { "roles": ["SystemAdmin"] },
-          {
-            "permission": "Task.View",
-            "where": {
-              "work-space.is-active": true,
-              "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true }
-            }
-          },
-          { "permission": "Task.View", "where": { "work-space.is-active": true, "work-space.owner-department": "$userDepartment", "activeEmployee": true } }
-        ]
-      }
-    },
-    "sources": {
-      "task-admin-transitions": {
-        "title": { "en": "Transitions of a space", "fa": "گذارهای فضا" },
-        "permission": "tasks.work-space.write",
-        "provider": "record-pairs",
-        "recordType": "tasks.status",
-        "where": { "work-space": "param:id", "is-active": true },
-        "sort": ["sort-order"],
-        "label": "name",
-        "pair": { "recordType": "tasks.transition", "from": "from-status", "to": "to-status", "where": { "work-space": "param:id" } },
-        "id": "id"
-      }
-    },
     "actions": {
       "tm-matrix-transition": {
         "title": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
@@ -77,7 +45,7 @@
             "key": ["work-space", "from-status", "to-status"],
             "onExisting": "keep",
             "remove": "values.allowed != 'true' and values.allowed != 'True'",
-            "map": { "workSpaceId": "work-space", "fromStatusId": "from-status", "toStatusId": "to-status" },
+            "map": ["workSpaceId", "fromStatusId", "toStatusId"],
             "deny": [{ "when": "values.fromStatusId == values.toStatusId", "message": { "fa": "این تغییر وضعیت مجاز نیست.", "en": "This status change is not allowed." } }],
             "missing": "ok",
             "values": { "workSpaceId": "field:id", "fromStatusId": "field:row", "toStatusId": "field:column", "allowed": "field:value" }

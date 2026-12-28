@@ -3,12 +3,10 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Web.Navigation;
 
-/// <summary>
-/// The badges of the side menu (no free SQL, no formula). A badge is one of the user's own numbers (<see cref="All"/>), the user's own work of one module
-/// (<c>mywork.module.&lt;module&gt;</c>), or the count of a published data source (<c>source:&lt;slug&gt;</c>, or <c>source:&lt;slug&gt;:danger</c> in
-/// red): the source states its own permission and filters, so without the right nothing is counted. The menu entry names its badge; no module is named here
-/// (SCRUM-1387).
-/// </summary>
+/// <summary>The badges of the side menu (no free SQL, no formula). A badge is one of the user's own numbers (<see cref="All"/>), the user's own work of one
+/// module (<c>mywork.module.&lt;module&gt;</c>), or the count of a published data source (<c>source:&lt;slug&gt;</c>, or <c>source:&lt;slug&gt;:danger</c> in
+/// red): the source states its own permission and filters, so without the right nothing is counted. The menu entry names its badge; no module is named
+/// here.</summary>
 public static class NavigationBadges
 {
     public const string MyWorkPending = "mywork.pending";
@@ -54,7 +52,6 @@ public class NavigationBadgeService(IMyWorkService myWork, INotificationService 
         var wanted = keys.Where(k => NavigationBadges.Find(k) != null).Distinct().ToList();
         if (wanted.Count == 0) return result;
 
-        // کارهای من (یک‌بار برای همه‌ی کلیدهای mywork.*)
         if (wanted.Any(k => k.StartsWith("mywork.", StringComparison.Ordinal)) && employeeId is > 0)
         {
             var summary = await myWork.GetSummaryAsync(employeeId.Value, roles);

@@ -1,54 +1,40 @@
+using PEMS.Application.Interfaces;
+
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1286 (redesign C0): the registration seam of the model engines, so that no engine slice edits Program.cs.
-/// Each stream adds its services in its own file: <c>EngineRegistrations.Model.cs</c> (stream A, model and write pipeline),
-/// <c>EngineRegistrations.Flow.cs</c> (stream B, flow) and <c>EngineRegistrations.Platform.cs</c> (stream C, platform); SCRUM-1303 (G7): <c>EngineRegistrations.Imports.cs</c>
-/// (stream D, staged import), <c>.Components.cs</c> (stream E) and <c>.Cutover.cs</c> (stream F).
-/// Program.cs calls the three phases where the lines they replace stood, so every service keeps its place among the
-/// others of its type (the order of IEnumerable&lt;T&gt;: the global search lists its providers in it, and the host starts
-/// its hosted services in it). A new registration goes into its stream's method of the phase it belongs to.
-/// </summary>
+/// <summary>The services of the engines. Where a contract has several services the order of the lines counts: checks run in it and the host starts its
+/// hosted services in it.</summary>
 public static partial class EngineRegistrations
 {
-    /// <summary>The engines: record types, their reads and writes, staged import and the workflow actions.</summary>
+    /// <summary>What a definition names by its key: every public class of one of these contracts is registered, so a new part needs no line here.</summary>
+    private static readonly Type[] Parts = [typeof(IActionHandler), typeof(IGridDataProvider), typeof(IDataSourceProvider)];
+
+    /// <summary>The engines: models, their reads and writes, staged import, the workflow and the definition editor.</summary>
     public static IServiceCollection AddModelEngines(this IServiceCollection services)
     {
-        AddModel(services);
-        AddImports(services);
-        AddPlatform(services);
-        AddFlow(services);
-        AddComponents(services);
-        AddCutover(services);
-        AddEditor(services);
+        foreach (var type in typeof(EngineRegistrations).Assembly.GetExportedTypes().Where(t => t is { IsClass: true, IsAbstract: false }))
+            foreach (var part in Parts.Where(p => p.IsAssignableFrom(type))) services.AddSingleton(part, type);
+        AddRecords(services);
+        AddFlows(services);
+        AddChecks(services);
+        AddForms(services);
         return services;
     }
 
-    /// <summary>The engines' global search providers (after the module providers, as before).</summary>
+    /// <summary>The engines' global search providers.</summary>
     public static IServiceCollection AddModelEngineSearch(this IServiceCollection services)
-    {
-        AddModelSearch(services);
-        return services;
-    }
+        => services.AddScoped<IKnowledgeBaseService, KnowledgeBaseService>()   // the semantic search
+            .AddScoped<ITypedSearch, RecordSearchProvider>()   // the searches with a type of their own
+            .AddScoped<ISearchableEntityProvider, RecordSearchProvider>();   // models that declare search
 
-    /// <summary>The engines' background jobs (after the letter reminder job, as before).</summary>
+    /// <summary>The engines' background jobs.</summary>
     public static IServiceCollection AddModelEngineJobs(this IServiceCollection services, IConfiguration configuration)
-    {
-        AddModelJobs(services, configuration);
-        AddFlowJobs(services, configuration);   // SCRUM-1304 (E1-B12): stream B's jobs, after stream A's
-        return services;
-    }
-
-    static partial void AddModel(IServiceCollection services);
-    static partial void AddPlatform(IServiceCollection services);
-    static partial void AddFlow(IServiceCollection services);
-    // SCRUM-1303 (C0, G7 amendment of the E2 specs): the seams of streams D (imports, EngineRegistrations.Imports.cs), E (components, EngineRegistrations.Components.cs)
-    // and F (cut-over, EngineRegistrations.Cutover.cs); each stream implements its own partial in its own file
-    static partial void AddImports(IServiceCollection services);
-    static partial void AddComponents(IServiceCollection services);
-    static partial void AddCutover(IServiceCollection services);
-    static partial void AddEditor(IServiceCollection services);
-    static partial void AddModelSearch(IServiceCollection services);
-    static partial void AddModelJobs(IServiceCollection services, IConfiguration configuration);
-    static partial void AddFlowJobs(IServiceCollection services, IConfiguration configuration);
+        => services.Configure<RecordReminderOptions>(configuration.GetSection("RecordReminders"))
+            .AddHostedService<RecordReminderBackgroundService>()
+            .AddHostedService<BrokenExpressionLog>()   // the expressions of definitions that fail, to the log
+            .AddHostedService<RecordTimedReminderBackgroundService>()   // the reminders with a time of their own
+            .AddSingleton<RecordIndexQueue>()   // the knowledge-base entries are made after the write, never inside it
+            .AddHostedService<RecordIndexBackgroundService>()
+            .Configure<ModelFlowTimerOptions>(configuration.GetSection("ModelFlowTimers"))
+            .AddHostedService<ModelFlowTimerBackgroundService>();
 }

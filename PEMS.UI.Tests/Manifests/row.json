@@ -15,18 +15,6 @@
           "null"
         ]
       },
-      "gapX": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "gapY": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
       "css": {
         "type": [
           "string",
@@ -76,8 +64,6 @@
   },
   "settings": [
     "gap",
-    "gapX",
-    "gapY",
     "css",
     "variant",
     "size"

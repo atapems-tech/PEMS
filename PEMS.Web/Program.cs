@@ -18,6 +18,7 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.INotificationBroadcaster,
 builder.Services.AddPemsDatabaseUpdate(builder.Configuration);
 builder.Services.AddPemsLicensing(builder.Configuration);
 builder.Services.AddPemsUi();
+builder.Services.AddScoped<PEMS.UI.Abstractions.IStoredWords, PEMS.Web.Localization.StoredWords>();
 builder.Services.AddPemsRestApi();
 builder.AddPemsDefinitions();
 builder.Services.AddPemsPages();
@@ -28,8 +29,6 @@ builder.AddPemsFiles();
 builder.Services.AddPemsAi(builder.Configuration);
 
 var app = builder.Build();
-// Reads and checks the definition files now, so a broken file stops the start and not the first request that needs it
-_ = app.Services.GetRequiredService<IDefinitionFiles>();
 await app.UpdatePemsDatabaseAsync();
 app.UsePemsPipeline();
 app.MapPemsAddresses();

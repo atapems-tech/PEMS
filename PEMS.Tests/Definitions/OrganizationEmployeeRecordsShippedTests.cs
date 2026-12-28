@@ -57,7 +57,7 @@ public sealed class OrganizationEmployeeRecordsShippedTests
 
         var all = RecordUpdateWhereAction.FirstOrder(type, []);
         Assert.Equal("", all.Top);
-        Assert.Equal(RecordSql.Sys(type, "id"), all.Order);
+        Assert.Equal(RecordSql.Column(type, "id"), all.Order);
         var (top, order) = RecordUpdateWhereAction.FirstOrder(type, JsonNode.Parse("""{ "first": { "order": "valid-from", "desc": true } }""")!.AsObject());
         Assert.Equal("TOP (1) ", top);
         Assert.StartsWith("[valid-from] DESC, ", order);
@@ -89,18 +89,15 @@ public sealed class OrganizationEmployeeRecordsShippedTests
     [Fact]
     public void A_skill_is_one_row_per_employee_and_skill_refused_while_active_and_switched_on_again_otherwise()
     {
-        var steps = Steps("employee-skill-add");
-        var save = steps[1]!["parameters"]!.AsObject();
+        var step = Steps("employee-skill-add").Single()!;
+        var save = step["parameters"]!.AsObject();
 
-        Assert.Equal("record.measure", steps[0]!["handler"]!.GetValue<string>());
-        Assert.True(steps[0]!["parameters"]!["measures"]![0]!["where"]!["is-active"]!.GetValue<bool>());
-        Assert.Equal("record.save", steps[1]!["handler"]!.GetValue<string>());
+        Assert.Equal("record.save", step["handler"]!.GetValue<string>());
         Assert.Equal(new[] { "employee", "skill" }, save["key"]!.AsArray().Select(k => k!.GetValue<string>()));
         Assert.Equal("update", save["onExisting"]!.GetValue<string>());
         Assert.Equal("is-active", save["map"]!["isActive"]!.GetValue<string>());
-        Assert.Equal("literal:true", steps[1]!["values"]!["isActive"]!.GetValue<string>());
-        Assert.Equal("step:m.active", steps[1]!["values"]!["active"]!.GetValue<string>());
-        Assert.Equal("number(values.active) > 0", save["deny"]![1]!["when"]!.GetValue<string>());
+        Assert.Equal("literal:true", step["values"]!["isActive"]!.GetValue<string>());
+        OrganizationEmployeeShippedTests.OnePerActive("organization.employee-skill", "employee", "skill");
         Assert.Empty(new RecordSaveAction(null!).ValidateParameters(save));
         Assert.Equal("literal:false", Steps("employee-skill-remove")[0]!["values"]!["isActive"]!.GetValue<string>());
     }

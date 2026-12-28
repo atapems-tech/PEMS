@@ -23,7 +23,7 @@ public sealed class PageRendererTests : IDisposable
         var registry = provider.GetRequiredService<IPemsComponentRegistry>();
         var catalog = provider.GetRequiredService<ComponentManifestCatalog>();
         var kinds = ShippedKinds.Build(registry, catalog);
-        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false }, FilesOwnership.For(kinds));
+        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false });
         _renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), catalog, _files);
     }
 

@@ -9,22 +9,13 @@
     "en": "Actions of a treatment plan with doer, follow-up owner, due date and progress."
   },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "action",
-      "titleField": "description",
-      "legacy": {
-        "recordType": "erm-action",
-        "columns": {
-          "entryId": "entry",
-          "descriptionFa": "description-fa",
-          "unitId": "unit",
-          "followUpOwner": "follow-up-owner",
-          "startOn": "start-on",
-          "dueOn": "due-on",
-          "actionState": "action-state"
-        }
-      }
+    "model": { "module": "erm", "slug": "action", "titleField": "description" },
+    "shared": {
+      "count-and-mean": [
+        { "key": "count", "width": 90, "type": "number" },
+        { "key": "avgProgress", "header": { "fa": "میانگین پیشرفت", "en": "Average progress" }, "width": 120, "type": "number" }
+      ],
+      "actions-counted": { "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }], "where": { "is-active": true } }
     },
     "menu": { "in": "erm", "order": 9, "key": "erm-action-link" },
     "fields": [
@@ -38,100 +29,51 @@
       { "slug": "start-on", "type": "date", "title": { "fa": "شروع", "en": "Start" } },
       { "slug": "due-on", "type": "date", "title": { "fa": "سررسید", "en": "Due" }, "required": true },
       { "slug": "progress", "type": "number", "title": { "fa": "پیشرفت ٪", "en": "Progress %" }, "min": 0, "max": 100, "default": 0 },
-      { "slug": "action-state", "type": "choice", "list": "erm-action-state", "title": { "fa": "وضعیت", "en": "State" }, "default": "PLANNED" },
+      { "slug": "action-state", "type": "choice", "list": "erm.action-state", "title": { "fa": "وضعیت", "en": "State" }, "default": "PLANNED" },
       { "slug": "evidence", "type": "file", "title": { "fa": "مستند", "en": "Evidence" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-action": {
-        "columns": [{ "key": "code" }, "entryCode", { "key": "description", "width": 280 }, "doer", "dueOn", "progress", "actionState"],
+        "columns": ["code", "entryCode", { "key": "description", "width": 280 }, "doer", "dueOn", "progress", "actionState"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: اقدام‌های تیمار", "en": "New: Treatment actions" },
         "rows": {
           "title": { "fa": "فهرست اقدام‌های تیمار", "en": "Treatment actions list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
-          "fields": ["code", "entry", "description", "description-fa", "unit", "doer", "follow-up-owner", "start-on", "due-on", "progress", "action-state", "is-active"],
+          "fields": ["code", "entryId", "description", "descriptionFa", "unitId", "doer", "followUpOwner", "startOn", "dueOn", "progress", "actionState", "isActive"],
           "search": ["code", "description", "description-fa"],
           "sort": ["code"],
-          "lookups": { "entryCode": "entry.code", "unitName": "unit.title" },
-          "as": {
-            "entryId": "entry",
-            "descriptionFa": "description-fa",
-            "unitId": "unit",
-            "followUpOwner": "follow-up-owner",
-            "startOn": "start-on",
-            "dueOn": "due-on",
-            "actionState": "action-state",
-            "isActive": "is-active"
-          }
+          "lookups": { "entryCode": "entry.code", "unitName": "unit.title" }
         }
       },
       "erm-action-grid": {
         "title": { "fa": "اقدام‌های تیمار", "en": "Treatment actions" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "code" },
-          { "key": "description", "width": 280 },
-          "doer",
-          { "key": "dueOn", "header": { "fa": "سررسید", "en": "Due" }, "type": "date" },
-          "progress",
-          { "key": "actionState", "header": { "fa": "وضعیت", "en": "State" } }
-        ],
+        "columns": ["code", { "key": "description", "width": 280 }, "doer", { "key": "dueOn", "type": "date" }, "progress", "actionState"],
         "args": { "id": "erm-entry-action" }
       },
       "erm-actions-by-state": {
         "title": { "fa": "اقدام‌های تیمار به تفکیک وضعیت", "en": "Treatment actions by state" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "actionState", "width": 200 },
-          { "key": "count", "width": 90, "type": "number" },
-          { "key": "avgProgress", "header": { "fa": "میانگین پیشرفت", "en": "Average progress" }, "width": 120, "type": "number" }
-        ],
+        "columns": [{ "key": "actionState", "width": 200 }, { "use": "count-and-mean" }],
         "args": { "idField": "actionState", "id": "actions-by-state" },
-        "rows": {
-          "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-          "groupBy": "action-state",
-          "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
-          "where": { "is-active": true },
-          "as": { "actionState": "action-state" }
-        }
+        "rows": { "use": "actions-counted", "groupBy": "action-state", "as": { "actionState": "action-state" } }
       },
       "erm-actions-by-unit": {
         "title": { "fa": "اقدام‌های تیمار به تفکیک واحد", "en": "Treatment actions by unit" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "unitName", "header": { "en": "Unit", "fa": "واحد" }, "width": 200 },
-          { "key": "count", "width": 90, "type": "number" },
-          { "key": "avgProgress", "header": { "fa": "میانگین پیشرفت", "en": "Average progress" }, "width": 120, "type": "number" }
-        ],
+        "columns": [{ "key": "unitName", "header": { "en": "Unit", "fa": "واحد" }, "width": 200 }, { "use": "count-and-mean" }],
         "args": { "idField": "unitId", "id": "actions-by-unit" },
-        "rows": {
-          "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-          "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
-          "where": { "is-active": true },
-          "groupBy": "unit",
-          "lookups": { "unitName": "unit.title" },
-          "as": { "unitId": "unit" }
-        }
+        "rows": { "use": "actions-counted", "groupBy": "unit", "lookups": { "unitName": "unit.title" }, "as": { "unitId": "unit" } }
       }
     },
     "form": {
       "erm-action": {
-        "description": {
-          "en": "New: Treatment actions / Edit: Treatment actions (one form, create and edit modes)",
-          "fa": "جدید: اقدام‌های تیمار / ویرایش: اقدام‌های تیمار (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "جدید: اقدام‌های تیمار", "en": "New: Treatment actions" },
-          "save": {
-            "title": { "fa": "ثبت: اقدام‌های تیمار", "en": "Create: Treatment actions" },
-            "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
-            "success": { "fa": "ذخیره شد.", "en": "Saved." },
-            "redirect": "/p/erm-action"
-          }
+          "save": { "title": { "fa": "ثبت: اقدام‌های تیمار", "en": "Create: Treatment actions" }, "success": { "fa": "ذخیره شد.", "en": "Saved." }, "redirect": "/p/erm-action" }
         },
         "edit": { "title": { "fa": "ویرایش: اقدام‌های تیمار", "en": "Edit: Treatment actions" }, "actionKey": "erm-action-update", "fields": { "evidence": null } },
         "fields": [
@@ -166,11 +108,10 @@
     "sources": {
       "erm-total-actions-open": {
         "title": { "fa": "اقدام‌های تیمار در جریان", "en": "Treatment actions in progress" },
-        "description": { "fa": "یک جمع برای داشبورد ریسک سازمانی.", "en": "A total for the enterprise risk dashboard." },
         "groupBy": "action-state",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
         "where": { "action-state": "IN_PROGRESS", "is-active": true },
-        "as": { "actionState": "action-state" }
+        "as": ["actionState"]
       }
     }
   }

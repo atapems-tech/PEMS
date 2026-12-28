@@ -1,0 +1,17 @@
+{
+  "addresses": {},
+  "appliers": {},
+  "definitions": {
+    "layout": [
+      "list-page"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/list",
+  "menus": {},
+  "roles": {},
+  "workflows": {}
+}

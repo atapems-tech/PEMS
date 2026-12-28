@@ -12,7 +12,7 @@ namespace PEMS.Tests.Authorization;
 /// <summary>
 /// طبق سند RBAC-ABAC Authorization Architecture (فاز ۲): Scope-Based Access (بخش ۱۱) و
 /// Separation of Duties (بخش ۱۰) - این‌ها فقط در مسیر AuthorizeAsync (آگاه از کاربر) واقعی‌اند؛
-/// AuthorizeForRolesAsync (مسیر سازگاری با PermissionService/RoleModuleActionService موجود،
+/// AuthorizeForRolesAsync (مسیر سازگاری با PermissionService موجود،
 /// اثبات‌شده در AccessControlParityTests) عمداً بدون Scope/SoD باقی مانده و این فایل به آن
 /// دست نمی‌زند.
 /// </summary>

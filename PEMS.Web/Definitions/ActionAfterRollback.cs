@@ -4,15 +4,12 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350 (ERP round 1): work of a refused action that must outlive its rollback: the log row that says who was refused. Inside a transaction the row would be undone with everything else, so it
-// is held on the context and written after the rollback, in a scope of its own; it is dropped when the action is committed or throws.
-//   ActionAfterRollback.Hold(db, async () => { ... });
-// A piece of work that throws never changes the answer of the action.
+// Work of a refused action that must outlive its rollback: the log row that says who was refused. Inside a transaction the row would be undone with everything
+// else, so it is held on the context and written after the rollback, in a scope of its own; it is dropped when the action is committed or throws.
 public static class ActionAfterRollback
 {
     private static readonly ConditionalWeakTable<PEMSDbContext, List<Func<Task>>> Held = new();
 
-    /// <summary>Keeps <paramref name="work"/> for the rollback of the transaction of <paramref name="db"/>.</summary>
     public static void Hold(PEMSDbContext db, Func<Task> work)
     {
         var list = Held.GetOrCreateValue(db);

@@ -313,7 +313,7 @@ public sealed class StepActionsTests
     [Fact]
     public void The_stepUp_setting_of_an_action_definition_is_checked_when_it_is_loaded()
     {
-        var kind = new ActionDefinitionKind([new Recorder("permit.close")]);
+        var kind = new ActionDefinitionPart([new Recorder("permit.close")]);
         Assert.Empty(kind.Validate(Protected, new DefinitionLimits()));
         Assert.Contains(kind.Validate("""{"kind":"handler","handler":"permit.close","stepUp":{"resource":"Permit"}}""", new DefinitionLimits()), e => e.Pointer == "/stepUp" && e.Code == "required");
         Assert.Contains(kind.Validate("""{"kind":"handler","handler":"permit.close","stepUp":{"resource":"P","action":"C","x":1}}""", new DefinitionLimits()), e => e.Pointer == "/stepUp/x");
@@ -349,44 +349,6 @@ public sealed class StepActionsTests
         using var after = ActionScope.Open(factory);
         Assert.NotSame(ambient, after.ServiceProvider);
         Assert.Equal(2, factory.Created);
-    }
-
-    // ---- SCRUM-799: the shipped multi-table action proves action.steps
-
-    private static JsonObject ShippedWarehouseAction()
-    {
-        return (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Payload("action", "warehouses-create-with-location")["parameters"]!.DeepClone();   // SCRUM-1313: its own file or its container
-    }
-
-    [Fact]
-    public async Task The_shipped_warehouse_with_location_action_passes_the_second_step_the_id_of_the_first()
-    {
-        var tx = new FakeTransaction();
-        var entity = new Recorder("record.create", call => call.Parameters?["recordType"]?.GetValue<string>() == "warehouse.warehouse"
-            ? ActionOutcome.Done(returned: new Dictionary<string, string?> { ["id"] = "7", ["Code"] = "W-7" })
-            : ActionOutcome.Done());
-        var steps = new StepsAction(new Services(entity), tx);
-        var parameters = ShippedWarehouseAction();
-        Assert.Empty(steps.ValidateParameters(parameters));
-        var outcome = await steps.ExecuteAsync(Invocation(parameters, ("code", "W-7"), ("name", "Main"), ("locationCode", "A1"), ("locationName", "Aisle 1")), default);
-        Assert.True(outcome.Ok);
-        Assert.Equal(["begin", "commit"], tx.Log);
-        Assert.Equal(2, entity.Calls.Count);
-        Assert.Equal("7", entity.Calls[1].Values["warehouseId"]);       // the new warehouse id reaches the location through step:warehouse.id
-    }
-
-    [Fact]
-    public async Task A_refusal_in_the_second_step_of_the_shipped_action_rolls_the_first_step_back()
-    {
-        var tx = new FakeTransaction();
-        var entity = new Recorder("record.create", call => call.Parameters?["recordType"]?.GetValue<string>() == "warehouse.warehouse"
-            ? ActionOutcome.Done(returned: new Dictionary<string, string?> { ["id"] = "7" })
-            : ActionOutcome.Refused(TranslatableText.Of(("en", "Code is required."), ("fa", "کد الزامی است."))));
-        var steps = new StepsAction(new Services(entity), tx);
-        var outcome = await steps.ExecuteAsync(Invocation(ShippedWarehouseAction(), ("code", "W-7"), ("name", "Main")), default);
-        Assert.False(outcome.Ok);
-        Assert.Equal(["begin", "rollback"], tx.Log);                    // step 1 ran, step 2 refused: the transaction is rolled back, so the warehouse is not written
-        Assert.Equal(2, entity.Calls.Count);
     }
 
     [Fact]   // SCRUM-1383

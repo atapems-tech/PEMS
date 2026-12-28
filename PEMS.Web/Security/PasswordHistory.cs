@@ -9,22 +9,17 @@ using PEMS.Web.Resources;
 
 namespace PEMS.Web.Security;
 
-/// <summary>
-/// Password history (SCRUM-412 / #382). A new password must differ from the current one and from the last
-/// <see cref="Count"/> replaced ones, on every path that sets a password: the forced first change, a voluntary change,
-/// the administrator reset, the second-administrator reset, a recovery code and break-glass. One mechanism, no per-controller code:
-/// <see cref="PasswordHistoryValidator"/> refuses the password, <see cref="PemsUserManager"/> records the replaced hash.
-/// Setting: Authentication:Password:HistoryCount (0 turns the rule off).
-/// </summary>
+/// <summary>Password history. A new password must differ from the current one and from the last <see cref="Count"/> replaced ones, on
+/// every path that sets a password: the forced first change, a voluntary change, the administrator reset, the second-administrator reset, a recovery code and
+/// break-glass. One mechanism, no per-controller code: <see cref="PasswordHistoryValidator"/> refuses the password, <see cref="PemsUserManager"/> records the
+/// replaced hash. Setting: Authentication:Password:HistoryCount (0 turns the rule off).</summary>
 public sealed class PasswordHistoryOptions
 {
     public int Count { get; set; } = 5;
 }
 
-/// <summary>
-/// Switches the history rule off for the current async flow. Only the development password reset uses it: its job is to put
-/// the documented seed password back, whatever the history says. Never used on a request path.
-/// </summary>
+/// <summary>Switches the history rule off for the current async flow. Only the development password reset uses it: its job is to put the documented seed
+/// password back, whatever the history says. Never used on a request path.</summary>
 public static class PasswordHistoryBypass
 {
     private static readonly AsyncLocal<bool> Active = new();
@@ -78,10 +73,8 @@ public sealed class PasswordHistoryValidator(PEMSDbContext ctx, IOptions<Passwor
     }
 }
 
-/// <summary>
-/// Records the hash a password change or reset replaces, so <see cref="PasswordHistoryValidator"/> can compare against it later. SCRUM-1417: an account
-/// that is switched off gets a new security stamp with the same save, whoever switches it off, so its open sessions end at the next validation.
-/// </summary>
+/// <summary>Records the hash a password change or reset replaces, so <see cref="PasswordHistoryValidator"/> can compare against it later. An account that is
+/// switched off gets a new security stamp with the same save, whoever switches it off, so its open sessions end at the next validation.</summary>
 public sealed class PemsUserManager(
     IUserStore<ApplicationUser> store,
     IOptions<IdentityOptions> optionsAccessor,

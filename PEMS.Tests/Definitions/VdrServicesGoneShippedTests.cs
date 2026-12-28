@@ -36,12 +36,12 @@ public sealed class VdrServicesGoneShippedTests
         var type = ModelRecords.Parse("vdr", "item", model["payload"]!.ToJsonString());
         var spec = type.Search!;
 
-        Assert.Equal(new[] { "document-number", "vendor.Name", "document-description", "workflow-status", "discipline-code" }, spec.Fields);
+        Assert.Equal(new[] { "document-number", "vendor.name", "document-description", "workflow-status", "discipline-code" }, spec.Fields);
         Assert.Equal(new[] { 1.0, 0.8, 0.6, 0.5, 0.5 }, spec.Weights);
         Assert.Equal("document-number", spec.Label);
-        Assert.Equal(new[] { "document-description", "vendor.Name", "workflow-status" }, spec.SubLabels);
+        Assert.Equal(new[] { "document-description", "vendor.name", "workflow-status" }, spec.SubLabels);
         Assert.Equal("project", spec.Project);
-        Assert.Equal("/VDR/Details/7", RecordSearch.Url(spec, 7));
+        Assert.Equal("/p/vdr-details?id=7", RecordSearch.Url(spec, 7));
         var errors = new List<DefinitionFieldError>();
         RecordSearch.Validate(model["payload"]!["search"], type, errors);
         Assert.Empty(errors);
@@ -53,8 +53,8 @@ public sealed class VdrServicesGoneShippedTests
         var payload = ShippedDefinitions.Payload("model", "vdr.item");
         var type = ModelRecords.Parse("vdr", "item", payload.ToJsonString());
         var errors = new List<DefinitionFieldError>();
-        RecordSearch.Validate(JsonNode.Parse("""{ "fields": ["document-number", "vendor.Name"], "weights": [1], "url": "/x/{id}" }"""), type, errors);
-        RecordSearch.Validate(JsonNode.Parse("""{ "fields": ["document-number", "title.Name"], "url": "/x/{id}" }"""), type, errors);
+        RecordSearch.Validate(JsonNode.Parse("""{ "fields": ["document-number", "vendor.name"], "weights": [1], "url": "/x/{id}" }"""), type, errors);
+        RecordSearch.Validate(JsonNode.Parse("""{ "fields": ["document-number", "title.name"], "url": "/x/{id}" }"""), type, errors);
 
         Assert.Contains(errors, e => e.Pointer == "/search/weights");
         Assert.Contains(errors, e => e.Pointer == "/search/fields/1");
@@ -74,7 +74,7 @@ public sealed class VdrServicesGoneShippedTests
         Assert.Equal(new[] { "items", "overdue", "closed", "reviewed", "resub" }, new RecordMeasureAction(null!).ReturnedKeys(measure["parameters"]!.AsObject()));
         Assert.Equal("field:id", measure["values"]!["vendorId"]!.GetValue<string>());
         Assert.Equal("record.update", update["handler"]!.GetValue<string>());
-        Assert.Equal(("core.vendor", "Vendors.Edit"), (update["parameters"]!["recordType"]!.GetValue<string>(), update["parameters"]!["permission"]!.GetValue<string>()));
+        Assert.Equal(("supply.vendor", "Vendors.Edit"), (update["parameters"]!["recordType"]!.GetValue<string>(), update["parameters"]!["permission"]!.GetValue<string>()));
         // every count the formula reads is a value of the step before
         foreach (var (name, source) in steps[1]!["values"]!.AsObject()) Assert.Equal("step:m." + name, source!.GetValue<string>());
     }

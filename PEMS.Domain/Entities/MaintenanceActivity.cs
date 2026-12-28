@@ -2,9 +2,6 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>The catalogue of maintenance activities (for example "Vibration Measurement"), under a maintenance group and one main maintenance type.
-/// Which equipment class, strategy or standard an activity fits is data, in the join tables below. Not a JobPlan or MaintenanceTask, which are templates to
-/// carry out a work order.</summary>
 public class MaintenanceActivity : BaseEntity
 {
     public int MaintenanceActivityId { get; set; }
@@ -20,8 +17,6 @@ public class MaintenanceActivity : BaseEntity
     public int MaintenanceGroupId { get; set; }
     public MaintenanceGroup? MaintenanceGroup { get; set; }
 
-    // نوع اصلی/غالب این فعالیت - کاربردپذیری گسترده‌تر (چند Strategy) از طریق
-    // MaintenanceActivityStrategyType پایین‌تر تعریف می‌شود، نه این‌جا.
     public int? MaintenanceTypeId { get; set; }
     public MaintenanceType? MaintenanceType { get; set; }
 
@@ -38,10 +33,6 @@ public class MaintenanceActivity : BaseEntity
     public ICollection<MaintenanceActivityStandardReference> ApplicableStandardReferences { get; set; } = new List<MaintenanceActivityStandardReference>();
 }
 
-/// <summary>
-/// طبق بند ۸/۱۱: کدام Equipment Class برای این فعالیت کاربردپذیر است (مثلاً Vibration
-/// Measurement روی Pump/Compressor/Fan/Blower/Gearbox/Turbine) - رابطه‌ی چند-به-چند داده‌محور.
-/// </summary>
 public class MaintenanceActivityEquipmentClass
 {
     public int MaintenanceActivityId { get; set; }
@@ -51,10 +42,6 @@ public class MaintenanceActivityEquipmentClass
     public EquipmentClass? EquipmentClass { get; set; }
 }
 
-/// <summary>
-/// طبق بند ۱۱: تحت کدام سیاست RCM (Strategy Type) این فعالیت معمولاً انجام می‌شود (مثلاً
-/// Vibration Measurement → Predictive/CBM).
-/// </summary>
 public class MaintenanceActivityStrategyType
 {
     public int MaintenanceActivityId { get; set; }
@@ -64,9 +51,6 @@ public class MaintenanceActivityStrategyType
     public MaintenanceStrategyType? MaintenanceStrategyType { get; set; }
 }
 
-/// <summary>
-/// طبق بند ۱۱: این فعالیت با کدام استاندارد صنعتی هم‌راستاست (فقط ابرداده، نه متن استاندارد).
-/// </summary>
 public class MaintenanceActivityStandardReference
 {
     public int MaintenanceActivityId { get; set; }

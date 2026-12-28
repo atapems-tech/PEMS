@@ -1,0 +1,104 @@
+{
+  "kind": "model",
+  "key": "supply.vendor-qualification",
+  "appKey": "core",
+  "version": 1,
+  "title": { "fa": "تاریخچه‌ی صلاحیت فروشنده", "en": "Vendor qualification history" },
+  "description": {
+    "fa": "هر تغییر صلاحیت یک فروشنده روی جدول VendorQualificationHistories؛ ردیف‌ها فقط افزوده می‌شوند.",
+    "en": "Each qualification change of a vendor, on the table VendorQualificationHistories; rows are only added."
+  },
+  "payload": {
+    "model": { "module": "supply", "slug": "vendor-qualification", "titleField": "new-status" },
+    "storage": {
+      "adopt": {
+        "entity": "VendorQualificationHistory",
+        "table": { "name": "VendorQualificationHistories", "key": "VendorQualificationHistoryId" },
+        "write": true,
+        "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "vendor", "type": "lookup", "target": "supply.vendor", "required": true },
+      { "slug": "previous-status", "title": { "fa": "از", "en": "From" }, "choices": "supply.vendor-qualification.new-status" },
+      {
+        "slug": "new-status",
+        "type": "choice",
+        "title": { "fa": "به", "en": "To" },
+        "choices": [
+          { "slug": "not-qualified", "value": "NotQualified", "title": { "fa": "فاقد صلاحیت", "en": "Not qualified" } },
+          { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
+          { "slug": "qualified", "value": "Qualified", "title": { "fa": "واجد صلاحیت", "en": "Qualified" } },
+          { "slug": "suspended", "value": "Suspended", "title": { "fa": "معلق", "en": "Suspended" } },
+          { "slug": "expired", "value": "Expired", "title": { "fa": "منقضی", "en": "Expired" } }
+        ],
+        "required": true
+      },
+      { "slug": "category", "normalize": ["trim", "emptyNull", { "cut": 100 }] },
+      { "slug": "effective-date", "type": "date", "title": { "fa": "شروع اعتبار", "en": "Effective from" } },
+      { "slug": "expiry-date", "type": "date", "title": { "fa": "انقضا", "en": "Expires" } },
+      { "slug": "evidence-reference", "title": { "fa": "مرجع مدرک", "en": "Evidence reference" }, "normalize": ["trim", "emptyNull", { "cut": 500 }] },
+      { "slug": "changed-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
+      { "slug": "change-date", "type": "datetime", "title": { "fa": "زمان تغییر", "en": "Changed at" }, "default": "$now" },
+      { "slug": "reason", "multiline": true, "normalize": ["trim", "emptyNull", { "cut": 1000 }] }
+    ],
+    "access": {
+      "everyone": ["read", "create", "steps"],
+      "derived": "read",
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Vendors.View" }] },
+      "gates": {
+        "record": {
+          "permission": "Vendors.Edit",
+          "message": { "fa": "شما مجاز به تغییر وضعیت صلاحیت این فروشنده نیستید.", "en": "You may not change the qualification of this vendor." }
+        }
+      }
+    },
+    "list": {
+      "vendor-qualification-history": {
+        "title": { "en": "Qualification history", "fa": "تاریخچه‌ی صلاحیت" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "date", "width": 150, "type": "date" },
+          { "key": "from", "width": 130 },
+          { "key": "to", "width": 130 },
+          "category",
+          { "key": "effective", "header": { "en": "Effective", "fa": "شروع" } },
+          "expiry",
+          { "key": "evidence", "header": { "en": "Evidence", "fa": "مدرک" }, "width": 200 },
+          { "key": "reason", "width": 240 },
+          { "key": "by", "width": 150 }
+        ],
+        "width": 120,
+        "args": { "id": "qualification-history", "idField": "index" },
+        "rows": {
+          "description": { "fa": "تغییرهای صلاحیت یک فروشنده از جدید به قدیم، با نام تغییردهنده.", "en": "The qualification changes of one vendor, newest first, with who changed it." },
+          "permission": "Vendors.View",
+          "fields": [
+            "id",
+            "previous-status",
+            "new-status",
+            "category",
+            "effective-date",
+            "expiry-date",
+            "evidence-reference",
+            "reason",
+            "change-date",
+            { "name": "changed-by", "hidden": true }
+          ],
+          "where": { "vendor": "param:id" },
+          "sort": ["-change-date", "-id"],
+          "lookups": [{ "name": "by", "field": "changed-by", "label": "{first-name} {last-name}" }],
+          "as": {
+            "index": "id",
+            "date": "change-date",
+            "from": "previous-status",
+            "to": "new-status",
+            "effective": "effective-date",
+            "expiry": "expiry-date",
+            "evidence": "evidence-reference"
+          }
+        }
+      }
+    }
+  }
+}

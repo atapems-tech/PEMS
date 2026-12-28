@@ -14,12 +14,10 @@
       "adopt": {
         "entity": "PartCatalogueSettings",
         "table": { "name": "PartCatalogueSettings", "key": "PartCatalogueSettingsId" },
-        "same": ["singleton-key", "part-no-generation-method", "part-no-format"],
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" }
       }
     },
     "fields": [
-      { "slug": "singleton-key", "type": "number", "title": { "fa": "کلید تک‌ردیفی", "en": "Single row key" }, "default": 1 },
       {
         "slug": "part-no-generation-method",
         "title": { "fa": "روش تولید", "en": "Generation method" },
@@ -56,7 +54,8 @@
           "message": { "fa": "برای تولید خودکار، قالب الزامی است.", "en": "A format is required for automatic generation." }
         },
         {
-          "when": "values['part-no-generation-method'] == 'API' and not isEmpty(values['part-no-format']) and matches(values['part-no-format'], '^[A-Za-z0-9._/#-]+$') and not matches(values['part-no-format'], '^.*N{3,10}.*$')",
+          "let": { "format": "values['part-no-format']" },
+          "when": "values['part-no-generation-method'] == 'API' and not isEmpty(let.format) and matches(let.format, '^[A-Za-z0-9._/#-]+$') and not matches(let.format, '^.*N{3,10}.*$')",
           "field": "part-no-format",
           "message": { "fa": "قالب باید شامل دنباله‌ای از حداقل ۳ حرف N باشد (مثلاً NNNN).", "en": "The format must contain a sequence of at least 3 N characters (e.g. NNNN)." }
         }
@@ -83,9 +82,9 @@
         "args": { "id": "settings", "idField": "partNoGenerationMethod" },
         "rows": {
           "permission": "PartCatalogue.Admin",
-          "fields": ["part-no-generation-method", "part-no-format", "updated-at", "updated-by"],
-          "as": { "partNoGenerationMethod": "part-no-generation-method", "partNoFormat": "part-no-format", "modifiedDate": "updated-at", "modifiedBy": "updated-by" },
-          "computed": [{ "name": "isPersisted", "expression": "1 == 1" }]
+          "fields": ["partNoGenerationMethod", "partNoFormat", "updated-at", "updated-by"],
+          "computed": [{ "name": "isPersisted", "expression": "1 == 1" }],
+          "as": { "modifiedDate": "updated-at", "modifiedBy": "updated-by" }
         }
       }
     },
@@ -94,14 +93,7 @@
         "title": { "en": "Part number generation", "fa": "تولید شماره‌ی قطعه" },
         "name": { "en": "Save the part number settings", "fa": "ذخیره‌ی تنظیمات شماره‌ی قطعه" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "permission": "PartCatalogue.Admin",
-          "success": { "en": "Saved.", "fa": "ذخیره شد." },
-          "redirect": "/p/pc-admin",
-          "handler": "record.save",
-          "gate": "admin",
-          "map": { "partNoGenerationMethod": "part-no-generation-method", "partNoFormat": "part-no-format" }
-        },
+        "save": { "permission": "PartCatalogue.Admin", "success": { "en": "Saved.", "fa": "ذخیره شد." }, "redirect": "/p/pc-admin", "handler": "record.save", "gate": "admin" },
         "columns": 1,
         "fields": [
           {

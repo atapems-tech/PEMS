@@ -1,5 +1,6 @@
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -36,7 +37,6 @@ public sealed class ModelAdoptionTests
     {
         { Minute.Replace("\"entity\": \"Project\"", "\"entity\": \"Gathering\"", StringComparison.Ordinal), false, "/adopt/entity", "unknown-entity" },
         { Minute.Replace("\"title\": \"ProjectName\"", "\"title\": \"Headline\"", StringComparison.Ordinal), false, "/adopt/columns/title", "unknown-property" },
-        { Minute.Replace("\"titleField\": \"title\",", "\"titleField\": \"title\", \"legacy\": { \"recordType\": \"desk-minute\" },", StringComparison.Ordinal), false, "/legacy", "not-applicable" },
         { Minute.Replace("\"titleField\": \"title\",", "\"titleField\": \"title\", \"indexes\": [ { \"fields\": [\"title\"] } ],", StringComparison.Ordinal), false, "/indexes", "not-applicable" },
         { Minute.Replace("\"write\": false", "\"write\": true", StringComparison.Ordinal), true, "/adopt/write", "not-allowed" },
         { Minute.Replace("\"type\": \"datetime\"", "\"type\": \"number\"", StringComparison.Ordinal), false, "/adopt/columns/meeting-date", "wrong-type" },
@@ -66,8 +66,8 @@ public sealed class ModelAdoptionTests
             ["id"] = "[ProjectId]", ["title"] = "[ProjectName]", ["meeting-date"] = "[StartDate]", ["is-active"] = "[IsActive]", ["created-at"] = "[CreatedDate]",
         }));
         Assert.Equal("[dbo].[Projects]", RecordSql.Quoted(type.Key));
-        Assert.Equal(("[ProjectName]", "[ProjectId]", "[IsActive]"), (RecordSql.Column(type, "title"), RecordSql.Sys(type, "id"), RecordSql.Sys(type, "isActive")));
-        Assert.Throws<ArgumentException>(() => RecordSql.Sys(type, "createdBy"));   // not mapped
+        Assert.Equal(("[ProjectName]", "[ProjectId]", "[IsActive]"), (RecordSql.Column(type, "title"), RecordSql.Column(type, "id"), RecordSql.Column(type, "is-active")));
+        Assert.Throws<ArgumentException>(() => RecordSql.Column(type, "created-by"));   // not mapped
     }
 
     [Fact]

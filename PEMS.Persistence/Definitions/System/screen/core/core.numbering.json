@@ -15,7 +15,13 @@
             {
               "id": "links",
               "component": "content-blocks",
-              "inputs": { "id": "numbering-links", "blocks": [{ "href": "/p/numbering-vdr", "text": { "en": "VDR document numbers", "fa": "شماره‌های مدارک VDR" } }] }
+              "inputs": {
+                "id": "numbering-links",
+                "blocks": [
+                  { "href": "/p/numbering-vdr", "text": { "en": "VDR document numbers", "fa": "شماره‌های مدارک VDR" } },
+                  { "href": "/p/numbering-preview", "text": { "en": "Numbering preview", "fa": "پیش‌نمایش شماره‌گذاری" } }
+                ]
+              }
             },
             {
               "id": "list",
@@ -35,10 +41,7 @@
                   { "key": "preview", "header": { "en": "Preview", "fa": "پیش‌نمایش" }, "width": 200 },
                   { "field": "version", "width": 90, "type": "number" },
                   { "width": 120, "actions": [{ "key": "edit", "url": "/f/numbering-edit/{id}" }] }
-                ],
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact"
+                ]
               }
             }
           ]

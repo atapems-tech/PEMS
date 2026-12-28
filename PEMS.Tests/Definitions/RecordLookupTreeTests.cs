@@ -16,7 +16,7 @@ public sealed class RecordLookupTreeTests
         { "fields": [
             { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" } },
             { "slug": "place", "type": "lookup", "target": "wq.place", "title": { "fa": "محل", "en": "Place" } },
-            { "slug": "yard", "type": "lookup", "target": "entity:NoSuchEntity", "title": { "fa": "محوطه", "en": "Yard" } } ] }
+            { "slug": "yard", "type": "lookup", "target": "wq.yard", "title": { "fa": "محوطه", "en": "Yard" } } ] }
         """;
 
     private static RecordType Type() => ModelRecords.Parse("wq", "job", Job);
@@ -68,7 +68,7 @@ public sealed class RecordLookupTreeTests
 
         Assert.Equal(RecordOptionsProvider.MaxOptions, RecordOptionRows.Of(new Dictionary<string, string?>()));
         Assert.Equal(20000, RecordOptionRows.Of(new Dictionary<string, string?> { ["maxRows"] = "20000" }));
-        Assert.Contains("TOP (5000)", RecordOptionsProvider.OptionsSql(Type(), ["[title]"], "", [], ["[title]"], false, 5000), StringComparison.Ordinal);
+        Assert.Contains("TOP (5000)", RecordOptionsProvider.OptionsSql(Type(), ["[title]"], "", [], ["[title]"], 5000), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -80,10 +80,10 @@ public sealed class RecordLookupTreeTests
         Assert.True(RecordLookupTree.Names(location));
         Assert.Equal(("assets.functional-location", "code", "WorkRequest.View"), ((string?)location["target"], (string?)location["label"], (string?)location["permission"]));
 
-        // the field points to the entity the tree model adopts
+        // the field points to the tree model
         var field = ShippedDefinitions.Payload("model", "work.work-request")["fields"]!.AsArray().Single(f => (string?)f!["slug"] == (string?)location["field"])!;
         var tree = ShippedDefinitions.Payload("model", "assets.functional-location");
-        Assert.Equal("entity:" + (string?)tree["adopt"]!["entity"], (string?)field["target"]);
+        Assert.Equal("assets.functional-location", (string?)field["target"]);
         Assert.Equal("parent", RecordLookupPaths.ParentOf(ModelRecords.Parse("assets", "functional-location", tree.ToJsonString()))!.Name);
     }
 

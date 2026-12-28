@@ -7,10 +7,7 @@ public enum ColumnAlignment
     End
 }
 
-/// <summary>
-/// Describes one table column. <see cref="Key"/> selects the value in each row (data, never translated); <see cref="Header"/> is text.
-/// <see cref="Kind"/> says how the value is formatted. A boolean value shows <see cref="TrueText"/> or <see cref="FalseText"/>, which are inputs too.
-/// </summary>
+/// <summary>Describes one table column. <see cref="Key"/> selects the value in each row (data, never translated); <see cref="Header"/> is text.</summary>
 public sealed record ColumnDescriptor
 {
     public required string Key { get; init; }

@@ -28,7 +28,8 @@ public sealed partial class DefinitionService
     {
         var diff = new List<DefinitionDiffEntry>();
         if (customized) DiffNode("", JsonNode.Parse(publishedJson), JsonNode.Parse(shippedJson), diff, MaxDiffEntries);
-        return DefinitionOutcome<DefinitionUpstream>.Ok(new DefinitionUpstream(customized, upstreamChanged, shippedVersion, basedOn, publishedVersion, diff, diff.Count >= MaxDiffEntries));
+        return DefinitionOutcome<DefinitionUpstream>.Ok(new DefinitionUpstream(customized, upstreamChanged, shippedVersion, basedOn, publishedVersion, diff,
+            diff.Count >= MaxDiffEntries));
     }
 
     private static int? BasedOnShipped(Definition def, DefinitionVersion from)
@@ -36,12 +37,11 @@ public sealed partial class DefinitionService
         var seen = new HashSet<int>();
         for (var v = from; v != null && seen.Add(v.DefinitionVersionId);
             v = v.ClonedFromVersionId is { } id ? def.Versions.FirstOrDefault(x => x.DefinitionVersionId == id) : null)
-            // the summary: a version of before SCRUM-1273
+            // the summary: an older version
             if (v.IsShipped || v.ChangeSummary?.StartsWith(ShippedSummary, StringComparison.Ordinal) == true) return v.VersionNumber;
         return null;
     }
 
-    /// <summary>Leaf-level structural difference between two JSON values: objects by property, arrays by index.</summary>
     internal static void DiffNode(string pointer, JsonNode? published, JsonNode? shipped, List<DefinitionDiffEntry> into, int cap)
     {
         if (into.Count >= cap) return;

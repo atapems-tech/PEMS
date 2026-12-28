@@ -3,8 +3,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>SCRUM-1250 (wave 2): the read of a form's <c>load.source</c>: the source is asked as its address asks it, each argument as the parameter
-/// <c>f.name</c>.</summary>
+/// <summary>The read of a form's <c>load.source</c>: the source is asked as its address asks it, each argument as the parameter <c>f.name</c>.</summary>
 public static class FormSourceLoad
 {
     /// <summary>The query of the source: an argument <c>param:name</c> takes the request's value, any other text is the value itself; a missing value
@@ -20,7 +19,8 @@ public static class FormSourceLoad
         return query;
     }
 
-    public static Task<DataResult> ReadAsync(IServiceProvider services, string source, IReadOnlyDictionary<string, string>? args, IReadOnlyDictionary<string, string?> given, string culture,
+    public static Task<DataResult> ReadAsync(IServiceProvider services, string source, IReadOnlyDictionary<string, string>? args,
+        IReadOnlyDictionary<string, string?> given, string culture,
         IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
         => services.GetRequiredService<DataSourceExecutor>().QueryAsync(source, Query(args, given), culture, roles, userName, "core", ct);
 

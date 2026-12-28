@@ -406,7 +406,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -432,7 +431,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -480,7 +478,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -505,7 +502,6 @@
           "multiple": false,
           "name": "formula",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -532,7 +528,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -558,7 +553,6 @@
           "multiple": false,
           "name": "name-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -584,7 +578,6 @@
           "multiple": false,
           "name": "owner",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -639,7 +632,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -665,7 +657,6 @@
           "multiple": false,
           "name": "process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -706,7 +697,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -731,7 +721,6 @@
           "multiple": false,
           "name": "target",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -757,7 +746,6 @@
           "multiple": false,
           "name": "uom",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -832,7 +820,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -858,7 +845,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -906,7 +892,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -931,7 +916,6 @@
           "multiple": false,
           "name": "formula",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -958,7 +942,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -984,7 +967,6 @@
           "multiple": false,
           "name": "name-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1010,7 +992,6 @@
           "multiple": false,
           "name": "owner",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1065,7 +1046,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1091,7 +1071,6 @@
           "multiple": false,
           "name": "process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1132,7 +1111,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1157,7 +1135,6 @@
           "multiple": false,
           "name": "target",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1183,7 +1160,6 @@
           "multiple": false,
           "name": "uom",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1258,7 +1234,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1284,7 +1259,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1332,7 +1306,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1357,7 +1330,6 @@
           "multiple": false,
           "name": "formula",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1384,7 +1356,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1410,7 +1381,6 @@
           "multiple": false,
           "name": "name-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1436,7 +1406,6 @@
           "multiple": false,
           "name": "owner",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1491,7 +1460,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1517,7 +1485,6 @@
           "multiple": false,
           "name": "process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1558,7 +1525,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1583,7 +1549,6 @@
           "multiple": false,
           "name": "target",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1609,7 +1574,6 @@
           "multiple": false,
           "name": "uom",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1684,7 +1648,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1710,7 +1673,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1758,7 +1720,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1783,7 +1744,6 @@
           "multiple": false,
           "name": "formula",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1810,7 +1770,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1836,7 +1795,6 @@
           "multiple": false,
           "name": "name-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1862,7 +1820,6 @@
           "multiple": false,
           "name": "owner",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1917,7 +1874,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1943,7 +1899,6 @@
           "multiple": false,
           "name": "process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1984,7 +1939,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2009,7 +1963,6 @@
           "multiple": false,
           "name": "target",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2035,7 +1988,6 @@
           "multiple": false,
           "name": "uom",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2081,7 +2033,6 @@
           "multiple": false,
           "name": "entered-by",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2107,7 +2058,6 @@
           "name": "indicator",
           "optionsFrom": "indicators.indicator.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2133,7 +2083,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2159,7 +2108,6 @@
           "multiple": false,
           "name": "period",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2184,7 +2132,6 @@
           "multiple": false,
           "name": "value",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2230,7 +2177,6 @@
           "multiple": false,
           "name": "entered-by",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2256,7 +2202,6 @@
           "name": "indicator",
           "optionsFrom": "indicators.indicator.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2282,7 +2227,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2308,7 +2252,6 @@
           "multiple": false,
           "name": "period",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2333,7 +2276,6 @@
           "multiple": false,
           "name": "value",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2379,7 +2321,6 @@
           "multiple": false,
           "name": "entered-by",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2405,7 +2346,6 @@
           "name": "indicator",
           "optionsFrom": "indicators.indicator.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2431,7 +2371,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2457,7 +2396,6 @@
           "multiple": false,
           "name": "period",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2482,7 +2420,6 @@
           "multiple": false,
           "name": "value",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2528,7 +2465,6 @@
           "multiple": false,
           "name": "entered-by",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2554,7 +2490,6 @@
           "name": "indicator",
           "optionsFrom": "indicators.indicator.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2580,7 +2515,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2606,7 +2540,6 @@
           "multiple": false,
           "name": "period",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2631,7 +2564,6 @@
           "multiple": false,
           "name": "value",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3040,6 +2972,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3052,6 +2985,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -3068,6 +3002,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -3133,7 +3068,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "is-active"
+                "en": "Active",
+                "fa": "فعال"
               },
               "hidden": false,
               "hideZero": false,
@@ -3892,6 +3828,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3904,6 +3841,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -3920,6 +3858,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -3985,7 +3924,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "is-active"
+                "en": "Active",
+                "fa": "فعال"
               },
               "hidden": false,
               "hideZero": false,
@@ -4112,6 +4052,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -4128,6 +4069,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -4193,7 +4135,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "is-active"
+                "en": "Active",
+                "fa": "فعال"
               },
               "hidden": false,
               "hideZero": false,
@@ -4380,6 +4323,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -4396,6 +4340,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -4461,7 +4406,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "is-active"
+                "en": "Active",
+                "fa": "فعال"
               },
               "hidden": false,
               "hideZero": false,
@@ -4563,90 +4509,6 @@
     "PUT /api/indicators/value/{id}": {
       "kind": "api",
       "runs": "/a/indicators.value.save"
-    },
-    "redirect /f/indicators-indicator": {
-      "declared": "/indicators/indicator/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/indicator/new",
-      "kind": "redirect",
-      "sample": "/f/indicators-indicator"
-    },
-    "redirect /f/indicators-indicator/{id}": {
-      "declared": "/indicators/indicator/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/indicator/1/edit",
-      "kind": "redirect",
-      "sample": "/f/indicators-indicator/1"
-    },
-    "redirect /f/indicators-value": {
-      "declared": "/indicators/value/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/value/new",
-      "kind": "redirect",
-      "sample": "/f/indicators-value"
-    },
-    "redirect /f/indicators-value/{id}": {
-      "declared": "/indicators/value/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/value/1/edit",
-      "kind": "redirect",
-      "sample": "/f/indicators-value/1"
-    },
-    "redirect /indicators-dashboard": {
-      "declared": "/indicators/dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/dashboard",
-      "kind": "redirect",
-      "sample": "/indicators-dashboard"
-    },
-    "redirect /indicators-indicator-details?id={id}": {
-      "declared": "/indicators/indicator/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/indicator/1",
-      "kind": "redirect",
-      "sample": "/indicators-indicator-details?id=1"
-    },
-    "redirect /indicators-indicators": {
-      "declared": "/indicators/indicator",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/indicator",
-      "kind": "redirect",
-      "sample": "/indicators-indicators"
-    },
-    "redirect /indicators-values": {
-      "declared": "/indicators/value",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/value",
-      "kind": "redirect",
-      "sample": "/indicators-values"
-    },
-    "redirect /p/indicators-dashboard": {
-      "declared": "/indicators/dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/dashboard",
-      "kind": "redirect",
-      "sample": "/p/indicators-dashboard"
-    },
-    "redirect /p/indicators-indicator-details?id={id}": {
-      "declared": "/indicators/indicator/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/indicator/1",
-      "kind": "redirect",
-      "sample": "/p/indicators-indicator-details?id=1"
-    },
-    "redirect /p/indicators-indicators": {
-      "declared": "/indicators/indicator",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/indicator",
-      "kind": "redirect",
-      "sample": "/p/indicators-indicators"
-    },
-    "redirect /p/indicators-values": {
-      "declared": "/indicators/value",
-      "definition": "legacy-redirects",
-      "goesTo": "/indicators/value",
-      "kind": "redirect",
-      "sample": "/p/indicators-values"
     }
   },
   "appliers": {},
@@ -4689,10 +4551,10 @@
   "facts": {
     "flows": {},
     "records": {
-      "indicators-indicator": {
+      "indicators.indicator": {
         "afterSave": "list",
         "fields": {
-          "approval": {
+          "approval-choice": {
             "choices": [
               "approved",
               "draft",
@@ -4702,7 +4564,7 @@
           "code": {
             "unique": true
           },
-          "direction": {
+          "direction-choice": {
             "choices": [
               "down",
               "range",
@@ -4711,9 +4573,9 @@
           },
           "formula": {},
           "name": {},
-          "nameFa": {},
+          "name-fa": {},
           "owner": {},
-          "period": {
+          "period-choice": {
             "choices": [
               "half",
               "month",
@@ -4722,7 +4584,7 @@
             ]
           },
           "process": {},
-          "source": {
+          "source-choice": {
             "choices": [
               "bank",
               "proposed"
@@ -4751,13 +4613,13 @@
           "edit": "indicators.indicator.write"
         }
       },
-      "indicators-value": {
+      "indicators.value": {
         "afterSave": "list",
         "fields": {
-          "enteredBy": {
+          "entered-by": {
             "default": "$user"
           },
-          "indicatorId": {
+          "indicator": {
             "choices": [
               "erm-01",
               "erm-02",

@@ -21,7 +21,6 @@
       "adopt": {
         "entity": "ContractApprovalAuthorityRule",
         "table": { "name": "ContractApprovalAuthorityRules", "key": "ContractApprovalAuthorityRuleId" },
-        "same": ["min-value", "max-value", "criticality-class", "description", "priority"],
         "columns": { "approver-role": "RequiredApproverRole" },
         "write": true,
         "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": "CreatedDate" }
@@ -41,7 +40,7 @@
           "when": "counts.role == 0",
           "field": "approver-role",
           "message": { "en": "This role is not known in the system.", "fa": "این نقش در سیستم شناخته‌شده نیست." },
-          "counts": { "role": { "entity": "ApplicationRole", "match": { "Name": "approver-role" } } }
+          "counts": { "role": { "recordType": "core.role", "match": { "name": "approver-role" } } }
         },
         {
           "when": "values['min-value'] != null and values['max-value'] != null and values['min-value'] > values['max-value']",
@@ -68,12 +67,11 @@
     "list": {
       "contract-approval-authority": {
         "title": { "en": "Contract approval authority", "fa": "اختیار تأیید قرارداد" },
-        "description": { "en": "Contract approval authority list (page definition)", "fa": "فهرست اختیار تأیید قرارداد (تعریف صفحه)" },
         "columns": [
           { "key": "contractApprovalAuthorityRuleId", "header": { "en": "Id", "fa": "شناسه" }, "width": 70, "type": "number" },
           { "key": "priority" },
-          { "key": "minValue", "header": { "en": "From value", "fa": "از مبلغ" }, "width": 140 },
-          { "key": "maxValue", "header": { "en": "To value", "fa": "تا مبلغ" }, "width": 140 },
+          { "key": "minValue", "width": 140 },
+          { "key": "maxValue", "width": 140 },
           { "key": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانی‌بودن" }, "width": 120 },
           { "key": "requiredApproverRole", "width": 200 },
           { "key": "description", "width": 300 },
@@ -86,18 +84,10 @@
         "args": { "idField": "contractApprovalAuthorityRuleId" },
         "rows": {
           "title": { "en": "Contract approval authority rows", "fa": "ردیف‌های اختیار تأیید قرارداد" },
-          "description": { "en": "The rows of the contract approval authority grid", "fa": "ردیف‌های جدول اختیار تأیید قرارداد" },
-          "fields": ["priority", "min-value", "max-value", "criticality-class", "approver-role", "description", "is-active"],
-          "as": {
-            "minValue": "min-value",
-            "maxValue": "max-value",
-            "criticalityClass": "criticality-class",
-            "requiredApproverRole": "approver-role",
-            "isActive": "is-active",
-            "contractApprovalAuthorityRuleId": "id"
-          },
+          "fields": ["priority", "minValue", "maxValue", "criticalityClass", "approver-role", "description", "isActive"],
           "search": ["approver-role", "description"],
-          "sort": ["priority", "-id"]
+          "sort": ["priority", "-id"],
+          "as": { "requiredApproverRole": "approver-role", "contractApprovalAuthorityRuleId": "id" }
         },
         "actions": {
           "contract-approval-authority-toggle": {
@@ -112,28 +102,12 @@
     "form": {
       "contract-approval-authority": {
         "name": { "en": "Create approval rule", "fa": "ایجاد قاعده‌ی تأیید" },
-        "description": {
-          "en": "Create approval rule / Edit approval rule (one form, create and edit modes)",
-          "fa": "ایجاد قاعده‌ی تأیید / ویرایش قاعده‌ی تأیید (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "warnOnLeave": true,
         "create": {
           "title": { "en": "New approval rule", "fa": "قاعده‌ی تأیید جدید" },
           "submitLabel": { "en": "Create", "fa": "ایجاد" },
           "pageTitle": { "en": "Create approval rule", "fa": "ایجاد قاعده‌ی تأیید" },
-          "save": {
-            "success": { "en": "Approval rule created.", "fa": "قاعده‌ی تأیید ایجاد شد." },
-            "redirect": "/p/contract-approval-authority",
-            "handler": "record.create",
-            "map": {
-              "minValue": "min-value",
-              "maxValue": "max-value",
-              "criticalityClass": "criticality-class",
-              "requiredApproverRole": "approver-role",
-              "priority": "priority",
-              "description": "description"
-            }
-          }
+          "save": { "success": { "en": "Approval rule created.", "fa": "قاعده‌ی تأیید ایجاد شد." }, "redirect": "/p/contract-approval-authority", "handler": "record.create" }
         },
         "edit": {
           "title": { "en": "Edit approval rule", "fa": "ویرایش قاعده‌ی تأیید" },
@@ -141,15 +115,7 @@
             "title": { "en": "Edit approval rule", "fa": "ویرایش قاعده‌ی تأیید" },
             "success": { "en": "Approval rule saved.", "fa": "قاعده‌ی تأیید ذخیره شد." },
             "redirect": "/p/contract-approval-authority",
-            "handler": "record.update",
-            "map": {
-              "minValue": "min-value",
-              "maxValue": "max-value",
-              "criticalityClass": "criticality-class",
-              "requiredApproverRole": "approver-role",
-              "priority": "priority",
-              "description": "description"
-            }
+            "handler": "record.update"
           }
         },
         "reads": {
@@ -166,8 +132,8 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "field": "min-value", "label": { "en": "From value", "fa": "از مبلغ" }, "min": 0 },
-          { "field": "max-value", "label": { "en": "To value", "fa": "تا مبلغ" }, "min": 0 },
+          { "field": "min-value", "min": 0 },
+          { "field": "max-value", "min": 0 },
           { "field": "criticality-class" },
           {
             "field": "approver-role",
@@ -179,33 +145,6 @@
           { "field": "priority", "label": { "en": "Priority (smaller is checked first)", "fa": "اولویت (کوچک‌تر اول بررسی می‌شود)" }, "min": 0 },
           { "field": "description", "kind": "textArea", "span": 2 }
         ]
-      }
-    },
-    "detail": {
-      "contract-approval-authority-details": {
-        "title": { "en": "Contract approval authority details", "fa": "جزئیات اختیار تأیید قرارداد" },
-        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
-        "template": "entity-details",
-        "route": null,
-        "args": {
-          "id": "contract-approval-authority-record",
-          "url": "/d/contract-approval-authority-grid",
-          "idField": "contractApprovalAuthorityRuleId",
-          "fields": [
-            { "key": "contractApprovalAuthorityRuleId", "label": { "en": "Id", "fa": "شناسه" }, "type": "number" },
-            { "key": "priority", "type": "number" },
-            { "key": "minValue", "label": { "en": "From value", "fa": "از مبلغ" }, "type": "number" },
-            { "key": "maxValue", "label": { "en": "To value", "fa": "تا مبلغ" }, "type": "number" },
-            { "key": "criticalityClass", "label": { "en": "Criticality", "fa": "بحرانی‌بودن" } },
-            "requiredApproverRole",
-            { "key": "description", "wide": true },
-            { "key": "isActive", "type": "bool" }
-          ],
-          "backUrl": "/p/contract-approval-authority",
-          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
-          "editUrl": "/f/contract-approval-authority",
-          "editLabel": { "en": "Edit", "fa": "ویرایش" }
-        }
       }
     }
   }

@@ -6,10 +6,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1398: <c>"keepCurrent": { "id": "param:id", "model": "example.item", "field": "assignee", "suffix": { "fa": "...", "en": "not eligible" } }</c> of <see cref="RecordOptionsProvider"/>: the
-/// value the row of that id holds in the field stays among the options, its label marked with the suffix, when the conditions of the source left it out. A form then never loses a value it holds.
-/// </summary>
+/// <summary><c>"keepCurrent": { "id": "param:id", "model": "example.item", "field": "assignee", "suffix": { "fa": "...", "en": "not eligible" } }</c> of
+/// <see cref="RecordOptionsProvider"/>. A form then never loses a value it holds.</summary>
 public static class RecordKeptOption
 {
     public const string Key = "keepCurrent";
@@ -19,18 +17,22 @@ public static class RecordKeptOption
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?[Key] is not { } node) return;
-        if (Known.Fit(node) is not { } keep || Param(keep) is null || !KindChecks.IsText(keep["suffix"])
+        if (Known.Fit(node) is not { } keep || Param(keep) is null || !IsInBoth(keep["suffix"])
             || !IsModelName(keep["model"]) || !RecordSql.IsName(Str(keep["field"])))
-            errors.WrongType("/" + Key, "keepCurrent is { id: \"param:name\", model, field, suffix: a text in fa and en }: the field of the stored row whose value stays among the options.");
+            errors.WrongType("/" + Key, "keepCurrent is { id: \"param:name\", model, field, suffix: a text in fa and en }: the field of the stored row whose "
+                + "value stays among the options.");
     }
 
-    /// <summary>The options with the kept one behind them; <paramref name="read"/> gives the option of a value, whatever the conditions of the source.</summary>
-    public static async Task<IReadOnlyList<FieldOption>> AddAsync(IServiceProvider services, PEMSDbContext db, DataSourceRequest request, IReadOnlyList<FieldOption> options,
+    /// <summary>The options with the kept one behind them; <paramref name="read"/> gives the option of a value, whatever the conditions of the
+    /// source.</summary>
+    public static async Task<IReadOnlyList<FieldOption>> AddAsync(IServiceProvider services, PEMSDbContext db, DataSourceRequest request,
+        IReadOnlyList<FieldOption> options,
         Func<string, Task<IReadOnlyList<FieldOption>>> read, CancellationToken ct)
     {
         if (request.Parameters.Json(Key) is not JsonObject keep || Param(keep) is not { } param) return options;
         if (RecordLookups.Id(request.Query?.GetValueOrDefault(param)) is not { } id) return options;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(keep["model"]), ct) is not { } type || type.Field(Str(keep["field"])) is not { } field)
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(keep["model"]), ct) is not { } type
+            || type.Field(Str(keep["field"])) is not { } field)
             return options;
         var row = await RecordFields.RowAsync(db, type, id, ct);
         var current = EntityJson.Show(RecordValues.Shown(row?.GetValueOrDefault(field.Name)));

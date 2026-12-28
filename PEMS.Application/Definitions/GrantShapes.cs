@@ -2,10 +2,8 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// SCRUM-1446: one grant for every permission the same roles get: <c>{ "roles": [...], "permissions": [ "a", "b" ] }</c> in the <c>grants</c> of a permission set of a container is a grant of
-/// each of the permissions, written out before the container is read. The order of the grants of a set says nothing. tools/unify/grant_shapes.py holds the same rule.
-/// </summary>
+/// <summary>One grant for every permission the same roles get: <c>{ "roles": [...], "permissions": [ "a", "b" ] }</c> in the <c>grants</c> of a permission set
+/// of a container is a grant of each of the permissions, written out before the container is read.</summary>
 public static class GrantShapes
 {
     private const string One = "permission", Many = "permissions", Grants = "grants";
@@ -39,6 +37,7 @@ public static class GrantShapes
     {
         if (written is not JsonObject grant || grant[Many] is not JsonArray permissions) return [written?.DeepClone()];
         var rest = grant.Where(p => p.Key is not (One or Many)).ToList();
-        return permissions.Select(permission => (JsonNode?)new JsonObject(rest.Prepend(KeyValuePair.Create(One, permission)).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))));
+        return permissions.Select(permission => (JsonNode?)new JsonObject(rest.Prepend(KeyValuePair.Create(One, permission))
+            .Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))));
     }
 }

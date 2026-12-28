@@ -1,9 +1,9 @@
 namespace PEMS.Application.Uploads;
 
-/// <summary>What an upload action accepts. Every action that receives a file names one profile (SCRUM-202).</summary>
+/// <summary>What an upload action accepts.</summary>
 public enum UploadProfile
 {
-    /// <summary>Business attachments: office files, PDF, images, mail, CAD, archives. No executables, scripts, HTML or SVG.</summary>
+    /// <summary>Business attachments: office files, PDF, images, mail, CAD, archives.</summary>
     Attachment,
     /// <summary>Raster images shown in the page (profile photo, letter editor image).</summary>
     Image,
@@ -11,27 +11,18 @@ public enum UploadProfile
     Spreadsheet,
     /// <summary>Plain text lists (CSV / TXT).</summary>
     Csv,
-    /// <summary>A single PDF (OCR scan).</summary>
     Pdf,
-    /// <summary>A licence file or licence bundle (SCRUM-26).</summary>
     LicenceFile,
-    /// <summary>A signed migration package (SCRUM-581, 582): a zip the migrator reads; its signature and checksums are checked after the upload checks.</summary>
+    /// <summary>A signed migration package: a zip the migrator reads; its signature and checksums are checked after the upload checks.</summary>
     MigrationPackage,
 }
 
-/// <summary>
-/// The upload allowlist (SCRUM-202): per extension the content types a browser may declare, the first bytes the
-/// content must start with, and whether the file may be shown inline. This is a security policy, so it lives in
-/// code, not in the env files; only the size limits are settings (<see cref="UploadOptions"/>).
-/// </summary>
+/// <summary>The upload allowlist: per extension the content types a browser may declare, the first bytes the content must start with, and whether the file may
+/// be shown inline. This is a security policy, so it lives in code, not in the env files; only the size limits are settings
+/// (<see cref="UploadOptions"/>).</summary>
 public static class UploadPolicy
 {
     /// <summary>One allowed file type.</summary>
-    /// <param name="ContentType">Content type PEMS sends when it serves the file (never the browser's value).</param>
-    /// <param name="DeclaredTypes">Extra content types a browser may declare for it; <c>application/octet-stream</c> and empty are always accepted.</param>
-    /// <param name="Signatures">Accepted first bytes; empty = no reliable signature (text, CAD), checked by extension only.</param>
-    /// <param name="InlineSafe">May be shown inside the browser by <c>Files/Preview</c>; everything else is a download.</param>
-    /// <param name="Text">Plain text: must not contain NUL bytes.</param>
     public sealed record FileType(string ContentType, string[] DeclaredTypes, byte[][] Signatures, bool InlineSafe = false, bool Text = false);
 
     private static readonly byte[] Zip = { 0x50, 0x4B, 0x03, 0x04 };
@@ -55,7 +46,8 @@ public static class UploadPolicy
         [".tif"] = new("image/tiff", Array.Empty<string>(), new[] { new byte[] { 0x49, 0x49, 0x2A, 0x00 }, new byte[] { 0x4D, 0x4D, 0x00, 0x2A } }),
         [".tiff"] = new("image/tiff", Array.Empty<string>(), new[] { new byte[] { 0x49, 0x49, 0x2A, 0x00 }, new byte[] { 0x4D, 0x4D, 0x00, 0x2A } }),
         [".docx"] = Office("application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/zip", "application/x-zip-compressed"),
-        [".xlsx"] = Office("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/zip", "application/x-zip-compressed", "application/vnd.ms-excel"),
+        [".xlsx"] = Office("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/zip", "application/x-zip-compressed",
+            "application/vnd.ms-excel"),
         [".xlsm"] = Office("application/vnd.ms-excel.sheet.macroEnabled.12", "application/zip", "application/x-zip-compressed", "application/vnd.ms-excel"),
         [".pptx"] = Office("application/vnd.openxmlformats-officedocument.presentationml.presentation", "application/zip", "application/x-zip-compressed"),
         [".odt"] = Office("application/vnd.oasis.opendocument.text", "application/zip"),
@@ -132,7 +124,6 @@ public static class UploadPolicy
         return declared == type.ContentType || type.DeclaredTypes.Contains(declared);
     }
 
-    /// <summary>The first bytes fit the extension. Extensions without a signature pass (text files are checked for NUL bytes instead).</summary>
     public static bool SignatureMatches(string extension, ReadOnlySpan<byte> head)
     {
         if (!Types.TryGetValue(extension, out var type)) return false;

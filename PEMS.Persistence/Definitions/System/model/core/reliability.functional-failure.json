@@ -10,14 +10,7 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "functional-failure", "titleField": "title" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "FunctionalFailures", "key": "FunctionalFailureId" },
-        "same": ["functional-requirement", "code", "title", "failure-definition"],
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "FunctionalFailures", "key": "FunctionalFailureId" }, "write": true, "system": { "use": "reliability.system-columns" } } },
     "fields": [
       {
         "slug": "functional-requirement",
@@ -30,12 +23,6 @@
       { "slug": "title", "maxLength": 200, "required": true },
       { "slug": "failure-definition", "title": { "en": "Failure definition", "fa": "تعریف خرابی" }, "multiline": true }
     ],
-    "access": {
-      "everyone": ["read", "create"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
-      "gates": { "create": { "permission": "RCMFMEA.Edit" } }
-    },
     "list": {
       "rcm-fmea-functional-failures": {
         "title": { "en": "Functional failures", "fa": "خرابی‌های کارکردی" },
@@ -49,11 +36,11 @@
         "args": { "idField": "functionalFailureId", "id": "ff" },
         "rows": {
           "title": { "en": "RCM and FMEA functional failures", "fa": "خرابی‌های کارکردی" },
-          "fields": ["functional-requirement", "code", "title", "failure-definition"],
-          "as": { "functionalRequirementId": "functional-requirement", "failureDefinition": "failure-definition", "functionalFailureId": "id" },
+          "fields": ["functionalRequirementId", "code", "title", "failureDefinition"],
           "sort": ["title"],
           "where": { "is-active": true, "functional-requirement.equipment-class": "param:id" },
-          "lookups": { "requirementCode": "functional-requirement.code" }
+          "lookups": { "requirementCode": "functional-requirement.code" },
+          "as": { "functionalFailureId": "id" }
         }
       }
     },
@@ -66,9 +53,7 @@
           "success": { "en": "Functional failure created.", "fa": "Functional Failure ساخته شد." },
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
           "handler": "record.create",
-          "gate": "create",
-          "map": { "functionalRequirementId": "functional-requirement", "code": "code", "title": "title", "failureDefinition": "failure-definition" },
-          "required": ["functional-requirement", "code", "title"]
+          "gate": "create"
         },
         "reads": {
           "rcm-functional-requirement-options": {
@@ -81,8 +66,8 @@
             "where": { "equipment-class": "param:equipmentClassId" }
           }
         },
+        "record": "equipmentClassId",
         "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
           { "field": "functional-requirement", "optionsFrom": "rcm-functional-requirement-options", "optionsArgs": { "equipmentClassId": "equipmentClassId" } },
           "code",
           "title",

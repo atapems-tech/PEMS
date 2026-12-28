@@ -1,0 +1,42 @@
+{
+  "kind": "screen",
+  "key": "ai.knowledge-base",
+  "appKey": "core",
+  "version": 1,
+  "title": { "en": "Knowledge base semantic search", "fa": "جستجوی معنایی پایگاه دانش" },
+  "description": { "en": "Semantic search over the AI summaries of the system", "fa": "جستجوی معنایی روی خلاصه‌های هوش مصنوعی سیستم" },
+  "payload": {
+    "screen": { "module": "ai", "slug": "knowledge-base" },
+    "menu": {
+      "in": "sec.ai",
+      "order": 20,
+      "key": "ai.kb",
+      "title": { "en": "Knowledge Base Search", "fa": "جستجوی پایگاه دانش" },
+      "icon": "bi-stars",
+      "permission": "EngineeringDocuments.View|Correspondence.View"
+    },
+    "pages": {
+      "knowledge-base": {
+        "columns": [
+          { "key": "similarityScore", "header": { "en": "Relevance", "fa": "ارتباط" }, "width": 120, "type": "number" },
+          { "key": "sourceType", "header": { "en": "Source", "fa": "منبع" }, "width": 180 },
+          { "key": "sourceId", "header": { "en": "Id", "fa": "شناسه" }, "width": 100, "type": "number" },
+          { "key": "content", "header": { "en": "Content", "fa": "محتوا" }, "width": 640 }
+        ],
+        "args": { "idField": "sourceId", "viewsKey": null },
+        "layout": "list-page",
+        "permission": "EngineeringDocuments.View|Correspondence.View"
+      }
+    },
+    "sources": {
+      "knowledge-base-grid": {
+        "title": { "en": "Knowledge base search rows", "fa": "ردیف‌های جستجوی پایگاه دانش" },
+        "description": { "en": "Semantic search results of the knowledge base", "fa": "نتایج جستجوی معنایی پایگاه دانش" },
+        "permission": "EngineeringDocuments.View|Correspondence.View",
+        "provider": "semantic-search",
+        "text": "text",
+        "top": 10
+      }
+    }
+  }
+}

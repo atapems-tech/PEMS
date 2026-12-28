@@ -9,31 +9,7 @@
     "fa": "وزن‌ها، ضریب‌ها و آستانه‌های محاسبات بهره‌وری؛ جدیدترین ردیف فعال اعمال می‌شود."
   },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "settings",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "productivity-settings",
-        "columns": {
-          "titleFa": "title-fa",
-          "pointsC1": "points-c1",
-          "pointsC2": "points-c2",
-          "pointsC3": "points-c3",
-          "pointsC4": "points-c4",
-          "pointsC5": "points-c5",
-          "pointsC6": "points-c6",
-          "pointsC7": "points-c7",
-          "successPct": "success-pct",
-          "factorConfirmed": "factor-confirmed",
-          "factorExpert": "factor-expert",
-          "factorAssumed": "factor-assumed",
-          "horizonYears": "horizon-years",
-          "gapLevel": "gap-level"
-        },
-        "views": [{ "key": "productivity-settings" }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "settings", "titleField": "title" },
     "menu": { "in": "productivity", "order": 17, "key": "productivity-settings", "title": { "en": "Settings", "fa": "تنظیمات" } },
     "fields": [
       { "slug": "title", "maxLength": 100, "required": true },
@@ -145,8 +121,8 @@
       "productivity.settings.list": {
         "title": { "fa": "تنظیمات بهره‌وری", "en": "Productivity settings" },
         "description": {
-          "en": "Criterion points, confidence factors and thresholds used by the productivity computations (page definition)",
-          "fa": "امتیاز معیارها، ضریب‌های اطمینان و آستانه‌های محاسبات بهره‌وری (تعریف صفحه)"
+          "en": "Criterion points, confidence factors and thresholds used by the productivity computations",
+          "fa": "امتیاز معیارها، ضریب‌های اطمینان و آستانه‌های محاسبات بهره‌وری"
         },
         "new": { "fa": "ردیف تنظیمات جدید", "en": "New settings row" },
         "columns": [

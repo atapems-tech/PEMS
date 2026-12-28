@@ -34,7 +34,7 @@ public sealed class ModelAdoptionSqlTests
         {
             await db.Database.OpenConnectionAsync();
             await using var command = db.Database.GetDbConnection().CreateCommand();
-            command.CommandText = $"SELECT {RecordSql.Column(type, "title")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = {meeting.ProjectId.ToString(CultureInfo.InvariantCulture)};";
+            command.CommandText = $"SELECT {RecordSql.Column(type, "title")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = {meeting.ProjectId.ToString(CultureInfo.InvariantCulture)};";
             Assert.Equal(meeting.ProjectName, (string?)await command.ExecuteScalarAsync());
         }
         finally
@@ -72,7 +72,7 @@ public sealed class ModelAdoptionSqlTests
             async Task<object?> Related(int id)
             {
                 await using var command = db.Database.GetDbConnection().CreateCommand();
-                command.CommandText = $"SELECT {RecordSql.Column(type, "related")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = {id.ToString(CultureInfo.InvariantCulture)};";
+                command.CommandText = $"SELECT {RecordSql.Column(type, "related")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = {id.ToString(CultureInfo.InvariantCulture)};";
                 return await command.ExecuteScalarAsync();
             }
             Assert.Equal("desk.minute/5", await Related(minute.NotificationId));
@@ -138,7 +138,7 @@ public sealed class ModelAdoptionSqlTests
                 new JsonObject { ["recordType"] = key, ["map"] = new JsonObject { ["key"] = "key", ["target"] = "target", ["warn"] = "warn" } }), CancellationToken.None);
             Assert.True(created.Ok);
             id = int.Parse(created.Returned!["id"]!, CultureInfo.InvariantCulture);
-            var row = await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id);
+            var row = await db.Set<KpiTarget>().AsNoTracking().SingleAsync(k => k.KpiTargetId == id);
             Assert.Equal((kpiKey, 12.345m, true, "tester"), (row.KpiKey, row.TargetValue, row.IsActive, row.CreatedBy));   // active and stamped by the engine
             Assert.InRange((DateTime.Now - row.CreatedDate).TotalMinutes, -1, 5);   // SCRUM-1250: local time, as the entity's own services stamp it
             Assert.Null(row.ModifiedDate);
@@ -146,7 +146,7 @@ public sealed class ModelAdoptionSqlTests
             var updated = await new RecordUpdateAction(scopes).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["id"] = id.Value.ToString(CultureInfo.InvariantCulture), ["target"] = "15.678" }, "en", ["Tester"], "tester",
                 new JsonObject { ["recordType"] = key, ["map"] = new JsonObject { ["target"] = "target" } }), CancellationToken.None);
             Assert.True(updated.Ok);
-            row = await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id);
+            row = await db.Set<KpiTarget>().AsNoTracking().SingleAsync(k => k.KpiTargetId == id);
             Assert.Equal((15.678m, "tester", kpiKey), (row.TargetValue, row.ModifiedBy, row.KpiKey));
             Assert.InRange((DateTime.Now - row.ModifiedDate!.Value).TotalMinutes, -1, 5);
 
@@ -161,7 +161,7 @@ public sealed class ModelAdoptionSqlTests
         {
             if (id is int made)
             {
-                await db.KpiTargets.Where(k => k.KpiTargetId == made).ExecuteDeleteAsync();
+                await db.Set<KpiTarget>().Where(k => k.KpiTargetId == made).ExecuteDeleteAsync();
                 var madeKey = made.ToString(CultureInfo.InvariantCulture);
                 await db.AuditLogs.Where(a => a.EntityName == nameof(KpiTarget) && a.EntityKeyValue == madeKey).ExecuteDeleteAsync();
             }
@@ -193,11 +193,11 @@ public sealed class ModelAdoptionSqlTests
                 new JsonObject { ["recordType"] = key, ["map"] = new JsonObject { ["key"] = "key", ["target"] = "target", ["warn"] = "warn" } }), CancellationToken.None);
             Assert.True(created.Ok);
             id = int.Parse(created.Returned!["id"]!, CultureInfo.InvariantCulture);
-            Assert.Equal(PEMS.Application.Common.ActorName.System, (await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).CreatedBy);
+            Assert.Equal(PEMS.Application.Common.ActorName.System, (await db.Set<KpiTarget>().AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).CreatedBy);
             var updated = await new RecordUpdateAction(scopes).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["id"] = id.Value.ToString(CultureInfo.InvariantCulture), ["target"] = "2" }, "en", ["Tester"], null,
                 new JsonObject { ["recordType"] = key, ["map"] = new JsonObject { ["target"] = "target" } }), CancellationToken.None);
             Assert.True(updated.Ok);
-            Assert.Equal(PEMS.Application.Common.ActorName.System, (await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).ModifiedBy);
+            Assert.Equal(PEMS.Application.Common.ActorName.System, (await db.Set<KpiTarget>().AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).ModifiedBy);
             var entityKey = id.Value.ToString(CultureInfo.InvariantCulture);
             Assert.All(await db.AuditLogs.AsNoTracking().Where(a => a.EntityName == nameof(KpiTarget) && a.EntityKeyValue == entityKey).Select(a => a.UserName).ToListAsync(), u => Assert.Equal("system", u));
         }
@@ -205,7 +205,7 @@ public sealed class ModelAdoptionSqlTests
         {
             if (id is int made)
             {
-                await db.KpiTargets.Where(k => k.KpiTargetId == made).ExecuteDeleteAsync();
+                await db.Set<KpiTarget>().Where(k => k.KpiTargetId == made).ExecuteDeleteAsync();
                 var madeKey = made.ToString(CultureInfo.InvariantCulture);
                 await db.AuditLogs.Where(a => a.EntityName == nameof(KpiTarget) && a.EntityKeyValue == madeKey).ExecuteDeleteAsync();
             }
@@ -236,14 +236,14 @@ public sealed class ModelAdoptionSqlTests
         Assert.Empty(ModelAdoptions.Register(versioned, catalog, db.Model));
         var kpiKey = "qa_" + Guid.NewGuid().ToString("N")[..12];
         var row = new KpiTarget { KpiKey = kpiKey, TargetValue = 10m, IsActive = true, CreatedBy = "tester" };
-        db.KpiTargets.Add(row);
+        db.Set<KpiTarget>().Add(row);
         await db.SaveChangesAsync();
         var id = row.KpiTargetId;
         try
         {
             using var scope = services.CreateScope();
             Dictionary<string, object?> Current() => new(StringComparer.Ordinal) { ["key"] = kpiKey, ["target"] = 10m, ["warn"] = null };
-            async Task<string> VersionNow() => Convert.ToHexString((await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).RowVersion!);
+            async Task<string> VersionNow() => Convert.ToHexString((await db.Set<KpiTarget>().AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).RowVersion!);
             async Task<ActionOutcome?> Update(RecordType type, decimal target, string? version)
                 => await RecordWrites.UpdateAsync(scope.ServiceProvider, scope.ServiceProvider.GetRequiredService<PEMS.Persistence.Context.PEMSDbContext>(), type, id, Current(),
                     new Dictionary<string, object?>(StringComparer.Ordinal) { ["target"] = target }, "tester", CancellationToken.None, null, version);
@@ -253,15 +253,15 @@ public sealed class ModelAdoptionSqlTests
             Assert.Null(await Update(versioned, 11m, before));
             var stale = await Update(versioned, 12m, before);
             Assert.False(stale!.Ok);
-            Assert.Equal(11m, (await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).TargetValue);
+            Assert.Equal(11m, (await db.Set<KpiTarget>().AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).TargetValue);
             // not mapped: without a version it writes as before; with one it is refused as stale, not a SQL error
             Assert.Null(await Update(plain, 13m, null));
             Assert.False((await Update(plain, 14m, await VersionNow()))!.Ok);
-            Assert.Equal(13m, (await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).TargetValue);
+            Assert.Equal(13m, (await db.Set<KpiTarget>().AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).TargetValue);
         }
         finally
         {
-            await db.KpiTargets.Where(k => k.KpiTargetId == id).ExecuteDeleteAsync();
+            await db.Set<KpiTarget>().Where(k => k.KpiTargetId == id).ExecuteDeleteAsync();
         }
     }
 }

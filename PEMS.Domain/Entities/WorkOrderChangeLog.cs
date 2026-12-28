@@ -2,11 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// ممیزی تغییرات «رکوردهای فرزند» Work Order (و بازگشایی): چه‌کسی، چه‌زمانی، روی کدام بخش، در کدام وضعیت/مرحله‌ی Work Order، با چه مقدار قبل/بعد و چرا.
-/// Append-only. تلاش‌های ردشده (مثلاً تغییر روی Work Order بسته‌شده) هم با Outcome=Denied و IsSecurityEvent ثبت می‌شوند. FK به WorkOrder عمداً ندارد
-/// تا حذف احتمالی داده‌ی تستی ردپای ممیزی را پاک نکند.
-/// </summary>
 public class WorkOrderChangeLog
 {
     public int WorkOrderChangeLogId { get; set; }
@@ -23,7 +18,6 @@ public class WorkOrderChangeLog
     [MaxLength(100)]
     public string? RecordRef { get; set; }
 
-    // Allowed, Denied
     [MaxLength(20)]
     public string Outcome { get; set; } = "Allowed";
 

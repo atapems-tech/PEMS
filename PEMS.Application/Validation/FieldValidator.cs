@@ -3,12 +3,11 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Application.Validation;
 
-// SCRUM-372 (the catalog), SCRUM-373 (this engine): one type-dispatched validator for every write path. The server is the authority; the browser only repeats it for feedback. The constraint codes are the
-// stable contract of SCRUM-380 (docs/architecture/FIELD_VALIDATION_CATALOG.md lists them): a form, the REST API and an import report the same code, the same JSON Pointer and the same parameters.
+// One type-dispatched validator for every write path.
 
 public enum FieldType { Text, TextArea, RichText, Password, Number, Money, Date, Time, Select, Radio, Checkbox, Switch, Tags, File, DateTime, MultiSelect }
 
-/// <summary>What a field accepts, independent of how it is shown. Built from a form field, an entity column or an import column.</summary>
+/// <summary>What a field accepts, independent of how it is shown.</summary>
 public sealed record FieldConstraints
 {
     public required string Name { get; init; }
@@ -35,7 +34,7 @@ public sealed record FieldConstraints
 /// <summary>One broken constraint: a JSON Pointer to the field, a stable code, the message key and the parameters the message needs.</summary>
 public sealed record Violation(string Pointer, string Code, string MessageKey, IReadOnlyDictionary<string, object?> Params);
 
-/// <summary>The stable constraint codes. A new constraint is a new code here, a new case in the dispatch and a row in the catalog document (a test checks that all three agree).</summary>
+/// <summary>The stable constraint codes.</summary>
 public static class ConstraintCodes
 {
     public const string Required = "required";
@@ -54,14 +53,15 @@ public static class ConstraintCodes
     public const string Pattern = "pattern";
     public const string MinItems = "min-items";
     public const string MaxItems = "max-items";
-    // file constraints are checked by the upload step (SCRUM-596) with the same codes
+    // file constraints are checked by the upload step with the same codes
     public const string FileTooLarge = "file-too-large";
     public const string FileType = "file-type";
     public const string FileCount = "file-count";
 
     public static readonly IReadOnlyList<string> All =
     [
-        Required, MaxLength, MinLength, NotANumber, Min, Max, Scale, NotADate, NotADateTime, DateBefore, DateAfter, NotATime, NotAllowed, Pattern, MinItems, MaxItems, FileTooLarge, FileType, FileCount,
+        Required, MaxLength, MinLength, NotANumber, Min, Max, Scale, NotADate, NotADateTime, DateBefore, DateAfter, NotATime, NotAllowed, Pattern, MinItems,
+            MaxItems, FileTooLarge, FileType, FileCount,
     ];
 
     public static string MessageKey(string code) => "Val_" + string.Concat(code.Split('-').Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
@@ -71,19 +71,12 @@ public static class FieldValidator
 {
     private static readonly TimeSpan PatternTimeout = TimeSpan.FromMilliseconds(250);
 
+    /// <summary>The ASCII digit of a Persian or Arabic-Indic one; any other character as it is.</summary>
+    public static char Digit(char c) => c is >= '۰' and <= '۹' ? (char)('0' + (c - '۰')) : c is >= '٠' and <= '٩' ? (char)('0' + (c - '٠')) : c;
+
     /// <summary>Persian and Arabic-Indic digits become ASCII digits, so a number typed either way is the same number.</summary>
     public static string NormalizeDigits(string s)
-    {
-        var chars = s.ToCharArray();
-        for (var i = 0; i < chars.Length; i++)
-        {
-            var c = chars[i];
-            if (c is >= '۰' and <= '۹') chars[i] = (char)('0' + (c - '۰'));
-            else if (c is >= '٠' and <= '٩') chars[i] = (char)('0' + (c - '٠'));
-            else if (c == '٫') chars[i] = '.';
-        }
-        return new string(chars);
-    }
+        => string.Concat(s.Select(c => c == '٫' ? '.' : Digit(c)));
 
     public static bool TryNumber(string? raw, out decimal number)
     {
@@ -96,9 +89,11 @@ public static class FieldValidator
         => new("/" + field, code, ConstraintCodes.MessageKey(code), ps.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal));
 
     public static bool IsEmpty(FieldConstraints f, string? value)
-        => string.IsNullOrWhiteSpace(value) || (f.Type is FieldType.Checkbox or FieldType.Switch && string.Equals(value, "false", StringComparison.OrdinalIgnoreCase));
+        => string.IsNullOrWhiteSpace(value)
+            || (f.Type is FieldType.Checkbox or FieldType.Switch && string.Equals(value, "false", StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>Every violation of one field's value (a non-empty value; emptiness and required are decided by the caller), in the order max-length, min-length, type, range, pattern.</summary>
+    /// <summary>Every violation of one field's value (a non-empty value; emptiness and required are decided by the caller), in the order max-length,
+    /// min-length, type, range, pattern.</summary>
     public static IReadOnlyList<Violation> CheckValue(FieldConstraints f, string value)
     {
         var found = new List<Violation>();
@@ -107,32 +102,23 @@ public static class FieldValidator
         switch (f.Type)
         {
             case FieldType.Number or FieldType.Money:
-                if (!TryNumber(value, out var n)) { found.Add(V(f.Name, ConstraintCodes.NotANumber)); break; }
-                if (f.Min is { } lo && n < lo) found.Add(V(f.Name, ConstraintCodes.Min, ("min", lo)));
-                if (f.Max is { } hi && n > hi) found.Add(V(f.Name, ConstraintCodes.Max, ("max", hi)));
-                if (f.Scale is { } scale && Decimals(n) > scale) found.Add(V(f.Name, ConstraintCodes.Scale, ("scale", scale)));
+                CheckNumber(f, value, found);
                 break;
             case FieldType.Date:
-                var day = NormalizeDigits(value);
-                if (!DateTime.TryParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) { found.Add(V(f.Name, ConstraintCodes.NotADate)); break; }
-                if (f.MinDate is { } from && string.CompareOrdinal(day, from) < 0) found.Add(V(f.Name, ConstraintCodes.DateBefore, ("min", from)));
-                if (f.MaxDate is { } to && string.CompareOrdinal(day, to) > 0) found.Add(V(f.Name, ConstraintCodes.DateAfter, ("max", to)));
+                CheckDay(f, value, "yyyy-MM-dd", ConstraintCodes.NotADate, found);
                 break;
             case FieldType.DateTime:
-                var timestamp = NormalizeDigits(value);
-                if (!DateTime.TryParseExact(timestamp, "yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) { found.Add(V(f.Name, ConstraintCodes.NotADateTime)); break; }
-                var timestampDay = timestamp[..10];
-                if (f.MinDate is { } minDate && string.CompareOrdinal(timestampDay, minDate) < 0) found.Add(V(f.Name, ConstraintCodes.DateBefore, ("min", minDate)));
-                if (f.MaxDate is { } maxDate && string.CompareOrdinal(timestampDay, maxDate) > 0) found.Add(V(f.Name, ConstraintCodes.DateAfter, ("max", maxDate)));
+                CheckDay(f, value, "yyyy-MM-dd'T'HH:mm", ConstraintCodes.NotADateTime, found);
                 break;
             case FieldType.Time:
-                if (!TimeSpan.TryParseExact(NormalizeDigits(value), ["hh\\:mm", "hh\\:mm\\:ss"], CultureInfo.InvariantCulture, out _)) found.Add(V(f.Name, ConstraintCodes.NotATime));
+                if (!TimeSpan.TryParseExact(NormalizeDigits(value), ["hh\\:mm", "hh\\:mm\\:ss"], CultureInfo.InvariantCulture, out _))
+                    found.Add(V(f.Name, ConstraintCodes.NotATime));
                 break;
             case FieldType.Select or FieldType.Radio:
                 if (f.Options is { Count: > 0 } opts && !opts.Contains(value)) found.Add(V(f.Name, ConstraintCodes.NotAllowed));
                 break;
             case FieldType.MultiSelect:
-                // SCRUM-821: every chosen value must be one of the options
+                // every chosen value must be one of the options
                 var chosen = value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
                 if (f.Options is { Count: > 0 } choices && chosen.Any(c => !choices.Contains(c))) found.Add(V(f.Name, ConstraintCodes.NotAllowed));
                 break;
@@ -142,12 +128,33 @@ public static class FieldValidator
                 if (f.MaxItems is { } ma && items > ma) found.Add(V(f.Name, ConstraintCodes.MaxItems, ("max", ma)));
                 break;
         }
-        if (!string.IsNullOrEmpty(f.Pattern))
-        {
-            try { if (!Regex.IsMatch(value, "^(?:" + f.Pattern + ")$", RegexOptions.CultureInvariant, PatternTimeout)) found.Add(V(f.Name, ConstraintCodes.Pattern)); }
-            catch (RegexMatchTimeoutException) { found.Add(V(f.Name, ConstraintCodes.Pattern)); }   // a pattern that cannot be decided in time is a refusal, never an allow
-        }
+        if (!string.IsNullOrEmpty(f.Pattern) && !Matches(f.Pattern, value)) found.Add(V(f.Name, ConstraintCodes.Pattern));
         return found;
+    }
+
+    private static void CheckNumber(FieldConstraints f, string value, List<Violation> found)
+    {
+        if (!TryNumber(value, out var n)) { found.Add(V(f.Name, ConstraintCodes.NotANumber)); return; }
+        if (f.Min is { } lo && n < lo) found.Add(V(f.Name, ConstraintCodes.Min, ("min", lo)));
+        if (f.Max is { } hi && n > hi) found.Add(V(f.Name, ConstraintCodes.Max, ("max", hi)));
+        if (f.Scale is { } scale && Decimals(n) > scale) found.Add(V(f.Name, ConstraintCodes.Scale, ("scale", scale)));
+    }
+
+    /// <summary>A date, or a date with a time, in its exact <paramref name="format"/>; its day is inside the range of the field.</summary>
+    private static void CheckDay(FieldConstraints f, string value, string format, string refusal, List<Violation> found)
+    {
+        var text = NormalizeDigits(value);
+        if (!DateTime.TryParseExact(text, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) { found.Add(V(f.Name, refusal)); return; }
+        var day = text[..10];
+        if (f.MinDate is { } from && string.CompareOrdinal(day, from) < 0) found.Add(V(f.Name, ConstraintCodes.DateBefore, ("min", from)));
+        if (f.MaxDate is { } to && string.CompareOrdinal(day, to) > 0) found.Add(V(f.Name, ConstraintCodes.DateAfter, ("max", to)));
+    }
+
+    private static bool Matches(string pattern, string value)
+    {
+        try { return Regex.IsMatch(value, "^(?:" + pattern + ")$", RegexOptions.CultureInvariant, PatternTimeout); }
+        // a pattern that cannot be decided in time is a refusal, never an allow
+        catch (RegexMatchTimeoutException) { return false; }
     }
 
     private static int Decimals(decimal n)

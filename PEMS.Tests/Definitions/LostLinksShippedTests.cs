@@ -90,14 +90,12 @@ public sealed class LostLinksShippedTests
     }
 
     [Fact]
-    public void Every_old_address_a_definition_sends_to_still_leads_to_a_page_and_every_file_address_has_its_source()
+    public void No_definition_sends_to_an_address_nothing_serves()
     {
-        // the controllers that are still code: account, culture, files, home, theme
-        var old = new Regex(@"(?:^|['""(=])/((?!(?:Account|Culture|Files|Home|Theme)\b)[A-Z][A-Za-z]+(?:/[A-Za-z0-9.]+|/\{\{?[^}]*\}?\})*(?:/(?='))?)");
+        // a page address of the product is /p, /f, /d, /a, /x or /module/model; a word with a capital is a controller, and these are the ones there are
+        var controller = new Regex(@"(?:^|['""(=])(/(?!(?:Account|Culture|Files|Home|Theme)\b)[A-Z][A-Za-z]+(?:/[A-Za-z0-9.]+)*)");
         var texts = Package().Where(t => t.Property is not ("pattern" or "description" or "fa" or "en")).ToList();
-        var lost = texts.SelectMany(t => old.Matches(t.Text).Select(m => (t.Who, Address: Regex.Replace(m.Groups[1].Value, @"\{\{?[^}]*\}?\}", "7"))))
-            .Select(a => a.Address.EndsWith('/') ? (a.Who, Address: a.Address + "7") : a)   // '/Name/Details/' + id
-            .Where(a => ShippedRouteTable.Resolve(a.Address) is null).Select(a => $"{a.Who}: /{a.Address}");
+        var lost = texts.SelectMany(t => controller.Matches(t.Text).Select(m => $"{t.Who}: {m.Groups[1].Value}"));
         var files = texts.SelectMany(t => Address.Matches(t.Text).Where(m => m.Groups[1].Value == "x" && !ShippedDefinitions.Exists("data-source", m.Groups[2].Value.TrimEnd('.'))).Select(m => $"{t.Who}: /x/{m.Groups[2].Value}"));
         Assert.Empty(lost.Concat(files).Distinct(StringComparer.Ordinal));
     }
@@ -201,9 +199,6 @@ public sealed class LostLinksShippedTests
             .Where(r => (string?)r?["source"] == "/d/organization-readiness-rows").Select(r => (string)r!["map"]!["value"]!).ToHashSet(StringComparer.Ordinal);
         Assert.Equal(9, tiles.Count);
         Assert.Subset(given, tiles);
-        var list = ShippedDefinitions.Payload("page", "organization-readiness").ToJsonString();
-        Assert.Contains("/d/organization-readiness-rows", list);
-        Assert.All(given, figure => Assert.Contains($"\"{figure}\"", list));
     }
 
     [Fact]

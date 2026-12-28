@@ -56,12 +56,15 @@
       "parameters": {
         "defaults": {
           "decision": "Exclude",
-          "replaceExisting": false
+          "replace-existing": false
         },
         "map": {
           "decision": "decision"
         },
-        "recordType": "staged-import-row"
+        "recordType": "core.staged-import-row",
+        "required": [
+          "decision"
+        ]
       },
       "success": {
         "en": "Row excluded from commit.",
@@ -80,7 +83,10 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "staged-import-row"
+        "recordType": "core.staged-import-row",
+        "required": [
+          "decision"
+        ]
       },
       "success": {
         "en": "Row included for commit.",
@@ -95,12 +101,15 @@
       "parameters": {
         "defaults": {
           "decision": "Include",
-          "replaceExisting": true
+          "replace-existing": true
         },
         "map": {
           "decision": "decision"
         },
-        "recordType": "staged-import-row"
+        "recordType": "core.staged-import-row",
+        "required": [
+          "decision"
+        ]
       },
       "permission": "EquipmentFunctionalLocationAssignment.Approve",
       "success": {
@@ -243,32 +252,48 @@
       "key": "efla-batches",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "committedAt": "committed-at",
+          "committedBy": "committed-by",
+          "committedRows": "committed-rows",
+          "conflictRows": "conflict-rows",
+          "createdAtUtc": "created-at",
+          "createdBy": "created-by",
+          "createdRows": "created-rows",
+          "duplicateRows": "duplicate-rows",
+          "fileName": "file-name",
+          "invalidRows": "invalid-rows",
+          "mappingVersion": "mapping-version",
+          "totalRows": "total-rows",
+          "unresolvedRows": "unresolved-rows",
+          "validRows": "valid-rows"
+        },
         "fields": [
-          "mappingVersion",
-          "fileName",
+          "mapping-version",
+          "file-name",
           "status",
-          "totalRows",
-          "validRows",
-          "invalidRows",
-          "duplicateRows",
-          "conflictRows",
-          "unresolvedRows",
-          "committedRows",
-          "createdRows",
-          "committedBy",
-          "committedAt",
-          "createdBy",
-          "createdAtUtc"
+          "total-rows",
+          "valid-rows",
+          "invalid-rows",
+          "duplicate-rows",
+          "conflict-rows",
+          "unresolved-rows",
+          "committed-rows",
+          "created-rows",
+          "committed-by",
+          "committed-at",
+          "created-by",
+          "created-at"
         ],
-        "recordType": "staged-import-batch",
+        "recordType": "core.staged-import-batch",
         "search": [
-          "fileName"
+          "file-name"
         ],
         "sort": [
-          "-createdAtUtc"
+          "-created-at"
         ],
         "where": {
-          "profileKey": "efla-stage"
+          "profile-key": "efla-stage"
         }
       },
       "provider": "record",
@@ -283,18 +308,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -323,18 +347,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -363,18 +386,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -403,18 +425,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -445,18 +466,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -481,7 +501,6 @@
           "multiple": false,
           "name": "rows",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -507,7 +526,6 @@
           "multiple": false,
           "name": "status",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -539,18 +557,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -575,7 +592,6 @@
           "multiple": false,
           "name": "rows",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -601,7 +617,6 @@
           "multiple": false,
           "name": "status",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -641,7 +656,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -681,7 +695,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -709,10 +722,14 @@
       "layout": "detail-page",
       "partOrder": [
         "new",
-        "batches"
+        "batches",
+        "batches.table"
       ],
       "parts": {
         "batches": {
+          "component": "def:efla-batches"
+        },
+        "batches.table": {
           "columnOrder": [
             "fileName",
             "createdAtUtc",
@@ -730,6 +747,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Review",
@@ -941,39 +959,10 @@
         }
       },
       "permission": "EquipmentFunctionalLocationAssignment.View",
-      "route": "efla",
       "title": {
         "en": "Equipment functional location assignment",
         "fa": "تخصیص مکان عملیاتی به تجهیز"
       }
-    },
-    "redirect /EquipmentFunctionalLocationAssignment": {
-      "declared": "/p/efla",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/efla",
-      "kind": "redirect",
-      "sample": "/EquipmentFunctionalLocationAssignment"
-    },
-    "redirect /EquipmentFunctionalLocationAssignment/Index": {
-      "declared": "/p/efla",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/efla",
-      "kind": "redirect",
-      "sample": "/EquipmentFunctionalLocationAssignment/Index"
-    },
-    "redirect /EquipmentFunctionalLocationAssignment/Upload": {
-      "declared": "/p/efla",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/efla",
-      "kind": "redirect",
-      "sample": "/EquipmentFunctionalLocationAssignment/Upload"
-    },
-    "redirect /efla": {
-      "declared": "/p/efla",
-      "definition": "efla",
-      "goesTo": "/p/efla",
-      "kind": "redirect",
-      "sample": "/efla"
     }
   },
   "appliers": {},
@@ -988,6 +977,9 @@
       "efla-row-replace",
       "efla-stage",
       "efla-template"
+    ],
+    "component": [
+      "efla-batches"
     ],
     "data-source": [
       "efla-batches"
@@ -1279,7 +1271,8 @@
       "menu": {},
       "shows": {
         "/p/efla": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "open": true
           },
           "new": true
@@ -1728,7 +1721,8 @@
       "menu": {},
       "shows": {
         "/p/efla": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "open": true
           },
           "new": true
@@ -2336,7 +2330,8 @@
       "menu": {},
       "shows": {
         "/p/efla": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "open": true
           },
           "new": true
@@ -2361,7 +2356,8 @@
       "menu": {},
       "shows": {
         "/p/efla": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "open": true
           },
           "new": true

@@ -8,9 +8,8 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>The central engine of the authorization decisions. AuthorizeForRolesAsync must repeat HasPermissionAsync and HasActionAsync exactly
-/// (AccessControlParityTests), as both hand over to it; so DecideAsync (roles only) has no scope and no segregation of duties: those stand only in
-/// AuthorizeAsync, which knows the user.
+/// <summary>The central engine of the authorization decisions. AuthorizeForRolesAsync knows the roles only, so it has no scope and
+/// no segregation of duties: those stand only in AuthorizeAsync, which knows the user.
 /// Security: the bypass of SystemAdmin does not count for ExecutionGate.EmergencyOverride, on both ways; a break-glass right is never implicit.</summary>
 public class AccessControlService : IAccessControlService
 {
@@ -72,14 +71,10 @@ public class AccessControlService : IAccessControlService
 
     private record RoleGrant(int RoleId, string RoleName, string ScopeType, string? ScopeValue);
 
-    /// <summary>
-    /// اقداماتی که «بای‌پس سراسری SystemAdmin» شامل آن‌ها نمی‌شود و حتی SystemAdmin هم باید
-    /// RolePermissionGrant صریح (و قابل‌ممیزی) برای آن داشته باشد؛ در مسیر کاربر-آگاه، SoD هم
-    /// روی آن اعمال می‌شود. (۱) Break-Glass موجود: ExecutionGate.EmergencyOverride. (۲) تاییدیه‌های مستقل چرخه‌ی تدارکات که SystemAdmin نباید بی‌صدا جای
-    /// تاییدکننده‌ی مستقل را بگیرد: ProcurementPackage / Tender / PurchaseOrder / Contracts با
-    /// Approve. هیچ Grant برای SystemAdmin Seed نمی‌شود (Fail-Closed)؛ دسترسی اضطراری فقط با
-    /// Grant صریح و ثبت‌شده توسط مدیر دارای اختیار ممکن است.
-    /// </summary>
+    /// <summary>اقداماتی که «بای‌پس سراسری SystemAdmin» شامل آن‌ها نمی‌شود و حتی SystemAdmin هم باید RolePermissionGrant صریح (و قابل‌ممیزی) برای آن داشته
+    /// باشد؛ در مسیر کاربر-آگاه، SoD هم روی آن اعمال می‌شود. (۱) Break-Glass موجود: ExecutionGate.EmergencyOverride. (۲) تاییدیه‌های مستقل چرخه‌ی تدارکات که
+    /// SystemAdmin نباید بی‌صدا جای تاییدکننده‌ی مستقل را بگیرد: ProcurementPackage / Tender / PurchaseOrder / Contracts با Approve. هیچ Grant برای
+    /// SystemAdmin Seed نمی‌شود (Fail-Closed)؛ دسترسی اضطراری فقط با Grant صریح و ثبت‌شده توسط مدیر دارای اختیار ممکن است.</summary>
     public static bool RequiresExplicitGrant(string resourceName, string actionName)
     {
         if (resourceName == "ExecutionGate" && actionName == "EmergencyOverride") return true;
@@ -91,12 +86,8 @@ public class AccessControlService : IAccessControlService
         "ProcurementPackage", "Tender", "PurchaseOrder", "Contracts"
     };
 
-    /// <summary>
-    /// طبق سند بخش ۱۱ (Scope-Based Access) + بخش ۱۰ (Separation of Duties) - مسیر کامل و
-    /// آگاه از کاربر: نقش (با احترام به Bypass/Break-Glass موجود در DecideAsync)، سپس Scope
-    /// دقیقاً روی همان RoleAssignment که مجوز را داده (نه هر نقشی که کاربر دارد)، سپس SoD روی
-    /// همان ResourceId از تاریخچه‌ی واقعی AuthorizationAuditLog.
-    /// </summary>
+    /// <summary>نقش (با احترام به Bypass/Break-Glass موجود در DecideAsync)، سپس Scope دقیقاً روی همان RoleAssignment که مجوز را داده (نه هر نقشی که کاربر
+    /// دارد)، سپس SoD روی همان ResourceId از تاریخچه‌ی واقعی AuthorizationAuditLog.</summary>
     private async Task<AccessDecision> DecideForUserAsync(
         int userId, string resourceName, string actionName, string? resourceId, IDictionary<string, string>? context)
     {
@@ -127,8 +118,7 @@ public class AccessControlService : IAccessControlService
 
         var qualifyingGrants = grants.Where(g => grantedRoleIds.Contains(g.RoleId)).ToList();
 
-        // طبق بخش ۱۱ سند: نقش سراسری (Global - مثلاً از AspNetUserRoles مستقیم) همیشه عبور
-        // می‌کند؛ نقش Scope‌دار فقط وقتی که مقدار Scope درخواست با ScopeValue تخصیص یکی باشد
+        // a global role always passes; a scoped one only when the scope asked for is its own
         var scopeMatch = qualifyingGrants.FirstOrDefault(g =>
             g.ScopeType == "Global" ||
             (context != null && context.TryGetValue(g.ScopeType, out var ctxVal)
@@ -136,41 +126,48 @@ public class AccessControlService : IAccessControlService
 
         if (scopeMatch == null)
             return AccessDecision.Deny(AccessDecisionReason.DeniedByScope,
-                T($"نقش‌های کاربر مجوز «{permission.Name}» را فقط در محدوده‌ی خاصی دارند که با درخواست فعلی مطابقت ندارد.", $"The roles of the user have the permission \"{permission.Name}\" only in a scope that does not match this request."));
+                T($"نقش‌های کاربر مجوز «{permission.Name}» را فقط در محدوده‌ی خاصی دارند که با درخواست فعلی مطابقت ندارد.",
+                    $"The roles of the user have the permission \"{permission.Name}\" only in a scope that does not match this request."));
 
-        // طبق بخش ۱۰ سند (Separation of Duties): آیا همین کاربر قبلاً یک Action متعارض را روی
-        // همین دقیقاً رکورد انجام داده؟ فقط وقتی ResourceId مشخص باشد قابل‌بررسی است
-        if (!string.IsNullOrWhiteSpace(resourceId))
-        {
-            var conflictingPolicies = await _context.SoDPolicies
-                .Include(p => p.PermissionA)
-                .Include(p => p.PermissionB)
-                .Where(p => p.IsActive &&
-                    (p.PermissionAId == permission.PermissionId || p.PermissionBId == permission.PermissionId))
-                .ToListAsync();
-
-            foreach (var policy in conflictingPolicies)
-            {
-                var pairedPermission = policy.PermissionAId == permission.PermissionId ? policy.PermissionB : policy.PermissionA;
-                if (pairedPermission == null) continue;
-
-                var priorAllow = await _context.AuthorizationAuditLogs.AnyAsync(a =>
-                    a.UserId == userId &&
-                    a.ResourceId == resourceId &&
-                    a.ResourceName == pairedPermission.ResourceName &&
-                    a.ActionName == pairedPermission.ActionName &&
-                    a.Decision == nameof(AccessDecisionReason.Allow));
-
-                if (priorAllow)
-                    return AccessDecision.Deny(AccessDecisionReason.DeniedBySoD,
-                        T($"طبق سیاست تفکیک وظایف، کاربری که «{pairedPermission.Name}» را روی این رکورد انجام داده ", $"Under the separation-of-duties policy a user who did \"{pairedPermission.Name}\" on this record ")
-                        + T($"نمی‌تواند «{permission.Name}» را هم روی همان رکورد انجام دهد.", $"may not also do \"{permission.Name}\" on it."));
-            }
-        }
+        if (!string.IsNullOrWhiteSpace(resourceId) && await DutyConflictAsync(userId, permission, resourceId) is { } conflict) return conflict;
 
         return AccessDecision.Allow(scopeMatch.RoleName,
-            T($"از طریق نقش «{scopeMatch.RoleName}» (محدوده: {scopeMatch.ScopeType})", $"Through the role \"{scopeMatch.RoleName}\" (scope: {scopeMatch.ScopeType})"),
+            T($"از طریق نقش «{scopeMatch.RoleName}» (محدوده: {scopeMatch.ScopeType})",
+                $"Through the role \"{scopeMatch.RoleName}\" (scope: {scopeMatch.ScopeType})"),
             scopeMatch.ScopeType, scopeMatch.ScopeValue);
+    }
+
+    /// <summary>آیا همین کاربر قبلاً یک Action متعارض را روی همین دقیقاً رکورد انجام داده؟ فقط وقتی ResourceId مشخص باشد قابل‌بررسی است. The refusal, or null
+    /// when there is no conflict.</summary>
+    private async Task<AccessDecision?> DutyConflictAsync(int userId, Permission permission, string resourceId)
+    {
+        var conflictingPolicies = await _context.SoDPolicies
+            .Include(p => p.PermissionA)
+            .Include(p => p.PermissionB)
+            .Where(p => p.IsActive &&
+                (p.PermissionAId == permission.PermissionId || p.PermissionBId == permission.PermissionId))
+            .ToListAsync();
+
+        foreach (var policy in conflictingPolicies)
+        {
+            var pairedPermission = policy.PermissionAId == permission.PermissionId ? policy.PermissionB : policy.PermissionA;
+            if (pairedPermission == null) continue;
+
+            var priorAllow = await _context.AuthorizationAuditLogs.AnyAsync(a =>
+                a.UserId == userId &&
+                a.ResourceId == resourceId &&
+                a.ResourceName == pairedPermission.ResourceName &&
+                a.ActionName == pairedPermission.ActionName &&
+                a.Decision == nameof(AccessDecisionReason.Allow));
+
+            if (priorAllow)
+                return AccessDecision.Deny(AccessDecisionReason.DeniedBySoD,
+                    T($"طبق سیاست تفکیک وظایف، کاربری که «{pairedPermission.Name}» را روی این رکورد انجام داده ",
+                        $"Under the separation-of-duties policy a user who did \"{pairedPermission.Name}\" on this record ")
+                    + T($"نمی‌تواند «{permission.Name}» را هم روی همان رکورد انجام دهد.", $"may not also do \"{permission.Name}\" on it."));
+        }
+
+        return null;
     }
 
     private async Task<List<RoleGrant>> ResolveUserRoleGrantsAsync(int userId)
@@ -197,14 +194,13 @@ public class AccessControlService : IAccessControlService
 
     private async Task<AccessDecision> DecideAsync(List<string> roleNames, string resourceName, string actionName)
     {
-        // طبق بند ۱۲ سند PEMS-SEC-PERMIT-AUTH-001: یک نقش SystemAdmin عادی نباید به‌طور خودکار
-        // اختیار Break-Glass داشته باشد - حتی SystemAdmin باید یک RolePermissionGrant صریح داشته باشد
+        // یک نقش SystemAdmin عادی نباید به‌طور خودکار اختیار Break-Glass داشته باشد - حتی SystemAdmin باید یک RolePermissionGrant صریح داشته باشد
         if (Bypasses(roleNames, resourceName, actionName)) return ByAdministrator();
         var permission = await _context.Permissions.FirstOrDefaultAsync(p => p.ResourceName == resourceName && p.ActionName == actionName && p.IsActive);
         return permission is null ? Undefined(resourceName, actionName) : (await AuthorizeForRolesAsync(roleNames, [permission]))[0];
     }
 
-    /// <summary>SCRUM-1429: the decision on many permissions at once, in the order given, with two reads for all of them.</summary>
+    /// <summary>The decision on many permissions at once, in the order given, with two reads for all of them.</summary>
     public async Task<IReadOnlyList<AccessDecision>> AuthorizeForRolesAsync(IReadOnlyCollection<string> roles, IReadOnlyCollection<Permission> permissions)
     {
         var known = await _context.Roles.Where(r => r.Name != null && roles.Contains(r.Name)).Select(r => new { r.Id, Name = r.Name! }).ToListAsync();

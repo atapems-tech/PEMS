@@ -4,26 +4,31 @@
       "key": "cal-employee-options",
       "kind": "data-source",
       "parameters": {
-        "entity": "Employee",
+        "as": {
+          "employeeId": "id",
+          "firstName": "first-name",
+          "lastName": "last-name"
+        },
         "fields": [
-          "FirstName",
-          "LastName"
+          "first-name",
+          "last-name"
         ],
         "labels": [
           {
             "name": "fullName",
-            "template": "{FirstName} {LastName}"
+            "template": "{first-name} {last-name}"
           }
         ],
+        "recordType": "organization.employee",
         "sort": [
-          "FirstName",
-          "LastName"
+          "first-name",
+          "last-name"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -31,18 +36,21 @@
       "key": "cal-team-options",
       "kind": "data-source",
       "parameters": {
-        "entity": "Team",
+        "as": {
+          "teamId": "id"
+        },
         "fields": [
-          "Name"
+          "name"
         ],
+        "recordType": "organization.team",
         "sort": [
-          "Name"
+          "name"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     }
@@ -61,9 +69,106 @@
   "group": "platform/cal",
   "menus": {},
   "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
     "ContractManager": {
       "may": {
-        "/d/cal-employee-options": true
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
       },
       "menu": {},
       "shows": {}
@@ -78,7 +183,8 @@
     },
     "DocumentController": {
       "may": {
-        "/d/cal-employee-options": true
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
       },
       "menu": {},
       "shows": {}
@@ -92,6 +198,158 @@
       "shows": {}
     },
     "EngineeringSupervisor": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
       "may": {
         "/d/cal-employee-options": true,
         "/d/cal-team-options": true
@@ -155,6 +413,22 @@
       "menu": {},
       "shows": {}
     },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
     "OPS.IssueAuthority": {
       "may": {
         "/d/cal-employee-options": true,
@@ -165,14 +439,264 @@
     },
     "PRC.Buyer": {
       "may": {
-        "/d/cal-employee-options": true
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
       },
       "menu": {},
       "shows": {}
     },
     "QAManager": {
       "may": {
-        "/d/cal-employee-options": true
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
       },
       "menu": {},
       "shows": {}
@@ -195,7 +719,16 @@
     },
     "WH.Manager": {
       "may": {
-        "/d/cal-employee-options": true
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
       },
       "menu": {},
       "shows": {}

@@ -121,6 +121,20 @@
         ]
       }
     },
+    "sources": {
+      "designer-slug-items": {
+        "title": { "en": "Designer: items of a slug list", "fa": "طراح: اقلام یک فهرست شناسه‌دار" },
+        "description": {
+          "en": "The fields or choices of a model draft (otherwise the published model) as designer rows: GET /d/designer-slug-items?f.ref=eq:core:model:m.x&f.list=eq:fields (f.item: the field of choices).",
+          "fa": "فیلدها یا گزینه‌های پیش‌نویس یک مدل (وگرنه مدل منتشرشده) به‌صورت ردیف‌های طراح: GET /d/designer-slug-items?f.ref=eq:core:model:m.x&f.list=eq:fields (f.item: فیلدِ گزینه‌ها)."
+        },
+        "permission": "Definitions.View",
+        "provider": "operation",
+        "model": "Designer",
+        "action": "SlugItems",
+        "args": { "reference": "param:ref", "list": "param:list", "item": "param:item" }
+      }
+    },
     "actions": {
       "designer-save-model-choice": {
         "title": { "en": "Save a choice of a field", "fa": "ذخیره‌ی گزینه‌ی فیلد" },

@@ -45,18 +45,12 @@ public sealed class HelpShippedTests
     }
 
     [Fact]
-    public void The_help_module_holds_its_administration_menu_entry_and_its_old_addresses()
+    public void The_help_module_holds_its_administration_menu_entry()
     {
         var item = ShippedDefinitions.ContainerPayload("model", "help.article")["menu"]!;   // the link shows to who may read the rows of its page
         Assert.Equal(("admin.help", "admin.sub.access"), ((string)item["key"]!, (string)item["in"]!));
         Assert.Equal("help-admin", item["page"]!.GetValue<string>());
         Assert.Equal("help.article.write", ShippedDefinitions.Payload("data-source", "help-articles-rows")["permission"]!.GetValue<string>());
-
-        var routes = ShippedDefinitions.Payload("route", "help-old-addresses")["routes"]!.AsArray().Select(r => r!["pattern"]!.GetValue<string>()).ToList();
-        Assert.Equal(new[] { "Admin/Help/{*rest}", "Admin/Help/History/{*rest}", "Admin/Help/StandardMatrix/{*rest}", "Help/Article", "Help/Article/{code}", "Help/Category/{id}" }, routes);
-        var core = ShippedDefinitions.Payload("route", "legacy-redirects").ToJsonString();
-        Assert.DoesNotContain("\"Help/Article\"", core);
-        Assert.DoesNotContain("Admin/Help/", core);
     }
 
     [Fact]

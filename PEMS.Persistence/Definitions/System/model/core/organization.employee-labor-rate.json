@@ -14,21 +14,12 @@
       "adopt": {
         "entity": "EmployeeLaborRate",
         "table": { "name": "EmployeeLaborRates", "key": "EmployeeLaborRateId" },
-        "same": ["employee", "rate-type", "rate", "currency", "effective-from", "effective-to"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model",
-        "required": true,
-        "mustExist": { "message": { "fa": "کارمند یافت نشد.", "en": "Employee not found." } }
-      },
+      { "slug": "employee", "use": "organization.employee" },
       {
         "slug": "rate-type",
         "type": "choice",
@@ -45,7 +36,6 @@
       { "slug": "effective-from", "type": "date", "title": { "fa": "از تاریخ", "en": "Effective from" }, "required": true },
       { "slug": "effective-to", "type": "date", "title": { "fa": "تا تاریخ", "en": "Effective to" } }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] } },
     "list": {
       "employee-labor-rates": {
         "title": { "en": "Employee labor rates", "fa": "نرخ دستمزد کارمند" },
@@ -61,14 +51,13 @@
         "width": 120,
         "args": { "id": "rates", "idField": "effectiveFrom" },
         "rows": {
-          "fields": ["rate-type", "rate", "currency", "effective-from", "effective-to"],
+          "fields": ["rateType", "rate", "currency", "effective-from", "effective-to"],
           "where": { "employee": "param:id" },
           "sort": ["-effective-from"],
           "computed": [
             { "name": "effectiveFrom", "expression": "row['effective-from'] == null ? '' : left(text(row['effective-from']), 10)" },
             { "name": "effectiveTo", "expression": "row['effective-to'] == null ? '' : left(text(row['effective-to']), 10)" }
-          ],
-          "as": { "rateType": "rate-type" }
+          ]
         }
       }
     },
@@ -86,32 +75,21 @@
               "as": "closed",
               "handler": "record.update-where",
               "where": { "employee": "param:employeeId", "rate-type": "param:rateType", "is-active": true, "effective-to": null },
-              "set": { "effective-to": "addDays(values.effectiveFrom, -1)" },
-              "values": { "employeeId": "field:employeeId", "rateType": "field:rateType", "effectiveFrom": "field:effectiveFrom" }
+              "set": { "effective-to": "addDays(values.effectiveFrom, -1)" }
             },
             {
               "as": "rate",
               "handler": "record.create",
               "writes": ["employee", "rate-type", "rate", "currency", "effective-from"],
-              "parameters": {
-                "deny": [
-                  {
-                    "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                    "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                  },
-                  { "when": "number(values.rate) < 0", "message": { "fa": "نرخ نمی‌تواند منفی باشد.", "en": "The rate cannot be negative." } }
-                ]
-              }
+              "deny": [
+                { "use": "organization.not-an-engineering-manager" },
+                { "when": "number(values.rate) < 0", "message": { "fa": "نرخ نمی‌تواند منفی باشد.", "en": "The rate cannot be negative." } }
+              ]
             }
           ]
         },
         "fields": [
-          {
-            "field": "employee",
-            "label": { "en": "Employee id", "fa": "شناسه کارمند" },
-            "kind": "number",
-            "messages": { "required": { "en": "Employee id is required.", "fa": "شناسه کارمند الزامی است." } }
-          },
+          { "use": "organization.employee-of-the-form", "messages": { "required": { "en": "Employee id is required.", "fa": "شناسه کارمند الزامی است." } } },
           { "field": "rate-type" },
           { "field": "rate", "messages": { "required": { "en": "Rate is required.", "fa": "نرخ الزامی است." } } },
           {

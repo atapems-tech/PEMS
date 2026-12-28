@@ -15,7 +15,6 @@
       "adopt": {
         "entity": "Crew",
         "table": { "name": "Crews", "key": "CrewId" },
-        "same": ["code", "name", "work-order"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -27,8 +26,8 @@
         "slug": "work-order",
         "type": "lookup",
         "title": { "en": "Work order", "fa": "دستورکار" },
-        "target": "entity:WorkOrder",
-        "targetLabel": "WorkOrderNumber",
+        "target": "work.work-order",
+        "targetLabel": "work-order-number",
         "labelWith": "model",
         "mustExist": { "message": { "en": "The chosen work order was not found.", "fa": "Work Order انتخاب‌شده یافت نشد." } }
       }
@@ -36,8 +35,8 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A crew with the code \"{code}\" already exists.", "fa": "Crew با کد «{code}» قبلاً وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Crew.View" }, { "permission": "Crew.Create" }, { "permission": "Crew.Edit" }] }
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Crew.View" }, { "permission": "Crew.Create" }, { "permission": "Crew.Edit" }] },
+      "derived": "none"
     },
     "list": {
       "crew-list": {
@@ -59,7 +58,7 @@
           "fields": ["code", "name", "work-order"],
           "where": { "is-active": true },
           "sort": ["name"],
-          "lookups": { "workOrderNumber": "work-order.WorkOrderNumber" },
+          "lookups": { "workOrderNumber": "work-order.work-order-number" },
           "counts": [
             { "name": "memberCount", "recordType": "organization.crew-member", "parent": "crew", "where": { "is-active": true } },
             {
@@ -67,7 +66,7 @@
               "recordType": "organization.crew-member",
               "parent": "crew",
               "measure": "list",
-              "text": "{employee.FirstName} {employee.LastName} ({role.Name})",
+              "text": "{employee.first-name} {employee.last-name} ({role.name})",
               "separator": ", ",
               "where": { "is-active": true }
             }
@@ -94,7 +93,7 @@
                 "permission": "WorkOrder.View",
                 "parent": "crew",
                 "measure": "list",
-                "text": "{employee.FirstName} {employee.LastName}",
+                "text": "{employee.first-name} {employee.last-name}",
                 "separator": ", ",
                 "where": { "is-active": true }
               }
@@ -125,12 +124,7 @@
             {
               "as": "crew",
               "handler": "record.create",
-              "writes": ["code", "name", "work-order"],
-              "parameters": {
-                "deny": [
-                  { "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام Crew الزامی هستند." } }
-                ]
-              }
+              "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام Crew الزامی هستند." } }]
             },
             {
               "handler": "phase.record",
@@ -165,7 +159,7 @@
     "views": {
       "crews": {
         "title": { "en": "Crews", "fa": "گروه‌های کاری" },
-        "description": { "en": "Crews and their active members (page definition)", "fa": "گروه‌های کاری و اعضای فعال (تعریف صفحه)" },
+        "description": { "en": "Crews and their active members", "fa": "گروه‌های کاری و اعضای فعال" },
         "permission": "Crew.View",
         "layout": "detail-page",
         "parts": {

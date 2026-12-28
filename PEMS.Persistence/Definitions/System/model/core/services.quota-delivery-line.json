@@ -4,19 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "قلم سهمیه‌ی تحویلی", "en": "Quota item delivered" },
-  "description": { "en": "Quota item delivered.", "fa": "قلم سهمیه‌ی تحویلی." },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "quota-delivery-line",
-      "titleField": "note",
-      "legacy": {
-        "recordType": "services-quota-delivery-line",
-        "columns": { "deliveryId": "delivery" },
-        "choices": [{ "column": "itemId", "field": "item", "recordType": "services-quota-item", "value": "code" }],
-        "views": [{ "key": "services-quota-delivery-line", "columns": { "itemName": "item" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "quota-delivery-line", "titleField": "note" },
     "fields": [
       { "slug": "delivery", "type": "lookup", "title": { "fa": "تحویل سهمیه", "en": "Quota delivery" }, "required": true, "target": "services.quota-delivery" },
       {
@@ -39,7 +28,6 @@
       { "slug": "confirmed", "type": "bool", "title": { "fa": "تأیید تحویل‌گیرنده", "en": "Confirmed by the receiver" }, "default": false },
       { "slug": "note", "maxLength": 400 }
     ],
-    "access": { "rights": ["create", "edit"] },
     "form": {
       "services.quota-delivery-line.form": {
         "warnOnLeave": true,
@@ -81,12 +69,6 @@
     },
     "actions": {
       "services.quota-delivery-line.create": { "title": { "fa": "افزودن ردیف: قلم سهمیه‌ی تحویلی", "en": "Add a row: Quota item delivered" }, "description": null, "redirectBack": true },
-      "services.quota-delivery-line.delete": {
-        "title": { "fa": "حذف ردیف: قلم سهمیه‌ی تحویلی", "en": "Delete a row: Quota item delivered" },
-        "description": null,
-        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
-        "redirectBack": true
-      },
       "services.quota-delivery-line.edit": { "title": { "fa": "ویرایش ردیف: قلم سهمیه‌ی تحویلی", "en": "Edit a row: Quota item delivered" }, "description": null, "redirectBack": true }
     }
   }

@@ -77,7 +77,7 @@ public sealed class ReportPagesShippedTests
 
     [Fact]
     public void A_production_target_holds_the_target_only()   // the actual figure and the difference are worked out by report-operations-totals, never stored
-        => Assert.DoesNotContain(typeof(PEMS.Domain.Entities.ProductionTarget).GetProperties().Select(p => p.Name), name => name is "ActualQuantity" or "Variance" or "AchievementPercentage");
+        => Assert.DoesNotContain(typeof(ProductionTarget).GetProperties().Select(p => p.Name), name => name is "ActualQuantity" or "Variance" or "AchievementPercentage");
 
     [Fact]
     public void The_figures_of_the_procurement_chain_follow_the_packages_the_filters_keep()
@@ -85,7 +85,7 @@ public sealed class ReportPagesShippedTests
         foreach (var key in new[] { "requisitions", "quotations", "tenders", "bids", "contracts", "orders", "ntps" })
         {
             var where = Parameters("report-procurement-" + key)["where"]!.ToJsonString();
-            Assert.Contains("core.procurement-package", where);
+            Assert.Contains("supply.procurement-package", where);
             foreach (var asked in new[] { "param:projectId?", "param:disciplineId?", "param:fromDate?", "param:toDate?" }) Assert.Contains(asked, where);
         }
     }

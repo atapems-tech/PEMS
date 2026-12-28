@@ -78,9 +78,8 @@
     },
     "sources": {
       "operation-catalog-grid": {
-        "version": 1,
         "title": { "en": "Operations", "fa": "عملیات‌ها" },
-        "description": { "en": "Operations", "fa": "عملیات‌ها" },
+        "description": { "en": "The operations of the services an action may run", "fa": "عملیات‌هایی از سرویس‌ها که یک کنش می‌تواند اجرا کند" },
         "payload": { "kind": "grid", "provider": "operation-catalog", "permission": "Definitions.View", "parameters": {} }
       }
     }

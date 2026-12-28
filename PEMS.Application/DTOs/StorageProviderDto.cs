@@ -1,10 +1,6 @@
 namespace PEMS.Application.DTOs;
 
-/// <summary>
-/// طبق «PEMS — Enterprise File Storage Management» بند ۱۲: این DTO هرگز رمز عبور را حمل
-/// نمی‌کند - فقط HasPassword (بولین) تا UI بتواند "********" نشان دهد. رمز عبور واقعی هرگز به
-/// مرورگر نمی‌رسد.
-/// </summary>
+/// <summary>رمز عبور واقعی هرگز به مرورگر نمی‌رسد.</summary>
 public class StorageProviderDto
 {
     public int StorageProviderId { get; set; }
@@ -30,10 +26,7 @@ public class StorageProviderDto
     public int ActiveRouteCount { get; set; }
 }
 
-/// <summary>
-/// درخواست ساخت/ویرایش - Password فقط وقتی مقدار دارد تغییر می‌کند (Change Password)؛ خالی
-/// گذاشتن در ویرایش یعنی رمز فعلی دست‌نخورده بماند.
-/// </summary>
+/// <summary>درخواست ساخت/ویرایش - Password فقط وقتی مقدار دارد تغییر می‌کند (Change Password)؛ خالی گذاشتن در ویرایش یعنی رمز فعلی دست‌نخورده بماند.</summary>
 public class StorageProviderUpsertRequest
 {
     public string Name { get; set; } = string.Empty;
@@ -53,10 +46,6 @@ public class StorageProviderUpsertRequest
     public bool IsEnabled { get; set; } = true;
 }
 
-/// <summary>
-/// طبق بند ۱۵ سند: نتیجه‌ی گام‌به‌گام Test Connection - هرگز Stack Trace یا اعتبارنامه به
-/// کاربر نمایش داده نمی‌شود، فقط نتیجه‌ی هر گام.
-/// </summary>
 public class StorageHealthResultDto
 {
     public string OverallStatus { get; set; } = string.Empty; // Online/Offline/AuthenticationFailed/PermissionDenied/Unknown
@@ -95,9 +84,7 @@ public class StorageRouteUpsertRequest
     public int Priority { get; set; }
 }
 
-/// <summary>
-/// خروجی یک عملیات ذخیره‌ی واقعی از طریق IEnterpriseFileStorageService.
-/// </summary>
+/// <summary>خروجی یک عملیات ذخیره‌ی واقعی از طریق IEnterpriseFileStorageService.</summary>
 public class EnterpriseStorageResultDto
 {
     public int StorageProviderId { get; set; }

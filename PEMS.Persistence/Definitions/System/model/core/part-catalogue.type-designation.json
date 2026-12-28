@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueTypeDesignation",
         "table": { "name": "PartCatalogueTypeDesignations", "key": "TypeDesignationId" },
-        "same": ["code", "is-critical", "is-capital", "sort-order"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }

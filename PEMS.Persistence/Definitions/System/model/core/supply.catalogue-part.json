@@ -14,11 +14,16 @@
       "adopt": {
         "entity": "PartCatalogueRequest",
         "table": { "name": "PartCatalogueRequests", "key": "PartCatalogueRequestId" },
-        "same": ["status", "manufacturer-part-number", "supplier-part-number", "old-manufacturer-part-number", "completed-date"],
         "columns": {
           "part-number": "AssignedPartNumber",
           "uom": "UnitOfMeasureId",
-          "description": { "child": "PartCatalogueRequestAttribute", "key": "PartCatalogueRequestId", "where": { "Name": "FREE FORMAT TEXT" }, "column": "Value" }
+          "description": {
+            "child": "PartCatalogueRequestAttribute",
+            "key": "PartCatalogueRequestId",
+            "where": { "Name": "FREE FORMAT TEXT" },
+            "column": "Value",
+            "table": "PartCatalogueRequestAttributes"
+          }
         },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -30,7 +35,7 @@
       { "slug": "supplier-part-number", "title": { "en": "Supplier part number", "fa": "شماره‌ی تأمین‌کننده" } },
       { "slug": "old-manufacturer-part-number", "title": { "en": "Old manufacturer part number", "fa": "شماره‌ی قدیمی سازنده" } },
       { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed", "fa": "تکمیل" } },
-      { "slug": "uom", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
+      { "slug": "uom", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" } }
     ],
     "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] } }

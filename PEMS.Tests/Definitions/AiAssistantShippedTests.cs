@@ -37,6 +37,15 @@ public sealed class AiAssistantShippedTests
         Assert.Equal(false, rows[0]["hasOpenMoc"]);
     }
 
+    [Fact]
+    public void The_page_names_the_number_of_NCRs_the_setting_gives()
+    {
+        Assert.Equal("Equipment that received at least 3 NCRs in the last 180 days.", (string?)Assert.Single(new ShippedRows(Now, new()).Read("ai-insights-ncr-from"))["text"]);
+        var intro = ShippedDefinitions.Payload("page", "ai-insights")["regions"]!["content"]![0]!;
+        Assert.Equal("text", (string?)intro["bindings"]!["record"]!["map"]!["blocks.2.text"]);
+        Assert.StartsWith("Equipment", (string?)intro["inputs"]!["blocks"]![2]!["text"]!["en"], StringComparison.Ordinal);   // the sentence the setting completes
+    }
+
     private static ShippedRows Delays() => new(Now, new()
     {
         ["ai-insights-planned-documents"] =

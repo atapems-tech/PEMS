@@ -58,6 +58,16 @@ public sealed class ComputedColumnsInDatabaseTests
         Assert.Null(await columns.OfAsync("title"));    // a field is no added column
     }
 
+    [Fact]
+    public async Task A_text_names_a_column_of_its_row_and_is_worked_out_for_the_rows_read()
+    {
+        const string late = """[ { "name": "note", "expression": "row.status", "texts": { "Late": { "en": "{days} days late, {nothing}", "fa": "{days} روز دیر" } } } ]""";
+        var rows = new List<Dictionary<string, object?>> { new() { ["status"] = "Late", ["days"] = 3 }, new() { ["status"] = "{days}", ["days"] = 1 } };
+        RecordReadColumns.FillComputed(rows, (JsonArray)JsonNode.Parse(late)!, new Dictionary<string, object?>(), [], Now, "en");
+        Assert.Equal(["3 days late, {nothing}", "{days}"], rows.Select(r => r["note"]));
+        Assert.Null(await Columns(late).OfAsync("note"));      // no database value: sorted and filtered over the rows read
+    }
+
     [Theory]
     [InlineData("eng-docs-list", new[] { "statusText", "delayDays", "frozenText" })]
     [InlineData("document-register-list", new[] { "statusText", "delayDays", "disciplineText" })]
@@ -66,7 +76,7 @@ public sealed class ComputedColumnsInDatabaseTests
         var parameters = ShippedDefinitions.Load("data-source", source)["payload"]!["parameters"]!;
         var columns = new RecordComputedSql(new Dictionary<string, string?> { ["computed"] = parameters["computed"]!.ToJsonString() }, "fa", name => Task.FromResult<(string, SqlKind)?>(name switch
         {
-            "planned-date" or "actual-date" => RecordComputedSql.Field(new RecordField(name, "date", null, false, 18, 2, false, false, null, null, null, null, null, null), "[" + name + "]"),
+            "planned-date" or "actual-date" => RecordComputedSql.Field(new RecordField(name, "date"), "[" + name + "]"),
             "frozen" => ("[frozen]", SqlKind.YesNo), "status" or "disciplineName" => ("[" + name + "]", SqlKind.Text), _ => null,
         }), _ => Task.FromResult(new ExpressionContext(new Dictionary<string, object?>(), Now)));
         foreach (var name in names) Assert.NotNull(await columns.OfAsync(name));

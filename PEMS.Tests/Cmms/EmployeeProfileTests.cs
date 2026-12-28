@@ -4,15 +4,7 @@ using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Cmms;
 
-/// <summary>
-/// طبق «Employee Details — Stitch UI Redesign»: تست‌های متمرکز روی دو تغییر واقعی این فاز -
-/// (۱) چهار فیلد افزایشی جدید Employee به‌درستی ذخیره/بازیابی می‌شوند و مقدار NULL را هم
-/// درست پشتیبانی می‌کنند، (۲) کوئری اشتقاق «مدیر» (از طریق عضویت فعال تیم و سرپرست آن) دقیقاً
-/// همان شکلی که در EmployeeController.Details استفاده شده را برمی‌گرداند. EmployeeController
-/// خودش به UserManager/RoleManager (ASP.NET Identity) وابسته است که این پروژه‌ی تست زیرساخت
-/// Mock کردنش را ندارد - بنابراین این تست‌ها مستقیماً روی DbContext/Query واقعی، بدون فراخوانی
-/// خودِ Action، رفتار را تایید می‌کنند.
-/// </summary>
+/// <summary>چهار فیلد افزایشی پروفایل کارمند به‌درستی ذخیره و بازیابی می‌شوند و برای کارمند قبلی NULL می‌مانند.</summary>
 public class EmployeeProfileTests
 {
     private static PEMS.Persistence.Context.PEMSDbContext CreateContext(string dbName) =>
@@ -81,79 +73,5 @@ public class EmployeeProfileTests
         Assert.Null(reloaded.Location);
         Assert.Null(reloaded.Shift);
         Assert.Null(reloaded.HomeAddress);
-    }
-
-    [Fact]
-    public async Task ManagerDerivation_ActiveTeamMembership_ResolvesTeamSupervisor()
-    {
-        // همان شکل کوئری‌ای که EmployeeController.Details برای صفحه‌ی Details استفاده می‌کند:
-        // TeamMember فعال -> Team -> SupervisorEmployee
-        var ctx = CreateContext(nameof(ManagerDerivation_ActiveTeamMembership_ResolvesTeamSupervisor));
-        var (dept, disc) = await SeedOrgAsync(ctx);
-
-        var supervisor = new Employee { FirstName = "Sarah", LastName = "Jenkins", DepartmentId = dept.DepartmentId, DisciplineId = disc.DisciplineId };
-        var employee = new Employee { FirstName = "Marcus", LastName = "Thorne", DepartmentId = dept.DepartmentId, DisciplineId = disc.DisciplineId };
-        ctx.Employees.AddRange(supervisor, employee);
-        await ctx.SaveChangesAsync();
-
-        var group = new MaintenanceGroup { Code = "MG1", Name = "Mechanical Group", DisciplineId = disc.DisciplineId };
-        ctx.MaintenanceGroups.Add(group);
-        await ctx.SaveChangesAsync();
-
-        var team = new Team { Code = "T1", Name = "Line 1 Crew", MaintenanceGroupId = group.MaintenanceGroupId, SupervisorEmployeeId = supervisor.EmployeeId };
-        ctx.Teams.Add(team);
-        await ctx.SaveChangesAsync();
-
-        var role = new MaintenanceRole { Name = "Technician", DisciplineId = disc.DisciplineId };
-        ctx.MaintenanceRoles.Add(role);
-        await ctx.SaveChangesAsync();
-
-        ctx.TeamMembers.Add(new TeamMember
-        {
-            TeamId = team.TeamId,
-            EmployeeId = employee.EmployeeId,
-            RoleId = role.MaintenanceRoleId,
-            IsActive = true
-        });
-        await ctx.SaveChangesAsync();
-
-        var teamHistory = await ctx.TeamMembers
-            .Include(x => x.Team!).ThenInclude(t => t.SupervisorEmployee)
-            .Include(x => x.Role)
-            .Where(x => x.EmployeeId == employee.EmployeeId)
-            .OrderByDescending(x => x.JoinedDate)
-            .ToListAsync();
-
-        var currentMembership = teamHistory.FirstOrDefault(x => x.IsActive);
-        var manager = currentMembership?.Team?.SupervisorEmployee;
-
-        Assert.NotNull(manager);
-        Assert.Equal(supervisor.EmployeeId, manager!.EmployeeId);
-        Assert.Equal("Sarah", manager.FirstName);
-    }
-
-    [Fact]
-    public async Task ManagerDerivation_NoActiveTeamMembership_ResolvesToNull()
-    {
-        // طبق رول «عدم Fabrication»: وقتی هیچ عضویت فعالی نیست، مدیر باید NULL باشد - نه یک
-        // مقدار پیش‌فرض ساختگی
-        var ctx = CreateContext(nameof(ManagerDerivation_NoActiveTeamMembership_ResolvesToNull));
-        var (dept, disc) = await SeedOrgAsync(ctx);
-
-        var employee = new Employee { FirstName = "Marcus", LastName = "Thorne", DepartmentId = dept.DepartmentId, DisciplineId = disc.DisciplineId };
-        ctx.Employees.Add(employee);
-        await ctx.SaveChangesAsync();
-
-        var teamHistory = await ctx.TeamMembers
-            .Include(x => x.Team!).ThenInclude(t => t.SupervisorEmployee)
-            .Include(x => x.Role)
-            .Where(x => x.EmployeeId == employee.EmployeeId)
-            .OrderByDescending(x => x.JoinedDate)
-            .ToListAsync();
-
-        var currentMembership = teamHistory.FirstOrDefault(x => x.IsActive);
-        var manager = currentMembership?.Team?.SupervisorEmployee;
-
-        Assert.Null(manager);
     }
 }

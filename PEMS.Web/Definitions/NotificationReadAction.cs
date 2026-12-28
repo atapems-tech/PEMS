@@ -7,32 +7,26 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1082: <c>notification.read</c> (a step): the reader's own unread notifications about one record become read, as when the reader opens the record itself.
-/// <c>{ "handler": "notification.read", "parameters": { "relatedType": "Letter" }, "values": { "id": "field:id" } }</c>. It touches only notifications of the signed-in user, so it has no right of its own.
-/// SCRUM-1080: <c>relatedType</c> may be a list of kinds; <c>"resolve": true</c> marks the notifications as done instead, those of the user of the employee in the value <c>employee</c> (a step after the
-/// work they ask for was written; without the value, those of the signed-in user).
-/// </summary>
+/// <summary><c>notification.read</c> (a step): the reader's own unread notifications about one record become read, as when the reader opens the record itself.
+/// It touches only notifications of the signed-in user, so it has no right of its own.</summary>
 public sealed class NotificationReadAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "notification.read";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:notification.read");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        errors.Expect(parameters?["resolve"], IsYesNo, "/resolve", "resolve is true or false.");
-        if (Kinds(parameters) is not { Count: > 0 and <= 5 } kinds || kinds.Any(k => k.Length is 0 or > 100)) errors.Required("/relatedType", "relatedType is the kind of record the notifications are about, as the notification effect writes it.");
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of notification.read");
+        if (Kinds(parameters) is not { Count: > 0 and <= 5 } kinds || kinds.Any(k => k.Length is 0 or > 100))
+            errors.Required("/relatedType", "relatedType is the kind of record the notifications are about, as the notification effect writes it.");
     }
 
-    /// <summary>The kinds of <c>relatedType</c>: one text, or a list.</summary>
     public static List<string> Kinds(JsonObject? parameters)
         => Str(parameters?["relatedType"]) is { } one ? [one] : parameters?["relatedType"] is JsonArray list ? EntityJson.Names(list).ToList() : [];
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         if (invocation.UserName is not { } userName || Kinds(invocation.Parameters) is not { Count: > 0 } kinds
-            || !int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id)) return ActionOutcome.Done();
+            || !int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture,
+                out var id)) return ActionOutcome.Done();
         using var scope = ActionScope.Open(scopes);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var resolve = On(invocation.Parameters?["resolve"]);

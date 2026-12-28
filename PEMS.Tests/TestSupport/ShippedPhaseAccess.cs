@@ -22,5 +22,5 @@ public static class ShippedPhaseAccess
 
     /// <summary>The service over a test database; <paramref name="positions"/> says where a record stands in its flow (<see cref="InMemoryFlowBook"/>), without it the stored status decides.</summary>
     public static IRecordPhaseAccess Over(PEMSDbContext db, IAccessControlService access, IRecordFlowPosition? positions = null)
-        => new RecordPhaseAccessService(db, access, new RecordTypeRegistry(Store()), EntityCatalog.Default(), positions);
+        => new RecordPhaseAccessService(db, access, new RecordTypeRegistry(Store()), positions);
 }

@@ -1,18 +1,24 @@
-// PEMS.UI Jalali date field (SCRUM-225, #206). Starts the vendored picker (lib/jalalidatepicker, MIT) on the inputs the pems-date tag helper rendered for a Jalali page:
-//   <input data-jdp data-jdp-target-value-input="#x-iso" data-jdp-target-value-type="gregorian" value="1403/12/30"> + <input type="hidden" id="x-iso" name="due" value="2025-03-20" data-pems-date-iso>
-// The visible text is Jalali, the posted value is the Gregorian ISO date in the hidden input. Two ways write it: the picker (when a day is chosen) and this script (when a date is typed:
-// Persian, Arabic or Latin digits, separators / - . or space; an impossible date such as 1404/12/30 marks the field invalid and leaves the hidden value empty).
-// Conversion uses the browser's own Persian calendar (Intl, ICU), checked against .NET PersianCalendar for the years 1300 to 1500 (PEMS.Tests JalaliDateTests); no calendar code of our own.
-// Safe fallback: if the library did not load or fails to start, every such pair becomes the native date input again (same name, ISO value), so a date can always be entered.
-// Texts are inputs: <body data-pems-date-invalid="..."> (the layout). Vanilla, offline, no inline handlers.
-// SCRUM-543 date and time: <input data-jdp data-pems-date-time data-pems-date-target="#x-iso" value="1403/12/30 14:30"> + hidden "2025-03-20T14:30". This script writes
-// the hidden value (the picker does not get a target for these), the picker shows its time panel only for them (the date-only fields get data-jdp-only-date at start),
-// and the fallback is the native datetime-local input. PemsDate.value(el) / PemsDate.setValue(el, iso) read and write the ISO value of any pems-date field for other scripts.
+// PEMS.UI Jalali date field (SCRUM-225, #206). Starts the vendored picker (lib/jalalidatepicker, MIT) on the inputs the pems-date tag helper rendered
+// for a Jalali page:
+//   <input data-jdp data-jdp-target-value-input="#x-iso" data-jdp-target-value-type="gregorian" value="1403/12/30"> + <input type="hidden" id="x-iso"
+//   name="due" value="2025-03-20" data-pems-date-iso>
+// The visible text is Jalali, the posted value is the Gregorian ISO date in the hidden input. Two ways write it: the picker (when a day is chosen)
+// and this script (when a date is typed: Persian, Arabic or Latin digits, separators / - . or space; an impossible date such as 1404/12/30 marks the
+// field invalid and leaves the hidden value empty). Conversion uses the browser's own Persian calendar (Intl, ICU), checked against .NET
+// PersianCalendar for the years 1300 to 1500 (PEMS.Tests JalaliDateTests); no calendar code of our own. Safe fallback: if the library did not load or
+// fails to start, every such pair becomes the native date input again (same name, ISO value), so a date can always be entered. Texts are inputs:
+// <body data-pems-date-invalid="..."> (the layout). Vanilla, offline, no inline handlers. SCRUM-543 date and time: <input data-jdp
+// data-pems-date-time data-pems-date-target="#x-iso" value="1403/12/30 14:30"> + hidden "2025-03-20T14:30". This script writes the hidden value (the
+// picker does not get a target for these), the picker shows its time panel only for them (the date-only fields get data-jdp-only-date at start), and
+// the fallback is the native datetime-local input. PemsDate.value(el) / PemsDate.setValue(el, iso) read and write the ISO value of any pems-date
+// field for other scripts.
 (function () {
     'use strict';
 
     var fmt = null;
-    try { fmt = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC' }); } catch (e) { fmt = null; }
+    try {
+        fmt = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC' });
+    } catch (e) { fmt = null; }
 
     function parts(ms) {
         var o = {};
@@ -79,11 +85,12 @@
     }
 
     function message() {
-        return (document.body && document.body.getAttribute('data-pems-date-invalid')) || 'This date does not exist in the Jalali calendar. Use year/month/day, for example 1403/12/29.';
+        return (document.body && document.body.getAttribute('data-pems-date-invalid'))
+            || 'This date does not exist in the Jalali calendar. Use year/month/day, for example 1403/12/29.';
     }
 
     // typed text -> hidden ISO value; returns false when the text is not a valid date
-    function sync(visible) {
+    function syncHidden(visible) {
         var hidden = hiddenOf(visible);
         if (!hidden) return true;
         var text = visible.value;
@@ -93,7 +100,12 @@
         var iso = t ? jalaliToIso(t[0], t[1], t[2]) : '';
         if (!iso) { hidden.value = ''; visible.setCustomValidity(message()); visible.classList.add('is-invalid'); return false; }
         var min = visible.getAttribute('data-pems-date-min'), max = visible.getAttribute('data-pems-date-max');
-        if ((min && iso < min) || (max && iso > max)) { hidden.value = ''; visible.setCustomValidity(message()); visible.classList.add('is-invalid'); return false; }
+        if ((min && iso < min) || (max && iso > max)) {
+            hidden.value = '';
+            visible.setCustomValidity(message());
+            visible.classList.add('is-invalid');
+            return false;
+        }
         hidden.value = iso;
         visible.value = pad(t[0], 4) + '/' + pad(t[1], 2) + '/' + pad(t[2], 2);
         visible.setCustomValidity('');
@@ -114,10 +126,10 @@
     }
 
     // the ISO value of a pems-date field (the hidden input of a Jalali pair, else the input itself)
-    function value(el) {
+    function dateValue(el) {
         if (!el) return '';
         var hidden = el.hasAttribute('data-jdp') ? hiddenOf(el) : null;
-        if (hidden) { sync(el); return hidden.value; }
+        if (hidden) { syncHidden(el); return hidden.value; }
         return el.value;
     }
 
@@ -158,18 +170,20 @@
     }
 
     function wireTyping() {
-        document.addEventListener('change', function (e) { if (e.target && e.target.matches && e.target.matches('input[data-jdp]')) sync(e.target); }, true);
-        document.addEventListener('jdp:change', function (e) { if (e.target && e.target.matches && e.target.matches('input[data-jdp]')) sync(e.target); }, true);
-        document.addEventListener('blur', function (e) { if (e.target && e.target.matches && e.target.matches('input[data-jdp]')) sync(e.target); }, true);
+        ['change', 'jdp:change', 'blur'].forEach(function (name) {
+            document.addEventListener(name, function (e) {
+                if (e.target && e.target.matches && e.target.matches('input[data-jdp]')) syncHidden(e.target);
+            }, true);
+        });
         // Enter in the field submits before a blur: sync every field of the form first and stop the submit when one is invalid
         document.addEventListener('submit', function (e) {
             var bad = null;
-            pairs().forEach(function (v) { if (v.form === e.target && !sync(v) && !bad) bad = v; });
+            pairs().forEach(function (v) { if (v.form === e.target && !syncHidden(v) && !bad) bad = v; });
             if (bad) { e.preventDefault(); bad.reportValidity(); }
         }, true);
     }
 
-    function start() {
+    function startDates() {
         if (!pairs().length) return;
         if (!window.jalaliDatepicker || typeof window.jalaliDatepicker.startWatch !== 'function' || !fmt) { fallback(); return; }
         // SCRUM-543: the time panel is on only when the page has a date-and-time field; the date-only fields keep their date-only picker
@@ -195,6 +209,9 @@
         }
     }
 
-    window.PemsDate = { jalaliToIso: jalaliToIso, parseTyped: parseTyped, parseTypedDateTime: parseTypedDateTime, isoToJalaliText: isoToJalaliText, value: value, setValue: setValue };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    window.PemsDate = {
+        jalaliToIso: jalaliToIso, parseTyped: parseTyped, parseTypedDateTime: parseTypedDateTime, isoToJalaliText: isoToJalaliText,
+        value: dateValue, setValue: setValue
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startDates); else startDates();
 })();

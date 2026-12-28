@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "WorkItemComment",
         "table": { "name": "WorkItemComments", "key": "WorkItemCommentId" },
-        "same": ["author-employee", "author-name", "body", "is-deleted"],
         "columns": { "item": "TaskItemId", "author-user": "AuthorUserId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
@@ -22,14 +21,7 @@
     },
     "fields": [
       { "slug": "item", "type": "lookup", "title": { "fa": "وظیفه", "en": "Task" }, "target": "tasks.item", "required": true },
-      {
-        "type": "lookup",
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model",
-        "slug": "author-employee",
-        "title": { "fa": "نویسنده (کارمند)", "en": "Author (employee)" }
-      },
+      { "type": "lookup", "use": "tasks.person", "slug": "author-employee", "title": { "fa": "نویسنده (کارمند)", "en": "Author (employee)" } },
       { "slug": "author-user", "type": "number", "title": { "fa": "نویسنده (کاربر)", "en": "Author (user)" } },
       { "slug": "author-name", "title": { "fa": "نویسنده", "en": "Author" }, "maxLength": 200 },
       { "slug": "body", "title": { "fa": "نظر", "en": "Comment" }, "multiline": true, "required": true, "maxLength": 4000 },
@@ -75,37 +67,38 @@
             {
               "as": "comment",
               "handler": "record.create",
-              "writes": ["body"],
-              "parameters": {
-                "gate": "comment",
-                "defaults": { "author-employee": "$employee", "author-user": "$userId", "author-name": "$user", "is-deleted": false },
-                "deny": [
-                  { "when": "isEmpty(trim(values.body))", "message": { "fa": "متن نظر الزامی است.", "en": "Comment text is required." } },
-                  { "when": "len(values.body) > 4000", "message": { "fa": "نظر بیش از حد طولانی است (حداکثر ۴۰۰۰).", "en": "Comment is too long (max 4000)." } }
-                ],
-                "after": [
-                  {
-                    "kind": "notify",
-                    "to": [{ "members": { "model": "tasks.watcher", "match": { "item": "item" }, "employee": "employee" } }],
-                    "exceptActor": true,
-                    "title": { "fa": "نظر جدید روی وظیفه", "en": "New comment on a task" },
-                    "text": { "fa": "{body}", "en": "{body}" },
-                    "link": "/p/task-details?id={item}"
-                  }
-                ],
-                "map": { "itemId": "item" }
-              },
-              "values": { "itemId": "field:id", "id": "literal:" }
+              "id": "literal:",
+              "gate": "comment",
+              "defaults": { "author-employee": "$employee", "author-user": "$userId", "author-name": "$user", "is-deleted": false },
+              "after": [
+                {
+                  "kind": "notify",
+                  "to": [{ "members": { "model": "tasks.watcher", "match": { "item": "item" }, "employee": "employee" } }],
+                  "exceptActor": true,
+                  "title": { "fa": "نظر جدید روی وظیفه", "en": "New comment on a task" },
+                  "text": { "fa": "{body}", "en": "{body}" },
+                  "link": "/p/task-details?id={item}"
+                }
+              ],
+              "values": { "itemId": "field:id" },
+              "map": ["itemId"],
+              "writes": ["body"]
             },
             {
               "as": "watch",
               "handler": "record.save",
-              "parameters": { "recordType": "tasks.watcher", "gate": "watch", "key": ["item", "employee"], "onExisting": "keep", "map": { "itemId": "item", "employeeId": "employee" } },
-              "values": { "itemId": "field:id", "id": "literal:", "employeeId": "context:employeeId" }
+              "recordType": "tasks.watcher",
+              "id": "literal:",
+              "gate": "watch",
+              "key": ["item", "employee"],
+              "onExisting": "keep",
+              "map": { "itemId": "item", "employeeId": "employee" },
+              "values": { "itemId": "field:id", "employeeId": "context:employeeId" }
             }
           ]
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true }, "body"]
+        "record": "id",
+        "fields": ["body"]
       },
       "tm-delete-comment": {
         "title": { "en": "Delete the comment", "fa": "حذف نظر" },
@@ -115,18 +108,28 @@
           "success": { "en": "The comment was deleted.", "fa": "نظر حذف شد." },
           "redirect": "/p/task-details?id={id}",
           "redirectBack": true,
-          "steps": [
-            {
-              "handler": "record.update",
-              "parameters": { "gate": "delete", "map": { "isDeleted": "is-deleted" } },
-              "values": { "id": "field:commentId", "isDeleted": "literal:true" }
-            }
-          ]
+          "steps": [{ "handler": "record.update", "id": "field:commentId", "gate": "delete", "values": { "isDeleted": "literal:true" }, "map": ["isDeleted"] }]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
-          { "name": "commentId", "label": { "en": "Comment id", "fa": "شناسه نظر" }, "kind": "number", "required": true }
-        ]
+        "record": ["id", "commentId"],
+        "fields": []
+      }
+    },
+    "sources": {
+      "task-comments": {
+        "title": { "en": "Comments", "fa": "نظرها" },
+        "permission": "Task.View",
+        "fields": ["author-name", "body", "is-deleted", { "name": "created-at", "hidden": true }],
+        "where": { "item": "param:id" },
+        "sort": ["-created-at"],
+        "computed": [
+          {
+            "name": "bodyShown",
+            "expression": "if(row['is-deleted'] == true, '@deleted', row.body)",
+            "texts": { "@deleted": { "fa": "این نظر حذف شده است.", "en": "This comment was deleted." } }
+          },
+          { "name": "canDelete", "gate": "delete" }
+        ],
+        "as": { "author": "author-name", "created": "created-at", "body": "bodyShown", "deleted": "is-deleted" }
       }
     }
   }

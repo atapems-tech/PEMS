@@ -85,19 +85,6 @@ public class PackageDraftsTests
     }
 
     [Fact]
-    public async Task The_title_of_a_page_or_form_of_a_container_goes_into_the_container()
-    {
-        var world = await HeldMemberWorld.ShippedAsync();
-        await ImportAsync(world, Package("form", "board.new", HeldMemberWorld.Form("New"), Front, About));
-        await PublishAsync(world, "form", "board.new");
-        var entry = (await world.New().PublishedAsync("screen", "desk.board"))["forms"]!["board.new"]!;
-        Assert.True(DefinitionMembers.SameJson(Front, entry["title"]!.ToJsonString()));
-        Assert.True(DefinitionMembers.SameJson(About, entry["description"]!.ToJsonString()));
-        Assert.Equal(Desk, (await RowAsync(world, "screen", "desk.board")).TitleJson);
-        Assert.False((await RowAsync(world, "screen", "desk.board")).IsCustomized);   // the vendor's form in a screen nobody changed: the screen is still the product's
-    }
-
-    [Fact]
     public async Task A_start_ships_a_title_that_changed_alone_and_leaves_the_title_an_administrator_gave()
     {
         var world = await HeldMemberWorld.ShippedAsync();
@@ -122,14 +109,14 @@ public class PackageDraftsTests
     public async Task A_new_definition_of_the_vendor_is_the_products_once_published_and_the_next_release_updates_it()
     {
         var world = await HeldMemberWorld.ShippedAsync();
-        const string payload = """{"layout":"list-page"}""";
-        Assert.Equal(1, (await ImportAsync(world, Package("page", "desk-help", payload))).Created);
-        await PublishAsync(world, "page", "desk-help");
-        var row = await RowAsync(world, "page", "desk-help");
+        static string Help(string layout) => DefinitionTestWorld.Holding("page", "desk-help", $$"""{"layout":"{{layout}}"}""");
+        Assert.Equal(1, (await ImportAsync(world, Package("screen", "desk.help", Help("list-page")))).Created);
+        await PublishAsync(world, "screen", "desk.help");
+        var row = await RowAsync(world, "screen", "desk.help");
         Assert.Equal((DefinitionOrigin.System, false, row.PublishedVersionId), (row.Origin, row.IsCustomized, row.ShippedVersionId));
 
-        Assert.Equal((0, 0, 1), Counts(await ImportAsync(world, Package("page", "desk-help", payload))));   // the same package again leaves no draft
-        var release = await world.New().Definitions.ShipAsync([new ShippedDefinition("page", "desk-help", "core", Desk, null, """{"layout":"form-page"}""")], "system");
+        Assert.Equal((0, 0, 1), Counts(await ImportAsync(world, Package("screen", "desk.help", Help("list-page")))));   // the same package again leaves no draft
+        var release = await world.New().Definitions.ShipAsync([new ShippedDefinition("screen", "desk.help", "core", Desk, null, Help("detail-page"))], "system");
         Assert.Equal((1, 0), (release.Upgraded, release.CustomerOwned));
     }
 
@@ -137,9 +124,9 @@ public class PackageDraftsTests
     public async Task The_same_file_without_the_signature_of_the_vendor_is_a_change_of_the_customer()
     {
         var world = await HeldMemberWorld.ShippedAsync();
-        await ImportAsync(world, Package("page", "desk-help", "{}"), shipped: false);
-        await PublishAsync(world, "page", "desk-help");
-        Assert.Equal((DefinitionOrigin.Customer, null), ((await RowAsync(world, "page", "desk-help")).Origin, (await RowAsync(world, "page", "desk-help")).ShippedVersionId));
+        await ImportAsync(world, Package("screen", "desk.help", """{"screen":{"purpose":"page"}}"""), shipped: false);
+        await PublishAsync(world, "screen", "desk.help");
+        Assert.Equal((DefinitionOrigin.Customer, null), ((await RowAsync(world, "screen", "desk.help")).Origin, (await RowAsync(world, "screen", "desk.help")).ShippedVersionId));
     }
 
     [Fact]

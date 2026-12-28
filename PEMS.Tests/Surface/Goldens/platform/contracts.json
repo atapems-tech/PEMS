@@ -28,6 +28,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -59,7 +60,7 @@
               "filterable": true,
               "header": {
                 "en": "Contract no",
-                "fa": "شماره قرارداد"
+                "fa": "شماره‌ی قرارداد"
               },
               "hidden": false,
               "hideZero": false,
@@ -205,6 +206,7 @@
               "showAvatar": false,
               "sortable": true,
               "tones": {
+                "Active": "success",
                 "Approved": "neutral",
                 "Cancelled": "danger",
                 "Closed": "info",
@@ -262,6 +264,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -293,7 +296,7 @@
               "filterable": true,
               "header": {
                 "en": "Contract no",
-                "fa": "شماره قرارداد"
+                "fa": "شماره‌ی قرارداد"
               },
               "hidden": false,
               "hideZero": false,
@@ -439,6 +442,7 @@
               "showAvatar": false,
               "sortable": true,
               "tones": {
+                "Active": "success",
                 "Approved": "neutral",
                 "Cancelled": "danger",
                 "Closed": "info",
@@ -489,18 +493,10 @@
         }
       },
       "permission": "Contracts.View",
-      "route": "contracts",
       "title": {
         "en": "Contracts",
         "fa": "قراردادها"
       }
-    },
-    "redirect /contracts": {
-      "declared": "/p/contracts",
-      "definition": "contracts",
-      "goesTo": "/p/contracts",
-      "kind": "redirect",
-      "sample": "/contracts"
     }
   },
   "appliers": {},

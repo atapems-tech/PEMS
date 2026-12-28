@@ -14,7 +14,6 @@
     "menu": { "title": { "en": "Definition studio", "fa": "استودیوی تعریف‌ها" }, "icon": "bi-sliders2", "order": 1010 },
     "permissions": {
       "definition-studio-access": {
-        "version": 1,
         "title": { "fa": "دسترسی‌های استودیوی تعریف‌ها", "en": "Definition studio access" },
         "description": {
           "fa": "مجوزهای تعریف‌ها و واگذاری پیش‌فرض آن‌ها: انتشار، برگرداندن و خروجی بستهٔ تغییر (Definitions.Approve) فقط برای مدیر سامانه؛ نقش ویرایشگر تعریف‌ها ویرایش و بررسی می‌کند و بسته را برای انتشار می‌فرستد.",
@@ -49,20 +48,6 @@
             { "permission": "Definitions.Approve", "roles": ["SystemAdmin"] },
             { "roles": ["SystemAdmin", "Definitions.Editor"], "permissions": ["Definitions.Create", "Definitions.Edit", "Definitions.View"] }
           ]
-        }
-      },
-      "definition-studio-entities": {
-        "version": 1,
-        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
-        "payload": {
-          "module": "DefinitionStudio",
-          "entities": {
-            "DefinitionGrantSummary": {
-              "key": "GrantKey",
-              "roles": { "read": ["SystemAdmin"] },
-              "fields": { "Kind": "read", "DefinitionKey": "read", "AllowCount": "read", "DenyCount": "read", "RoleCount": "read" }
-            }
-          }
         }
       }
     }

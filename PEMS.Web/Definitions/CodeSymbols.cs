@@ -1,6 +1,5 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
-using PEMS.UI.Abstractions;
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
 using ZXing;
@@ -8,14 +7,12 @@ using ZXing.Common;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1374: draws a text as a machine-readable symbol (a linear barcode or a QR code), on this server only: no text leaves it. It serves the picture source <c>code-image</c>
-/// (<see cref="CodeImageProvider"/>) and the block <c>code</c> of a PDF layout (<see cref="PdfLayoutRenderer"/>).
-/// </summary>
+/// <summary>Draws a text as a machine-readable symbol (a linear barcode or a QR code), on this server only: no text leaves it.</summary>
 public static class CodeSymbols
 {
     public const string Default = "Code128";
-    private static readonly IReadOnlyDictionary<string, (BarcodeFormat Format, bool Square)> Kinds = new Dictionary<string, (BarcodeFormat, bool)>(StringComparer.OrdinalIgnoreCase)
+    private static readonly IReadOnlyDictionary<string, (BarcodeFormat Format, bool Square)> Kinds =
+        new Dictionary<string, (BarcodeFormat, bool)>(StringComparer.OrdinalIgnoreCase)
     {
         [Default] = (BarcodeFormat.CODE_128, false), ["Code39"] = (BarcodeFormat.CODE_39, false), ["QR"] = (BarcodeFormat.QR_CODE, true),
     };
@@ -23,7 +20,6 @@ public static class CodeSymbols
     // the licence is also set by Program.cs; a test draws without it
     static CodeSymbols() => QuestPDF.Settings.License = LicenseType.Community;
 
-    /// <summary>The symbologies a definition may name.</summary>
     public static IEnumerable<string> Names => Kinds.Keys;
     public static bool IsKnown(string? symbology) => symbology is not null && Kinds.ContainsKey(symbology);
 
@@ -33,11 +29,13 @@ public static class CodeSymbols
     public static string Svg(string text, string? symbology)
     {
         var (format, square) = Of(symbology);
-        return new BarcodeWriterSvg { Format = format, Options = new EncodingOptions { Margin = 2, Width = square ? 240 : 360, Height = square ? 240 : 90 } }.Write(text).Content;
+        return new BarcodeWriterSvg { Format = format,
+            Options = new EncodingOptions { Margin = 2, Width = square ? 240 : 360, Height = square ? 240 : 90 } }.Write(text).Content;
     }
 
     public static byte[] Png(string text, string? symbology, int width = 400)
-        => new Drawing(Svg(text, symbology), width, Of(symbology).Square ? width : width / 4).GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 300 }).First();
+        => new Drawing(Svg(text, symbology), width, Of(symbology).Square ? width : width / 4)
+            .GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 300 }).First();
 
     /// <summary>One page that holds nothing but the symbol.</summary>
     private sealed class Drawing(string svg, int width, int height) : IDocument
@@ -51,33 +49,20 @@ public static class CodeSymbols
     }
 }
 
-/// <summary>
-/// SCRUM-1374: a stored text as a picture of its symbol, answered by <c>GET /x/{key}</c>:
-/// <c>{ "kind": "provider", "provider": "code-image", "parameters": { "source": "tool-tags", "args": { "id": "param:id" }, "code": "tag", "symbology": "kind", "format": "svg" } }</c>.
-/// The text is the column <c>code</c> of the first row of the grid source, its symbology the column <c>symbology</c> (<see cref="CodeSymbols.Default"/> when left out); <c>format</c> is svg
-/// (when left out) or png. The source is read as the signed-in user, with its own permission, gate and row access; no row is a 404, a refused source a 403.
-/// </summary>
-public sealed class CodeImageProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
+/// <summary>A stored text as a picture of its symbol, answered by <c>GET /x/{key}</c>.</summary>
+public sealed class CodeImageProvider() : DefinitionHandler(ProviderKey), IFileSource
 {
     public const string ProviderKey = "code-image";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:code-image");
 
-    /// <summary>It has no choices; it is read through <c>GET /x/{key}</c>.</summary>
-    public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
-
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         var p = parameters ?? [];
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(p, Properties, "", "a parameter of code-image");
-        errors.AddRange(new RowsJsonProvider().ValidateParameters(Rows(p)));   // source and args
+        errors.AddRange(new RowsJsonProvider().OwnErrors(Rows(p)));   // source and args
         if (!RecordSql.IsName(Str(p["code"]))) errors.Required("/code", "code is the column that holds the text to draw.");
-        if (p["symbology"] is { } symbology && !RecordSql.IsName(Str(symbology))) errors.WrongType("/symbology", $"symbology is the column that holds one of: {string.Join(", ", CodeSymbols.Names)}.");
-        if (p["format"] is { } format && Str(format) is not ("svg" or "png")) errors.Add(new("/format", "wrong-value", "Def_Err_Type", "format is svg or png."));
-        return errors;
+        if (p["symbology"] is { } symbology && !RecordSql.IsName(Str(symbology)))
+            errors.WrongType("/symbology", $"symbology is the column that holds one of: {string.Join(", ", CodeSymbols.Names)}.");
     }
 
-    /// <summary>The read of the one row, as the source <c>rows-json</c> reads it.</summary>
     private static JsonObject Rows(JsonObject p)
     {
         var rows = new JsonObject { ["source"] = p["source"]?.DeepClone(), ["first"] = true };
@@ -86,18 +71,19 @@ public sealed class CodeImageProvider() : DefinitionHandler(ProviderKey), IDataS
     }
 
     /// <summary>The picture of a row; null when it has no text. Pure.</summary>
-    public static (byte[] Bytes, string ContentType, string FileName)? Picture(JsonObject parameters, IReadOnlyDictionary<string, object?> row)
+    public static SourceFile? Picture(JsonObject parameters, IReadOnlyDictionary<string, object?> row)
     {
         string? Value(string name) => Str(parameters[name]) is { } column ? row.GetValueOrDefault(column)?.ToString() : null;
         if (Value("code") is not { Length: > 0 } code) return null;
         return Str(parameters["format"]) == "png"
-            ? (CodeSymbols.Png(code, Value("symbology")), "image/png", code + ".png")
-            : (System.Text.Encoding.UTF8.GetBytes(CodeSymbols.Svg(code, Value("symbology"))), "image/svg+xml", code + ".svg");
+            ? new(CodeSymbols.Png(code, Value("symbology")), "image/png", code + ".png", Inline: true)
+            : new(System.Text.Encoding.UTF8.GetBytes(CodeSymbols.Svg(code, Value("symbology"))), "image/svg+xml", code + ".svg", Inline: true);
     }
 
-    public static async Task<((byte[] Bytes, string ContentType, string FileName)? File, bool Refused)> ReadAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
+    public async Task<FileReply> ReplyAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
     {
-        var (row, refused) = await RowsJsonProvider.ReadAsync(services, Rows(parameters), request, ct);
-        return (row is IReadOnlyDictionary<string, object?> found ? Picture(parameters, found) : null, refused);
+        var reply = await RowsJsonProvider.ReadAsync(services, Rows(parameters), request, ct);
+        if (reply.Json is not IReadOnlyDictionary<string, object?> row) return reply;
+        return Picture(parameters, row) is { } picture ? new() { File = picture } : FileReply.Missing;
     }
 }

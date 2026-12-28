@@ -1,5 +1,61 @@
 {
   "addresses": {
+    "/a/quality.settings.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "quality.settings.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "quality.settings"
+      },
+      "permission": "quality.settings.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/quality.settings.export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "quality.settings.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "ncr-close-days",
+            "header": {
+              "en": "Time to close an NCR (days)",
+              "fa": "مهلت بستن NCR (روز)"
+            }
+          }
+        ],
+        "dataSource": "quality.settings",
+        "fileName": "quality-settings",
+        "format": "xlsx",
+        "title": {
+          "en": "Quality settings",
+          "fa": "تنظیمات کنترل کیفیت"
+        }
+      },
+      "permission": "quality.settings.read"
+    },
+    "/a/quality.settings.save": {
+      "handler": "record.save",
+      "key": "quality.settings.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "ncr-close-days": "ncr-close-days"
+        },
+        "recordType": "quality.settings"
+      },
+      "permission": "quality.settings.write",
+      "redirect": "/quality/settings/{id}",
+      "success": {
+        "en": "Quality settings saved.",
+        "fa": "تنظیمات کنترل کیفیت ذخیره شد."
+      }
+    },
     "/d/quality.inspection-record": {
       "key": "quality.inspection-record",
       "kind": "data-source",
@@ -19,7 +75,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment_label"
           },
           {
@@ -29,15 +85,18 @@
           },
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "discipline_label"
+          },
+          {
+            "field": "result",
+            "name": "result_label"
           }
         ],
         "recordType": "quality.inspection-record",
         "search": [
           "inspection-type",
           "inspector",
-          "result",
           "description"
         ],
         "sort": [
@@ -58,6 +117,45 @@
       "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/d/quality.settings": {
+      "key": "quality.settings",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "ncr-close-days",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "quality.settings",
+        "search": [],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "quality.settings.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/quality.settings.options": {
+      "key": "quality.settings.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "quality.settings"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/f/quality.discipline": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/quality.discipline/{id}": {
+      "found": false,
+      "kind": "form"
     },
     "/f/quality.inspection-record": {
       "found": false,
@@ -91,6 +189,100 @@
       "found": false,
       "kind": "form"
     },
+    "/f/quality.settings": {
+      "fieldOrder": [
+        "ncr-close-days"
+      ],
+      "fields": {
+        "ncr-close-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "14",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Time to close an NCR (days)",
+            "fa": "مهلت بستن NCR (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "ncr-close-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "quality.settings",
+      "kind": "form",
+      "mode": "create",
+      "permission": "quality.settings.write",
+      "submits": "/a/quality.settings.save",
+      "title": {
+        "en": "New Quality settings",
+        "fa": "ثبت تنظیمات کنترل کیفیت"
+      }
+    },
+    "/f/quality.settings/{id}": {
+      "fieldOrder": [
+        "ncr-close-days"
+      ],
+      "fields": {
+        "ncr-close-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "14",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Time to close an NCR (days)",
+            "fa": "مهلت بستن NCR (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "ncr-close-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "quality.settings",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "quality.settings.write",
+      "submits": "/a/quality.settings.save",
+      "title": {
+        "en": "Edit Quality settings",
+        "fa": "ویرایش تنظیمات کنترل کیفیت"
+      }
+    },
+    "/p/quality.discipline": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/quality.discipline._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/quality.inspection-record": {
       "key": "quality.inspection-record",
       "kind": "page",
@@ -107,13 +299,14 @@
             "inspection-type",
             "inspection-date",
             "inspector",
-            "result",
+            "result_label",
             "_actions"
           ],
           "columns": {
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -242,9 +435,9 @@
               "type": "text",
               "width": 140
             },
-            "result": {
+            "result_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Result",
                 "fa": "نتیجه"
@@ -252,10 +445,10 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "result",
+              "key": "result_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
+              "sortable": false,
               "type": "text",
               "width": 140
             }
@@ -300,7 +493,7 @@
             "inspection-type",
             "inspection-date",
             "inspector",
-            "result",
+            "result_label",
             "description"
           ],
           "fields": {
@@ -361,8 +554,8 @@
               },
               "type": "text"
             },
-            "result": {
-              "key": "result",
+            "result_label": {
+              "key": "result_label",
               "label": {
                 "en": "Result",
                 "fa": "نتیجه"
@@ -404,6 +597,199 @@
     "/p/quality.ncr._detail": {
       "found": false,
       "kind": "page"
+    },
+    "/p/quality.settings": {
+      "key": "quality.settings",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "ncr-close-days",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "quality.settings.read",
+                  "tone": "secondary",
+                  "url": "/quality/settings/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "quality.settings.write",
+                  "tone": "secondary",
+                  "url": "/quality/settings/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Quality settings row?",
+                    "fa": "این ردیف «تنظیمات کنترل کیفیت» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "quality.settings.delete",
+                  "tone": "danger",
+                  "url": "/a/quality.settings.delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "ncr-close-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Time to close an NCR (days)",
+                "fa": "مهلت بستن NCR (روز)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "ncr-close-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/quality/settings/export",
+            "url": "/d/quality.settings"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/quality/settings/new"
+          },
+          "permission": "quality.settings.write"
+        }
+      },
+      "permission": "quality.settings.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Quality settings",
+        "fa": "تنظیمات کنترل کیفیت"
+      }
+    },
+    "/p/quality.settings._detail": {
+      "key": "quality.settings._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/quality/settings"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/quality/settings/{{params.id|url}}/edit"
+          },
+          "permission": "quality.settings.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "ncr-close-days"
+          ],
+          "fields": {
+            "ncr-close-days": {
+              "key": "ncr-close-days",
+              "label": {
+                "en": "Time to close an NCR (days)",
+                "fa": "مهلت بستن NCR (روز)"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "quality.settings.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Quality settings",
+        "fa": "تنظیمات کنترل کیفیت"
+      }
+    },
+    "/quality/discipline": {
+      "kind": "slug",
+      "target": "/p/quality.discipline"
+    },
+    "/quality/discipline/new": {
+      "kind": "slug",
+      "target": "/f/quality.discipline"
+    },
+    "/quality/discipline/{id}": {
+      "kind": "slug",
+      "target": "/p/quality.discipline._detail?id={id}"
+    },
+    "/quality/discipline/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/quality.discipline/{id}"
     },
     "/quality/inspection-record": {
       "kind": "slug",
@@ -469,6 +855,26 @@
       "kind": "slug",
       "target": "/f/quality.ncr/{id}"
     },
+    "/quality/settings": {
+      "kind": "slug",
+      "target": "/p/quality.settings"
+    },
+    "/quality/settings/new": {
+      "kind": "slug",
+      "target": "/f/quality.settings"
+    },
+    "/quality/settings/{id}": {
+      "kind": "slug",
+      "target": "/p/quality.settings._detail?id={id}"
+    },
+    "/quality/settings/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/quality.settings/{id}"
+    },
+    "DELETE /api/quality/settings/{id}": {
+      "kind": "api",
+      "runs": "/a/quality.settings.delete"
+    },
     "GET /api/quality/inspection-record": {
       "kind": "api",
       "runs": "/d/quality.inspection-record"
@@ -476,15 +882,41 @@
     "GET /api/quality/inspection-record/{id}": {
       "kind": "api",
       "runs": "/d/quality.inspection-record"
+    },
+    "GET /api/quality/settings": {
+      "kind": "api",
+      "runs": "/d/quality.settings"
+    },
+    "GET /api/quality/settings/export": {
+      "kind": "api",
+      "runs": "/a/quality.settings.export"
+    },
+    "GET /api/quality/settings/{id}": {
+      "kind": "api",
+      "runs": "/d/quality.settings"
+    },
+    "POST /api/quality/settings": {
+      "kind": "api",
+      "runs": "/a/quality.settings.save"
+    },
+    "PUT /api/quality/settings/{id}": {
+      "kind": "api",
+      "runs": "/a/quality.settings.save"
     }
   },
   "appliers": {},
   "definitions": {
+    "menu": [
+      "quality.qc-screen-menu",
+      "quality.settings-model-menu"
+    ],
     "model": [
+      "quality.discipline",
       "quality.inspection-record",
       "quality.itp",
       "quality.itp-line",
-      "quality.ncr"
+      "quality.ncr",
+      "quality.settings"
     ],
     "workflow": [
       "quality.itp",
@@ -698,6 +1130,18 @@
       }
     },
     "records": {
+      "quality.discipline": {
+        "fields": {
+          "code": {},
+          "name": {}
+        },
+        "read": {},
+        "write": {
+          "create": "quality.discipline.write",
+          "delete": "quality.discipline.delete",
+          "edit": "quality.discipline.write"
+        }
+      },
       "quality.inspection-record": {
         "fields": {
           "description": {},
@@ -707,7 +1151,13 @@
           "inspection-type": {},
           "inspector": {},
           "itp-line": {},
-          "result": {}
+          "result": {
+            "choices": [
+              "acceptable",
+              "reject",
+              "warning"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -824,11 +1274,62 @@
         "write": {
           "delete": "quality.ncr.delete"
         }
+      },
+      "quality.settings": {
+        "afterSave": "detail",
+        "fields": {
+          "ncr-close-days": {
+            "default": 14
+          }
+        },
+        "read": {
+          "permission": "quality.settings.read"
+        },
+        "rules": [
+          {
+            "counts": [
+              {
+                "name": "active",
+                "recordType": "quality.settings",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "These settings have one active row; edit it instead of adding another.",
+              "fa": "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.active > 0"
+          }
+        ],
+        "write": {
+          "create": "quality.settings.write",
+          "delete": "quality.settings.delete",
+          "edit": "quality.settings.write"
+        }
       }
     }
   },
   "group": "platform/quality",
-  "menus": {},
+  "menus": {
+    "quality.settings": {
+      "kind": "Link",
+      "order": 55,
+      "parent": "admin.sub.settings",
+      "rule": "Always",
+      "title": {
+        "en": "Quality settings",
+        "fa": "تنظیمات کنترل کیفیت"
+      },
+      "titleKey": "Quality settings",
+      "url": "/quality/settings"
+    }
+  },
   "roles": {
     "(nothing)": {
       "may": {
@@ -3441,16 +3942,37 @@
     },
     "SystemAdmin": {
       "may": {
+        "/a/quality.settings.delete": true,
+        "/a/quality.settings.export": true,
+        "/a/quality.settings.save": true,
         "/d/quality.inspection-record": true,
         "/d/quality.inspection-record.options": true,
+        "/d/quality.settings": true,
+        "/d/quality.settings.options": true,
+        "/f/quality.settings": true,
+        "/f/quality.settings/{id}": true,
         "/p/quality.inspection-record": true,
         "/p/quality.inspection-record._detail": true,
+        "/p/quality.settings": true,
+        "/p/quality.settings._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
+        "/quality/settings": true,
+        "/quality/settings/new": true,
+        "/quality/settings/{id}": true,
+        "/quality/settings/{id}/edit": true,
+        "DELETE /api/quality/settings/{id}": true,
         "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/quality/inspection-record/{id}": true,
+        "GET /api/quality/settings": true,
+        "GET /api/quality/settings/export": true,
+        "GET /api/quality/settings/{id}": true,
+        "POST /api/quality/settings": true,
+        "PUT /api/quality/settings/{id}": true
       },
-      "menu": {},
+      "menu": {
+        "quality.settings": true
+      },
       "shows": {
         "/p/quality.inspection-record": {
           "grid": {
@@ -3459,6 +3981,19 @@
         },
         "/p/quality.inspection-record._detail": {
           "back": true,
+          "record": true
+        },
+        "/p/quality.settings": {
+          "grid": {
+            "delete": true,
+            "edit": true,
+            "open": true
+          },
+          "new": true
+        },
+        "/p/quality.settings._detail": {
+          "back": true,
+          "edit-at": true,
           "record": true
         }
       },

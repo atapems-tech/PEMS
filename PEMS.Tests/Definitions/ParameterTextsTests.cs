@@ -42,6 +42,36 @@ public sealed partial class ParameterTextsTests
         Assert.Equal("shop.order.kind", (string?)given["computed"]![0]!["texts"]);   // the definition itself stays
     }
 
+    private const string OrderFlow = """
+        { "statuses": [ { "slug": "open", "title": { "fa": "باز", "en": "Open" } }, { "slug": "old", "retired": true }, { "slug": "shut", "title": { "fa": "بسته", "en": "Shut" } } ] }
+        """;
+
+    [Theory]
+    [InlineData("""{ "of": "shop.order.state", "only": ["shut", "open"], "any": { "fa": "همه", "en": "All" } }""", ": All|shut: Shut|IsOpen: Open")]   // in the order asked
+    [InlineData("""{ "of": "shop.order.state" }""", "IsOpen: Open|shut: Shut")]   // all of them but the retired one
+    [InlineData("""{ "of": "shop.order.state", "only": ["IsOpen", "gone"] }""", "IsOpen: Open")]
+    [InlineData("""{ "of": "shop.order.state", "only": ["shut"], "also": [ { "value": "late", "label": { "fa": "دیر", "en": "Late" } } ] }""", "shut: Shut|late: Late")]
+    public void The_options_of_a_filter_or_a_field_are_the_choices_of_a_field(string options, string expected)
+    {
+        var page = JsonNode.Parse($$"""{ "fields": [ { "name": "a", "options": {{options}} }, { "name": "b", "options": [ { "value": "x" } ] } ] }""")!;
+        var fields = ParameterSettings.WithOptions(page, _ => ParameterSettings.ChoicesOf(Order, Order.Field("state")!, OrderFlow, live: true))["fields"]!;
+        Assert.Equal(expected, string.Join('|', fields[0]!["options"]!.AsArray().Select(o => $"{o!["value"]}: {o["label"]!["en"]}")));
+        Assert.Equal("x", (string?)fields[1]!["options"]![0]!["value"]);
+    }
+
+    [Fact]
+    public void The_labels_of_a_column_and_the_options_of_a_form_may_name_a_field()
+    {
+        var column = ParameterSettings.WithTexts(JsonNode.Parse("""{ "key": "kind", "labels": "shop.order.kind" }""")!, _ => ParameterSettings.TextsOf(Order, Order.Field("kind")!, null));
+        Assert.Equal("Cold work", (string?)column["labels"]!["Cold Work"]!["en"]);
+        const string Form = """
+            { "id": "a", "title": { "fa": "ا", "en": "A" }, "actionKey": "a",
+              "fields": [ { "name": "state", "kind": "select", "label": { "fa": "وضعیت", "en": "State" }, "options": { "of": "shop.order.state", "only": ["open"] } } ] }
+            """;
+        Assert.Empty(new FormDefinitionPart().Validate(Form, new DefinitionLimits()));
+        Assert.Contains(new FormDefinitionPart().References(Form), r => r.ToKey == "a");
+    }
+
     [Fact]
     public void An_expression_asks_whether_a_value_is_one_of_the_choices()
     {

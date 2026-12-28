@@ -27,18 +27,12 @@
         "inbox": false,
         "effects": [
           { "kind": "set-field", "field": "quality-status-reason" },
-          { "kind": "set-field", "field": "quality-status-changed-date", "value": "now" },
-          { "kind": "set-field", "field": "quality-status-changed-by", "value": "employee" },
+          { "use": "quality-changed-now" },
+          { "use": "quality-changed-by" },
           {
-            "kind": "create-record",
-            "model": "production.event",
-            "values": {
-              "event-type": "'BatchSubmittedForQC'",
-              "employee": "user.employee",
-              "details": "'بچ ' + record['batch-number'] + ': AwaitingQC'",
-              "order": "record.order",
-              "run": "record.run"
-            }
+            "use": "production.event",
+            "with": { "event": "BatchSubmittedForQC" },
+            "values": { "details": "'بچ ' + record['batch-number'] + ': AwaitingQC'", "order": "record.order", "run": "record.run" }
           }
         ]
       },
@@ -51,18 +45,12 @@
         "inbox": false,
         "effects": [
           { "kind": "set-field", "field": "quality-status-reason" },
-          { "kind": "set-field", "field": "quality-status-changed-date", "value": "now" },
-          { "kind": "set-field", "field": "quality-status-changed-by", "value": "employee" },
+          { "use": "quality-changed-now" },
+          { "use": "quality-changed-by" },
           {
-            "kind": "create-record",
-            "model": "production.event",
-            "values": {
-              "event-type": "'BatchQualityStatusChanged'",
-              "employee": "user.employee",
-              "details": "'بچ ' + record['batch-number'] + ': Released'",
-              "order": "record.order",
-              "run": "record.run"
-            }
+            "use": "production.event",
+            "with": { "event": "BatchQualityStatusChanged" },
+            "values": { "details": "'بچ ' + record['batch-number'] + ': Released'", "order": "record.order", "run": "record.run" }
           }
         ]
       },
@@ -74,18 +62,12 @@
         "gate": "hold",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "quality-status-changed-date", "value": "now" },
-          { "kind": "set-field", "field": "quality-status-changed-by", "value": "employee" },
+          { "use": "quality-changed-now" },
+          { "use": "quality-changed-by" },
           {
-            "kind": "create-record",
-            "model": "production.event",
-            "values": {
-              "event-type": "'BatchQualityStatusChanged'",
-              "employee": "user.employee",
-              "details": "'بچ ' + record['batch-number'] + ': Blocked' + ' (' + record['quality-status-reason'] + ')'",
-              "order": "record.order",
-              "run": "record.run"
-            }
+            "use": "production.event",
+            "with": { "event": "BatchQualityStatusChanged" },
+            "values": { "details": "'بچ ' + record['batch-number'] + ': Blocked' + ' (' + record['quality-status-reason'] + ')'", "order": "record.order", "run": "record.run" }
           }
         ]
       },
@@ -98,18 +80,12 @@
         "inbox": false,
         "effects": [
           { "kind": "set-field", "field": "quality-status-reason" },
-          { "kind": "set-field", "field": "quality-status-changed-date", "value": "now" },
-          { "kind": "set-field", "field": "quality-status-changed-by", "value": "employee" },
+          { "use": "quality-changed-now" },
+          { "use": "quality-changed-by" },
           {
-            "kind": "create-record",
-            "model": "production.event",
-            "values": {
-              "event-type": "'BatchQualityStatusChanged'",
-              "employee": "user.employee",
-              "details": "'بچ ' + record['batch-number'] + ': AwaitingQC'",
-              "order": "record.order",
-              "run": "record.run"
-            }
+            "use": "production.event",
+            "with": { "event": "BatchQualityStatusChanged" },
+            "values": { "details": "'بچ ' + record['batch-number'] + ': AwaitingQC'", "order": "record.order", "run": "record.run" }
           }
         ]
       },
@@ -121,21 +97,19 @@
         "gate": "approve",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "quality-status-changed-date", "value": "now" },
-          { "kind": "set-field", "field": "quality-status-changed-by", "value": "employee" },
+          { "use": "quality-changed-now" },
+          { "use": "quality-changed-by" },
           {
-            "kind": "create-record",
-            "model": "production.event",
-            "values": {
-              "event-type": "'BatchQualityStatusChanged'",
-              "employee": "user.employee",
-              "details": "'بچ ' + record['batch-number'] + ': Rejected' + ' (' + record['quality-status-reason'] + ')'",
-              "order": "record.order",
-              "run": "record.run"
-            }
+            "use": "production.event",
+            "with": { "event": "BatchQualityStatusChanged" },
+            "values": { "details": "'بچ ' + record['batch-number'] + ': Rejected' + ' (' + record['quality-status-reason'] + ')'", "order": "record.order", "run": "record.run" }
           }
         ]
       }
-    ]
+    ],
+    "shared": {
+      "quality-changed-by": { "kind": "set-field", "field": "quality-status-changed-by", "value": "employee" },
+      "quality-changed-now": { "kind": "set-field", "field": "quality-status-changed-date", "value": "now" }
+    }
   }
 }

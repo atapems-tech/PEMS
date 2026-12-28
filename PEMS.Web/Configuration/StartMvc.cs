@@ -40,10 +40,8 @@ public static class StartMvc
         .AddViewLocalization(LanguageViewLocationExpanderFormat.Suffix)
         .AddDataAnnotationsLocalization(o => o.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)));
 
-    /// <summary>
-    /// The language of a request comes from its cookie. The Persian culture keeps the Gregorian calendar: its own default is the Persian one,
-    /// and every date that is written or read without a named culture would change its year without a word.
-    /// </summary>
+    /// <summary>The language of a request comes from its cookie. The Persian culture keeps the Gregorian calendar: its own default is the Persian one, and
+    /// every date that is written or read without a named culture would change its year without a word.</summary>
     public static void UsePemsLanguages(this WebApplication app)
     {
         var names = app.Configuration.GetSection("Localization:SupportedCultures").Get<string[]>()

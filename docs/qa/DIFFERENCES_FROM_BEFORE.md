@@ -691,3 +691,213 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | ET4 | Improvement | The same status had two Persian words: one in the list, one in its flow (for example a closed receipt, a contract under review) | The word of the list stands everywhere. The part catalogue list takes the words of its report for "In approval" and "Organization resolution required"; the tender report takes those of the contract list; the relationship explorer shows "Under review" for "UnderReview" | The same lists, the steps and the history of a record |
 | ET5 | Improvement | The choices of some fields were English codes in the forms and filters, also for a Persian reader: strategy (type, consequence, task, interval, source, trigger), plan (trigger, meter), alarm, calibration, asset status, risk level, cause and effect, findings of a discipline, attachments of a part request | A Persian reader sees Persian words; a strategy shows the same words as its page in both languages; the stored values are the same | Maintenance strategies and plans, assets, instruments, work orders, part catalogue |
 | ET6 | Improvement | The page Supply dashboard opened empty | It shows its eight figures and two tables (SCRUM-1465) | Procurement, Dashboard |
+| ET7 | Improvement | The history of a work order used other words than its page: "واگذارشده" for assigned, "معلق" (OnHold) for on hold | The history shows the words of the page: "تخصیص‌یافته" and "متوقف" (On hold); the names stand once, on the field of the status | Work order, status history |
+| ET8 | Improvement | The factors that shorten or lengthen the interval of a plan by criticality (A 0.5, C 1.5) were fixed | They are two fields of the maintenance settings, with the same values until someone changes them | Settings, maintenance; new maintenance plan |
+| ET9 | Improvement | "Closed within 14 days (%)" of the NCR indicators had the 14 days fixed | The days are a field of the new quality settings (14 until someone changes it); the column is called "Closed on time (%)" | Settings, quality; quality indicators |
+| ET10 | Improvement | The findings of the organization check, the reasons in class coverage and in CMMS readiness, and where an offered activity comes from were English sentences also for a Persian reader | Both languages; the English sentences are the same | Organization issues; class coverage; CMMS readiness; equipment passport |
+| ET11 | Improvement | The balance note of a production run was only Persian; the state of a certificate, the type of a demand source and the headings of the classification breakdown were only English | Both languages | Production run; employee details; replenishment details; classification dashboard |
+| ET12 | Improvement | The status filter of the work order lists offered 5 statuses, the maintenance calendar 6 and the CMMS report code words such as InProgress in both languages | Every filter offers all statuses of a work order, with the words of its page in both languages | Work orders; My work orders; Maintenance calendar; CMMS report |
+| ET13 | Improvement | The priority filter of the CMMS report offered "Normal", which no work order gets, and not Medium | Low, Medium, High and Critical, as on the work order | CMMS report |
+| ET14 | Improvement | The words "Downtime" and "Root Cause" in the failure analysis were English for a Persian reader | Both languages | Work order details, failure analysis |
+| ET15 | Improvement | The type filter of the stock ledger could not find transfers in, transfers out and acceptances | Ten types, these three included; "Reservation release" in place of "ReservationRelease" | Stock ledger |
+| ET16 | Improvement | The target type of a barcode, the kind, scope type and selection of a responsibility, the classification of a production output and the decision on a procurement package were typed; the form named or accepted only certain words | They are chosen from a list of the same words | Generate a barcode; Part catalogue administration, responsibility; Record an output; Approve a procurement package |
+| ET17 | Improvement | The refusals of a contract review and of a contract revision that is already decided showed the stored word | They show its title in the language of the reader | Contract details, reviews and revisions |
+| ET18 | Improvement | The part "Crew" of a work order had its English name in Persian too, in the page and in a refusal | In Persian it is "گروه کاری" | Work order details; a refusal to change the crew |
+| ET19 | Improvement | Eleven read-only pages of master data and the list "Organization readiness" opened only by typing their address | They are gone. The lists and edit forms of the same data show every field; the readiness figures stay on "Organization issues" | Departments, maintenance groups, material categories, qualifications, skills, spare parts, storage locations, units, warehouses, purchase order limits, contract approval rules; Organization issues |
+| ET20 | Improvement | The history of a part catalogue request showed the new status as a code word ("InApproval") in both languages | It shows the name of the status in the language of the reader; a word that is no status is shown as it is | Part catalogue request, history |
+
+## One word for a field, no record number (SCRUM-1494)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| EF1 | Improvement | 176 forms showed the number of the record (and often of its parent) as a box one could change | The form carries the number itself; nobody sees or types it. Opened without a record such a form is refused, as before with an empty box | The forms in the first list below |
+| EF2 | Improvement | "Set the priority of a condition" asked for the number of the record | The condition is chosen by its name | Maintenance master data, condition to priority |
+| EF3 | Improvement | The same field had two Persian words (sometimes also two English ones) on two pages | Every page says the word of the field | The second list below |
+| EF4 | Improvement | The files of tenders, bids, vendors, purchase orders and the other sixteen procurement models were exported with the name "core-…", and the module "Procurement" could be switched off without closing them | The name is "supply-…"; the switch of the module closes them too | Export of these lists; Settings, modules |
+| EF5 | Limitation | The derived read page of seven models showed a field no form fills: inspection notes of a package, date of a negotiation, photo path of an employee, work order of a downtime, reorder quantity of a stock, single row key of the part catalogue settings, serialized and batch controlled of a material item | The field is gone from the page; the column and its data stay in the database | Read pages the engine derives for these seven models |
+
+Forms without the record number:
+
+- assets: `efla-commit`, `efla-discard`, `efla-reject`, `equipment`, `equipment-assign-foundation`, `instrument-add-calibration`, `instrument-add-cause-effect`, `instrument-assign-control-loop`, `mmd-toggle-equipment-class-active`
+- barcode: `barcode-disable`, `barcode-print`, `barcode-replace`, `barcode-revoke`
+- maintenance: `mmd-toggle-certification-active`, `mmd-toggle-condition-priority-mapping-active`, `mmd-toggle-evaluation-limit-active`, `mmd-toggle-evaluation-profile-active`, `mmd-toggle-failure-mode-active`, `mmd-toggle-maintenance-activity-active`, `mmd-toggle-maintenance-strategy-type-active`, `mmd-toggle-maintenance-type-active`, `mmd-toggle-p-m-template-active`, `mmd-toggle-qualification-active`, `mmd-toggle-skill-active`, `mmd-toggle-standard-reference-active`, `strategy-activate`, `strategy-override-request`, `strategy-retire`, `strategy-review-approve`, `strategy-review-reject`
+- organization: `crew-remove-member`, `employee-position`, `mmd-toggle-group-active`, `organization-import-commit`, `organization-import-discard`, `team-member-move`, `team-node-move`, `team-position-assign`, `team-position-create`, `team-position-move`, `team-position-move-employee`, `team-position-update`, `team-sub-create`
+- part-catalogue: `pc-admin-remove-commodity-responsible`, `pc-request-add-note`, `pc-request-execute`, `pc-request-retry-routing`
+- production: `production-batch-block`, `production-batch-reject`, `production-batch-release`, `production-batch-submit-qc`, `production-batch-unblock`, `production-order-cancel`, `production-order-close`, `production-order-complete`, `production-order-hold`, `production-order-plan`, `production-order-release`, `production-order-resume`, `production-run-cancel`, `production-run-complete`, `production-run-create`, `production-run-hold`, `production-run-pause`, `production-run-post-input`, `production-run-post-output`, `production-run-record-input`, `production-run-record-loss`, `production-run-record-output`, `production-run-resume`, `production-run-start`
+- quality: `qc-itp-approve`, `qc-itp-perform-inspection`, `qc-ncr-approve`, `qc-ncr-close`, `qc-ncr-disposition`
+- supply: `avl-import-commit`, `avl-import-discard`, `contract-approve`, `contract-approve-revision`, `contract-complete`, `contract-mark-effective`, `contract-record-discipline-review`, `contract-reject`, `contract-schedule-kickoff`, `contract-sign`, `contract-submit-for-review`, `contract-terminate`, `mr-add-quotation`, `mr-change-status`, `mr-update-quotation`, `po-add-lines`, `po-approve`, `po-issue`, `po-reject`, `po-remove-line`, `po-route`, `po-submit`, `po-update-line`, `pre-procurement-accept`, `pre-procurement-convert-existing`, `pre-procurement-convert-new`, `pre-procurement-dismiss`, `procurement-package-add-communication`, `procurement-package-advance`, `procurement-package-approve`, `procurement-package-closeout`, `procurement-package-communication-status`, `procurement-package-link-mr`, `procurement-package-respond`, `tender-approve-negotiation`, `tender-close-bidding`, `tender-create`, `tender-create-contract`, `tender-open-for-bidding`, `tender-raise-clarification`, `tender-record-evaluation`, `tender-request-negotiation`, `tender-respond-clarification`, `tender-select-winner`, `tender-send-invitations`, `vendor-qualification`, `vendor-recalculate-risk`
+- warehouse: `irn-add-line`, `irn-approve`, `irn-cancel`, `irn-decide-rejection`, `irn-disposition`, `irn-disposition-line`, `irn-disposition-lines`, `irn-receive-from-po`, `irn-resolve-hold`, `irn-submit`, `mrs-import-commit`, `mrs-import-discard`, `mrs-import-reject`, `po-release-inspection`, `pre-procurement-send-recommendation`, `replenishment-dismiss`, `replenishment-reopen`, `store-requisition-advance`, `store-requisition-cancel`, `store-requisition-close-short`, `store-requisition-issue-all`, `store-requisition-issue-line`, `store-requisition-reject`, `store-requisition-set-approved`, `warehouse-intake-source-all`, `warehouse-intake-source-line`
+- work: `instrument-generate-calibration-work-order`, `job-plan`, `maintenance-plan-generate-wo`, `maintenance-plan-record-meter`, `shift-handover-acknowledge`, `shift-handover-complete`, `shift-handover-prepare`, `work-order-assign-executor`, `work-order-complete`, `work-order-create-crew`, `work-order-legacy-assign`, `work-order-release`, `work-order-remove-required-material`, `work-order-remove-required-skill`, `work-order-reopen`, `work-order-request-materials`, `work-order-request-review`, `work-order-return-spare-usage`, `work-order-set-planning`, `work-order-set-schedule`, `work-order-set-supply-code`, `work-order-workflow-action`, `work-order-workflow-reason`, `work-request-cancel`, `work-request-convert`, `work-request-reject`, `work-request-workflow-action`
+
+Words that changed (page or form: before → now):
+
+- `avl`: "گروه تجهیز / کالا" → "نام گروه تجهیز / کالا"; "شرکت / سازنده" → "نام شرکت / سازنده"
+- `avl-entry`: "وضعیت تطبیق" → "وضعیت تطبیق با فروشندگان"
+- `barcodes`: "نوع" → "نوع بارکد"; "شناسه" → "شناسه‌ی هدف"; "چاپ" → "تعداد چاپ"
+- `contract-approval-authority`: "از مبلغ" → "از ارزش"; "تا مبلغ" → "تا ارزش"
+- `contract-approval-authority`: "از مبلغ" → "از ارزش"; "تا مبلغ" → "تا ارزش"
+- `contract-details`: "محدوده" → "شرح کار"; "صدور" → "تاریخ صدور"; "شروع مؤثر" → "شروع اثر"
+- `contract-request-revision`: "مبلغ جدید" → "ارزش جدید"
+- `contracts`: "شماره قرارداد" → "شماره‌ی قرارداد"
+- `employee-certification-add`: "شماره گواهی" → "شماره گواهینامه"
+- `employee-skill-add`: "سطح تسلط" → "سطح"
+- `equipment-criticality-assess`: "کلاس بحرانی‌بودن" → "کلاس بحرانیت"
+- `functional-location`: "واحد" → "کارخانه"
+- `functional-locations`: "واحد" → "کارخانه"
+- `instrument-edit`: "ارتباط" → "پروتکل ارتباطی"; "اقدام خرابی" → "وضعیت Fail-Safe"; "کانال کارت IO" / "IO card channel" → "کارت / کانال IO" / "IO card / channel"
+- `instrument-passport`: "ارتباط" → "پروتکل ارتباطی"; "اتصال فرآیندی" → "اتصال فرآیند"; "عملکرد در خرابی" → "وضعیت Fail-Safe"; "جعبه تقسیم" → "جانکشن باکس"; "تابلو مارشالینگ" → "کابینت مارشالینگ"; "کارت / کانال I/O" / "I/O card / channel" → "کارت / کانال IO" / "IO card / channel"; "تابلو سیستم" → "کابینت سیستم"
+- `inventory`: "موجودی" → "موجود"; "نقطه سفارش" → "نقطه‌ی سفارش"
+- `job-plan-details`: "نیازمند مجوز" → "نیازمند مجوز کار"; "ساعت" → "ساعت برنامه‌ریزی‌شده"
+- `maintenance-groups`: "توضیحات" → "شرح"
+- `material-item`: "فروشنده" → "تأمین‌کننده"; "شماره قطعه‌ی سازنده" → "شماره‌ی قطعه‌ی سازنده"; "کالای انباری" → "قلم انباری"
+- `material-item-details`: "شماره قطعه‌ی سازنده" → "شماره‌ی قطعه‌ی سازنده"; "کالای انباری" → "قلم انباری"; "نقطه سفارش" → "نقطه‌ی سفارش"
+- `mmd-update-condition-priority-mapping`: "رکورد" / "Record" → "وضعیت" / "Condition"
+- `mr-add-quotation`: "فروشنده" → "تأمین‌کننده"
+- `mrs-import`: "شیت" → "برگه"
+- `organization-issues`: "ارسال" → "ثبت"
+- `pc-report`: "مرحله" → "گام"
+- `pc-report-export`: "شماره قطعه‌ی سازنده" → "شماره قطعه سازنده"; "شماره قطعه‌ی تأمین‌کننده" → "شماره قطعه تأمین‌کننده"; "گروه کالایی" → "گروه کالا"
+- `pc-request-details`: "FREE FORMAT TEXT" / "FREE FORMAT TEXT" → "شرح آزاد" / "Free format text"; "خانواده‌ی محصول" → "خانواده محصول"; "نوع تعیین" → "تعیین نوع"; "شماره سند" / "Document no" → "شماره مدرک" / "Document no."; "مقدار صادره" → "مقدار صادرشده"; "درجه‌ی موجودی" → "درجه موجودی"; "تعداد نصب" → "تعداد نصب‌شده"; "اندازه" → "حجم"
+- `procurement-package-details`: "تاریخ" → "تاریخ انتخاب برنده"; "فروشنده" → "تأمین‌کننده"; "تاریخ" → "تاریخ ثبت"
+- `production-batch-details`: "ماده" → "متریال / محصول"; "تولید" → "تاریخ تولید"
+- `production-dashboard`: "تولید" → "تاریخ تولید"
+- `production-order-create`: "مقدار برنامه‌ریزی‌شده" → "مقدار برنامه"
+- `production-order-details`: "ماده" → "متریال / محصول"
+- `production-recipe-add-item`: "شناسه فرمول" → "فرمول"
+- `purchase-order-details`: "ارسال" → "زمان ارسال"; "تأیید" → "زمان تأیید"
+- `qc`: "ثبت" → "تاریخ ثبت"; "بسته‌شدن" → "تاریخ بستن"
+- `qc-itp-add-line-item`: "دسته بازرسی" → "نوع بازرسی"
+- `qc-itp-details`: "تأیید" → "تاریخ تأیید"; "اعلان" → "تاریخ اعلان"
+- `qc-itp-perform-inspection`: "توضیحات" → "شرح"
+- `qc-ncr-details`: "ثبت" → "تاریخ ثبت"; "تعیین تکلیف" → "تاریخ تعیین تکلیف"; "بسته‌شدن" → "تاریخ بستن"
+- `qc-ncrs`: "ثبت" → "تاریخ ثبت"; "بسته‌شدن" → "تاریخ بستن"
+- `qualifications`: "توضیحات" → "شرح"
+- `report-procurement`: "فروشنده" → "تأمین‌کننده"
+- `skills`: "توضیحات" → "شرح"
+- `spare-parts`: "نقطه‌ی سفارش مجدد" → "نقطه‌ی سفارش"
+- `strategy`: "خرابی عملکردی" → "خرابی کارکردی"; "دیسیپلین مسئول" → "رشته‌ی مسئول"; "دوره" → "تناوب"; "فاصله پیش‌فرض (روز)" → "بازه‌ی پیش‌فرض (روز)"; "ساعت تخمینی" → "ساعت برآوردی"; "فاصله P-F (روز)" → "فاصله‌ی P-F (روز)"; "فاصله بازرسی (روز)" → "بازه‌ی بازرسی (روز)"
+- `strategy-tag`: "وضعیت استثنا" / "Override Status" → "وضعیت بازه‌ی جایگزین" / "Override status"
+- `team-position-assign`: "یادداشت" → "توضیحات"
+- `team-position-move-employee`: "یادداشت" → "توضیحات"
+- `tender-create`: "الزامات بازرگانی" → "الزامات تجاری"
+- `tenders`: "انتشار" → "تاریخ انتشار"
+- `vendor-details`: "ارزیابی ریسک" → "تاریخ ارزیابی ریسک"
+- `work-order-add-labor`: "اضافه‌کار" → "ساعت اضافه‌کاری"
+- `work-order-details`: "اضافه‌کار (ساعت)" / "Overtime Hours" → "ساعت اضافه‌کاری" / "Overtime hours"; "هزینه‌ی واحد" / "Unit Cost" → "هزینه واحد" / "Unit cost"; "هزینه‌ی کل" / "Total Cost" → "هزینه کل" / "Total cost"
+- `work-order-legacy-assign`: "گروه کاری" → "تیم"
+- `work-request-create`: "ساعت توقف" → "ساعت توقف گزارش‌شده"
+- `work-request-details`: "توضیحات" → "شرح"
+
+## Shorter definitions, group tasks (SCRUM-1468)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| NT1 | Improvement | "Archive" and "Restore" of tasks turned the state round: a task that was archived already came back when it was archived again, also from the bulk form of a list, where the choice "restore" was not read at all | The state asked for is set, one that is there already stays, and the bulk form does what its choice says | Page of a task, bulk forms of the task lists |
+| NT2 | Improvement | A name left empty or too long gave one general sentence above the form of a space, a sprint, a status or a type, the same for both cases | The sentence stands at the field and says which of the two it is. Lengths and rules are the same | Forms of spaces, sprints, statuses and types |
+| NT3 | Improvement | The rules "start before end" of a sprint, the category and the name of a status and the role of a member stood in each form | They stand once, in the model, so every way to save obeys them | Sprints, statuses, members |
+
+## Fields without an effect, and a number that follows its setting (SCRUM-1468)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| NF1 | Improvement | The form of a routing rule asked for an "Order" that was never stored: a new rule gets the next number of its owner | The form does not ask for it. The numbers and the order of the list are the same | My cartable, routing rules, add or edit |
+| NF2 | Improvement | The form "Confirm and route" of an incoming file asked for a category and an MR number that were never used | The form does not ask for them. What the AI read, the category and the MR number, still stands on the page of the file | Intake queue, a file, Confirm and route |
+| NF3 | Improvement | The page of the AI insights said "at least 3 NCRs" also when the setting had another number | It says the number of the setting (in Persian too with the digits of the numbers in the table) | AI insights; AI settings, "Recurring NCR pattern from" |
+
+## Lookups that name a model (SCRUM-1463, 1464)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| LM1 | Improvement | A link to a cause of a failure mode showed no name when the cause was switched off | It shows the name | Causes of failure modes |
+| LM2 | Limitation | A list of all fields a table has could be shown through a lookup, also fields no model names | A lookup shows the fields of its model; stored definitions of a customer are read as before | Lookups changed in the database |
+| LM3 | Limitation | Inputs no definition used could be written: sheet name as a value of an import, import without a review, a portrait PDF list, a phase known by the start of a stage name | They are gone; the check of a definition names them | Definitions changed in the database |
+
+## Definitions of the basics, simple and easy to edit (SCRUM-1472)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| BS1 | Improvement | The choices of the project status, the type of a storage provider and the type of a help picture stood in their form | They stand on the field of the model and are edited there; the form offers the same choices, words and order | Projects, storage providers, help pictures |
+
+## Editor: what is fixed (SCRUM-1456)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| EB1 | Improvement | The editor did not say which parts of a definition cannot be changed | They stand in their place, grey, with a lock and the reason in Persian or English, and have no edit link | Designers of models, flows, pages and modules, general editor of definitions |
+| EB2 | Limitation | A change of such a part was saved in the draft and refused only at the check or the publish | It is refused when the draft is saved, with the same reason. A draft that has the fault already can still be saved with other changes | Every way to edit a definition, also JSON |
+| EB3 | Improvement | The fields every record has (number, active, created, updated and others) were not shown | They stand in a closed group "Basic fields", only to read | Model designer, Fields |
+| EB4 | Improvement | The type and the target of a field of a platform model could be chosen and were refused at the publish | They are shown and not changed; the texts and the size are changed as before | Field form of a platform model |
+| EB5 | Improvement | A field that takes its choices from another field looked empty, and adding a choice replaced the name with a list | The form shows the name with a link to the other field; the name stays when the field is saved | Field form, choices of a field |
+| EB6 | Improvement | A model that takes its access from another model did not say so in the designer | The access part has a link to that model | Model designer, Access |
+| EB7 | Improvement | The example in the box of a step was the English word "Approve" also for a Persian reader | It is "تایید" | Workflow designer, next status |
+| EB8 | Improvement | The description of twelve definition screens and sources repeated their title; that of the form "Grant a role" was English for a Persian reader | Each says what it shows, in both languages | Lists of definitions in the definition studio |
+
+## Pages of the platform (SCRUM-1473)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| PP1 | Limitation | The page "Performance Testing" described a test tool that is not installed | The page and its menu entry are gone, also in an installed database | Administration, System Monitoring |
+| PP2 | Limitation | An empty sample page for a privacy policy opened by its address | A new installation has no such page; an installed database keeps it, because somebody may have written a policy there | /p/privacy |
+| PP3 | Limitation | A page with the role assignments of one user opened by its address, the user was typed as a number | The page is gone; the same rows stand on the page of the user, tab Roles | User page |
+| PP4 | Improvement | The preview of the next numbers opened only by its address | The page Document numbering has a link to it | Administration, Document numbering |
+| PP5 | Improvement | The sign-in page said "Secure & Encrypted Connection (SSL)" also without one | The sentence stands there only on a secure connection | Sign-in page |
+| PP6 | Limitation | The menu entries "Contract Milestones" and "Claims" led to a page that said "Coming soon" | The two entries and the page are gone | Menu, Procurement & Supply Chain, Contracts |
+
+## Simpler code and definitions (SCRUM-1479 to SCRUM-1483)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| SI1 | Improvement | The content of a page or form in a dialog or the reading pane stood in the margin of the menu until a script had run | It has its place from the start | Every dialog, reading pane |
+| SI2 | Improvement | The headings of the columns of a board inside a dialog were hidden by accident | They are shown | Boards in a dialog |
+| SI3 | Improvement | An edit form refused to save because another record already had the same code or name, also when that field was not touched | It refuses only when the field is changed to a value that exists | Edit of departments, disciplines, employees, maintenance groups, positions, storage locations, vendors |
+| SI4 | Improvement | The permission sets of a module that is switched off were applied at start | They are applied when the module is on | Modules that are switched off |
+| SI5 | Improvement | A form opened from a record whose action reads no record answered "not found" | It opens with its start values | Reset of a password, document numbers, help pictures |
+| SI6 | Improvement | Eight lists of the risk register gave an error when they were asked for as data | They answer | Risk register, choices |
+| SI7 | Improvement | An expression of a definition could lose a name that another name still used, when a field was saved in the editor | The name stays as long as anything uses it | Model designer, fields with a formula |
+| SI8 | Limitation | A form to create a warehouse with its location and a form to make a finding from an inspection opened by their address; no page led to them | The two forms are gone | Warehouses, Condition monitoring |
+| SI9 | Limitation | A record type of the old kind that an administrator had made and no model took over was read | It is not read any more; its table and rows stay and the installation names it | Old definitions of an installed database |
+| SI10 | Limitation | A page changed by an administrator could name a table under a row, chips in a field, or an own look of a button | The page opens without that part, and the next publish asks to take the line out | Pages an administrator changed |
+| SI11 | Improvement | The column "Job Plan" was English also for a Persian reader | It is "برنامه کار" | Classification coverage |
+| SI12 | Limitation | A list page an administrator changed and that names no look had wide rows | It has compact rows and the minimal look of the other lists; the look can be named in the page | List pages an administrator changed |
+| SI13 | Improvement | Four English texts had capitals in the middle: "Revise & Resubmit", "Matched - has Instrument", "Matched - no Instrument yet", "Replenishment Recommendations" | They are written like the other texts: "Revise & resubmit", "Matched - has instrument", "Matched - no instrument yet", "Replenishment recommendations" | Status of a document, table extraction review, replenishment |
+
+## Simpler code and definitions, second round (SCRUM-1485 to SCRUM-1488)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| SR1 | Improvement | The toolbar of a list and its buttons came after the page had loaded | They are there from the start | Every list |
+| SR2 | Improvement | In the model designer the action buttons moved into the toolbar of the first list | They stay in their own card | Model designer |
+| SR3 | Improvement | With reduced motion chosen in the system, endless animations kept running | They stop after one round | Every page, sign-in page |
+| SR4 | Improvement | Some record pages showed plain numbers and "true" or "false" | Numbers have the format of the lists, and yes or no is written | Instrument, mechanical equipment, production order, recipe, job plan, part request |
+| SR5 | Improvement | Column headings had capitals in the middle, for example "Assigned Date" | They are written like the others: "Assigned date" | Work orders, maintenance strategies, plans, positions |
+| SR6 | Improvement | The filter of receipts offered "Completed", which no receipt ever has | It offers "Closed". The filter of the replenishment recommendations also offers "Superseded" | Receipts, replenishment |
+| SR7 | Improvement | An average of 1,000 and more had no comma | It has one | Figures of the non-procurement modules |
+| SR8 | Improvement | The value lists of corporate strategy stood in different orders | They stand in their display order everywhere | Forms of corporate strategy |
+| SR9 | Improvement | The page of the engine texts did not show every text | It shows 173 more | Definition studio, texts |
+| SR10 | Improvement | A wrong value in a parameter of a definition was sometimes accepted at the publish and had no effect | It is refused with its place. What is published already keeps running | Definition editor |
+| SR11 | Limitation | Three organization pages opened only by typing their address: blocked records, old positions, consistency of departments | They are gone; their tables stand on the page Organization issues | Organization |
+| SR12 | Limitation | A form that refuses for two reasons at once named one of them first | It may name the other one first. For a record that is gone, some review forms show the general message | Assignment of a position, review of a vendor document, gas test, simultaneous operations, emergency override |
+| SR13 | Limitation | A page of the relationship explorer left open during the update confirmed a suggested link | It asks to load the page again | Relationship explorer |
+| SR14 | Limitation | A list asked the rights of every source it could read | It asks the rights of the sources it really reads for this request; no user sees rows without a right | Lists made of several sources |
+| SR15 | Limitation | A part an administrator changed could use a setting that no product page uses (a vertical stepper, an own close button of a message, own words of the recovery codes, a most number of rows of an export) | The part is drawn in the standard way, and the next check names the setting to take out. A PDF holds 5,000 rows; other exports hold every row | Definitions an administrator changed |
+| SR16 | Limitation | An own form of steps that names no number of columns had two columns | It has one; the number can be named in the form | Forms an administrator made |
+| SR17 | Improvement | In a database of an earlier version some pages stayed as that version had them, because the part they had moved from stood in front of the new one | The part of the earlier version is taken out of publication at the start; nothing is deleted. A part an administrator changed, or whose rest such a part uses, stays | Imports, document index, change requests, procurement lists |
+| SR18 | Improvement | Six lists had an internal name as a column heading, for example "disciplineText" | The heading is written in Persian and English | Vendor documents, indicators and their values, incoming receipts, movements of an item, productivity projects |
+| SR19 | Improvement | A button that stands alone above a list was as wide as the page | It is as wide as its text | Departments |
+
+## Four kinds of definitions, one place of rights (SCRUM-1491 to SCRUM-1496)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| FK1 | Improvement | Rights were kept in three places and the permission matrix showed one of them | One place; the matrix, its count of modules and the quick setup show the rights that count. Nobody has more or fewer rights | Permission matrix, quick setup |
+| FK2 | Improvement | The program knew sixteen kinds of definitions and the studio mixed them | Four kinds in their order: model, module, workflow, screen; everything else is a part of one of them. A new definition is chosen from the four | Definition studio, workbench, change sets |
+| FK3 | Improvement | The designers of a form, of the menu, of the menu tree and of raw parts were pages of their own | They open in the definition editor; "Sidebar menu" leads there | Definition studio |
+| FK4 | Limitation | Old addresses (`/Admin/...`, `/Help/...`, `/Name/Index`) in bookmarks and old notifications led on to the page | They are not found; the menu and every link in the program use the page itself | Bookmarks, old notifications |
+| FK5 | Limitation | A link kept outside the program could fill a form by an old field name | It does not fill it | Links kept outside |
+| FK6 | Limitation | A page or form of an administrator that named an unused layout, a mask or the field picker of a text kept it | The usual layout and a plain field; stored values stay | Pages and forms an administrator changed |
+| FK7 | Limitation | The settings page had ten cards, seven of them also in the menu | Three cards; the seven pages are in the menu | Settings |
+| FK8 | Limitation | An import package could hold a definition of an old kind | It is refused with the names of the four kinds | Import of definitions |
+| FK9 | Limitation | A database older than the version before this one was converted at the start | It must start the version before once; the message says so | Update of an installed database |
+| FK10 | Improvement | 93 more forms of documents, letters, permits and the other non-procurement modules, and 28 of the platform, showed the number of the record | The form carries the number itself; opened without its button it is refused | Forms of these modules, dialogs of imports |
+| FK11 | Improvement | A refused import or step could end with an English technical text | A plain sentence; the detail is in the log | Imports, steps of a record |
+| FK12 | Improvement | The boxes of a table of boxes opened empty: what was stored did not show, and saving cleared it | They open as stored, so a save changes only what was changed; a role that does not exist is refused | Permissions of a role, navigation visibility, roles of a user |
+| FK13 | Improvement | A definition the product no longer ships stayed published after an update | It goes out of publication at the start; one that was changed, is being edited, or is named by a definition of your own stays | Definitions after an update |

@@ -43,14 +43,6 @@
         "permission": "Knowledge.Approve"
       }
     ],
-    "legacy": {
-      "workflow": "km-interview",
-      "module": "Knowledge",
-      "context": "TacitInterview",
-      "recordType": "km-interview",
-      "stages": { "held": "held", "draft-approval": "draft-approval" },
-      "completed": "completed",
-      "returned": "held"
-    }
+    "legacy": { "module": "Knowledge", "context": "TacitInterview", "stages": ["held", "draft-approval"], "completed": "completed", "returned": "held" }
   }
 }

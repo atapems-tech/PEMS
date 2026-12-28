@@ -1,13 +1,9 @@
 using System.Text.Json;
 
-// Moved from PEMS.Web (SCRUM-337 Chart C1) so the chart component of PEMS.UI can take it. The namespace is kept on purpose,
-// so no page or controller has to change.
+// Moved from PEMS.Web so the chart component of PEMS.UI can take it. The namespace is kept on purpose, so no page or controller has to change.
 namespace PEMS.Web.Models;
 
-/// <summary>
-/// توصیف یک نمودار Bklit برای صفحه‌های گزارش و KPI. صفحه فقط «چه چیزی» را می‌گوید (نوع، برچسب‌ها، سری‌ها)؛ رسم با کامپوننت‌های Bklit در
-/// frontend/dashboards انجام می‌شود (Views/Shared/_BkChart.cshtml عنصر میزبان را می‌سازد). جایگزین canvas + Chart.js درون‌صفحه‌ای قبلی.
-/// </summary>
+/// <summary>توصیف یک نمودار Bklit برای صفحه‌های گزارش و KPI.</summary>
 public sealed class BkChartSpec
 {
     public const string Primary = "var(--pems-chart-primary, #3b82f6)";
@@ -33,7 +29,8 @@ public sealed class BkChartSpec
     public string? Unit { get; init; }
     public int? Decimals { get; init; }
 
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
+    private static readonly JsonSerializerOptions Json =
+        new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
 
     public string ToJson() => JsonSerializer.Serialize(this, Json);
 }

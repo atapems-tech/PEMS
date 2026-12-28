@@ -68,7 +68,6 @@ $T1Tests = @(
     'PEMS.Tests.Definitions.DefinitionKindHarnessTests',
     'PEMS.Tests.Definitions.ModuleSwitchTests',
     'PEMS.Tests.Definitions.AdminModuleTests',
-    'PEMS.Tests.Definitions.AdminDefinitionTablesTests',
     'PEMS.Tests.Definitions.ModelRecordsTests',
     'PEMS.Tests.Definitions.ChangeSetTablesTests',
     'PEMS.Tests.Definitions.ChangeSetServiceTests',

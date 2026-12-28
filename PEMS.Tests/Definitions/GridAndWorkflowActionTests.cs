@@ -52,7 +52,7 @@ public sealed class GridAndWorkflowActionTests
     [Fact]
     public void A_grid_data_source_names_a_registered_grid_provider_and_nothing_else()
     {
-        var kind = new DataSourceDefinitionKind([], [new Rows("people")]);
+        var kind = new DataSourceDefinitionPart([], [new Rows("people")]);
         Assert.Empty(kind.Validate("""{"kind":"grid","provider":"people","permission":"Hr.View","parameters":{"active":"true"}}""", new DefinitionLimits()));
         Assert.Contains("unknown-provider", kind.Validate("""{"kind":"grid","provider":"ghost"}""", new DefinitionLimits()).Select(e => e.Code));
         Assert.Contains("overlap", kind.Validate("""{"kind":"grid","provider":"people","items":[]}""", new DefinitionLimits()).Select(e => e.Code));

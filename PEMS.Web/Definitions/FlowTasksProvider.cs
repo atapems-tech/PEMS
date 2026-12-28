@@ -9,18 +9,13 @@ using PEMS.Web.Resources;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1087: flow-tasks, a data source of the workflow steps waiting for the signed-in user, of every flow (IMyWorkService: the tasks of the workflow platform and those of the model flows).
-//   { "kind": "grid", "provider": "flow-tasks" }
-// Columns: workflowInstanceStageId, module, moduleLabel, type (the record type the step belongs to), stage, isPersonal, recordId, recordPath ("" when the record has no page), assignedDate,
-// dueDate, isOverdue; overdue first, then the ones assigned to the user in person, then by due date. It has no parameters and asks no permission: the employee and the roles are always those of
-// the request, so everyone reads their own steps only. Counts and groups of it are the work of rows-pipeline.
+// Flow-tasks, a data source of the workflow steps waiting for the signed-in user, of every flow (IMyWorkService: the tasks of the workflow platform and those
+// of the model flows). It has no parameters and asks no permission: the employee and the roles are always those of the request, so everyone reads their own
+// steps only.
 public sealed class FlowTasksProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider
 {
     public const string ProviderKey = "flow-tasks";
     public const int PageSize = 100, MaxPages = 50;
-
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => NoParameters(parameters, "flow-tasks; it has none");
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -40,8 +35,10 @@ public sealed class FlowTasksProvider(IServiceScopeFactory scopes) : DefinitionH
         return GridRows.Page(rows, request.Grid, new HashSet<string>());
     }
 
-    /// <summary>One step as a row: the module by its own title (else the text of its key), the stage by the name the flow gives in this language, the page of the record. Pure.</summary>
-    public static Dictionary<string, object?> Row(MyApprovalItemDto task, IReadOnlyDictionary<string, string>? targets, string? culture, Func<string, string, string> label)
+    /// <summary>One step as a row: the module by its own title (else the text of its key), the stage by the name the flow gives in this language, the page of
+    /// the record. Pure.</summary>
+    public static Dictionary<string, object?> Row(MyApprovalItemDto task, IReadOnlyDictionary<string, string>? targets, string? culture,
+        Func<string, string, string> label)
     {
         var fa = string.Equals(culture, "fa", StringComparison.OrdinalIgnoreCase);
         var title = fa ? task.ModuleTitleFa ?? task.ModuleTitle : task.ModuleTitle ?? task.ModuleTitleFa;

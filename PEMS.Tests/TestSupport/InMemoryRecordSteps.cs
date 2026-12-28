@@ -31,7 +31,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
             new InMemoryRecordSteps(scopes, "record.create-rows"), new InMemoryRecordSteps(scopes, "workflow.cancel"), new InMemoryRecordSteps(scopes, "rows.read"),
             new InMemoryRecordSteps(scopes, "record.delete")];
 
-    /// <summary>A shipped model and the entity type of its table.</summary>
+    /// <summary>A shipped model and the entity type of its table; a table no class of the context holds has no rows here.</summary>
     private sealed class Model
     {
         private readonly JsonObject _columns;
@@ -39,7 +39,8 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         /// <summary>The property that holds the row version (<c>adopt.system.row-version</c>), or null.</summary>
         public System.Reflection.PropertyInfo? Version { get; }
         private readonly string _id;
-        public Type Clr { get; }
+        private readonly Type? _held;
+        public Type Clr => _held ?? throw new InvalidOperationException($"No class holds the table of {Kind.Key}: seed its rows with SQL.");
         public RecordType Kind { get; }
 
         public Model(PEMSDbContext db, string key)
@@ -47,16 +48,16 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
             var payload = ShippedDefinitions.Payload("model", key);
             var adopt = (JsonObject)payload["adopt"]!;
             var table = (string?)adopt["table"]?["name"];
-            Clr = (table is not null
-                ? typeof(PEMSDbContext).GetProperty(table)?.PropertyType.GetGenericArguments()[0]
-                : db.Model.GetEntityTypes().Single(t => t.ClrType.Name == (string)adopt["entity"]!).ClrType) ?? throw new InvalidOperationException($"No table for {key}.");
-            _id = db.Model.FindEntityType(Clr)!.FindPrimaryKey()!.Properties.Single().Name;
+            _held = table is not null
+                ? db.GetType().GetProperty(table)?.PropertyType.GetGenericArguments()[0]
+                : db.Model.GetEntityTypes().Single(t => t.ClrType.Name == (string)adopt["entity"]!).ClrType;
+            _id = _held is null ? "" : db.Model.FindEntityType(_held)!.FindPrimaryKey()!.Properties.Single().Name;
             _columns = (JsonObject)adopt["columns"]!.DeepClone();
             foreach (var links in _columns.Where(c => c.Value is JsonObject map && map["column"] is null).Select(c => c.Key).ToList()) _columns.Remove(links);   // a list of links has no column
             _active = (string?)adopt["system"]?["is-active"];
             _created = (string?)adopt["system"]?["created-at"];
             _maker = (string?)adopt["system"]?["created-by"];
-            Version = (string?)adopt["system"]?["row-version"] is { } version ? Clr.GetProperty(version) : null;
+            Version = (string?)adopt["system"]?["row-version"] is { } version ? _held?.GetProperty(version) : null;
             var own = (JsonObject)payload.DeepClone();
             own.Remove("adopt");
             var dot = key.IndexOf('.');
@@ -92,7 +93,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         public object New() => Activator.CreateInstance(Clr)!;
 
         public List<object> Rows(PEMSDbContext db)
-            => ((IEnumerable)typeof(DbContext).GetMethod(nameof(DbContext.Set), Type.EmptyTypes)!.MakeGenericMethod(Clr).Invoke(db, null)!).Cast<object>().OrderBy(e => Convert.ToInt32(Row(e)["id"], CultureInfo.InvariantCulture)).ToList();
+            => _held is null ? [] : ((IEnumerable)typeof(DbContext).GetMethod(nameof(DbContext.Set), Type.EmptyTypes)!.MakeGenericMethod(Clr).Invoke(db, null)!).Cast<object>().OrderBy(e => Convert.ToInt32(Row(e)["id"], CultureInfo.InvariantCulture)).ToList();
     }
 
     private static object? To(Type type, object? value)

@@ -4,11 +4,10 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Persistence.Services;
 
-// SCRUM-785, 788, 789: the safe publish. One orchestration for the REST API: the precheck before publish (references must exist and be published; blocked
-// stops with the pointers), the explicit acknowledgement of changes that only warn, the smoke check after publish through the same checks the runtime
-// relies on, and the automatic republish of the previous version when the smoke check fails (change summary
-// "auto-rollback: reason", audited and stamped like any rollback). The automatic rollback never loops: when the previous version is not safe either it
-// stops and says so (alert in the log).
+// The safe publish. One orchestration for the REST API: the precheck before publish (references must exist and be published; blocked stops with the
+// pointers), the explicit acknowledgement of changes that only warn, the smoke check after publish through the same checks the runtime relies on, and the
+// automatic republish of the previous version when the smoke check fails (change summary "auto-rollback: reason", audited and stamped like any rollback). The
+// automatic rollback never loops: when the previous version is not safe either it stops and says so (alert in the log).
 
 /// <summary>What the guarded publish did: <see cref="Stage"/> is one of the <see cref="PublishStages"/> constants.</summary>
 public sealed record GuardedPublish(string Stage, ImpactReport Report, DefinitionOutcome<DefinitionDetail>? Outcome, string? Reason = null);
@@ -19,8 +18,8 @@ public static class PublishStages
     public const string Blocked = "blocked";
     /// <summary>The change only warns (data shape, type changes); publish again with acknowledge to go on; nothing was published.</summary>
     public const string NeedsAcknowledgement = "needs-acknowledgement";
-    /// <summary>The definition is protected (<c>Definitions:ProtectedDefinitions</c>) and the publisher made the draft: another approver must publish it
-    /// (SCRUM-808); nothing was published.</summary>
+    /// <summary>The definition is protected (<c>Definitions:ProtectedDefinitions</c>) and the publisher made the draft: another approver must publish it;
+    /// nothing was published.</summary>
     public const string NeedsSecondApprover = "needs-second-approver";
     /// <summary>The service refused the publish (stale, invalid); <see cref="GuardedPublish.Outcome"/> says why.</summary>
     public const string Failed = "failed";
@@ -33,7 +32,7 @@ public static class PublishStages
 }
 
 /// <remarks>
-/// SCRUM-1261: with <paramref name="sets"/>, a module, model, screen or workflow is published through the change set that holds its draft
+/// With <paramref name="sets"/>, a module, model, screen or workflow is published through the change set that holds its draft
 /// (<see cref="IDefinitionSetPublisher"/>) after the same second-approver, precheck and acknowledgement steps; the set's own check replaces the smoke
 /// check, and a set is undone as a whole, so there is no automatic rollback of one definition.
 /// </remarks>
@@ -72,17 +71,14 @@ public sealed class DefinitionPublishGuard(IDefinitionService definitions, IDefi
         return await AutoRollbackAsync(id, outcome, report, actor, failure, ct);
     }
 
-    /// <summary>The reason a protected definition, or a container whose draft changes a protected one (SCRUM-767), may not be published by this person
-    /// (they made the draft), or null (SCRUM-808).</summary>
+    /// <summary>The reason a protected definition, or a container whose draft changes a protected one, may not be published by this person (they made the
+    /// draft), or null.</summary>
     public async Task<string?> SecondApproverAsync(int id, string actor, CancellationToken ct = default)
         => await TwoPersonPublish.WaitsForAsync(definitions, configuration["Definitions:ProtectedDefinitions"], id, actor, ct: ct) is null ? null
             : TwoPersonPublish.Message;
 
-    /// <summary>
-    /// The smoke check of the published version: its references against today's definitions, through the same impact check the precheck uses, inside the
-    /// timeout. A finding that blocks, an exception or the timeout is a failure
-    /// (the reason is returned); null means the version passed.
-    /// </summary>
+    /// <summary>The smoke check of the published version: its references against today's definitions, through the same impact check the precheck uses, inside
+    /// the timeout. A finding that blocks, an exception or the timeout is a failure (the reason is returned); null means the version passed.</summary>
     public async Task<string?> SmokeAsync(int id, int? publishedVersion, CancellationToken ct = default)
     {
         if (publishedVersion is null) return "there is no published version";

@@ -10,9 +10,8 @@ namespace PEMS.Persistence.Context;
 /// row in the audit log.</summary>
 public partial class PEMSDbContext
 {
-    // این دو مقدار توسط یک Middleware ساده در PEMS.Web ابتدای هر Request از روی کاربر لاگین‌شده
-    // پر می‌شوند (نه از طریق IHttpContextAccessor داخل خود Persistence، تا وابستگی اضافه به
-    // پکیج‌های ASP.NET Core در این لایه اضافه نشود).
+    // این دو مقدار توسط یک Middleware ساده در PEMS.Web ابتدای هر Request از روی کاربر لاگین‌شده پر می‌شوند (نه از طریق IHttpContextAccessor داخل خود
+    // Persistence، تا وابستگی اضافه به پکیج‌های ASP.NET Core در این لایه اضافه نشود).
     public int? CurrentUserId { get; set; }
     public string? CurrentUserName { get; set; }
 
@@ -40,16 +39,14 @@ public partial class PEMSDbContext
         return result;
     }
 
-    // SCRUM-1250: public, the record engine (RecordAudit) leaves out the same properties in its audit rows
+    // public, the record engine (RecordAudit) leaves out the same properties in its audit rows
     public static readonly IReadOnlySet<string> NeverAuditedProperties = new HashSet<string>(StringComparer.Ordinal) { "SecurityStamp", "ConcurrencyStamp",
         "RowVersion", "PayloadJson" };
     private static readonly HashSet<string> SecuritySensitiveEntities = new(StringComparer.Ordinal) { "ApplicationUser", "IdentityUserRole`1", "RoleAssignment",
         "RolePermissionGrant", "ApplicationRole" };
 
-    /// <summary>
-    /// An audit row in the making. <c>AfterSave</c> (SCRUM-553): a changed foreign key that points at a row inserted in the same save holds EF's temporary
-    /// key until the save, so its new value is read after it (name, old value). The key and the values of an inserted row likewise.
-    /// </summary>
+    /// <summary>An audit row in the making. <c>AfterSave</c>: a changed foreign key that points at a row inserted in the same save holds EF's temporary key
+    /// until the save, so its new value is read after it (name, old value). The key and the values of an inserted row likewise.</summary>
     private sealed record PendingAudit(EntityEntry Entry, string Action, string? Summary, string? Key, List<(string Name, string Old)> AfterSave);
 
     private List<PendingAudit> BeforeSave()
@@ -59,9 +56,7 @@ public partial class PEMSDbContext
         return PrepareAuditEntries();
     }
 
-    /// <summary>
-    /// SecurityEvent فقط‌افزودنی است: ویرایش یا حذف رد می‌شود. تنها فیلد قابل تغییر ForwardedToSiemAt است (علامت تحویل به SIEM، SCRUM-212).
-    /// </summary>
+    /// <summary>SecurityEvent فقط‌افزودنی است: ویرایش یا حذف رد می‌شود. تنها فیلد قابل تغییر ForwardedToSiemAt است (علامت تحویل به SIEM).</summary>
     private void EnforceSecurityEventAppendOnly()
     {
         foreach (var entry in ChangeTracker.Entries<SecurityEvent>())
@@ -74,7 +69,7 @@ public partial class PEMSDbContext
                 throw new InvalidOperationException("SecurityEvent records are append-only and cannot be modified.");
         }
 
-        // SCRUM-355: کد بازیابی حذف نمی‌شود و هش/نمک/مالک آن عوض نمی‌شود؛ فقط مصرف یا ابطال (یک بار، از null) ثبت می‌شود.
+        // کد بازیابی حذف نمی‌شود و هش/نمک/مالک آن عوض نمی‌شود؛ فقط مصرف یا ابطال (یک بار، از null) ثبت می‌شود.
         foreach (var entry in ChangeTracker.Entries<AdminRecoveryCode>())
         {
             if (entry.State == EntityState.Deleted)
@@ -93,7 +88,6 @@ public partial class PEMSDbContext
             if (entry.State == EntityState.Added && entry.Entity.GetType().GetProperty("CreatedDate")?.PropertyType == typeof(DateTime))
                 entry.Property("CreatedDate").CurrentValue = _clock.GetLocalNow().LocalDateTime;
 
-            // BaseEntity: CreatedBy / ModifiedBy خودکار از کاربر جاری (CurrentUserName) پر می‌شود
             if (entry.Entity is BaseEntity)
             {
                 if (entry.State == EntityState.Added)
@@ -119,7 +113,11 @@ public partial class PEMSDbContext
                 case EntityState.Modified:
                     var (changes, afterSave) = Changes(entry);
                     if (changes.Count + afterSave.Count > 0)   // چیزی واقعاً تغییر نکرده، نیازی به ثبت نیست
+                    {
+                        // whose right it is: the role and the permission of a grant that is switched on or off
+                        if (IsSensitive(entry)) changes.AddRange(References(entry));
                         pending.Add(new(entry, "Update", changes.Count == 0 ? null : string.Join(" | ", changes), KeyOf(entry), afterSave));
+                    }
                     break;
                 case EntityState.Deleted:
                     pending.Add(new(entry, "Delete", IsSensitive(entry) ? Values(entry, p => p.OriginalValue) : null, KeyOf(entry), []));
@@ -175,6 +173,10 @@ public partial class PEMSDbContext
             .Select(p => $"{p.Metadata.Name}={value(p)}"));
         return text.Length > 1000 ? text[..1000] : text;
     }
+
+    private static IEnumerable<string> References(EntityEntry entry)
+        => entry.Metadata.GetForeignKeys().SelectMany(key => key.Properties).Distinct().Select(p => entry.Property(p)).Where(p => !p.IsModified)
+            .Select(p => $"{p.Metadata.Name}={p.CurrentValue}");
 
     private static bool IsPlain(Type type)
         => type.IsPrimitive || type == typeof(string) || type == typeof(int?) || type == typeof(bool?) || type == typeof(DateTime) || type == typeof(DateTime?);

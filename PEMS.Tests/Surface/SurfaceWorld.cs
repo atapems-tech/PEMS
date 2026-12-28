@@ -65,14 +65,13 @@ internal sealed class SurfaceWorld : IDisposable
     {
         _ui = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
         var kinds = ShippedKinds.Build(_ui.GetRequiredService<IPemsComponentRegistry>(), _ui.GetRequiredService<ComponentManifestCatalog>());
-        var ownership = FilesOwnership.For(kinds);
-        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, PEMS.Persistence.Seed.SystemDefinitionSeeder.FolderName), Watch = false }, ownership);
+        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = PEMS.Tests.TestSupport.ShippedDefinitions.Copy, Watch = false });
         // a module switched off by the package is read switched on, as publishing enabled: true does; the surface says whether the package ships it on (ShippedOff). What a module that ships on loses
         // by that is not seen here: ModuleContentsShippedTests asks it (SCRUM-1417)
         IDefinitionStore source = new PatchedStore(_files, d => (patch is null ? d : patch(d)) is { } p ? SwitchedOn(p) : null);
         Modules = new ModuleSwitch();
         var localizer = new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions { ResourcesPath = "" }), NullLoggerFactory.Instance).Create(typeof(PEMS.Web.Resources.SharedResource));
-        Store = new DerivedModelStore(new DerivedDataSourceStore(new ModuleSwitchDefinitionStore(new RoutedDefinitionStore(ownership, new Dictionary<DefinitionOwner, IDefinitionStore> { [DefinitionOwner.Files] = source }), Modules)),
+        Store = new DerivedModelStore(new ModuleSwitchDefinitionStore(new PageDetailsStore(source), Modules),
             ModelTexts.FromLocalizer(localizer), new DerivedModelStore.OfferCache());
 
         Db = PemsDbContextFactory.CreateInMemory("surface-" + Guid.NewGuid());
@@ -90,7 +89,6 @@ internal sealed class SurfaceWorld : IDisposable
             .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))
             .AddSingleton<PEMS.Application.Interfaces.IAccessControlService>(accessControl)
             .AddSingleton<PEMS.Application.Interfaces.IPermissionService>(permissions)
-            .AddSingleton<PEMS.Application.Interfaces.IRoleModuleActionService>(new RoleModuleActionService(accessControl))
             .AddSingleton<PEMS.Application.Interfaces.INavigationMenuService>(new NavigationMenuService(Db, new MemoryCache(new MemoryCacheOptions())))
             .AddSingleton(_ => new DataSourceExecutor(Store, Access, GridProviders!))
             .AddSingleton(_ => Actions());   // action.queue asks the action it queues
@@ -116,9 +114,7 @@ internal sealed class SurfaceWorld : IDisposable
     [
         ("SystemDefinitionSeeder", "the world reads the shipped files directly; the database owner serves the same rows (DefinitionCutoverTests)"),
         ("RecordSchemaApplier", "creates record tables: needs SQL Server"),
-        ("AdminDefinitionSync", "writes the [admin] tables: needs SQL Server"),
         ("ModelSchemaApplier", "creates model tables: needs SQL Server"),
-        ("ModelLegacyViews", "moves saved grid views between record tables: needs SQL Server"),
         ("RecordRollups", "updates model rows: needs SQL Server"),
         ("ModelPermissions", null),
         ("PermissionSetApplier", null),
@@ -149,7 +145,7 @@ internal sealed class SurfaceWorld : IDisposable
         await Step("ModelPermissions", async () => problems.AddRange(await ModelPermissions.ApplyAsync(s)));
         await Step("PermissionSetApplier", async () => problems.AddRange(await PermissionSetApplier.ApplyAsync(s)));
         await Step("ResponsibilityRows", () => PEMS.Persistence.Workflow.ResponsibilityRows.ApplyAsync(s, default));
-        await Step("AccessControlSeeder", () => PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(s));
+        await Step("AccessControlSeeder", () => PEMS.Persistence.Seed.AccessControlSeeder.SeedRoleAssignmentsAsync(s));
         await Step("SidebarMenuSync", () => PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(s));
         world.Problems = problems.Distinct().ToList();
         world.Skipped = skipped;
@@ -188,8 +184,6 @@ internal sealed class SurfaceWorld : IDisposable
     public DataSourceExecutor Data() => _scope.GetRequiredService<DataSourceExecutor>();
 
     public FormOptionsHydrator OptionsHydrator() => new(Store, Access, OptionsProviders);
-
-    public RouteTable Routes() => new(Store);
 
     public void Dispose()
     {

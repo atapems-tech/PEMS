@@ -4,18 +4,21 @@
       "key": "dw-disciplines",
       "kind": "data-source",
       "parameters": {
-        "entity": "Discipline",
+        "as": {
+          "disciplineId": "id"
+        },
         "fields": [
-          "Name"
+          "name"
         ],
+        "recordType": "organization.discipline",
         "sort": [
-          "Name"
+          "name"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -23,8 +26,10 @@
       "key": "dw-document-counts",
       "kind": "data-source",
       "parameters": {
-        "entity": "EngineeringDocument",
-        "groupBy": "DisciplineId",
+        "as": {
+          "disciplineId": "discipline"
+        },
+        "groupBy": "discipline",
         "maxRows": 200000,
         "measures": [
           {
@@ -35,7 +40,7 @@
             "fn": "count",
             "name": "pending",
             "where": {
-              "Status": {
+              "status": {
                 "in": [
                   "Submitted",
                   "Checked"
@@ -44,12 +49,13 @@
             }
           }
         ],
+        "recordType": "documents.item",
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
       "permission": "DisciplineWorkspace.View",
-      "provider": "entity-aggregate",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -57,23 +63,28 @@
       "key": "dw-documents",
       "kind": "data-source",
       "parameters": {
-        "entity": "EngineeringDocument",
+        "as": {
+          "createdDate": "created-at",
+          "documentId": "id",
+          "documentNo": "document-no"
+        },
         "fields": [
-          "DocumentNo",
-          "Title",
-          "Status",
-          "CreatedDate"
+          "document-no",
+          "title",
+          "status",
+          "created-at"
         ],
+        "recordType": "documents.item",
         "sort": [
-          "-CreatedDate"
+          "-created-at"
         ],
         "where": {
-          "DisciplineId": "param:disciplineId",
-          "IsActive": true,
-          "ProjectId": "param:projectId?"
+          "discipline": "param:disciplineId",
+          "is-active": true,
+          "project": "param:projectId?"
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -81,21 +92,28 @@
       "key": "dw-equipment",
       "kind": "data-source",
       "parameters": {
-        "entity": "Equipment",
+        "as": {
+          "disciplineId": "discipline",
+          "equipmentId": "id",
+          "projectId": "project",
+          "tagNumber": "tag-number"
+        },
+        "byGrant": true,
         "fields": [
-          "DisciplineId",
-          "ProjectId",
-          "TagNumber",
-          "Name"
+          "discipline",
+          "project",
+          "tag-number",
+          "name"
         ],
+        "recordType": "assets.equipment",
         "sort": [
-          "TagNumber"
+          "tag-number"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -103,8 +121,11 @@
       "key": "dw-equipment-counts",
       "kind": "data-source",
       "parameters": {
-        "entity": "Equipment",
-        "groupBy": "DisciplineId",
+        "as": {
+          "disciplineId": "discipline"
+        },
+        "byGrant": true,
+        "groupBy": "discipline",
         "maxRows": 200000,
         "measures": [
           {
@@ -112,12 +133,13 @@
             "name": "equipment"
           }
         ],
+        "recordType": "assets.equipment",
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
       "permission": "DisciplineWorkspace.View",
-      "provider": "entity-aggregate",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -125,17 +147,28 @@
       "key": "dw-mrs",
       "kind": "data-source",
       "parameters": {
-        "entity": "MaterialRequisition",
-        "fields": [
-          "MRNumber",
-          "Status"
+        "as": {
+          "mRId": "id",
+          "mRNumber": "mr-number"
+        },
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "status",
+            "texts": "supply.material-requisition.state"
+          }
         ],
+        "fields": [
+          "mr-number",
+          "state"
+        ],
+        "recordType": "supply.material-requisition",
         "where": {
-          "DisciplineId": "param:disciplineId",
-          "ProjectId": "param:projectId?"
+          "discipline-id": "param:disciplineId",
+          "project-id": "param:projectId?"
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -143,18 +176,22 @@
       "key": "dw-projects",
       "kind": "data-source",
       "parameters": {
-        "entity": "Project",
+        "as": {
+          "projectId": "id",
+          "projectName": "project-name"
+        },
         "fields": [
-          "ProjectName"
+          "project-name"
         ],
+        "recordType": "core.project",
         "sort": [
-          "ProjectName"
+          "project-name"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -217,8 +254,10 @@
       "key": "dw-task-counts",
       "kind": "data-source",
       "parameters": {
-        "entity": "DisciplineTask",
-        "groupBy": "DisciplineId",
+        "as": {
+          "disciplineId": "discipline"
+        },
+        "groupBy": "discipline",
         "maxRows": 200000,
         "measures": [
           {
@@ -229,21 +268,22 @@
             "fn": "count",
             "name": "overdue",
             "where": {
-              "DueDate": {
+              "due-date": {
                 "lt": "$now"
               }
             }
           }
         ],
+        "recordType": "workspace.discipline-task",
         "where": {
-          "IsActive": true,
-          "Status": {
+          "is-active": true,
+          "status": {
             "ne": "Completed"
           }
         }
       },
       "permission": "DisciplineWorkspace.View",
-      "provider": "entity-aggregate",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -251,44 +291,50 @@
       "key": "dw-tasks",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "disciplineId": "discipline",
+          "disciplineTaskId": "id",
+          "dueDate": "due-date",
+          "project": "projectText",
+          "projectId": "project",
+          "responsibleEmployeeId": "responsible-employee"
+        },
         "computed": [
           {
-            "expression": "if(Status != \"Completed\" and diffDays(DueDate, today()) <= 0, \"Yes\", \"\")",
+            "expression": "if(row.status != \"Completed\" and diffDays(row['due-date'], today()) <= 0, \"Yes\", \"\")",
             "name": "overdue"
           }
         ],
-        "entity": "DisciplineTask",
         "fields": [
-          "DisciplineId",
-          "ProjectId",
-          "Type",
-          "Title",
-          "ResponsibleEmployeeId",
-          "DueDate",
-          "Status"
+          "discipline",
+          "project",
+          "type",
+          "title",
+          "responsible-employee",
+          "due-date",
+          "status"
         ],
         "lookups": [
           {
-            "entity": "Project",
-            "foreignKey": "ProjectId",
-            "label": "ProjectName",
-            "name": "project"
+            "field": "project",
+            "label": "project-name",
+            "name": "projectText"
           },
           {
-            "entity": "Employee",
-            "foreignKey": "ResponsibleEmployeeId",
-            "label": "{FirstName} {LastName}",
+            "field": "responsible-employee",
+            "label": "{first-name} {last-name}",
             "name": "responsible"
           }
         ],
+        "recordType": "workspace.discipline-task",
         "sort": [
-          "DueDate"
+          "due-date"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -453,7 +499,7 @@
         "lookups": [
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "labelAccess": "grid",
             "name": "vendorName"
           }
@@ -492,6 +538,13 @@
   },
   "appliers": {},
   "definitions": {
+    "component": [
+      "dw-documents",
+      "dw-equipment",
+      "dw-mrs",
+      "dw-tasks",
+      "dw-vdr-items"
+    ],
     "data-source": [
       "dw-disciplines",
       "dw-document-counts",
@@ -519,35 +572,55 @@
   "roles": {
     "(nothing)": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Admin": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Avl.Manager": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Avl.Specialist": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Avl.Viewer": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
@@ -555,56 +628,87 @@
     "ContractManager": {
       "may": {
         "/d/dw-disciplines": true,
-        "/d/dw-projects": true
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.Council": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.Office": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Definitions.Editor": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
@@ -619,10 +723,8 @@
         "/d/dw-mrs": true,
         "/d/dw-projects": true,
         "/d/dw-rows": true,
-        "/d/dw-summary": true,
         "/d/dw-task-counts": true,
         "/d/dw-tasks": true,
-        "/d/dw-totals": true,
         "/d/dw-vdr-code-counts": true,
         "/d/dw-vdr-counts": true,
         "/d/dw-vdr-items": true
@@ -640,10 +742,8 @@
         "/d/dw-mrs": true,
         "/d/dw-projects": true,
         "/d/dw-rows": true,
-        "/d/dw-summary": true,
         "/d/dw-task-counts": true,
         "/d/dw-tasks": true,
-        "/d/dw-totals": true,
         "/d/dw-vdr-code-counts": true,
         "/d/dw-vdr-counts": true,
         "/d/dw-vdr-items": true
@@ -661,10 +761,8 @@
         "/d/dw-mrs": true,
         "/d/dw-projects": true,
         "/d/dw-rows": true,
-        "/d/dw-summary": true,
         "/d/dw-task-counts": true,
         "/d/dw-tasks": true,
-        "/d/dw-totals": true,
         "/d/dw-vdr-code-counts": true,
         "/d/dw-vdr-counts": true,
         "/d/dw-vdr-items": true
@@ -682,10 +780,8 @@
         "/d/dw-mrs": true,
         "/d/dw-projects": true,
         "/d/dw-rows": true,
-        "/d/dw-summary": true,
         "/d/dw-task-counts": true,
         "/d/dw-tasks": true,
-        "/d/dw-totals": true,
         "/d/dw-vdr-code-counts": true,
         "/d/dw-vdr-counts": true,
         "/d/dw-vdr-items": true
@@ -695,133 +791,209 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.Committee": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.RiskExpert": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.RiskManager": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.RiskOwner": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Finance": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "HSE": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Indicators.Owner": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.Committee": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.Contributor": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.Hr": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.Specialist": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Legal": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
@@ -829,7 +1001,10 @@
     "MNT.DisciplineHead": {
       "may": {
         "/d/dw-disciplines": true,
-        "/d/dw-projects": true
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
@@ -837,7 +1012,10 @@
     "MNT.Expert": {
       "may": {
         "/d/dw-disciplines": true,
-        "/d/dw-projects": true
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
@@ -845,7 +1023,10 @@
     "MNT.Manager": {
       "may": {
         "/d/dw-disciplines": true,
-        "/d/dw-projects": true
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
@@ -853,7 +1034,10 @@
     "MNT.PlanningExpert": {
       "may": {
         "/d/dw-disciplines": true,
-        "/d/dw-projects": true
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
@@ -861,7 +1045,10 @@
     "MNT.PlanningHead": {
       "may": {
         "/d/dw-disciplines": true,
-        "/d/dw-projects": true
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
@@ -869,7 +1056,10 @@
     "MNT.SeniorExpert": {
       "may": {
         "/d/dw-disciplines": true,
-        "/d/dw-projects": true
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
@@ -877,22 +1067,33 @@
     "MaintenanceEngineer": {
       "may": {
         "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
         "/d/dw-equipment": true,
-        "/d/dw-projects": true
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Maturity.Assessor": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
@@ -900,7 +1101,10 @@
     "OPS.IssueAuthority": {
       "may": {
         "/d/dw-disciplines": true,
-        "/d/dw-projects": true
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
@@ -908,8 +1112,10 @@
     "PRC.Buyer": {
       "may": {
         "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
         "/d/dw-mrs": true,
-        "/d/dw-projects": true
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
@@ -917,225 +1123,351 @@
     "PRC.Manager": {
       "may": {
         "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
         "/d/dw-mrs": true,
-        "/d/dw-projects": true
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.Assessor": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.Committee": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.Specialist": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.UnitManager": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "QAManager": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.Analyst": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.Manager": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.Requester": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.Security": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.SportOfficer": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.TravelOfficer": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Buyer": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Committee": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Evaluator": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Expeditor": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Manager": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Planner": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Survey.Analyst": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Survey.Manager": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
     },
     "Survey.Respondent": {
       "may": {
-        "/d/dw-projects": true
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
@@ -1150,10 +1482,8 @@
         "/d/dw-mrs": true,
         "/d/dw-projects": true,
         "/d/dw-rows": true,
-        "/d/dw-summary": true,
         "/d/dw-task-counts": true,
         "/d/dw-tasks": true,
-        "/d/dw-totals": true,
         "/d/dw-vdr-code-counts": true,
         "/d/dw-vdr-counts": true,
         "/d/dw-vdr-items": true
@@ -1171,10 +1501,8 @@
         "/d/dw-mrs": true,
         "/d/dw-projects": true,
         "/d/dw-rows": true,
-        "/d/dw-summary": true,
         "/d/dw-task-counts": true,
         "/d/dw-tasks": true,
-        "/d/dw-totals": true,
         "/d/dw-vdr-code-counts": true,
         "/d/dw-vdr-counts": true,
         "/d/dw-vdr-items": true
@@ -1185,7 +1513,10 @@
     "WH.Manager": {
       "may": {
         "/d/dw-disciplines": true,
-        "/d/dw-projects": true
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}
@@ -1193,7 +1524,10 @@
     "WH.Storekeeper": {
       "may": {
         "/d/dw-disciplines": true,
-        "/d/dw-projects": true
+        "/d/dw-documents": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-tasks": true
       },
       "menu": {},
       "shows": {}

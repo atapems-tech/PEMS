@@ -122,7 +122,7 @@ When a wave finishes, audit Jira once, before the report:
 
 1. List the open-sprint issues that are not Done and not In Review, and the backlog issues of the same area. Mark each as done by this wave, partly done, stale (old wording, superseded by translating) or unrelated.
 2. Comment on the done and partly done ones with what moved and where (branch or PR). Change a status only after the PR is merged and the result is checked on a running main.
-3. Put every accepted difference and every part left out into one new issue in the open sprint, unassigned, named "<wave> follow-ups". Do not leave them only in the PR body.
+3. Put every accepted difference and every part left out into one new issue in the open sprint, assigned to the person who asked for the work, named "<wave> follow-ups". Do not leave them only in the PR body.
 4. Tell the owner which stale issues could be closed; the owner decides.
 
 ### 9a. Every job starts in Jira and ends in Jira (2026-12-23, owner)

@@ -27,7 +27,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))"
+                "status": "if(values.state == 'draft', 'DRAFT', values.state == 'under-review', 'UNDER_REVIEW', upper(values.state))"
               }
             },
             "values": {
@@ -46,10 +46,7 @@
                   },
                   "when": "values.state != 'draft'"
                 }
-              ],
-              "values": {
-                "ok": "'true'"
-              }
+              ]
             },
             "values": {
               "state": "step:analysis.state",
@@ -75,12 +72,9 @@
             "values": {
               "consequenceCategory": "field:consequenceCategory",
               "decisionType": "field:decisionType",
-              "fmeaItemId": "field:fmeaItemId",
               "id": "literal:",
               "maintenanceStrategyTypeId": "field:maintenanceStrategyTypeId",
-              "rationale": "field:rationale",
-              "rcmAnalysisId": "field:rcmAnalysisId",
-              "recommendedPMTemplateId": "field:recommendedPMTemplateId"
+              "rationale": "field:rationale"
             }
           }
         ]
@@ -116,6 +110,7 @@
               "recordType": "reliability.rcm-analysis"
             },
             "values": {
+              "equipmentClassId": "field:equipmentClassId",
               "id": "field:rcmAnalysisId",
               "transition": "literal:approve"
             }
@@ -151,8 +146,6 @@
               "recordType": "reliability.rcm-analysis"
             },
             "values": {
-              "equipmentClassId": "field:equipmentClassId",
-              "fmeaAnalysisId": "field:fmeaAnalysisId",
               "id": "literal:"
             }
           }
@@ -189,19 +182,19 @@
           },
           {
             "as": "q",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "Equipment",
               "match": {
-                "EquipmentId": "id"
+                "id": "id"
               },
               "missing": {
                 "en": "The equipment was not found or is not active.",
                 "fa": "تجهیز یافت نشد یا فعال نیست."
               },
               "permission": "RCMFMEA.Approve",
+              "recordType": "assets.equipment",
               "where": {
-                "IsActive": true
+                "is-active": true
               }
             },
             "values": {
@@ -264,8 +257,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "Only RCM decisions in the APPROVED status can be applied.",
-                    "fa": "فقط تصمیمات RCM با وضعیت APPROVED قابل اعمال هستند (وضعیت فعلی: DRAFT)."
+                    "en": "Only RCM decisions in the APPROVED status can be applied (current status: {= upper(values.status)}).",
+                    "fa": "فقط تصمیمات RCM با وضعیت APPROVED قابل اعمال هستند (وضعیت فعلی: {= upper(values.status)})."
                   },
                   "when": "values.status != 'approved'"
                 },
@@ -278,10 +271,10 @@
                 }
               ],
               "values": {
-                "consequence": "if(lower(trim(text(values.consequence))) in ['safety','ایمنی'], 'Safety', if(lower(trim(text(values.consequence))) in ['environmental','environment','زیست‌محیطی','زیست محیطی','محیط زیست','محیط‌زیست'], 'Environmental', if(lower(trim(text(values.consequence))) in ['economic','nonoperational','non_operational','non-operational','اقتصادی','غیرعملیاتی'], 'NonOperational', if(lower(trim(text(values.consequence))) in ['hidden','پنهان'], 'Hidden', 'Operational'))))",
-                "fromCode": "if(lower(trim(text(values.code))) in ['pm','preventive','پیشگیرانه'], 'Preventive', if(lower(trim(text(values.code))) in ['pdm','predictive','پیش‌بینانه','پیش‌بینی'], 'Predictive', if(lower(trim(text(values.code))) in ['cbm','مبتنی بر وضعیت','پایش وضعیت'], 'CBM', if(lower(trim(text(values.code))) in ['cm','corrective','اصلاحی'], 'Corrective', if(lower(trim(text(values.code))) in ['rtf','run_to_failure','run-to-failure','runtofailure','run to failure','اجرا تا خرابی'], 'RunToFailure', if(lower(trim(text(values.code))) in ['failure_finding','failure-finding','failurefinding','failure finding'], 'FailureFinding', if(lower(trim(text(values.code))) in ['redesign','بازطراحی'], 'Redesign', '')))))))",
-                "fromDecision": "if(lower(trim(text(values.decision))) in ['pm','preventive','پیشگیرانه'], 'Preventive', if(lower(trim(text(values.decision))) in ['pdm','predictive','پیش‌بینانه','پیش‌بینی'], 'Predictive', if(lower(trim(text(values.decision))) in ['cbm','مبتنی بر وضعیت','پایش وضعیت'], 'CBM', if(lower(trim(text(values.decision))) in ['cm','corrective','اصلاحی'], 'Corrective', if(lower(trim(text(values.decision))) in ['rtf','run_to_failure','run-to-failure','runtofailure','run to failure','اجرا تا خرابی'], 'RunToFailure', if(lower(trim(text(values.decision))) in ['failure_finding','failure-finding','failurefinding','failure finding'], 'FailureFinding', if(lower(trim(text(values.decision))) in ['redesign','بازطراحی'], 'Redesign', '')))))))",
-                "shown": "if(isEmpty(values.code), values.decision, values.code)"
+                "consequence": "if((lower(trim(text(values.consequence)))) in (['safety','ایمنی']), 'Safety', (lower(trim(text(values.consequence)))) in (['environmental','environment','زیست‌محیطی','زیست محیطی','محیط زیست','محیط‌زیست']), 'Environmental', (lower(trim(text(values.consequence)))) in (['economic','nonoperational','non_operational','non-operational','اقتصادی','غیرعملیاتی']), 'NonOperational', (lower(trim(text(values.consequence)))) in (['hidden','پنهان']), 'Hidden', 'Operational')",
+                "fromCode": "if((lower(trim(text(values.code)))) in (['pm','preventive','پیشگیرانه']), 'Preventive', (lower(trim(text(values.code)))) in (['pdm','predictive','پیش‌بینانه','پیش‌بینی']), 'Predictive', (lower(trim(text(values.code)))) in (['cbm','مبتنی بر وضعیت','پایش وضعیت']), 'CBM', (lower(trim(text(values.code)))) in (['cm','corrective','اصلاحی']), 'Corrective', (if((lower(trim(text(values.code)))) in (['rtf','run_to_failure','run-to-failure','runtofailure','run to failure','اجرا تا خرابی']), 'RunToFailure', (lower(trim(text(values.code)))) in (['failure_finding','failure-finding','failurefinding','failure finding']), 'FailureFinding', (lower(trim(text(values.code)))) in (['redesign','بازطراحی']), 'Redesign', '')))",
+                "fromDecision": "if((lower(trim(text(values.decision)))) in (['pm','preventive','پیشگیرانه']), 'Preventive', (lower(trim(text(values.decision)))) in (['pdm','predictive','پیش‌بینانه','پیش‌بینی']), 'Predictive', (lower(trim(text(values.decision)))) in (['cbm','مبتنی بر وضعیت','پایش وضعیت']), 'CBM', (lower(trim(text(values.decision)))) in (['cm','corrective','اصلاحی']), 'Corrective', (if((lower(trim(text(values.decision)))) in (['rtf','run_to_failure','run-to-failure','runtofailure','run to failure','اجرا تا خرابی']), 'RunToFailure', (lower(trim(text(values.decision)))) in (['failure_finding','failure-finding','failurefinding','failure finding']), 'FailureFinding', (lower(trim(text(values.decision)))) in (['redesign','بازطراحی']), 'Redesign', '')))",
+                "shown": "given(values.code, values.decision)"
               }
             },
             "values": {
@@ -289,7 +282,7 @@
               "consequence": "step:d.consequence-category",
               "decision": "step:d.decision-type",
               "of": "step:a.equipment-class",
-              "own": "step:q.EquipmentClassId",
+              "own": "step:q.equipment-class",
               "status": "step:d.state"
             }
           },
@@ -310,14 +303,14 @@
                     "en": "By the RCM decision logic (SAE JA1011) a run-to-failure or corrective strategy is not allowed for the consequence {consequence}.",
                     "fa": "طبق منطق تصمیم RCM (SAE JA1011) برای پیامد {consequence} استراتژی اجرا تا خرابی یا اصلاحی مجاز نیست."
                   },
-                  "when": "values.consequence in ['Safety','Environmental','Hidden'] and if(isEmpty(values.type), values.other, values.type) in ['RunToFailure','Corrective']"
+                  "when": "values.consequence in ['Safety','Environmental','Hidden'] and given(values.type, values.other) in ['RunToFailure','Corrective']"
                 }
               ],
               "values": {
                 "comment": "'From approved RCM Decision #' + text(values.id)",
-                "hidden": "if(values.consequence == 'Hidden', 'true', 'false')",
+                "hidden": "values.consequence == 'Hidden'",
                 "note": "trim('Applied by ' + text(values.actor) + ' from RCM Decision #' + text(values.id) + ' (approved by ' + text(values.by) + ' on ' + left(text(values.at), 10) + '). ' + text(values.why))",
-                "type": "if(isEmpty(values.type), values.other, values.type)"
+                "type": "given(values.type, values.other)"
               }
             },
             "values": {
@@ -428,7 +421,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "id": "if(isEmpty(values.old), values.new, values.old)"
+                "id": "given(values.old, values.new)"
               }
             },
             "values": {
@@ -476,14 +469,14 @@
           },
           {
             "as": "t",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "PMTemplate",
               "match": {
-                "PMTemplateId": "id"
+                "id": "id"
               },
               "optional": true,
-              "permission": "RCMFMEA.Approve"
+              "permission": "RCMFMEA.Approve",
+              "recordType": "maintenance.pm-template"
             },
             "values": {
               "id": "step:d.pm-template"
@@ -495,13 +488,13 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "id": "if(isEmpty(values.old), values.new, values.old)",
+                "id": "given(values.old, values.new)",
                 "title": "text(values.name) + ' (from RCM Decision #' + text(values.id) + ')'"
               }
             },
             "values": {
               "id": "field:rcmDecisionId",
-              "name": "step:t.Name",
+              "name": "step:t.name",
               "new": "step:ng.id",
               "old": "step:g.id"
             }
@@ -540,7 +533,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "id": "if(isEmpty(values.now), values.new, values.now)"
+                "id": "given(values.now, values.new)"
               }
             },
             "values": {
@@ -567,11 +560,11 @@
             "values": {
               "assignment": "step:pa.id",
               "id": "step:p.id",
-              "interval": "step:t.IntervalDays",
-              "jobPlan": "step:t.JobPlanId",
-              "meterInterval": "step:t.MeterInterval",
-              "meterType": "step:t.MeterType",
-              "trigger": "step:t.TriggerType"
+              "interval": "step:t.interval-days",
+              "jobPlan": "step:t.job-plan",
+              "meterInterval": "step:t.meter-interval",
+              "meterType": "step:t.meter-type",
+              "trigger": "step:t.trigger-type"
             },
             "when": "steps.p.found == 'true'"
           },
@@ -597,13 +590,13 @@
               "assignment": "step:gid.id",
               "equipment": "field:equipmentId",
               "id": "literal:",
-              "interval": "step:t.IntervalDays",
-              "jobPlan": "step:t.JobPlanId",
-              "meterInterval": "step:t.MeterInterval",
-              "meterType": "step:t.MeterType",
+              "interval": "step:t.interval-days",
+              "jobPlan": "step:t.job-plan",
+              "meterInterval": "step:t.meter-interval",
+              "meterType": "step:t.meter-type",
               "strategy": "step:sid.id",
               "title": "step:gid.title",
-              "trigger": "step:t.TriggerType"
+              "trigger": "step:t.trigger-type"
             },
             "when": "not isEmpty(steps.t.id) and steps.p.found != 'true'"
           }
@@ -640,6 +633,7 @@
               "recordType": "reliability.rcm-decision"
             },
             "values": {
+              "equipmentClassId": "field:equipmentClassId",
               "id": "field:rcmDecisionId",
               "transition": "literal:approve"
             }
@@ -695,7 +689,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))"
+                "status": "if(values.state == 'draft', 'DRAFT', values.state == 'under-review', 'UNDER_REVIEW', upper(values.state))"
               }
             },
             "values": {
@@ -714,10 +708,7 @@
                   },
                   "when": "values.state != 'draft'"
                 }
-              ],
-              "values": {
-                "ok": "'true'"
-              }
+              ]
             },
             "values": {
               "state": "step:analysis.state",
@@ -787,20 +778,9 @@
             "values": {
               "cause": "step:first.cause",
               "consequence": "step:mode.consequence",
-              "detectability": "field:detectability",
-              "detectionMethod": "field:detectionMethod",
               "effect": "step:mode.effect",
-              "existingControl": "field:existingControl",
-              "failureModeId": "field:failureModeId",
-              "fmeaAnalysisId": "field:fmeaAnalysisId",
-              "functionalFailureId": "field:functionalFailureId",
               "id": "literal:",
-              "maintenanceStrategyTypeId": "field:maintenanceStrategyTypeId",
-              "mechanism": "step:way.mechanism",
-              "occurrence": "field:occurrence",
-              "recommendedAction": "field:recommendedAction",
-              "severity": "field:severity",
-              "standardReferenceId": "field:standardReferenceId"
+              "mechanism": "step:way.mechanism"
             }
           }
         ]
@@ -836,6 +816,7 @@
               "recordType": "reliability.fmea-analysis"
             },
             "values": {
+              "equipmentClassId": "field:equipmentClassId",
               "id": "field:fmeaAnalysisId",
               "transition": "literal:approve"
             }
@@ -869,7 +850,7 @@
                     "en": "The title of the FMEA analysis is required.",
                     "fa": "عنوان تحلیل FMEA الزامی است."
                   },
-                  "when": "isEmpty(trim(text(values.title)))"
+                  "when": "isEmpty(text(values.title))"
                 }
               ],
               "gate": "create",
@@ -881,10 +862,7 @@
               "recordType": "reliability.fmea-analysis"
             },
             "values": {
-              "description": "field:description",
-              "equipmentClassId": "field:equipmentClassId",
-              "id": "literal:",
-              "title": "field:title"
+              "id": "literal:"
             }
           }
         ]
@@ -920,6 +898,7 @@
               "recordType": "reliability.fmea-analysis"
             },
             "values": {
+              "equipmentClassId": "field:equipmentClassId",
               "id": "field:fmeaAnalysisId",
               "transition": "literal:reject"
             }
@@ -957,6 +936,7 @@
               "recordType": "reliability.fmea-analysis"
             },
             "values": {
+              "equipmentClassId": "field:equipmentClassId",
               "id": "field:fmeaAnalysisId",
               "transition": "literal:submit"
             }
@@ -971,27 +951,19 @@
       }
     },
     "/a/rcm-functional-failure-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "rcm-functional-failure-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "FunctionalFailure",
+        "gate": "create",
         "map": {
-          "code": "Code",
-          "failureDefinition": "FailureDefinition",
-          "functionalRequirementId": "FunctionalRequirementId",
-          "title": "Title"
+          "code": "code",
+          "failureDefinition": "failure-definition",
+          "functionalRequirementId": "functional-requirement",
+          "title": "title"
         },
-        "required": [
-          "FunctionalRequirementId",
-          "Code",
-          "Title"
-        ]
+        "recordType": "reliability.functional-failure"
       },
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
@@ -1000,33 +972,25 @@
       }
     },
     "/a/rcm-functional-requirement-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "rcm-functional-requirement-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "FunctionalRequirement",
+        "gate": "create",
         "map": {
-          "code": "Code",
-          "description": "Description",
-          "equipmentClassId": "EquipmentClassId",
-          "requiredFunction": "RequiredFunction",
-          "title": "Title"
+          "code": "code",
+          "description": "description",
+          "equipmentClassId": "equipment-class",
+          "requiredFunction": "required-function",
+          "title": "title"
         },
-        "required": [
-          "EquipmentClassId",
-          "Code",
-          "Title"
-        ],
+        "recordType": "reliability.functional-requirement",
         "unique": [
           {
             "fields": [
-              "EquipmentClassId",
-              "Code"
+              "equipment-class",
+              "code"
             ],
             "message": {
               "en": "A functional requirement with this code already exists on this class.",
@@ -1065,6 +1029,7 @@
               "recordType": "reliability.rcm-analysis"
             },
             "values": {
+              "equipmentClassId": "field:equipmentClassId",
               "id": "field:rcmAnalysisId",
               "transition": "literal:reject"
             }
@@ -1102,6 +1067,7 @@
               "recordType": "reliability.rcm-analysis"
             },
             "values": {
+              "equipmentClassId": "field:equipmentClassId",
               "id": "field:rcmAnalysisId",
               "transition": "literal:submit"
             }
@@ -1330,19 +1296,23 @@
       "key": "rcm-class-equipment",
       "kind": "data-source",
       "parameters": {
-        "entity": "Equipment",
-        "groupBy": "EquipmentClassId",
+        "as": {
+          "equipmentClassId": "equipment-class"
+        },
+        "byGrant": true,
+        "groupBy": "equipment-class",
         "measures": [
           {
             "fn": "count",
             "name": "count"
           }
         ],
+        "recordType": "assets.equipment",
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity-aggregate",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1387,19 +1357,22 @@
       "key": "rcm-class-functions",
       "kind": "data-source",
       "parameters": {
-        "entity": "FunctionalRequirement",
-        "groupBy": "EquipmentClassId",
+        "as": {
+          "equipmentClassId": "equipment-class"
+        },
+        "groupBy": "equipment-class",
         "measures": [
           {
             "fn": "count",
             "name": "count"
           }
         ],
+        "recordType": "reliability.functional-requirement",
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity-aggregate",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1541,7 +1514,7 @@
           },
           {
             "field": "pm-template",
-            "label": "Name",
+            "label": "name",
             "name": "pmTemplateName"
           }
         ],
@@ -1624,16 +1597,15 @@
       "key": "rcm-equipment-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Equipment",
-        "label": "{TagNumber} - {Name}",
-        "orderBy": "TagNumber",
-        "value": "EquipmentId",
+        "byGrant": true,
+        "label": "{tag-number} - {name}",
+        "order": "tag-number",
+        "recordType": "assets.equipment",
         "where": {
-          "EquipmentClassId": "param:equipmentClassId"
+          "equipment-class": "param:equipmentClassId"
         }
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1674,9 +1646,9 @@
           },
           {
             "compute": {
-              "downtime": "if(isEmpty(trim(text(row.code))), row.allDowntime, row.modeDowntime)",
-              "failures": "if(isEmpty(trim(text(row.code))), row.allFailures, row.modeFailures)",
-              "reasons": "if(row.failures >= 2, 'RepeatFailure,', '') + if(row.failures >= 3, 'HighFailureFrequency,', '') + if(row.failures > 0 and row.downtime >= 24, 'HighDowntime', '')"
+              "downtime": "if(isEmpty(text(row.code)), row.allDowntime, row.modeDowntime)",
+              "failures": "if(isEmpty(text(row.code)), row.allFailures, row.modeFailures)",
+              "reasons": "(if(row.failures >= settings['reliability.settings']['repeat-failures-min'], 'RepeatFailure,', '')) + (if(row.failures >= settings['reliability.settings']['frequent-failures-min'], 'HighFailureFrequency,', '')) + (if(row.failures > 0 and row.downtime >= settings['reliability.settings']['downtime-hours-high'], 'HighDowntime', ''))"
             }
           },
           {
@@ -1705,7 +1677,32 @@
           },
           {
             "compute": {
-              "evidence": "if(row.reason == 'RepeatFailure', text(row.failures) + ' occurrences of this failure mode within 90 days, including at least one pair 90 days or less apart.', if(row.reason == 'HighFailureFrequency', text(row.failures) + ' qualifying failures recorded in the last 90 days (threshold: 3).', text(round(row.downtime, 1)) + ' hours of recorded downtime in the last 90 days (threshold: 24h).'))"
+              "frequent": "settings['reliability.settings']['frequent-failures-min']",
+              "gapDays": "settings['reliability.settings']['repeat-gap-days']",
+              "high": "settings['reliability.settings']['downtime-hours-high']",
+              "hours": "round(row.downtime, 1)",
+              "windowDays": "settings['reliability.settings']['window-days']"
+            }
+          },
+          {
+            "texts": {
+              "evidence": {
+                "of": "reason",
+                "texts": {
+                  "HighDowntime": {
+                    "en": "{hours} hours of recorded downtime in the last {windowDays} days (threshold: {high}h).",
+                    "fa": "{hours} ساعت توقف در {windowDays} روز گذشته ثبت شده است (آستانه: {high} ساعت)."
+                  },
+                  "HighFailureFrequency": {
+                    "en": "{failures} qualifying failures recorded in the last {windowDays} days (threshold: {frequent}).",
+                    "fa": "{failures} خرابی در {windowDays} روز گذشته ثبت شده است (آستانه: {frequent})."
+                  },
+                  "RepeatFailure": {
+                    "en": "{failures} occurrences of this failure mode within {windowDays} days, including at least one pair {gapDays} days or less apart.",
+                    "fa": "این مد خرابی در {windowDays} روز گذشته {failures} بار رخ داده و دست‌کم دو رخداد {gapDays} روز یا کمتر از هم فاصله دارند."
+                  }
+                }
+              }
             }
           }
         ]
@@ -1719,16 +1716,13 @@
       "key": "rcm-failure-mode-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "FailureMode",
-        "label": "Name",
-        "orderBy": "Name",
-        "value": "FailureModeId",
+        "label": "name",
+        "recordType": "maintenance.failure-mode",
         "where": {
-          "EquipmentClassId": "param:equipmentClassId"
+          "equipment-class": "param:equipmentClassId"
         }
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1743,7 +1737,15 @@
         "stages": [
           {
             "compute": {
-              "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))"
+              "status": "if(row.state == 'draft', 'DRAFT', row.state == 'under-review', 'UNDER_REVIEW', upper(row.state))"
+            }
+          },
+          {
+            "texts": {
+              "statusText": {
+                "of": "state",
+                "texts": "reliability.fmea-analysis.state"
+              }
             }
           }
         ]
@@ -1846,8 +1848,24 @@
           },
           {
             "compute": {
-              "rcmStatus": "if(row.rcmState == 'draft', 'DRAFT', if(row.rcmState == 'under-review', 'UNDER_REVIEW', upper(row.rcmState)))",
+              "rcmStatus": "if(row.rcmState == 'draft', 'DRAFT', row.rcmState == 'under-review', 'UNDER_REVIEW', upper(row.rcmState))",
               "status": "upper(row.state)"
+            }
+          },
+          {
+            "texts": {
+              "consequenceText": {
+                "of": "consequenceCategory",
+                "texts": "reliability.rcm-decision.consequence-category"
+              },
+              "decisionTypeText": {
+                "of": "decisionType",
+                "texts": "reliability.rcm-decision.decision-type"
+              },
+              "statusText": {
+                "of": "state",
+                "texts": "reliability.rcm-decision.state"
+              }
             }
           }
         ]
@@ -1861,30 +1879,34 @@
       "key": "rcm-fmea-functional-failures",
       "kind": "data-source",
       "parameters": {
-        "entity": "FunctionalFailure",
+        "as": {
+          "failureDefinition": "failure-definition",
+          "functionalFailureId": "id",
+          "functionalRequirementId": "functional-requirement"
+        },
         "fields": [
-          "FunctionalRequirementId",
-          "Code",
-          "Title",
-          "FailureDefinition"
+          "functional-requirement",
+          "code",
+          "title",
+          "failure-definition"
         ],
         "lookups": [
           {
-            "entity": "FunctionalRequirement",
-            "foreignKey": "FunctionalRequirementId",
-            "label": "Code",
+            "field": "functional-requirement",
+            "label": "code",
             "name": "requirementCode"
           }
         ],
+        "recordType": "reliability.functional-failure",
         "sort": [
-          "Title"
+          "title"
         ],
         "where": {
-          "FunctionalRequirement.EquipmentClassId": "param:id",
-          "IsActive": true
+          "functional-requirement.equipment-class": "param:id",
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1892,26 +1914,29 @@
       "key": "rcm-fmea-functional-requirements",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "functionalRequirementId": "id"
+        },
         "computed": [
           {
-            "expression": "Code + \" - \" + Title",
+            "expression": "row.code + \" - \" + row.title",
             "name": "label"
           }
         ],
-        "entity": "FunctionalRequirement",
         "fields": [
-          "Code",
-          "Title"
+          "code",
+          "title"
         ],
+        "recordType": "reliability.functional-requirement",
         "sort": [
-          "Code"
+          "code"
         ],
         "where": {
-          "EquipmentClassId": "param:id",
-          "IsActive": true
+          "equipment-class": "param:id",
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -2017,7 +2042,7 @@
         "stages": [
           {
             "compute": {
-              "analysisStatus": "if(row.analysisState == 'draft', 'DRAFT', if(row.analysisState == 'under-review', 'UNDER_REVIEW', upper(row.analysisState)))",
+              "analysisStatus": "if(row.analysisState == 'draft', 'DRAFT', row.analysisState == 'under-review', 'UNDER_REVIEW', upper(row.analysisState))",
               "riskPriorityNumber": "if(row.severity == null or row.occurrence == null or row.detectability == null, null, row.severity * row.occurrence * row.detectability)"
             }
           }
@@ -2039,7 +2064,15 @@
         "stages": [
           {
             "compute": {
-              "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))"
+              "status": "if(row.state == 'draft', 'DRAFT', row.state == 'under-review', 'UNDER_REVIEW', upper(row.state))"
+            }
+          },
+          {
+            "texts": {
+              "statusText": {
+                "of": "state",
+                "texts": "reliability.rcm-analysis.state"
+              }
             }
           }
         ]
@@ -2166,8 +2199,8 @@
           },
           {
             "compute": {
-              "fmeaReadiness": "if(row.equipmentCount == 0, 'NOT_APPLICABLE', if(row.failureModeCount == 0, 'INSUFFICIENT_DATA', if(row.functionalRequirementCount > 0 and row.failureCauseCount > 0 and row.failureEffectCount > 0 and row.failureConsequenceCount > 0, 'READY', 'PARTIALLY_READY')))",
-              "rcmReadiness": "if(row.equipmentCount == 0, 'NOT_APPLICABLE', if(row.approvedFMEACount == 0, 'INSUFFICIENT_DATA', if(row.strategyTypeCount == 0, 'PARTIALLY_READY', if(row.approvedRCMCount > 0, 'READY', 'PARTIALLY_READY'))))"
+              "fmeaReadiness": "if(row.equipmentCount == 0, 'NOT_APPLICABLE', if(row.failureModeCount == 0, 'INSUFFICIENT_DATA', if((row.functionalRequirementCount > 0 and row.failureCauseCount > 0 and row.failureEffectCount > 0 and row.failureConsequenceCount > 0), 'READY', 'PARTIALLY_READY')))",
+              "rcmReadiness": "if(row.equipmentCount == 0, 'NOT_APPLICABLE', if(row.approvedFMEACount == 0, 'INSUFFICIENT_DATA', if(row.strategyTypeCount == 0, 'PARTIALLY_READY', (if(row.approvedRCMCount > 0, 'READY', 'PARTIALLY_READY')))))"
             }
           },
           {
@@ -2235,16 +2268,13 @@
       "key": "rcm-functional-failure-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "FunctionalFailure",
-        "label": "Title",
-        "orderBy": "Title",
-        "value": "FunctionalFailureId",
+        "label": "title",
+        "recordType": "reliability.functional-failure",
         "where": {
-          "FunctionalRequirement.EquipmentClassId": "param:equipmentClassId"
+          "functional-requirement.equipment-class": "param:equipmentClassId"
         }
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2252,16 +2282,14 @@
       "key": "rcm-functional-requirement-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "FunctionalRequirement",
-        "label": "{Code} - {Title}",
-        "orderBy": "Code",
-        "value": "FunctionalRequirementId",
+        "label": "{code} - {title}",
+        "order": "code",
+        "recordType": "reliability.functional-requirement",
         "where": {
-          "EquipmentClassId": "param:equipmentClassId"
+          "equipment-class": "param:equipmentClassId"
         }
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2369,16 +2397,13 @@
       "key": "rcm-pm-template-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "PMTemplate",
-        "label": "Name",
-        "orderBy": "Name",
-        "value": "PMTemplateId",
+        "label": "name",
+        "recordType": "maintenance.pm-template",
         "where": {
-          "EquipmentClassId": "param:equipmentClassId"
+          "equipment-class": "param:equipmentClassId"
         }
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2501,13 +2526,11 @@
       "key": "rcm-strategy-type-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "MaintenanceStrategyType",
-        "label": "Name",
-        "orderBy": "Name",
-        "value": "MaintenanceStrategyTypeId"
+        "byGrant": true,
+        "label": "name",
+        "recordType": "maintenance.strategy-type"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2591,7 +2614,7 @@
         "stages": [
           {
             "compute": {
-              "codes": "if(isEmpty(row.modeCode), text(row.failureMode), if(isEmpty(row.failureMode) or lower(row.failureMode) == lower(row.modeCode), row.modeCode, row.modeCode + '||' + row.failureMode))"
+              "codes": "if(isEmpty(row.modeCode), text(row.failureMode), isEmpty(row.failureMode) or lower(row.failureMode) == lower(row.modeCode), row.modeCode, row.modeCode + '||' + row.failureMode)"
             }
           },
           {
@@ -2636,7 +2659,7 @@
         "source": "failure-rows",
         "stages": [
           {
-            "where": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()"
+            "where": "row.failureDate >= addHours(now(), -24 * settings['reliability.settings']['window-days']) and row.failureDate <= now()"
           }
         ]
       },
@@ -2664,43 +2687,13 @@
           "kind": "select",
           "label": {
             "en": "Consequence category",
-            "fa": "دسته پیامد"
+            "fa": "دسته‌ی پیامد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "consequenceCategory",
-          "options": [
-            {
-              "label": {
-                "en": "Safety",
-                "fa": "ایمنی"
-              },
-              "value": "Safety"
-            },
-            {
-              "label": {
-                "en": "Environmental",
-                "fa": "محیط زیست"
-              },
-              "value": "Environmental"
-            },
-            {
-              "label": {
-                "en": "Operational",
-                "fa": "عملیاتی"
-              },
-              "value": "Operational"
-            },
-            {
-              "label": {
-                "en": "Economic",
-                "fa": "اقتصادی"
-              },
-              "value": "Economic"
-            }
-          ],
+          "optionsFrom": "reliability.rcm-decision.consequence-category.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2724,73 +2717,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "decisionType",
-          "options": [
-            {
-              "label": {
-                "en": "Condition based",
-                "fa": "مبتنی بر وضعیت"
-              },
-              "value": "CONDITION_BASED"
-            },
-            {
-              "label": {
-                "en": "Predictive",
-                "fa": "پیش‌بینانه"
-              },
-              "value": "PREDICTIVE"
-            },
-            {
-              "label": {
-                "en": "Time based",
-                "fa": "مبتنی بر زمان"
-              },
-              "value": "TIME_BASED"
-            },
-            {
-              "label": {
-                "en": "Usage based",
-                "fa": "مبتنی بر مصرف"
-              },
-              "value": "USAGE_BASED"
-            },
-            {
-              "label": {
-                "en": "Failure finding",
-                "fa": "کشف خرابی"
-              },
-              "value": "FAILURE_FINDING"
-            },
-            {
-              "label": {
-                "en": "Run to failure",
-                "fa": "اجرا تا خرابی"
-              },
-              "value": "RUN_TO_FAILURE"
-            },
-            {
-              "label": {
-                "en": "Redesign",
-                "fa": "طراحی مجدد"
-              },
-              "value": "REDESIGN"
-            },
-            {
-              "label": {
-                "en": "No scheduled maintenance",
-                "fa": "بدون نگهداری برنامه‌ای"
-              },
-              "value": "NO_SCHEDULED_MAINTENANCE"
-            },
-            {
-              "label": {
-                "en": "Other",
-                "fa": "سایر"
-              },
-              "value": "OTHER"
-            }
-          ],
+          "optionsFrom": "reliability.rcm-decision.decision-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2805,17 +2733,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2844,7 +2771,6 @@
           },
           "optionsFrom": "rcm-approved-fmea-item-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2870,7 +2796,6 @@
           "name": "maintenanceStrategyTypeId",
           "optionsFrom": "rcm-strategy-type-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2889,14 +2814,13 @@
           "kind": "text",
           "label": {
             "en": "Rationale",
-            "fa": "توجیه"
+            "fa": "دلیل"
           },
           "labelHidden": false,
           "maxLength": 1000,
           "multiple": false,
           "name": "rationale",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2925,7 +2849,6 @@
           },
           "optionsFrom": "rcm-draft-rcm-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2954,7 +2877,6 @@
           },
           "optionsFrom": "rcm-pm-template-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2995,43 +2917,13 @@
           "kind": "select",
           "label": {
             "en": "Consequence category",
-            "fa": "دسته پیامد"
+            "fa": "دسته‌ی پیامد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "consequenceCategory",
-          "options": [
-            {
-              "label": {
-                "en": "Safety",
-                "fa": "ایمنی"
-              },
-              "value": "Safety"
-            },
-            {
-              "label": {
-                "en": "Environmental",
-                "fa": "محیط زیست"
-              },
-              "value": "Environmental"
-            },
-            {
-              "label": {
-                "en": "Operational",
-                "fa": "عملیاتی"
-              },
-              "value": "Operational"
-            },
-            {
-              "label": {
-                "en": "Economic",
-                "fa": "اقتصادی"
-              },
-              "value": "Economic"
-            }
-          ],
+          "optionsFrom": "reliability.rcm-decision.consequence-category.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3055,73 +2947,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "decisionType",
-          "options": [
-            {
-              "label": {
-                "en": "Condition based",
-                "fa": "مبتنی بر وضعیت"
-              },
-              "value": "CONDITION_BASED"
-            },
-            {
-              "label": {
-                "en": "Predictive",
-                "fa": "پیش‌بینانه"
-              },
-              "value": "PREDICTIVE"
-            },
-            {
-              "label": {
-                "en": "Time based",
-                "fa": "مبتنی بر زمان"
-              },
-              "value": "TIME_BASED"
-            },
-            {
-              "label": {
-                "en": "Usage based",
-                "fa": "مبتنی بر مصرف"
-              },
-              "value": "USAGE_BASED"
-            },
-            {
-              "label": {
-                "en": "Failure finding",
-                "fa": "کشف خرابی"
-              },
-              "value": "FAILURE_FINDING"
-            },
-            {
-              "label": {
-                "en": "Run to failure",
-                "fa": "اجرا تا خرابی"
-              },
-              "value": "RUN_TO_FAILURE"
-            },
-            {
-              "label": {
-                "en": "Redesign",
-                "fa": "طراحی مجدد"
-              },
-              "value": "REDESIGN"
-            },
-            {
-              "label": {
-                "en": "No scheduled maintenance",
-                "fa": "بدون نگهداری برنامه‌ای"
-              },
-              "value": "NO_SCHEDULED_MAINTENANCE"
-            },
-            {
-              "label": {
-                "en": "Other",
-                "fa": "سایر"
-              },
-              "value": "OTHER"
-            }
-          ],
+          "optionsFrom": "reliability.rcm-decision.decision-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3136,17 +2963,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3175,7 +3001,6 @@
           },
           "optionsFrom": "rcm-approved-fmea-item-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3201,7 +3026,6 @@
           "name": "maintenanceStrategyTypeId",
           "optionsFrom": "rcm-strategy-type-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3220,14 +3044,13 @@
           "kind": "text",
           "label": {
             "en": "Rationale",
-            "fa": "توجیه"
+            "fa": "دلیل"
           },
           "labelHidden": false,
           "maxLength": 1000,
           "multiple": false,
           "name": "rationale",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3256,7 +3079,6 @@
           },
           "optionsFrom": "rcm-draft-rcm-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3285,7 +3107,6 @@
           },
           "optionsFrom": "rcm-pm-template-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3316,17 +3137,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3341,17 +3161,16 @@
         "rcmAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "rcmAnalysisId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3382,17 +3201,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3407,17 +3225,16 @@
         "rcmAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "rcmAnalysisId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3448,17 +3265,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3487,7 +3303,6 @@
           },
           "optionsFrom": "rcm-approved-fmea-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3518,17 +3333,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3557,7 +3371,6 @@
           },
           "optionsFrom": "rcm-approved-fmea-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3589,17 +3402,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3628,7 +3440,6 @@
           },
           "optionsFrom": "rcm-equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3643,17 +3454,16 @@
         "rcmDecisionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "RCM decision id",
-            "fa": "شناسه تصمیم RCM"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "rcmDecisionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3685,17 +3495,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3724,7 +3533,6 @@
           },
           "optionsFrom": "rcm-equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3739,17 +3547,16 @@
         "rcmDecisionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "RCM decision id",
-            "fa": "شناسه تصمیم RCM"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "rcmDecisionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3780,17 +3587,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3805,17 +3611,16 @@
         "rcmDecisionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "rcmDecisionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3846,17 +3651,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3871,17 +3675,16 @@
         "rcmDecisionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "rcmDecisionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3933,7 +3736,6 @@
           "multiple": false,
           "name": "detectability",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3952,14 +3754,13 @@
           "kind": "text",
           "label": {
             "en": "Detection method",
-            "fa": "روش تشخیص"
+            "fa": "روش کشف"
           },
           "labelHidden": false,
           "maxLength": 500,
           "multiple": false,
           "name": "detectionMethod",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3974,17 +3775,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4010,7 +3810,6 @@
           "multiple": false,
           "name": "existingControl",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4039,7 +3838,6 @@
           },
           "optionsFrom": "rcm-failure-mode-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4068,7 +3866,6 @@
           },
           "optionsFrom": "rcm-draft-fmea-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4097,7 +3894,6 @@
           },
           "optionsFrom": "rcm-functional-failure-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4123,7 +3919,6 @@
           "name": "maintenanceStrategyTypeId",
           "optionsFrom": "rcm-strategy-type-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4150,7 +3945,6 @@
           "multiple": false,
           "name": "occurrence",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4176,7 +3970,6 @@
           "multiple": false,
           "name": "recommendedAction",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4203,7 +3996,6 @@
           "multiple": false,
           "name": "severity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4255,7 +4047,6 @@
           "multiple": false,
           "name": "detectability",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4274,14 +4065,13 @@
           "kind": "text",
           "label": {
             "en": "Detection method",
-            "fa": "روش تشخیص"
+            "fa": "روش کشف"
           },
           "labelHidden": false,
           "maxLength": 500,
           "multiple": false,
           "name": "detectionMethod",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4296,17 +4086,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4332,7 +4121,6 @@
           "multiple": false,
           "name": "existingControl",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4361,7 +4149,6 @@
           },
           "optionsFrom": "rcm-failure-mode-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4390,7 +4177,6 @@
           },
           "optionsFrom": "rcm-draft-fmea-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4419,7 +4205,6 @@
           },
           "optionsFrom": "rcm-functional-failure-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4445,7 +4230,6 @@
           "name": "maintenanceStrategyTypeId",
           "optionsFrom": "rcm-strategy-type-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4472,7 +4256,6 @@
           "multiple": false,
           "name": "occurrence",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4498,7 +4281,6 @@
           "multiple": false,
           "name": "recommendedAction",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4525,7 +4307,6 @@
           "multiple": false,
           "name": "severity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4556,17 +4337,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4581,17 +4361,16 @@
         "fmeaAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "fmeaAnalysisId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4622,17 +4401,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4647,17 +4425,16 @@
         "fmeaAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "fmeaAnalysisId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4700,7 +4477,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4715,17 +4491,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4751,7 +4526,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4794,7 +4568,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4809,17 +4582,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4845,7 +4617,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4876,17 +4647,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4901,17 +4671,16 @@
         "fmeaAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "fmeaAnalysisId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4942,17 +4711,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4967,17 +4735,16 @@
         "fmeaAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "fmeaAnalysisId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5008,17 +4775,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5033,17 +4799,16 @@
         "fmeaAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "fmeaAnalysisId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5074,17 +4839,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5099,17 +4863,16 @@
         "fmeaAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "fmeaAnalysisId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5154,7 +4917,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5169,17 +4931,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5205,7 +4966,6 @@
           "multiple": false,
           "name": "failureDefinition",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5234,7 +4994,6 @@
           },
           "optionsFrom": "rcm-functional-requirement-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5260,7 +5019,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5305,7 +5063,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5320,17 +5077,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5356,7 +5112,6 @@
           "multiple": false,
           "name": "failureDefinition",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5385,7 +5140,6 @@
           },
           "optionsFrom": "rcm-functional-requirement-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5411,7 +5165,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5456,7 +5209,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5482,7 +5234,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5497,17 +5248,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5533,7 +5283,6 @@
           "multiple": false,
           "name": "requiredFunction",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5559,7 +5308,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5604,7 +5352,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5630,7 +5377,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5645,17 +5391,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5681,7 +5426,6 @@
           "multiple": false,
           "name": "requiredFunction",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5707,7 +5451,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5738,17 +5481,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5763,17 +5505,16 @@
         "rcmAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "rcmAnalysisId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5804,17 +5545,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5829,17 +5569,16 @@
         "rcmAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "rcmAnalysisId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5870,17 +5609,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5895,17 +5633,16 @@
         "rcmAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "rcmAnalysisId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5936,17 +5673,16 @@
         "equipmentClassId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment class id",
-            "fa": "شناسه کلاس تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentClassId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5961,17 +5697,16 @@
         "rcmAnalysisId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "rcmAnalysisId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6025,6 +5760,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -6299,6 +6035,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -6693,7 +6430,6 @@
         }
       },
       "permission": "RCMFMEA.View",
-      "route": "rcm-fmea",
       "title": {
         "en": "RCM / FMEA / FMECA dashboard",
         "fa": "داشبورد RCM / FMEA / FMECA"
@@ -6708,11 +6444,13 @@
         "links",
         "functional-actions",
         "fr",
-        "fr.title",
-        "fr.grid",
+        "fr.table",
+        "fr.table.title",
+        "fr.table.grid",
         "ff",
-        "ff.title",
-        "ff.grid",
+        "ff.table",
+        "ff.table.title",
+        "ff.table.grid",
         "fmea-actions",
         "fmea",
         "fmea.title",
@@ -6733,17 +6471,18 @@
           "columnOrder": [
             "rcmRevision",
             "failureModeName",
-            "decisionType",
+            "decisionTypeText",
             "strategyTypeName",
             "pmTemplateName",
-            "consequenceCategory",
-            "status",
+            "consequenceText",
+            "statusText",
             "_actions"
           ],
           "columns": {
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Approve",
@@ -6756,6 +6495,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "apply",
                   "label": {
                     "en": "Apply to equipment",
@@ -6783,7 +6523,7 @@
               "type": "actions",
               "width": 220
             },
-            "consequenceCategory": {
+            "consequenceText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -6793,14 +6533,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "consequenceCategory",
+              "key": "consequenceText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
               "width": 120
             },
-            "decisionType": {
+            "decisionTypeText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -6810,7 +6550,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "decisionType",
+              "key": "decisionTypeText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -6868,7 +6608,7 @@
               "type": "number",
               "width": 90
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -6878,7 +6618,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -6916,17 +6656,18 @@
           "columnOrder": [
             "rcmRevision",
             "failureModeName",
-            "decisionType",
+            "decisionTypeText",
             "strategyTypeName",
             "pmTemplateName",
-            "consequenceCategory",
-            "status",
+            "consequenceText",
+            "statusText",
             "_actions"
           ],
           "columns": {
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Approve",
@@ -6939,6 +6680,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "apply",
                   "label": {
                     "en": "Apply to equipment",
@@ -6966,7 +6708,7 @@
               "type": "actions",
               "width": 220
             },
-            "consequenceCategory": {
+            "consequenceText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -6976,14 +6718,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "consequenceCategory",
+              "key": "consequenceText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
               "width": 120
             },
-            "decisionType": {
+            "decisionTypeText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -6993,7 +6735,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "decisionType",
+              "key": "decisionTypeText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -7051,7 +6793,7 @@
               "type": "number",
               "width": 90
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -7061,7 +6803,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -7095,6 +6837,9 @@
           "component": "content-blocks"
         },
         "ff": {
+          "component": "def:rcm-fmea-functional-failures"
+        },
+        "ff.table": {
           "columnOrder": [
             "requirementCode",
             "code",
@@ -7180,7 +6925,7 @@
             "url": "/d/rcm-fmea-functional-failures?f.id={{params.id|url}}"
           }
         },
-        "ff.grid": {
+        "ff.table.grid": {
           "columnOrder": [
             "requirementCode",
             "code",
@@ -7262,14 +7007,14 @@
             "url": "/d/rcm-fmea-functional-failures?f.id={{params.id|url}}"
           }
         },
-        "ff.title": {
+        "ff.table.title": {
           "component": "content-blocks"
         },
         "fmea": {
           "columnOrder": [
             "title",
             "revision",
-            "status",
+            "statusText",
             "preparedBy",
             "approvedBy",
             "approvedAt",
@@ -7279,6 +7024,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "submit",
                   "label": {
                     "en": "Submit for review",
@@ -7291,6 +7037,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Approve",
@@ -7303,6 +7050,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "reject",
                   "label": {
                     "en": "Reject to draft",
@@ -7398,7 +7146,7 @@
               "type": "number",
               "width": 70
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -7408,7 +7156,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -7453,7 +7201,7 @@
           "columnOrder": [
             "title",
             "revision",
-            "status",
+            "statusText",
             "preparedBy",
             "approvedBy",
             "approvedAt",
@@ -7463,6 +7211,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "submit",
                   "label": {
                     "en": "Submit for review",
@@ -7475,6 +7224,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Approve",
@@ -7487,6 +7237,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "reject",
                   "label": {
                     "en": "Reject to draft",
@@ -7582,7 +7333,7 @@
               "type": "number",
               "width": 70
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -7592,7 +7343,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -7626,6 +7377,9 @@
           "component": "content-blocks"
         },
         "fr": {
+          "component": "def:rcm-fmea-functional-requirements"
+        },
+        "fr.table": {
           "columnOrder": [
             "label"
           ],
@@ -7657,7 +7411,7 @@
             "url": "/d/rcm-fmea-functional-requirements?f.id={{params.id|url}}"
           }
         },
-        "fr.grid": {
+        "fr.table.grid": {
           "columnOrder": [
             "label"
           ],
@@ -7685,7 +7439,7 @@
             "url": "/d/rcm-fmea-functional-requirements?f.id={{params.id|url}}"
           }
         },
-        "fr.title": {
+        "fr.table.title": {
           "component": "content-blocks"
         },
         "functional-actions": {
@@ -8092,7 +7846,7 @@
           "columnOrder": [
             "rcmAnalysisId",
             "revision",
-            "status",
+            "statusText",
             "preparedBy",
             "approvedBy",
             "approvedAt",
@@ -8102,6 +7856,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "submit",
                   "label": {
                     "en": "Submit for review",
@@ -8114,6 +7869,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Approve",
@@ -8126,6 +7882,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "reject",
                   "label": {
                     "en": "Reject to draft",
@@ -8238,7 +7995,7 @@
               "type": "number",
               "width": 70
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -8248,7 +8005,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -8276,7 +8033,7 @@
           "columnOrder": [
             "rcmAnalysisId",
             "revision",
-            "status",
+            "statusText",
             "preparedBy",
             "approvedBy",
             "approvedAt",
@@ -8286,6 +8043,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "submit",
                   "label": {
                     "en": "Submit for review",
@@ -8298,6 +8056,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Approve",
@@ -8310,6 +8069,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "reject",
                   "label": {
                     "en": "Reject to draft",
@@ -8422,7 +8182,7 @@
               "type": "number",
               "width": 70
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -8432,7 +8192,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -8540,32 +8300,10 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "rcm-fmea-class",
       "title": {
         "en": "RCM / FMEA of an equipment class",
         "fa": "RCM / FMEA یک کلاس تجهیز"
       }
-    },
-    "redirect /RcmFmea/ClassDetail/{id}": {
-      "declared": "/p/rcm-fmea-class?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/rcm-fmea-class?id=1",
-      "kind": "redirect",
-      "sample": "/RcmFmea/ClassDetail/1"
-    },
-    "redirect /rcm-fmea": {
-      "declared": "/p/rcm-fmea",
-      "definition": "rcm-fmea",
-      "goesTo": "/p/rcm-fmea",
-      "kind": "redirect",
-      "sample": "/rcm-fmea"
-    },
-    "redirect /rcm-fmea-class": {
-      "declared": "/p/rcm-fmea-class",
-      "definition": "rcm-fmea-class",
-      "goesTo": "/p/rcm-fmea-class",
-      "kind": "redirect",
-      "sample": "/rcm-fmea-class"
     }
   },
   "appliers": {},
@@ -8585,6 +8323,10 @@
       "rcm-functional-requirement-create",
       "rcm-reject",
       "rcm-submit"
+    ],
+    "component": [
+      "rcm-fmea-functional-failures",
+      "rcm-fmea-functional-requirements"
     ],
     "data-source": [
       "rcm-activity-rows",
@@ -8680,10 +8422,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -8727,10 +8476,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -8774,10 +8530,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -8821,10 +8584,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -8868,10 +8638,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -8915,10 +8692,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -8962,10 +8746,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -9009,10 +8800,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -9056,10 +8854,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -9103,10 +8908,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -9150,10 +8962,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -9197,10 +9016,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -9244,10 +9070,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -9291,10 +9124,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -9338,10 +9178,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -9408,8 +9255,6 @@
         "/d/rcm-failure-mode-options": true,
         "/d/rcm-fmea-analyses": true,
         "/d/rcm-fmea-analysis-rows": true,
-        "/d/rcm-fmea-class-rows": true,
-        "/d/rcm-fmea-classes": true,
         "/d/rcm-fmea-decisions": true,
         "/d/rcm-fmea-functional-failures": true,
         "/d/rcm-fmea-functional-requirements": true,
@@ -9417,7 +9262,6 @@
         "/d/rcm-fmea-items": true,
         "/d/rcm-fmea-rcm-analyses": true,
         "/d/rcm-fmea-readiness": true,
-        "/d/rcm-fmea-summary": true,
         "/d/rcm-functional-failure-options": true,
         "/d/rcm-functional-requirement-options": true,
         "/d/rcm-item-modes": true,
@@ -9489,8 +9333,9 @@
           },
           "decisions.title": true,
           "ff": true,
-          "ff.grid": true,
-          "ff.title": true,
+          "ff.table": true,
+          "ff.table.grid": true,
+          "ff.table.title": true,
           "fmea": {
             "approve": true,
             "reject": true,
@@ -9504,8 +9349,9 @@
           },
           "fmea.title": true,
           "fr": true,
-          "fr.grid": true,
-          "fr.title": true,
+          "fr.table": true,
+          "fr.table.grid": true,
+          "fr.table.title": true,
           "functional-actions": true,
           "items": true,
           "items.grid": true,
@@ -9556,8 +9402,6 @@
         "/d/rcm-failure-mode-options": true,
         "/d/rcm-fmea-analyses": true,
         "/d/rcm-fmea-analysis-rows": true,
-        "/d/rcm-fmea-class-rows": true,
-        "/d/rcm-fmea-classes": true,
         "/d/rcm-fmea-decisions": true,
         "/d/rcm-fmea-functional-failures": true,
         "/d/rcm-fmea-functional-requirements": true,
@@ -9565,7 +9409,6 @@
         "/d/rcm-fmea-items": true,
         "/d/rcm-fmea-rcm-analyses": true,
         "/d/rcm-fmea-readiness": true,
-        "/d/rcm-fmea-summary": true,
         "/d/rcm-functional-failure-options": true,
         "/d/rcm-functional-requirement-options": true,
         "/d/rcm-item-modes": true,
@@ -9637,8 +9480,9 @@
           },
           "decisions.title": true,
           "ff": true,
-          "ff.grid": true,
-          "ff.title": true,
+          "ff.table": true,
+          "ff.table.grid": true,
+          "ff.table.title": true,
           "fmea": {
             "approve": true,
             "reject": true,
@@ -9652,8 +9496,9 @@
           },
           "fmea.title": true,
           "fr": true,
-          "fr.grid": true,
-          "fr.title": true,
+          "fr.table": true,
+          "fr.table.grid": true,
+          "fr.table.title": true,
           "functional-actions": true,
           "items": true,
           "items.grid": true,
@@ -9681,10 +9526,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -9728,10 +9580,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -9775,10 +9634,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -9822,10 +9688,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -9869,10 +9742,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -9916,10 +9796,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -9963,10 +9850,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10010,10 +9904,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10057,10 +9958,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10104,10 +10012,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10151,10 +10066,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10198,10 +10120,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10245,10 +10174,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10292,10 +10228,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10339,10 +10282,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10386,10 +10336,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10433,10 +10390,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10480,10 +10444,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10527,10 +10498,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10574,10 +10552,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10621,10 +10606,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10668,10 +10660,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10715,10 +10714,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10762,10 +10768,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10809,10 +10822,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -10878,8 +10898,6 @@
         "/d/rcm-failure-mode-options": true,
         "/d/rcm-fmea-analyses": true,
         "/d/rcm-fmea-analysis-rows": true,
-        "/d/rcm-fmea-class-rows": true,
-        "/d/rcm-fmea-classes": true,
         "/d/rcm-fmea-decisions": true,
         "/d/rcm-fmea-functional-failures": true,
         "/d/rcm-fmea-functional-requirements": true,
@@ -10887,7 +10905,6 @@
         "/d/rcm-fmea-items": true,
         "/d/rcm-fmea-rcm-analyses": true,
         "/d/rcm-fmea-readiness": true,
-        "/d/rcm-fmea-summary": true,
         "/d/rcm-functional-failure-options": true,
         "/d/rcm-functional-requirement-options": true,
         "/d/rcm-item-modes": true,
@@ -10959,8 +10976,9 @@
           },
           "decisions.title": true,
           "ff": true,
-          "ff.grid": true,
-          "ff.title": true,
+          "ff.table": true,
+          "ff.table.grid": true,
+          "ff.table.title": true,
           "fmea": {
             "approve": true,
             "reject": true,
@@ -10974,8 +10992,9 @@
           },
           "fmea.title": true,
           "fr": true,
-          "fr.grid": true,
-          "fr.title": true,
+          "fr.table": true,
+          "fr.table.grid": true,
+          "fr.table.title": true,
           "functional-actions": true,
           "items": true,
           "items.grid": true,
@@ -11003,10 +11022,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11050,10 +11076,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11097,10 +11130,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11144,10 +11184,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11191,10 +11238,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11238,10 +11292,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11285,10 +11346,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11332,10 +11400,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11379,10 +11454,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11426,10 +11508,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11473,10 +11562,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11520,10 +11616,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11567,10 +11670,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11614,10 +11724,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11661,10 +11778,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11708,10 +11832,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11755,10 +11886,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11802,10 +11940,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11849,10 +11994,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11896,10 +12048,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11943,10 +12102,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -11990,10 +12156,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -12037,10 +12210,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -12084,10 +12264,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -12131,10 +12318,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -12178,10 +12372,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -12225,10 +12426,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -12272,10 +12480,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -12319,10 +12534,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -12366,10 +12588,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -12413,10 +12642,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -12460,10 +12696,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -12507,10 +12750,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -12554,10 +12804,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -12601,10 +12858,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -12648,10 +12912,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -12725,8 +12996,6 @@
         "/d/rcm-failure-mode-options": true,
         "/d/rcm-fmea-analyses": true,
         "/d/rcm-fmea-analysis-rows": true,
-        "/d/rcm-fmea-class-rows": true,
-        "/d/rcm-fmea-classes": true,
         "/d/rcm-fmea-decisions": true,
         "/d/rcm-fmea-functional-failures": true,
         "/d/rcm-fmea-functional-requirements": true,
@@ -12734,7 +13003,6 @@
         "/d/rcm-fmea-items": true,
         "/d/rcm-fmea-rcm-analyses": true,
         "/d/rcm-fmea-readiness": true,
-        "/d/rcm-fmea-summary": true,
         "/d/rcm-functional-failure-options": true,
         "/d/rcm-functional-requirement-options": true,
         "/d/rcm-item-modes": true,
@@ -12806,8 +13074,9 @@
           },
           "decisions.title": true,
           "ff": true,
-          "ff.grid": true,
-          "ff.title": true,
+          "ff.table": true,
+          "ff.table.grid": true,
+          "ff.table.title": true,
           "fmea": {
             "approve": true,
             "reject": true,
@@ -12821,8 +13090,9 @@
           },
           "fmea.title": true,
           "fr": true,
-          "fr.grid": true,
-          "fr.title": true,
+          "fr.table": true,
+          "fr.table.grid": true,
+          "fr.table.title": true,
           "functional-actions": true,
           "items": true,
           "items.grid": true,
@@ -12866,8 +13136,6 @@
         "/d/rcm-failure-mode-options": true,
         "/d/rcm-fmea-analyses": true,
         "/d/rcm-fmea-analysis-rows": true,
-        "/d/rcm-fmea-class-rows": true,
-        "/d/rcm-fmea-classes": true,
         "/d/rcm-fmea-decisions": true,
         "/d/rcm-fmea-functional-failures": true,
         "/d/rcm-fmea-functional-requirements": true,
@@ -12875,7 +13143,6 @@
         "/d/rcm-fmea-items": true,
         "/d/rcm-fmea-rcm-analyses": true,
         "/d/rcm-fmea-readiness": true,
-        "/d/rcm-fmea-summary": true,
         "/d/rcm-functional-failure-options": true,
         "/d/rcm-functional-requirement-options": true,
         "/d/rcm-item-modes": true,
@@ -12947,8 +13214,9 @@
           },
           "decisions.title": true,
           "ff": true,
-          "ff.grid": true,
-          "ff.title": true,
+          "ff.table": true,
+          "ff.table.grid": true,
+          "ff.table.title": true,
           "fmea": {
             "approve": true,
             "reject": true,
@@ -12962,8 +13230,9 @@
           },
           "fmea.title": true,
           "fr": true,
-          "fr.grid": true,
-          "fr.title": true,
+          "fr.table": true,
+          "fr.table.grid": true,
+          "fr.table.title": true,
           "functional-actions": true,
           "items": true,
           "items.grid": true,
@@ -12991,10 +13260,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,
@@ -13038,10 +13314,17 @@
         "/d/rcm-class-activities": true,
         "/d/rcm-class-causes": true,
         "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
         "/d/rcm-class-modes": true,
         "/d/rcm-class-rcm-counts": true,
         "/d/rcm-classes": true,
+        "/d/rcm-failure-mode-options": true,
+        "/d/rcm-fmea-functional-failures": true,
+        "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-functional-failure-options": true,
+        "/d/rcm-functional-requirement-options": true,
         "/d/rcm-mode-rows": true,
+        "/d/rcm-pm-template-options": true,
         "/d/rcm-strategies-assigned": true,
         "/d/rcm-strategies-own": true,
         "/d/rcm-strategy-equipment": true,

@@ -1,23 +1,28 @@
 {
   "addresses": {
     "/a/disciplines-activate": {
-      "handler": "entity.update",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "disciplines-activate",
       "kind": "action",
       "parameters": {
-        "entity": "Discipline",
-        "map": {
-          "isActive": "IsActive"
-        },
-        "transform": {
-          "IsActive": [
-            {
-              "kind": "default",
-              "value": true
+        "steps": [
+          {
+            "as": "discipline",
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "active": "is-active"
+              },
+              "permission": "DisciplineMaster.Edit",
+              "recordType": "organization.discipline"
+            },
+            "values": {
+              "active": "literal:true",
+              "id": "field:id"
             }
-          ]
-        }
+          }
+        ]
       },
       "redirect": "/p/disciplines",
       "success": {
@@ -26,15 +31,11 @@
       }
     },
     "/a/disciplines-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "disciplines-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
         "deny": [
           {
             "message": {
@@ -51,73 +52,15 @@
             "when": "not isEmpty(trim(values.transmittalCode)) and (len(trim(values.transmittalCode)) != 1 or not isLetter(trim(values.transmittalCode)))"
           }
         ],
-        "entity": "Discipline",
+        "gate": "create",
         "map": {
-          "code": "Code",
-          "description": "Description",
-          "importAliases": "ImportAliases",
-          "name": "Name",
-          "transmittalCode": "TransmittalCode"
+          "code": "code",
+          "description": "description",
+          "importAliases": "import-aliases",
+          "name": "name",
+          "transmittalCode": "transmittal-code"
         },
-        "required": [
-          "Code",
-          "Name"
-        ],
-        "transform": {
-          "Code": [
-            {
-              "kind": "upper"
-            }
-          ],
-          "ImportAliases": [
-            {
-              "join": ", ",
-              "kind": "list",
-              "separator": ","
-            }
-          ],
-          "TransmittalCode": [
-            {
-              "kind": "upper"
-            }
-          ]
-        },
-        "unique": [
-          {
-            "fields": [
-              "Code"
-            ],
-            "message": {
-              "en": "Another discipline already uses this code.",
-              "fa": "دیسیپلین دیگری از این کد استفاده می‌کند."
-            }
-          },
-          {
-            "fields": [
-              "Name"
-            ],
-            "message": {
-              "en": "Another discipline already uses this name.",
-              "fa": "دیسیپلین دیگری با این نام وجود دارد."
-            }
-          },
-          {
-            "against": [
-              "Code",
-              "Name",
-              "ImportAliases"
-            ],
-            "fields": [
-              "ImportAliases"
-            ],
-            "ignoreEmpty": true,
-            "message": {
-              "en": "An import alias clashes with another discipline code, name or alias.",
-              "fa": "یک Alias با کد، نام یا Alias دیسیپلین دیگری تداخل دارد."
-            },
-            "separator": ","
-          }
-        ]
+        "recordType": "organization.discipline"
       },
       "redirect": "/p/disciplines",
       "success": {
@@ -126,23 +69,28 @@
       }
     },
     "/a/disciplines-deactivate": {
-      "handler": "entity.update",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "disciplines-deactivate",
       "kind": "action",
       "parameters": {
-        "entity": "Discipline",
-        "map": {
-          "isActive": "IsActive"
-        },
-        "transform": {
-          "IsActive": [
-            {
-              "kind": "default",
-              "value": false
+        "steps": [
+          {
+            "as": "discipline",
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "active": "is-active"
+              },
+              "permission": "DisciplineMaster.Edit",
+              "recordType": "organization.discipline"
+            },
+            "values": {
+              "active": "literal:false",
+              "id": "field:id"
             }
-          ]
-        }
+          }
+        ]
       },
       "redirect": "/p/disciplines",
       "success": {
@@ -151,7 +99,7 @@
       }
     },
     "/a/disciplines-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "disciplines-edit",
       "kind": "action",
@@ -172,72 +120,18 @@
             "when": "not isEmpty(trim(values.transmittalCode)) and (len(trim(values.transmittalCode)) != 1 or not isLetter(trim(values.transmittalCode)))"
           }
         ],
-        "entity": "Discipline",
         "map": {
-          "code": "Code",
-          "description": "Description",
-          "importAliases": "ImportAliases",
-          "name": "Name",
-          "transmittalCode": "TransmittalCode"
+          "code": "code",
+          "description": "description",
+          "importAliases": "import-aliases",
+          "name": "name",
+          "transmittalCode": "transmittal-code"
         },
+        "permission": "DisciplineMaster.Edit",
+        "recordType": "organization.discipline",
         "required": [
-          "Code",
-          "Name"
-        ],
-        "transform": {
-          "Code": [
-            {
-              "kind": "upper"
-            }
-          ],
-          "ImportAliases": [
-            {
-              "join": ", ",
-              "kind": "list",
-              "separator": ","
-            }
-          ],
-          "TransmittalCode": [
-            {
-              "kind": "upper"
-            }
-          ]
-        },
-        "unique": [
-          {
-            "fields": [
-              "Code"
-            ],
-            "message": {
-              "en": "Another discipline already uses this code.",
-              "fa": "دیسیپلین دیگری از این کد استفاده می‌کند."
-            }
-          },
-          {
-            "fields": [
-              "Name"
-            ],
-            "message": {
-              "en": "Another discipline already uses this name.",
-              "fa": "دیسیپلین دیگری با این نام وجود دارد."
-            }
-          },
-          {
-            "against": [
-              "Code",
-              "Name",
-              "ImportAliases"
-            ],
-            "fields": [
-              "ImportAliases"
-            ],
-            "ignoreEmpty": true,
-            "message": {
-              "en": "An import alias clashes with another discipline code, name or alias.",
-              "fa": "یک Alias با کد، نام یا Alias دیسیپلین دیگری تداخل دارد."
-            },
-            "separator": ","
-          }
+          "code",
+          "name"
         ]
       },
       "redirect": "/p/disciplines",
@@ -250,40 +144,49 @@
       "key": "disciplines-grid",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "disciplineId": "id",
+          "importAliases": "import-aliases",
+          "isActive": "is-active",
+          "transmittalCode": "transmittal-code"
+        },
         "counts": [
           {
-            "entity": "Employee",
-            "foreignKey": "DisciplineId",
-            "name": "employeeCount"
+            "name": "employeeCount",
+            "on": "id",
+            "parent": "discipline",
+            "recordType": "organization.employee"
           },
           {
-            "entity": "EngineeringDocument",
-            "foreignKey": "DisciplineId",
-            "name": "documentCount"
+            "name": "documentCount",
+            "on": "id",
+            "parent": "discipline",
+            "recordType": "documents.item"
           }
         ],
-        "entity": "Discipline",
         "fields": [
-          "Code",
-          "Name",
-          "Description",
-          "ImportAliases",
-          "TransmittalCode",
-          "IsActive"
+          "code",
+          "name",
+          "description",
+          "import-aliases",
+          "transmittal-code",
+          "is-active"
         ],
+        "permission": "DisciplineMaster.View",
+        "recordType": "organization.discipline",
         "search": [
-          "Code",
-          "Name",
-          "Description",
-          "ImportAliases"
+          "code",
+          "name",
+          "description",
+          "import-aliases"
         ],
         "sort": [
-          "-IsActive",
-          "Name",
-          "Code"
+          "-is-active",
+          "name",
+          "code"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -316,7 +219,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "platform",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -342,7 +244,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -369,7 +270,6 @@
           "multiple": false,
           "name": "importAliases",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -402,7 +302,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -428,7 +327,6 @@
           "multiple": false,
           "name": "transmittalCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -479,7 +377,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "platform",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -505,7 +402,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -532,7 +428,6 @@
           "multiple": false,
           "name": "importAliases",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -565,7 +460,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -591,7 +485,6 @@
           "multiple": false,
           "name": "transmittalCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -638,6 +531,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -653,6 +547,7 @@
                     "en": "Activate this discipline?",
                     "fa": "این دیسیپلین فعال شود؟"
                   },
+                  "inDialog": false,
                   "key": "activate",
                   "label": {
                     "en": "Activate",
@@ -669,6 +564,7 @@
                     "en": "Deactivate this discipline?",
                     "fa": "این دیسیپلین غیرفعال شود؟"
                   },
+                  "inDialog": false,
                   "key": "deactivate",
                   "label": {
                     "en": "Deactivate",
@@ -849,7 +745,6 @@
           }
         }
       },
-      "route": "disciplines",
       "template": "entity-list",
       "title": {
         "en": "Disciplines",
@@ -970,13 +865,6 @@
         "en": "Disciplines details",
         "fa": "جزئیات دیسیپلین‌ها"
       }
-    },
-    "redirect /disciplines": {
-      "declared": "/p/disciplines",
-      "definition": "disciplines",
-      "goesTo": "/p/disciplines",
-      "kind": "redirect",
-      "sample": "/disciplines"
     }
   },
   "appliers": {},
@@ -994,7 +882,8 @@
       "disciplines"
     ],
     "page": [
-      "disciplines"
+      "disciplines",
+      "disciplines-details"
     ]
   },
   "facts": {

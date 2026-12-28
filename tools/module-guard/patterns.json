@@ -39,7 +39,7 @@
       "engine": "PEMS.Web/Definitions/FormEngine.cs",
       "solution": "add the fields to the model and list them in its form section; a field that shows only in a status gets view/edit by status",
       "guideline": "guideline 14 section 2 (fields, form); guideline 10 section 0.4a",
-      "example": "PEMS.Persistence/Definitions/System/model/core/core.avl-entry.json"
+      "example": "PEMS.Persistence/Definitions/System/model/core/supply.avl-entry.json"
     },
     {
       "id": "write",
@@ -99,7 +99,7 @@
       "engine": "PEMS.Web/Definitions/RecordFiles.cs",
       "solution": "keep the file in a file field of the model; upload, download and preview are the file host's",
       "guideline": "guideline 10 section 2 (attachments); guideline 14 section 2 (fields)",
-      "example": "PEMS.Persistence/Definitions/System/model/core/core.avl-version.json"
+      "example": "PEMS.Persistence/Definitions/System/model/core/supply.avl-version.json"
     },
     {
       "id": "import",

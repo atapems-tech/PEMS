@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueTechnicalClass",
         "table": { "name": "PartCatalogueTechnicalClasses", "key": "TechnicalClassId" },
-        "same": ["code", "description", "long-description"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }

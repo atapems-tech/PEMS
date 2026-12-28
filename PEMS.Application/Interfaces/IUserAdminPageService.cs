@@ -46,7 +46,8 @@ public class UserSummaryRowDto
 }
 
 /// <summary>Role-by-role view of the SoD exposure of an account and its recent authorization decisions.</summary>
-public class UserSodRowDto { public string PermissionA { get; set; } = string.Empty; public string PermissionB { get; set; } = string.Empty; public string Policy { get; set; } = string.Empty; public bool UserHoldsBoth { get; set; } }
+public class UserSodRowDto { public string PermissionA { get; set; } = string.Empty; public string PermissionB { get; set; } = string.Empty;
+    public string Policy { get; set; } = string.Empty; public bool UserHoldsBoth { get; set; } }
 
 public class UserAuditRowDto
 {
@@ -59,19 +60,22 @@ public class UserAuditRowDto
     public int UserId { get; set; }
 }
 
-/// <summary>Create (Id = 0) and edit input of an account; every id is optional text turned into a number by the engine. Employee: link an existing one, or give a department (and discipline, position) to create one.</summary>
-public sealed record UserSaveInput(int Id, string UserName, string Email, string FullName, string? Password, bool IsActive, string? Roles, int? ExistingEmployeeId, int? DepartmentId, int? DisciplineId, int? PositionId);
+/// <summary>Create (Id = 0) and edit input of an account; every id is optional text turned into a number by the engine.</summary>
+public sealed record UserSaveInput(int Id, string UserName, string Email, string FullName, string? Password, bool IsActive, string? Roles,
+    int? ExistingEmployeeId, int? DepartmentId, int? DisciplineId, int? PositionId);
 
 /// <summary>Success, or Error = a resource key; Detail fills the {0} of the message (an Identity error, a list).</summary>
 public sealed record UserSaveResult(bool Success, string? Error, string? Detail = null);
 
-/// <summary>The one-time temporary password of an administrator reset: SecretValue is shown once by the generic secret page; all Secret* texts are resource keys.</summary>
-public sealed record UserResetResult(bool Success, string? Error, string? SecretValue = null, string? SecretTitle = null, string? SecretLabel = null, string? SecretNote = null, string? BackUrl = null, string? BackLabel = null);
+/// <summary>The one-time temporary password of an administrator reset: SecretValue is shown once by the generic secret page; all Secret* texts are resource
+/// keys.</summary>
+public sealed record UserResetResult(bool Success, string? Error, string? SecretValue = null, string? SecretTitle = null, string? SecretLabel = null,
+    string? SecretNote = null, string? BackUrl = null, string? BackLabel = null);
 
 /// <summary>An exported file (the engine downloads a result with Bytes) or a refusal.</summary>
 public sealed record UserExportResult(bool Success, string? Error, byte[]? Bytes = null, string? FileName = null, string? ContentType = null);
 
-/// <summary>SCRUM-650: the Admin Users pages as operations. The rules stay here (Identity validation before any side effect, employee creation with rollback, last active administrator, role diff and synchronisation, password reset with recovery audit, administrator reset); the pages are definitions.</summary>
+/// <summary>The Admin Users pages as operations.</summary>
 public interface IUserAdminPageService
 {
     [PEMS.Application.Common.PemsOperation("Users", "Rows", Roles = "SystemAdmin")]

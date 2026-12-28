@@ -6,16 +6,7 @@
   "title": { "fa": "ارزش سازمانی", "en": "Organizational value" },
   "description": { "en": "The organization's values; each has behaviour codes and adherence results.", "fa": "ارزش‌های سازمان؛ هر ارزش کدهای رفتاری و نتیجه‌ی پایبندی دارد." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "value",
-      "titleField": "name",
-      "legacy": {
-        "recordType": "productivity-value",
-        "columns": { "nameFa": "name-fa", "descriptionFa": "description-fa", "displayOrder": "display-order" },
-        "views": [{ "key": "productivity-values" }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "value", "titleField": "name" },
     "menu": { "in": "productivity", "order": 14, "key": "productivity-values", "title": { "en": "Values and behaviour codes", "fa": "ارزش‌ها و کدهای رفتاری" } },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },
@@ -25,7 +16,7 @@
       { "slug": "description-fa", "title": { "en": "Description (Persian)", "fa": "شرح (فارسی)" }, "multiline": true },
       { "slug": "display-order", "type": "number" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
+    "rules": { "unique": [{ "use": "productivity.unique-code" }] },
     "list": {
       "productivity.value.list": {
         "title": { "fa": "ارزش‌ها و کدهای رفتاری", "en": "Values and behaviour codes" },

@@ -4,14 +4,12 @@ using PEMS.UI.Manifest;
 
 namespace PEMS.UI.Tests;
 
-/// <summary>SCRUM-339: the comments thread (replies, status, action) and the audit trail (field, old to new, who, when) draw localized entries, newest or oldest first as their kind needs, and are checked by the manifest.</summary>
+/// <summary>The comments thread (replies, status, action) draws localized entries, oldest first, and is checked by the manifest.</summary>
 public sealed class ThreadAuditTests
 {
     private static string Render(string key, string optionsType, string culture)
     {
-        object options = key == "comments-thread"
-            ? System.Text.Json.JsonSerializer.Deserialize<CommentsThreadOptions>(ComponentSamples.Get(key)!.ToJsonString(), PEMS.UI.Abstractions.PemsJson.Options)!
-            : System.Text.Json.JsonSerializer.Deserialize<AuditTrailOptions>(ComponentSamples.Get(key)!.ToJsonString(), PEMS.UI.Abstractions.PemsJson.Options)!;
+        var options = System.Text.Json.JsonSerializer.Deserialize<CommentsThreadOptions>(ComponentSamples.Get(key)!.ToJsonString(), PEMS.UI.Abstractions.PemsJson.Options)!;
         return System.Net.WebUtility.HtmlDecode(UiTestRenderer.Instance.RenderAsync(key, new Dictionary<string, object?> { ["Options"] = options }, new System.Globalization.CultureInfo(culture)).GetAwaiter().GetResult());
     }
 
@@ -26,26 +24,13 @@ public sealed class ThreadAuditTests
         Assert.Contains("<a class=\"pems-thread__action\" href=\"/x/reply/1\">Reply</a>", html);
     }
 
-    [Fact]
-    public void The_trail_lists_changes_newest_first_and_writes_the_text_for_an_empty_value()
-    {
-        var html = Render("audit-trail", "", "en");
-        Assert.True(html.IndexOf("Approved", StringComparison.Ordinal) < html.IndexOf("M. Karimi", StringComparison.Ordinal));   // 10 November before 9 November
-        Assert.Contains("(empty)", html);                                          // the owner had no old value
-        Assert.Contains("<th scope=\"col\">Who</th>", html);
-        Assert.Contains("(خالی)", Render("audit-trail", "", "fa"));
-    }
-
     [Theory]
     [InlineData("comments-thread", "هنوز نظری نیست")]
-    [InlineData("audit-trail", "هنوز تغییری نیست")]
     public void Without_entries_the_empty_text_follows_the_language(string key, string fa)
     {
         var sample = JsonNode.Parse(ComponentSamples.Get(key)!.ToJsonString())!.AsObject();
-        sample.Remove(key == "audit-trail" ? "entries" : "comments");
-        object options = key == "audit-trail"
-            ? System.Text.Json.JsonSerializer.Deserialize<AuditTrailOptions>(sample.ToJsonString(), PEMS.UI.Abstractions.PemsJson.Options)!
-            : System.Text.Json.JsonSerializer.Deserialize<CommentsThreadOptions>(sample.ToJsonString(), PEMS.UI.Abstractions.PemsJson.Options)!;
+        sample.Remove("comments");
+        var options = System.Text.Json.JsonSerializer.Deserialize<CommentsThreadOptions>(sample.ToJsonString(), PEMS.UI.Abstractions.PemsJson.Options)!;
         string Go(string c) => System.Net.WebUtility.HtmlDecode(UiTestRenderer.Instance.RenderAsync(key, new Dictionary<string, object?> { ["Options"] = options }, new System.Globalization.CultureInfo(c)).GetAwaiter().GetResult());
         Assert.Contains(fa, Go("fa"));
         Assert.DoesNotContain("<table", Go("en"));
@@ -53,7 +38,6 @@ public sealed class ThreadAuditTests
 
     [Theory]
     [InlineData("comments-thread")]
-    [InlineData("audit-trail")]
     public void The_options_are_checked_by_the_manifest(string key)
     {
         var catalog = new ComponentManifestCatalog(new PEMS.UI.Rendering.PemsComponentRegistry());

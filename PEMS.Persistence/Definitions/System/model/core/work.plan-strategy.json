@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "MaintenanceStrategies", "key": "MaintenanceStrategyId" },
-        "same": ["strategy-type", "consequence-category", "is-hidden-failure", "owner-discipline", "required-skills"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -25,8 +24,8 @@
         "slug": "owner-discipline",
         "type": "lookup",
         "title": { "en": "Owner discipline", "fa": "دیسیپلین مالک" },
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
+        "target": "organization.discipline",
+        "targetLabel": "name",
         "labelWith": "model"
       },
       { "slug": "required-skills", "title": { "en": "Required skills", "fa": "مهارت‌های لازم" } }

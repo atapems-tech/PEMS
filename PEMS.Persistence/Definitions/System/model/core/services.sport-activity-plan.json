@@ -4,24 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "برنامه و گزارش فعالیت ورزشی", "en": "Sport activity plan and log" },
-  "description": { "en": "Sport activity plan and log.", "fa": "برنامه و گزارش فعالیت ورزشی." },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "sport-activity-plan",
-      "titleField": "number",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "services-sport-activity-plan",
-        "columns": { "activityDate": "activity-date", "plannedParticipants": "planned-participants", "plannedCost": "planned-cost" },
-        "choices": [
-          { "column": "activityId", "field": "activity", "recordType": "services-sport-activity", "value": "code" },
-          { "column": "disciplineId", "field": "discipline", "recordType": "services-sport-discipline", "value": "code" },
-          { "column": "venueId", "field": "venue", "recordType": "services-sport-venue", "value": "code" }
-        ],
-        "views": [{ "key": "services-sport-activity-plan", "columns": { "activityName": "activity", "disciplineName": "discipline", "venueName": "venue" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "sport-activity-plan", "titleField": "number" },
     "menu": { "in": "services", "order": 61, "key": "services-sport-activity-plan" },
     "fields": [
       { "slug": "number", "maxLength": 30, "numbering": "SP-{jyyyy}-{seq:4}" },
@@ -110,26 +94,7 @@
             "title": { "fa": "برنامه‌ریزی فعالیت ورزشی", "en": "Plan a sport activity" },
             "success": { "fa": "برنامه برای مدیر خدمات ارسال شد.", "en": "Plan sent to the services manager." },
             "redirect": "/services/sport-activity-plan",
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.create",
-                "parameters": {
-                  "map": {
-                    "activity-date": "activity-date",
-                    "activity": "activity",
-                    "discipline": "discipline",
-                    "venue": "venue",
-                    "occasion": "occasion",
-                    "planned-participants": "planned-participants",
-                    "planned-cost": "planned-cost",
-                    "note": "note"
-                  },
-                  "required": ["activity-date", "activity"],
-                  "defaults": { "officer": "$user" }
-                }
-              }
-            ]
+            "steps": [{ "as": "row", "handler": "record.create", "defaults": { "officer": "$user" } }]
           }
         },
         "edit": { "title": { "fa": "ویرایش: برنامه‌ی فعالیت ورزشی", "en": "Edit: sport activity plan" }, "actionKey": "services.sport-activity-plan.edit" },

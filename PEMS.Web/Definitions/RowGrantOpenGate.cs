@@ -3,11 +3,11 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1312: a page may name a row grant source ("grant": "staged-import.read"); it then opens only for a user that source grants at least one value, so the page follows the same
-// decision as the rows its parts read (RecordRowAccess). The definition pipeline asks it after the page's permission (IDefinitionOpenGate), so the page host and the surface decide alike.
-// A source that is not registered opens the page to nobody (fail closed).
+// A page may name a row grant source ("grant": "staged-import.read"); it then opens only for a user that source grants at least one value, so the page follows
+// the same decision as the rows its parts read (RecordRowAccess). The definition pipeline asks it after the page's permission (IDefinitionOpenGate), so the
+// page host and the surface decide alike.
 
-/// <summary>SCRUM-1312: the open gate of a page that names a row grant source in <see cref="Property"/>.</summary>
+/// <summary>The open gate of a page that names a row grant source in <see cref="Property"/>.</summary>
 public sealed class RowGrantOpenGate(IServiceScopeFactory scopes) : IDefinitionOpenGate
 {
     public const string Property = "grant";

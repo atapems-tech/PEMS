@@ -10,30 +10,30 @@ public sealed class RecordRulesTests
     private static string Payload(string rules) => $$"""
         { "titleField": "title",
           "fields": [
-            { "name": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
-            { "name": "visits", "type": "number", "title": { "fa": "بازدیدها", "en": "Visits" } },
-            { "name": "saving", "type": "decimal", "title": { "fa": "صرفه‌جویی", "en": "Saving" } },
-            { "name": "unit", "type": "text", "maxLength": 50, "title": { "fa": "واحد", "en": "Unit" } } ],
+            { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
+            { "slug": "visits", "type": "number", "title": { "fa": "بازدیدها", "en": "Visits" } },
+            { "slug": "saving", "type": "decimal", "title": { "fa": "صرفه‌جویی", "en": "Saving" } },
+            { "slug": "unit", "type": "text", "maxLength": 50, "title": { "fa": "واحد", "en": "Unit" } } ],
           "rules": {{rules}} }
         """;
 
     private const string Rules = """
-        [ { "when": "values.visits < settings.minVisits", "field": "visits", "settings": "services-settings",
+        [ { "when": "values.visits < settings['min-visits']", "field": "visits", "settings": "services.settings",
             "message": { "fa": "تعداد بازدید کمتر از حداقل است.", "en": "Fewer visits than the minimum." } },
-          { "when": "counts.open >= settings.maxOpen", "settings": "services-settings",
-            "counts": { "open": { "recordType": "services-visit", "match": { "unit": "unit" }, "where": { "isActive": true } } },
+          { "when": "counts.open >= settings['max-open']", "settings": "services.settings",
+            "counts": { "open": { "recordType": "services.visit", "match": { "unit": "unit" }, "where": { "is-active": true } } },
             "message": { "fa": "واحد بیش از حد مجاز پرونده‌ی باز دارد.", "en": "The unit has too many open visits." } },
           { "when": "counts.items == 0 && values.saving > 0",
-            "counts": { "items": { "recordType": "services-visit-item", "parent": "visitId" } },
+            "counts": { "items": { "recordType": "services.visit-item", "parent": "visit-id" } },
             "message": { "fa": "بدون ردیف، صرفه‌جویی ثبت نمی‌شود.", "en": "A saving needs at least one line." } } ]
         """;
 
-    private static IReadOnlyList<DefinitionFieldError> Validate(string rules) => new RecordTypeKind().Validate(Payload(rules), new DefinitionLimits());
+    private static IReadOnlyList<DefinitionFieldError> Validate(string rules) => new ModelDefinitionKind().Validate(Payload(rules), new DefinitionLimits());
 
-    private static RecordType Type(string rules = Rules) => RecordTypeKind.Parse("services-visit", Payload(rules));
+    private static RecordType Type(string rules = Rules) => ModelRecords.Parse("services", "visit", Payload(rules));
 
     private static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> Settings =
-        new Dictionary<string, IReadOnlyDictionary<string, object?>> { ["services-settings"] = new Dictionary<string, object?> { ["minVisits"] = 3, ["maxOpen"] = 5m } };
+        new Dictionary<string, IReadOnlyDictionary<string, object?>> { ["services.settings"] = new Dictionary<string, object?> { ["min-visits"] = 3, ["max-open"] = 5m } };
 
     private static Dictionary<RecordRule, IReadOnlyDictionary<string, object?>> Counts(RecordType t, double open, double items) => new()
     {
@@ -48,10 +48,10 @@ public sealed class RecordRulesTests
         var t = Type();
         Assert.Equal(3, t.Rules!.Count);
         Assert.Equal("visits", t.Rules[0].Field);
-        Assert.Equal("services-settings", t.Rules[0].Settings);
+        Assert.Equal("services.settings", t.Rules[0].Settings);
         Assert.Equal("open", t.Rules[1].Counts.Single().Name);
-        Assert.Equal("visitId", t.Rules[2].Counts.Single().Parent);
-        Assert.Null(RecordTypeKind.Parse("x", Payload("null")).Rules);
+        Assert.Equal("visit-id", t.Rules[2].Counts.Single().Parent);
+        Assert.Null(ModelRecords.Parse("x", "y", Payload("null")).Rules);
     }
 
     [Theory]
@@ -84,7 +84,7 @@ public sealed class RecordRulesTests
     {
         var t = Type();
         var values = new Dictionary<string, object?> { ["visits"] = 2, ["saving"] = 0m, ["unit"] = "A" };
-        var lower = new Dictionary<string, IReadOnlyDictionary<string, object?>> { ["services-settings"] = new Dictionary<string, object?> { ["minVisits"] = 2, ["maxOpen"] = 5m } };
+        var lower = new Dictionary<string, IReadOnlyDictionary<string, object?>> { ["services.settings"] = new Dictionary<string, object?> { ["min-visits"] = 2, ["max-open"] = 5m } };
         Assert.Null(RecordRules.Broken(t.Rules!, values, lower, Counts(t, 0, 1), DateTime.Today));
     }
 
@@ -105,7 +105,7 @@ public sealed class RecordRulesTests
         var values = new Dictionary<string, object?> { ["visits"] = 0, ["saving"] = 0m, ["unit"] = "A" };
         var none = new Dictionary<string, IReadOnlyDictionary<string, object?>>();
         Assert.Null(RecordRules.Broken(t.Rules!, values, none, Counts(t, 99, 1), DateTime.Today));
-        var empty = new Dictionary<string, IReadOnlyDictionary<string, object?>> { ["services-settings"] = new Dictionary<string, object?> { ["minVisits"] = null, ["maxOpen"] = null } };
+        var empty = new Dictionary<string, IReadOnlyDictionary<string, object?>> { ["services.settings"] = new Dictionary<string, object?> { ["min-visits"] = null, ["max-open"] = null } };
         Assert.Null(RecordRules.Broken(t.Rules!, values, empty, Counts(t, 99, 1), DateTime.Today));
     }
 
@@ -113,12 +113,12 @@ public sealed class RecordRulesTests
     public void The_start_check_names_a_missing_settings_type_and_a_count_field_the_counted_type_does_not_have()
     {
         var t = Type();
-        var visitItem = RecordTypeKind.Parse("services-visit-item", """{ "fields": [ { "name": "visitId", "type": "lookup", "target": "services-visit", "title": { "fa": "ب", "en": "V" } } ] }""");
-        var settings = RecordTypeKind.Parse("services-settings", """{ "fields": [ { "name": "minVisits", "type": "number", "title": { "fa": "ح", "en": "M" } } ] }""");
+        var visitItem = ModelRecords.Parse("services", "visit-item", """{ "fields": [ { "slug": "visit-id", "type": "lookup", "target": "services.visit", "title": { "fa": "ب", "en": "V" } } ] }""");
+        var settings = ModelRecords.Parse("services", "settings", """{ "fields": [ { "slug": "min-visits", "type": "number", "title": { "fa": "ح", "en": "M" } } ] }""");
         var all = new Dictionary<string, RecordType> { [t.Key] = t, [visitItem.Key] = visitItem, [settings.Key] = settings };
         Assert.Empty(RecordRules.Problems(t, all));
-        Assert.Contains(RecordRules.Problems(t, new Dictionary<string, RecordType> { [t.Key] = t, [visitItem.Key] = visitItem }), p => p.Contains("'services-settings'", StringComparison.Ordinal));
-        var noParent = RecordTypeKind.Parse("services-visit-item", """{ "fields": [ { "name": "title", "type": "text", "title": { "fa": "ع", "en": "T" } } ] }""");
-        Assert.Contains(RecordRules.Problems(t, new Dictionary<string, RecordType> { [t.Key] = t, [noParent.Key] = noParent, [settings.Key] = settings }), p => p.Contains("'visitId'", StringComparison.Ordinal));
+        Assert.Contains(RecordRules.Problems(t, new Dictionary<string, RecordType> { [t.Key] = t, [visitItem.Key] = visitItem }), p => p.Contains("'services.settings'", StringComparison.Ordinal));
+        var noParent = ModelRecords.Parse("services", "visit-item", """{ "fields": [ { "slug": "title", "type": "text", "title": { "fa": "ع", "en": "T" } } ] }""");
+        Assert.Contains(RecordRules.Problems(t, new Dictionary<string, RecordType> { [t.Key] = t, [noParent.Key] = noParent, [settings.Key] = settings }), p => p.Contains("'visit-id'", StringComparison.Ordinal));
     }
 }

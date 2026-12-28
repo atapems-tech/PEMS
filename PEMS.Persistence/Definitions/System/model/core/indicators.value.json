@@ -6,16 +6,7 @@
   "title": { "en": "Indicator value", "fa": "مقدار شاخص" },
   "description": { "en": "The value of an indicator in one period.", "fa": "مقدار یک شاخص در یک دوره." },
   "payload": {
-    "model": {
-      "module": "indicators",
-      "slug": "value",
-      "titleField": "period",
-      "legacy": {
-        "recordType": "indicators-value",
-        "columns": { "indicatorId": "indicator", "enteredBy": "entered-by" },
-        "views": [{ "key": "indicators-values", "columns": { "indicatorIdName": "indicator" } }]
-      }
-    },
+    "model": { "module": "indicators", "slug": "value", "titleField": "period" },
     "menu": { "in": "indicators", "order": 2, "key": "indicators-values", "title": { "en": "Values", "fa": "مقادیر" } },
     "fields": [
       { "slug": "indicator", "type": "lookup", "title": { "en": "Indicator", "fa": "شاخص" }, "required": true, "target": "indicators.indicator" },
@@ -36,7 +27,7 @@
           "period",
           { "key": "value", "width": 120 },
           "entered-by",
-          { "key": "is-active", "width": 90 }
+          { "key": "is-active", "header": { "en": "Active", "fa": "فعال" }, "width": 90 }
         ],
         "args": { "id": "indicators.value", "newPermission": "indicators.value.write" },
         "page": { "permission": "indicators.value.read" }

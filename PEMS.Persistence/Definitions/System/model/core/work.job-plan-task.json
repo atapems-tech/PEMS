@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "MaintenanceTasks", "key": "MaintenanceTaskId" },
-        "same": ["job-plan", "task-number", "title", "description", "estimated-duration-minutes"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -31,12 +30,6 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "create", "delete"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "JobPlan.View" }] },
-      "gates": { "create": { "permission": "JobPlan.Edit" }, "delete": { "permission": "JobPlan.Edit" } }
-    },
     "list": {
       "job-plan-tasks": {
         "title": { "en": "Tasks", "fa": "مراحل" },
@@ -54,10 +47,10 @@
         "args": { "id": "tasks", "idField": "maintenanceTaskId" },
         "rows": {
           "title": { "en": "Job plan: Tasks", "fa": "طرح کار: Tasks" },
-          "fields": ["job-plan", "task-number", "title", "description", "estimated-duration-minutes"],
-          "as": { "jobPlanId": "job-plan", "taskNumber": "task-number", "estimatedDurationMinutes": "estimated-duration-minutes", "maintenanceTaskId": "id" },
+          "fields": ["jobPlanId", "taskNumber", "title", "description", "estimatedDurationMinutes"],
           "sort": ["task-number"],
-          "where": { "is-active": true }
+          "where": { "is-active": true },
+          "as": { "maintenanceTaskId": "id" }
         },
         "actions": {
           "job-plan-remove-task": {
@@ -77,19 +70,11 @@
           "success": { "en": "The task was added.", "fa": "مرحله افزوده شد." },
           "redirect": "/p/job-plan-details?id={jobPlanId}",
           "handler": "record.create",
-          "gate": "create",
-          "map": {
-            "jobPlanId": "job-plan",
-            "taskNumber": "task-number",
-            "title": "title",
-            "description": "description",
-            "estimatedDurationMinutes": "estimated-duration-minutes"
-          },
-          "required": ["job-plan", "task-number", "title"]
+          "gate": "create"
         },
         "columns": 1,
         "fields": [
-          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "optionsFrom": null },
+          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" } },
           { "field": "task-number", "label": { "en": "Task number", "fa": "شماره‌ی مرحله" } },
           { "field": "title", "kind": "text", "maxLength": 200, "span": null },
           { "field": "description", "kind": "text", "maxLength": 2000, "span": null },

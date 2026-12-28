@@ -1,0 +1,243 @@
+{
+  "kind": "screen",
+  "key": "reliability.rcm-fmea",
+  "appKey": "core",
+  "version": 1,
+  "title": { "en": "RCM / FMEA / FMECA dashboard", "fa": "داشبورد RCM / FMEA / FMECA" },
+  "payload": {
+    "screen": { "module": "reliability", "slug": "rcm-fmea" },
+    "menu": { "in": "sec.cmms", "order": 160, "key": "cmms.rcm", "title": { "en": "RCM / FMEA", "fa": "RCM / FMEA" }, "icon": "bi-clipboard2-pulse" },
+    "pages": {
+      "rcm-fmea": {
+        "parts": {
+          "content": [
+            {
+              "id": "intro",
+              "blocks": [
+                {
+                  "text": {
+                    "en": "The analysis scope is the equipment class, never one analysis per equipment (Class first). A class is not called ready only because it exists or has an analysis that is not approved.",
+                    "fa": "دامنه‌ی تحلیل عمداً کلاس تجهیز است، نه تک‌تک تجهیزات (طبق «Class First»). آماده‌بودن صرفاً به دلیل وجود کلاس یا وجود یک تحلیل تأییدنشده اعلام نمی‌شود."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "figures",
+              "grid": "/d/rcm-fmea-summary",
+              "inputId": "rcm-figures",
+              "settings": { "pageSize": 1, "height": 90 },
+              "idField": "classesWithEquipment",
+              "columns": [
+                { "key": "classesWithEquipment", "header": { "en": "Classes with equipment", "fa": "کلاس‌های دارای تجهیز" }, "width": 150, "type": "number" },
+                { "key": "classesFmeaReady", "header": { "en": "FMEA ready", "fa": "FMEA آماده" }, "width": 110, "type": "number" },
+                { "key": "classesFmeaPartiallyReady", "header": { "en": "FMEA partial", "fa": "FMEA ناقص" }, "width": 110, "type": "number" },
+                { "key": "classesRcmReady", "header": { "en": "RCM ready", "fa": "RCM آماده" }, "width": 110, "type": "number" },
+                { "key": "classesRcmPartiallyReady", "header": { "en": "RCM partial", "fa": "RCM ناقص" }, "width": 110, "type": "number" },
+                { "key": "totalApprovedFMEAs", "header": { "en": "Approved FMEAs", "fa": "FMEA تاییدشده" }, "width": 120, "type": "number" },
+                { "key": "totalApprovedRCMs", "header": { "en": "Approved RCMs", "fa": "RCM تاییدشده" }, "width": 120, "type": "number" }
+              ]
+            },
+            {
+              "id": "classes",
+              "component": "def:entity-list",
+              "inputs": {
+                "id": "rcm-fmea-classes",
+                "url": "/d/rcm-fmea-classes",
+                "idField": "equipmentClassId",
+                "viewsKey": "rcm-fmea-classes",
+                "columns": [
+                  { "key": "name", "header": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "width": 220 },
+                  { "key": "code", "width": 120 },
+                  { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 90, "type": "number" },
+                  { "key": "functionalRequirementCount", "header": { "en": "Functions", "fa": "کارکرد" }, "width": 90, "type": "number" },
+                  { "key": "failureModeCount", "header": { "en": "Failure modes", "fa": "حالت خرابی" }, "width": 110, "type": "number" },
+                  { "key": "failureCauseCount", "header": { "en": "Causes", "fa": "علل" }, "width": 90, "type": "number" },
+                  { "key": "failureEffectCount", "header": { "en": "Effects", "fa": "اثرات" }, "width": 90, "type": "number" },
+                  { "key": "failureConsequenceCount", "header": { "en": "Consequences", "fa": "پیامدها" }, "width": 110, "type": "number" },
+                  { "key": "strategyTypeCount", "header": { "en": "Strategy types", "fa": "انواع استراتژی" }, "width": 110, "type": "number" },
+                  { "key": "fmeaReadiness", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 130 },
+                  { "key": "approvedFMEACount", "header": { "en": "Approved FMEAs", "fa": "FMEA تاییدشده" }, "width": 120, "type": "number" },
+                  { "key": "rcmReadiness", "header": { "en": "RCM", "fa": "RCM" }, "width": 130 },
+                  { "key": "approvedRCMCount", "header": { "en": "Approved RCMs", "fa": "RCM تاییدشده" }, "width": 120, "type": "number" },
+                  { "width": 100, "actions": [{ "key": "open", "url": "/p/rcm-fmea-class?id={id}" }] }
+                ]
+              }
+            }
+          ]
+        },
+        "layout": "list-page",
+        "permission": "RCMFMEA.View"
+      }
+    },
+    "sources": {
+      "rcm-classes": {
+        "title": { "en": "Active equipment classes", "fa": "کلاس‌های تجهیز فعال" },
+        "recordType": "assets.equipment-class",
+        "fields": ["code", "name"],
+        "where": { "is-active": true },
+        "sort": ["name"],
+        "asStored": true
+      },
+      "rcm-class-equipment": {
+        "title": { "en": "Active equipment per class", "fa": "شمار تجهیزهای فعال هر کلاس" },
+        "recordType": "assets.equipment",
+        "byGrant": true,
+        "groupBy": "equipment-class",
+        "as": { "equipmentClassId": "equipment-class" },
+        "where": { "is-active": true },
+        "measures": [{ "name": "count", "fn": "count" }]
+      },
+      "rcm-class-functions": {
+        "groupBy": "equipment-class",
+        "as": { "equipmentClassId": "equipment-class" },
+        "where": { "is-active": true },
+        "measures": [{ "name": "count", "fn": "count" }],
+        "title": { "en": "Functional requirements per class", "fa": "شمار الزامات کارکردی هر کلاس" },
+        "recordType": "reliability.functional-requirement"
+      },
+      "rcm-mode-rows": {
+        "title": { "en": "Failure modes with their class, causes, effect and consequence", "fa": "حالت‌های خرابی با کلاس، علل، اثر و پیامد" },
+        "recordType": "maintenance.failure-mode",
+        "fields": [
+          { "name": "equipment-class", "hidden": true },
+          { "name": "causes", "hidden": true },
+          { "name": "effect", "hidden": true },
+          { "name": "consequence", "hidden": true },
+          "id"
+        ],
+        "where": { "is-active": true, "equipment-class": { "null": false } },
+        "sort": ["id"],
+        "as": { "classId": "equipment-class", "causeIds": "causes", "effectId": "effect", "consequenceId": "consequence" }
+      },
+      "rcm-class-modes": {
+        "title": { "en": "Failure modes, effects and consequences per class", "fa": "شمار حالت، اثر و پیامد خرابی هر کلاس" },
+        "source": "rcm-mode-rows",
+        "stages": [
+          {
+            "group": {
+              "by": ["classId"],
+              "measures": {
+                "modes": { "calc": "count" },
+                "effects": { "calc": "countDistinct", "of": "effectId" },
+                "consequences": { "calc": "countDistinct", "of": "consequenceId" }
+              }
+            }
+          }
+        ]
+      },
+      "rcm-class-causes": {
+        "title": { "en": "Failure causes per class", "fa": "شمار علل خرابی هر کلاس" },
+        "source": "rcm-mode-rows",
+        "stages": [
+          { "split": { "column": "causeIds", "as": "causeId" } },
+          { "group": { "by": ["classId"], "measures": { "causes": { "calc": "countDistinct", "of": "causeId" } } } }
+        ]
+      },
+      "rcm-activity-rows": {
+        "title": { "en": "Active maintenance activities with their classes", "fa": "فعالیت‌های نگهداری فعال با کلاس‌هایشان" },
+        "recordType": "maintenance.activity",
+        "fields": [{ "name": "strategy-types", "hidden": true }, { "name": "standards", "hidden": true }, { "name": "classes", "hidden": true }, "id"],
+        "where": { "is-active": true },
+        "sort": ["id"],
+        "as": { "classIds": "classes", "standardIds": "standards", "strategyTypeIds": "strategy-types" }
+      },
+      "rcm-class-activities": {
+        "title": { "en": "Maintenance activities per class", "fa": "شمار فعالیت‌های نگهداری هر کلاس" },
+        "source": "rcm-activity-rows",
+        "stages": [{ "split": { "column": "classIds", "as": "classId" } }, { "group": { "by": ["classId"], "measures": { "activities": { "calc": "count" } } } }]
+      },
+      "rcm-strategy-type-rows": {
+        "title": { "en": "Active strategy types", "fa": "انواع استراتژی فعال" },
+        "recordType": "maintenance.strategy-type",
+        "fields": ["id"],
+        "where": { "is-active": true },
+        "sort": ["id"]
+      },
+      "rcm-strategy-type-total": {
+        "title": { "en": "Number of active strategy types", "fa": "شمار انواع استراتژی فعال" },
+        "source": "rcm-strategy-type-rows",
+        "stages": [{ "group": { "by": [], "measures": { "total": { "calc": "count" } } } }]
+      },
+      "rcm-fmea-readiness": {
+        "title": { "en": "RCM and FMEA readiness", "fa": "آمادگی RCM و FMEA" },
+        "source": "rcm-classes",
+        "stages": [
+          { "select": { "equipmentClassId": "id", "code": "code", "name": "name" } },
+          { "join": { "source": "rcm-class-equipment", "match": { "equipmentClassId": "equipmentClassId" }, "columns": { "equipmentCount": "count" }, "default": 0 } },
+          {
+            "join": { "source": "rcm-class-functions", "match": { "equipmentClassId": "equipmentClassId" }, "columns": { "functionalRequirementCount": "count" }, "default": 0 }
+          },
+          {
+            "join": {
+              "source": "rcm-class-modes",
+              "match": { "equipmentClassId": "classId" },
+              "columns": { "failureModeCount": "modes", "failureEffectCount": "effects", "failureConsequenceCount": "consequences" },
+              "default": 0
+            }
+          },
+          { "join": { "source": "rcm-class-causes", "match": { "equipmentClassId": "classId" }, "columns": { "failureCauseCount": "causes" }, "default": 0 } },
+          { "join": { "source": "rcm-class-activities", "match": { "equipmentClassId": "classId" }, "columns": { "activityCount": "activities" }, "default": 0 } },
+          { "join": { "source": "rcm-strategy-type-total", "columns": { "strategyTypeTotal": "total" }, "default": 0 } },
+          {
+            "join": {
+              "source": "rcm-class-fmea-counts",
+              "match": { "equipmentClassId": "equipment-class" },
+              "columns": { "approvedFMEACount": "approved", "draftFMEACount": "draft" },
+              "default": 0
+            }
+          },
+          {
+            "join": {
+              "source": "rcm-class-rcm-counts",
+              "match": { "equipmentClassId": "equipment-class" },
+              "columns": { "approvedRCMCount": "approved", "draftRCMCount": "draft" },
+              "default": 0
+            }
+          },
+          { "compute": { "strategyTypeCount": "if(row.activityCount > 0, row.strategyTypeTotal, 0)" } },
+          {
+            "compute": {
+              "let": {
+                "all-known": "row.functionalRequirementCount > 0 and row.failureCauseCount > 0 and row.failureEffectCount > 0 and row.failureConsequenceCount > 0",
+                "by-approval": "if(row.approvedRCMCount > 0, 'READY', 'PARTIALLY_READY')"
+              },
+              "fmeaReadiness": "if(row.equipmentCount == 0, 'NOT_APPLICABLE', if(row.failureModeCount == 0, 'INSUFFICIENT_DATA', if(let.all-known, 'READY', 'PARTIALLY_READY')))",
+              "rcmReadiness": "if(row.equipmentCount == 0, 'NOT_APPLICABLE', if(row.approvedFMEACount == 0, 'INSUFFICIENT_DATA', if(row.strategyTypeCount == 0, 'PARTIALLY_READY', let.by-approval)))"
+            }
+          },
+          { "sort": ["-equipmentCount", "name"] }
+        ]
+      },
+      "rcm-fmea-classes": {
+        "title": { "en": "RCM and FMEA classes", "fa": "کلاس‌های RCM و FMEA" },
+        "permission": "RCMFMEA.View",
+        "parameters": { "source": "rcm-fmea-readiness", "stages": [{ "where": "row.equipmentCount > 0" }], "permission": "RCMFMEA.View" }
+      },
+      "rcm-fmea-summary": {
+        "title": { "en": "RCM and FMEA summary", "fa": "خلاصه RCM و FMEA" },
+        "permission": "RCMFMEA.View",
+        "parameters": {
+          "source": "rcm-fmea-readiness",
+          "stages": [
+            {
+              "group": {
+                "by": [],
+                "measures": {
+                  "classesWithEquipment": { "calc": "count", "when": "row.equipmentCount > 0" },
+                  "classesFmeaReady": { "calc": "count", "when": "row.fmeaReadiness == 'READY'" },
+                  "classesFmeaPartiallyReady": { "calc": "count", "when": "row.fmeaReadiness == 'PARTIALLY_READY'" },
+                  "classesRcmReady": { "calc": "count", "when": "row.rcmReadiness == 'READY'" },
+                  "classesRcmPartiallyReady": { "calc": "count", "when": "row.rcmReadiness == 'PARTIALLY_READY'" },
+                  "totalApprovedFMEAs": { "calc": "sum", "of": "approvedFMEACount" },
+                  "totalApprovedRCMs": { "calc": "sum", "of": "approvedRCMCount" }
+                }
+              }
+            }
+          ],
+          "permission": "RCMFMEA.View"
+        }
+      }
+    }
+  }
+}

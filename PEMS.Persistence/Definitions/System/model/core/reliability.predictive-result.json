@@ -13,15 +13,14 @@
     "storage": {
       "adopt": {
         "table": { "name": "PredictiveMaintenanceResults", "key": "PredictiveMaintenanceResultId" },
-        "columns": { "model": "PredictiveMaintenanceModelId", "equipment": "EquipmentId" },
+        "columns": { "model": "PredictiveMaintenanceModelId" },
         "system": { "is-active": "IsActive", "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": false
       }
     },
     "fields": [
       { "slug": "model", "type": "lookup", "target": "reliability.predictive-model", "required": true },
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true }
-    ],
-    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] } }
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model", "required": true }
+    ]
   }
 }

@@ -4,14 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پرسشنامه‌ها", "en": "Questionnaires" },
-  "description": { "en": "Questionnaires.", "fa": "پرسشنامه‌ها." },
   "payload": {
-    "model": {
-      "module": "survey",
-      "slug": "questionnaire",
-      "titleField": "title",
-      "legacy": { "recordType": "survey-questionnaire", "columns": { "titleFa": "title-fa", "descriptionFa": "description-fa" }, "views": [{ "key": "survey-questionnaire" }] }
-    },
+    "model": { "module": "survey", "slug": "questionnaire", "titleField": "title" },
     "menu": { "in": "survey", "order": 40, "key": "survey-questionnaire", "icon": "bi-list-check" },
     "fields": [
       { "slug": "title", "maxLength": 200, "required": true },
@@ -32,10 +26,6 @@
     "form": {
       "survey.questionnaire.form": {
         "title": { "fa": "پرسشنامه‌ی جدید", "en": "New questionnaire" },
-        "description": {
-          "fa": "پرسشنامه‌ی جدید / ویرایش: پرسشنامه (یک فرم، حالت ایجاد و ویرایش، در پنجره)",
-          "en": "New questionnaire / Edit: questionnaire (one form, create and edit modes, in a dialog)"
-        },
         "afterSave": "list",
         "titles": { "create": { "fa": "پرسشنامه‌ی جدید", "en": "New questionnaire" }, "edit": { "fa": "ویرایش: پرسشنامه", "en": "Edit: questionnaire" } },
         "openIn": "dialog"

@@ -10,18 +10,35 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "work-order-labor", "titleField": "work-date" },
+    "shared": {
+      "rate-of-day": {
+        "as": "{as}",
+        "handler": "record.read",
+        "recordType": "organization.employee-labor-rate",
+        "permission": "WorkOrder.Edit",
+        "match": { "employee": "employeeId" },
+        "where": {
+          "is-active": true,
+          "rate-type": "{kind}",
+          "effective-from": { "lte": "param:workDate" },
+          "$or": [{ "effective-to": { "null": true } }, { "effective-to": { "gte": "param:workDate" } }]
+        },
+        "order": "effective-from",
+        "desc": true,
+        "optional": true
+      }
+    },
     "storage": {
       "adopt": {
         "table": { "name": "WorkOrderLabors", "key": "WorkOrderLaborId" },
-        "same": ["work-order", "employee", "team", "work-date", "regular-hours", "overtime-hours", "rate", "overtime-rate", "labor-cost", "notes"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
       { "slug": "work-order", "type": "lookup", "target": "work.work-order", "required": true },
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "required": true },
-      { "slug": "team", "type": "lookup", "title": { "en": "Team", "fa": "گروه کاری" }, "target": "entity:Team", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model", "required": true },
+      { "slug": "team", "type": "lookup", "title": { "en": "Team", "fa": "گروه کاری" }, "target": "organization.team", "targetLabel": "name", "labelWith": "model" },
       { "slug": "work-date", "type": "datetime", "title": { "en": "Work date", "fa": "تاریخ کار" }, "required": true },
       { "slug": "regular-hours", "type": "decimal", "title": { "en": "Regular hours", "fa": "ساعت عادی" } },
       { "slug": "overtime-hours", "type": "decimal", "title": { "en": "Overtime hours", "fa": "ساعت اضافه‌کاری" } },
@@ -43,33 +60,22 @@
         "title": { "en": "Work order labor", "fa": "ساعت‌کار دستورکار" },
         "table": "def:related-table",
         "columns": [
-          { "key": "workDate", "width": 120, "type": "date", "header": { "en": "Work Date", "fa": "تاریخ کار" } },
+          { "key": "workDate", "width": 120, "type": "date" },
           { "key": "employee", "width": 180 },
-          { "key": "team", "width": 150, "header": { "en": "Team", "fa": "تیم" } },
-          { "key": "regularHours", "header": { "en": "Regular Hours", "fa": "ساعت عادی" } },
-          { "key": "overtimeHours", "header": { "en": "Overtime Hours", "fa": "اضافه‌کار (ساعت)" } },
+          { "key": "team", "width": 150 },
+          "regularHours",
+          { "key": "overtimeHours" },
           { "key": "laborCost", "width": 120, "header": { "en": "Cost", "fa": "هزینه" } },
           { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
         ],
         "width": 100,
         "args": { "id": "labor", "idField": "workOrderLaborId", "title": null },
         "rows": {
-          "fields": ["work-order", "employee", "team", "work-date", "regular-hours", "overtime-hours", "labor-cost", "notes"],
-          "as": {
-            "employee": "employeeText",
-            "team": "teamText",
-            "workOrderId": "work-order",
-            "employeeId": "employee",
-            "teamId": "team",
-            "workDate": "work-date",
-            "regularHours": "regular-hours",
-            "overtimeHours": "overtime-hours",
-            "laborCost": "labor-cost",
-            "workOrderLaborId": "id"
-          },
+          "fields": ["workOrderId", "employeeId", "teamId", "workDate", "regularHours", "overtimeHours", "laborCost", "notes"],
           "sort": ["-work-date"],
           "where": { "is-active": true },
-          "lookups": { "employeeText": "employee.{FirstName} {LastName}", "teamText": "team.Name" }
+          "lookups": { "employeeText": "employee.{first-name} {last-name}", "teamText": "team.name" },
+          "as": { "employee": "employeeText", "team": "teamText", "workOrderLaborId": "id" }
         }
       }
     },
@@ -107,8 +113,7 @@
                   "message": { "en": "The regular or the overtime hours must be greater than zero.", "fa": "حداقل یکی از ساعت عادی یا اضافه‌کاری باید بزرگ‌تر از صفر باشد." }
                 }
               ],
-              "compute": { "regular": "coalesce(number(values.regularHours), 0)", "overtime": "coalesce(number(values.overtimeHours), 0)" },
-              "values": { "regularHours": "field:regularHours", "overtimeHours": "field:overtimeHours" }
+              "compute": { "regular": "coalesce(number(values.regularHours), 0)", "overtime": "coalesce(number(values.overtimeHours), 0)" }
             },
             {
               "as": "order",
@@ -124,8 +129,7 @@
               "recordType": "organization.employee",
               "permission": "WorkOrder.Edit",
               "match": { "id": "employeeId" },
-              "missing": { "en": "The employee was not found.", "fa": "کارمند یافت نشد." },
-              "values": { "employeeId": "field:employeeId" }
+              "missing": { "en": "The employee was not found.", "fa": "کارمند یافت نشد." }
             },
             {
               "as": "team",
@@ -134,8 +138,7 @@
               "recordType": "organization.team",
               "permission": "WorkOrder.Edit",
               "match": { "id": "teamId" },
-              "optional": true,
-              "values": { "teamId": "field:teamId" }
+              "optional": true
             },
             {
               "as": "group",
@@ -202,45 +205,12 @@
                 "actor": "context:employeeId",
                 "actorDomain": "step:actor.domain",
                 "actorDiscipline": "step:actor.discipline",
-                "teamId": "field:teamId",
                 "teamDiscipline": "step:group.discipline",
                 "active": "step:employee.is-active"
               }
             },
-            {
-              "as": "normal",
-              "handler": "record.read",
-              "recordType": "organization.employee-labor-rate",
-              "permission": "WorkOrder.Edit",
-              "match": { "employee": "employeeId" },
-              "where": {
-                "is-active": true,
-                "rate-type": "Normal",
-                "effective-from": { "lte": "param:workDate" },
-                "$or": [{ "effective-to": { "null": true } }, { "effective-to": { "gte": "param:workDate" } }]
-              },
-              "order": "effective-from",
-              "desc": true,
-              "optional": true,
-              "values": { "employeeId": "field:employeeId", "workDate": "field:workDate" }
-            },
-            {
-              "as": "extra",
-              "handler": "record.read",
-              "recordType": "organization.employee-labor-rate",
-              "permission": "WorkOrder.Edit",
-              "match": { "employee": "employeeId" },
-              "where": {
-                "is-active": true,
-                "rate-type": "Overtime",
-                "effective-from": { "lte": "param:workDate" },
-                "$or": [{ "effective-to": { "null": true } }, { "effective-to": { "gte": "param:workDate" } }]
-              },
-              "order": "effective-from",
-              "desc": true,
-              "optional": true,
-              "values": { "employeeId": "field:employeeId", "workDate": "field:workDate" }
-            },
+            { "use": "rate-of-day", "with": { "as": "normal", "kind": "Normal" } },
+            { "use": "rate-of-day", "with": { "as": "extra", "kind": "Overtime" } },
             {
               "as": "cost",
               "handler": "values.compute",
@@ -265,30 +235,15 @@
                 "overtimeRate": "coalesce(number(values.overtimeRate), 0)",
                 "total": "number(values.regular) * coalesce(number(values.regularRate), 0) + number(values.overtime) * coalesce(number(values.overtimeRate), 0)"
               },
-              "values": {
-                "employeeId": "field:employeeId",
-                "workDate": "field:workDate",
-                "regular": "step:hours.regular",
-                "overtime": "step:hours.overtime",
-                "regularRate": "step:normal.rate",
-                "overtimeRate": "step:extra.rate"
-              }
+              "values": { "step:hours": ["regular", "overtime"], "field": ["employeeId", "workDate"], "regularRate": "step:normal.rate", "overtimeRate": "step:extra.rate" }
             },
             {
               "as": "entry",
               "handler": "record.create",
               "writes": ["work-order", "employee", "team", "work-date", "notes"],
-              "parameters": {
-                "gate": "create",
-                "map": { "regular": "regular-hours", "overtime": "overtime-hours", "rate": "rate", "overtimeRate": "overtime-rate", "total": "labor-cost" }
-              },
-              "values": {
-                "regular": "step:hours.regular",
-                "overtime": "step:hours.overtime",
-                "rate": "step:cost.rate",
-                "overtimeRate": "step:cost.overtimeRate",
-                "total": "step:cost.total"
-              }
+              "gate": "create",
+              "map": ["rate", "overtimeRate", { "regular": "regular-hours", "overtime": "overtime-hours", "total": "labor-cost" }],
+              "values": { "step:cost": ["rate", "overtimeRate", "total"], "step:hours": ["regular", "overtime"] }
             },
             {
               "handler": "phase.record",
@@ -296,20 +251,12 @@
               "part": "Labor",
               "action": "Add",
               "audit": "EmployeeId={employeeId}; TeamId={teamId}; WorkDate={workDate}; RegularHours={regularHours}; OvertimeHours={overtimeHours}",
-              "values": {
-                "recordId": "field:workOrderId",
-                "reason": "field:correctionReason",
-                "employeeId": "field:employeeId",
-                "teamId": "field:teamId",
-                "workDate": "field:workDate",
-                "regularHours": "field:regularHours",
-                "overtimeHours": "field:overtimeHours"
-              }
+              "values": { "recordId": "field:workOrderId", "reason": "field:correctionReason" }
             }
           ]
         },
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
+          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
           {
             "name": "correctionReason",
             "label": { "en": "Correction reason (required after execution)", "fa": "دلیل اصلاح (پس از شروع اجرا الزامی است)" },
@@ -325,7 +272,7 @@
           },
           { "field": "work-date", "kind": "date" },
           { "field": "regular-hours", "step": "0.5", "min": 0 },
-          { "field": "overtime-hours", "label": { "en": "Overtime hours", "fa": "اضافه‌کار" }, "step": "0.5", "min": 0 },
+          { "field": "overtime-hours", "step": "0.5", "min": 0 },
           { "field": "notes", "label": { "en": "Notes (optional)", "fa": "توضیحات (اختیاری)" }, "kind": "text", "maxLength": 500, "span": null }
         ]
       }

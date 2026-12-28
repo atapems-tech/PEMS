@@ -3,11 +3,6 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// قالب آماده‌ی نامه (موضوع/متن/اولویت/محرمانگی پیش‌فرض) که هنگام ایجاد نامه‌ی جدید پیش‌پر می‌شود. قالب فقط مقدار اولیه‌ی فرم
-/// است: بعد از ثبت، نامه کاملاً مستقل از قالب است و تغییر یا غیرفعال‌شدن قالب هیچ نامه‌ی ثبت‌شده‌ای را تغییر نمی‌دهد
-/// (نامه‌ی رسمی تغییرناپذیر است). حذف فیزیکی ندارد؛ فقط غیرفعال می‌شود.
-/// </summary>
 public class LetterTemplate : BaseEntity
 {
     public int LetterTemplateId { get; set; }
@@ -22,7 +17,6 @@ public class LetterTemplate : BaseEntity
     [Required, MaxLength(300)]
     public string Subject { get; set; } = string.Empty;
 
-    // HTML پاک‌سازی‌شده (IRichTextSanitizerService)
     public string? Body { get; set; }
 
     [Required, MaxLength(20)]

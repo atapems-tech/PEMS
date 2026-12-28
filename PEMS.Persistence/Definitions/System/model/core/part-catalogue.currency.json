@@ -11,7 +11,6 @@
       "adopt": {
         "entity": "PartCatalogueCurrency",
         "table": { "name": "PartCatalogueCurrencies", "key": "CurrencyId" },
-        "same": ["code", "name", "name-fa", "sort-order"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }

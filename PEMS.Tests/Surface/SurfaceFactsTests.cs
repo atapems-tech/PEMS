@@ -4,24 +4,14 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Surface;
 
 /// <summary>
-/// SCRUM-1303 (redesign C1): the conversion parity facts compare an old record type with its converted model, and a flow with the flow it was, in one form, over small in-memory
-/// definitions with synthetic slugs (desk.ticket). Equal facts give no difference; a lost fact is a difference at its pointer.
+/// SCRUM-1303 (redesign C1): the facts of a model and of a flow over small in-memory definitions with synthetic slugs (desk.ticket). Equal facts give no difference; a lost fact is a
+/// difference at its pointer.
 /// </summary>
 public sealed class SurfaceFactsTests
 {
     private static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> NoLists = new Dictionary<string, IReadOnlyList<string>>();
 
-    private static RecordType OldType(string json) => RecordTypeKind.Parse("desk-ticket", json);
-
-    private static (RecordType Type, JsonObject Root) Model(string json)
-    {
-        var root = (JsonObject)JsonNode.Parse(json)!;
-        return (ModelRecords.Parse("desk", "ticket", root), root);
-    }
-
-    private const string Legacy = """ "legacy": { "recordType": "desk-ticket", "columns": { "code": "code", "state": "state", "dueDate": "due-date" } } """;
-
-    /// <summary>The facts a conversion keeps; the permission names (read, write) always change with the conversion and are compared by the roles section.</summary>
+    /// <summary>The facts without the permission names (read, write), which the roles section compares.</summary>
     private static JsonObject Kept(JsonObject facts)
     {
         var copy = (JsonObject)facts.DeepClone();
@@ -31,31 +21,22 @@ public sealed class SurfaceFactsTests
         return copy;
     }
 
-    private static JsonObject OldFacts(string json, IReadOnlyDictionary<string, IReadOnlyList<string>>? lists = null)
+    private static JsonObject NewFacts(string json, JsonObject? save = null, IReadOnlyDictionary<string, IReadOnlyList<string>>? lists = null)
     {
-        var type = OldType(json);
-        var (key, facts) = SurfaceFacts.Record(type, null, lists ?? NoLists, SurfaceFacts.AfterSave(type, null));
-        Assert.Equal("desk-ticket", key);
-        return facts;
-    }
-
-    private static JsonObject NewFacts(string json, JsonObject? save = null)
-    {
-        var (type, root) = Model(json);
-        var (key, facts) = SurfaceFacts.Record(type, root, NoLists, SurfaceFacts.AfterSave(type, save));
-        Assert.Equal("desk-ticket", key);   // keyed by legacy.recordType, so both land on one pointer
+        var type = ModelRecords.Parse("desk", "ticket", json);
+        var (key, facts) = SurfaceFacts.Record(type, lists ?? NoLists, SurfaceFacts.AfterSave(type, save));
+        Assert.Equal("desk.ticket", key);
         return facts;
     }
 
     [Fact]
     public void A_lost_unique_rule_is_a_difference()
     {
-        var old = OldFacts("""{ "fields": [ { "name": "code", "type": "text" } ], "unique": [ { "fields": [ "code" ] } ] }""");
-        var kept = NewFacts("""{ "fields": [ { "slug": "code", "type": "text" } ], "unique": [ { "fields": [ "code" ] } ], """ + Legacy + "}");
-        var lost = NewFacts("""{ "fields": [ { "slug": "code", "type": "text" } ], """ + Legacy + "}");
+        var kept = NewFacts("""{ "fields": [ { "slug": "code", "type": "text" } ], "unique": [ { "fields": [ "code" ] } ] }""");
+        var lost = NewFacts("""{ "fields": [ { "slug": "code", "type": "text" } ] }""");
 
-        Assert.Empty(SurfaceDiff.Compare(Kept(old), Kept(kept)));
-        var differences = SurfaceDiff.Compare(Kept(old), Kept(lost));
+        Assert.Empty(SurfaceDiff.Compare(Kept(kept), Kept(kept)));
+        var differences = SurfaceDiff.Compare(Kept(kept), Kept(lost));
         Assert.Contains(differences, d => d.Pointer.StartsWith("/unique", StringComparison.Ordinal) && d.New is null);
     }
 
@@ -63,16 +44,16 @@ public sealed class SurfaceFactsTests
     public void Value_list_codes_and_inline_choices_with_the_same_codes_are_equal()
     {
         var lists = new Dictionary<string, IReadOnlyList<string>> { ["desk-ticket-state"] = ["OPEN", "IN_PROGRESS", "DONE"] };
-        var old = OldFacts("""{ "fields": [ { "name": "state", "type": "choice", "list": "desk-ticket-state", "default": "OPEN" } ] }""", lists);
+        var old = NewFacts("""{ "fields": [ { "slug": "state", "type": "choice", "list": "desk-ticket-state", "default": "OPEN" } ] }""", lists: lists);
         var same = NewFacts("""
             { "fields": [ { "slug": "state", "type": "choice", "default": "open", "choices": [
                 { "slug": "open", "title": { "en": "Open", "fa": "باز" } }, { "slug": "in-progress", "title": { "en": "In progress", "fa": "در جریان" } },
-                { "slug": "done", "title": { "en": "Done", "fa": "انجام‌شده" } } ] } ],
-            """ + Legacy + "}");
+                { "slug": "done", "title": { "en": "Done", "fa": "انجام‌شده" } } ] } ] }
+            """);
         var fewer = NewFacts("""
             { "fields": [ { "slug": "state", "type": "choice", "default": "open", "choices": [
-                { "slug": "open", "title": { "en": "Open", "fa": "باز" } }, { "slug": "done", "title": { "en": "Done", "fa": "انجام‌شده" } } ] } ],
-            """ + Legacy + "}");
+                { "slug": "open", "title": { "en": "Open", "fa": "باز" } }, { "slug": "done", "title": { "en": "Done", "fa": "انجام‌شده" } } ] } ] }
+            """);
 
         Assert.Equal(new[] { "done", "in-progress", "open" }, ((JsonArray)old["fields"]!["state"]!["choices"]!).Select(c => (string)c!));
         Assert.Empty(SurfaceDiff.Compare(Kept(old), Kept(same)));
@@ -80,26 +61,11 @@ public sealed class SurfaceFactsTests
     }
 
     [Fact]
-    public void Record_type_defaults_equal_field_defaults()
+    public void A_save_leads_to_the_list_or_to_the_record()
     {
-        var old = OldFacts("""{ "fields": [ { "name": "state", "type": "text" }, { "name": "dueDate", "type": "date" } ], "defaults": { "state": "new", "dueDate": "$now" } }""");
-        var converted = NewFacts("""{ "fields": [ { "slug": "state", "type": "text", "default": "new" }, { "slug": "due-date", "type": "date", "default": "$now" } ], """ + Legacy + "}");
-        var without = NewFacts("""{ "fields": [ { "slug": "state", "type": "text" }, { "slug": "due-date", "type": "date", "default": "$now" } ], """ + Legacy + "}");
+        var toList = NewFacts("""{ "fields": [ { "slug": "code", "type": "text" } ] }""", new JsonObject { ["redirect"] = "/desk/ticket" });
+        var toRecord = NewFacts("""{ "fields": [ { "slug": "code", "type": "text" } ] }""", new JsonObject { ["redirect"] = "/desk/ticket/{id}" });
 
-        Assert.Equal("new", (string?)old["fields"]!["state"]!["default"]);
-        Assert.NotNull(old["fields"]!["dueDate"]);   // a model field is read back by its old name
-        Assert.Empty(SurfaceDiff.Compare(Kept(old), Kept(converted)));
-        Assert.Contains(SurfaceDiff.Compare(Kept(old), Kept(without)), d => d.Pointer == "/fields/state/default" && d.New is null);
-    }
-
-    [Fact]
-    public void listPage_equals_afterSave_list()
-    {
-        var old = OldFacts("""{ "fields": [ { "name": "code", "type": "text" } ], "listPage": "/p/desk-ticket-list" }""");
-        var toList = NewFacts("""{ "fields": [ { "slug": "code", "type": "text" } ], """ + Legacy + "}", new JsonObject { ["redirect"] = "/desk/ticket" });
-        var toRecord = NewFacts("""{ "fields": [ { "slug": "code", "type": "text" } ], """ + Legacy + "}", new JsonObject { ["redirect"] = "/desk/ticket/{id}" });
-
-        Assert.Equal("list", (string?)old["afterSave"]);
         Assert.Equal("list", (string?)toList["afterSave"]);
         Assert.Equal("detail", (string?)toRecord["afterSave"]);
     }
@@ -230,8 +196,8 @@ public sealed class SurfaceFactsTests
     [Fact]
     public void The_facts_are_the_same_each_time_they_are_read()
     {
-        const string type = """{ "fields": [ { "name": "code", "type": "text", "unique": true }, { "name": "state", "type": "text" } ], "defaults": { "state": "new" }, "unique": [ { "fields": [ "code", "state" ] } ] }""";
-        Assert.Equal(OldFacts(type).ToJsonString(), OldFacts(type).ToJsonString());
+        const string type = """{ "fields": [ { "slug": "code", "type": "text", "unique": true }, { "slug": "state", "type": "text", "default": "new" } ], "unique": [ { "fields": [ "code", "state" ] } ] }""";
+        Assert.Equal(NewFacts(type).ToJsonString(), NewFacts(type).ToJsonString());
         Assert.Equal(Converted(TaxiStatuses(Manager), TaxiFlow("")).ToJsonString(), Converted(TaxiStatuses(Manager), TaxiFlow("")).ToJsonString());
     }
 }

@@ -4,14 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "چک‌لیست آبدارخانه", "en": "Pantry checklist" },
-  "description": { "en": "Pantry checklist.", "fa": "چک‌لیست آبدارخانه." },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "pantry-checklist",
-      "titleField": "pantry",
-      "legacy": { "recordType": "services-pantry-checklist", "columns": { "staffName": "staff-name" }, "views": [{ "key": "services-pantry-checklist" }] }
-    },
+    "model": { "module": "services", "slug": "pantry-checklist", "titleField": "pantry" },
     "menu": { "in": "services", "order": 52, "key": "services-pantry-checklist" },
     "fields": [
       { "slug": "period", "title": { "fa": "ماه (yyyy-mm)", "en": "Month (yyyy-mm)" }, "maxLength": 7, "required": true },
@@ -42,30 +36,17 @@
           "submitLabel": { "fa": "ثبت", "en": "Submit" },
           "save": {
             "title": { "fa": "ثبت: چک‌لیست آبدارخانه", "en": "Create: Pantry checklist" },
-            "success": {
-              "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
-              "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
-            },
+            "success": { "use": "services.saved-with-rows" },
             "redirect": "/services/pantry-checklist",
             "steps": [
+              { "as": "head", "handler": "record.create", "defaults": { "officer": "$user" } },
               {
-                "as": "head",
-                "handler": "record.create",
-                "parameters": {
-                  "map": { "period": "period", "staff-name": "staff-name", "pantry": "pantry", "note": "note" },
-                  "required": ["period", "staff-name", "pantry"],
-                  "defaults": { "officer": "$user" }
-                }
-              },
-              {
-                "handler": "record.createFrom",
                 "as": "items",
-                "parameters": {
-                  "recordType": "services.pantry-checklist-line",
-                  "source": { "recordType": "services.pantry-item", "order": "display-order" },
-                  "map": { "id": "item", "frequency": "frequency", "display-order": "item-order" },
-                  "parent": "checklist"
-                },
+                "handler": "record.createFrom",
+                "recordType": "services.pantry-checklist-line",
+                "source": { "recordType": "services.pantry-item", "order": "display-order" },
+                "map": { "id": "item", "frequency": "frequency", "display-order": "item-order" },
+                "parent": "checklist",
                 "values": { "parentId": "step:head.id" }
               }
             ]

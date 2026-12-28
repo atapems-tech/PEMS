@@ -9,45 +9,30 @@
     "en": "The work request on the WorkRequests table: the rules of a new request (location, risk, derived priority and SLA dates, failure mode), the number WR-year-sequence and the HSE notice are data; requests are made by record.create actions."
   },
   "payload": {
-    "model": { "module": "work", "slug": "work-request", "titleField": "title", "workflow": "work-request" },
+    "model": { "module": "work", "slug": "work-request", "titleField": "title" },
+    "shared": {
+      "row": {
+        "permission": "WorkRequest.View",
+        "fields": ["requestNumber", "title", "status", "priority", "requestedDate", { "name": "requested-by", "hidden": true }, { "name": "equipment", "hidden": true }],
+        "lookups": [
+          { "name": "requestedBy", "field": "requested-by", "label": "{first-name} {last-name}", "labelAccess": "grid" },
+          { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
+          { "name": "statusName", "field": "status" }
+        ],
+        "as": { "status": "statusName" }
+      },
+      "request-notice": {
+        "kind": "notify",
+        "to": [{ "department": "HSE" }, { "discipline": "HSE" }],
+        "text": { "fa": "{title} - اولویت {priority}؛ مهلت پاسخ {response-due-date}.", "en": "{title} - priority {priority}; response due {response-due-date}." },
+        "link": "/p/work-request-details?id={id}"
+      }
+    },
     "menu": { "in": "sec.cmms", "order": 60, "key": "cmms.workrequest", "icon": "bi-clipboard-plus", "page": "work-requests" },
     "storage": {
       "adopt": {
         "entity": "WorkRequest",
-        "same": [
-          "request-number",
-          "title",
-          "description",
-          "requested-by",
-          "requested-date",
-          "equipment",
-          "asset",
-          "functional-location",
-          "reported-condition",
-          "requested-priority",
-          "priority",
-          "priority-rationale",
-          "suggested-discipline",
-          "source-type",
-          "source-identifier",
-          "is-hse-related",
-          "is-emergency",
-          "risk-likelihood",
-          "risk-severity",
-          "risk-score",
-          "risk-level",
-          "response-due-date",
-          "resolution-due-date",
-          "failure-mode",
-          "failure-effect",
-          "reported-downtime-hours",
-          "reviewed-by",
-          "reviewed-date",
-          "approved-by",
-          "approved-date",
-          "rejection-reason",
-          "linked-work-order"
-        ],
+        "table": { "name": "WorkRequests", "key": "WorkRequestId" },
         "columns": {
           "status": {
             "column": "Status",
@@ -80,19 +65,19 @@
       {
         "slug": "requested-by",
         "type": "lookup",
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
+        "target": "organization.employee",
+        "targetLabel": "last-name",
         "labelWith": "model",
         "required": true,
         "default": "$employee",
-        "mustExist": { "where": { "IsActive": true }, "message": { "fa": "کارمند درخواست‌دهنده نامعتبر است.", "en": "The requesting employee is invalid." } }
+        "mustExist": { "where": { "is-active": true }, "message": { "fa": "کارمند درخواست‌دهنده نامعتبر است.", "en": "The requesting employee is invalid." } }
       },
       { "slug": "requested-date", "type": "datetime", "title": { "fa": "تاریخ درخواست", "en": "Requested date" }, "formula": "coalesce(values['requested-date'], now())" },
       {
         "slug": "equipment",
         "type": "lookup",
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
+        "target": "assets.equipment",
+        "targetLabel": "tag-number",
         "labelWith": "model",
         "mustExist": { "message": { "fa": "تجهیز انتخاب‌شده یافت نشد.", "en": "The selected equipment was not found." } }
       },
@@ -100,8 +85,8 @@
         "slug": "asset",
         "type": "lookup",
         "title": { "fa": "دارایی", "en": "Asset" },
-        "target": "entity:Asset",
-        "targetLabel": "AssetNumber",
+        "target": "assets.asset",
+        "targetLabel": "asset-number",
         "labelWith": "model",
         "mustExist": { "message": { "fa": "Asset انتخاب‌شده یافت نشد.", "en": "The selected asset was not found." } }
       },
@@ -109,8 +94,8 @@
         "slug": "functional-location",
         "type": "lookup",
         "title": { "fa": "مکان عملکردی", "en": "Functional location" },
-        "target": "entity:FunctionalLocation",
-        "targetLabel": "Code",
+        "target": "assets.functional-location",
+        "targetLabel": "code",
         "labelWith": "model",
         "mustExist": { "message": { "fa": "Functional Location انتخاب‌شده یافت نشد.", "en": "The selected functional location was not found." } }
       },
@@ -130,12 +115,23 @@
         "slug": "suggested-discipline",
         "type": "lookup",
         "title": { "fa": "دیسیپلین پیشنهادی", "en": "Suggested discipline" },
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
+        "target": "organization.discipline",
+        "targetLabel": "name",
         "labelWith": "model"
       },
       { "slug": "status", "type": "status" },
-      { "slug": "source-type", "title": { "fa": "منبع", "en": "Source" }, "maxLength": 30, "default": "Manual" },
+      {
+        "slug": "source-type",
+        "title": { "fa": "منبع", "en": "Source" },
+        "choices": [
+          { "slug": "manual", "value": "Manual", "title": { "en": "Manual", "fa": "دستی" } },
+          { "slug": "finding", "value": "Finding", "title": { "en": "Finding", "fa": "یافته" } },
+          { "slug": "maintenance-plan", "value": "MaintenancePlan", "title": { "en": "Maintenance plan", "fa": "برنامه‌ی نگهداری" } },
+          { "slug": "inspection", "value": "Inspection", "title": { "en": "Inspection", "fa": "بازرسی" } }
+        ],
+        "maxLength": 30,
+        "default": "Manual"
+      },
       { "slug": "source-identifier", "title": { "fa": "شناسه‌ی منبع", "en": "Source identifier" }, "maxLength": 100 },
       { "slug": "is-hse-related", "type": "bool", "title": { "fa": "مرتبط با HSE", "en": "HSE related" }, "default": false },
       { "slug": "is-emergency", "type": "bool", "title": { "fa": "اضطراری", "en": "Emergency" }, "default": false },
@@ -148,52 +144,78 @@
         "formula": "isEmpty(values.id) ? (isEmpty(values['risk-likelihood']) or isEmpty(values['risk-severity']) ? null : values['risk-likelihood'] * values['risk-severity']) : values['risk-score']"
       },
       {
+        "let": {
+          "below-high": "values['risk-score'] >= settings['risk-medium-from'] ? 'Medium' : 'Low'",
+          "below-critical": "values['risk-score'] >= settings['risk-high-from'] ? 'High' : let.below-high",
+          "level": "values['risk-score'] >= settings['risk-critical-from'] ? 'Critical' : let.below-critical"
+        },
         "slug": "risk-level",
+        "choices": [{ "use": "work.low-to-critical" }],
         "maxLength": 20,
-        "formula": "isEmpty(values.id) ? (isEmpty(values['risk-score']) ? null : (values['risk-score'] >= settings['risk-critical-from'] ? 'Critical' : (values['risk-score'] >= settings['risk-high-from'] ? 'High' : (values['risk-score'] >= settings['risk-medium-from'] ? 'Medium' : 'Low')))) : values['risk-level']",
+        "formula": "isEmpty(values.id) ? (isEmpty(values['risk-score']) ? null : let.level) : values['risk-level']",
         "settings": "work.settings"
       },
       {
+        "let": {
+          "asked": "lower(trim(coalesce(values['requested-priority'], '')))",
+          "by-request": "let.asked == 'critical' ? 3 : (let.asked == 'high' ? 2 : (let.asked == 'low' ? 0 : 1))",
+          "by-risk": "values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))",
+          "by-hse": "values['is-hse-related'] == true ? 2 : 0",
+          "rank": "max(let.by-request, let.by-risk, let.by-hse)"
+        },
         "slug": "priority",
+        "choices": "work.work-order.priority",
         "maxLength": 20,
-        "formula": "isEmpty(values.id) ? (values['is-emergency'] == true ? 'Critical' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 3 ? 'Critical' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 2 ? 'High' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 1 ? 'Medium' : 'Low')))) : values.priority"
+        "formula": "isEmpty(values.id) ? (values['is-emergency'] == true ? 'Critical' : (let.rank >= 3 ? 'Critical' : (let.rank >= 2 ? 'High' : (let.rank >= 1 ? 'Medium' : 'Low')))) : values.priority"
       },
       {
+        "let": {
+          "asked": "pick(lower(trim(coalesce(values['requested-priority'], ''))), 'critical', 'Critical', 'high', 'High', 'low', 'Low', 'Medium')",
+          "risk": "isEmpty(values['risk-score']) ? '' : '; risk ' + text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score']) + ' → ' + values['risk-level']",
+          "hse": "values['is-hse-related'] == true ? '; HSE → min High' : ''",
+          "emergency": "values['is-emergency'] == true ? '; Emergency → Critical' : ''"
+        },
         "slug": "priority-rationale",
         "title": { "fa": "دلیل اولویت", "en": "Priority rationale" },
         "maxLength": 500,
-        "formula": "isEmpty(values.id) ? ('requested=' + (lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 'Critical' : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 'High' : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 'Low' : 'Medium'))) + (isEmpty(values['risk-score']) ? '' : '; risk ' + text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score']) + ' → ' + values['risk-level']) + (values['is-hse-related'] == true ? '; HSE → min High' : '') + (values['is-emergency'] == true ? '; Emergency → Critical' : '') + '; final=' + values.priority) : values['priority-rationale']"
+        "formula": "isEmpty(values.id) ? ('requested=' + let.asked + let.risk + let.hse + let.emergency + '; final=' + values.priority) : values['priority-rationale']"
       },
       {
+        "let": {
+          "hours": "pick(values.priority, 'Critical', settings['response-critical-hours'], 'High', settings['response-high-hours'], 'Low', settings['response-low-hours'], settings['response-medium-hours'])"
+        },
         "slug": "response-due-date",
         "type": "datetime",
         "title": { "fa": "مهلت پاسخ", "en": "Response due" },
-        "formula": "isEmpty(values.id) ? (addHours(values['requested-date'], values.priority == 'Critical' ? settings['response-critical-hours'] : (values.priority == 'High' ? settings['response-high-hours'] : (values.priority == 'Low' ? settings['response-low-hours'] : settings['response-medium-hours'])))) : values['response-due-date']",
+        "formula": "isEmpty(values.id) ? (addHours(values['requested-date'], let.hours)) : values['response-due-date']",
         "settings": "work.settings"
       },
       {
+        "let": {
+          "hours": "pick(values.priority, 'Critical', settings['resolution-critical-hours'], 'High', settings['resolution-high-hours'], 'Low', settings['resolution-low-hours'], settings['resolution-medium-hours'])"
+        },
         "slug": "resolution-due-date",
         "type": "datetime",
         "title": { "fa": "مهلت رفع", "en": "Resolution due" },
-        "formula": "isEmpty(values.id) ? (addHours(values['requested-date'], values.priority == 'Critical' ? settings['resolution-critical-hours'] : (values.priority == 'High' ? settings['resolution-high-hours'] : (values.priority == 'Low' ? settings['resolution-low-hours'] : settings['resolution-medium-hours'])))) : values['resolution-due-date']",
+        "formula": "isEmpty(values.id) ? (addHours(values['requested-date'], let.hours)) : values['resolution-due-date']",
         "settings": "work.settings"
       },
       {
         "slug": "failure-mode",
         "type": "lookup",
-        "target": "entity:FailureMode",
-        "targetLabel": "Name",
+        "target": "maintenance.failure-mode",
+        "targetLabel": "name",
         "labelWith": "model",
         "mustExist": {
-          "where": { "IsActive": true },
+          "where": { "is-active": true },
           "message": { "fa": "حالت خرابی انتخاب‌شده در کاتالوگ فعال نیست.", "en": "The selected failure mode is not an active catalog entry." }
         }
       },
       { "slug": "failure-effect", "maxLength": 500 },
       { "precision": 9, "slug": "reported-downtime-hours", "type": "decimal", "title": { "fa": "ساعت توقف گزارش‌شده", "en": "Reported downtime hours" }, "min": 0 },
-      { "slug": "reviewed-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
+      { "slug": "reviewed-by", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model" },
       { "slug": "reviewed-date", "type": "datetime", "title": { "fa": "تاریخ بازبینی", "en": "Reviewed on" } },
-      { "slug": "approved-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
+      { "slug": "approved-by", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "fa": "تاریخ تأیید", "en": "Approved on" } },
       { "slug": "rejection-reason", "multiline": true },
       { "slug": "linked-work-order", "type": "lookup", "title": { "fa": "دستور کار", "en": "Work order" }, "target": "work.work-order" }
@@ -235,7 +257,7 @@
     "list": {
       "work-requests": {
         "title": { "en": "Work Requests", "fa": "درخواست‌های کار" },
-        "description": { "en": "Work requests with a status filter (page definition)", "fa": "درخواست‌های کار با فیلتر وضعیت (تعریف صفحه)" },
+        "description": { "en": "Work requests with a status filter", "fa": "درخواست‌های کار با فیلتر وضعیت" },
         "layout": "detail-page",
         "permission": "WorkRequest.View",
         "columns": [
@@ -250,7 +272,7 @@
         "width": 120,
         "buttons": [{ "key": "open", "url": "/p/work-request-details?id={id}" }],
         "buttonsWidth": 120,
-        "args": { "url": "/d/work-request-list?f.status={{params.status|url}}", "idField": "workRequestId" },
+        "args": { "url": "/d/work-request-list", "idField": "workRequestId", "filtered": true },
         "parts": {
           "content": [
             {
@@ -260,23 +282,17 @@
               "resetUrl": "/p/work-requests"
             },
             { "id": "new", "blocks": [{ "href": "/f/work-request-create", "text": { "en": "New work request", "fa": "درخواست کار جدید" } }] },
-            { "id": "requests", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" } }
+            { "id": "requests", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {
+          "use": "row",
           "key": "work-request-list",
           "title": { "en": "Work requests", "fa": "درخواست‌های کار" },
-          "permission": "WorkRequest.View",
-          "fields": ["request-number", "title", "status", "priority", "requested-date", { "name": "requested-by", "hidden": true }, { "name": "equipment", "hidden": true }],
           "where": { "is-active": true, "status": "param:status?" },
           "sort": ["-requested-date"],
-          "search": ["request-number", "title", "equipment.TagNumber"],
-          "lookups": [
-            { "name": "requestedBy", "field": "requested-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
-            { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
-            { "name": "statusName", "field": "status" }
-          ],
-          "as": { "workRequestId": "id", "requestNumber": "request-number", "requestedDate": "requested-date", "status": "statusName" }
+          "search": ["request-number", "title", "equipment.tag-number"],
+          "as": { "workRequestId": "id" }
         }
       },
       "cmms-ops-wr-status": {
@@ -318,7 +334,7 @@
         "args": { "id": "work-requests", "idField": "workRequestId" },
         "rows": {
           "title": { "en": "equipment work requests", "fa": "درخواست‌های کار تجهیز" },
-          "fields": ["id", "request-number", "title", "status", "priority", "requested-date"],
+          "fields": ["id", "requestNumber", "title", "status", "priority", "requestedDate"],
           "where": {
             "is-active": true,
             "$or": [{ "equipment": "param:id" }, { "exists": { "model": "assets.asset", "match": { "id": "asset" }, "where": { "equipment": "param:id" } } }]
@@ -334,7 +350,7 @@
               "everyRow": true
             }
           ],
-          "as": { "workRequestId": "id", "requestNumber": "request-number", "requestedDate": "requested-date" }
+          "as": { "workRequestId": "id" }
         }
       }
     },
@@ -347,41 +363,18 @@
           "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
           "redirect": "/p/work-requests",
           "handler": "record.create",
-          "map": {
-            "title": "title",
-            "priority": "requested-priority",
-            "description": "description",
-            "equipmentId": "equipment",
-            "assetId": "asset",
-            "functionalLocationId": "functional-location",
-            "reportedCondition": "reported-condition",
-            "suggestedDisciplineId": "suggested-discipline",
-            "isHseRelated": "is-hse-related",
-            "isEmergency": "is-emergency",
-            "riskLikelihood": "risk-likelihood",
-            "riskSeverity": "risk-severity",
-            "failureModeId": "failure-mode",
-            "failureEffect": "failure-effect",
-            "reportedDowntimeHours": "reported-downtime-hours"
-          },
-          "required": ["title"],
+          "map": ["*", { "priority": "requested-priority" }],
           "defaults": {},
           "after": [
             {
-              "kind": "notify",
-              "to": [{ "department": "HSE" }, { "discipline": "HSE" }],
+              "use": "request-notice",
               "when": "values['is-emergency'] == true",
-              "title": { "fa": "درخواست کار اضطراری {request-number}", "en": "EMERGENCY Work Request {request-number}" },
-              "text": { "fa": "{title} - اولویت {priority}؛ مهلت پاسخ {response-due-date}.", "en": "{title} - priority {priority}; response due {response-due-date}." },
-              "link": "/p/work-request-details?id={id}"
+              "title": { "fa": "درخواست کار اضطراری {request-number}", "en": "EMERGENCY Work Request {request-number}" }
             },
             {
-              "kind": "notify",
-              "to": [{ "department": "HSE" }, { "discipline": "HSE" }],
+              "use": "request-notice",
               "when": "values['is-hse-related'] == true and values['is-emergency'] != true",
-              "title": { "fa": "درخواست کار مرتبط با HSE {request-number}", "en": "HSE-related Work Request {request-number}" },
-              "text": { "fa": "{title} - اولویت {priority}؛ مهلت پاسخ {response-due-date}.", "en": "{title} - priority {priority}; response due {response-due-date}." },
-              "link": "/p/work-request-details?id={id}"
+              "title": { "fa": "درخواست کار مرتبط با HSE {request-number}", "en": "HSE-related Work Request {request-number}" }
             }
           ]
         },
@@ -420,7 +413,7 @@
         },
         "fields": [
           "title",
-          { "field": "priority", "kind": "select", "required": true, "optionsFrom": "work.work-request.requested-priority.options", "maxLength": null },
+          { "field": "priority", "required": true, "optionsFrom": "work.work-request.requested-priority.options", "maxLength": null },
           { "field": "description", "kind": "text", "span": null },
           { "field": "equipment", "kind": "number", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" } },
           { "field": "asset", "kind": "number", "label": { "en": "Asset id", "fa": "شناسه‌ی دارایی" } },
@@ -433,24 +426,16 @@
           { "field": "risk-severity", "min": null, "max": null },
           { "field": "failure-mode", "optionsFrom": "work-request-failure-modes", "searched": true },
           { "field": "failure-effect", "maxLength": 2000 },
-          { "field": "reported-downtime-hours", "label": { "en": "Reported downtime hours", "fa": "ساعت توقف" }, "min": null }
+          { "field": "reported-downtime-hours", "min": null }
         ]
       },
       "work-request-cancel": {
-        "columns": 1,
         "title": { "en": "Cancel the work request", "fa": "لغو درخواست کار" },
         "submitLabel": { "en": "Cancel the request", "fa": "لغو درخواست" },
         "warnOnLeave": true,
         "step": { "take": "cancel", "comment": "reason" },
-        "save": {
-          "title": { "en": "Cancel the request", "fa": "لغو درخواست" },
-          "success": { "en": "The request was cancelled.", "fa": "درخواست لغو شد." },
-          "redirect": "/p/work-request-details?id={id}"
-        },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Work request id", "fa": "شناسه‌ی درخواست کار" }, "required": true },
-          { "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "maxLength": 1000, "required": true }
-        ]
+        "save": { "title": { "en": "Cancel the request", "fa": "لغو درخواست" }, "success": { "en": "The request was cancelled.", "fa": "درخواست لغو شد." } },
+        "fields": [{ "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "maxLength": 1000, "required": true }]
       },
       "work-request-convert": {
         "columns": 1,
@@ -496,11 +481,9 @@
                 "reason": "'Created from ' + values.number"
               },
               "values": {
-                "status": "step:request.status",
+                "step:request": ["status", "title"],
                 "linked": "step:request.linked-work-order",
                 "own": "step:request.equipment",
-                "equipmentId": "field:equipmentId",
-                "title": "step:request.title",
                 "text": "step:request.description",
                 "number": "step:request.request-number"
               }
@@ -545,39 +528,39 @@
             {
               "as": "order",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "work.work-order",
-                "map": {
-                  "equipment": "equipment",
+              "recordType": "work.work-order",
+              "map": [
+                "equipment",
+                "priority",
+                "description",
+                "responsibleDiscipline",
+                "responsibleOrganization",
+                {
                   "request": "source-work-request",
                   "type": "work-order-type",
-                  "priority": "priority",
-                  "description": "description",
                   "hse": "is-hse-related",
                   "effect": "failure-effect",
                   "downtime": "downtime-hours",
                   "mode": "failure-mode",
                   "modeCode": "failure-mode-code",
-                  "responsibleDiscipline": "responsible-discipline",
-                  "responsibleOrganization": "responsible-organization",
                   "organization": "originating-organization",
                   "discipline": "originating-discipline",
                   "requestedBy": "originating-requested-by"
+                }
+              ],
+              "deny": [
+                {
+                  "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'",
+                  "message": { "fa": "نوع WorkOrder نامعتبره.", "en": "Invalid Work Order type." }
                 },
-                "deny": [
-                  {
-                    "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'",
-                    "message": { "fa": "نوع WorkOrder نامعتبره.", "en": "Invalid Work Order type." }
-                  },
-                  {
-                    "when": "coalesce(values.organization, '') == '' or coalesce(values.discipline, '') == ''",
-                    "message": {
-                      "fa": "دامنه‌ی سازمانی/دیسیپلین درخواست‌دهنده مشخص نیست؛ دیسیپلین مبدأ Work Order ثبت نمی‌شود.",
-                      "en": "The requester's organization domain / discipline is not defined; the originating discipline of the Work Order cannot be recorded."
-                    }
+                {
+                  "when": "coalesce(values.organization, '') == '' or coalesce(values.discipline, '') == ''",
+                  "message": {
+                    "fa": "دامنه‌ی سازمانی/دیسیپلین درخواست‌دهنده مشخص نیست؛ دیسیپلین مبدأ Work Order ثبت نمی‌شود.",
+                    "en": "The requester's organization domain / discipline is not defined; the originating discipline of the Work Order cannot be recorded."
                   }
-                ]
-              },
+                }
+              ],
               "values": {
                 "equipment": "step:equipment.id",
                 "request": "step:request.id",
@@ -596,11 +579,7 @@
                 "requestedBy": "step:requester.employee"
               }
             },
-            {
-              "handler": "record.create",
-              "parameters": { "recordType": "work.work-order-status", "map": { "order": "work-order", "from": "from-status", "to": "to-status", "reason": "reason" }, "defaults": {} },
-              "values": { "order": "step:order.id", "from": "literal:", "to": "literal:Open", "reason": "step:asked.reason" }
-            },
+            { "use": "work.first-status", "values": { "reason": "step:asked.reason" } },
             {
               "as": "move",
               "handler": "workflow.transition",
@@ -608,8 +587,8 @@
             }
           ]
         },
+        "record": "id",
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Work request id", "fa": "شناسه‌ی درخواست کار" }, "required": true },
           {
             "name": "workOrderType",
             "kind": "select",
@@ -625,28 +604,20 @@
         ]
       },
       "work-request-reject": {
-        "columns": 1,
         "title": { "en": "Reject the work request", "fa": "رد درخواست کار" },
         "submitLabel": { "en": "Reject", "fa": "رد" },
         "warnOnLeave": true,
         "step": { "take": "reject", "comment": "reason" },
-        "save": {
-          "title": { "en": "Reject the request", "fa": "رد درخواست" },
-          "success": { "en": "The request was rejected.", "fa": "درخواست رد شد." },
-          "redirect": "/p/work-request-details?id={id}"
-        },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Work request id", "fa": "شناسه‌ی درخواست کار" }, "required": true },
-          { "name": "reason", "label": { "en": "Rejection reason (required)", "fa": "دلیل رد (الزامی)" }, "maxLength": 1000, "required": true }
-        ]
+        "save": { "title": { "en": "Reject the request", "fa": "رد درخواست" }, "success": { "en": "The request was rejected.", "fa": "درخواست رد شد." } },
+        "fields": [{ "name": "reason", "label": { "en": "Rejection reason (required)", "fa": "دلیل رد (الزامی)" }, "maxLength": 1000, "required": true }]
       },
       "work-request-workflow-action": {
         "columns": 1,
         "title": { "en": "Workflow action", "fa": "اقدام گردش‌کار" },
         "submitLabel": { "en": "Send", "fa": "ارسال" },
         "warnOnLeave": true,
+        "record": "id",
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Work request id", "fa": "شناسه‌ی درخواست کار" }, "required": true },
           { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "maxLength": 100, "required": true },
           { "name": "comment", "label": { "fa": "توضیح", "en": "Comment" }, "maxLength": 1000 }
         ]
@@ -654,7 +625,7 @@
     },
     "detail": {
       "work-request-details": {
-        "description": { "en": "One work request with its workflow, actions and history (page definition)", "fa": "یک درخواست کار با گردش‌کار، اقدام‌ها و تاریخچه (تعریف صفحه)" },
+        "description": { "en": "One work request with its workflow, actions and history", "fa": "یک درخواست کار با گردش‌کار، اقدام‌ها و تاریخچه" },
         "parts": {
           "header": [{ "id": "back", "component": "button", "settings": { "tone": "neutral" }, "inputs": { "label": "Back to the list", "href": "/p/work-requests" } }],
           "content": [
@@ -667,38 +638,28 @@
                 "status",
                 "priority",
                 "requestedBy",
-                { "key": "requestedDate", "label": { "en": "Requested on", "fa": "تاریخ درخواست" }, "type": "datetime" },
+                { "key": "requestedDate", "label": { "en": "Requested on", "fa": "تاریخ درخواست" } },
                 "equipment",
                 "asset",
                 { "key": "location", "label": { "en": "Functional location", "fa": "مکان عملکردی" } },
                 { "key": "criticalityClass", "label": { "en": "Criticality class (context only)", "fa": "کلاس بحرانیت (فقط زمینه)" } },
-                { "key": "responseDueDate", "label": { "en": "Response due", "fa": "مهلت پاسخ" }, "type": "datetime" },
-                { "key": "resolutionDueDate", "label": { "en": "Resolution due", "fa": "مهلت رفع" }, "type": "datetime" },
+                "responseDueDate",
+                "resolutionDueDate",
                 "failureMode",
                 "failureEffect",
-                { "key": "downtimeHours", "label": { "en": "Downtime hours", "fa": "ساعت توقف" }, "type": "number" },
-                { "key": "reportedCondition", "label": { "en": "Reported condition", "fa": "وضعیت گزارش‌شده" } },
-                { "key": "suggestedDiscipline", "label": { "en": "Suggested discipline", "fa": "دیسیپلین پیشنهادی" } },
-                { "key": "isEmergency", "label": { "en": "Emergency", "fa": "اضطراری" }, "type": "bool" },
-                { "key": "isHseRelated", "label": { "en": "HSE related", "fa": "مرتبط با HSE" }, "type": "bool" },
+                { "key": "downtimeHours", "label": { "en": "Downtime hours", "fa": "ساعت توقف" } },
+                { "key": "reportedCondition", "wide": null },
+                { "key": "suggestedDiscipline" },
+                "isEmergency",
+                "isHseRelated",
                 { "key": "risk", "label": { "en": "Risk", "fa": "ریسک" } },
-                { "key": "priorityRationale", "label": { "en": "Priority rationale", "fa": "دلیل اولویت" }, "wide": true },
-                { "key": "rejectionReason", "wide": true },
+                { "key": "priorityRationale", "wide": true },
+                { "key": "rejectionReason" },
                 { "key": "convertedTo", "label": { "en": "Converted to work order", "fa": "تبدیل‌شده به دستورکار" } },
-                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" } }
+                { "key": "description" }
               ]
             },
-            {
-              "id": "workflow",
-              "grid": "/d/work.work-request.workflow?f.id={{params.id|url}}&f.part=instance",
-              "idField": "instanceId",
-              "columns": [
-                { "key": "stage", "header": { "en": "Current stage", "fa": "مرحله‌ی جاری" }, "width": 240, "sortable": false, "filterable": false },
-                { "key": "waitingFor", "header": { "en": "Waiting for", "fa": "در انتظار" }, "width": 260, "sortable": false, "filterable": false },
-                { "key": "workflow", "header": { "en": "Workflow", "fa": "گردش‌کار" }, "width": 240, "sortable": false, "filterable": false },
-                { "field": "version", "width": 90, "sortable": false, "filterable": false }
-              ]
-            },
+            { "use": "work.workflow-part", "grid": "/d/work.work-request.workflow?f.id={{params.id|url}}&f.part=instance" },
             {
               "id": "stages",
               "grid": "/d/work.work-request.workflow?f.id={{params.id|url}}&f.part=stages",
@@ -774,105 +735,70 @@
         },
         "reads": {
           "work-request-head": {
+            "use": "row",
             "title": { "en": "The work request", "fa": "درخواست کار" },
-            "permission": "WorkRequest.View",
-            "fields": [
-              "request-number",
-              "title",
-              "status",
-              "priority",
-              "requested-date",
-              "response-due-date",
-              "resolution-due-date",
-              "failure-effect",
-              "reported-downtime-hours",
-              "reported-condition",
-              "description",
-              "is-emergency",
-              "is-hse-related",
-              "priority-rationale",
-              "rejection-reason",
-              { "name": "requested-by", "hidden": true },
-              { "name": "equipment", "hidden": true },
-              { "name": "asset", "hidden": true },
-              { "name": "functional-location", "hidden": true },
-              { "name": "failure-mode", "hidden": true },
-              { "name": "suggested-discipline", "hidden": true },
-              { "name": "linked-work-order", "hidden": true },
-              { "name": "risk-likelihood", "hidden": true },
-              { "name": "risk-severity", "hidden": true },
-              { "name": "risk-score", "hidden": true },
-              { "name": "risk-level", "hidden": true }
-            ],
-            "lookups": [
-              { "name": "statusName", "field": "status" },
-              { "name": "requestedBy", "field": "requested-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
-              { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
-              { "name": "assetNumber", "field": "asset", "label": "AssetNumber", "labelAccess": "grid" },
-              {
-                "name": "location",
-                "field": "functional-location",
-                "target": "assets.functional-location",
-                "label": "code",
-                "path": true,
-                "permission": "WorkRequest.View"
-              },
-              { "name": "failureModeName", "field": "failure-mode", "label": "{Code} - {Name}", "labelAccess": "grid" },
-              { "name": "suggestedDiscipline", "field": "suggested-discipline", "label": "Name", "labelAccess": "grid" },
-              { "name": "convertedTo", "field": "linked-work-order", "label": "work-order-number", "labelAccess": "grid" }
-            ],
-            "counts": [
-              {
-                "name": "criticalityClass",
-                "recordType": "assets.equipment-criticality",
-                "parent": "equipment",
-                "on": "equipment",
-                "measure": "min",
-                "field": "criticality-class",
-                "where": { "is-active": true },
-                "everyRow": true
-              }
-            ],
+            "counts": { "use": "work.criticality-of-equipment" },
             "computed": [
               {
                 "name": "risk",
                 "expression": "isEmpty(row['risk-score']) ? '' : text(row['risk-likelihood']) + '×' + text(row['risk-severity']) + ' = ' + text(row['risk-score']) + ' (' + coalesce(row['risk-level'], '') + ')'"
               }
             ],
-            "as": {
-              "requestNumber": "request-number",
-              "status": "statusName",
-              "requestedDate": "requested-date",
-              "responseDueDate": "response-due-date",
-              "resolutionDueDate": "resolution-due-date",
-              "failureEffect": "failure-effect",
-              "downtimeHours": "reported-downtime-hours",
-              "reportedCondition": "reported-condition",
-              "isEmergency": "is-emergency",
-              "isHseRelated": "is-hse-related",
-              "priorityRationale": "priority-rationale",
-              "rejectionReason": "rejection-reason",
-              "equipment": "equipmentTag",
-              "asset": "assetNumber",
-              "failureMode": "failureModeName"
+            "as": { "downtimeHours": "reported-downtime-hours", "equipment": "equipmentTag", "asset": "assetNumber", "failureMode": "failureModeName" },
+            "more": {
+              "fields": [
+                "responseDueDate",
+                "resolutionDueDate",
+                "failureEffect",
+                "reported-downtime-hours",
+                "reportedCondition",
+                "description",
+                "isEmergency",
+                "isHseRelated",
+                "priorityRationale",
+                "rejectionReason",
+                { "name": "asset", "hidden": true },
+                { "name": "functional-location", "hidden": true },
+                { "name": "failure-mode", "hidden": true },
+                { "name": "suggested-discipline", "hidden": true },
+                { "name": "linked-work-order", "hidden": true },
+                { "name": "risk-likelihood", "hidden": true },
+                { "name": "risk-severity", "hidden": true },
+                { "name": "risk-score", "hidden": true },
+                { "name": "risk-level", "hidden": true }
+              ],
+              "lookups": [
+                { "name": "assetNumber", "field": "asset", "label": "asset-number", "labelAccess": "grid" },
+                {
+                  "name": "location",
+                  "field": "functional-location",
+                  "target": "assets.functional-location",
+                  "label": "code",
+                  "path": true,
+                  "permission": "WorkRequest.View"
+                },
+                { "name": "failureModeName", "field": "failure-mode", "label": "{code} - {name}", "labelAccess": "grid" },
+                { "name": "suggestedDiscipline", "field": "suggested-discipline", "label": "name", "labelAccess": "grid" },
+                { "name": "convertedTo", "field": "linked-work-order", "label": "work-order-number", "labelAccess": "grid" }
+              ]
             }
           }
-        }
-      }
-    },
-    "actions": {
-      "work-request-workflow-action": {
-        "title": { "en": "Work request workflow action", "fa": "اقدام گردش‌کار درخواست کار" },
-        "success": { "en": "The action was completed.", "fa": "اقدام انجام شد." },
-        "redirect": "/p/work-request-details?id={id}",
-        "handler": "workflow.transition",
-        "recordType": "work.work-request",
-        "deny": [
-          {
-            "when": "values.actionType == 'convert'",
-            "message": { "fa": "این اقدام از مسیر «تبدیل به WorkOrder» انجام می‌شود.", "en": "This action is performed through \"Convert to Work Order\"." }
+        },
+        "actions": {
+          "work-request-workflow-action": {
+            "title": { "en": "Work request workflow action", "fa": "اقدام گردش‌کار درخواست کار" },
+            "success": { "en": "The action was completed.", "fa": "اقدام انجام شد." },
+            "redirect": "/p/work-request-details?id={id}",
+            "handler": "workflow.transition",
+            "recordType": "work.work-request",
+            "deny": [
+              {
+                "when": "values.actionType == 'convert'",
+                "message": { "fa": "این اقدام از مسیر «تبدیل به WorkOrder» انجام می‌شود.", "en": "This action is performed through \"Convert to Work Order\"." }
+              }
+            ]
           }
-        ]
+        }
       }
     }
   }

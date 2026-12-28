@@ -5,13 +5,9 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// طبق «PEMS — Enterprise User-Centric Authorization Workspace Consolidation»: پیاده‌سازی -
-/// GetEffectivePermissionsForRolesAsync عیناً منطق منتقل‌شده از AuthorizationController.
-/// BuildRoleRowsAsync خصوصی سابق است (رفتار باید کاملاً یکسان بماند - AuthorizationController اکنون
-/// خودش هم از همین متد استفاده می‌کند). GetSoDExposureForRolesAsync ترکیب دو منبع موجود است
-/// (SoDPolicies فعال + همین Effective Permissions) - نه یک موتور SoD تازه.
-/// </summary>
+/// <summary>پیاده‌سازی - GetEffectivePermissionsForRolesAsync عیناً منطق منتقل‌شده از AuthorizationController. BuildRoleRowsAsync خصوصی سابق است (رفتار باید
+/// کاملاً یکسان بماند - AuthorizationController اکنون خودش هم از همین متد استفاده می‌کند). GetSoDExposureForRolesAsync ترکیب دو منبع موجود است (SoDPolicies
+/// فعال + همین Effective Permissions) - نه یک موتور SoD تازه.</summary>
 public class UserAuthorizationSummaryService : IUserAuthorizationSummaryService
 {
     private readonly PEMSDbContext _context;

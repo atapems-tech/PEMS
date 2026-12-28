@@ -19,7 +19,7 @@ public static class PemsDbContextFactory
             .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.InMemoryEventId.TransactionIgnoredWarning))   // a service that writes in one transaction (RecordTransaction) runs here too; the store has none
             .Options;
 
-        return new PEMSDbContext(options);
+        return new TestTables(options);
     }
 
     // Data-integrity rule: the regression suite NEVER touches the shared development database (PEMSDB).
@@ -88,7 +88,7 @@ public static class PemsDbContextFactory
             .UseSqlServer(ConnectionString)
             .Options;
 
-        return new PEMSDbContext(options);
+        return new TestTables(options);
     }
 
     /// <summary>

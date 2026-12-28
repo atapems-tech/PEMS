@@ -6,34 +6,7 @@
   "title": { "fa": "قوت یا فرصت بهبود", "en": "Strength or opportunity" },
   "description": { "en": "A finding of a self-assessment and the route that turns it into an action.", "fa": "یافته‌ی خودارزیابی و مسیری که آن را به اقدام تبدیل می‌کند." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "finding",
-      "titleField": "code",
-      "legacy": {
-        "recordType": "productivity-finding",
-        "columns": { "assessmentId": "assessment", "proposedAction": "proposed-action", "linkedAction": "linked-action" },
-        "choices": [
-          { "column": "findingType", "field": "finding-type", "recordType": "productivity-option", "value": "code" },
-          { "column": "route", "field": "route-choice", "recordType": "productivity-option", "value": "code" },
-          { "column": "findingStatus", "field": "finding-status", "recordType": "productivity-option", "value": "code" }
-        ],
-        "views": [
-          {
-            "key": "productivity-findings",
-            "columns": {
-              "assessmentIdName": "assessment",
-              "findingTypeName": "finding-type",
-              "findingType": "finding-type",
-              "routeName": "route-choice",
-              "route": "route-choice",
-              "findingStatusName": "finding-status",
-              "findingStatus": "finding-status"
-            }
-          }
-        ]
-      }
-    },
+    "model": { "module": "productivity", "slug": "finding", "titleField": "code" },
     "menu": { "in": "productivity", "order": 2, "key": "productivity-findings", "title": { "en": "Strengths and opportunities", "fa": "قوت‌ها و فرصت‌ها" } },
     "fields": [
       { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "OFI-{seq:3}" },

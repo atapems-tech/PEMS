@@ -46,9 +46,7 @@
       }
     ],
     "legacy": {
-      "workflow": "productivity-program",
-      "recordType": "productivity-program",
-      "stages": { "approval": "approval", "running": "running", "sustaining": "sustaining" },
+      "stages": ["approval", "running", "sustaining"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "approval",

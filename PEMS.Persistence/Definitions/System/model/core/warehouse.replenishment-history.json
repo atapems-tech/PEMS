@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "ReplenishmentRecommendationHistory",
         "table": { "name": "ReplenishmentRecommendationHistories", "key": "ReplenishmentRecommendationHistoryId" },
-        "same": ["revision", "action", "from-status", "to-status", "shortage-quantity", "usable-quantity", "unreserved-demand", "input-fingerprint", "note", "occurred-at"],
         "columns": { "replenishment": "ReplenishmentRecommendationId", "run": "RunId", "actor": "ActorEmployeeId" },
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
@@ -35,17 +34,12 @@
         "slug": "actor",
         "type": "lookup",
         "title": { "fa": "توسط", "en": "By" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "note", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 500 },
       { "slug": "occurred-at", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" } }
-    ],
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "ReplenishmentRecommendation.View" }] }
-    }
+    ]
   }
 }

@@ -13,7 +13,7 @@
     "storage": {
       "adopt": {
         "entity": "ControlLoop",
-        "same": ["loop-number", "description", "process-area", "controller-type", "controller-system", "instrument"],
+        "table": { "name": "ControlLoops", "key": "LoopId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -53,18 +53,10 @@
         "args": { "id": "control-loop", "idField": "loopId" },
         "rows": {
           "title": { "en": "Instrument control loop", "fa": "حلقه کنترل ابزار" },
-          "fields": ["instrument", "loop-number", "description", "process-area", "controller-type", "controller-system", "is-active"],
-          "as": {
-            "instrumentId": "instrument",
-            "loopNumber": "loop-number",
-            "processArea": "process-area",
-            "controllerType": "controller-type",
-            "controllerSystem": "controller-system",
-            "isActive": "is-active",
-            "loopId": "id"
-          },
+          "fields": ["instrumentId", "loopNumber", "description", "processArea", "controllerType", "controllerSystem", "isActive"],
           "search": ["loop-number", "description", "process-area"],
-          "where": { "is-active": true }
+          "where": { "is-active": true },
+          "as": { "loopId": "id" }
         }
       }
     },
@@ -78,24 +70,10 @@
           "success": { "en": "Control loop recorded.", "fa": "Control Loop ثبت شد." },
           "redirect": "/p/instrument-passport?id={instrumentId}",
           "handler": "record.create",
-          "map": {
-            "instrumentId": "instrument",
-            "loopNumber": "loop-number",
-            "description": "description",
-            "processArea": "process-area",
-            "controllerType": "controller-type",
-            "controllerSystem": "controller-system"
-          },
           "required": ["instrument"]
         },
-        "fields": [
-          { "field": "instrument", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "required": true, "optionsFrom": null },
-          { "field": "loop-number" },
-          "description",
-          { "field": "process-area" },
-          { "field": "controller-type" },
-          { "field": "controller-system" }
-        ]
+        "record": "instrument",
+        "fields": [{ "field": "loop-number" }, "description", { "field": "process-area" }, { "field": "controller-type" }, { "field": "controller-system" }]
       }
     }
   }

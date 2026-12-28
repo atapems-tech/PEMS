@@ -6,6 +6,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Tests.TestSupport;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
+using PEMS.Web.Security;
 
 namespace PEMS.Tests.Definitions;
 
@@ -43,7 +44,7 @@ public sealed class RefusalTextsTests
     {
         var store = new StubDefinitionStore(new PublishedDefinition(SlugKinds.Workflow, "desk.ticket", "core", 1, Flow, ""), new PublishedDefinition(SlugKinds.Model, "desk.ticket", "core", 1, Ticket, "", """{ "en": "Ticket", "fa": "تیکت" }"""));
         return new ServiceCollection().AddSingleton<IDefinitionStore>(store).AddSingleton<IDefinitionAccess>(new Reads(reads)).AddSingleton<RecordTypeRegistry>()
-            .AddSingleton<ICurrentUserContext>(new FakeCurrentUserContext { Roles = roles }).BuildServiceProvider();
+            .AddSingleton<ICurrentUserService>(new FakeCurrentUserService { Roles = roles }).BuildServiceProvider();
     }
 
     private static TranslatableText Text(string en, string? fa = null) => TranslatableText.Of(("en", en), ("fa", fa ?? en));

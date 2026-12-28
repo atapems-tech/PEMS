@@ -14,14 +14,14 @@ public class PartShapesTests
     [InlineData("""{ "id": "lines", "table": "/d/order-lines?f.id={{params.id|url}}", "columns": [ "code" ], "tab": { "key": "lines" } }""",
         """
         { "id": "lines", "component": "def:related-table", "tab": { "key": "lines" },
-          "inputs": { "id": "lines", "url": "/d/order-lines?f.id={{params.id|url}}", "idField": "id", "density": "compact", "columns": [ "code" ] } }
+          "inputs": { "id": "lines", "url": "/d/order-lines?f.id={{params.id|url}}", "idField": "id", "columns": [ "code" ] } }
         """)]
     // what the part says wins over the default, null takes one away, and "inputId" is the id the table is given
-    [InlineData("""{ "id": "lines", "table": "/d/lines", "idField": "lineId", "density": null, "columns": [], "inputId": "order-lines" }""",
-        """{ "id": "lines", "component": "def:related-table", "inputs": { "id": "order-lines", "url": "/d/lines", "idField": "lineId", "columns": [] } }""")]
+    [InlineData("""{ "id": "lines", "table": "/d/lines", "idField": null, "columns": [], "inputId": "order-lines" }""",
+        """{ "id": "lines", "component": "def:related-table", "inputs": { "id": "order-lines", "url": "/d/lines", "columns": [] } }""")]
     [InlineData("""{ "id": "open", "grid": "/d/open", "settings": { "height": 320 }, "columns": [ "code" ] }""",
         """
-        { "id": "open", "component": "data-grid", "settings": { "variant": "embedded", "density": "compact", "height": 320 }, "inputs": { "id": "open", "url": "/d/open", "columns": [ "code" ] } }
+        { "id": "open", "component": "data-grid", "settings": { "height": 320 }, "inputs": { "id": "open", "url": "/d/open", "columns": [ "code" ] } }
         """)]
     [InlineData("""{ "id": "head", "record": "/d/order-head", "fields": [ "code" ] }""",
         """
@@ -44,7 +44,7 @@ public class PartShapesTests
           "buttons": [ { "key": "edit", "url": "/f/line/{id}" }, { "key": "close", "url": "/a/line-close" }, { "key": "print", "url": "/a/line-print", "method": "get" } ] }
         """,
         """
-        { "id": "lines", "component": "def:related-table", "inputs": { "id": "lines", "url": "/d/lines", "idField": "id", "density": "compact", "columns": [ "code",
+        { "id": "lines", "component": "def:related-table", "inputs": { "id": "lines", "url": "/d/lines", "idField": "id", "columns": [ "code",
           { "key": "_actions", "type": "actions", "width": 140, "sortable": false, "filterable": false, "actions": [
             { "key": "edit", "url": "/f/line/{id}", "method": "get" }, { "key": "close", "url": "/a/line-close", "method": "post" }, { "key": "print", "url": "/a/line-print", "method": "get" } ] } ] } }
         """)]
@@ -62,6 +62,16 @@ public class PartShapesTests
     [InlineData("""{ "id": "a", "table": 1 }""")]
     [InlineData("""{ "id": "a", "table": "/d/a", "inputs": "x" }""")]
     public void Any_other_part_stays_as_it_is(string written) => Same(written, PartShapes.Whole(O(written)));
+
+    [Theory]
+    [InlineData("""{ "screen": { "page": { "regions": { "main": [ PART ] } } } }""")]
+    [InlineData("""{ "components": { "c": { "payload": { "instances": [ PART ] } } } }""")]
+    public void The_parts_of_a_component_and_of_the_page_of_a_screen_are_written_the_same_way(string place)
+    {
+        var written = O(place.Replace("PART", """{ "id": "a", "table": "/d/a" }""", StringComparison.Ordinal));
+        var whole = """{ "id": "a", "component": "def:related-table", "inputs": { "id": "a", "url": "/d/a", "idField": "id" } }""";
+        Same(place.Replace("PART", whole, StringComparison.Ordinal), PartShapes.WholeSections(written));
+    }
 
     [Fact]
     public void A_page_gives_the_whole_part_with_the_columns_of_the_model()

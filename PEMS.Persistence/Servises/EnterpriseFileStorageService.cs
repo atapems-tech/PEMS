@@ -4,11 +4,8 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// طبق «PEMS — Enterprise File Storage Management» بند ۲/۲۰: نمای کسب‌وکاری چند-Provider -
-/// مسیر فیزیکی همیشه قطعی و امن تولید می‌شود، هرگز از نام فایل ورودی کاربر مشتق نمی‌شود.
-/// SHA256 حین Streaming (نه با خواندن دوباره‌ی فایل) محاسبه می‌شود.
-/// </summary>
+/// <summary>نمای کسب‌وکاری چند-Provider - مسیر فیزیکی همیشه قطعی و امن تولید می‌شود، هرگز از نام فایل ورودی کاربر مشتق نمی‌شود. SHA256 حین Streaming (نه با
+/// خواندن دوباره‌ی فایل) محاسبه می‌شود.</summary>
 public class EnterpriseFileStorageService : IEnterpriseFileStorageService
 {
     private readonly IStorageRouteResolver _routeResolver;
@@ -36,7 +33,6 @@ public class EnterpriseFileStorageService : IEnterpriseFileStorageService
         var extension = Path.GetExtension(originalFileName);
         var storedName = $"{Guid.NewGuid()}{extension}";
 
-        // طبق بند ۲۰: مسیر قطعی و امن - {Module}/{Year}/{EntityId?}/{Guid}{Ext}
         var pathParts = new List<string> { module, _clock.GetLocalNow().LocalDateTime.Year.ToString() };
         if (entityId.HasValue) pathParts.Add(entityId.Value.ToString());
         pathParts.Add(storedName);

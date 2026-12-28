@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "Tag",
         "table": { "name": "Tags", "key": "TagId" },
-        "same": ["name", "color", "sort-order"],
         "columns": { "parent": "ParentTagId", "owner": "OwnerUserId", "creator": "CreatedById" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
@@ -133,7 +132,7 @@
       },
       "letter-tags": {
         "title": { "en": "Correspondence tags", "fa": "برچسب‌های مکاتبات" },
-        "description": { "en": "Manage the tags of the correspondence cartable (SCRUM-845)", "fa": "مدیریت برچسب‌های کارتابل مکاتبات" },
+        "description": { "en": "Manage the tags of the correspondence cartable", "fa": "مدیریت برچسب‌های کارتابل مکاتبات" },
         "layout": "mailbox-page",
         "permission": "Correspondence.View",
         "columns": [
@@ -146,14 +145,7 @@
             "toneField": "color",
             "tones": { "primary": "primary", "success": "success", "danger": "danger", "warning": "warning", "info": "info" }
           },
-          {
-            "key": "isPersonal",
-            "width": 105,
-            "header": { "en": "Scope", "fa": "محدوده" },
-            "type": "badge",
-            "tones": { "true": "info", "false": "neutral" },
-            "labels": { "true": { "en": "Personal", "fa": "شخصی" }, "false": { "en": "Shared", "fa": "اشتراکی" } }
-          },
+          { "use": "correspondence.column-personal-or-shared" },
           { "key": "letterCount", "width": 90, "header": { "en": "Letters", "fa": "نامه‌ها" }, "type": "number" },
           { "key": "sortOrder", "width": 80 }
         ],
@@ -169,15 +161,10 @@
           }
         ],
         "buttonsWidth": 220,
-        "args": { "idField": "tagId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] } },
+        "args": { "idField": "tagId", "dockLinks": { "from": "new", "icons": ["bi-plus-lg"] } },
         "parts": {
           "side": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral", "css": "w-100" },
-              "inputs": { "label": { "en": "Back to correspondence", "fa": "بازگشت به مکاتبات" }, "href": "/p/letters" }
-            },
+            { "use": "correspondence.back-to-letters" },
             {
               "id": "settings",
               "component": "side-panel-nav",
@@ -186,27 +173,20 @@
                 "label": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
                 "showHeading": true,
                 "current": "tags",
-                "items": [
-                  { "label": { "en": "Display & preferences", "fa": "نمایش و ترجیحات" }, "href": "/p/letter-settings", "key": "display", "icon": "bi-sliders" },
-                  { "label": { "en": "Tags", "fa": "برچسب‌ها" }, "href": "/p/letter-tags", "key": "tags", "icon": "bi-tags" },
-                  { "label": { "en": "Delegation", "fa": "تفویض" }, "href": "/p/letter-delegations", "key": "delegation", "icon": "bi-person-badge" },
-                  { "label": { "en": "Routing rules", "fa": "قوانین مسیریابی" }, "href": "/p/letter-rules", "key": "rules", "icon": "bi-signpost-split" },
-                  { "label": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" }, "href": "/p/letter-contact-groups", "key": "contacts", "icon": "bi-people" },
-                  { "label": { "en": "Reminders", "fa": "یادآورها" }, "href": "/p/letter-reminders", "key": "reminders", "icon": "bi-bell" }
-                ]
+                "items": [{ "use": "correspondence.settings-pages" }]
               }
             }
           ],
           "content": [
             { "id": "new", "blocks": [{ "href": "/f/cartable-tag-edit", "text": { "en": "New tag", "fa": "برچسب جدید" } }] },
-            { "id": "tags", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "height": 520 } }
+            { "id": "tags", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "height": 520 } }
           ]
         },
         "rows": {
           "key": "cartable-tag-list",
-          "description": { "en": "The tag tree of the signed-in user with letter counts (SCRUM-845)", "fa": "درخت برچسب‌های کاربر با تعداد نامه‌ها" },
+          "description": { "en": "The tag tree of the signed-in user with letter counts", "fa": "درخت برچسب‌های کاربر با تعداد نامه‌ها" },
           "permission": "Correspondence.View",
-          "fields": ["id", "name", "color", "parent", "owner", "sort-order"],
+          "fields": ["id", "name", "color", "parent", "owner", "sortOrder"],
           "where": { "is-active": true },
           "sort": ["owner", "sort-order", "name"],
           "tree": { "parent": "parent", "label": "name" },
@@ -226,7 +206,7 @@
             { "name": "canEdit", "gate": "edit" },
             { "name": "colorText", "expression": "row.color", "texts": "correspondence.tag.color" }
           ],
-          "as": { "tagId": "id", "parentTagId": "parent", "sortOrder": "sort-order" }
+          "as": { "tagId": "id", "parentTagId": "parent" }
         },
         "actions": {
           "cartable-tag-delete": {
@@ -243,7 +223,7 @@
     "form": {
       "cartable-tag-edit": {
         "title": { "en": "Tag", "fa": "برچسب" },
-        "description": { "en": "Add or edit a correspondence tag (SCRUM-845)", "fa": "افزودن یا ویرایش برچسب مکاتبات" },
+        "description": { "en": "Add or edit a correspondence tag", "fa": "افزودن یا ویرایش برچسب مکاتبات" },
         "permission": "Correspondence.View",
         "load": { "source": "cartable-tag-row", "args": { "id": "param:id" } },
         "actionKey": "cartable-tag-save",
@@ -256,29 +236,23 @@
               "as": "personal",
               "handler": "record.create",
               "when": "isEmpty(values.id) and values.personal == 'true'",
-              "parameters": { "defaults": { "owner": "$userId", "creator": "$userId" }, "map": { "name": "name", "color": "color", "parentTagId": "parent" } }
+              "defaults": { "owner": "$userId", "creator": "$userId" },
+              "map": ["name", "color", { "parentTagId": "parent" }]
             },
             {
               "as": "shared",
               "handler": "record.create",
               "when": "isEmpty(values.id) and values.personal != 'true'",
-              "parameters": {
-                "defaults": { "creator": "$userId" },
-                "deny": [
-                  {
-                    "when": "!hasPermission('Correspondence.Approve')",
-                    "message": { "fa": "اجازه‌ی تغییر این برچسب را ندارید.", "en": "You are not allowed to change this tag." }
-                  }
-                ],
-                "map": { "name": "name", "color": "color", "parentTagId": "parent" }
-              }
+              "defaults": { "creator": "$userId" },
+              "deny": [
+                {
+                  "when": "not hasPermission('Correspondence.Approve')",
+                  "message": { "fa": "اجازه‌ی تغییر این برچسب را ندارید.", "en": "You are not allowed to change this tag." }
+                }
+              ],
+              "map": ["name", "color", { "parentTagId": "parent" }]
             },
-            {
-              "as": "changed",
-              "handler": "record.update",
-              "when": "!isEmpty(values.id)",
-              "parameters": { "gate": "edit", "map": { "name": "name", "color": "color", "parentTagId": "parent", "sortOrder": "sort-order" } }
-            }
+            { "as": "changed", "handler": "record.update", "when": "not isEmpty(values.id)", "gate": "edit" }
           ]
         },
         "reads": {
@@ -287,10 +261,10 @@
             "description": { "fa": "مقدارهای یک برچسب برای فرم ویرایش", "en": "The values of one tag for its edit form" },
             "permission": "Correspondence.View",
             "gate": "edit",
-            "fields": ["id", "name", "color", "parent", "owner", "sort-order"],
+            "fields": ["id", "name", "color", "parent", "owner", "sortOrder"],
             "where": { "id": "param:id", "is-active": true },
             "computed": [{ "name": "personal", "expression": "row.owner != null" }],
-            "as": { "parentTagId": "parent", "sortOrder": "sort-order" }
+            "as": { "parentTagId": "parent" }
           }
         },
         "fields": [
@@ -322,7 +296,6 @@
           "key": ["name"],
           "keyWhere": { "is-active": true },
           "onExisting": "keep",
-          "map": ["name", "color"],
           "defaults": { "creator": "$userId" }
         },
         "columns": 1,
@@ -333,7 +306,7 @@
     "sources": {
       "cartable-tag-options": {
         "title": { "en": "Parent tag options", "fa": "گزینه‌های برچسب والد" },
-        "description": { "en": "Tags the user can see, as options for a parent tag (SCRUM-845)", "fa": "برچسب‌های قابل‌دیدن، به‌عنوان گزینه‌ی برچسب والد" },
+        "description": { "en": "Tags the user can see, as options for a parent tag", "fa": "برچسب‌های قابل‌دیدن، به‌عنوان گزینه‌ی برچسب والد" },
         "permission": "Correspondence.View",
         "kind": "provider",
         "provider": "record-options",

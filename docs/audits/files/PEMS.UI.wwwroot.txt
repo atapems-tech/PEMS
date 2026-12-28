@@ -1,43 +1,75 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
-PEMS.UI/wwwroot/pems-annotate.js | clean | 096db47ec5 |  | 
-PEMS.UI/wwwroot/pems-chat.js | clean | 1a9b00ddc6 |  | 
-PEMS.UI/wwwroot/pems-command-palette.css | clean | 6437cfa7a0 |  | 
-PEMS.UI/wwwroot/pems-command-palette.js | clean | a6d8b884b3 |  | 
-PEMS.UI/wwwroot/pems-confirm.js | clean | 6ce7098ec5 |  | 
-PEMS.UI/wwwroot/pems-date.css | clean | 0f3f47de5b |  | 
-PEMS.UI/wwwroot/pems-date.js | clean | 7090743750 |  | 
-PEMS.UI/wwwroot/pems-definition-client.js | clean | 84348c58c6 |  | 
-PEMS.UI/wwwroot/pems-errors.css | clean | bce9f6c40d |  | 
-PEMS.UI/wwwroot/pems-errors.js | clean | 23799e992a |  | 
-PEMS.UI/wwwroot/pems-expr.js | clean | 0624d6d583 |  | 
-PEMS.UI/wwwroot/pems-field-watch.js | clean | 6abe5c1199 |  | 
-PEMS.UI/wwwroot/pems-form-depends.js | clean | c1f718d2b2 |  | 
-PEMS.UI/wwwroot/pems-form-panels.js | clean | 33316e3b6f |  | 
-PEMS.UI/wwwroot/pems-form-rules.js | clean | 4adcd71a76 |  | 
-PEMS.UI/wwwroot/pems-form.js | clean | 185bfb25cd |  | 
-PEMS.UI/wwwroot/pems-grid.css | clean | e7917e47be |  | 
-PEMS.UI/wwwroot/pems-grid.js | clean | a5bdf856a5 |  | 
-PEMS.UI/wwwroot/pems-item-rows.js | clean | fb1a0c49f7 |  | 
-PEMS.UI/wwwroot/pems-mask.js | clean | f9aae8196c |  | 
-PEMS.UI/wwwroot/pems-matrix.js | clean | 33328eebf4 |  | 
-PEMS.UI/wwwroot/pems-modal-fill.js | clean | 3d5b0e9cbf |  | 
-PEMS.UI/wwwroot/pems-notification-list.js | clean | 60de00158d |  | 
-PEMS.UI/wwwroot/pems-org-chart-logic.js | clean | 5b218b32cb |  | 
-PEMS.UI/wwwroot/pems-org-chart.css | clean | cc3a469cd2 |  | 
-PEMS.UI/wwwroot/pems-org-chart.js | clean | cf1989e712 |  | 
-PEMS.UI/wwwroot/pems-overlay.js | clean | c24d33ad7c |  | 
-PEMS.UI/wwwroot/pems-rte.css | clean | 3ab5a23a36 |  | 
-PEMS.UI/wwwroot/pems-rte.js | clean | 1dfd18e6d6 |  | 
-PEMS.UI/wwwroot/pems-security-key.js | clean | 37759b4611 |  | 
-PEMS.UI/wwwroot/pems-select.css | clean | 19a5f0f9cf |  | 
-PEMS.UI/wwwroot/pems-select.js | clean | 9decab4418 |  | 
-PEMS.UI/wwwroot/pems-sidebar.js | clean | 550a2e3c28 |  | 
-PEMS.UI/wwwroot/pems-signature.js | clean | aa1e00f0bc |  | 
-PEMS.UI/wwwroot/pems-skeleton.js | clean | 16efe48807 |  | 
-PEMS.UI/wwwroot/pems-slug.js | clean | c875ff269e |  | 
-PEMS.UI/wwwroot/pems-tree-select.js | clean | 163d72186f |  | 
-PEMS.UI/wwwroot/pems-ui.css | clean | af1502c420 |  | 
-PEMS.UI/wwwroot/pems-upload.js | clean | 3e56ab24d3 |  | 
-PEMS.UI/wwwroot/pems-views.css | clean | 42a93212e0 |  | 
-PEMS.UI/wwwroot/pems-views.js | clean | 74ed2d8b6c |  | 
-PEMS.UI/wwwroot/tokens.css | clean | ff33fcf242 |  | 
+PEMS.UI/wwwroot/palette-tokens.css | ok | 39a00d633c |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-annotate.js | clean | fee8e9738b |  | 
+PEMS.UI/wwwroot/pems-bootstrap.css | ok | e81284ae04 |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-card-list.js | clean | 8e6b37f3ce |  | 
+PEMS.UI/wwwroot/pems-cards.css | ok | 92ce9e169e |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-chat.js | clean | df2e308776 |  | 
+PEMS.UI/wwwroot/pems-command-palette.css | clean | beb9da606a |  | 
+PEMS.UI/wwwroot/pems-command-palette.js | clean | edc353151c |  | 
+PEMS.UI/wwwroot/pems-date.css | clean | 811c8990f6 |  | 
+PEMS.UI/wwwroot/pems-date.js | clean | 6160b78dd7 |  | 
+PEMS.UI/wwwroot/pems-dialog.js | ok | d720fc4501 |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-dom.js | clean | d04853f941 |  | 
+PEMS.UI/wwwroot/pems-errors.css | clean | f55b7d47de |  | 
+PEMS.UI/wwwroot/pems-errors.js | clean | 076cc39d6a |  | 
+PEMS.UI/wwwroot/pems-expr-functions.js | ok | a35b1d40a6 |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-expr-parse.js | clean | 907522f5bf |  | 
+PEMS.UI/wwwroot/pems-expr-values.js | clean | d67d9808bc |  | 
+PEMS.UI/wwwroot/pems-expr.js | clean | 645c6ea0cf |  | 
+PEMS.UI/wwwroot/pems-field-watch.js | clean | 304eed6bd0 |  | 
+PEMS.UI/wwwroot/pems-files.css | clean | 46ae6b97b1 |  | 
+PEMS.UI/wwwroot/pems-form-depends.js | clean | 6435c578c4 |  | 
+PEMS.UI/wwwroot/pems-form-panels.js | clean | 34a44628be |  | 
+PEMS.UI/wwwroot/pems-form-rules.js | clean | c410238168 |  | 
+PEMS.UI/wwwroot/pems-form.js | clean | e4c7cb30ef |  | 
+PEMS.UI/wwwroot/pems-grid-actions.js | clean | 9fd56f7e53 |  | 
+PEMS.UI/wwwroot/pems-grid-bulk.js | ok | 3ffb11574b |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-grid-cards.js | ok | a6854cf657 |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-grid-cells.css | ok | 420937c86a |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-grid-cells.js | clean | cac894f47d |  | 
+PEMS.UI/wwwroot/pems-grid-columns.js | ok | 66bffa121f |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-grid-data.js | clean | 8ca71df952 |  | 
+PEMS.UI/wwwroot/pems-grid-filters.js | ok | 57bd360227 |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-grid-keys.js | clean | 5f08442c02 |  | 
+PEMS.UI/wwwroot/pems-grid-pane.js | ok | 6ce86a747d |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-grid-rows.js | ok | bb54ff0081 |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-grid-strips.css | ok | fb25b67fb2 |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-grid-toolbar.css | clean | 864e37d3df |  | 
+PEMS.UI/wwwroot/pems-grid-views.js | clean | 93b4aedece |  | 
+PEMS.UI/wwwroot/pems-grid.css | ok | 9e64770259 |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-grid.js | ok | fbf954150e |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-item-rows.js | clean | 453e8a7115 |  | 
+PEMS.UI/wwwroot/pems-mask.js | clean | f6cc98eff6 |  | 
+PEMS.UI/wwwroot/pems-matrix.js | clean | 1918c919a6 |  | 
+PEMS.UI/wwwroot/pems-navigation.css | ok | 7bb5efd7e5 |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-notification-list.js | clean | 76ad79c34d |  | 
+PEMS.UI/wwwroot/pems-org-chart-logic.js | clean | 0f56afc875 |  | 
+PEMS.UI/wwwroot/pems-org-chart.css | clean | 1db3f29c3a |  | 
+PEMS.UI/wwwroot/pems-org-chart.js | ok | 04383dca78 |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-page.css | ok | 4f92f035d8 |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-record.css | clean | ccd47057f6 |  | 
+PEMS.UI/wwwroot/pems-rte.css | clean | a977a6d6aa |  | 
+PEMS.UI/wwwroot/pems-rte.js | clean | 5691e6c7b5 |  | 
+PEMS.UI/wwwroot/pems-security-key.js | clean | 92c1c4b25b |  | 
+PEMS.UI/wwwroot/pems-select.css | clean | d0eeb663d7 |  | 
+PEMS.UI/wwwroot/pems-select.js | clean | 5fc318d1da |  | 
+PEMS.UI/wwwroot/pems-shell.css | ok | 3819d74447 |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-side-panel.js | clean | e86becf94b |  | 
+PEMS.UI/wwwroot/pems-sidebar.css | ok | f68f84f284 |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-sidebar.js | clean | 68b4c18d3c |  | 
+PEMS.UI/wwwroot/pems-signature.js | clean | 5afafc3cd9 |  | 
+PEMS.UI/wwwroot/pems-skeleton.js | clean | 2d39b4725e |  | 
+PEMS.UI/wwwroot/pems-slug.js | clean | d35784d20c |  | 
+PEMS.UI/wwwroot/pems-step-diagram.js | clean | 6215170a80 |  | 
+PEMS.UI/wwwroot/pems-tree-select.js | clean | 9c45d610ce |  | 
+PEMS.UI/wwwroot/pems-ui.css | ok | d3d5f2583a |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-upload.js | clean | 6481f51034 |  | 
+PEMS.UI/wwwroot/pems-views-base.js | clean | e15a68406b |  | 
+PEMS.UI/wwwroot/pems-views-calendar.js | clean | 87df196987 |  | 
+PEMS.UI/wwwroot/pems-views-cards.js | clean | 17db488277 |  | 
+PEMS.UI/wwwroot/pems-views-gantt.js | clean | dbfb77c6a9 |  | 
+PEMS.UI/wwwroot/pems-views.css | ok | 33be5b9977 |  | SCRUM-1486
+PEMS.UI/wwwroot/pems-views.js | clean | afe70ccb30 |  | 
+PEMS.UI/wwwroot/pems-workbench.css | clean | 3f449e6480 |  | 
+PEMS.UI/wwwroot/tokens.css | clean | 6ecc4f8ed0 |  | 

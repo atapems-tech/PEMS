@@ -105,19 +105,18 @@ public sealed class ModelAdoptionWave2Tests
         var type = ModelRecords.Parse("w2note", "note", Note(NoActive.Replace("\"created-at\": \"CreatedDate\"", "\"created-at\": null", StringComparison.Ordinal)));
         Assert.Empty(ModelAdoptions.Register(type, Catalog(), Model.Value));
         // read: the two slugs are known names of the model and read constants, so a list, an options source and a sort have no unknown column
-        Assert.Equal("(SELECT CAST(1 AS bit))", RecordSql.Sys(type, "isActive"));
+        Assert.Equal("(SELECT CAST(1 AS bit))", RecordSql.Column(type, "is-active"));
         Assert.Equal("(SELECT CAST(NULL AS datetime2))", RecordSql.Column(type, "created-at"));
-        Assert.False(ModelAdoptions.HasSystem(type, "isActive"));
-        Assert.False(ModelAdoptions.HasSystem(type, "createdAtUtc"));
+        Assert.False(ModelAdoptions.HasSystem(type, "is-active"));
+        Assert.False(ModelAdoptions.HasSystem(type, "created-at"));
         Assert.True(ModelAdoptions.LacksActive(type));
         // the derived active switch is not offered
         Assert.Contains(ModelDerivedOff.Toggle, ModelDerivedOff.Of(JsonNode.Parse(Note(NoActive))!.AsObject()));
-        // a toggle and a deactivating delete are refused at the start check; a hard delete and a toggle of another bool field are not
+        // a toggle and a deactivating delete are refused at the start check; a hard delete is not
         var types = new Dictionary<string, RecordType> { [type.Key] = type };
         Assert.Contains("not-applicable", RecordSchemaApplier.NotApplicable("record.toggle", new JsonObject { ["recordType"] = type.Key }, types));
         Assert.Contains("not-applicable", RecordSchemaApplier.NotApplicable("record.delete", new JsonObject { ["recordType"] = type.Key, ["deactivate"] = true }, types));
         Assert.Null(RecordSchemaApplier.NotApplicable("record.delete", new JsonObject { ["recordType"] = type.Key }, types));
-        Assert.Null(RecordSchemaApplier.NotApplicable("record.toggle", new JsonObject { ["recordType"] = type.Key, ["field"] = "done" }, types));
         // the refusal a user reads has both languages
         Assert.Contains("active column", ModelAdoptions.NoActive.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")), StringComparison.Ordinal);
         Assert.Contains("ستون فعال", ModelAdoptions.NoActive.Resolve(System.Globalization.CultureInfo.GetCultureInfo("fa")), StringComparison.Ordinal);
@@ -130,7 +129,7 @@ public sealed class ModelAdoptionWave2Tests
         var type = ModelRecords.Parse("w2note", "full", Note(NoActive));
         Assert.Empty(ModelAdoptions.Register(type, Catalog(), Model.Value));
         Assert.Equal("[CreatedDate]", RecordSql.Column(type, "created-at"));
-        Assert.True(ModelAdoptions.HasSystem(type, "createdAtUtc"));
+        Assert.True(ModelAdoptions.HasSystem(type, "created-at"));
         Assert.Empty(ModelDerivedOff.Of(JsonNode.Parse("""{ "adopt": { "entity": "W2Note", "system": { "is-active": "IsActive" } } }""")!.AsObject()));
     }
 
@@ -165,7 +164,7 @@ public sealed class ModelAdoptionWave2Tests
         Assert.Equal(new AdoptedParts("[dbo].[W2VendorPapers]", "[dbo].[W2Papers]", "[W2PaperId]", "[W2PaperId]"), table.Parts);
         Assert.Equal(new[] { "[CreatedDate]", "[IsActive]", "[Kind]", "[ModifiedDate]", "[PaperNo]", "[Title]" }, table.BaseColumns.Order(StringComparer.Ordinal));
         // the columns keep their names, so every read keeps FROM [view] untouched
-        Assert.Equal(("[Title]", "[VendorId]", "[W2PaperId]"), (RecordSql.Column(type, "title"), RecordSql.Column(type, "vendor"), RecordSql.Sys(type, "id")));
+        Assert.Equal(("[Title]", "[VendorId]", "[W2PaperId]"), (RecordSql.Column(type, "title"), RecordSql.Column(type, "vendor"), RecordSql.Column(type, "id")));
     }
 
     [Fact]

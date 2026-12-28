@@ -21,8 +21,6 @@
         "permission": "Definitions.View"
       }
     },
-    "sources": {
-      "definition-translations-grid": { "version": 1, "payload": { "kind": "grid", "provider": "definition-translations", "permission": "Definitions.View", "parameters": {} } }
-    }
+    "sources": { "definition-translations-grid": { "payload": { "kind": "grid", "provider": "definition-translations", "permission": "Definitions.View", "parameters": {} } } }
   }
 }

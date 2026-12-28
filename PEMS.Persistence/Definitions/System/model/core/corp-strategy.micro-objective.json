@@ -4,17 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "هدف خرد", "en": "Micro objective" },
-  "description": { "fa": "جدول هدف خرد", "en": "Table of micro objective records" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "micro-objective",
-      "titleField": "code",
-      "legacy": {
-        "recordType": "corp-strategy-micro-objective",
-        "columns": { "unitStrategyId": "unit-strategy", "titleFa": "title-fa", "indicatorCode": "indicator-code", "indicatorId": "indicator", "unitOfMeasure": "unit-of-measure" }
-      }
-    },
+    "model": { "module": "corp-strategy", "slug": "micro-objective", "titleField": "code" },
     "menu": { "in": "corp-strategy", "order": 42, "key": "corp-strategy-micro-objective-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "required": true, "unique": true },
@@ -30,42 +21,29 @@
       { "slug": "unit-of-measure", "title": { "fa": "واحد اندازه‌گیری", "en": "Unit of measure" }, "maxLength": 20 },
       { "slug": "weight", "type": "number", "min": 0, "max": 100 }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
-    "access": {
-      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
-      "derived": "read"
-    },
+    "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-micro-objective": {
-        "description": { "fa": "فهرست هدف خرد (تعریف صفحه)", "en": "Micro objective list (page definition)" },
-        "columns": [{ "key": "code" }, "unitStrategyName", "title", { "key": "titleFa" }, "indicatorCode", "indicatorName", "periodName", { "key": "isActive", "width": 90 }],
+        "columns": ["code", "unitStrategyName", "title", "titleFa", "indicatorCode", "indicatorName", "periodName", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "هدف خرد جدید", "en": "New micro objective" },
         "rows": {
           "title": { "fa": "ردیف‌های هدف خرد", "en": "Micro objective rows" },
-          "description": { "fa": "خواندن جدول هدف خرد", "en": "Reads the micro objective table" },
           "search": ["code", "title", "title-fa", "indicator-code"],
           "sort": ["code"],
           "lookups": { "unitStrategyName": "unit-strategy.title", "indicatorName": "indicator.name", "periodName": "period.title", "directionName": "direction.title" },
-          "as": {
-            "unitStrategyId": "unit-strategy",
-            "titleFa": "title-fa",
-            "indicatorCode": "indicator-code",
-            "indicatorId": "indicator",
-            "unitOfMeasure": "unit-of-measure",
-            "isActive": "is-active"
-          }
+          "as": ["unitStrategyId", "titleFa", "indicatorCode", "indicatorId", "unitOfMeasure", "isActive"]
         }
       },
       "corp-strategy-micro-objective-grid": {
         "title": { "fa": "هدف خرد", "en": "Micro objective" },
         "table": "def:related-table",
         "columns": [
-          { "key": "code" },
+          "code",
           "title",
           "titleFa",
-          { "key": "indicatorCode" },
+          "indicatorCode",
           { "key": "indicatorName", "header": { "fa": "شاخص (بانک شاخص‌ها)", "en": "Indicator (indicator bank)" } },
           { "key": "periodName", "header": { "fa": "دوره‌ی پایش", "en": "Monitoring period" } }
         ],
@@ -75,30 +53,15 @@
     },
     "form": {
       "corp-strategy-micro-objective": {
-        "description": { "en": "New micro objective / Edit: Micro objective (one form, create and edit modes)", "fa": "هدف خرد جدید / ویرایش: هدف خرد (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "هدف خرد جدید", "en": "New micro objective" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: هدف خرد", "en": "Edit: Micro objective" }, "actionKey": "corp-strategy-micro-objective-update", "warnOnLeave": true },
-        "fields": [
-          "code",
-          "unit-strategy",
-          "title",
-          "title-fa",
-          "indicator-code",
-          "indicator",
-          { "name": "period", "optionsFrom": "corp-strategy-period-options" },
-          { "name": "direction", "optionsFrom": "corp-strategy-direction-options" },
-          "baseline",
-          "target",
-          "unit-of-measure",
-          "weight"
-        ]
+        "fields": ["code", "unit-strategy", "title", "title-fa", "indicator-code", "indicator", "period", "direction", "baseline", "target", "unit-of-measure", "weight"]
       }
     },
     "detail": {
       "corp-strategy-micro-objective-details": {
         "title": { "fa": "جزئیات هدف خرد", "en": "Micro objective: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {
@@ -131,12 +94,12 @@
             { "id": "action", "component": "def:corp-strategy-action-grid", "inputs": { "asked": "?f.microObjectiveId={{params.id|url}}" } },
             {
               "id": "action-new",
-              "blocks": [{ "href": "/f/corp-strategy-action?microObjectiveId={{params.id|url}}", "text": { "fa": "جدید: اقدام", "en": "New: Action" } }]
+              "blocks": [{ "href": "/f/corp-strategy-action?micro-objective={{params.id|url}}", "text": { "fa": "جدید: اقدام", "en": "New: Action" } }]
             },
             { "id": "measurement", "component": "def:corp-strategy-measurement-grid", "inputs": { "asked": "?f.microObjectiveId={{params.id|url}}" } },
             {
               "id": "measurement-new",
-              "blocks": [{ "href": "/f/corp-strategy-measurement?microObjectiveId={{params.id|url}}", "text": { "fa": "جدید: مقدار شاخص", "en": "New: Indicator value" } }]
+              "blocks": [{ "href": "/f/corp-strategy-measurement?micro-objective={{params.id|url}}", "text": { "fa": "جدید: مقدار شاخص", "en": "New: Indicator value" } }]
             },
             {
               "id": "corrective-action",
@@ -147,7 +110,7 @@
               "id": "corrective-action-new",
               "blocks": [
                 {
-                  "href": "/f/corp-strategy-corrective-action?microObjectiveId={{params.id|url}}",
+                  "href": "/f/corp-strategy-corrective-action?micro-objective={{params.id|url}}",
                   "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" }
                 }
               ]

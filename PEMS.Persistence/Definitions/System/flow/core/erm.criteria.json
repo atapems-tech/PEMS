@@ -15,44 +15,7 @@
       { "slug": "review", "title": { "fa": "بررسی کمیته", "en": "Committee review" } },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true }
     ],
-    "transitions": [
-      {
-        "slug": "approve-draft",
-        "title": { "fa": "ارسال به کمیته", "en": "Send to the committee" },
-        "from": ["draft"],
-        "to": "review",
-        "action": "Approve",
-        "roles": ["Erm.RiskManager"],
-        "permission": "Erm.Manage"
-      },
-      {
-        "slug": "approve-review",
-        "title": { "fa": "تصویب", "en": "Approve" },
-        "from": ["review"],
-        "to": "completed",
-        "action": "Approve",
-        "roles": ["Erm.Committee"],
-        "permission": "Erm.Approve",
-        "forbidInitiator": true
-      },
-      {
-        "slug": "reject",
-        "title": { "fa": "بازگشت برای اصلاح", "en": "Return for changes" },
-        "from": ["review"],
-        "to": "draft",
-        "action": "Reject",
-        "roles": ["Erm.Committee"],
-        "permission": "Erm.Approve"
-      }
-    ],
-    "legacy": {
-      "workflow": "erm-approval",
-      "module": "Erm",
-      "context": "Approval",
-      "recordType": "erm-criteria",
-      "stages": { "draft": "draft", "review": "review" },
-      "completed": "completed",
-      "returned": "draft"
-    }
+    "transitions": [{ "use": "erm.approval-by-the-committee" }],
+    "legacy": { "workflow": "erm-approval", "module": "Erm", "context": "Approval", "stages": ["draft", "review"], "completed": "completed", "returned": "draft" }
   }
 }

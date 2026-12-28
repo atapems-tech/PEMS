@@ -29,6 +29,9 @@
       "showHeader": {
         "type": "boolean"
       },
+      "collapsible": {
+        "type": "boolean"
+      },
       "items": {
         "type": "array",
         "items": {
@@ -399,6 +402,7 @@
   },
   "settings": [
     "showHeader",
+    "collapsible",
     "layout",
     "css",
     "variant",

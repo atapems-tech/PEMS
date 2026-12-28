@@ -3,10 +3,7 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>
-/// طبق «PEMS Phase 2 — Equipment Classification + ISO 14224 Failure Taxonomy + PM/Job Plan
-/// Intelligence»: پیکربندی EF Core تاکسونومی خرابی + PMTemplate + پیوندهای افزودنی.
-/// </summary>
+/// <summary>پیکربندی EF Core تاکسونومی خرابی + PMTemplate + پیوندهای افزودنی.</summary>
 public sealed class FailureModeConfiguration() : Mapping<FailureMode>(builder =>
 {
     builder.Length(50, x => x.Code);
@@ -68,34 +65,12 @@ public sealed class FailureCauseMechanismConfiguration() : Mapping<FailureCauseM
     builder.RowOf(x => x.FailureMechanism, x => x.Causes);
 });
 
-// طبق بند ۱۹: ارتباط افزودنی/اختیاری WorkOrder/FailureRecord → تاکسونومی مرجع جدید
 public sealed class WorkOrderFailureTaxonomyLinkConfiguration() : Mapping<WorkOrder>(builder =>
 {
-    builder.HasOne(x => x.FailureModeRef)
-        .WithMany()
-        .HasForeignKey(x => x.FailureModeId)
-        .OnDelete(DeleteBehavior.Restrict);
-
-    builder.HasOne(x => x.FailureCauseRef)
-        .WithMany()
-        .HasForeignKey(x => x.FailureCauseId)
-        .OnDelete(DeleteBehavior.Restrict);
+    builder.RestrictBy(x => x.FailureModeRef, x => x.FailureModeId);
+    builder.RestrictBy(x => x.FailureCauseRef, x => x.FailureCauseId);
 });
 
-public sealed class FailureRecordFailureTaxonomyLinkConfiguration() : Mapping<FailureRecord>(builder =>
-{
-    builder.HasOne(x => x.FailureModeRef)
-        .WithMany()
-        .HasForeignKey(x => x.FailureModeId)
-        .OnDelete(DeleteBehavior.Restrict);
-
-    builder.HasOne(x => x.FailureCauseRef)
-        .WithMany()
-        .HasForeignKey(x => x.FailureCauseId)
-        .OnDelete(DeleteBehavior.Restrict);
-});
-
-// طبق بند ۶: سلسله‌مراتب اختیاری EquipmentClass (Self-Reference)
 public sealed class EquipmentClassHierarchyConfiguration() : Mapping<EquipmentClass>(builder =>
 {
     builder.RowOf(x => x.ParentEquipmentClass, x => x.ChildEquipmentClasses);
@@ -110,11 +85,5 @@ public sealed class PMTemplateConfiguration() : Mapping<PMTemplate>(builder =>
 
     builder.HasIndex(x => x.Code).IsUnique();
 
-    builder.Restrict(x => x.EquipmentClass, x => x.MaintenanceStrategyType, x => x.MaintenanceType, x => x.JobPlan, x => x.StandardReference);
-});
-
-// طبق بند ۲۳: پیوندهای افزودنی/اختیاری JobPlan → Master Data جدید
-public sealed class JobPlanMasterDataLinkConfiguration() : Mapping<JobPlan>(builder =>
-{
-    builder.Restrict(x => x.EquipmentClass, x => x.MaintenanceActivity, x => x.StandardReference);
+    builder.Restrict(x => x.EquipmentClass, x => x.MaintenanceStrategyType, x => x.MaintenanceType, x => x.StandardReference);
 });

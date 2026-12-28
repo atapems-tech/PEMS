@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "WorkflowActorResponsibilityPosition",
         "table": { "name": "WorkflowActorResponsibilityPositions", "key": "WorkflowActorResponsibilityPositionId" },
-        "same": ["position", "priority"],
         "columns": { "responsibility": "WorkflowActorResponsibilityId" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }

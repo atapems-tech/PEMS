@@ -20,7 +20,7 @@ public sealed partial class PartCatalogueRequestShippedTests
     private static JsonObject Module => ShippedDefinitions.ContainerPayload("module", "part-catalogue");
     private static ModelFlow Flow() { var head = ShippedFlows.Head(Key); return ModelFlow.Parse(head.Key, head.PayloadJson)!; }
 
-    [GeneratedRegex("\"(?:operation|operation-options|operation-file|operation\\.invoke|function\\.call)\"")]
+    [GeneratedRegex("\"(?:operation|operation-options|operation\\.invoke|function\\.call)\"")]
     private static partial Regex CallsCode();
 
     // ---- the route
@@ -116,7 +116,7 @@ public sealed partial class PartCatalogueRequestShippedTests
     [Fact]
     public void A_save_and_a_submit_have_their_checks()
     {
-        var open = Model["rules"]!.AsArray().Where(r => r!["when"]!.GetValue<string>().StartsWith("(row.status == 'Draft'", StringComparison.Ordinal)).ToList();
+        var open = Model["rules"]!.AsArray().Where(r => r!["when"]!.GetValue<string>().StartsWith("((row.status == 'Draft'", StringComparison.Ordinal)).ToList();
         Assert.Equal(13, open.Count);
         foreach (var slug in new[] { "submit", "resubmit" })
             Assert.True(Flow().Transitions.Single(t => t.Slug == slug).Guards.Count > 15);
@@ -168,8 +168,8 @@ public sealed partial class PartCatalogueRequestShippedTests
     {
         static string? Right(string kind, string key, string page) => (string?)(ShippedDefinitions.ContainerPayload(kind, key)["menu"]!["permission"] ?? ShippedDefinitions.Payload("page", page)["permission"]);
         Assert.Equal("PartCatalogue.Create|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin", Right("model", "part-catalogue.request", "pc-requests"));
-        Assert.All(ShippedDefinitions.ContainerPayload("screen", "core.pc-admin")["sources"]!.AsObject(), s => Assert.Equal("PartCatalogue.Admin", (string?)s.Value!["payload"]!["permission"]));   // the page follows what it shows
-        Assert.StartsWith("PartCatalogue.View|", Right("screen", "core.pc-report", "pc-report"));
+        Assert.All(ShippedDefinitions.ContainerPayload("screen", "part-catalogue.admin")["sources"]!.AsObject(), s => Assert.Equal("PartCatalogue.Admin", (string?)s.Value!["payload"]!["permission"]));   // the page follows what it shows
+        Assert.StartsWith("PartCatalogue.View|", Right("screen", "part-catalogue.report", "pc-report"));
         var set = Module["permissions"]!["part-catalogue-access"]!["payload"]!;
         Assert.Equal(["Admin", "Approve", "Create", "Review", "View"], set["permissions"]!.AsArray().Select(p => p!["name"]!.GetValue<string>()["PartCatalogue.".Length..]).Order());
         List<string> Roles(string permission) => set["grants"]!.AsArray().Single(g => g!["permission"]!.GetValue<string>() == "PartCatalogue." + permission)!["roles"]!.AsArray().Select(r => r!.GetValue<string>()).ToList();
@@ -181,7 +181,7 @@ public sealed partial class PartCatalogueRequestShippedTests
 
     /// <summary>The containers of the module: its models, flow, module and screens.</summary>
     private static List<string> Files() => Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)
-        .Where(f => Path.GetFileName(f) is var name && (name.StartsWith("part-catalogue", StringComparison.Ordinal) || name.StartsWith("core.pc-", StringComparison.Ordinal))).ToList();
+        .Where(f => Path.GetFileName(f).StartsWith("part-catalogue", StringComparison.Ordinal)).ToList();
 
     [Fact]
     public void Every_container_of_the_module_passes_the_checks_of_all_its_parts()
@@ -194,8 +194,7 @@ public sealed partial class PartCatalogueRequestShippedTests
         {
             var envelope = JsonNode.Parse(File.ReadAllText(file))!;
             var errors = DefinitionMembers.ContainerErrors(envelope["kind"]!.GetValue<string>(), envelope["payload"]!.ToJsonString(), kinds, new DefinitionLimits());
-            Assert.NotNull(errors);
-            problems.AddRange(errors!.Select(e => $"{Path.GetFileName(file)} {e.Pointer}: {e.Message}"));
+            problems.AddRange(errors.Select(e => $"{Path.GetFileName(file)} {e.Pointer}: {e.Message}"));
         }
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
@@ -213,9 +212,10 @@ public sealed partial class PartCatalogueRequestShippedTests
     [Fact]
     public void The_request_form_and_the_report_are_workbooks_of_grid_sources()
     {
-        var books = ((JsonObject)Module["sources"]!).Where(s => s.Value!["payload"]!["provider"]?.GetValue<string>() == WorkbookProvider.ProviderKey).ToList();
+        var books = ShippedDefinitions.All("data-source").Where(s => s.Key.StartsWith("pc-", StringComparison.Ordinal)).Select(s => (JsonObject)JsonNode.Parse(s.PayloadJson)!)
+            .Where(s => (string?)s["provider"] == WorkbookProvider.ProviderKey).ToList();
         Assert.Equal(2, books.Count);
-        Assert.All(books, b => Assert.Empty(new WorkbookProvider().ValidateParameters((JsonObject)b.Value!["payload"]!["parameters"]!)));
-        Assert.Contains(books, b => b.Value!["payload"]!["parameters"]!["template"]?.GetValue<string>() == "part-catalogue.request-form.xlsx");
+        Assert.All(books, b => Assert.Empty(new WorkbookProvider().ValidateParameters((JsonObject)b["parameters"]!)));
+        Assert.Contains(books, b => b["parameters"]!["template"]?.GetValue<string>() == "part-catalogue.request-form.xlsx");
     }
 }

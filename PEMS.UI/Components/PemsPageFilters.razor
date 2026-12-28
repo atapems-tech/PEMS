@@ -1,8 +1,10 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("page-filters", Category = "data", Icon = "bi-funnel")]
 @inject IPemsLocale Locale
-@* Batch 5: the filter bar of a report or search page. A GET form: the page gets the values back in its query. Text only; a select is the choices of the definition. *@
-<form method="get" action="@FormAction" role="search" class="@Join("pems-page-filters", "row", "g-2", "align-items-end", "mb-3", Options.Css)" id="@Options.Id" @attributes="Options.Attributes">
+@* Batch 5: the filter bar of a report or search page. A GET form: the page gets the values back in its query. Text only; a select is the choices of the
+    definition. *@
+<form method="get" action="@FormAction" role="search" class="@Join("pems-page-filters", "row", "g-2", "align-items-end", "mb-3", Options.Css)" id="@Options.Id"
+    @attributes="Options.Attributes">
     @foreach (var field in Options.Fields.Where(f => f.Hidden))
     {
         @* SCRUM-845: a value the page keeps (the record id of a details page) when the filters are applied *@
@@ -14,17 +16,19 @@
             <label class="form-label small mb-1" for="@InputId(field)">@Locale.Text(field.Label)</label>
             @if (field.Kind == "select")
             {
-                <select class="form-select form-select-sm" id="@InputId(field)" name="@field.Name" data-pems-select-url="@(OfThisSite(field.SearchUrl) ? field.SearchUrl : null)">
+                <select class="form-select form-select-sm" id="@InputId(field)" name="@field.Name"
+                    data-pems-select-url="@(OfThisSite(field.SearchUrl) ? field.SearchUrl : null)">
                     <option value="">@Locale.Text(field.AllText ?? Options.All)</option>
                     @foreach (var option in field.Options)
                     {
-                        <option value="@option.Value" selected="@(option.Value == field.Value)">@Locale.Text(option.Label)</option>
+                        <option value="@option.Value" selected="@(option.Value == field.Value)">@Locale.Stored(option.Label)</option>
                     }
                 </select>
             }
             else
             {
-                <input class="form-control form-control-sm" id="@InputId(field)" name="@field.Name" type="@(field.Kind == "date" ? "date" : "text")" value="@field.Value" />
+                <input class="form-control form-control-sm" id="@InputId(field)" name="@field.Name" type="@(field.Kind == "date" ? "date" : "text")"
+                    value="@field.Value" />
             }
         </div>
     }
@@ -32,12 +36,14 @@
         <button type="submit" class="btn btn-sm btn-primary">@Locale.Text(Options.Submit)</button>
         @if (OfThisSite(Options.ResetUrl))
         {
-            <a class="btn btn-sm btn-outline-secondary" href="@Options.ResetUrl">@Locale.Text(Options.Reset)</a>
+            <a class="btn btn-sm btn-outline-secondary" href="@Options.ResetUrl">@Locale.Text(Reset)</a>
         }
     </div>
 </form>
 @code {
     [Parameter, EditorRequired] public PageFiltersOptions Options { get; set; } = default!;
+
+    private static readonly TranslatableText Reset = TranslatableText.Of(("en", "Reset"), ("fa", "بازنشانی"));
 
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 

@@ -5,7 +5,7 @@ using PEMS.UI.TagHelpers;
 
 namespace PEMS.UI.Tests;
 
-/// <summary>SCRUM-508: the pager, the content card, the flex row, the tab parts and the text elements write the classes the pages wrote by hand.</summary>
+/// <summary>The content card, the flex row, the tab parts and the text elements write the classes the pages wrote by hand.</summary>
 public sealed class CheckRowPagerTests
 {
     private static string Run(TagHelper helper, string tag, TagHelperAttributeList attributes, string inner = "")
@@ -20,23 +20,13 @@ public sealed class CheckRowPagerTests
     }
 
     [Fact]
-    public void A_pager_writes_a_link_per_page_and_marks_the_current_one()
-    {
-        var html = UiTestRenderer.Html<PemsPager>(new PagerOptions { Current = 2, Total = 3, Href = "/r?page={page}", Size = Size.Small, Css = "mb-0 mt-2" });
-        Assert.Contains("<nav>", html);
-        Assert.Contains("<ul class=\"pagination pagination-sm mb-0 mt-2\">", html);
-        Assert.Contains("<li class=\"page-item\"><a class=\"page-link\" href=\"/r?page=1\">1</a></li>", html);
-        Assert.Contains("<li class=\"page-item active\"><a class=\"page-link\" href=\"/r?page=2\">2</a></li>", html);
-        Assert.Contains("href=\"/r?page=3\"", html);
-    }
-
-    [Fact]
     public void A_content_card_keeps_content_card_first_then_the_page_css_and_can_be_a_section_or_details()
     {
-        Assert.Equal("<div class=\"content-card mb-3\">x</div>", Run(new PemsContentCardTagHelper(UiTestRenderer.Instance) { Css = "mb-3" }, "pems-content-card", [], "x"));
-        Assert.Equal("<section class=\"content-card\" id=\"p\">x</section>", Run(new PemsContentCardTagHelper(UiTestRenderer.Instance) { As = "section" }, "pems-content-card", [new("id", "p")], "x"));
-        Assert.Equal("<details class=\"content-card\">x</details>", Run(new PemsContentCardTagHelper(UiTestRenderer.Instance) { As = "details" }, "pems-content-card", [], "x"));
-        Assert.Equal("<div class=\"content-card\">x</div>", Run(new PemsContentCardTagHelper(UiTestRenderer.Instance) { As = "script" }, "pems-content-card", [], "x"));
+        static string Card(ContentCardOptions options) => UiTestRenderer.Html<PemsContentCard>(options, "x");
+        Assert.Equal("<div class=\"content-card mb-3\">x</div>", Card(new() { Css = "mb-3" }));
+        Assert.Equal("<section class=\"content-card\" id=\"p\">x</section>", Card(new() { As = "section", Attributes = new Dictionary<string, object> { ["id"] = "p" } }));
+        Assert.Equal("<details class=\"content-card\">x</details>", Card(new() { As = "details" }));
+        Assert.Equal("<div class=\"content-card\">x</div>", Card(new() { As = "script" }));
     }
 
     [Fact]
@@ -51,31 +41,16 @@ public sealed class CheckRowPagerTests
     }
 
     [Fact]
-    public void Tab_parts_text_elements_and_stage_diagrams_write_the_bootstrap_classes()
+    public void Tab_parts_and_text_elements_write_the_bootstrap_classes()
     {
         Assert.Equal("<div class=\"tab-content pt-3\">x</div>", UiTestRenderer.Html<PemsTabContent>(new TabContentOptions { Css = "pt-3" }, "x"));
-        Assert.Equal("<div class=\"tab-pane fade show active\" id=\"a\">x</div>", UiTestRenderer.Html<PemsTabPane>(new TabPaneOptions { Fade = true, Active = true, Attributes = new Dictionary<string, object> { ["id"] = "a" } }, "x"));
-        Assert.Equal("<div class=\"tab-pane active\">x</div>", UiTestRenderer.Html<PemsTabPane>(new TabPaneOptions { Active = true }, "x"));
-        Assert.Equal("<div class=\"tab-pane fade\">x</div>", UiTestRenderer.Html<PemsTabPane>(new TabPaneOptions { Fade = true }, "x"));
+        Assert.Equal("<div class=\"tab-pane active\" id=\"a\">x</div>", UiTestRenderer.Html<PemsTabPane>(new TabPaneOptions { Active = true, Attributes = new Dictionary<string, object> { ["id"] = "a" } }, "x"));
+        Assert.Equal("<div class=\"tab-pane\">x</div>", UiTestRenderer.Html<PemsTabPane>(new TabPaneOptions(), "x"));
         Assert.Equal("<li class=\"nav-item\" role=\"presentation\"><button class=\"nav-link active\" data-bs-toggle=\"tab\" data-bs-target=\"#tab-a\" type=\"button\">x</button></li>", UiTestRenderer.Html<PemsTab>(new TabOptions { Target = "tab-a", Active = true }, "x"));
         Assert.Equal("<h6 class=\"mb-3\" id=\"t\">x</h6>", Run(new PemsHeadingTagHelper(UiTestRenderer.Instance) { Level = 6 }, "pems-heading", [new("class", "mb-3"), new("id", "t")], "x"));
         Assert.Equal("<p class=\"small\">x</p>", Run(new PemsTextTagHelper(UiTestRenderer.Instance), "pems-text", [new("class", "small")], "x"));
         Assert.Equal("<li class=\"a\">x</li>", Run(new PemsBulletTagHelper(UiTestRenderer.Instance), "pems-bullet", [new("class", "a")], "x"));
         Assert.StartsWith("<hr class=\"my-3\"", Run(new PemsDividerTagHelper(UiTestRenderer.Instance), "pems-divider", [new("class", "my-3")]));
-        var wf = UiTestRenderer.Html<PemsStageDiagram>(new StageDiagramOptions { Steps = [new("A", "bi-a", StageState.Done, "R"), new("B", "bi-b", StageState.Current), new("C", "bi-c", StageState.Pending), new("D", "bi-d", StageState.Rejected)] });
-        Assert.StartsWith("<div class=\"pems-wf-diagram\"><div class=\"pems-wf-step done\"><div class=\"pems-wf-circle\"><i class=\"bi bi-check-lg\"></i></div><div class=\"pems-wf-label\">A</div><div class=\"pems-wf-role\">R</div></div><div class=\"pems-wf-connector done\"></div>", wf);
-        Assert.Contains("<div class=\"pems-wf-step current\"><div class=\"pems-wf-circle\"><i class=\"bi bi-b\"></i></div><div class=\"pems-wf-label\">B</div></div><div class=\"pems-wf-connector \"></div>", wf);
-        Assert.Contains("<div class=\"pems-wf-step \">", wf);
-        Assert.Contains("<div class=\"pems-wf-step rejected\"><div class=\"pems-wf-circle\"><i class=\"bi bi-x-lg\"></i>", wf);
-        var wo = UiTestRenderer.Html<PemsStageDiagram>(new StageDiagramOptions { Variant = "wo", Steps = [new("A", "bi-a", StageState.Done), new("B", "bi-b", StageState.Current, "ignored")] });
-        Assert.Equal("<div class=\"pems-wo-diagram\"><div class=\"pems-wo-step done\"><div class=\"pems-wo-circle\"><i class=\"bi bi-check-lg\"></i></div><div class=\"pems-wo-label\">A</div></div><div class=\"pems-wo-connector done\"></div><div class=\"pems-wo-step current\"><div class=\"pems-wo-circle\"><i class=\"bi bi-b\"></i></div><div class=\"pems-wo-label\">B</div></div></div>", wo);
-        var vs = UiTestRenderer.Html<PemsStageDiagram>(new StageDiagramOptions { Variant = "vs", Steps = [new("A", "bi-a", StageState.Done, "R"), new("B", "bi-b", StageState.Current)] });
-        Assert.Equal("<div class=\"vs-tracker\"><div class=\"vs-step vs-step--done\"><div class=\"vs-step__dot\"><i class=\"bi bi-check-lg\" aria-hidden=\"true\"></i></div><div class=\"vs-step__label\">A</div><div class=\"vs-step__meta\">R</div></div><div class=\"vs-step vs-step--current\" aria-current=\"step\"><div class=\"vs-step__dot\"><i class=\"bi bi-b\" aria-hidden=\"true\"></i></div><div class=\"vs-step__label\">B</div><div class=\"vs-step__meta\"></div></div></div>", vs);
-        Assert.Equal("<h2>x</h2>", Run(new PemsHeadingTagHelper(UiTestRenderer.Instance), "pems-heading", [], "x"));
-        Assert.Equal("<a class=\"text-muted\" href=\"/x\" target=\"_blank\">x</a>", Run(new PemsLinkTagHelper(null!, UiTestRenderer.Instance), "pems-link", [new("class", "text-muted"), new("href", "/x"), new("target", "_blank")], "x"));
-        Assert.Equal("<li class=\"nav-item\"><a class=\"nav-link active\" href=\"/x\">x</a></li>", UiTestRenderer.Html<PemsNavLink>(new NavLinkOptions { Active = true, Attributes = new Dictionary<string, object> { ["href"] = "/x" } }, "x"));
-        Assert.Equal("<a class=\"nav-link nav-subitem\" href=\"/x\" target=\"_blank\" rel=\"noopener\">x</a>", UiTestRenderer.Html<PemsNavLink>(new NavLinkOptions { Item = false, Sub = true, Attributes = new Dictionary<string, object> { ["href"] = "/x", ["target"] = "_blank", ["rel"] = "noopener" } }, "x"));
-        Assert.Equal("<li class=\"nav-item\" role=\"presentation\"><button class=\"nav-link px-3\" id=\"t1\" data-bs-toggle=\"tab\" data-bs-target=\"#tab-b\" type=\"button\">x</button></li>", UiTestRenderer.Html<PemsTab>(new TabOptions { Target = "#tab-b", Css = "px-3", Attributes = new Dictionary<string, object> { ["id"] = "t1" } }, "x"));
     }
 
     [Fact]

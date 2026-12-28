@@ -2,10 +2,6 @@
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// تگ تجهیز که توسط هوش مصنوعی از روی یک مدرک مهندسی استخراج شده؛ پیش از تایید کاربر
-/// در جدول اصلی EquipmentTag ثبت نمی‌شود.
-/// </summary>
 public class AIExtractedTag
 {
     [Key]
@@ -33,7 +29,6 @@ public class AIExtractedTag
     public Equipment? LinkedEquipment { get; set; }
 
     public int? CreatedTagId { get; set; }
-    public EquipmentTag? CreatedTag { get; set; }
 
     public DateTime CreatedDate { get; set; } = DateTime.Now;
 }

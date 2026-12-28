@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "HelpCategories", "key": "HelpCategoryId" },
-        "same": ["code", "name-fa", "display-order"],
         "columns": { "name": "NameEn", "icon": "IconCssClass" },
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
@@ -26,17 +25,6 @@
       { "slug": "icon", "title": { "fa": "نشانه", "en": "Icon" }, "maxLength": 50 },
       { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب نمایش", "en": "Display order" } }
     ],
-    "access": { "everyone": ["read"], "derived": "none" },
-    "sources": {
-      "help-categories": {
-        "title": { "en": "Help categories", "fa": "دسته‌های راهنما" },
-        "fields": ["name", "display-order"],
-        "where": { "is-active": true },
-        "sort": ["display-order"],
-        "counts": [{ "name": "articleCount", "recordType": "help.article", "parent": "category", "where": { "is-published": true } }],
-        "labels": [{ "name": "label", "template": "{name} ({articleCount})" }],
-        "as": { "value": "id" }
-      }
-    }
+    "access": { "everyone": ["read"], "derived": "none" }
   }
 }

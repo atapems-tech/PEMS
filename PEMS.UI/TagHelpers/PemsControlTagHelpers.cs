@@ -31,7 +31,8 @@ public sealed class PemsInputTagHelper(IHtmlGenerator generator, IPemsComponentR
     /// <summary>The shared size setting: sm, md (default) or lg.</summary>
     [HtmlAttributeName("size")] public string? Size { get; set; }
     [HtmlAttributeName("css")] public string? Css { get; set; }
-    /// <summary>The state attributes a page decides with a condition (<c>checked="@x"</c>): written as the attribute when true, left out when false (a plain bool attribute value would print checked="False").</summary>
+    /// <summary>The state attributes a page decides with a condition (<c>checked="@x"</c>): written as the attribute when true, left out when false (a
+    /// plain bool attribute value would print checked="False").</summary>
     [HtmlAttributeName("checked")] public bool Checked { get; set; }
     [HtmlAttributeName("disabled")] public bool Disabled { get; set; }
     [HtmlAttributeName("readonly")] public bool ReadOnly { get; set; }
@@ -46,6 +47,7 @@ public sealed class PemsInputTagHelper(IHtmlGenerator generator, IPemsComponentR
         if (ReadOnly) output.Attributes.SetAttribute("readonly", "readonly");
         if (Required) output.Attributes.SetAttribute("required", "required");
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsInput>(renderer, output, new InputOptions { Kind = Kind, Size = ComponentSize.Parse(Size), Css = ListRender.Fold(Css, css), Attributes = attrs });
+        await ListRender.Replace<PemsInput>(renderer, output, new InputOptions { Kind = Kind, Size = ComponentSize.Parse(Size),
+            Css = ListRender.Fold(Css, css), Attributes = attrs });
     }
 }

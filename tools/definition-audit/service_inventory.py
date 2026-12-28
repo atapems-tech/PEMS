@@ -9,7 +9,7 @@
 
 A family is the first segment of a definition key (`meeting-create` -> `meeting`); `--family x` also takes `xs`.
 For every family it lists:
-  - the definitions and the ones that call a hand-written operation (provider operation / operation-options / operation-file,
+  - the definitions and the ones that call a hand-written operation (provider operation / operation-options,
     handler operation.invoke, a form `load`, an entity action `validate`, an action step): the G1 count;
   - the operations they call: model, action, the interface or class that carries the [PemsOperation] attribute, the classes that
     implement that interface, and the DbSets those classes touch;
@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFS = "PEMS.Persistence/Definitions/System/"
-OP_PROVIDERS = {"operation", "operation-options", "operation-file"}
+OP_PROVIDERS = {"operation", "operation-options"}
 NAME = re.compile(r"[A-Za-z_]\w*")   # an operation model or action name (a binding such as "field:model" is not one)
 
 # The Robust DEC sweep batches (coordination note 2026-12-03); a family not listed here is reported under "other".

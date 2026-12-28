@@ -1,0 +1,249 @@
+using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
+using PEMS.UI.Abstractions;
+using Lines = PEMS.Application.Definitions.ModelFieldLines;
+
+namespace PEMS.Web.Definitions;
+
+/// <summary>The form of a model and the actions that save, switch, delete and export its rows.</summary>
+public static partial class ModelDefaults
+{
+    /// <summary>The input of a field in the derived form of the model <paramref name="model"/> (<c>m.x</c>; it names the derived options of a lookup to a
+    /// platform entity).</summary>
+    public static JsonObject? FormField(ModelFieldInfo f, string? model = null)
+    {
+        if (f.Type is "status") return null;
+        var field = new JsonObject { ["name"] = f.Slug, ["label"] = f.Label.DeepClone() };
+        FieldKind(field, f, model);
+        // a numbered field is given on save; A file is required by its upload on create only
+        if (f.Required && !f.ByEngine && f.Numbering is null && f.Type != RecordFiles.FileType) field["required"] = true;
+        if (f.Min is { } min) field["min"] = min;
+        if (f.Max is { } max) field["max"] = max;
+        if (f.Help is { } help) field["helpText"] = help.DeepClone();
+        else if (f.Numbering is not null) field["helpText"] = EngineJson("model.givenOnSave");
+        if (f.Default is { } d) field["default"] = d;
+        // A formula is the engine's, shown read-only; the field roles hide the field from who may not read it and lock it for who may not write it (the record
+        // engine refuses either way)
+        if (f.ByEngine || f.Numbering is not null) field["readOnly"] = true;   // a rollup too; A numbered field, given on save
+        if (f.ReadRoles is { Count: > 0 } read) field["visible"] = AnyRole(read);
+        if (!f.ByEngine && f.Numbering is null && (f.WriteRoles ?? f.ReadRoles) is { Count: > 0 } write) field["readOnlyWhen"] = "not (" + AnyRole(write) + ")";
+        return field;
+    }
+
+    private static void FieldKind(JsonObject field, ModelFieldInfo f, string? model)
+    {
+        switch (f.Type)
+        {
+            case RecordFiles.FileType:
+                // the file is stored by the save (file.upload with the field's profile and limit) and the field takes its key; an edit without a file keeps it
+                field["kind"] = "file";
+                break;
+            case ModelReferences.Type:
+                // the owner comes with the address (?owner=m.x/5 fills the field of the same name) or the loaded row; the save checks that the user may edit it
+                field["kind"] = "text";
+                field["hidden"] = true;
+                field["maxLength"] = ModelReferences.MaxLength;
+                break;
+            case "text" when f.Choices.Count > 0 && !RecordHtml.IsHtml(f.Format):   // the choices are offered, another text a row holds stays
+            case "choice":
+                field["kind"] = "select";
+                if (Lines.OptionsOf(f.List) is { } listed) field["optionsFrom"] = listed; else field["options"] = ChoiceOptions(f);
+                break;
+            case "text":
+                TextKind(field, f);
+                break;
+            case "decimal":
+                field["kind"] = "number";
+                field["step"] = f.Scale <= 0 ? "1" : "0." + new string('0', Math.Min(f.Scale, 10) - 1) + "1";
+                break;
+            case "number" or "date" or "datetime":
+                field["kind"] = Lines.InputType(f.Type);
+                break;
+            case "bool": field["kind"] = "switch"; break;
+            case "lookup":
+                LookupKind(field, f, model);
+                break;
+            default:   // user
+                field["kind"] = "text";
+                field["maxLength"] = 256;
+                break;
+        }
+    }
+
+    private static void TextKind(JsonObject field, ModelFieldInfo f)
+    {
+        if (RecordHtml.IsHtml(f.Format))
+        {
+            field["kind"] = "richText";
+            return;
+        }
+        field["kind"] = f.Multiline ? "textArea" : "text";   // a multiline text with a size is a text area too (a note of 1000 characters)
+        int? maxLength = f.MaxLength ?? (f.Multiline ? null : 200);   // the size of the column (nvarchar(200) when none is given)
+        if (maxLength is { } n) field["maxLength"] = n;
+    }
+
+    private static void LookupKind(JsonObject field, ModelFieldInfo f, string? model)
+    {
+        field["kind"] = "select";
+        // a lookup with a label of its own has its own options, m.x.<field>.options (TargetOptions)
+        field["optionsFrom"] = f.TargetLabel is not null ? model + "." + f.Slug + "." + OptionsSuffix : f.Target + "." + OptionsSuffix;
+        // a cascading lookup reloads its choices when its first own field changes (FormEngine dependsOn); the save rule checks every entry
+        if (f.Filter is { Count: > 0 } filter)
+        {
+            var (targetField, own) = filter.First();
+            field["dependsOn"] = own;
+            field["dependsSource"] = f.Target + "." + OptionsGridSuffix;
+            field["dependsArg"] = targetField;
+        }
+        // The model's own tree lookup picks its parent in the tree picker, one level at a time from m.x.tree-nodes (the options still label the chosen value)
+        else if (f.Tree && model is not null && f.Target == model)
+            field["tree"] = new JsonObject { ["source"] = "/d/" + model + "." + TreeNodesSuffix };
+    }
+
+    /// <summary>The options of a field with choices, in the model's order (value what the field holds, label the choice's title in fa and en).</summary>
+    public static JsonArray ChoiceOptions(ModelFieldInfo f)
+        => new(f.Choices.Select(c => (JsonNode?)new JsonObject { ["value"] = c.Value, ["label"] = c.Label.DeepClone() }).ToArray());
+
+    /// <summary>The option source <c>m.x.f.options</c> of a field with choices, or of the status (<see cref="Listed"/>). It holds titles only, no row of the
+    /// model, so it has no permission of its own; null without choices.</summary>
+    public static JsonObject? ListedOptions(ModelFieldInfo f, ModelFlow? flow)
+        => Listed(f, flow) is { Count: > 0 } items ? new JsonObject { ["kind"] = "static", ["items"] = items } : null;
+
+    /// <summary>What a field may hold, as options: the live statuses of the <paramref name="flow"/> of a status field, else its choices.</summary>
+    public static JsonArray Listed(ModelFieldInfo f, ModelFlow? flow)
+        => f.Type != "status" ? ChoiceOptions(f)
+            : new((flow?.Statuses ?? []).Where(s => !s.Retired)
+                .Select(s => (JsonNode?)new JsonObject { ["value"] = s.Slug, ["label"] = T(s.Title("en"), s.Title("fa")) }).ToArray());
+
+    /// <summary>Each field of a written form that names a choice field of <paramref name="model"/> and lists no options of its own lists the model's choices,
+    /// so a choice added to the model is offered by every form at once (a value a row already holds stays chosen: the select keeps it).</summary>
+    public static void FillChoices(ModelInfo model, JsonObject form)
+    {
+        foreach (var field in (form["fields"] as JsonArray ?? []).OfType<JsonObject>())
+            if (model.Field(Str(field["name"])) is { Type: "choice" } f && field["options"] is null && field["optionsFrom"] is null)
+                field["options"] = ChoiceOptions(f);
+    }
+
+    /// <summary>The condition "the user has one of <paramref name="roles"/>" in the expression language, each role a quoted text.</summary>
+    public static string AnyRole(IEnumerable<string> roles)
+        => string.Join(" or ", roles.Select(r => "'" + r.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("'", "\\'", StringComparison.Ordinal)
+            + "' in user.roles"));
+
+    public static JsonObject Form(ModelInfo model, ScreenArrangement? arrangement = null, string? id = null)
+    {
+        arrangement ??= ScreenArrangement.None;
+        var fields = new JsonArray(arrangement.Pick(model).Select(f => FormField(f, model.Key)).OfType<JsonObject>().Select(f => (JsonNode?)f).ToArray());
+        var shown = fields.OfType<JsonObject>().Select(f => Str(f["name"])).ToHashSet(StringComparer.Ordinal);
+        // a cascading lookup whose own field the arrangement leaves out keeps its full list (the save rule still checks it)
+        foreach (var cascading in fields.OfType<JsonObject>().Where(c => c["dependsOn"] is not null && !shown.Contains(Str(c["dependsOn"]))))
+        {
+            cascading.Remove("dependsOn"); cascading.Remove("dependsSource"); cascading.Remove("dependsArg");
+        }
+        // the screen's titles of the two modes
+        var newTitle = arrangement.Titles?["create"] as JsonObject ?? EngineJson("model.new", Msg(Lang(model.Title, "en"), Lang(model.Title, "fa")));
+        var editTitle = arrangement.Titles?["edit"] as JsonObject ?? EngineJson("model.edit", Msg(Lang(model.Title, "en"), Lang(model.Title, "fa")));
+        var form = new JsonObject
+        {
+            ["id"] = id ?? model.Key,
+            ["title"] = newTitle.DeepClone(),
+            ["permission"] = model.SavePermission,
+            ["actionKey"] = model.Key + ".save",
+            ["columns"] = arrangement.Columns ?? 2,
+            ["warnOnLeave"] = true,
+            ["cancelUrl"] = model.Address,
+            ["fields"] = fields,
+            ["modes"] = new JsonObject
+            {
+                [FormModes.Create] = new JsonObject { ["title"] = newTitle.DeepClone() },
+                [FormModes.Edit] = new JsonObject { ["title"] = editTitle.DeepClone() },
+            },
+        };
+        if (arrangement.OpenIn is { } openIn) form["openIn"] = openIn;   // where the form opens
+        if (Sections(arrangement.Sections, shown) is { Count: > 0 } sections) form["sections"] = sections;
+        arrangement.TurnOffModes(form);   // a mode the form screen leaves out is not offered (its address is not found)
+        return form;
+    }
+
+    private static JsonArray? Sections(JsonArray? sections, IReadOnlySet<string?> shown)
+    {
+        if (sections is null) return null;
+        var result = new JsonArray();
+        foreach (var s in sections.OfType<JsonObject>())
+        {
+            var names = (s["fields"] as JsonArray ?? []).Select(Str).Where(n => n is not null && shown.Contains(n)).Select(n => (JsonNode?)n).ToArray();
+            if (names.Length == 0 || Str(s["slug"]) is not { } key) continue;
+            result.Add(new JsonObject { ["key"] = key, ["title"] = s["title"] is JsonObject t ? t.DeepClone()
+                : T(key, key), ["fields"] = new JsonArray(names) });
+        }
+        return result;
+    }
+
+    /// <summary>A field the derived save may write: one a form can write (not a status or a file) and not the engine's (a formula or a rollup).</summary>
+    public static bool Saved(ModelFieldInfo f) => FormField(f) is not null && !f.ByEngine;
+
+    /// <summary>The save action <c>m.x.save</c> of a model with no form screen: every field a form can write, in both modes; then to the record.</summary>
+    public static JsonObject SaveAction(ModelInfo model) => SaveAction(model, null)!;
+
+    /// <summary>The save action <c>m.x.save</c> (<c>record.save</c>: update with an id, else create); then to the record.</summary>
+    public static JsonObject? SaveAction(ModelInfo model, SaveExposure? exposure)
+    {
+        static JsonObject Map(IEnumerable<ModelFieldInfo> fields)
+        {
+            var map = new JsonObject();
+            foreach (var f in fields.Where(Saved)) map[f.Slug] = f.Slug;
+            return map;
+        }
+        var parameters = new JsonObject { ["recordType"] = model.Key };
+        if (exposure is null) parameters["map"] = Map(model.Fields);
+        else
+        {
+            if (exposure.Create is null && exposure.Edit is null) return null;
+            var create = exposure.Create?.Select(model.Field).OfType<ModelFieldInfo>().ToList();
+            var edit = exposure.Edit?.Select(model.Field).OfType<ModelFieldInfo>().ToList();
+            // both modes' fields (an edit form loads them)
+            parameters["map"] = Map(model.Fields.Where(f => create?.Contains(f) == true || edit?.Contains(f) == true));
+            parameters["create"] = create is null ? (JsonNode)false : new JsonObject { ["map"] = Map(create) };
+            parameters["update"] = edit is null ? (JsonNode)false : new JsonObject { ["map"] = Map(edit) };
+        }
+        var action = Handler(model, "record.save", model.SavePermission, parameters);   // the handler checks create or edit per row
+        action["success"] = EngineJson("model.saved", Msg(Lang(model.Title, "en"), Lang(model.Title, "fa")));
+        action["redirect"] = exposure?.AfterSave == "list" ? model.Address : model.Address + "/{id}";
+        return action;
+    }
+
+    /// <summary>The active switch <c>m.x.toggle</c> of one row: <c>record.toggle</c> flips the system column is-active, under the model's edit right (m.x.edit
+    /// with split rights, else m.x.write) and the row access, with the same stamps and rollups as any change of the row (RecordWrites writes no history for a
+    /// change; the flow history is the status moves').</summary>
+    public static JsonObject ToggleAction(ModelInfo model)
+    {
+        var action = Handler(model, "record.toggle", model.EditPermission);
+        action["success"] = EngineJson("success.toggle");
+        action["redirect"] = model.Address;
+        return action;
+    }
+
+    /// <summary>The delete action <c>m.x.delete</c> of one row (refused while another row points to it).</summary>
+    public static JsonObject DeleteAction(ModelInfo model)
+    {
+        var action = Handler(model, "record.delete", model.DeletePermission);   // its own permission
+        action["success"] = EngineJson("success.delete");
+        return action;
+    }
+
+    /// <summary>The export action <c>m.x.export</c>: the rows of the grid <c>m.x</c> (with the search, sort and filters posted) as an Excel file with the field
+    /// labels as headers.</summary>
+    public static JsonObject ExportAction(ModelInfo model)
+    {
+        var columns = new JsonArray();
+        foreach (var f in model.Fields.Where(f => !f.Multiline))
+            columns.Add(new JsonObject { ["field"] = HasLabel(f) ? LabelColumn(f.Slug) : f.Slug, ["header"] = f.Label.DeepClone() });
+        return Handler(model, "file.export", model.ReadPermission, new JsonObject
+        {
+            ["dataSource"] = model.Key,
+            ["format"] = "xlsx",
+            ["fileName"] = model.Module + "-" + model.Slug,
+            ["title"] = model.Title.DeepClone(),
+            ["columns"] = columns,
+        });
+    }
+}

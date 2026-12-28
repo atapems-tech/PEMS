@@ -29,7 +29,7 @@ public class CommandPaletteAccessTests
     [Fact]
     public void Layout_LoadsThePaletteFromPemsUi_WithTextsFromResources()
     {
-        var layout = File.ReadAllText(RepoFile("PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
+        var layout = StyleSheets.Layout;
         Assert.Contains("~/_content/PEMS.UI/pems-command-palette.js", layout);
         Assert.Contains("~/_content/PEMS.UI/pems-command-palette.css", layout);
         Assert.Contains("data-pems-command-palette-trigger", layout);
@@ -72,7 +72,7 @@ public class CommandPaletteAccessTests
     private static GlobalSearchResultItemDto Item(string label, string? url, int score = 50) =>
         new() { Label = label, Url = url, Score = score };
 
-    private static FakeCurrentUserContext User(params string[] roles) =>
+    private static FakeCurrentUserService User(params string[] roles) =>
         new() { UserId = 7, EmployeeId = 7, Roles = roles.ToList() };
 
     [Fact]
@@ -114,7 +114,7 @@ public class CommandPaletteAccessTests
     public async Task AnonymousUser_GetsNothing_EvenForAnyUserRules()
     {
         var p = new SpyProvider("Equipment", SearchAccessRule.AnyUser(), Item("P-101", "/Equipment/Details/1"));
-        var service = new GlobalSearchService(new[] { p }, new FakePermissionService(), new FakeCurrentUserContext());
+        var service = new GlobalSearchService(new[] { p }, new FakePermissionService(), new FakeCurrentUserService());
 
         Assert.Empty(await service.SearchEverywhereAsync("P-101"));
         Assert.Equal(0, p.Calls);
@@ -193,7 +193,7 @@ public class CommandPaletteAccessTests
     {
         var types = new SpyTypes(new TypedSearch("Vendor", "Vendors", null, true));
 
-        Assert.Empty(await new GlobalSearchService([], new FakePermissionService(), new FakeCurrentUserContext(), typed: types).SearchEverywhereAsync("ab"));
+        Assert.Empty(await new GlobalSearchService([], new FakePermissionService(), new FakeCurrentUserService(), typed: types).SearchEverywhereAsync("ab"));
         Assert.Empty(types.Asked);
     }
 

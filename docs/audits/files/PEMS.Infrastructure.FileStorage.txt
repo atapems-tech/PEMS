@@ -1,7 +1,8 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
-PEMS.Infrastructure/FileStorage/CommandLineMalwareScanner.cs | clean | 5f79ca6459 |  | 
-PEMS.Infrastructure/FileStorage/CredentialProtector.cs | clean | b35b152af4 |  | 
-PEMS.Infrastructure/FileStorage/FileSystemStorageProviderClient.cs | clean | 3b73fbd848 |  | 
-PEMS.Infrastructure/FileStorage/FtpStorageProviderClient.cs | clean | 2279d66e73 |  | 
-PEMS.Infrastructure/FileStorage/LocalFileStorageProvider.cs | clean | bf5a7a5081 |  | 
-PEMS.Infrastructure/FileStorage/SftpStorageProviderClient.cs | clean | 752adfecdc |  | 
+PEMS.Infrastructure/FileStorage/CommandLineMalwareScanner.cs | clean | 71467239bd |  | 
+PEMS.Infrastructure/FileStorage/CredentialProtector.cs | clean | 6c4b23435a |  | 
+PEMS.Infrastructure/FileStorage/FileSystemStorageProviderClient.cs | clean | 3d679848f0 |  | 
+PEMS.Infrastructure/FileStorage/FtpStorageProviderClient.cs | clean | 25b1a9da5c |  | 
+PEMS.Infrastructure/FileStorage/LocalFileStorageProvider.cs | clean | bbb30fad7d |  | 
+PEMS.Infrastructure/FileStorage/SftpStorageProviderClient.cs | clean | 72e8b2c465 |  | 
+PEMS.Infrastructure/FileStorage/StorageConnectionTest.cs | clean | 07a20f401f |  | 

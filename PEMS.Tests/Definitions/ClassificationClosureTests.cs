@@ -21,7 +21,7 @@ public sealed class ClassificationClosureTests
     // the generic hosts, auth and infrastructure controllers of tools/definition-audit/audit.py (HOSTS): code by decision
     private static readonly HashSet<string> HostControllers = new(StringComparer.Ordinal)
     {
-        "FormHost", "PageHost", "DataHost", "Culture", "Theme", "NavigationBadge", "Files", "WebAuthn", "RecoveryCodes", "BreakGlass", "AccountRecovery", "Account", "ComingSoon", "SearchApi",
+        "FormHost", "PageHost", "DataHost", "Culture", "Theme", "NavigationBadge", "Files", "WebAuthn", "RecoveryCodes", "BreakGlass", "AccountRecovery", "Account", "SearchApi",
     };
 
     private static string TablePath => Path.Combine(SupportedReleases.RepoRoot(), "plan", "sheets", "classification.json");
@@ -30,7 +30,7 @@ public sealed class ClassificationClosureTests
 
     private static List<Found> Discover()
     {
-        var web = typeof(PEMS.Web.Definitions.RouteTable).Assembly;
+        var web = typeof(PEMS.Web.Definitions.PageRenderer).Assembly;
         var found = new List<Found>();
         foreach (var t in web.GetTypes().Where(t => t is { IsAbstract: false, IsClass: true } && !t.IsNested))
         {

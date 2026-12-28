@@ -10,35 +10,46 @@ public sealed class RuleSetAndChangesTests
     private const string Payload = """
         { "titleField": "title",
           "fields": [
-            { "name": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
-            { "name": "due", "type": "date", "title": { "fa": "سررسید", "en": "Due" } },
-            { "name": "hours", "type": "decimal", "title": { "fa": "ساعت", "en": "Hours" } } ],
+            { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
+            { "slug": "due", "type": "date", "title": { "fa": "سررسید", "en": "Due" } },
+            { "slug": "hours", "type": "decimal", "title": { "fa": "ساعت", "en": "Hours" } } ],
           "rules": [
             { "set": "content", "when": "isEmpty(values.title)", "message": { "fa": "عنوان لازم است.", "en": "A title is needed." } },
             { "when": "values.hours < 0", "message": { "fa": "منفی", "en": "Negative." } },
             { "on": "delete", "when": "values.hours > 0", "message": { "fa": "ساعت دارد", "en": "Has hours." } } ] }
         """;
 
-    private static readonly RecordType Type = RecordTypeKind.Parse("shop-order", Payload);
+    private static readonly RecordType Type = ModelRecords.Parse("shop", "order", Payload);
 
     [Fact]
     public void A_write_asks_the_rules_without_a_set_first_and_a_set_only_when_it_names_it()
     {
-        Assert.Empty(new RecordTypeKind().Validate(Payload, new DefinitionLimits()));
-        Assert.Equal(new string?[] { null }, RecordRules.Asked(Type.Rules, null, deleting: false)!.Select(r => r.Set));
-        Assert.Equal(new[] { null, "content" }, RecordRules.Asked(Type.Rules, "content", deleting: false)!.Select(r => r.Set));
-        Assert.Equal("values.hours > 0", Assert.Single(RecordRules.Asked(Type.Rules, null, deleting: true)!).When);
+        Assert.Empty(new ModelDefinitionKind().Validate(Payload, new DefinitionLimits()));
+        Assert.Equal(new string?[] { null }, RecordRules.Asked(Type, null, deleting: false)!.Select(r => r.Set));
+        Assert.Equal(new[] { null, "content" }, RecordRules.Asked(Type, "content", deleting: false)!.Select(r => r.Set));
+        Assert.Equal("values.hours > 0", Assert.Single(RecordRules.Asked(Type, null, deleting: true)!).When);
     }
 
     [Fact]
     public void A_set_no_rule_has_is_never_a_write_without_its_checks()
-        => Assert.Null(RecordRules.Asked(Type.Rules, "contents", deleting: false));
+        => Assert.Null(RecordRules.Asked(Type, "contents", deleting: false));
+
+    [Fact]
+    public void A_unique_rule_of_a_set_is_asked_only_by_a_write_that_names_it()
+    {
+        var json = Payload.Insert(Payload.LastIndexOf('}'), """, "unique": [ { "fields": ["title"] }, { "fields": ["due"], "set": "form" } ]""");
+        Assert.Empty(new ModelDefinitionKind().Validate(json, new DefinitionLimits()));
+        var type = ModelRecords.Parse("shop", "order", json);
+        Assert.Equal(new string?[] { null }, RecordRules.Asked(type, "form", deleting: false)!.Select(r => r.Set));   // a set of unique rules alone is a set
+        Assert.Equal("title", (string?)Assert.Single(type.AlwaysUnique)["fields"]![0]);
+        Assert.Contains(new ModelDefinitionKind().Validate(json.Replace("\"form\"", "\"The form\""), new DefinitionLimits()), e => e.Pointer == "/unique/1/set");
+    }
 
     [Theory]
     [InlineData("\"set\": \"Content rules\"")]
     [InlineData("\"set\": \"content\", \"on\": \"delete\"")]
     public void A_set_name_is_a_slug_and_a_delete_rule_has_none(string set)
-        => Assert.Contains(new RecordTypeKind().Validate(Payload.Replace("\"set\": \"content\"", set), new DefinitionLimits()), e => e.Pointer.EndsWith("/set", StringComparison.Ordinal));
+        => Assert.Contains(new ModelDefinitionKind().Validate(Payload.Replace("\"set\": \"content\"", set), new DefinitionLimits()), e => e.Pointer.EndsWith("/set", StringComparison.Ordinal));
 
     private static readonly JsonObject Changes = (JsonObject)JsonNode.Parse("""{ "changes": { "empty": "null", "fields": { "title": "Title", "due": "DueDate", "hours": "Hours" } } }""")!;
 
@@ -69,7 +80,7 @@ public sealed class RuleSetAndChangesTests
     [InlineData("5001", false)]
     public void An_update_of_many_rows_may_raise_its_cap_to_five_thousand(string rows, bool valid)
     {
-        var parameters = (JsonObject)JsonNode.Parse($$"""{ "recordType": "shop-order", "maxRows": {{rows}}, "where": { "title": "x" }, "set": { "title": "'y'" } }""")!;
+        var parameters = (JsonObject)JsonNode.Parse($$"""{ "recordType": "shop.order", "maxRows": {{rows}}, "where": { "title": "x" }, "set": { "title": "'y'" } }""")!;
         Assert.Equal(valid, new RecordUpdateWhereAction(null!).ValidateParameters(parameters).All(e => e.Pointer != "/maxRows"));
     }
 

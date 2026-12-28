@@ -10,6 +10,7 @@
   },
   "payload": {
     "flow": { "slug": "ncr", "model": "ncr" },
+    "shared": { "disposition": [{ "kind": "set-field", "field": "dispositioned-by", "value": "employee" }, { "kind": "set-field", "field": "dispositioned-date", "value": "now" }] },
     "statuses": [
       { "slug": "open", "title": { "fa": "باز", "en": "Open" }, "initial": true },
       { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید QA", "en": "Pending QA approval" } },
@@ -25,7 +26,7 @@
         "gate": "disposition",
         "condition": "record.severity != 'critical'",
         "inbox": false,
-        "effects": [{ "kind": "set-field", "field": "dispositioned-by", "value": "employee" }, { "kind": "set-field", "field": "dispositioned-date", "value": "now" }]
+        "effects": { "use": "disposition" }
       },
       {
         "slug": "disposition-critical",
@@ -35,7 +36,7 @@
         "gate": "disposition",
         "condition": "record.severity == 'critical'",
         "inbox": false,
-        "effects": [{ "kind": "set-field", "field": "dispositioned-by", "value": "employee" }, { "kind": "set-field", "field": "dispositioned-date", "value": "now" }]
+        "effects": { "use": "disposition" }
       },
       { "slug": "approve", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["pending-approval"], "to": "dispositioned", "roles": ["SystemAdmin", "QAManager"] },
       {

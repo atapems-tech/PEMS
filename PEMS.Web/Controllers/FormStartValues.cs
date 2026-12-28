@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using PEMS.Application.Definitions;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
@@ -20,7 +21,7 @@ internal sealed class FormStartValues(HttpContext http, FormDefinition form, For
     {
         var status = await SavedAsync(id, ct);
         if (status != DataStatus.Ok) return status;
-        await FromAddressAsync(ct);
+        FromAddress();
         foreach (var f in form.Fields)
             if (!string.IsNullOrEmpty(f.Default) && _values.TryGetValue(f.Name, out var current) && string.IsNullOrEmpty(current)) _values[f.Name] = f.Default;
         return DataStatus.Ok;
@@ -42,14 +43,16 @@ internal sealed class FormStartValues(HttpContext http, FormDefinition form, For
 
     private async Task<DataStatus> FromRecordAsync(string id, CancellationToken ct)
     {
+        // a form that makes a new record beside the one of the address (the visual of an article) has nothing to read
+        if (http.Request.Query[FormModes.Parameter] == FormModes.Create) return DataStatus.Ok;
         if (form.ActionKey is null || records is null) return DataStatus.NotFound;
-        if (await records.LoadAsync(await actions.ParametersAsync(form.ActionKey, "core", ct), id, context.Roles, ct) is not { } saved)
-            return DataStatus.NotFound;
+        var action = await actions.ParametersAsync(form.ActionKey, "core", ct);
+        if (!FormLoader.NamesRecord(action)) return DataStatus.Ok;
+        if (await records.LoadAsync(action, id, context.Roles, ct) is not { } saved) return DataStatus.NotFound;
         foreach (var (name, value) in saved) if (_values.ContainsKey(name)) _values[name] = value;
         return DataStatus.Ok;
     }
 
-    /// <summary>The first row of a grid data source (with its permission and the user's row rights) fills the fields of the same name.</summary>
     private async Task<DataStatus> FromSourceAsync(string source, IReadOnlyDictionary<string, string>? args, Dictionary<string, string?> given,
         CancellationToken ct)
     {
@@ -63,7 +66,6 @@ internal sealed class FormStartValues(HttpContext http, FormDefinition form, For
         return given.GetValueOrDefault("id") is not null || args?.Values.Any(Named) == true ? DataStatus.NotFound : DataStatus.Ok;
     }
 
-    /// <summary>The first row of a read operation fills the fields of the same name.</summary>
     private async Task<DataStatus> FromOperationAsync(OperationReader operations, FormLoad load, Dictionary<string, string?> given,
         bool named, CancellationToken ct)
     {
@@ -84,14 +86,10 @@ internal sealed class FormStartValues(HttpContext http, FormDefinition form, For
             if (_values.ContainsKey(name)) _values[name] = Shown(value, form.Fields.First(f => f.Name == name).Kind);
     }
 
-    /// <summary>A link may fill a field in advance, also by the name the field had before its model was converted.</summary>
-    private async Task FromAddressAsync(CancellationToken ct)
+    /// <summary>A link may fill a field in advance.</summary>
+    private void FromAddress()
     {
-        var query = http.Request.Query;
-        foreach (var (name, value) in query) if (_values.ContainsKey(name)) _values[name] = value.ToString();
-        if (records is null || form.ActionKey is not { } action || query.All(q => _values.ContainsKey(q.Key))) return;
-        foreach (var (name, old) in await records.OldNamesAsync(await actions.ParametersAsync(action, "core", ct), ct))
-            if (_values.ContainsKey(name) && !query.ContainsKey(name) && query.TryGetValue(old, out var given)) _values[name] = given.ToString();
+        foreach (var (name, value) in http.Request.Query) if (_values.ContainsKey(name)) _values[name] = value.ToString();
     }
 
     /// <summary>A loaded value as the text of a field: a date field takes the date only; a text field keeps the time of a date and time.</summary>

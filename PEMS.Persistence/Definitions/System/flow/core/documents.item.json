@@ -10,6 +10,63 @@
   },
   "payload": {
     "flow": { "slug": "item", "model": "item", "start": "given" },
+    "shared": {
+      "client-answer": {
+        "kind": "update-records",
+        "model": "documents.revision",
+        "match": { "document": "id" },
+        "first": { "order": "created-at", "desc": true },
+        "set": {
+          "client-review-status": "posted.clientStatus",
+          "client-review-comment": "posted.clientComment",
+          "client-review-date": "now()",
+          "client-review-letter": "param:letter"
+        }
+      },
+      "discipline-answer": [
+        {
+          "kind": "update-records",
+          "model": "documents.idc-referral",
+          "match": { "document": "id", "discipline": "param:discipline" },
+          "set": {
+            "status": "if(posted.decision == 'approve', 'Approve', posted.decision == 'comment', 'Comment', 'Reject')",
+            "comment": "step.comment",
+            "responded-by": "user.employee",
+            "responded-date": "now()"
+          }
+        }
+      ],
+      "rejection-letter": {
+        "letter-type": "'Internal'",
+        "letter-number": "'REJ-' + record['document-no'] + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8))",
+        "subject": "fillTokens(step.texts.subject, 'number', record['document-no'])",
+        "body": "given(step.comment, step.texts.none)",
+        "priority": "'High'",
+        "state": "'sent'",
+        "letter-date": "now()",
+        "project": "record.project",
+        "discipline": "record.discipline",
+        "registered-by": "user.id"
+      },
+      "next-revision": [
+        { "kind": "set-field", "field": "checked-by" },
+        { "kind": "set-field", "field": "checked-date" },
+        { "kind": "set-field", "field": "checked-by-name" },
+        { "kind": "set-field", "field": "approved-by" },
+        { "kind": "set-field", "field": "approved-date" },
+        { "kind": "set-field", "field": "approved-by-name" },
+        {
+          "kind": "create-record",
+          "model": "correspondence.letter",
+          "field": "related-document",
+          "texts": {
+            "subject": { "fa": "رد مدرک {{number}} در مرحله‌ی اصلاح و ارسال مجدد", "en": "Rejection of the document {{number}} at the stage Revise & Resubmit" },
+            "none": { "fa": "بدون توضیح ثبت‌شده.", "en": "No comment was given." }
+          },
+          "values": { "use": "rejection-letter" }
+        }
+      ]
+    },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
@@ -35,7 +92,7 @@
       { "slug": "approved", "title": { "fa": "تاییدشده", "en": "Approved" } },
       { "slug": "issued", "title": { "fa": "صادرشده", "en": "Issued" } },
       { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" } },
-      { "slug": "revise", "title": { "fa": "اصلاح و ارسال مجدد", "en": "Revise & Resubmit" } },
+      { "slug": "revise", "title": { "fa": "اصلاح و ارسال مجدد", "en": "Revise & resubmit" } },
       { "slug": "client-approved", "title": { "fa": "تایید کارفرما", "en": "Client Approved" }, "final": true },
       { "slug": "archived", "title": { "fa": "بایگانی‌شده", "en": "Archived" }, "final": true },
       { "slug": "superseded", "title": { "fa": "منسوخ‌شده", "en": "Superseded" }, "final": true }
@@ -54,43 +111,13 @@
           { "kind": "set-field", "field": "checked-by-name", "value": "param:actorName" }
         ]
       },
-      {
-        "slug": "idc-approve",
-        "title": { "fa": "پاسخ IDC", "en": "IDC answer" },
-        "from": ["idc-review"],
-        "to": "checked",
-        "effects": [
-          {
-            "kind": "update-records",
-            "model": "documents.idc-referral",
-            "match": { "document": "id", "discipline": "param:discipline" },
-            "set": {
-              "status": "posted.decision == 'approve' ? 'Approve' : posted.decision == 'comment' ? 'Comment' : 'Reject'",
-              "comment": "step.comment",
-              "responded-by": "user.employee",
-              "responded-date": "now()"
-            }
-          }
-        ]
-      },
+      { "slug": "idc-approve", "title": { "fa": "پاسخ IDC", "en": "IDC answer" }, "from": ["idc-review"], "to": "checked", "effects": [{ "use": "discipline-answer" }] },
       {
         "slug": "idc-reject",
         "title": { "fa": "مخالفت IDC", "en": "IDC objection" },
         "from": ["idc-review"],
         "to": "checked",
-        "effects": [
-          {
-            "kind": "update-records",
-            "model": "documents.idc-referral",
-            "match": { "document": "id", "discipline": "param:discipline" },
-            "set": {
-              "status": "posted.decision == 'approve' ? 'Approve' : posted.decision == 'comment' ? 'Comment' : 'Reject'",
-              "comment": "step.comment",
-              "responded-by": "user.employee",
-              "responded-date": "now()"
-            }
-          }
-        ]
+        "effects": [{ "use": "discipline-answer" }]
       },
       {
         "slug": "approve",
@@ -136,18 +163,7 @@
               "subject": { "fa": "رد مدرک {{number}} در مرحله‌ی بررسی", "en": "Rejection of the document {{number}} at the stage Check" },
               "none": { "fa": "بدون توضیح ثبت‌شده.", "en": "No comment was given." }
             },
-            "values": {
-              "letter-type": "'Internal'",
-              "letter-number": "'REJ-' + record['document-no'] + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8))",
-              "subject": "fillTokens(step.texts.subject, 'number', record['document-no'])",
-              "body": "isEmpty(trim(step.comment)) ? step.texts.none : step.comment",
-              "priority": "'High'",
-              "state": "'sent'",
-              "letter-date": "now()",
-              "project": "record.project",
-              "discipline": "record.discipline",
-              "registered-by": "user.id"
-            }
+            "values": { "use": "rejection-letter" }
           }
         ]
       },
@@ -173,18 +189,7 @@
               "subject": { "fa": "رد مدرک {{number}} در مرحله‌ی تأیید", "en": "Rejection of the document {{number}} at the stage Approval" },
               "none": { "fa": "بدون توضیح ثبت‌شده.", "en": "No comment was given." }
             },
-            "values": {
-              "letter-type": "'Internal'",
-              "letter-number": "'REJ-' + record['document-no'] + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8))",
-              "subject": "fillTokens(step.texts.subject, 'number', record['document-no'])",
-              "body": "isEmpty(trim(step.comment)) ? step.texts.none : step.comment",
-              "priority": "'High'",
-              "state": "'sent'",
-              "letter-date": "now()",
-              "project": "record.project",
-              "discipline": "record.discipline",
-              "registered-by": "user.id"
-            }
+            "values": { "use": "rejection-letter" }
           }
         ]
       },
@@ -195,35 +200,7 @@
         "to": "revise",
         "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor"],
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "checked-by" },
-          { "kind": "set-field", "field": "checked-date" },
-          { "kind": "set-field", "field": "checked-by-name" },
-          { "kind": "set-field", "field": "approved-by" },
-          { "kind": "set-field", "field": "approved-date" },
-          { "kind": "set-field", "field": "approved-by-name" },
-          {
-            "kind": "create-record",
-            "model": "correspondence.letter",
-            "field": "related-document",
-            "texts": {
-              "subject": { "fa": "رد مدرک {{number}} در مرحله‌ی اصلاح و ارسال مجدد", "en": "Rejection of the document {{number}} at the stage Revise & Resubmit" },
-              "none": { "fa": "بدون توضیح ثبت‌شده.", "en": "No comment was given." }
-            },
-            "values": {
-              "letter-type": "'Internal'",
-              "letter-number": "'REJ-' + record['document-no'] + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8))",
-              "subject": "fillTokens(step.texts.subject, 'number', record['document-no'])",
-              "body": "isEmpty(trim(step.comment)) ? step.texts.none : step.comment",
-              "priority": "'High'",
-              "state": "'sent'",
-              "letter-date": "now()",
-              "project": "record.project",
-              "discipline": "record.discipline",
-              "registered-by": "user.id"
-            }
-          }
-        ]
+        "effects": [{ "use": "next-revision" }]
       },
       {
         "slug": "revise-final",
@@ -232,35 +209,7 @@
         "to": "revise",
         "roles": ["SystemAdmin", "EngineeringManager"],
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "checked-by" },
-          { "kind": "set-field", "field": "checked-date" },
-          { "kind": "set-field", "field": "checked-by-name" },
-          { "kind": "set-field", "field": "approved-by" },
-          { "kind": "set-field", "field": "approved-date" },
-          { "kind": "set-field", "field": "approved-by-name" },
-          {
-            "kind": "create-record",
-            "model": "correspondence.letter",
-            "field": "related-document",
-            "texts": {
-              "subject": { "fa": "رد مدرک {{number}} در مرحله‌ی اصلاح و ارسال مجدد", "en": "Rejection of the document {{number}} at the stage Revise & Resubmit" },
-              "none": { "fa": "بدون توضیح ثبت‌شده.", "en": "No comment was given." }
-            },
-            "values": {
-              "letter-type": "'Internal'",
-              "letter-number": "'REJ-' + record['document-no'] + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8))",
-              "subject": "fillTokens(step.texts.subject, 'number', record['document-no'])",
-              "body": "isEmpty(trim(step.comment)) ? step.texts.none : step.comment",
-              "priority": "'High'",
-              "state": "'sent'",
-              "letter-date": "now()",
-              "project": "record.project",
-              "discipline": "record.discipline",
-              "registered-by": "user.id"
-            }
-          }
-        ]
+        "effects": [{ "use": "next-revision" }]
       },
       {
         "slug": "issue",
@@ -299,18 +248,7 @@
           { "kind": "set-field", "field": "client-status", "value": "param:clientStatus" },
           { "kind": "set-field", "field": "client-comment", "value": "param:clientComment" },
           { "kind": "set-field", "field": "client-response-date", "value": "now" },
-          {
-            "kind": "update-records",
-            "model": "documents.revision",
-            "match": { "document": "id" },
-            "first": { "order": "created-at", "desc": true },
-            "set": {
-              "client-review-status": "posted.clientStatus",
-              "client-review-comment": "posted.clientComment",
-              "client-review-date": "now()",
-              "client-review-letter": "param:letter"
-            }
-          },
+          { "use": "client-answer" },
           {
             "kind": "update-records",
             "model": "correspondence.letter",
@@ -337,18 +275,7 @@
           { "kind": "set-field", "field": "client-status", "value": "param:clientStatus" },
           { "kind": "set-field", "field": "client-comment", "value": "param:clientComment" },
           { "kind": "set-field", "field": "client-response-date", "value": "now" },
-          {
-            "kind": "update-records",
-            "model": "documents.revision",
-            "match": { "document": "id" },
-            "first": { "order": "created-at", "desc": true },
-            "set": {
-              "client-review-status": "posted.clientStatus",
-              "client-review-comment": "posted.clientComment",
-              "client-review-date": "now()",
-              "client-review-letter": "param:letter"
-            }
-          },
+          { "use": "client-answer" },
           {
             "kind": "update-records",
             "model": "correspondence.letter",

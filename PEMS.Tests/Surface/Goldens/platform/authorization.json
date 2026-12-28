@@ -4,37 +4,44 @@
       "key": "authorization-audit-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "AuthorizationAuditLog",
+        "as": {
+          "actionName": "action-name",
+          "authorizationAuditLogId": "id",
+          "ipAddress": "ip-address",
+          "resourceId": "resource-id",
+          "resourceName": "resource-name",
+          "user": "userText",
+          "userId": "user"
+        },
         "fields": [
-          "AuthorizationAuditLogId",
-          "Timestamp",
-          "ResourceName",
-          "ActionName",
-          "ResourceId",
-          "Decision",
-          "Reason",
-          "IpAddress",
-          "UserId"
+          "timestamp",
+          "resource-name",
+          "action-name",
+          "resource-id",
+          "decision",
+          "reason",
+          "ip-address",
+          "user"
         ],
         "lookups": [
           {
-            "entity": "ApplicationUser",
-            "foreignKey": "UserId",
-            "label": "UserName",
-            "name": "user"
+            "field": "user",
+            "label": "user-name",
+            "name": "userText"
           }
         ],
+        "recordType": "core.authorization-audit",
         "search": [
-          "ResourceName",
-          "ActionName",
-          "ResourceId"
+          "resource-name",
+          "action-name",
+          "resource-id"
         ],
         "sort": [
-          "-Timestamp",
-          "-AuthorizationAuditLogId"
+          "-timestamp",
+          "-id"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -278,7 +285,6 @@
           }
         }
       },
-      "route": "authorization-audit",
       "template": "entity-list",
       "title": {
         "en": "Authorization audit",
@@ -673,7 +679,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "authorization-effective-role",
       "title": {
         "en": "Effective permissions of a role",
         "fa": "مجوزهای مؤثر یک نقش"
@@ -1095,7 +1100,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "authorization-effective-user",
       "title": {
         "en": "Effective permissions of a user",
         "fa": "مجوزهای مؤثر یک کاربر"
@@ -1282,227 +1286,11 @@
           }
         }
       },
-      "route": "authorization-simulate",
       "template": "entity-list",
       "title": {
         "en": "Permission simulator",
         "fa": "شبیه‌ساز مجوز"
       }
-    },
-    "/p/authorization-user-assignments": {
-      "key": "authorization-user-assignments",
-      "kind": "page",
-      "layout": "list-page",
-      "partOrder": [
-        "grid"
-      ],
-      "parts": {
-        "grid": {
-          "columnOrder": [
-            "userId",
-            "roleName",
-            "scopeType",
-            "scopeValue",
-            "assignmentType",
-            "effectiveFrom",
-            "effectiveTo"
-          ],
-          "columns": {
-            "assignmentType": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Type",
-                "fa": "نوع"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "assignmentType",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 200
-            },
-            "effectiveFrom": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "From",
-                "fa": "از"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "effectiveFrom",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "datetime",
-              "width": 150
-            },
-            "effectiveTo": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "To",
-                "fa": "تا"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "effectiveTo",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "datetime",
-              "width": 150
-            },
-            "roleName": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Role",
-                "fa": "نقش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "roleName",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 200
-            },
-            "scopeType": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Scope",
-                "fa": "دامنه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "scopeType",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 120
-            },
-            "scopeValue": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Scope value",
-                "fa": "مقدار دامنه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "scopeValue",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 160
-            },
-            "userId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "User id (type it in the filter)",
-                "fa": "شناسه‌ی کاربر (در فیلتر بنویسید)"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "userId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 220
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/authorization-user-assignments-grid"
-          }
-        }
-      },
-      "route": "authorization-user-assignments",
-      "template": "entity-list",
-      "title": {
-        "en": "Role assignments of a user",
-        "fa": "تخصیص‌های نقشی یک کاربر"
-      }
-    },
-    "redirect /Admin/Authorization/EffectiveRole/{*rest}": {
-      "declared": "/p/authorization-effective-role",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/authorization-effective-role",
-      "kind": "redirect",
-      "sample": "/Admin/Authorization/EffectiveRole"
-    },
-    "redirect /Admin/Authorization/EffectiveUser/{*rest}": {
-      "declared": "/p/authorization-effective-user",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/authorization-effective-user",
-      "kind": "redirect",
-      "sample": "/Admin/Authorization/EffectiveUser"
-    },
-    "redirect /Admin/Authorization/Simulate/{*rest}": {
-      "declared": "/p/authorization-simulate",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/authorization-simulate",
-      "kind": "redirect",
-      "sample": "/Admin/Authorization/Simulate"
-    },
-    "redirect /Admin/AuthorizationAudit/{*rest}": {
-      "declared": "/p/authorization-audit",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/authorization-audit",
-      "kind": "redirect",
-      "sample": "/Admin/AuthorizationAudit"
-    },
-    "redirect /authorization-audit": {
-      "declared": "/p/authorization-audit",
-      "definition": "authorization-audit",
-      "goesTo": "/p/authorization-audit",
-      "kind": "redirect",
-      "sample": "/authorization-audit"
-    },
-    "redirect /authorization-effective-role": {
-      "declared": "/p/authorization-effective-role",
-      "definition": "authorization-effective-role",
-      "goesTo": "/p/authorization-effective-role",
-      "kind": "redirect",
-      "sample": "/authorization-effective-role"
-    },
-    "redirect /authorization-effective-user": {
-      "declared": "/p/authorization-effective-user",
-      "definition": "authorization-effective-user",
-      "goesTo": "/p/authorization-effective-user",
-      "kind": "redirect",
-      "sample": "/authorization-effective-user"
-    },
-    "redirect /authorization-simulate": {
-      "declared": "/p/authorization-simulate",
-      "definition": "authorization-simulate",
-      "goesTo": "/p/authorization-simulate",
-      "kind": "redirect",
-      "sample": "/authorization-simulate"
-    },
-    "redirect /authorization-user-assignments": {
-      "declared": "/p/authorization-user-assignments",
-      "definition": "authorization-user-assignments",
-      "goesTo": "/p/authorization-user-assignments",
-      "kind": "redirect",
-      "sample": "/authorization-user-assignments"
     }
   },
   "appliers": {},
@@ -1516,10 +1304,10 @@
     ],
     "page": [
       "authorization-audit",
+      "authorization-audit-details",
       "authorization-effective-role",
       "authorization-effective-user",
-      "authorization-simulate",
-      "authorization-user-assignments"
+      "authorization-simulate"
     ]
   },
   "facts": {
@@ -1548,8 +1336,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -1576,9 +1363,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -1589,8 +1373,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -1617,9 +1400,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -1630,8 +1410,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -1658,9 +1437,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -1671,8 +1447,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -1699,9 +1474,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -1712,8 +1484,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -1740,9 +1511,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -1753,8 +1521,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -1781,9 +1548,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -1794,8 +1558,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -1822,9 +1585,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -1835,8 +1595,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -1863,9 +1622,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -1876,8 +1632,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -1904,9 +1659,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -1917,8 +1669,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -1945,9 +1696,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -1958,8 +1706,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -1986,9 +1733,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -1999,8 +1743,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2027,9 +1770,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2040,8 +1780,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2068,9 +1807,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2081,8 +1817,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2109,9 +1844,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2122,8 +1854,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2150,9 +1881,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2163,8 +1891,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2191,9 +1918,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2204,8 +1928,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2232,9 +1955,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2245,8 +1965,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2273,9 +1992,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2286,8 +2002,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2314,9 +2029,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2327,8 +2039,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2355,9 +2066,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2368,8 +2076,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2396,9 +2103,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2409,8 +2113,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2437,9 +2140,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2450,8 +2150,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2478,9 +2177,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2491,8 +2187,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2519,9 +2214,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2532,8 +2224,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2560,9 +2251,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2573,8 +2261,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2601,9 +2288,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2614,8 +2298,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2642,9 +2325,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2655,8 +2335,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2683,9 +2362,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2696,8 +2372,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2724,9 +2399,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2737,8 +2409,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2765,9 +2436,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2778,8 +2446,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2806,9 +2473,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2819,8 +2483,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2847,9 +2510,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2860,8 +2520,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2888,9 +2547,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2901,8 +2557,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2929,9 +2584,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2942,8 +2594,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -2970,9 +2621,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -2983,8 +2631,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3011,9 +2658,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3024,8 +2668,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3052,9 +2695,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3065,8 +2705,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3093,9 +2732,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3106,8 +2742,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3134,9 +2769,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3147,8 +2779,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3175,9 +2806,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3188,8 +2816,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3216,9 +2843,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3229,8 +2853,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3257,9 +2880,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3270,8 +2890,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3298,9 +2917,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3311,8 +2927,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3339,9 +2954,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3352,8 +2964,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3380,9 +2991,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3393,8 +3001,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3421,9 +3028,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3434,8 +3038,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3462,9 +3065,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3475,8 +3075,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3503,9 +3102,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3516,8 +3112,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3544,9 +3139,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3557,8 +3149,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3585,9 +3176,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3598,8 +3186,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3626,9 +3213,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3639,8 +3223,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3667,9 +3250,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3680,8 +3260,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3708,9 +3287,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3721,8 +3297,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3749,9 +3324,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3762,8 +3334,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3790,9 +3361,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3803,8 +3371,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3831,9 +3398,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3844,8 +3408,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3872,9 +3435,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3885,8 +3445,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3913,9 +3472,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3926,8 +3482,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3954,9 +3509,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -3967,8 +3519,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -3995,9 +3546,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4008,8 +3556,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4036,9 +3583,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4049,8 +3593,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4077,9 +3620,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4090,8 +3630,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4118,9 +3657,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4131,8 +3667,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4159,9 +3694,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4172,8 +3704,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4200,9 +3731,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4213,8 +3741,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4241,9 +3768,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4254,8 +3778,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4282,9 +3805,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4295,8 +3815,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4323,9 +3842,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4336,8 +3852,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4364,9 +3879,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4377,8 +3889,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4405,9 +3916,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4418,8 +3926,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4446,9 +3953,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4459,8 +3963,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4487,9 +3990,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4500,8 +4000,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4528,9 +4027,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4541,8 +4037,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4569,9 +4064,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4582,8 +4074,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4610,9 +4101,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4623,8 +4111,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4651,9 +4138,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4664,8 +4148,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4692,9 +4175,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4705,8 +4185,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4733,9 +4212,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4746,8 +4222,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4774,9 +4249,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4792,8 +4264,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {
         "admin.authaudit": true
@@ -4823,9 +4294,6 @@
         },
         "/p/authorization-simulate": {
           "grid": true
-        },
-        "/p/authorization-user-assignments": {
-          "grid": true
         }
       }
     },
@@ -4835,8 +4303,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4863,9 +4330,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4876,8 +4340,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4904,9 +4367,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }
@@ -4917,8 +4377,7 @@
         "/p/authorization-audit-details": true,
         "/p/authorization-effective-role": true,
         "/p/authorization-effective-user": true,
-        "/p/authorization-simulate": true,
-        "/p/authorization-user-assignments": true
+        "/p/authorization-simulate": true
       },
       "menu": {},
       "shows": {
@@ -4945,9 +4404,6 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
-        },
-        "/p/authorization-user-assignments": {
           "grid": true
         }
       }

@@ -2,9 +2,7 @@
 
 namespace PEMS.Persistence.Identity;
 
-/// <summary>
-/// نقش سیستم بر پایه‌ی ASP.NET Core Identity (جدول AspNetRoles).
-/// </summary>
+/// <summary>نقش سیستم بر پایه‌ی ASP.NET Core Identity (جدول AspNetRoles).</summary>
 public class ApplicationRole : IdentityRole<int>
 {
     public ApplicationRole() { }
@@ -20,10 +18,8 @@ public class ApplicationRole : IdentityRole<int>
     // فقط توصیف مسئولیت‌اند (دامنه‌ی سازمانی/دیسیپلین «Scope» است و در نقش کدگذاری نمی‌شود).
     public string? Domain { get; set; }
 
-    // Platform | Domain | Functional | ReadOnly
     public string? Category { get; set; }
 
-    // نقش پایه (system در مجموعه‌مجوز platform-roles) - حذف‌ناپذیر
     public bool IsSystemRole { get; set; }
 
     public int SortOrder { get; set; }

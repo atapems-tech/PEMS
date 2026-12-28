@@ -152,18 +152,18 @@ public class MyWorkInboxTests
     // ---------------------------------------------------------------- record links
 
     [Theory]
-    [InlineData("permits.permit", "permits.permit-approval", 7, "/Permit/Details/7")]
+    [InlineData("permits.permit", "permits.permit-approval", 7, "/p/permit-details?id=7")]
     [InlineData("documents.technical-query", "documents.technical-query-response", 9, "/p/technical-query-details?id=9")]
     [InlineData("supply.contract", "supply.contract-finalization", 14, "/p/contract-details?id=14")]
-    [InlineData("warehouse.irn", "warehouse.irn-hold-resolution", 15, "/Warehouse/IrnReceipt/Details/15")]
-    [InlineData("work.work-order", "work.work-order-review", 18, "/WorkOrder/Details/18")]
+    [InlineData("warehouse.irn", "warehouse.irn-hold-resolution", 15, "/p/irn-details?id=15")]
+    [InlineData("work.work-order", "work.work-order-review", 18, "/p/work-order-details?id=18")]
     [InlineData("work.work-order", null, 16, "/work/work-order/16")]   // the flow of the model itself: its record
     public void Links_open_the_page_of_the_flow_beside_a_record_or_the_record(string type, string? flow, int id, string expected)
         => Assert.Equal(expected, WorkflowTaskLinks.TryGetPath(type, id, ShippedTargets(), flow));
 
-    /// <summary>SCRUM-1250 (wave 2g): the link targets the shipped module core declares (settings.linkTargets), as the module settings read them.</summary>
+    /// <summary>SCRUM-1250 (wave 2g): the link targets the shipped modules declare (settings.linkTargets), as the module settings read them.</summary>
     private static Dictionary<string, string> ShippedTargets()
-        => ((System.Text.Json.Nodes.JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "core")["settings"]!["linkTargets"]!).ToDictionary(x => x.Key, x => x.Value!.GetValue<string>());
+        => PEMS.Tests.TestSupport.ShippedDefinitions.Settings("linkTargets").ToDictionary(x => x.Key, x => x.Value!.GetValue<string>());
 
     [Theory]
     [InlineData("Unknown", null, 5)]
@@ -178,13 +178,6 @@ public class MyWorkInboxTests
         => Assert.Null(WorkflowTaskLinks.TryGetPath(type, id, ShippedTargets(), flow));
 
     // ---------------------------------------------------------------- controller: identity comes from the server principal
-
-    private sealed class Ctxt : ICurrentUserContext
-    {
-        public int? UserId { get; init; }
-        public int? EmployeeId { get; init; }
-        public IReadOnlyList<string> Roles { get; init; } = Array.Empty<string>();
-    }
 
     private sealed class SpyMyWork : IMyWorkService
     {

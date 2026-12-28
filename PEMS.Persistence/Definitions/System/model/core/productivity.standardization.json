@@ -6,33 +6,13 @@
   "title": { "fa": "اقدام استانداردسازی", "en": "Standardization action" },
   "description": { "en": "Updated documents, training and the six-month sustainability check of a project.", "fa": "به‌روزرسانی مدارک، آموزش و پایش پایداری شش‌ماهه‌ی پروژه." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "standardization",
-      "titleField": "action",
-      "legacy": {
-        "recordType": "productivity-standardization",
-        "columns": { "projectId": "project", "dueDate": "due-date" },
-        "choices": [{ "column": "stepStatus", "field": "step-status", "recordType": "productivity-option", "value": "code" }],
-        "views": [{ "key": "productivity-standardizations", "columns": { "projectIdName": "project", "stepStatusName": "step-status", "stepStatus": "step-status" } }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "standardization", "titleField": "action" },
     "fields": [
       { "slug": "project", "type": "lookup", "required": true, "target": "productivity.project" },
       { "slug": "action", "maxLength": 300, "required": true },
       { "slug": "owner", "type": "user" },
       { "slug": "due-date", "type": "date", "title": { "en": "Due date", "fa": "مهلت" } },
-      {
-        "slug": "step-status",
-        "type": "choice",
-        "title": { "en": "State", "fa": "وضعیت" },
-        "choices": [
-          { "slug": "planned", "title": { "en": "Planned", "fa": "برنامه‌ریزی‌شده" } },
-          { "slug": "running", "title": { "en": "In progress", "fa": "در حال انجام" } },
-          { "slug": "done", "title": { "en": "Done", "fa": "انجام‌شده" } },
-          { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" } }
-        ]
-      }
+      { "slug": "step-status", "type": "choice", "title": { "en": "State", "fa": "وضعیت" }, "choices": "productivity.program-step.step-status" }
     ],
     "list": {
       "productivity.standardization.list": {

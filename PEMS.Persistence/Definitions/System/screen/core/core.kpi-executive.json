@@ -1429,9 +1429,13 @@
             },
             {
               "compute": {
+                "let": {
+                  "lowerIsBetter": "if(row.number <= row.goal, 'Met', if(not isEmpty(row.warn) and row.number <= row.warn, 'Near', 'Missed'))",
+                  "higherIsBetter": "if(row.number >= row.goal, 'Met', if(not isEmpty(row.warn) and row.number >= row.warn, 'Near', 'Missed'))"
+                },
                 "value": "if(isEmpty(row.number), '', grouped(row.number, row.decimals) + row.suffix)",
                 "target": "if(isEmpty(row.goal), '', if(row.direction == 'Lower', '<= ', '>= ') + grouped(row.goal, row.decimals) + row.suffix)",
-                "statusKey": "if(isEmpty(row.number), 'NoData', if(isEmpty(row.goal), 'NoTarget', if(row.direction == 'Lower', if(row.number <= row.goal, 'Met', if(not isEmpty(row.warn) and row.number <= row.warn, 'Near', 'Missed')), if(row.number >= row.goal, 'Met', if(not isEmpty(row.warn) and row.number >= row.warn, 'Near', 'Missed')))))",
+                "statusKey": "if(isEmpty(row.number), 'NoData', if(isEmpty(row.goal), 'NoTarget', if(row.direction == 'Lower', let.lowerIsBetter, let.higherIsBetter)))",
                 "tone": "if(row.statusKey == 'Met', 'success', if(row.statusKey == 'Near', 'warning', if(row.statusKey == 'Missed', 'danger', '')))"
               }
             },
@@ -1464,6 +1468,29 @@
             }
           ]
         }
+      },
+      "rel-repeat-summary": {
+        "title": { "en": "Number of repeated failures", "fa": "تعداد خرابی‌های تکراری" },
+        "permission": "Reliability.View",
+        "source": "failure-repeats",
+        "args": { "from": "param:from?", "to": "param:to?" },
+        "maxRows": 50000,
+        "stages": [{ "group": { "by": [], "measures": { "groupCount": { "calc": "count" } } } }]
+      },
+      "rel-critical-coverage": {
+        "title": { "en": "Strategy cover of the most critical equipment", "fa": "پوشش استراتژی بحرانی‌ترین تجهیزها" },
+        "permission": "Reliability.View",
+        "opensRows": true,
+        "source": "equipment-figures-base",
+        "maxRows": 50000,
+        "stages": [
+          { "join": { "source": "equipment-published-criticality", "match": { "id": "equipmentId" }, "columns": ["criticalityClass"] } },
+          { "where": "row.criticalityClass == 'A'" },
+          { "join": { "source": "equipment-strategy-counts", "match": { "id": "equipmentId" }, "columns": ["strategies"], "default": 0 } },
+          {
+            "group": { "by": ["criticalityClass"], "measures": { "equipmentCount": { "calc": "count" }, "uncoveredCount": { "calc": "count", "when": "row.strategies == 0" } } }
+          }
+        ]
       }
     }
   }

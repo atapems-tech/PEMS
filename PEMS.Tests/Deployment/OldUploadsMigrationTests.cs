@@ -1,10 +1,8 @@
-using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using PEMS.Persistence.Migrations;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Deployment;
 
@@ -12,13 +10,6 @@ namespace PEMS.Tests.Deployment;
 public sealed class OldUploadsMigrationTests
 {
     private const string Before = "20261220084532_Scrum1250VdrReviewStep", LastDrop = "20261223180000_Scrum1350ConditionReadingStagedImport";
-
-    [Fact]
-    public void The_batch_table_of_the_migration_is_the_one_the_record_engine_makes()
-    {
-        var made = RecordSql.CreateTable(RecordTypeKind.Parse("staged-import-batch", ShippedDefinitions.Payload("record-type", "staged-import-batch").ToJsonString()));
-        foreach (Match column in Regex.Matches(Scrum1386OldUploads.BatchTable, @"\[(\w+)\] (int|bit|datetime2|rowversion|nvarchar\(\w+\))")) Assert.Contains(column.Value, made);
-    }
 
     /// <summary>Heavy: the old state, the update, and a second run.</summary>
     [Fact]

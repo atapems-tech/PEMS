@@ -133,8 +133,6 @@ public sealed class ModelAttachmentsTests
         Assert.Empty(expanded.Problems);
         var head = Assert.Single(expanded.Definitions, d => d.Own);
         Assert.Equal(new ModelAttachmentSpec("MOCId", "moc", "attachment", 20), ModelAttachments.Of(head.PayloadJson));
-        Assert.True(DefinitionSections.IsSectioned(DefinitionSections.Model, container));
-        Assert.False(DefinitionSections.IsSectioned(DefinitionSections.Model, P(Model())));   // the flat property keeps a flat model flat
     }
 
     [Fact]

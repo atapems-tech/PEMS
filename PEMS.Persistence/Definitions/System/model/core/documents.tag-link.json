@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "DocumentTagLinks", "key": "DocumentTagLinkId" },
-        "same": ["review-status", "confidence"],
         "columns": { "document": "DocumentId", "tag": "EquipmentTagId", "ai-proposed": "IsAIProposed" },
         "write": true,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
@@ -23,10 +22,9 @@
       { "slug": "document", "type": "number" },
       { "slug": "tag", "type": "lookup", "target": "assets.equipment-tag" },
       { "slug": "ai-proposed", "type": "bool", "title": { "en": "Found by AI", "fa": "یافته‌ی هوش مصنوعی" } },
-      { "slug": "review-status", "title": { "en": "Review status", "fa": "وضعیت بازبینی" }, "maxLength": 30 },
+      { "slug": "review-status", "title": { "en": "Review status", "fa": "وضعیت بازبینی" }, "maxLength": 30, "choices": [{ "use": "ai.review-states" }] },
       { "slug": "confidence", "type": "decimal" }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "eng-intel-review-tags": {
         "title": { "en": "Related equipment tags", "fa": "تگ‌های مرتبط" },
@@ -50,23 +48,21 @@
         "args": { "id": "tags", "title": null },
         "rows": {
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "permission": "EngineeringDocuments.View",
-            "fields": ["id", "review-status", { "name": "tag", "hidden": true }, { "name": "ai-proposed", "hidden": true }, { "name": "confidence", "hidden": true }],
-            "where": { "document": "param:id" },
-            "sort": ["id"],
-            "lookups": [{ "name": "tagNumber", "field": "tag", "label": "tag-number", "labelAccess": "grid" }],
-            "computed": [
-              {
-                "name": "source",
-                "expression": "row['ai-proposed'] == true ? 'ai' : 'manual'",
-                "texts": { "ai": { "fa": "پیشنهاد هوش مصنوعی", "en": "AI proposed" }, "manual": { "fa": "دستی", "en": "Manual" } }
-              },
-              { "name": "confidenceText", "expression": "isEmpty(row.confidence) ? '' : text(round(number(row.confidence) * 100, 0)) + '%'" },
-              { "name": "canReview", "expression": "row['ai-proposed'] == true and row['review-status'] == 'Draft'" }
-            ],
-            "as": { "status": "review-status" }
-          }
+          "opensRows": true,
+          "fields": ["id", "review-status", { "name": "tag", "hidden": true }, { "name": "ai-proposed", "hidden": true }, { "name": "confidence", "hidden": true }],
+          "where": { "document": "param:id" },
+          "sort": ["id"],
+          "lookups": [{ "name": "tagNumber", "field": "tag", "label": "tag-number", "labelAccess": "grid" }],
+          "computed": [
+            {
+              "name": "source",
+              "expression": "if(row['ai-proposed'] == true, 'ai', 'manual')",
+              "texts": { "ai": { "fa": "پیشنهاد هوش مصنوعی", "en": "AI proposed" }, "manual": { "fa": "دستی", "en": "Manual" } }
+            },
+            { "name": "confidenceText", "expression": "if(isEmpty(row.confidence), '', text(round(number(row.confidence) * 100, 0)) + '%')" },
+            { "name": "canReview", "expression": "row['ai-proposed'] == true and row['review-status'] == 'Draft'" }
+          ],
+          "as": { "status": "review-status" }
         }
       }
     },
@@ -79,12 +75,10 @@
           "permission": "EngineeringDocuments.Approve",
           "success": { "en": "Done.", "fa": "انجام شد." },
           "redirect": "/p/eng-intel-review?id={documentId}",
-          "steps": [{ "handler": "record.update", "parameters": { "map": { "status": "review-status" } }, "values": { "status": "literal:Approved", "id": "field:tagLinkId" } }]
+          "steps": [{ "handler": "record.update", "id": "field:tagLinkId", "map": { "status": "review-status" }, "values": { "status": "literal:Approved" } }]
         },
-        "fields": [
-          { "field": "document", "name": "documentId", "required": true, "hidden": true },
-          { "name": "tagLinkId", "kind": "number", "label": { "en": "Tag link", "fa": "پیوند تگ" }, "required": true, "hidden": true }
-        ]
+        "record": "tagLinkId",
+        "fields": [{ "field": "document", "name": "documentId", "required": true, "hidden": true }]
       },
       "eng-intel-reject-tag-link": {
         "title": { "en": "Reject the tag link", "fa": "رد پیوند تگ" },
@@ -94,12 +88,10 @@
           "permission": "EngineeringDocuments.Create",
           "success": { "en": "Done.", "fa": "انجام شد." },
           "redirect": "/p/eng-intel-review?id={documentId}",
-          "steps": [{ "handler": "record.update", "parameters": { "map": { "status": "review-status" } }, "values": { "status": "literal:Rejected", "id": "field:tagLinkId" } }]
+          "steps": [{ "handler": "record.update", "id": "field:tagLinkId", "map": { "status": "review-status" }, "values": { "status": "literal:Rejected" } }]
         },
-        "fields": [
-          { "field": "document", "name": "documentId", "required": true, "hidden": true },
-          { "name": "tagLinkId", "kind": "number", "label": { "en": "Tag link", "fa": "پیوند تگ" }, "required": true, "hidden": true }
-        ]
+        "record": "tagLinkId",
+        "fields": [{ "field": "document", "name": "documentId", "required": true, "hidden": true }]
       }
     }
   }

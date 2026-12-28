@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "UserDashboardWidget",
         "table": { "name": "UserDashboardWidgets", "key": "UserDashboardWidgetId" },
-        "same": ["widget-key", "display-order", "size"],
         "columns": { "owner": "ApplicationUserId", "shown": "IsVisible" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
@@ -98,7 +97,17 @@
             ],
             "maxLength": null
           }
-        ]
+        ],
+        "reads": {
+          "dashboard-widget-options": {
+            "title": { "en": "Dashboard widget choices", "fa": "ابزارک‌های داشبورد" },
+            "kind": "provider",
+            "provider": "rows-options",
+            "source": "dashboard-widgets",
+            "value": "widgetKey",
+            "label": "{name}"
+          }
+        }
       }
     }
   }

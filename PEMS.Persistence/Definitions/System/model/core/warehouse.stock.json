@@ -10,21 +10,32 @@
   },
   "payload": {
     "model": { "module": "warehouse", "slug": "stock", "titleField": "on-hand-quantity" },
+    "shared": {
+      "stock-leg": {
+        "balance": "warehouse.stock",
+        "key": { "material-item": "posted.materialItemId", "warehouse": "posted.warehouseId", "storage-location": "posted.storageLocationId" },
+        "create": true,
+        "stamp": "last-updated",
+        "ledger": {
+          "model": "warehouse.movement",
+          "values": {
+            "material-item": "posted.materialItemId",
+            "warehouse": "posted.warehouseId",
+            "storage-location": "posted.storageLocationId",
+            "quantity": "delta['on-hand-quantity']",
+            "reference-type": "'Manual'",
+            "employee": "user.employee",
+            "transaction-date": "now()",
+            "reason": "posted.reason"
+          }
+        }
+      },
+      "material-id": { "field": "material-item", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" }, "kind": "number" }
+    },
     "storage": {
       "adopt": {
         "entity": "MaterialStock",
-        "same": [
-          "material-item",
-          "warehouse",
-          "storage-location",
-          "on-hand-quantity",
-          "reserved-quantity",
-          "minimum-quantity",
-          "maximum-quantity",
-          "reorder-point",
-          "reorder-quantity",
-          "last-updated"
-        ],
+        "table": { "name": "MaterialStocks", "key": "MaterialStockId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -34,8 +45,8 @@
         "slug": "material-item",
         "type": "lookup",
         "title": { "fa": "متریال", "en": "Material" },
-        "target": "entity:MaterialItem",
-        "targetLabel": "MaterialCode",
+        "target": "supply.material-part",
+        "targetLabel": "material-code",
         "labelWith": "model",
         "required": true,
         "mustExist": { "message": { "fa": "متریال پیدا نشد.", "en": "The material was not found." } }
@@ -43,26 +54,18 @@
       {
         "slug": "warehouse",
         "type": "lookup",
-        "target": "entity:Warehouse",
-        "targetLabel": "Code",
+        "target": "warehouse.warehouse",
+        "targetLabel": "code",
         "labelWith": "model",
         "required": true,
         "mustExist": { "message": { "fa": "انبار پیدا نشد.", "en": "The warehouse was not found." } }
       },
-      {
-        "slug": "storage-location",
-        "type": "lookup",
-        "title": { "fa": "محل نگهداری", "en": "Storage location" },
-        "target": "entity:StorageLocation",
-        "targetLabel": "Code",
-        "labelWith": "model"
-      },
+      { "slug": "storage-location", "use": "warehouse.storage-location" },
       { "scale": 3, "slug": "on-hand-quantity", "type": "decimal", "title": { "fa": "موجود", "en": "On hand" }, "required": true, "default": 0 },
       { "scale": 3, "slug": "reserved-quantity", "type": "decimal", "title": { "fa": "رزروشده", "en": "Reserved" }, "required": true, "default": 0 },
       { "scale": 3, "slug": "minimum-quantity", "type": "decimal", "title": { "fa": "حداقل", "en": "Minimum" } },
       { "scale": 3, "slug": "maximum-quantity", "type": "decimal", "title": { "fa": "حداکثر", "en": "Maximum" } },
       { "scale": 3, "slug": "reorder-point", "type": "decimal", "title": { "fa": "نقطه‌ی سفارش", "en": "Reorder point" } },
-      { "scale": 3, "slug": "reorder-quantity", "type": "decimal", "title": { "fa": "مقدار سفارش", "en": "Reorder quantity" } },
       { "slug": "last-updated", "type": "datetime", "title": { "fa": "آخرین به‌روزرسانی", "en": "Last updated" } }
     ],
     "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] } },
@@ -73,27 +76,20 @@
         "settings": { "pageSize": 10, "height": 320 },
         "columns": [
           { "key": "warehouse", "width": 140 },
-          { "key": "onHandQuantity", "header": { "en": "On hand", "fa": "موجودی" } },
+          { "key": "onHandQuantity" },
           { "key": "available", "header": { "en": "Available", "fa": "در دسترس" }, "type": "number" },
-          { "key": "reorderPoint", "header": { "en": "Reorder point", "fa": "نقطه سفارش" }, "width": 140 }
+          { "key": "reorderPoint", "width": 140 }
         ],
         "width": 120,
         "args": { "id": "low-stock", "idField": "materialStockId" },
         "rows": {
-          "fields": ["warehouse", "on-hand-quantity", "reserved-quantity", "reorder-point"],
-          "as": {
-            "warehouse": "warehouseText",
-            "warehouseId": "warehouse",
-            "onHandQuantity": "on-hand-quantity",
-            "reservedQuantity": "reserved-quantity",
-            "reorderPoint": "reorder-point",
-            "materialStockId": "id"
-          },
+          "fields": ["warehouseId", "onHandQuantity", "reservedQuantity", "reorderPoint"],
           "orderBy": [{ "expression": "row['on-hand-quantity'] - row['reserved-quantity']" }],
           "where": { "is-active": true, "$expr": "row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']" },
-          "lookups": { "warehouseText": "warehouse.Code" },
+          "lookups": { "warehouseText": "warehouse.code" },
           "computed": [{ "name": "available", "expression": "row['on-hand-quantity'] - row['reserved-quantity']" }],
-          "limit": 10
+          "limit": 10,
+          "as": { "warehouse": "warehouseText", "materialStockId": "id" }
         }
       },
       "material-item-stocks": {
@@ -107,7 +103,7 @@
           { "key": "available", "header": { "en": "Available", "fa": "در دسترس" }, "type": "number" },
           { "key": "minimum", "width": 100 },
           { "key": "maximum", "width": 100 },
-          { "key": "reorderPoint", "header": { "en": "Reorder point", "fa": "نقطه سفارش" }, "width": 120 },
+          { "key": "reorderPoint", "width": 120 },
           "status"
         ],
         "width": 110,
@@ -121,13 +117,13 @@
             "reserved-quantity",
             "minimum-quantity",
             "maximum-quantity",
-            "reorder-point",
+            "reorderPoint",
             { "name": "warehouse", "hidden": true },
             { "name": "storage-location", "hidden": true }
           ],
           "where": { "material-item": "param:materialItemId", "is-active": true },
           "sort": ["id"],
-          "lookups": { "warehouseCode": "warehouse.Code", "locationCode": "storage-location.Code" },
+          "lookups": { "warehouseCode": "warehouse.code", "locationCode": "storage-location.code" },
           "computed": [
             { "name": "available", "expression": "row['on-hand-quantity'] - row['reserved-quantity']" },
             {
@@ -136,14 +132,7 @@
               "texts": { "out": { "fa": "تمام‌شده", "en": "Out of stock" }, "low": { "fa": "کم", "en": "Low" }, "ok": { "fa": "OK", "en": "OK" } }
             }
           ],
-          "as": {
-            "materialStockId": "id",
-            "onHand": "on-hand-quantity",
-            "reserved": "reserved-quantity",
-            "minimum": "minimum-quantity",
-            "maximum": "maximum-quantity",
-            "reorderPoint": "reorder-point"
-          }
+          "as": { "materialStockId": "id", "onHand": "on-hand-quantity", "reserved": "reserved-quantity", "minimum": "minimum-quantity", "maximum": "maximum-quantity" }
         }
       }
     },
@@ -163,29 +152,7 @@
               "message": { "fa": "مقدار دریافتی باید بزرگ‌تر از صفر باشد.", "en": "The received quantity must be greater than zero." }
             }
           ],
-          "legs": [
-            {
-              "balance": "warehouse.stock",
-              "key": { "material-item": "posted.materialItemId", "warehouse": "posted.warehouseId", "storage-location": "posted.storageLocationId" },
-              "create": true,
-              "add": { "on-hand-quantity": "number(posted.quantity)" },
-              "stamp": "last-updated",
-              "ledger": {
-                "model": "warehouse.movement",
-                "values": {
-                  "material-item": "posted.materialItemId",
-                  "warehouse": "posted.warehouseId",
-                  "storage-location": "posted.storageLocationId",
-                  "transaction-type": "'Receipt'",
-                  "quantity": "delta['on-hand-quantity']",
-                  "reference-type": "'Manual'",
-                  "employee": "user.employee",
-                  "transaction-date": "now()",
-                  "reason": "posted.reason"
-                }
-              }
-            }
-          ],
+          "legs": [{ "use": "stock-leg", "add": { "on-hand-quantity": "number(posted.quantity)" }, "ledger": { "values": { "transaction-type": "'Receipt'" } } }],
           "recordType": null
         },
         "reads": {
@@ -199,7 +166,7 @@
           }
         },
         "fields": [
-          { "field": "material-item", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" }, "kind": "number" },
+          { "use": "material-id" },
           { "field": "warehouse", "optionsFrom": "material-item-warehouses" },
           { "name": "quantity", "kind": "number", "required": true },
           { "name": "reason", "maxLength": 500 }
@@ -222,11 +189,8 @@
           ],
           "legs": [
             {
-              "balance": "warehouse.stock",
-              "key": { "material-item": "posted.materialItemId", "warehouse": "posted.warehouseId", "storage-location": "posted.storageLocationId" },
-              "create": true,
+              "use": "stock-leg",
               "set": { "on-hand-quantity": "number(posted.newOnHandQuantity)" },
-              "stamp": "last-updated",
               "refuse": [
                 {
                   "when": "delta['on-hand-quantity'] != null && after['on-hand-quantity'] < coalesce(balance['reserved-quantity'], 0)",
@@ -236,26 +200,13 @@
                   }
                 }
               ],
-              "ledger": {
-                "model": "warehouse.movement",
-                "values": {
-                  "material-item": "posted.materialItemId",
-                  "warehouse": "posted.warehouseId",
-                  "storage-location": "posted.storageLocationId",
-                  "transaction-type": "'Adjustment'",
-                  "quantity": "delta['on-hand-quantity']",
-                  "reference-type": "'Manual'",
-                  "employee": "user.employee",
-                  "transaction-date": "now()",
-                  "reason": "posted.reason"
-                }
-              }
+              "ledger": { "values": { "transaction-type": "'Adjustment'" } }
             }
           ],
           "recordType": null
         },
         "fields": [
-          { "field": "material-item", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" }, "kind": "number" },
+          { "use": "material-id" },
           { "field": "warehouse", "optionsFrom": "material-item-warehouses" },
           { "name": "newOnHandQuantity", "kind": "number", "label": { "en": "New on-hand quantity", "fa": "موجودی جدید" }, "required": true },
           { "name": "reason", "maxLength": 500 }
@@ -336,7 +287,7 @@
           "recordType": null
         },
         "fields": [
-          { "field": "material-item", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" }, "kind": "number" },
+          { "use": "material-id" },
           {
             "name": "fromWarehouseId",
             "kind": "select",

@@ -11,22 +11,21 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>
-/// The preview host (SCRUM-792, 787, 1269): the render of a component sample, of any version of a definition or of a whole change set, in either language,
-/// either direction and either theme, with sample rows and no publish. It is generic infrastructure like the page host: nothing here knows a definition;
-/// what is shown comes from <see cref="DraftPreview"/>. Needs <c>Definitions.View</c>; a draft is previewed with the rights of the person who may edit it,
-/// never to anyone else. The result is a complete document so it can be opened in a tab or framed; it runs no script and can send no form
-/// (<see cref="Policy"/>), so nothing is changed from it.
-/// </summary>
+/// <summary>The preview host (1269): the render of a component sample, of any version of a definition or of a whole change set, in either language, either
+/// direction and either theme, with sample rows and no publish. It is generic infrastructure like the page host: nothing here knows a definition; what is
+/// shown comes from <see cref="DraftPreview"/>. Needs <c>Definitions.View</c>; a draft is previewed with the rights of the person who may edit it, never to
+/// anyone else. The result is a complete document so it can be opened in a tab or framed; it runs no script and can send no form (<see cref="Policy"/>), so
+/// nothing is changed from it.</summary>
 [Route("preview")]
 public sealed class DefinitionPreviewHostController(PageRenderer renderer, ComponentManifestCatalog catalog, DraftPreviews previews, IDefinitionAccess access,
     ICurrentUserService user) : Controller
 {
     public const string Permission = "Definitions.View";
 
-    /// <summary>SCRUM-1269: what the browser may do with a preview: show it. No script runs, no form is sent and nothing is fetched.</summary>
+    /// <summary>What the browser may do with a preview: show it. No script runs, no form is sent and nothing is fetched.</summary>
     public const string Policy =
-        "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'";
+        "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
+            + "form-action 'none'; base-uri 'none'; frame-ancestors 'self'";
 
     private static readonly TranslatableText NoScreen = TranslatableText.Of(("en", "There is no screen to show here: no page, form or flow."),
         ("fa", "صفحه، فرم یا گردش‌کاری برای نمایش نیست."));
@@ -47,11 +46,11 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
         }
     }
 
-    /// <summary>The page definition that shows one component with its sample options (SCRUM-792).</summary>
+    /// <summary>The page definition that shows one component with its sample options.</summary>
     public static JsonObject SamplePage(string componentKey, JsonNode? sample)
     {
         var instance = new JsonObject { ["id"] = "sample", ["component"] = componentKey, ["options"] = sample?.DeepClone() ?? new JsonObject() };
-        PEMS.UI.Abstractions.ComponentSettings.Split(instance);   // SCRUM-1217: a rendered component is name + settings + inputs
+        PEMS.UI.Abstractions.ComponentSettings.Split(instance);   // a rendered component is name + settings + inputs
         return new JsonObject { ["layout"] = "detail-page", ["regions"] = new JsonObject { ["content"] = new JsonArray(instance) } };
     }
 
@@ -68,11 +67,9 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
         return Page(options, $"/preview/component/{Uri.EscapeDataString(manifest.Key)}", manifest.Key, rendered);
     }
 
-    /// <summary>
-    /// A definition of any kind (<c>ref</c> = appKey:kind:key) as it will look: its open draft, else what is published, or its version <c>version</c>; with
-    /// <c>set</c> every draft of that change set together. SCRUM-1269: <c>show</c> (kind:key) picks one of the screens they give, listed above the preview;
-    /// else the one of the reference.
-    /// </summary>
+    /// <summary>A definition of any kind (<c>ref</c> = appKey:kind:key) as it will look: its open draft, else what is published, or its version
+    /// <c>version</c>; with <c>set</c> every draft of that change set together. <c>show</c> (kind:key) picks one of the screens they give, listed above the
+    /// preview; else the one of the reference.</summary>
     [HttpGet("definition")]
     public async Task<IActionResult> Definition(string? @ref, int? version, int? set, string? show, string? culture, string? dir,
         string? theme, CancellationToken ct)
@@ -124,12 +121,13 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
         return Content(Document(options, baseUrl, title, page, screens), "text/html; charset=utf-8");
     }
 
-    /// <summary>The style sheets of the product a page needs to look as it will; <c>{dir}</c> is the right-to-left mark.</summary>
     private static readonly IReadOnlyList<string> Sheets =
     [
-        "/lib/bootstrap/dist/css/bootstrap{dir}.min.css", "/lib/bootstrap-icons/bootstrap-icons.min.css", "/_content/PEMS.UI/tokens.css",
-            "/_content/PEMS.UI/pems-ui.css", "/css/site.css", "/css/admin.css",
-        "/css/pems-workspace.css", "/css/pems-themes.css", "/_content/PEMS.UI/pems-select.css",
+        "/lib/bootstrap/dist/css/bootstrap{dir}.min.css", "/lib/bootstrap-icons/bootstrap-icons.min.css",
+        "/_content/PEMS.UI/tokens.css", "/_content/PEMS.UI/palette-tokens.css",
+        "/_content/PEMS.UI/pems-page.css", "/_content/PEMS.UI/pems-ui.css", "/_content/PEMS.UI/pems-files.css",
+        "/_content/PEMS.UI/pems-navigation.css", "/_content/PEMS.UI/pems-record.css", "/_content/PEMS.UI/pems-shell.css",
+        "/_content/PEMS.UI/pems-bootstrap.css", "/_content/PEMS.UI/pems-cards.css", "/_content/PEMS.UI/pems-select.css",
     ];
 
     /// <summary>The preview document: toggles on top, the other screens of the same drafts under them, the rendered page below, what was wrong with the
@@ -140,7 +138,8 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
         string Link(string label, PreviewOptions next, bool on)
         {
             var join = baseUrl.Contains((char)63) ? "&amp;" : "?";
-            return $"<a class=\"btn btn-sm {(on ? "btn-primary" : "btn-outline-secondary")}\" href=\"{E(baseUrl)}{join}culture={next.Culture}&amp;dir={next.Dir}&amp;theme={next.Theme}\">{E(label)}</a>";
+            return $"<a class=\"btn btn-sm {(on ? "btn-primary" : "btn-outline-secondary")}\" "
+                + $"href=\"{E(baseUrl)}{join}culture={next.Culture}&amp;dir={next.Dir}&amp;theme={next.Theme}\">{E(label)}</a>";
         }
         var html = new StringBuilder();
         html.Append("<!doctype html><html lang=\"").Append(o.Culture).Append("\" dir=\"").Append(o.Dir).Append("\" data-theme=\"").Append(o.Theme)
@@ -156,7 +155,8 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
         html.Append(Link("light", o with { Theme = "light" }, o.Theme == "light")).Append(Link("dark", o with { Theme = "dark" }, o.Theme == "dark"));
         html.Append("</div>");
         string Tab(PreviewLink s)
-            => $"<li class=\"nav-item\"><a class=\"nav-link{(s.On ? " active" : "")}\" href=\"{E(s.Href)}&amp;culture={o.Culture}&amp;dir={o.Dir}&amp;theme={o.Theme}\">{E(s.Text)}</a></li>";
+            => $"<li class=\"nav-item\"><a class=\"nav-link{(s.On ? " active" : "")}\" "
+                + $"href=\"{E(s.Href)}&amp;culture={o.Culture}&amp;dir={o.Dir}&amp;theme={o.Theme}\">{E(s.Text)}</a></li>";
         if (screens is { Count: > 1 }) html.Append("<ul class=\"nav nav-tabs mb-3\">").AppendJoin("", screens.Select(Tab)).Append("</ul>");
         foreach (var problem in page.Problems) html.Append("<div class=\"alert alert-warning py-1\">").Append(E(problem)).Append("</div>");
         html.Append("<main>").Append(page.Html).Append("</main></body></html>");

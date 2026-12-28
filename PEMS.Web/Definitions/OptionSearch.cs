@@ -5,10 +5,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1384: "searched": true on a select or multiSelect field with optionsFrom (or optionsSource): the page holds no list. The choices come from the same source, under the same rights, a page at
-// a time and by the words the user types (GET /f/{form}/options/{field}?q=&page=); the form itself reads the options of the chosen values only, which label them and check the post. So a list has no
-// number where it stops:
-//   { "name": "vendorId", "kind": "select", "optionsFrom": "vendor-options", "searched": true }
+// "searched": true on a select or multiSelect field with optionsFrom (or optionsSource): the page holds no list.
 /// <summary>One page of the options whose label holds every word of <paramref name="Text"/>, or the options of <paramref name="Values"/>.</summary>
 public sealed record OptionSearch(string? Text, int Page = 1, IReadOnlyCollection<string>? Values = null)
 {
@@ -23,21 +20,26 @@ public sealed record OptionSearch(string? Text, int Page = 1, IReadOnlyCollectio
 
     private IEnumerable<string> Words => (Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(MaxWords);
 
-    /// <summary>Whether the database can search the options of these source parameters: fixed first options, options taken out after the read and a composed value are searched in the list as read.</summary>
+    /// <summary>Whether the database can search the options of these source parameters: fixed first options, options taken out after the read and a composed
+    /// value are searched in the list as read.</summary>
     public static bool InDatabase(IReadOnlyDictionary<string, string?> parameters)
         => !new[] { "first", "exclude", "keepCurrent" }.Any(parameters.ContainsKey) && !EntityLabel.IsTemplate(parameters.GetValueOrDefault("value"));
 
     /// <summary>The search over a list that was read whole.</summary>
     public IReadOnlyList<FieldOption> Of(IReadOnlyList<FieldOption> all)
-        => all.Where(o => Values?.Contains(o.Value) ?? Words.All(w => o.Label.Resolve(CultureInfo.CurrentUICulture).Contains(w, StringComparison.CurrentCultureIgnoreCase))).Skip(Skip).Take(Rows - Skip).ToList();
+        => all.Where(o => Values?.Contains(o.Value)
+            ?? Words.All(w => o.Label.Resolve(CultureInfo.CurrentUICulture).Contains(w, StringComparison.CurrentCultureIgnoreCase))).Skip(Skip)
+            .Take(Rows - Skip).ToList();
 
-    /// <summary>The search as conditions on the rows of a model: every word in one of the <paramref name="label"/> columns, or the value one of the asked. Returns the rows to read.</summary>
+    /// <summary>The search as conditions on the rows of a model: every word in one of the <paramref name="label"/> columns, or the value one of the
+    /// asked.</summary>
     public int Narrow(RecordFilter filter, RecordType type, string value, IReadOnlyList<string> label)
     {
         if (Values is not null)
         {
             var field = RecordFields.Of(type, value)!;
-            var asked = Values.Select(v => field.IsText ? v : RecordValues.Convert(field, v, null)).Where(v => v is not (null or EntityJson.NotConvertible)).ToList();
+            var asked = Values.Select(v => field.IsText ? v : RecordValues.Convert(field, v, null)).Where(v => v is not (null or EntityJson.NotConvertible))
+                .ToList();
             if (asked.Count == 0) filter.Add("1 = 0");
             else filter.Among(RecordSql.Column(type, value), asked);
             return Rows;
@@ -59,10 +61,13 @@ public sealed record OptionSearch(string? Text, int Page = 1, IReadOnlyCollectio
         if (Values is not null)
         {
             var property = Expression.Property(x, value);
-            return Where(One(Values.Select(v => EntityJson.Convert(property.Type, v)).Where(v => v is not (null or EntityJson.NotConvertible)).Select(v => Expression.Equal(property, Expression.Constant(v, property.Type)))));
+            return Where(One(Values.Select(v => EntityJson.Convert(property.Type, v)).Where(v => v is not (null or EntityJson.NotConvertible))
+                .Select(v => Expression.Equal(property, Expression.Constant(v, property.Type)))));
         }
         var read = EntityLabel.Fields(label).Select(f => Expression.Property(x, f)).Where(p => p.Type == typeof(string)).ToList();
-        foreach (var word in Words) query = Where(One(read.Select(p => Expression.Call(p, nameof(string.Contains), null, Expression.Field(Expression.Constant(new StrongBox<string>(word)), "Value")))));
+        foreach (var word in Words)
+            query = Where(One(read.Select(p => Expression.Call(p, nameof(string.Contains), null,
+                Expression.Field(Expression.Constant(new StrongBox<string>(word)), "Value")))));
         return query;
     }
 }

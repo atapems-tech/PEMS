@@ -1,4 +1,5 @@
-/* PEMS.UI Jalali date picker (SCRUM-225): the vendored picker (lib/jalalidatepicker) is coloured only through variables on its <jdp-container> element; they follow the PEMS theme tokens,
+/* PEMS.UI Jalali date picker (SCRUM-225): the vendored picker (lib/jalalidatepicker) is coloured only through variables on its <jdp-container>
+   element; they follow the PEMS theme tokens,
    so Light, Dark and Turquoise need no rule of their own. */
 jdp-container {
     --jdp-color-0: var(--pems-surface);
