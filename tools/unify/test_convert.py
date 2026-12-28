@@ -175,7 +175,7 @@ class ConvertTests(unittest.TestCase):
         model = doc("model", "shop.line",
             {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}]})
         grid = {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop.line"}}}
-        table = {"id": "lines", "component": "data-grid", "tab": "rows", "settings": {"pageSize": 5, "variant": "embedded", "density": "compact"},
+        table = {"id": "lines", "component": "data-grid", "tab": "rows", "settings": {"pageSize": 5},
                  "inputs": {"id": "order-lines", "url": "/d/shop-lines?f.order=eq:{{params.id|url}}", "columns": [{"key": "name", "width": 90}]}}
         page = {"version": 1, "title": T("Order", "سفارش"),
             "payload": {"layout": "detail-page", "route": "shop-order-details", "regions": {"content": [{"id": "head", "component": "heading"}, table]}}}

@@ -87,7 +87,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         {
             object? result;
             try { result = ExpressionCompiler.Compile(Str(node) ?? "", Roots).Evaluate(context); }
-            catch (ExpressionException) { return (null, EngineText("engine.valueCouldNotWorkedOut", name)); }
+            catch (ExpressionException broken) { BrokenConditions.Told(broken); return (null, EngineText("engine.valueCouldNotWorkedOut", name)); }
             if (name == "is-active")
             {
                 if (result is not bool flag) return (null, EngineText("engine.valueDoesNotFitIts", name));

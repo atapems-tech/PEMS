@@ -1,39 +1,17 @@
 using System.Globalization;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The timers of the model flows. A record that left the status has no open task there, so its timers stop.</summary>
+/// <summary>The timers of the model flows.</summary>
 public static class ModelFlowTimers
 {
     /// <summary>The user name the history and the effects of a step a timer takes are written as.</summary>
     public const string SystemUser = "system:flow-timer";
 
-    /// <summary>Every record that is in the status since a moment before <c>@p3</c>.</summary>
-    public const string DueInStatusSelect = """
-        SELECT [record], MIN([entered-at]) AS [entered-at] FROM [admin].[workflow-task]
-        WHERE [module] = @p0 AND [model] = @p1 AND [status] = @p2 AND [closed-at] IS NULL GROUP BY [record] HAVING MIN([entered-at]) <= @p3 ORDER BY [record];
-        """;
-
-    /// <summary>The window of <paramref name="timer"/> at <paramref name="now"/> for a record in its status since <paramref name="entered"/>.</summary>
-    public static int? Window(FlowTimer timer, DateTime? entered, DateTime now)
-    {
-        if (entered is not { } since || now < since.AddHours(timer.AfterHours)) return null;
-        if (timer.RepeatHours is not { } repeat) return 0;
-        return (int)((now - since.AddHours(timer.AfterHours)).TotalHours / repeat);
-    }
-
-    /// <summary>The related type of a timer's notifications of one stay in the status and one window: one per person, record and window.</summary>
-    public static string RelatedType(RecordType type, int timer, DateTime entered, int window)
-        => $"{RelatedPrefix(type, timer)}{entered.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture)}:{window.ToString(CultureInfo.InvariantCulture)}";
-
-    private static string RelatedPrefix(RecordType type, int timer) => $"flow-timer:{type.Key}:{timer.ToString(CultureInfo.InvariantCulture)}:";
-
-    /// <summary>One run over every model whose flow has timers; the number of notifications sent and steps taken.</summary>
-    public static async Task<int> RunAsync(IServiceProvider services, DateTime utcNow, CultureInfo culture, CancellationToken ct)
+    /// <summary>One run over every model whose flow has timers; the number of steps taken.</summary>
+    public static async Task<int> RunAsync(IServiceProvider services, DateTime now, CancellationToken ct)
     {
         var acted = 0;
         foreach (var (type, flow) in await FlowPlace.AllAsync(services, ct))
@@ -41,51 +19,13 @@ public static class ModelFlowTimers
             for (var i = 0; i < flow.Timers.Count; i++)
             {
                 var timer = flow.Timers[i];
-                try { acted += timer.Where is null ? await StatusAsync(services, type, timer, i, utcNow, culture, ct)
-                    : await RowsAsync(services, type, timer, Clock.Now, ct); }
+                try { acted += await RowsAsync(services, type, timer, now, ct); }
                 // its table is not made yet
                 catch (Exception ex) when (!ct.IsCancellationRequested) { ScheduledRuns.Logger(services)?.LogWarning(ex,
                     "The rows of timer {Timer} of {Model} could not be read.", i, type.Key); }
             }
         }
         return acted;
-    }
-
-    private static async Task<int> StatusAsync(IServiceProvider services, RecordType type, FlowTimer timer, int index, DateTime utcNow, CultureInfo culture,
-        CancellationToken ct)
-    {
-        var db = services.GetRequiredService<PEMSDbContext>();
-        RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
-        var due = new Dictionary<int, string>();   // in the order of the records; with the related type of the window
-        foreach (var row in await RecordDb.RowsAsync(db, DueInStatusSelect, [module, model, timer.Status, utcNow.AddHours(-timer.AfterHours)],
-            ["record", "entered-at"], ct))
-            if (ModelFlowActors.Employee(row["record"]) is { } id && row["entered-at"] is DateTime entered && Window(timer, entered, utcNow) is { } window)
-                due[id] = RelatedType(type, index, entered, window);
-        if (timer.Transition is { } step) return await StepAsync(services, type, due.Keys, step, ct);
-        if (due.Count == 0) return 0;
-
-        var users = (await RecordNotify.InRolesAsync(db, timer.Roles, ct)).Select(u => u.Id).ToList();
-        var prefix = RelatedPrefix(type, index);
-        var fa = culture.TwoLetterISOLanguageName == "fa";
-        var title = Say(fa, "flow.timePassed", timer.Status);
-        var text = timer.Text is { } own ? Str(own[fa ? "fa" : "en"]) ?? Str(own[fa ? "en" : "fa"]) : null;
-        var notifications = services.GetRequiredService<INotificationService>();
-        var sent = 0;
-        foreach (var some in due.Keys.Chunk(ScheduledRuns.Batch))
-        {
-            var ids = some.ToList();
-            var told = (await db.Notifications.AsNoTracking()
-                .Where(n => n.RelatedId != null && ids.Contains(n.RelatedId.Value) && n.RelatedType!.StartsWith(prefix))
-                .Select(n => new { n.RelatedId, n.RelatedType }).Distinct().ToListAsync(ct)).Select(n => (n.RelatedId!.Value, n.RelatedType)).ToHashSet();
-            sent += await ScheduledRuns.EachAsync(services, prefix, ids.Where(id => !told.Contains((id, due[id]))), async id =>
-            {
-                var message = text ?? EngineText("model.recordBeenMoreThanHours", type.Key, id, timer.Status, timer.AfterHours)
-                    .Resolve(culture)!;
-                await notifications.CreateManyAsync(users, title, message, $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}", due[id], id);
-                return users.Count;
-            }, ct);
-        }
-        return sent;
     }
 
     private static Task<int> StepAsync(IServiceProvider services, RecordType type, IEnumerable<int> records, string step, CancellationToken ct)
@@ -107,17 +47,15 @@ public static class ModelFlowTimers
         var id = RecordSql.Column(type, "id");
         var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
             $"SELECT {id} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {id};", parameters, ["id"], ct);
-        return await StepAsync(services, type, rows.Select(r => RecordLookups.Id(r["id"])).OfType<int>(), timer.Transition!, ct);
+        return await StepAsync(services, type, rows.Select(r => RecordLookups.Id(r["id"])).OfType<int>(), timer.Transition, ct);
     }
 }
 
-/// <summary>Appsettings <c>"ModelFlowTimers": { "Enabled": true, "EveryMinutes": 60, "Culture": "fa" }</c>: on by default (a flow without timers does
-/// nothing).</summary>
+/// <summary>Appsettings <c>"ModelFlowTimers": { "Enabled": true, "EveryMinutes": 60 }</c>: on by default (a flow without timers does nothing).</summary>
 public sealed class ModelFlowTimerOptions
 {
     public bool Enabled { get; set; } = true;
     public int EveryMinutes { get; set; } = 60;
-    public string Culture { get; set; } = "fa";
 }
 
 /// <summary>The run of the flow timers, every <see cref="ModelFlowTimerOptions.EveryMinutes"/> (never at start-up); the logic is in
@@ -129,13 +67,12 @@ public sealed class ModelFlowTimerBackgroundService(IServiceScopeFactory scopes,
     {
         var o = options.Value;
         if (!o.Enabled) { logger.LogInformation("Flow timers are off (ModelFlowTimers:Enabled=false)."); return; }
-        var culture = ScheduledRuns.CultureOf(o.Culture);
         var every = TimeSpan.FromMinutes(Math.Clamp(o.EveryMinutes, 5, 1440));
         await ScheduledRuns.LoopAsync(logger, async () =>
         {
             await Task.Delay(every, stoppingToken);
             using var scope = scopes.CreateScope();
-            var acted = await ModelFlowTimers.RunAsync(scope.ServiceProvider, Clock.UtcNow, culture, stoppingToken);
+            var acted = await ModelFlowTimers.RunAsync(scope.ServiceProvider, Clock.Now, stoppingToken);
             logger.LogInformation("Flow timers acted: {Count}.", acted);
         }, stoppingToken);
     }

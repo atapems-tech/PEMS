@@ -83,7 +83,7 @@ public static class ModelViews
         if (!compiled.TryGetValue(t.Slug, out var expression))
         {
             try { expression = ExpressionCompiler.Compile(condition, SlugWorkflowShape.ConditionRoots); }
-            catch (ExpressionException) { expression = null; }
+            catch (ExpressionException broken) { BrokenConditions.Told(broken); expression = null; }
             compiled[t.Slug] = expression;
         }
         if (expression is null) return false;
@@ -96,7 +96,7 @@ public static class ModelViews
             }, now);
             return expression.EvaluateCondition(context);
         }
-        catch (ExpressionException) { return false; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return false; }
     }
 
     // ---- the calendar

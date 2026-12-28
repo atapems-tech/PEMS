@@ -106,8 +106,8 @@ public static partial class DefinitionSections
     };
 
     private static JsonObject WrittenOut(JsonObject payload, List<DefinitionFieldError> problems, ModulePieces? modules = null)
-        => GrantShapes.Whole(StepShapes.Whole(PartShapes.WholeSections(FilteredParts.WholeLists(
-            OldTargets.Read(OldWords.Read(SharedPieces.Whole(payload, problems, modules)))))));
+        => SeedRows.Whole(GrantShapes.Whole(StepShapes.Whole(PartShapes.WholeSections(FilteredParts.WholeLists(
+            OldTargets.Read(OldWords.Read(SharedPieces.Whole(payload, problems, modules))))))));
 
     /// <summary>Every definition the container gives: its head (if it has one) and the old definitions its member sections hold, in section order.</summary>
     public static SectionedContainer Expand(string kind, string key, JsonObject payload, ModulePieces? modules = null)
@@ -189,7 +189,7 @@ public static partial class DefinitionSections
                 : LegacyShapes.OfFlow(value, key);
             if (value is not null) flat[prop] = value;
             if (prop == "fields" && kind == Model) StandardTexts.WriteOut(flat[prop]);
-            if (prop == "adopt") AdoptedColumns.WriteOut(flat[prop] as JsonObject, payload["fields"]);
+            if (prop == "adopt") AdoptedColumns.WriteOut(flat[prop] as JsonObject, payload["fields"], (payload["storage"] as JsonObject)?["changed"]);
             return true;
         }
         foreach (var prop in props ?? new List<string>())

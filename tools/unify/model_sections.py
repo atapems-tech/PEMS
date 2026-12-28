@@ -12,12 +12,12 @@ from functools import cached_property
 from pathlib import Path
 # noqa: F401
 from section_words import (
-    BLOCKS, DETAILS, FILTERED, FILTERS, FORM, INPUTS, LIST, LIST_PAGE, LOOK, PART, STANDARD, TABLE, TILES, TITLED, WORDS, as_value,
+    BLOCKS, DETAILS, FILTERED, FILTERS, FORM, INPUTS, LIST, LIST_PAGE, PART, STANDARD, TABLE, TILES, TITLED, WORDS, as_value,
     details_of, inputs, line, names_of,
     norm, over, parts_of, provider_of, same, size, standard, told, unsaid, whole_field, with_options,
 )
 from section_parts import list_args, list_part, shown_parts, whole_parts, with_list
-from adopted_columns import SAME, column_of, whole, whole_storage   # noqa: F401
+from adopted_columns import column_of, short_storage, whole, whole_storage   # noqa: F401
 from section_sources import (  # noqa: F401
     ACTION, ACTION_OWN, ALL, Asked, BUTTONS_COLUMN, CREATE, EXPORT, FIELD, Model, ON_ROWS, PAGES, RECORD_LINE, SECTIONS, SOURCE, SOURCE_OWN, TEXTS,
     action, asked_in, own_names, rows_key, source, step, written_sources)
@@ -63,7 +63,7 @@ def table(m: Model, key: str, e: dict) -> dict:
     """A list that is no page: a component the pages name, with what they ask of its rows."""
     args = shown_as(m, key, e, m.names(key, e.get("rows")), {LIST: e[TABLE]})
     args["url"] += "${%s}" % ASKED
-    settings = over(LOOK.get(e[TABLE], {}), e.get("settings") or {})
+    settings = over({}, e.get("settings") or {})
     return {"parameters": {ASKED: {"type": "string"}},
         "instances": [over({"id": TABLE, "component": e[TABLE], "settings": settings or None, "inputs": args}, {})]}
 
@@ -120,7 +120,7 @@ def with_lines(m: Model, regions):
 def form(m: Model, key: str, e: dict) -> list[tuple[str, str, dict]]:
     """The form and the actions its `save` lines hold: one form, or the two modes `create` and `edit`. `title` is the heading of the form, `name` the title of
     the definition when it differs."""
-    chosen, e = form_steps.record_of(e), form_steps.whole_form(e, m)
+    carried, e = form_steps.carried(e, m), form_steps.whole_form(e, m)
     out = over({"id": key, "columns": 2}, {k: v for k, v in e.items() if k not in FORM_OWN})
     saves = []
 
@@ -135,11 +135,12 @@ def form(m: Model, key: str, e: dict) -> list[tuple[str, str, dict]]:
             for mode in MODES if mode in e}
     else:
         out |= save({k: e[k] for k in ("save", "actionKey") if k in e}, key, {})
-    lines = e.get("fields", []) if chosen else e["fields"]
+    lines = e.get("fields", []) if carried else e["fields"]
     out["fields"] = [m.form_line(f, e.get("requiredText")) for f in lines]
     asked = [Asked(d["name"], m.field_of(f), bool(d.get("readOnly"))) for f, d in zip(lines, out["fields"]) if m.field_of(f)]
-    if chosen and all(f["name"] != chosen for f in out["fields"]):
-        out["fields"].insert(0, {**RECORD_LINE, "name": chosen})
+    left = [(name, slug) for name, slug in carried if all(f["name"] != name for f in out["fields"])]
+    asked += [Asked(name, slug, False) for name, slug in left if slug]
+    out["fields"][:0] = [{**RECORD_LINE, "name": name} for name, _ in left]
     title = e.get("name") or form_title(out)
     return [("forms", key, member({**e, "title": title}, out, title)),
         *(("actions", k, member(a, action(m, a, m.names(key, e.get("rows")), asked_in(asked, d)), title)) for k, a, d in saves), *attached(m, key, e, title)]

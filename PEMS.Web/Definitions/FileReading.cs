@@ -93,7 +93,7 @@ public sealed record FileReading(bool Success, string? Error = null)
     {
         try { return expression is null ? null
             : ExpressionCompiler.Compile(expression, Roots).Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["row"] = head }, Clock.Now)); }
-        catch (ExpressionException) { return null; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return null; }
     }
 
     public static bool IsExpression(string? text) => text is { Length: > 0 } && ExpressionCompiler.TryCompile(text, out _, out _, Roots);

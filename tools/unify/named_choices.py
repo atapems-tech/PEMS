@@ -1,5 +1,5 @@
 """The choices a page or a form names by a field (PEMS.Web/Definitions/ParameterTexts.cs): `"labels": "shop.order.kind"` of a column, `"options": { "of":
-"shop.order.state", "only": [...], "any": texts }` of a filter or a form field.
+"shop.order.state", "only": [...], "any": texts, "also": [...] }` of a filter or a form field.
 
 `python tools/unify/named_choices.py [--write] [<module>...]` lists (writes) the maps and lists that repeat a field of their own model.
 """
@@ -51,7 +51,7 @@ def whole(node, held: dict[str, list[Choice]]):
     if isinstance(asked, dict) and asked.get("of") in held:
         of = held[asked["of"]]
         shown = [next(c for c in of if o in c[:2]) for o in asked["only"]] if "only" in asked else of
-        node[OPTIONS] = [*([{"value": "", "label": asked["any"]}] if "any" in asked else []), *({"value": w, "label": t} for _, w, t, _ in shown)]
+        node[OPTIONS] = [*([{"value": "", "label": asked["any"]}] if "any" in asked else []), *({"value": w, "label": t} for _, w, t, _ in shown), *asked.get("also", [])]
     return node
 
 

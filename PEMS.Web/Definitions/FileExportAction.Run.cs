@@ -41,8 +41,7 @@ public sealed partial class FileExportAction
         var headers = columns.Select(c => c["header"]?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture) ?? Str(c["field"])!).ToList();
         ActionOutcome? refused = null;
         var pages = PagesAsync(data, key, invocation, narrowing, columns, culture, maxRows, no => refused = no, ct);
-        var title = p?["title"]?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture);
-        var content = format == "pdf" ? await PdfAsync(title, headers, pages, culture, () => refused is null)
+        var content = format == "pdf" ? await PdfAsync(headers, pages, culture, () => refused is null)
             : await SheetAsync(format, headers, pages, culture.TextInfo.IsRightToLeft);
         if (refused is not null) { await content.DisposeAsync(); return refused; }
         content.Position = 0;
@@ -59,12 +58,12 @@ public sealed partial class FileExportAction
     };
 
     // the pages of a PDF are laid out together, so its rows are held
-    private static async Task<Stream> PdfAsync(string? title, List<string> headers, IAsyncEnumerable<List<IReadOnlyList<string>>> pages, CultureInfo culture,
+    private static async Task<Stream> PdfAsync(List<string> headers, IAsyncEnumerable<List<IReadOnlyList<string>>> pages, CultureInfo culture,
         Func<bool> complete)
     {
         var rows = new List<IReadOnlyList<string>>();
         await foreach (var page in pages) rows.AddRange(page);
-        return new MemoryStream(complete() ? Pdf(title, headers, rows, culture.TextInfo.IsRightToLeft) : []);
+        return new MemoryStream(complete() ? Pdf(headers, rows, culture.TextInfo.IsRightToLeft) : []);
     }
 
     private static string? NameOf(object record, string field, string? suffix)

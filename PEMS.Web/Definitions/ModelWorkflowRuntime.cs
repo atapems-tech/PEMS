@@ -29,8 +29,8 @@ public static partial class ModelFlows
         [created-by], [employee], [action]) VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10);
         """;
 
-    /// <summary>The history of one record, newest first (with the actor's employee, and the legacy mark and old action name of a row carried over from the old
-    /// engine).</summary>
+    /// <summary>The history of one record, newest first: with the actor's employee, and for a carried-over row (<c>legacy</c>) the name of its
+    /// action.</summary>
     public const string HistorySelect = """
         SELECT [transition], [from-status], [to-status], [comment], [role], [created-by], [created-at], [employee], [legacy], [action]
         FROM [admin].[workflow-history]
@@ -127,18 +127,8 @@ public static partial class ModelFlows
             }
             if (RefusalOf(transition, parties) is { } sod) return sod;
         }
-        // the condition reads user.employee and user.discipline too (read only when it names them)
-        if (transition.Condition is { Length: > 0 } condition)
-        {
-            var user = FlowUser.Needs(condition) ? await FlowUser.OfAsync(Db(), userName, roles, ct, parties?.Actor, FlowUser.NeedsDomain(condition))
-                : FlowUser.Of(userName, roles);
-            if (Unmet(condition, row, user) is { } unmet) return unmet;
-        }
-        // The guards, record rules over the record with the guards as its rules (RecordRules.CheckAsync); those that hold refuse the step with their messages
-        // (all of them)
-        if (transition.Guards.Count > 0
-            && await RecordRules.CheckAsync(services, Db(), type with { Rules = transition.Guards }, row, recordId, userName, ct) is { Count: > 0 } broken)
-            return new(false, true, RefusalTexts.Join(broken.Select(RecordRules.MessageOf)));
+        if (await UnmetAsync(services, transition, row, roles, userName, parties?.Actor, ct) is { } unmet) return unmet;
+        if (await BrokenAsync(services, type, transition, row, recordId, userName, ct) is { } broken) return broken;
         // the authority of the step, a rule table that names the role the actor must hold for this record
         if (transition.Authority is { } authority && await ModelFlowAuthority.CheckAsync(services, authority, row, roles, ct) is { } unauthorized)
             return unauthorized;
@@ -147,6 +137,24 @@ public static partial class ModelFlows
         var waits = recordId is { } besideId ? await beside.RefusalAsync(services, type, besideId, ct) : NotSetUpText;
         return waits is null ? FlowCheck.Yes : new(false, true, waits);
     }
+
+    // the condition reads user.employee and user.discipline too (read only when it names them)
+    private static async Task<FlowCheck?> UnmetAsync(IServiceProvider services, FlowTransition transition, IReadOnlyDictionary<string, object?> row,
+        IReadOnlyCollection<string> roles, string? userName, int? actor, CancellationToken ct)
+    {
+        if (transition.Condition is not { Length: > 0 } condition) return null;
+        var user = !FlowUser.Needs(condition) ? FlowUser.Of(userName, roles)
+            : await FlowUser.OfAsync(services.GetRequiredService<PEMSDbContext>(), userName, roles, ct, actor, FlowUser.NeedsDomain(condition));
+        return Unmet(condition, row, user);
+    }
+
+    // The guards, record rules over the record with the guards as its rules (RecordRules.CheckAsync); those that hold refuse the step with their messages (all
+    // of them)
+    private static async Task<FlowCheck?> BrokenAsync(IServiceProvider services, RecordType type, FlowTransition transition,
+        IReadOnlyDictionary<string, object?> row, int? recordId, string? userName, CancellationToken ct)
+        => transition.Guards.Count > 0 && await RecordRules.CheckAsync(services, services.GetRequiredService<PEMSDbContext>(),
+            type with { Rules = transition.Guards }, row, recordId, userName, ct) is { Count: > 0 } broken
+            ? new(false, true, RefusalTexts.Join(broken.Select(RecordRules.MessageOf))) : null;
 
     // on a responsible status, the no-employee rule, the initiator and the candidates first
     private static FlowCheck? RefusalOf(FlowTransition transition, FlowParties parties)
@@ -190,7 +198,7 @@ public static partial class ModelFlows
                 ? null
                 : new(false, true, EngineText("model.conditionStepDoesNotHold"));
         }
-        catch (ExpressionException) { return new(false, true, EngineText("model.conditionStepCouldNotWorked")); }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return new(false, true, EngineText("model.conditionStepCouldNotWorked")); }
     }
 
     /// <summary>Takes the transition <paramref name="transitionSlug"/> on the record <paramref name="id"/>: the checks, then in one transaction (the running

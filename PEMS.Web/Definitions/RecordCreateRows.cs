@@ -81,7 +81,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
                 }
                 records.Add(record);
             }
-            catch (ExpressionException) { return (null, EngineText("engine.valueCouldNotWorkedOut2")); }
+            catch (ExpressionException broken) { BrokenConditions.Told(broken); return (null, EngineText("engine.valueCouldNotWorkedOut2")); }
         }
         return (records, null);
     }

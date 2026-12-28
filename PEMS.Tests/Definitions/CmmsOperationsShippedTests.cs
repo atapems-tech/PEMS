@@ -177,7 +177,7 @@ public sealed class CmmsOperationsShippedTests
         var given = Measures("cmms-ops-pm").Select(m => (string?)m["name"]).ToList();
         Assert.All(record["inputs"]!["fields"]!.AsArray(), f => Assert.Contains((string?)f!["key"], given));
 
-        var web = typeof(EntityGridProvider).Assembly;
+        var web = typeof(RecordTypeRegistry).Assembly;
         var application = typeof(IPermissionService).Assembly;
         Assert.Null(web.GetType("PEMS.Web.Functions.Work.CmmsOperationsReads"));
         Assert.Null(typeof(PEMSDbContext).Assembly.GetType("PEMS.Persistence.Services.CmmsOperationsService"));

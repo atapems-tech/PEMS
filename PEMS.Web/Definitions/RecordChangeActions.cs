@@ -219,18 +219,11 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
     protected override bool NeedsMap => false;
     protected override bool FindsRow => true;   // the step may name the permission the row is found under
 
-    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
-    {
-        base.Check(parameters, errors);
-        if (parameters?["field"] is { } f && !RecordSql.IsName(Str(f))) errors.InvalidName("/field", "field is a bool field (isActive when omitted).");
-    }
-
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
         ActionInvocation invocation, CancellationToken ct)
     {
-        var name = Str(p["field"]) ?? "is-active";
-        if (RecordFields.Of(type, name)?.Type != "bool") return ActionOutcome.NotSetUp;
-        if (ModelAdoptions.LacksActive(type) && name == "is-active") return ActionOutcome.Refused(ModelAdoptions.NoActive);
+        const string name = "is-active";
+        if (ModelAdoptions.LacksActive(type)) return ActionOutcome.Refused(ModelAdoptions.NoActive);
         if (type.Field(name) is { } toggled && !toggled.CanWrite(invocation.Roles)) return ActionOutcome.NotPermitted;
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;   // a read-only adoption
         if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return type.NotFound();
@@ -242,7 +235,7 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
             $"{RecordSql.Column(type, "id")} = @p1", [PEMS.Application.Common.ActorName.Resolve(invocation.UserName), id],
             new Dictionary<string, object?>(StringComparer.Ordinal) { [name] = RecordAudit.AsStored }, invocation.UserName, ct);
         await RecordAuditNote.WriteAsync(db, type, p, id, invocation, ct);   // why, as one more audit row
-        await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // a where on the toggled field changes the total
+        await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // a where on is-active changes the total
         return ActionOutcome.Done();
     }
 }

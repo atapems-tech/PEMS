@@ -33,8 +33,8 @@ def list_args(key: str, e: dict, place: dict | None) -> dict:
     args = ({"url": "/d/" + ((e.get("rows") or {}).get("key") or key + ("" if TABLE in e else "-grid"))}
         | ({"id": place["id"]} if place and "id" in place else {}))
     if place and place[LIST] == TITLED:
-        return args | {"title": e["title"], "density": "compact"}
-    return args | ({"viewsKey": key, "variant": "minimal", "fit": "viewport", "density": "compact"} if place is None or place[LIST] == LIST_PAGE else {})
+        return args | {"title": e["title"]}
+    return args | ({"viewsKey": key} if place is None or place[LIST] == LIST_PAGE else {})
 
 
 def with_list(regions: dict, args: dict) -> dict:

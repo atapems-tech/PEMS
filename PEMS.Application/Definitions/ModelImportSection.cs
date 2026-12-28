@@ -48,34 +48,40 @@ public static class ModelImportSection
                 { problems.Add(new(at + "/stage", "overlap", "Def_Err_Overlap",
                     "profile, recordType and redirect are given by the engine (key, model, review).")); continue; }
             if (bad) continue;
-            var review = Word(entry["review"]) ?? $"/p/staged-import-review?batchId={{id}}&import={key}";
-            var back = Word(entry["back"]) ?? "/p/" + key;
             foreach (var (verb, handler) in Verbs)
             {
-                var parameters = new JsonObject();
-                if (verb == "stage")
-                {
-                    parameters["profile"] = Profile(key);
-                    parameters["recordType"] = record;
-                    foreach (var (name, v) in stage) parameters[name] = v?.DeepClone();
-                    parameters["redirect"] = review;
-                }
-                else
-                {
-                    parameters["recordType"] = record;
-                    parameters["profile"] = Profile(key);
-                    if (verb is "template" or "errors") parameters["get"] = true;
-                    if (verb == "template" && Word(entry["templateName"]) is { } name) parameters["fileName"] = name;
-                    if (verb is "commit" or "discard" or "reject" or "errors") parameters["batchField"] = "id";
-                    if (verb == "commit") parameters["redirect"] = review;
-                    if (verb is "discard" or "reject") parameters["redirect"] = back;
-                }
-                var action = new JsonObject { ["kind"] = "handler", ["handler"] = handler, ["parameters"] = parameters };
+                var action = new JsonObject { ["kind"] = "handler", ["handler"] = handler, ["parameters"] = Parameters(verb, key, record, entry, stage) };
                 if (verb == "stage" && entry["success"] is JsonObject success) action["success"] = success.DeepClone();
                 var words = Shipped("import." + verb);
                 var title = ModelFieldLines.Text(Str(words["fa"])!.Replace("{0}", fa), Str(words["en"])!.Replace("{0}", en));
                 yield return new SectionedDefinition("action", key + "-" + verb, action.ToJsonString(), title.ToJsonString(), title.ToJsonString(), 1, at);
             }
         }
+    }
+
+    /// <summary>What the handler of a verb is given: the record type and the profile, the lines of <c>stage</c> for the staging, and where it leads.</summary>
+    private static JsonObject Parameters(string verb, string key, string record, JsonObject entry, JsonObject stage)
+    {
+        var review = Word(entry["review"]) ?? $"/p/staged-import-review?batchId={{id}}&import={key}";
+        var back = Word(entry["back"]) ?? "/p/" + key;
+        var parameters = new JsonObject();
+        if (verb == "stage")
+        {
+            parameters["profile"] = Profile(key);
+            parameters["recordType"] = record;
+            foreach (var (name, v) in stage) parameters[name] = v?.DeepClone();
+            parameters["redirect"] = review;
+        }
+        else
+        {
+            parameters["recordType"] = record;
+            parameters["profile"] = Profile(key);
+            if (verb is "template" or "errors") parameters["get"] = true;
+            if (verb == "template" && Word(entry["templateName"]) is { } name) parameters["fileName"] = name;
+            if (verb is "commit" or "discard" or "reject" or "errors") parameters["batchField"] = "id";
+            if (verb == "commit") parameters["redirect"] = review;
+            if (verb is "discard" or "reject") parameters["redirect"] = back;
+        }
+        return parameters;
     }
 }

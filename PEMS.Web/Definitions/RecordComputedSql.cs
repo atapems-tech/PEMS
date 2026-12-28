@@ -48,7 +48,7 @@ public sealed class RecordComputedSql(IReadOnlyDictionary<string, string?> param
             var value = expression.ToSqlValue(name => values.GetValueOrDefault(name), _context ??= await contextAsync(_computed));
             return (Shown(column, value.Sql, value.Kind), column["texts"] is null ? value.Kind : SqlKind.Text);
         }
-        catch (ExpressionException) { return null; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return null; }
     }
 
     private async Task<(string Sql, SqlKind Kind)?> LabelAsync(string template)

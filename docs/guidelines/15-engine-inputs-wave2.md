@@ -154,7 +154,7 @@ Spec tests: template on entity and model targets; unreadable property refused; t
 Used by: Tasks every list with people and statuses, TaskLinks (masking), tasks.assignee-options; Help Articles/Categories; Vdr Head (vendor, project, equipment tag), SubmissionOptions.
 
 ### P7. Record options: first option, template label/value, anti-join  [size M]  used by: Tasks, Help, Vdr
-Extends: `RecordData.cs` `RecordOptionsProvider` (line 517-572), `EntityOptions.cs` `EntityOptionsProvider` for the same two inputs `first` and `exclude`.
+Extends: `RecordData.cs` `RecordOptionsProvider` (line 517-572), the two inputs `first` and `exclude`.
 
 JSON:
 ```json
@@ -162,8 +162,6 @@ JSON:
   "value": "id", "label": "{name} ({state})", "order": "start-date",
   "first": [ { "value": "", "label": { "fa": "بک‌لاگ", "en": "Backlog" } } ],
   "where": { "work-space": "param:id", "state": { "notIn": ["Closed"] } } } }
-{ "provider": "entity-options", "parameters": { "entity": "Employee", "value": "EmployeeId", "label": "{FirstName} {LastName}", "active": "IsActive",
-  "exclude": { "model": "tasks.member", "match": { "employee": "EmployeeId" }, "where": { "work-space": "param:id" } } } }
 ```
 - `first`: 1 to 5 fixed options put before the rows (value text, label fa/en).
 - `label` / `value`: a template over the row's fields (`value: "{module}|{category}"` gives a composite value; default stays the field name).
@@ -1067,7 +1065,7 @@ The analytics, RAM and Weibull, simulation, data quality, class and equipment in
 - **Pipeline stage `ancestors`** (`RowsPipelineSeries.cs`): one row per row and each row above it in its tree, itself first; with a `join` it says "defined here or above". At most ten levels, a circle ends.
 - **Pipeline stage `simulate`** (`RowsPipelineSeries.cs`): runs of a unit that works for a Weibull time and is repaired for an exponential time; the same `seed` gives the same numbers. At most 100000 runs and five million steps.
 - **`many` on the stage `join`**: one row per match, and a row without a match is dropped (an inner join). Without it a join gives the first match and keeps every row.
-- **Provider `rows-options`** (`RowsOptions.cs`): the choices of a form field from the rows of a grid data source: `{ "provider": "rows-options", "parameters": { "source": "a", "args": {}, "value": "id", "label": "{number} - {title}" } }`. Use `record-options` or `entity-options` when the choices are the rows of one stored table.
+- **Provider `rows-options`** (`RowsOptions.cs`): the choices of a form field from the rows of a grid data source: `{ "provider": "rows-options", "parameters": { "source": "a", "args": {}, "value": "id", "label": "{number} - {title}" } }`. Use `record-options` when the choices are the rows of one stored table.
 - **Rows are read once per request**: a source that several stages or pipelines of one request ask with the same filters is read once.
 - **A renamed column (`as`) of a record source must be one of its `fields`** (a hidden one is enough), or the column is empty.
 - **Ids of `record.bulk`** are positive whole numbers. A computed list gives its rows one (here the unit times two, plus one for the second kind of link), and the single action reads its row back by that id.
@@ -1283,6 +1281,10 @@ Use these instead of a new C# calculation over several models.
 
 ## ERP round 1, B5: a page over many models as sources (SCRUM-1349, hamid; spec tests `PEMS.Tests/Definitions/RowsPipelineTests.cs` and `RelationshipExplorerShippedTests.cs`; converted, not compiled, not checked in a running main)
 
+- **`read` in place of `source` in a `join` or `union`** (`GridSource.cs`): the stage reads a model itself, so a list that only one stage uses needs no source
+  with a key of its own: `{ "union": { "when": "param.list == 'bids'", "read": { "recordType": "shop.bid", "fields": ["id", "number"], "where": { "vendor":
+  "row:vendorId" } }, "columns": { "nodeId": "id", "label": "number" } } }`. `read` is what a source of the provider `record` takes, checked the same way;
+  `row:column` in its `where` is a value of the row, `param:name` one of the request. It reads under the permission of the pipeline, so it names none.
 - **`row:column` in the `args` of a `join` or `union` stage of `rows-pipeline`** (`RowsPipelineEach.cs`): `{ "join": { "source": "order-rows", "args": { "id": "row:orderId" }, "columns": { "orderNumber": "number" } } }` reads the source once for each different value the rows hold at that stage, with the filter the value gives, instead of reading the whole source and matching. An empty value asks nothing. A joined row takes the answer to its own values, so `match` is only for more conditions; a union adds the answers in the order of the rows that asked, and a later stage may ask with the added rows (order, then the contract of the order). At most 500 different values in one stage, more is refused: a list that long is read by a source with its own `exists`.
 - **`when` on a `join` or `union` stage of `rows-pipeline`** (`RowsPipelineEach.cs`): `{ "union": { "source": "order-lines", "when": "param.view == 'tree'" } }`, a condition over `param`. When it does not hold the source is not read, as if it had no row; the reader still needs the right to it.
 - **Expression function `firstMatch(text, pattern)`** (`Expression.cs`, twin in `PEMS.UI/wwwroot/pems-expr.js`, cases in `tools/js-tests/expression-cases.json`): the first part of a text that fits a pattern (the pattern language of `matches`, not anchored); nothing found gives nothing. For a number inside a sentence. Not translated to SQL.
@@ -1339,7 +1341,7 @@ A page of one module may need a few values of a model its user may not open. The
 - **`phase.check` returns `phase` and `stage`**: the stage of the running workflow, empty without one or when it has ended, so a rule may ask for a running workflow.
 - **`view.move`** asks the named `gate` (before, it was accepted at load and never asked), and its `deny` rules read `user.employee`, `user.discipline` and `user.domain`, as those of `record.update`.
 - **`empty` on an adopted column** (`ModelAdoption.cs`): `{ "column": "FromStatus", "empty": "" }` is the text the column stores for no value, for a text column that takes no NULL. `values` may be left out then.
-- **Lists over models**: a page list, the counters over it and a choice list are `provider: record`, `record-aggregate` without `groupBy`, and `entity-options` with `model` and `field`. Give the page the
+- **Lists over models**: a page list, the counters over it and a choice list are `provider: record`, `record-aggregate` without `groupBy`, and `record-options` with `model` and `field`. Give the page the
   column names it had with `as`; read the label of a lookup under the permission of the source with `labelAccess: "grid"`. "Mine" is `where: { "assigned-employee": "$userEmployee" }`.
 - **A flow step refuses with its own message**: `deny: [ { "when": "...", "message": { fa, en } } ]` on a transition, over `row` and `user`. `condition` stays for the one rule whose general message is
   enough; `guards` for rules that count or look up other records. My Work leaves a refused step out.
@@ -1420,7 +1422,6 @@ A table that a model uses has no row in `EntityCatalogDefaults.cs`: the model ad
 - **`find` in an import**: a lookup field found by several texts of the line, or by one of several ways, in a grid data source: `"by": [ { "strategy-id": "id" }, { "class-code": "classCode", "mode-code": "modeCode" } ]`
   with the texts `blank`, `none` and `many`. **`rules`** names a rule set and **`check`** a data source (`match`, `refuse`: `when` over `row` and `values`): the review shows before the commit what the action would refuse.
 - **`compact`** in `normalizers`: a text without spaces, dashes, underscores and half spaces, for the keys of a value map of old labels. **`{column:text}`** in `previewTitle` and `previewSubtitle`: the text of the file.
-- **`id` of an entity source** (`EntityGrid.cs`): each row carries its key also as `id`, as the rows of a record source do; the key's own name (`equipmentId`) stays. A pipeline joins both kinds alike.
 - **A page that reads another module's table** names its right on the source: `"permission": "Module.View"` in the parameters, `"labelAccess": "grid"` on a lookup, `model` and `field` on choices. No `ReadFields`
   row in `EntityCatalogDefaults.cs`. A choice list through a model that everyone may read needs its own `permission` on the source: the model's read right alone would open the labels to every user.
 

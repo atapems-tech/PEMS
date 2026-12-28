@@ -102,27 +102,13 @@ public static class FieldValidator
         switch (f.Type)
         {
             case FieldType.Number or FieldType.Money:
-                if (!TryNumber(value, out var n)) { found.Add(V(f.Name, ConstraintCodes.NotANumber)); break; }
-                if (f.Min is { } lo && n < lo) found.Add(V(f.Name, ConstraintCodes.Min, ("min", lo)));
-                if (f.Max is { } hi && n > hi) found.Add(V(f.Name, ConstraintCodes.Max, ("max", hi)));
-                if (f.Scale is { } scale && Decimals(n) > scale) found.Add(V(f.Name, ConstraintCodes.Scale, ("scale", scale)));
+                CheckNumber(f, value, found);
                 break;
             case FieldType.Date:
-                var day = NormalizeDigits(value);
-                if (!DateTime.TryParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
-                    { found.Add(V(f.Name, ConstraintCodes.NotADate)); break; }
-                if (f.MinDate is { } from && string.CompareOrdinal(day, from) < 0) found.Add(V(f.Name, ConstraintCodes.DateBefore, ("min", from)));
-                if (f.MaxDate is { } to && string.CompareOrdinal(day, to) > 0) found.Add(V(f.Name, ConstraintCodes.DateAfter, ("max", to)));
+                CheckDay(f, value, "yyyy-MM-dd", ConstraintCodes.NotADate, found);
                 break;
             case FieldType.DateTime:
-                var timestamp = NormalizeDigits(value);
-                if (!DateTime.TryParseExact(timestamp, "yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
-                    { found.Add(V(f.Name, ConstraintCodes.NotADateTime)); break; }
-                var timestampDay = timestamp[..10];
-                if (f.MinDate is { } minDate && string.CompareOrdinal(timestampDay, minDate) < 0)
-                    found.Add(V(f.Name, ConstraintCodes.DateBefore, ("min", minDate)));
-                if (f.MaxDate is { } maxDate && string.CompareOrdinal(timestampDay, maxDate) > 0)
-                    found.Add(V(f.Name, ConstraintCodes.DateAfter, ("max", maxDate)));
+                CheckDay(f, value, "yyyy-MM-dd'T'HH:mm", ConstraintCodes.NotADateTime, found);
                 break;
             case FieldType.Time:
                 if (!TimeSpan.TryParseExact(NormalizeDigits(value), ["hh\\:mm", "hh\\:mm\\:ss"], CultureInfo.InvariantCulture, out _))
@@ -142,14 +128,33 @@ public static class FieldValidator
                 if (f.MaxItems is { } ma && items > ma) found.Add(V(f.Name, ConstraintCodes.MaxItems, ("max", ma)));
                 break;
         }
-        if (!string.IsNullOrEmpty(f.Pattern))
-        {
-            try { if (!Regex.IsMatch(value, "^(?:" + f.Pattern + ")$", RegexOptions.CultureInvariant, PatternTimeout)) found.Add(V(f.Name,
-                ConstraintCodes.Pattern)); }
-            // a pattern that cannot be decided in time is a refusal, never an allow
-            catch (RegexMatchTimeoutException) { found.Add(V(f.Name, ConstraintCodes.Pattern)); }
-        }
+        if (!string.IsNullOrEmpty(f.Pattern) && !Matches(f.Pattern, value)) found.Add(V(f.Name, ConstraintCodes.Pattern));
         return found;
+    }
+
+    private static void CheckNumber(FieldConstraints f, string value, List<Violation> found)
+    {
+        if (!TryNumber(value, out var n)) { found.Add(V(f.Name, ConstraintCodes.NotANumber)); return; }
+        if (f.Min is { } lo && n < lo) found.Add(V(f.Name, ConstraintCodes.Min, ("min", lo)));
+        if (f.Max is { } hi && n > hi) found.Add(V(f.Name, ConstraintCodes.Max, ("max", hi)));
+        if (f.Scale is { } scale && Decimals(n) > scale) found.Add(V(f.Name, ConstraintCodes.Scale, ("scale", scale)));
+    }
+
+    /// <summary>A date, or a date with a time, in its exact <paramref name="format"/>; its day is inside the range of the field.</summary>
+    private static void CheckDay(FieldConstraints f, string value, string format, string refusal, List<Violation> found)
+    {
+        var text = NormalizeDigits(value);
+        if (!DateTime.TryParseExact(text, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) { found.Add(V(f.Name, refusal)); return; }
+        var day = text[..10];
+        if (f.MinDate is { } from && string.CompareOrdinal(day, from) < 0) found.Add(V(f.Name, ConstraintCodes.DateBefore, ("min", from)));
+        if (f.MaxDate is { } to && string.CompareOrdinal(day, to) > 0) found.Add(V(f.Name, ConstraintCodes.DateAfter, ("max", to)));
+    }
+
+    private static bool Matches(string pattern, string value)
+    {
+        try { return Regex.IsMatch(value, "^(?:" + pattern + ")$", RegexOptions.CultureInvariant, PatternTimeout); }
+        // a pattern that cannot be decided in time is a refusal, never an allow
+        catch (RegexMatchTimeoutException) { return false; }
     }
 
     private static int Decimals(decimal n)

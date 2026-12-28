@@ -149,7 +149,8 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
 
     private void Source(JsonObject node, string at, bool stage)
     {
-        if (!IsSlug(node["source"])) errors.Required(at + "/source", "source is the key of a grid data source.");
+        if (stage && node[GridSource.ReadProperty] is { } read) Read(read, node, at);
+        else if (!IsSlug(node["source"])) errors.Required(at + "/source", "source is the key of a grid data source.");
         var ofAllRows = node["columns"] is not null && node["match"] is not null;
         bool Handed(JsonNode? value) => Str(value) is { } text
             && (IsSourceArg(text)
@@ -160,6 +161,23 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
                 + (stage ? ", or row:column of the rows at this stage (rows:column of a join with a match)." : "."));
         if (stage && node[RowsPipelineEach.When] is { } when)
             errors.CheckExpression(Str(when) ?? "", RowsPipelineStages.Request, $"{at}/{RowsPipelineEach.When}");
+    }
+
+    // the parameters of the provider record in place of a source; it reads under the permission of the pipeline, so it names none
+    private void Read(JsonNode node, JsonObject stage, string at)
+    {
+        var place = $"{at}/{GridSource.ReadProperty}";
+        if (stage["source"] is not null) errors.Overlap(place, "A stage reads a source or a model (read), not both.");
+        if (node is not JsonObject written)
+        {
+            errors.WrongType(place, "read is what a source of the provider record reads: { recordType, fields, where }.");
+            return;
+        }
+        if (written[RecordAccess.Permission] is not null) errors.Overlap($"{place}/{RecordAccess.Permission}", "A read takes the permission of its pipeline.");
+        var (source, args) = GridSource.Of(stage);
+        if (args!.Any(a => Str(a.Value) is { } text && RowsPipelineEach.IsRow(text) && !Column.IsMatch(text[RowsPipelineEach.Prefix.Length..])))
+            errors.WrongType(place, "row: is followed by the name of a column of the rows at this stage.");
+        errors.AddRange(new RecordGridProvider(null!).ValidateParameters(source.Read).Select(e => e with { Pointer = place + e.Pointer }));
     }
 
     private void Known(JsonObject node, CatalogInputs inputs, string at)

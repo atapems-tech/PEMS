@@ -50,8 +50,6 @@ public sealed partial class ModelDefinitionKind
         ModelReferences.Validate(f, at, errors);   // a reference's targets
         errors.Expect(f["format"], format => type == "text" && RecordHtml.IsHtml(Str(format)), at + "/format",
             EngineBoth("model.formatHtmlOnTextField"));
-        errors.Expect(f["images"], images => IsYesNo(images) && RecordHtml.IsHtml(Str(f["format"])), at + "/images",
-            EngineBoth("model.imagesTrueOrFalseOn"));
         errors.Expect(f[ConvertedKeys.FormerOptions], former => f["choices"] is not null
             && RecordSql.TypeKey.IsMatch(Str(former) ?? ""), $"{at}/{ConvertedKeys.FormerOptions}",
             EngineBoth("model.formeroptionsKeyChoiceListChoices"));

@@ -45,7 +45,6 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
                 ("data-source", modelKey + "." + ModelDefaults.WorkflowSuffix),
             ("data-source", modelKey + "." + ModelDefaults.OptionsGridSuffix),   // only while a cascading lookup points to the model
             ("data-source", modelKey + "." + ModelDefaults.TreeNodesSuffix),   // only while the model has a tree lookup
-            ("action", modelKey + "." + ModelDefaults.ImageSuffix),   // only while a rich-text field takes pictures
             ("action", modelKey + "." + ModelDefaults.ToggleSuffix),   // only while a screen names the active switch
             .. ModelDefaults.Actions.Append(ModelDefaults.TransitionSuffix).Select(verb => ("action", modelKey + "." + verb)),
         ];

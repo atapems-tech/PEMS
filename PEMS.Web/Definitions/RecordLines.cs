@@ -82,11 +82,11 @@ public static class RecordLines
             ["found"] = new Dictionary<string, object?>(found, StringComparer.Ordinal) }, now);
         if (Str(lines["skip"]) is { } skip)
             try { if (ExpressionCompiler.Compile(skip, Roots).EvaluateCondition(context)) return null; }
-            catch (ExpressionException) { }
+            catch (ExpressionException broken) { BrokenConditions.Told(broken); }
         var worked = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var (field, expression) in lines["values"] as JsonObject ?? [])
             try { worked[field] = Text(ExpressionCompiler.Compile(Str(expression) ?? "null", Roots).Evaluate(context)); }
-            catch (ExpressionException) { worked[field] = null; }
+            catch (ExpressionException broken) { BrokenConditions.Told(broken); worked[field] = null; }
         return worked;
     }
 

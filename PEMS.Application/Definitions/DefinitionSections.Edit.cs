@@ -74,6 +74,7 @@ public static partial class DefinitionSections
             var named = (origin?["props"] as JsonArray)?.Select(Word).ToHashSet(StringComparer.Ordinal);
             WriteOutPieces(payload, rows, before, flat);
             foreach (var place in rows.GroupBy(r => r.Value, r => r.Key)) ReplaceSection(payload, place, held, before, flat, containerKind == Model, named);
+            if (containerKind == Model) AdoptedColumns.KeepOwn((payload["storage"] as JsonObject)?["adopt"] as JsonObject, flat);
         }
         if (origin is not null)
         {

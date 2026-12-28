@@ -60,6 +60,32 @@ public static class MigrationPackage
     /// manifest does not list. Throws <see cref="PackageRefusedException"/> for anything wrong.</summary>
     public static (PackageManifest Manifest, IReadOnlyDictionary<string, byte[]> Files, string PackageHash) Read(byte[] package, TrustedKeys trust)
     {
+        var entries = Unzip(package);
+
+        if (!entries.TryGetValue(ManifestName, out var manifestBytes)) throw new PackageRefusedException("The package has no manifest.json.");
+        var manifestJson = Encoding.UTF8.GetString(manifestBytes);
+        var manifest = ParseManifest(manifestJson);
+
+        if (manifest.IsSigned) CheckSignature(manifest, manifestJson, trust);
+
+        foreach (var (path, expected) in manifest.Files)
+        {
+            if (!entries.TryGetValue(path, out var bytes)) throw new PackageRefusedException($"The file '{path}' listed in the manifest is missing.");
+            if (!string.Equals(Hash(bytes), expected, StringComparison.OrdinalIgnoreCase))
+                throw new PackageRefusedException($"The file '{path}' does not match its checksum.");
+        }
+        foreach (var path in entries.Keys.Where(k => k != ManifestName))
+            if (!manifest.Files.ContainsKey(path)) throw new PackageRefusedException($"The file '{path}' is not listed in the manifest.");
+        foreach (var ds in manifest.DataSets)
+            if (!manifest.Files.ContainsKey(ds.File))
+                throw new PackageRefusedException($"The data set '{ds.Entity}' points at '{ds.File}', which is not in the package.");
+
+        return (manifest, entries.Where(e => e.Key != ManifestName).ToDictionary(e => e.Key, e => e.Value), Hash(manifestBytes));
+    }
+
+    // every file of the zip by its name
+    private static Dictionary<string, byte[]> Unzip(byte[] package)
+    {
         var entries = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         try
         {
@@ -77,34 +103,17 @@ public static class MigrationPackage
             }
         }
         catch (InvalidDataException) { throw new PackageRefusedException("The file is not a package (not a zip)."); }
+        return entries;
+    }
 
-        if (!entries.TryGetValue(ManifestName, out var manifestBytes)) throw new PackageRefusedException("The package has no manifest.json.");
-        var manifestJson = Encoding.UTF8.GetString(manifestBytes);
-        var manifest = ParseManifest(manifestJson);
-
-        if (manifest.IsSigned)
-        {
-            if (trust.PublicKeys.Count == 0)
-                throw new PackageRefusedException("No vendor key is configured (Migrator:TrustedKeys), so a package cannot be trusted.");
-            if (!trust.PublicKeys.TryGetValue(manifest.SignerKeyId, out var publicKey))
-                throw new PackageRefusedException($"The signer '{manifest.SignerKeyId}' is not trusted.");
-            if (!VerifySignature(SignedBytes(manifestJson), manifest.Signature, publicKey))
-                throw new PackageRefusedException("The signature does not match: the package was changed or is not from the vendor.");
-        }
-
-        foreach (var (path, expected) in manifest.Files)
-        {
-            if (!entries.TryGetValue(path, out var bytes)) throw new PackageRefusedException($"The file '{path}' listed in the manifest is missing.");
-            if (!string.Equals(Hash(bytes), expected, StringComparison.OrdinalIgnoreCase))
-                throw new PackageRefusedException($"The file '{path}' does not match its checksum.");
-        }
-        foreach (var path in entries.Keys.Where(k => k != ManifestName))
-            if (!manifest.Files.ContainsKey(path)) throw new PackageRefusedException($"The file '{path}' is not listed in the manifest.");
-        foreach (var ds in manifest.DataSets)
-            if (!manifest.Files.ContainsKey(ds.File))
-                throw new PackageRefusedException($"The data set '{ds.Entity}' points at '{ds.File}', which is not in the package.");
-
-        return (manifest, entries.Where(e => e.Key != ManifestName).ToDictionary(e => e.Key, e => e.Value), Hash(manifestBytes));
+    private static void CheckSignature(PackageManifest manifest, string manifestJson, TrustedKeys trust)
+    {
+        if (trust.PublicKeys.Count == 0)
+            throw new PackageRefusedException("No vendor key is configured (Migrator:TrustedKeys), so a package cannot be trusted.");
+        if (!trust.PublicKeys.TryGetValue(manifest.SignerKeyId, out var publicKey))
+            throw new PackageRefusedException($"The signer '{manifest.SignerKeyId}' is not trusted.");
+        if (!VerifySignature(SignedBytes(manifestJson), manifest.Signature, publicKey))
+            throw new PackageRefusedException("The signature does not match: the package was changed or is not from the vendor.");
     }
 
     public static PackageManifest ParseManifest(string json)

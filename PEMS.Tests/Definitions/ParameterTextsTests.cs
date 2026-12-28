@@ -50,6 +50,7 @@ public sealed partial class ParameterTextsTests
     [InlineData("""{ "of": "shop.order.state", "only": ["shut", "open"], "any": { "fa": "همه", "en": "All" } }""", ": All|shut: Shut|IsOpen: Open")]   // in the order asked
     [InlineData("""{ "of": "shop.order.state" }""", "IsOpen: Open|shut: Shut")]   // all of them but the retired one
     [InlineData("""{ "of": "shop.order.state", "only": ["IsOpen", "gone"] }""", "IsOpen: Open")]
+    [InlineData("""{ "of": "shop.order.state", "only": ["shut"], "also": [ { "value": "late", "label": { "fa": "دیر", "en": "Late" } } ] }""", "shut: Shut|late: Late")]
     public void The_options_of_a_filter_or_a_field_are_the_choices_of_a_field(string options, string expected)
     {
         var page = JsonNode.Parse($$"""{ "fields": [ { "name": "a", "options": {{options}} }, { "name": "b", "options": [ { "value": "x" } ] } ] }""")!;

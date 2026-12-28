@@ -93,7 +93,7 @@ public static class RecordIndex
         try { return ExpressionCompiler.Compile(when, Roots)
             .EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = row.ToDictionary(c => c.Key,
             c => (object?)RecordValues.Shown(c.Value), StringComparer.Ordinal) }, Clock.Now)); }
-        catch (ExpressionException) { return false; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return false; }
     }
 
     /// <summary>The entry of the written row, null for a type without the input, a record without an id or a text. Pure: nothing is awaited and nothing is

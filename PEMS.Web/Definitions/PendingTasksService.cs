@@ -33,9 +33,9 @@ public class MyWorkService(IEnumerable<IMyWorkSource> sources) : IMyWorkService
     public async Task<MyApprovalsPageDto> GetApprovalsAsync(int employeeId, IReadOnlyList<string> roles, string? module, bool overdueOnly, bool personalOnly,
         int page, int pageSize)
     {
-        // مرجع واحد: همان منبعی که موتور هنگام اقدام اعمال می‌کند (نقش / کاندیدای Snapshot / تفکیک وظایف)
+        // the same rule the engine asks when somebody acts: role, candidates of the step, separation of duties
         var all = await AllAsync(employeeId, roles);
-        var summary = Summarize(all);   // شمارنده‌ها همیشه کل کارتابل کاربر را نشان می‌دهند، نه فقط صفحه‌ی فیلترشده
+        var summary = Summarize(all);   // the counters show the whole inbox, not the filtered page
 
         IEnumerable<MyApprovalItemDto> q = all;
         if (!string.IsNullOrWhiteSpace(module)) q = q.Where(x => string.Equals(x.Module, module, StringComparison.OrdinalIgnoreCase));
@@ -43,7 +43,7 @@ public class MyWorkService(IEnumerable<IMyWorkSource> sources) : IMyWorkService
         if (personalOnly) q = q.Where(x => x.IsPersonal);
 
         var ordered = q.OrderByDescending(x => x.IsOverdue)
-            .ThenByDescending(x => x.IsPersonal)          // کار شخصی قبل از صف نقش (وگرنه زیر صدها کار صف گم می‌شود)
+            .ThenByDescending(x => x.IsPersonal)          // a personal task stands before the queue of a role
             .ThenBy(x => x.DueDate ?? DateTime.MaxValue)
             .ThenBy(x => x.AssignedDate)
             .ThenBy(x => x.WorkflowInstanceStageId)

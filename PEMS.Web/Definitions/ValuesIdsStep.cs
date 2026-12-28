@@ -88,24 +88,18 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
         var label = Str(p!["targetLabel"])!;
         if (await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p["target"]), ct) is not { } target)
             return ActionOutcome.Refused(Unknown);
-        var key = RecordSql.Column(target, "id");
-        var active = RecordFields.Of(target, "is-active") is null ? "1 = 1" : $"{RecordSql.Column(target, "is-active")} = 1";
-
         Task<List<Dictionary<string, object?>>> RowsAsync(IReadOnlyList<string> fields, string where, List<object?> values)
-        {
-            var columns = fields.Where(f => RecordFields.Of(target, f) is not null).Distinct(StringComparer.Ordinal).ToList();
-            return RecordDb.RowsAsync(db,
-                $"SELECT {key}{string.Concat(columns.Select(c => ", " + RecordSql.Column(target, c)))} FROM {RecordSql.Quoted(target.Key)} WHERE "
-                + $"{active}{where};", values, ["id", .. columns], ct);
-        }
-        var ids = EntityJson.Names(p["from"]).SelectMany(f => Ids(invocation.Values.GetValueOrDefault(f))).Distinct().ToList();
+            => ActiveRowsAsync(db, target, fields, where, values, ct);
+        var key = RecordSql.Column(target, "id");
+        IEnumerable<int> Posted(string property) => EntityJson.Names(p![property]).SelectMany(f => Ids(invocation.Values.GetValueOrDefault(f)));
+        var ids = Posted("from").Distinct().ToList();
         if (p["typed"] is JsonObject typed && (invocation.Files ?? []).FirstOrDefault(f => f.Field == Str(typed["file"]) && f.Length > 0) is { } file)
         {
             var (found, refused) = await TypedAsync(file, typed, RowsAsync, ct);
             if (refused is not null) return refused;
             ids = ids.Union(found).ToList();
         }
-        var leftOut = EntityJson.Names(p["except"]).SelectMany(f => Ids(invocation.Values.GetValueOrDefault(f))).ToHashSet();
+        var leftOut = Posted("except").ToHashSet();
         ids.RemoveAll(leftOut.Contains);
         var most = WholeNumber(p["max"]) ?? MaxIds;
         if (ids.Count > most)
@@ -117,13 +111,24 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
                 part.Select(i => (object?)i).ToList()))
                 labels[IdOf(row)] = Form(label, row)?.Trim();
         if (labels.Count != ids.Count) return ActionOutcome.Refused(Unknown);
-        var twice = EntityJson.Names(p["notIn"]).SelectMany(f => Ids(invocation.Values.GetValueOrDefault(f))).Where(labels.ContainsKey).Distinct().ToList();
+        var twice = Posted("notIn").Where(labels.ContainsKey).Distinct().ToList();
         if (twice.Count > 0) return Refuse(p["repeated"], twice.Select(i => labels[i] ?? ""), twice.Count);
         return ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal)
         {
             ["ids"] = string.Join(",", ids.Select(i => i.ToString(CultureInfo.InvariantCulture))), ["count"] = ids.Count.ToString(CultureInfo.InvariantCulture),
             ["first"] = ids.Count == 0 ? "" : ids[0].ToString(CultureInfo.InvariantCulture), ["names"] = string.Join(", ", ids.Select(i => labels[i])),
         });
+    }
+
+    // the active rows of the target under a condition: the id and the asked fields the target has
+    private static Task<List<Dictionary<string, object?>>> ActiveRowsAsync(PEMSDbContext db, RecordType target, IReadOnlyList<string> fields, string where,
+        List<object?> values, CancellationToken ct)
+    {
+        var active = RecordFields.Of(target, "is-active") is null ? "1 = 1" : $"{RecordSql.Column(target, "is-active")} = 1";
+        var columns = fields.Where(f => RecordFields.Of(target, f) is not null).Distinct(StringComparer.Ordinal).ToList();
+        return RecordDb.RowsAsync(db,
+            $"SELECT {RecordSql.Column(target, "id")}{string.Concat(columns.Select(c => ", " + RecordSql.Column(target, c)))} "
+            + $"FROM {RecordSql.Quoted(target.Key)} WHERE {active}{where};", values, ["id", .. columns], ct);
     }
 
     // the text a row is known by: a field, or a template of them

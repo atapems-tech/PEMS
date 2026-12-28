@@ -78,12 +78,8 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
     {
         var mode = Str(p["mode"]);
         var steps = ModelViews.MoveSteps(mode);
-        var startField = Str(p["start"]);
-        var endField = Str(p["end"]) ?? startField;   // without an end the start alone moves
-        var laneField = Str(p["lane"]);
-        if (steps.Count == 0 || Known.Unknown(p).Any()
-            || (mode != "lane" && (startField is null || type.Field(startField) is null || type.Field(endField!) is null))
-            || (mode == "lane" && (laneField is null || type.Field(laneField) is null))) return ActionOutcome.NotSetUp;
+        if (steps.Count == 0 || !IsSetUp(type, p, mode)) return ActionOutcome.NotSetUp;
+        var (startField, endField, _) = MoveFields(p);
 
         var (values, id) = (invocation.Values, 0);
         Dictionary<string, object?>? row = null;
@@ -115,13 +111,32 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         var (_, refusal) = await ModelViews.RunStepsAsync(steps.Where(s => s != "write").ToList(), Step);
         if (refusal is not null) return stopped ?? ActionOutcome.Refused(refusal);
 
+        return await SaveMoveAsync(services, db, type, id, row!, moved, p, invocation, ct);
+    }
+
+    // the fields a move writes; without an end the start alone moves
+    private static (string? Start, string? End, string? Lane) MoveFields(JsonObject p) => (Str(p["start"]), Str(p["end"]) ?? Str(p["start"]), Str(p["lane"]));
+
+    private static bool IsSetUp(RecordType type, JsonObject p, string? mode)
+    {
+        var (start, end, lane) = MoveFields(p);
+        if (Known.Unknown(p).Any()) return false;
+        return mode == "lane" ? type.Field(lane) is not null : type.Field(start) is not null && type.Field(end) is not null;
+    }
+
+    // the write of a move that passed its checks
+    private static async Task<ActionOutcome> SaveMoveAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id,
+        Dictionary<string, object?> row, ViewMove? moved, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    {
+        var (startField, endField, laneField) = MoveFields(p);
+        var (mode, values) = (Str(p["mode"]), invocation.Values);
         var changes = moved is null ? [] : new Dictionary<string, object?>(StringComparer.Ordinal) { [startField!] = moved.Start, [endField!] = moved.End };
         // a calendar with lanes: the drop names the lane too
         if (laneField is not null && (mode == "lane" || mode == "day" && values.ContainsKey("to"))
             && (changes[laneField] = LaneOf(RecordFields.Of(type, laneField)!, invocation)) is EntityJson.NotConvertible)
             return ActionOutcome.Refused("to", RefusalTexts.NotValid);
         var version = values.GetValueOrDefault("version") is { Length: > 0 } posted ? posted : null;
-        return await RecordWrites.UpdateAsync(services, db, type, id, row!, changes, invocation.UserName, ct, p, version) ?? ActionOutcome.Done();
+        return await RecordWrites.UpdateAsync(services, db, type, id, row, changes, invocation.UserName, ct, p, version) ?? ActionOutcome.Done();
     }
 
     private static object? LaneOf(RecordField field, ActionInvocation invocation)

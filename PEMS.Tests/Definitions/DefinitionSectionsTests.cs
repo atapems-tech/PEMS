@@ -262,7 +262,7 @@ public sealed class DefinitionSectionsTests : IDisposable
 
     [Theory]
     [InlineData("model", "m.x", "{ \"fields\": [ { \"slug\": \"a\", \"type\": \"text\" } ], \"singleton\": true, \"reminders\": [ { \"field\": \"a\", \"days\": 3 } ], \"search\": { \"fields\": [ \"a\" ] } }")]
-    [InlineData("workflow", "m.x", "{ \"slug\": \"x\", \"model\": \"x\", \"statuses\": [ { \"slug\": \"open\", \"initial\": true } ], \"transitions\": [], \"timers\": [ { \"status\": \"open\", \"afterHours\": 4 } ] }")]
+    [InlineData("workflow", "m.x", "{ \"slug\": \"x\", \"model\": \"x\", \"statuses\": [ { \"slug\": \"open\", \"initial\": true } ], \"transitions\": [], \"timers\": [ { \"where\": { \"a\": \"x\" }, \"age\": { \"setting\": \"S\", \"unit\": \"days\" }, \"transition\": \"t\" } ] }")]
     public void The_new_rows_come_back_from_their_sections_and_an_edit_goes_back_in(string oldKind, string key, string flat)
     {
         var (kind, containerKey, sectioned) = SpecSections.Pack(oldKind, key, O(flat));
@@ -281,7 +281,7 @@ public sealed class DefinitionSectionsTests : IDisposable
 
         var edited = O(own.PayloadJson);
         if (oldKind == "model") edited["search"] = O("{ \"fields\": [ \"a\", \"b\" ] }");
-        else edited["timers"] = JsonNode.Parse("[ { \"status\": \"open\", \"afterHours\": 8 } ]");
+        else edited["timers"] = JsonNode.Parse("[ { \"where\": { \"a\": \"y\" }, \"age\": { \"setting\": \"S\", \"unit\": \"days\" }, \"transition\": \"t\" } ]");
         var next = O(sectioned.ToJsonString());
         Assert.Null(DefinitionSections.Replace(kind, next, own, edited));
         Same(edited.ToJsonString(), Assert.Single(DefinitionSections.Expand(kind, containerKey, next).Definitions).PayloadJson);

@@ -150,8 +150,7 @@ public static class RecordSchemaApplier
     public static string? NotApplicable(string handler, JsonObject? parameters, IReadOnlyDictionary<string, RecordType> types)
     {
         if (Str(parameters?["recordType"]) is not { } key || !types.TryGetValue(key, out var type) || !ModelAdoptions.LacksActive(type)) return null;
-        var switchesOff = handler == "record.toggle" && (Str(parameters!["field"]) ?? "is-active") == "is-active"
-            || handler == "record.delete" && On(parameters!["deactivate"]);
+        var switchesOff = handler == "record.toggle" || handler == "record.delete" && On(parameters!["deactivate"]);
         return switchesOff ? $"not-applicable: {handler} cannot switch off a record of {type.Key}, whose table has no active column (\"is-active\": null)."
             : null;
     }

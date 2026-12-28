@@ -69,7 +69,7 @@ public static class RecordCreateFromValues
             if (RecordFields.Of(child, name) is not { } field) return name;
             object? result;
             try { result = ExpressionCompiler.Compile(Str(expression) ?? "", Roots).Evaluate(context); }
-            catch (ExpressionException) { return name; }
+            catch (ExpressionException broken) { BrokenConditions.Told(broken); return name; }
             var value = RecordValues.Convert(field, Text(result) is { Length: > 0 } text ? text : null, userName);
             if (value is EntityJson.NotConvertible) return name;
             row[field.Name] = value;
