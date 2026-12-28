@@ -159,6 +159,7 @@
                 "id": "features",
                 "component": "icon-notes",
                 "settings": {
+                  "variant": "cards",
                   "css": "auth-features-row"
                 },
                 "inputs": {

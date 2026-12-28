@@ -76,9 +76,10 @@ public partial class PemsRecordView
             case "datetime" when DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt):
                 b.AddContent(10, Locale.Format(dt, ValueKind.DateTime));
                 break;
-            case "html":   // Markup the operation has already sanitized or encoded (a template body with its values put in)
+            case "html" when Services.GetService(typeof(IStoredMarkup)) is IStoredMarkup markup:   // without a cleaner it is text like any other
+                var clean = markup.Clean(raw);
                 // a table in it scrolls by itself, the page never does
-                b.AddMarkupContent(12, raw.Contains("<table", StringComparison.OrdinalIgnoreCase) ? $"<div class=\"table-responsive\">{raw}</div>" : raw);
+                b.AddMarkupContent(12, clean.Contains("<table", StringComparison.OrdinalIgnoreCase) ? $"<div class=\"table-responsive\">{clean}</div>" : clean);
                 break;
             case "image" when raw.StartsWith("/", StringComparison.Ordinal) && !raw.StartsWith("//", StringComparison.Ordinal):
                 b.OpenElement(13, "img");
