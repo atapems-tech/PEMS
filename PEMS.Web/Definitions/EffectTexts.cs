@@ -3,7 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The <c>texts</c> of a create-record or update-records effect: names to a text in fa and en. The expressions of the effect read each as
+/// <summary>The <c>texts</c> of an effect: names to a text in fa and en. The expressions of the effect that write rows (also a ledger row) read each as
 /// <c>step.texts.name</c>, in the language of the user who takes the step, so a stored subject or note stands in the definition in both languages.</summary>
 public static class EffectTexts
 {

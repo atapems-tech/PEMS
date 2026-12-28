@@ -182,7 +182,7 @@ public static class RecordSearch
         }
     }
 
-    /// <summary>The titles a sub-label field shows for its values, by field: a choice's own choices and a status's workflow statuses (the model's flow
+    /// <summary>The titles a sub-label field shows for its values, by field: the choices of a field (also of a text) and a status's workflow statuses (the model's flow
     /// <c>m.x</c>), in <paramref name="culture"/>; other fields are not listed and show their value.</summary>
     public static async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>> SubLabelTitlesAsync(IServiceProvider services, RecordType type,
         IReadOnlyList<string> fields, string culture, CancellationToken ct)
@@ -191,7 +191,7 @@ public static class RecordSearch
         foreach (var name in fields.Distinct(StringComparer.Ordinal))
         {
             if (type.Field(name) is not { } field) continue;
-            if (field.Type == "choice" && field.Choices is { } choices)
+            if (field.Choices is { Count: > 0 } choices)
                 titles[name] = choices.GroupBy(c => c.Value, StringComparer.Ordinal)
                     .ToDictionary(g => g.Key, g => (object?)g.First().Title(culture), StringComparer.Ordinal);
             else if (field.Type == "status")

@@ -41,6 +41,23 @@ public sealed class RecordLookupsTests
     public void A_group_value_is_a_row_id_when_it_is_a_whole_number(object? value, int? id) => Assert.Equal(id, RecordLookups.Id(value));
 
     [Fact]
+    public void A_link_without_a_readable_name_shows_its_number()
+    {
+        var rows = new List<Dictionary<string, object?>>
+        {
+            new() { ["vendor"] = 7, ["vendorName"] = "Pumps" }, new() { ["vendor"] = 8, ["vendorName"] = null }, new() { ["vendor"] = 9L, ["vendorName"] = " " },
+            new() { ["vendor"] = null, ["vendorName"] = null },
+        };
+        RecordLookups.IdWhereEmpty(rows, "vendorName", "vendor");
+        Assert.Equal(["Pumps", "8", "9", null], rows.Select(r => r["vendorName"]));
+
+        IReadOnlyList<DefinitionFieldError> Checked(string orId) => new RecordGridProvider(null!).ValidateParameters(Json(
+            $$"""{ "recordType": "shop.order", "fields": ["vendor"], "lookups": [ { "name": "vendorName", "field": "vendor", "label": "name", "orId": {{orId}} } ] }"""));
+        Assert.Empty(Checked("true"));
+        Assert.Contains(Checked("\"yes\""), e => e.Pointer == "/lookups/0/orId");
+    }
+
+    [Fact]
     public void A_whole_decimal_is_a_row_id() => Assert.Equal(7, RecordLookups.Id(7m));
 
     [Fact]
