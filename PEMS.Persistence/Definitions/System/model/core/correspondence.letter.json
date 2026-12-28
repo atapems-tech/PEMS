@@ -466,7 +466,6 @@
           "body",
           "related-document",
           "receiver-employee",
-          "receiver-department",
           "category",
           "reference-number",
           "signed-date",
@@ -680,14 +679,6 @@
         "title": { "fa": "گیرنده‌ی داخلی", "en": "Receiving employee" },
         "target": "organization.employee",
         "targetLabel": "last-name",
-        "labelWith": "model"
-      },
-      {
-        "slug": "receiver-department",
-        "type": "lookup",
-        "title": { "fa": "دپارتمان گیرنده", "en": "Receiving department" },
-        "target": "organization.department",
-        "targetLabel": "name",
         "labelWith": "model"
       },
       {
