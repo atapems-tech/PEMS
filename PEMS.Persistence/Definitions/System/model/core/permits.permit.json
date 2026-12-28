@@ -1204,7 +1204,7 @@
                 "labelAccess": "grid",
                 "columns": { "receiverType": "personnel-type", "receiverVendorId": "vendor" }
               },
-              { "name": "receiverVendor", "from": "receiverVendorId", "target": "core.vendor", "label": "name", "labelAccess": "grid" }
+              { "name": "receiverVendor", "from": "receiverVendorId", "target": "supply.vendor", "label": "name", "labelAccess": "grid" }
             ],
             "computed": [
               { "name": "statusWord", "expression": "row.state", "texts": "permits.permit.state.stored" },

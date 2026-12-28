@@ -308,7 +308,7 @@
               "when": "param.list == 'contracts'",
               "read": {
                 "use": "node",
-                "recordType": "core.purchase-order",
+                "recordType": "supply.purchase-order",
                 "fields": ["id", "contract-id"],
                 "where": { "exists": { "model": "vdr.item", "match": { "po": "id" }, "where": { "equipment": "row:equipmentId", "is-active": true } } }
               },
@@ -318,14 +318,14 @@
           {
             "union": {
               "when": "param.list == 'contracts'",
-              "read": { "use": "node", "recordType": "core.purchase-order", "fields": ["id", "contract-id"], "where": { "id": "row:vdrOrder" } },
+              "read": { "use": "node", "recordType": "supply.purchase-order", "fields": ["id", "contract-id"], "where": { "id": "row:vdrOrder" } },
               "columns": { "linkedContract": "contract-id" }
             }
           },
           {
             "union": {
               "when": "param.list in ['contracts', 'itps', 'kickoffs', 'ntps', 'purchase-orders']",
-              "read": { "use": "node", "recordType": "core.tender", "fields": ["id", "contract"], "where": { "package": "row:packageId" } },
+              "read": { "use": "node", "recordType": "supply.tender", "fields": ["id", "contract"], "where": { "package": "row:packageId" } },
               "columns": { "linkedContract": "contract" }
             }
           },
@@ -351,7 +351,7 @@
           {
             "union": {
               "when": "param.list == 'vendors'",
-              "read": { "use": "node", "recordType": "core.bid", "fields": ["id", "vendor"], "where": { "tender.package": "row:packageId" } },
+              "read": { "use": "node", "recordType": "supply.bid", "fields": ["id", "vendor"], "where": { "tender.package": "row:packageId" } },
               "columns": { "linkedVendor": "vendor" }
             }
           },
@@ -378,7 +378,7 @@
             "with": {
               "list": "bids",
               "type": "Bid",
-              "model": "core.bid",
+              "model": "supply.bid",
               "fields": ["id", "bid-number", "bid-status"],
               "label": "bid-number",
               "subLabel": "bid-status",
@@ -446,7 +446,7 @@
             "with": {
               "list": "packages",
               "type": "ProcurementPackage",
-              "model": "core.procurement-package",
+              "model": "supply.procurement-package",
               "fields": ["id", "package-number", "title"],
               "label": "package-number",
               "subLabel": "title",
@@ -459,11 +459,11 @@
             "with": {
               "list": "purchase-orders",
               "type": "PurchaseOrder",
-              "model": "core.purchase-order",
+              "model": "supply.purchase-order",
               "fields": ["id", "po-number", "state"],
               "label": "po-number",
               "subLabel": "statusText",
-              "states": [{ "field": "state", "texts": "core.purchase-order.state" }],
+              "states": [{ "field": "state", "texts": "supply.purchase-order.state" }],
               "links": [
                 { "where": { "exists": { "model": "vdr.item", "match": { "po": "id" }, "where": { "equipment": "row:equipmentId", "is-active": true } } } },
                 { "where": { "id": "row:vdrOrder" } },
@@ -490,13 +490,13 @@
             "with": {
               "list": "tenders",
               "type": "Tender",
-              "model": "core.tender",
+              "model": "supply.tender",
               "fields": ["id", "tender-number", "tender-status"],
               "label": "tender-number",
               "subLabel": "tender-status",
               "states": [],
               "links": [
-                { "where": { "exists": { "model": "core.tender-invited-vendor", "match": { "tender": "id" }, "where": { "vendor": "row:vendorId" } } } },
+                { "where": { "exists": { "model": "supply.tender-invited-vendor", "match": { "tender": "id" }, "where": { "vendor": "row:vendorId" } } } },
                 { "where": { "package": "row:packageId" } },
                 { "where": { "id": "row:tenderId" } }
               ]
@@ -507,7 +507,7 @@
             "with": {
               "list": "vendors",
               "type": "Vendor",
-              "model": "core.vendor",
+              "model": "supply.vendor",
               "fields": ["id", "name", "risk-level"],
               "label": "name",
               "subLabel": "risk-level",
@@ -720,7 +720,7 @@
         "maxRows": 50000,
         "stages": [
           {
-            "join": { "read": { "recordType": "core.purchase-order", "fields": ["id", "po-number"] }, "match": { "orderId": "id" }, "columns": { "orderNumber": "po-number" } }
+            "join": { "read": { "recordType": "supply.purchase-order", "fields": ["id", "po-number"] }, "match": { "orderId": "id" }, "columns": { "orderNumber": "po-number" } }
           },
           { "where": "not isEmpty(row.orderNumber)" },
           { "compute": { "numberKey": "lower(trim(row.orderNumber))" } }
@@ -832,7 +832,7 @@
           { "limit": 500 },
           {
             "join": {
-              "read": { "use": "node", "recordType": "core.vendor", "fields": ["id", "name"], "search": ["name"], "searchParam": "word", "limit": 1 },
+              "read": { "use": "node", "recordType": "supply.vendor", "fields": ["id", "name"], "search": ["name"], "searchParam": "word", "limit": 1 },
               "args": { "word": "row:word" },
               "columns": { "vendorId": "id" }
             }
@@ -928,13 +928,13 @@
           },
           {
             "join": {
-              "read": { "use": "node", "recordType": "core.vendor", "fields": ["id", "name"], "where": { "id": "row:startVendor" } },
+              "read": { "use": "node", "recordType": "supply.vendor", "fields": ["id", "name"], "where": { "id": "row:startVendor" } },
               "columns": { "vendorId": "id", "vendorName": "name" }
             }
           },
           {
             "join": {
-              "read": { "use": "node", "recordType": "core.procurement-package", "fields": ["id", "package-number", "title", "is-active"], "where": { "id": "row:startPackage" } },
+              "read": { "use": "node", "recordType": "supply.procurement-package", "fields": ["id", "package-number", "title", "is-active"], "where": { "id": "row:startPackage" } },
               "columns": { "packageId": "id", "packageNumber": "package-number", "packageTitle": "title", "packageActive": "is-active" }
             }
           },
@@ -946,7 +946,7 @@
           },
           {
             "join": {
-              "read": { "use": "node", "recordType": "core.tender", "fields": ["id", "package"], "where": { "contract": "row:contractId" } },
+              "read": { "use": "node", "recordType": "supply.tender", "fields": ["id", "package"], "where": { "contract": "row:contractId" } },
               "columns": { "tenderId": "id", "tenderPackage": "package" }
             }
           },

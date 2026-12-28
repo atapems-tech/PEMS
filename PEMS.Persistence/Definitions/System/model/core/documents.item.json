@@ -411,7 +411,7 @@
         "targetLabel": "mr-number",
         "labelWith": "model"
       },
-      { "slug": "vendor", "type": "lookup", "target": "core.vendor", "targetLabel": "name", "labelWith": "model" },
+      { "slug": "vendor", "type": "lookup", "target": "supply.vendor", "targetLabel": "name", "labelWith": "model" },
       { "slug": "contract", "type": "lookup", "target": "supply.contract", "targetLabel": "contract-no", "labelWith": "model" },
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "en": "Approval date", "fa": "تاریخ تأیید" } },

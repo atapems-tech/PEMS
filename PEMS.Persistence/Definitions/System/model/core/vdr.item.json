@@ -141,7 +141,7 @@
       { "slug": "document-number", "title": { "fa": "شماره مدرک", "en": "Document number" }, "required": true, "maxLength": 200 },
       { "slug": "document-description", "title": { "fa": "شرح مدرک", "en": "Description" }, "maxLength": 1000 },
       { "slug": "document-type-code", "title": { "fa": "نوع مدرک", "en": "Document type" }, "required": true, "maxLength": 50 },
-      { "slug": "vendor", "type": "lookup", "target": "core.vendor", "targetLabel": "name", "labelWith": "model", "required": true },
+      { "slug": "vendor", "type": "lookup", "target": "supply.vendor", "targetLabel": "name", "labelWith": "model", "required": true },
       { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model", "required": true },
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model" },
       { "slug": "discipline-code", "title": { "fa": "کد دیسیپلین", "en": "Discipline code" }, "maxLength": 50, "normalize": ["trim", "upper"] },
@@ -161,7 +161,7 @@
         "slug": "po",
         "type": "lookup",
         "title": { "fa": "سفارش خرید", "en": "Purchase order" },
-        "target": "core.purchase-order",
+        "target": "supply.purchase-order",
         "targetLabel": "po-number",
         "labelWith": "model"
       },
@@ -386,7 +386,7 @@
           "vdr-vendors": {
             "title": { "en": "Vendors", "fa": "فروشندگان" },
             "permission": "VDR.View",
-            "recordType": "core.vendor",
+            "recordType": "supply.vendor",
             "fields": ["name"],
             "sort": ["name"],
             "as": { "vendorId": "id" }
@@ -921,7 +921,7 @@
             {
               "handler": "record.update",
               "when": "not isEmpty(values.vendorCode) and not isEmpty(steps.item.vendor)",
-              "recordType": "core.vendor",
+              "recordType": "supply.vendor",
               "id": "step:item.vendor",
               "permission": "VDR.Edit",
               "writes": ["vendor-code"]

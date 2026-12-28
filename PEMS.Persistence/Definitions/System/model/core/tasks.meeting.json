@@ -49,7 +49,7 @@
         "slug": "package",
         "type": "lookup",
         "title": { "fa": "بسته‌ی تدارکات", "en": "Procurement package" },
-        "target": "core.procurement-package",
+        "target": "supply.procurement-package",
         "targetLabel": "{package-number}",
         "labelWith": "model"
       },
