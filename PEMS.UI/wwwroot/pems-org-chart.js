@@ -22,8 +22,8 @@
     // d3-org-chart takes the content of a node as a text of markup: the registered template is filled and written out
     function nodeHtml(c, d) {
         var n = d.data || d, empty = n.state === 'vacant', sign = { addClass: empty ? 'bi-person-dash' : 'bi-diagram-3' };
-        // a node without a kind has the second colour, one of a kind the legend does not name has none
-        var tone = n.id === ROOT ? 1 : c.tones[n.kind] || (n.kind ? '' : 2);
+        // a node without a kind has the second colour, one of a kind the legend does not name has none, and a state has its own
+        var tone = n.id === ROOT ? 1 : c.tones[n.kind] || (n.kind || n.state ? '' : 2);
         var el = tpl('org-node', { root: { attrs: { 'data-tone': tone, 'data-state': n.state || '' } }, icon: sign, kind: n.kind || '', name: n.title || '' });
         var meta = slot(el, 'meta');
         if (n.subtitle) meta.appendChild(tpl('org-occupant', { name: n.subtitle }));

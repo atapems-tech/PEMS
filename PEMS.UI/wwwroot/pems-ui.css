@@ -202,7 +202,7 @@ legend.pems-field__label {
 .lp-page > .lp-panel { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
 .lp-page > .lp-panel > .btn { align-self: flex-start; margin-block-end: .5rem; }
 .vs-page > a.btn, .vs-page > button.btn { align-self: flex-start; margin-block-end: .65rem; }
-.vs-page > .row:has(> .col-lg-4:empty):not(:has(> .col-lg-4:not(:empty))) { display: none; }
+.vs-page > .row:not(:has(> :not(:empty))) { display: none; }
 /* suppress native browser select arrow when Bootstrap .form-select chevron is applied. */
 select.form-select { -webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important; }
 /* a check box with a link at the end of its line */

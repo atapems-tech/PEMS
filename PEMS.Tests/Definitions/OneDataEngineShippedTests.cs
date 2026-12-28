@@ -30,7 +30,9 @@ public sealed class OneDataEngineShippedTests
         var reads = ShippedDefinitions.All("data-source").ToDictionary(d => "/d/" + d.Key, d => Regex.Matches(d.Payload.ToJsonString(), "param:([\\w-]+)").Select(m => m.Groups[1].Value).ToHashSet());
         var asked = ShippedDefinitions.All("page").SelectMany(p => Records(p.Payload).Select(r => (p.Key, Source: (string)r["source"]!, By: (string?)r["idField"] ?? "id"))).ToList();
         Assert.True(asked.Count > 60, asked.Count.ToString());
-        NoProblems(asked.Where(a => reads.TryGetValue(a.Source, out var names) && names.Count > 0 && !names.Contains(a.By)).Select(a => $"{a.Key}: {a.Source} is asked by {a.By}"));
+        NoProblems(asked.Select(a => (a.Key, Url: a.Source.Split('?'), a.By)).Where(a => reads.TryGetValue(a.Url[0], out var names) && names.Count > 0
+                && !names.Overlaps(Regex.Matches(a.Url.ElementAtOrDefault(1) ?? "", "(?:^|&)(?:f\\.)?([\\w-]+)=").Select(m => m.Groups[1].Value).Append(a.By)))
+            .Select(a => $"{a.Key}: {a.Url[0]} is asked by {a.By}"));
     }
 
     private static IEnumerable<JsonObject> Records(JsonNode? node) => node switch
