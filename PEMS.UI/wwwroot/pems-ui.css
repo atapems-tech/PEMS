@@ -337,7 +337,7 @@ legend.pems-field__label {
 
 /* SCRUM-1478: keep side preview panels sticky in 2-column forms while scrolling long sections */
 @media (min-width: 992px) {
-    .pems-form .pems-form__panels {
+    .pems-form .pems-form-panels {
         position: sticky;
         inset-block-start: calc(var(--pems-topbar-h, 58px) + 1rem);
     }
