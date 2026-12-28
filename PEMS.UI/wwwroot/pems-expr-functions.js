@@ -193,10 +193,11 @@
         var text = isText(a[0]) ? V.normalizeText(a[0]) : '';
         return /^-?\d+(\.\d+)?$/.test(text) ? parseFloat(text) : null;
     });
-    define('text', 1, 1, function (a) {
-        if (a[0] === null) return '';
-        return typeof a[0] === 'object' ? fail('text cannot show ' + V.kind(a[0]) + '.') : String(a[0]);
-    });
+    function shown(v) {
+        if (v === null) return '';
+        return typeof v === 'object' ? fail('text cannot show ' + V.kind(v) + '.') : String(v);
+    }
+    define('text', 1, 1, function (a) { return shown(a[0]); });
 
     /** Ten to the number of digits asked for (none without the argument), 0 to 6. */
     function digitsOf(a, name) {
@@ -241,6 +242,8 @@
     ofDate('year', function (d) { return d.getUTCFullYear(); });
     ofDate('month', function (d) { return d.getUTCMonth() + 1; });
     ofDate('day', function (d) { return d.getUTCDate(); });
+    /** The day of a date or a date-time as a text; "" for nothing. */
+    define('dateOf', 1, 1, function (a) { return shown(a[0]).slice(0, 10); });
     ofDate('jalaliYear', function (d) { return V.jalali(d).year; });
     ofDate('jalaliMonth', function (d) { return V.jalali(d).month; });
     ofDate('jalaliDay', function (d) { return V.jalali(d).day; });
