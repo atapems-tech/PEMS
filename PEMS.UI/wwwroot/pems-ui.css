@@ -12,7 +12,17 @@
 .pems-btn--large { padding-block: .6rem; padding-inline: 1.4rem; font-size: 1.1rem; }
 .pems-badge { display: inline-block; padding-block: .1rem; padding-inline: .5rem; border-radius: 999px; font-size: .8rem; background: var(--pems-selection); color: var(--pems-text); }
 .pems-field { margin-block-end: 1rem; }
-.pems-field__label { display: block; margin-block-end: .25rem; color: var(--pems-text); }
+.pems-field__label,
+legend.pems-field__label {
+    display: block;
+    float: none;
+    inline-size: auto;
+    margin-block-end: .3rem;
+    font-size: .875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--pems-text);
+}
 .pems-field__required { margin-inline-start: .25rem; color: var(--pems-chart-negative-text, var(--pems-text)); }
 .pems-field__help { margin-block-start: .25rem; color: var(--pems-text-muted); font-size: .85rem; }
 .pems-field__error { margin-block-start: .25rem; color: var(--pems-chart-negative-text, var(--pems-text)); font-size: .85rem; }
