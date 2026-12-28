@@ -56,7 +56,9 @@ class SharedPieces(unittest.TestCase):
     def test_a_named_expression_uses_names_before_and_after_it(self):
         self.assertEqual({"a": {"v": "((1 + 2) * 2) > (1 + 2)"}},
                          whole({"a": {"let": {"b": "let.c * 2", "c": "1 + 2"}, "v": "let.b > let.c"}}))
-        self.assertEqual({"a": {"v": "(let.d)"}}, whole({"a": {"let": {"d": "let.d"}, "v": "let.d"}}))
+        for let in ({"d": "let.d"}, {"use": "none"}):   # a name that means itself, or that no let gives
+            with self.assertRaises(ValueError):
+                whole({"a": {"let": let, "v": "let.d"}})
 
     def test_a_piece_that_uses_itself_or_is_not_there_is_refused(self):
         for payload in ({"shared": {"a": {"b": {"use": "a"}}}, "x": {"use": "a"}}, {"x": {"use": "none"}}):

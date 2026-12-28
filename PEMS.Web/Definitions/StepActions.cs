@@ -193,7 +193,9 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
             }
 
             if (step["values"] is JsonObject values)
-                foreach (var (target, source) in values) CheckSource($"{at}/values/{target}", Str(source) ?? "", earlier, errors);
+                foreach (var (target, source) in values)
+                    foreach (var said in IsInBoth(source) ? new[] { "fa", "en" }.Select(l => StepTexts.Prefix + Str(source![l])) : new[] { Str(source) ?? "" })
+                        CheckSource($"{at}/values/{target}", said, earlier, errors);
             else if (step["values"] is not null) errors.WrongType($"{at}/values", "values is an object.");
             if (step["when"] is { } when) CheckWhen($"{at}/when", when, errors);
 
@@ -232,7 +234,8 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
         }
         else if (!(text.StartsWith("field:", StringComparison.Ordinal) && text.Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal)
             || text is ContextEmployee or ContextUserId or ContextUserName))
-            Wrong("A source is field:name, literal:text, text:line, step:name.key, context:employeeId, context:userId or context:userName.");
+            Wrong("A source is field:name, literal:text, text:line (or the line in fa and en), step:name.key, "
+                + "context:employeeId, context:userId or context:userName.");
     }
 
     // a step with a when runs only when it holds

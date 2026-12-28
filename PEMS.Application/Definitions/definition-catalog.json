@@ -2139,6 +2139,7 @@
       "ignore": { "type": "string", "description": { "en": "Characters left out when a header is compared.", "fa": "نویسه‌هایی که هنگام مقایسه سرستون کنار گذاشته می‌شوند." } }
     } },
     "action:action.steps.step": { "type": "object", "description": { "en": "The inputs of action:action.steps.step.", "fa": "ورودی‌های action:action.steps.step." }, "properties": {
+      "texts": { "type": "object", "description": { "en": "Texts in fa and en by a name; the expressions here read them as step.texts.name, in the language of the user.", "fa": "متن‌هایی به فارسی و انگلیسی با یک نام؛ عبارت‌های همین‌جا آن‌ها را به شکل step.texts.name و به زبان کاربر می‌خوانند." } },
       "as": { "type": "string", "description": { "en": "The name a value or a row is known by afterwards.", "fa": "نامی که مقدار یا ردیف پس از آن با آن شناخته می‌شود." } },
       "handler": { "type": "string", "description": { "en": "The key of the registered handler that runs the action.", "fa": "کلید هندلر ثبت‌شده‌ای که کنش را اجرا می‌کند." } },
       "parameters": { "type": "object", "select": { "by": "handler", "in": "action:" }, "description": { "en": "The parameters of the part, as its handler, provider or component declares them.", "fa": "پارامترهای این بخش، همان‌گونه که هندلر، فراهم‌کننده یا مؤلفه آن اعلام می‌کند." } },
@@ -2688,6 +2689,7 @@
       "scheme": { "type": "string", "description": { "en": "The document type of an administrator's numbering scheme: while one is active it makes the number, otherwise the pattern does.", "fa": "نوع سندِ طرح شماره‌گذاری مدیر: تا وقتی طرحی فعال است شماره را آن می‌سازد، وگرنه الگو." } }
     } },
     "action:record.merge": { "type": "object", "description": { "en": "The parameters of the action handler record.merge.", "fa": "پارامترهای هندلر کنش record.merge." }, "properties": {
+      "texts": { "type": "object", "description": { "en": "Texts in fa and en by a name; the expressions here read them as step.texts.name, in the language of the user.", "fa": "متن‌هایی به فارسی و انگلیسی با یک نام؛ عبارت‌های همین‌جا آن‌ها را به شکل step.texts.name و به زبان کاربر می‌خوانند." } },
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "sets": { "type": "object", "description": { "en": "The row sets, each worked out after the ones it reads: a name to its source and steps.", "fa": "مجموعه‌ردیف‌ها، هر کدام پس از آن‌هایی که می‌خواند حساب می‌شود: نام به منبع و گام‌هایش." } },
       "rows": { "type": "string", "description": { "en": "The row set that is used: its name in sets.", "fa": "مجموعه‌ردیفی که به کار می‌رود: نام آن در sets." } },
@@ -2701,6 +2703,7 @@
       "returns": { "type": "object", "description": { "en": "Values for the steps after it: a name to an expression.", "fa": "مقدارهایی برای گام‌های بعد: نام به عبارت." } }
     } },
     "action:record.post": { "type": "object", "description": { "en": "The parameters of the action handler record.post.", "fa": "پارامترهای هندلر کنش record.post." }, "properties": {
+      "texts": { "type": "object", "description": { "en": "Texts in fa and en by a name; the expressions here read them as step.texts.name, in the language of the user.", "fa": "متن‌هایی به فارسی و انگلیسی با یک نام؛ عبارت‌های همین‌جا آن‌ها را به شکل step.texts.name و به زبان کاربر می‌خوانند." } },
       "refuse": { "type": "array", "description": { "en": "Conditions that refuse, each with its message.", "fa": "شرط‌هایی که رد می‌کنند، هرکدام با پیام خود." } },
       "legs": { "type": "array", "description": { "en": "The legs of a posting: each changes one balance.", "fa": "پایه‌های یک ثبت: هرکدام یک مانده را تغییر می‌دهد." } },
       "recordType": { "type": "string", "description": { "en": "The model (module.slug) of the record the posted id names.", "fa": "مدل (module.slug) رکوردی که شناسه ارسالی به آن اشاره می‌کند." } }

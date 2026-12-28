@@ -17,10 +17,12 @@ public sealed partial class ParameterSettings(IServiceProvider services)
     [GeneratedRegex(@"\bsettings\['(?<model>[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*)'\]\['(?<field>[a-z][a-z0-9-]*)'\]", RegexOptions.CultureInvariant)]
     private static partial Regex Setting();
 
-    /// <summary>The <c>parameters</c> of a definition with its settings and named texts filled in; the same object when it asks none.</summary>
-    public async Task<JsonNode?> FilledAsync(JsonNode? parameters, CancellationToken ct)
+    /// <summary>The <c>parameters</c> of a definition with its settings and texts filled in, for a user of <paramref name="culture"/> (else of the request);
+    /// the same object when it asks none.</summary>
+    public async Task<JsonNode?> FilledAsync(JsonNode? parameters, CancellationToken ct, string? culture = null)
     {
-        return await WithSettingsAsync(await WithTextsAsync(await WithStagesAsync(parameters, ct), ct), ct);
+        var own = WithOwnTexts(await WithStagesAsync(parameters, ct), culture ?? CultureInfo.CurrentUICulture.Name);
+        return await WithSettingsAsync(await WithTextsAsync(own, ct), ct);
     }
 
     /// <summary>The definition with its settings filled in; the same object when it asks none.</summary>
@@ -33,7 +35,7 @@ public sealed partial class ParameterSettings(IServiceProvider services)
     }
 
     /// <summary>The payload as the definition check reads it: a setting is a number there, a named list of texts holds one.</summary>
-    public static JsonObject Checked(JsonObject payload) => (JsonObject)WithTexts(Filled(payload, (_, _) => 1), _ => One);
+    public static JsonObject Checked(JsonObject payload) => (JsonObject)WithTexts(Filled(WithOwnTexts(payload, "en")!, (_, _) => 1), _ => One);
 
     public static bool Asks(string? json) => json is not null && Setting().IsMatch(json);
 
