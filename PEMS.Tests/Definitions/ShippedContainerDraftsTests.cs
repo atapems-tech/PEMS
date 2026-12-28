@@ -69,7 +69,7 @@ public sealed class ShippedPackageWorld
 
     public static ChangeSetItem Item(string kind, string key)
         => Slug.TryParseKey(kind, key, out var module, out var model, out var slug)
-            ? new(1, kind, module, model, slug, 2, ChangeSetItemStatus.Draft, "{}", "", null, User, DateTime.UtcNow, null, null)
+            ? new(1, kind, module, model, slug, 2, ChangeSetItemStatus.Draft, "{}", null, User, DateTime.UtcNow, null, null)
             : throw new ArgumentException($"{kind} {key} is no slug address.");
 
     /// <summary>Opens a draft of the container (unchanged, or with <paramref name="change"/>); answers its id and revision.</summary>

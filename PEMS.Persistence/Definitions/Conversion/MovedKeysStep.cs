@@ -61,8 +61,6 @@ public sealed class MovedKeysStep : ConversionStep
                 places += await DoAsync($"UPDATE {table.Name} SET [module] = @new, [model] = @named WHERE [module] = @old AND [model] = @was;",
                     $"UPDATE {table.Name} SET [module] = @old, [model] = @was WHERE [module] = @new AND [model] = @named;",
                     [("new", to.Module), ("named", to.Slug), ("old", from.Module), ("was", from.Slug)], ct);
-            places += await DoAsync(ChangeSetSql("@old", "@was", "@new", "@named"), ChangeSetSql("@new", "@named", "@old", "@was"),
-                [("new", to.Module), ("named", to.Slug), ("old", from.Module), ("was", from.Slug)], ct);
         }
         foreach (var table in columns)
             foreach (var column in await NamingAsync(table.Name, table.Columns, ct))
@@ -139,11 +137,6 @@ public sealed class MovedKeysStep : ConversionStep
             + (from.Module == to.Module ? "" : $"IF SCHEMA_ID(N'{to.Module}') IS NULL EXEC(N'CREATE SCHEMA [{to.Module}]'); "
                 + $"EXEC(N'ALTER SCHEMA [{to.Module}] TRANSFER [{from.Module}].[{from.Slug}]'); ")
             + (from.Slug == to.Slug ? "" : $"EXEC sys.sp_rename N'[{to.Module}].[{from.Slug}]', N'{to.Slug}'; ") + "END;";
-
-    // a version in a change set names its model or flow by module and slug
-    private static string ChangeSetSql(string module, string slug, string newModule, string newSlug)
-        => $"IF OBJECT_ID(N'{ChangeSetTables.VersionTable}', N'U') IS NOT NULL UPDATE {ChangeSetTables.VersionTable} SET [module] = {newModule}, [slug] = {newSlug} "
-            + $"WHERE [kind] IN (N'model', N'flow') AND [module] = {module} AND [slug] = {slug};";
 
     private sealed record TextTable(string Name, IReadOnlyList<string> Columns);
 

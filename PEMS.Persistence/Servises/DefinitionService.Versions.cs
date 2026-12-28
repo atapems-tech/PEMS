@@ -254,8 +254,8 @@ public sealed partial class DefinitionService
         {
             try
             {
-                await hook.DraftedAsync(new DefinitionDraft(def.Kind, def.Key, def.AppKey, draft.VersionNumber, draft.PayloadJson, draft.ContentHash,
-                    draft.ChangeSummary, actor, discarded), ct);
+                await hook.DraftedAsync(new DefinitionDraft(def.Kind, def.Key, def.AppKey, draft.VersionNumber, draft.PayloadJson, actor,
+                    discarded), ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException) { }
         }

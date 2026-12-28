@@ -25,6 +25,7 @@ public sealed class DefinitionVersionConfiguration() : Mapping<DefinitionVersion
     b.HasIndex(x => new { x.DefinitionId, x.VersionNumber }).IsUnique().HasDatabaseName("UX_DefinitionVersions_Definition_Number");
     b.HasIndex(x => x.DefinitionId).IsUnique().HasFilter("[Status] IN (0, 1)").HasDatabaseName("UX_DefinitionVersions_OneOpenDraft");
     b.HasIndex(x => x.ContentHash).HasDatabaseName("IX_DefinitionVersions_ContentHash");
+    b.HasIndex(x => x.ChangeSetId).HasDatabaseName("IX_DefinitionVersions_ChangeSet");
     b.HasMany(x => x.References).WithOne(x => x.FromVersion).HasForeignKey(x => x.FromVersionId).OnDelete(DeleteBehavior.Cascade);
 });
 

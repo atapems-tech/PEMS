@@ -41,7 +41,7 @@ public sealed class ChangeSetPublishSqlTests
         var db = sql.NewContext();
         var store = new DefinitionStore(db, cache);
         var services = new ServiceCollection().AddSingleton(db).AddSingleton(store).AddSingleton<IDefinitionStore>(store).AddSingleton(follows).BuildServiceProvider();
-        var definitions = new DefinitionService(db, HeldMemberWorld.Kinds, new DefinitionLimits(), store, [new ModelSchemaOnPublish(services), new ChangeSetTracker(db)], [new ChangeSetTracker(db)],
+        var definitions = new DefinitionService(db, HeldMemberWorld.Kinds, new DefinitionLimits(), store, [new ModelSchemaOnPublish(services)], [new ChangeSetTracker(db)],
             changed: [follows]);
         var impact = new DefinitionImpactService(db, HeldMemberWorld.Kinds);
         var sets = new ChangeSetService(services, db, definitions, impact, store, NullLogger<ChangeSetService>.Instance);
@@ -122,7 +122,7 @@ public sealed class ChangeSetPublishSqlTests
             Assert.True(published.Ok, published.Message.En);
         }
         Assert.Contains("Edited", await ServedAsync(sql, cache, follows, partKind, partKey));
-        Assert.Equal(1, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [admin].[definition-version] WHERE [kind] = @k AND [module] = N'desk' AND [status] = N'published' AND [version] = 2", ("@k", kind)));
+        Assert.Equal(1, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [dbo].[DefinitionVersions] v INNER JOIN [dbo].[Definitions] d ON d.[DefinitionId] = v.[DefinitionId] WHERE d.[Kind] = @k AND v.[ChangeSetId] = @set AND v.[Status] = 2 AND v.[VersionNumber] = 2", ("@k", kind), ("@set", set)));
 
         await using (var r = New(sql, cache, follows))
         {

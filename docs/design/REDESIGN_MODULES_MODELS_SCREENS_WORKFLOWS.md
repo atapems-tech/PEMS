@@ -164,7 +164,7 @@ Their own columns, used for lookups and checks:
 | `[admin].[module]` | `[order]`, `[is-enabled]`, `[license]`. Unique (`[slug]`) |
 
 **Shared tables, keyed by (kind, module, model, slug):**
-- `[admin].[definition-version]`: every draft and published version, with its payload, hash, status, change set, who and when. This is the history and the undo.
+- `[dbo].[DefinitionVersions]`: every draft and published version, with its payload, hash, status, change set, who and when. This is the history and the undo.
 - `[admin].[definition-reference]`: who uses what, for the impact report.
 - `[admin].[definition-grant]`: who may open or change a definition.
 - `[admin].[change-set]`: name, owner, status (open, ready to publish, published, undone), who published and when.

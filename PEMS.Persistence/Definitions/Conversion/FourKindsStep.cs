@@ -46,14 +46,9 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
         await SaveAsync(ct);
         await GrantsAsync(names, ct);
         await BatchesAsync(names, ct);
-        if (Db.Database.IsSqlServer()) await DoAsync(ChangeSetSql("@old", "@new"), ChangeSetSql("@new", "@old"), [("old", "workflow"), ("new", "flow")], ct);
         foreach (var line in _lost.Distinct()) Log?.LogWarning("Conversion {Step}: {Line}", Name, line);
         return $"{rows.Count} definition(s) read, {old.Count} old row(s), {carried} carried into a definition, {_lost.Distinct().Count()} line(s) to look at.";
     }
-
-    // a workflow in a change set was of kind workflow
-    private static string ChangeSetSql(string kind, string to)
-        => $"IF OBJECT_ID(N'{ChangeSetTables.VersionTable}', N'U') IS NOT NULL UPDATE {ChangeSetTables.VersionTable} SET [kind] = {to} WHERE [kind] = {kind};";
 
     private async Task<StoredNames> NamesAsync(CancellationToken ct)
     {
@@ -180,7 +175,10 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
         }
         var draft = def.Versions.FirstOrDefault(Open);
         if (With(into, draft ?? next ?? published, parts, p => p.Versions.FirstOrDefault(Open), names) is { } open)
-            Write(draft ?? Add(def, DefinitionStatus.Draft, open), open);
+        {
+            Write(draft ??= Add(def, DefinitionStatus.Draft, open), open);
+            draft.ChangeSetId ??= parts.Select(p => p.Versions.FirstOrDefault(Open)?.ChangeSetId).FirstOrDefault(set => set is not null);
+        }
         else if (draft is not null && mine is not null && With(into, draft, parts, p => p.Versions.FirstOrDefault(v => v.DefinitionVersionId == p.PublishedVersionId),
             names) is { } both) Write(draft, both);   // the draft was opened before the part came in
         await SaveAsync(ct);

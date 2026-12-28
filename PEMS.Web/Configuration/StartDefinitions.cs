@@ -131,7 +131,6 @@ public static class StartDefinitions
         services.AddScoped<IDefinitionPublished, ModelSchemaOnPublish>();
         services.AddScoped<IDefinitionsChanged, ModuleDataOnPublish>();
         services.AddScoped<IDefinitionDrafted, ChangeSetTracker>();
-        services.AddScoped<IDefinitionPublished, ChangeSetTracker>();
         services.AddSingleton<DraftSteps>();
         services.AddSingleton<IDefinitionDrafted>(sp => sp.GetRequiredService<DraftSteps>());
         services.AddScoped<IDefinitionShipper>(sp => (DefinitionService)sp.GetRequiredService<IDefinitionService>());

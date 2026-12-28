@@ -9,7 +9,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class ChangeSetServiceTests
 {
     private static ChangeSetItem Item(string kind, string module, string? model, string slug)
-        => new(1, kind, module, model, slug, 2, "draft", "{}", "", null, "editor", DateTime.UtcNow, null, null);
+        => new(1, kind, module, model, slug, 2, "draft", "{}", null, "editor", DateTime.UtcNow, null, null);
 
     [Fact]
     public void A_draft_hangs_on_its_module_and_a_screen_of_a_model_on_its_model()
