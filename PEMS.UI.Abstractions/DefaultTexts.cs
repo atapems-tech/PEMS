@@ -92,12 +92,14 @@ public static class DefaultTexts
         using var stream = typeof(DefaultTexts).Assembly.GetManifestResourceStream(Resource)
             ?? throw new InvalidOperationException("The embedded default-texts.json is missing.");
         var root = JsonNode.Parse(stream)!.AsObject();
+        JsonNode? Written(JsonNode? text)   // a text two places share is written at one of them, the other says where: "columns.status"
+            => text is JsonValue place && place.GetValue<string>().Split('.', 2) is [var group, var key] ? root[group]?[key] : text;
         Dictionary<string, TranslatableText> Group(string name)
         {
             var map = new Dictionary<string, TranslatableText>(StringComparer.Ordinal);
             if (root[name] is JsonObject group)
                 foreach (var (key, value) in group)
-                    map[key] = TranslatableText.Of(Languages.Select(lang => (lang, (string?)(value?[lang]?.GetValue<string>()
+                    map[key] = TranslatableText.Of(Languages.Select(lang => (lang, (string?)(Written(value)?[lang]?.GetValue<string>()
                         ?? throw new InvalidOperationException($"default-texts.json: {name}.{key} has no '{lang}' text.")))).ToArray());
             return map;
         }

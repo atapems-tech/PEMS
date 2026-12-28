@@ -1,5 +1,5 @@
 {
-  "$comment": "SCRUM-1247, SCRUM-1279 (ADR-0008, guideline 10 section 7a): the standard texts of the engines, each in fa and en, read by DefaultTexts (an embedded resource). columns: grid column headers by column key; rowActions: grid row action labels by action key; rowActionIcons: their icons (Bootstrap classes); texts: other engine texts by key. A text with {0}, {1}, ... is a template: both languages have the same placeholders (DefaultTexts.Format). A text written in a definition always wins over these.",
+  "$comment": "SCRUM-1247, SCRUM-1279 (ADR-0008, guideline 10 section 7a): the standard texts of the engines, each in fa and en, read by DefaultTexts (an embedded resource). columns: grid column headers by column key; rowActions: grid row action labels by action key; rowActionIcons: their icons (Bootstrap classes); texts: other engine texts by key. A text with {0}, {1}, ... is a template: both languages have the same placeholders (DefaultTexts.Format). A text two places share is written at one of them; the other says where it stands (\"columns.status\"). A text written in a definition always wins over these.",
   "columns": {
     "status": { "en": "Status", "fa": "وضعیت" },
     "code": { "en": "Code", "fa": "کد" },
@@ -204,7 +204,7 @@
 
     "changeSet.status.open": { "en": "Open", "fa": "باز" },
     "changeSet.status.ready": { "en": "Ready to publish", "fa": "آمادهٔ انتشار" },
-    "changeSet.status.published": { "en": "Published", "fa": "منتشرشده" },
+    "changeSet.status.published": "columns.published",
     "changeSet.status.undone": { "en": "Undone", "fa": "برگردانده‌شده" },
     "changeSet.status.draft": { "en": "Draft", "fa": "پیش‌نویس" },
     "changeSet.status.retired": { "en": "Replaced", "fa": "جایگزین‌شده" },
@@ -996,13 +996,13 @@
     "refusal.youMayNotDo": { "en": "You may not do this.", "fa": "اجازه‌ی انجام این کار را ندارید." },
     "sample.sample": { "en": "Sample", "fa": "نمونه" },
     "sample.sampleRows": { "en": "Sample rows", "fa": "ردیف‌های نمونه" },
-    "screen.backList": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
-    "screen.by": { "en": "By", "fa": "توسط" },
+    "screen.backList": "texts.page.backToList",
+    "screen.by": "columns.by",
     "screen.conflict": { "en": "Conflict", "fa": "تداخل" },
     "screen.conflict2": { "en": "{0} Conflict", "fa": "{0} تداخل" },
     "screen.couldNotLoad": { "en": "Could not load", "fa": "بارگذاری نشد" },
     "screen.export": { "en": "Export", "fa": "خروجی" },
-    "screen.file": { "en": "File", "fa": "فایل" },
+    "screen.file": "columns.file",
     "screen.files": { "en": "Files", "fa": "فایل‌ها" },
     "screen.gregorian": { "en": "Gregorian", "fa": "میلادی" },
     "screen.jalali": { "en": "Jalali", "fa": "شمسی" },
@@ -1012,7 +1012,7 @@
     "screen.next": { "en": "Next", "fa": "بعدی" },
     "screen.nothingHere": { "en": "Nothing here", "fa": "موردی نیست" },
     "screen.other": { "en": "Other", "fa": "سایر" },
-    "screen.overdue": { "en": "Overdue", "fa": "عقب‌افتاده" },
+    "screen.overdue": "columns.overdue",
     "screen.overdue2": { "en": "{0} Overdue", "fa": "{0} عقب‌افتاده" },
     "screen.pinPlacedOnlyOnPreviewed": {
       "en": "A pin is placed only on the previewed file of the record.",
@@ -1095,7 +1095,7 @@
     },
     "stagedImport.lookupCannotCreateRows": { "en": "The lookup {0} cannot create rows.", "fa": "فیلد {0} نمی‌تواند ردیف بسازد." },
     "stagedImport.lookupNoKeyProperty": { "en": "The lookup {0} has no key property.", "fa": "فیلد {0} ویژگی کلید ندارد." },
-    "stagedImport.message": { "en": "Message", "fa": "پیام" },
+    "stagedImport.message": "columns.message",
     "stagedImport.moreThanOneRowThese": { "en": "More than one row has these values.", "fa": "بیش از یک ردیف این مقدارها را دارد." },
     "stagedImport.noHeaderRowFoundSheet": { "en": "No header row was found in the sheet '{0}'.", "fa": "ردیف عنوان در شیت «{0}» پیدا نشد." },
     "stagedImport.noRowTheseValues": { "en": "No row has these values.", "fa": "ردیفی با این مقدارها پیدا نشد." },
@@ -1119,7 +1119,7 @@
     "stagedImport.recordAlreadyExistsOtherData": { "en": "The record already exists with other data.", "fa": "این رکورد از قبل با داده‌ی دیگری وجود دارد." },
     "stagedImport.recordKeyAlreadyExists": { "en": "A record with this key already exists.", "fa": "رکوردی با همین کلید از قبل وجود دارد." },
     "stagedImport.recordTypeGroupNotAvailable": { "en": "The record type of the group {0} is not available.", "fa": "نوع رکورد گروه {0} در دسترس نیست." },
-    "stagedImport.reference": { "en": "Reference", "fa": "مرجع" },
+    "stagedImport.reference": "columns.reference",
     "stagedImport.rejectActionNotSetUp": { "en": "The reject action is not set up.", "fa": "کنش رد درست تنظیم نشده است." },
     "stagedImport.checkRow": { "en": "Check this row.", "fa": "این ردیف را بررسی کنید." },
     "stagedImport.required": { "en": "{0}: required", "fa": "{0}: الزامی است" },
@@ -1150,7 +1150,7 @@
       "en": "Some rows of this batch are committed, so it cannot be discarded. Reject the rows that are left.",
       "fa": "برخی ردیف‌های این دسته ثبت نهایی شده‌اند و دسته قابل لغو نیست. ردیف‌های باقی‌مانده را رد کنید."
     },
-    "stagedImport.status": { "en": "Status", "fa": "وضعیت" },
+    "stagedImport.status": "columns.status",
     "stagedImport.uploadedFileContainsNoData": { "en": "The uploaded file contains no data rows.", "fa": "فایل بارگذاری‌شده هیچ ردیف داده‌ای ندارد." },
     "stagedImport.uploadedFileFailedSecurityValidation": {
       "en": "The uploaded file failed security validation.",
@@ -1190,7 +1190,7 @@
       "fa": "همین رکورد هم‌زمان توسط کاربر دیگری ثبت شد یا از قبل وجود دارد؛ دوباره بارگذاری کنید و دوباره تلاش کنید."
     },
 
-    "validation.required": { "en": "This field is required.", "fa": "این فیلد الزامی است." },
+    "validation.required": "texts.refusal.fieldRequired",
     "validation.max-length": { "en": "At most {max} characters.", "fa": "حداکثر {max} نویسه مجاز است." },
     "validation.min-length": { "en": "At least {min} characters.", "fa": "حداقل {min} نویسه لازم است." },
     "validation.not-a-number": { "en": "Enter a number.", "fa": "یک عدد وارد کنید." },
@@ -1330,7 +1330,7 @@
       "fa": "خواندن تعریف‌ها ({0}) از فایل فقط در محیط توسعه مجاز است. تنظیم Definitions__Ownership__{{kind}}=files را حذف کنید."
     },
     "definitionWord.fields": { "en": "Field", "fa": "فیلد" },
-    "definitionWord.statuses": { "en": "Status", "fa": "وضعیت" },
+    "definitionWord.statuses": "columns.status",
     "definitionWord.transitions": { "en": "Step", "fa": "گام" },
     "definitionWord.list": { "en": "The list", "fa": "فهرست" },
     "definitionWord.choices": { "en": "choices", "fa": "گزینه‌ها" },
@@ -1406,7 +1406,7 @@
     "studio.oneProblem": { "en": "{0} problem", "fa": "{0} اشکال" },
     "studio.problems": { "en": "{0} problems", "fa": "{0} اشکال" },
     "changed.shape": { "en": "changed maps a field to { from, values }.", "fa": "changed هر فیلد را به ‎{ from, values }‎ نگاشت می‌کند." },
-    "changed.unknownField": { "en": "'{0}' is not a field of the model.", "fa": "«{0}» فیلدِ مدل نیست." },
+    "changed.unknownField": "texts.model.notFieldModel",
     "changed.entryShape": { "en": "A changed field is { from, values }.", "fa": "فیلدِ تغییرکرده به شکل ‎{ from, values }‎ است." },
     "changed.values": {
       "en": "values is convert (what fits the new type is taken over) or empty (the field starts empty).",
@@ -1455,7 +1455,7 @@
       "en": "The rows this action needs were not read; the request may ask for too many rows.",
       "fa": "ردیف‌های لازم برای این کنش خوانده نشدند؛ شاید درخواست ردیف‌های زیادی می‌خواهد."
     },
-    "stagedImport.anotherRow": { "en": "The record already has another row.", "fa": "این رکورد ردیف دیگری دارد." },
+    "stagedImport.anotherRow": "texts.stagedImport.recordAlreadyAnotherRow",
     "stagedImport.sameValues": { "en": "Another row already has these values.", "fa": "ردیف دیگری همین مقادیر را دارد." },
     "stagedImport.moreThanOneRow": { "en": "{0}: '{1}' matches more than one row.", "fa": "{0}: «{1}» با بیش از یک ردیف جور است." },
     "stagedImport.valueNotFound": { "en": "{0}: '{1}' was not found.", "fa": "{0}: «{1}» پیدا نشد." },

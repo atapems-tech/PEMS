@@ -66,6 +66,18 @@ public sealed class DefaultTextsTests
         Assert.Throws<KeyNotFoundException>(() => DefaultTexts.Text("no.such.text"));
     }
 
+    /// <summary>A text two places share is written at one of them; the other says where it stands, and both give the same.</summary>
+    [Fact]
+    public void A_text_is_written_once()
+    {
+        using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(UiScripts.Root, "PEMS.UI.Abstractions", "default-texts.json")));
+        var written = new[] { "columns", "rowActions", "texts" }.SelectMany(group => file.RootElement.GetProperty(group).EnumerateObject()
+            .Where(text => text.Value.ValueKind == JsonValueKind.Object)
+            .Select(text => (Key: $"{group}.{text.Name}", Text: (text.Value.GetProperty("en").GetString(), text.Value.GetProperty("fa").GetString()))));
+        Assert.Empty(written.GroupBy(w => w.Text).Where(same => same.Count() > 1).Select(same => string.Join(" = ", same.Select(w => w.Key))));
+        Assert.Equal(DefaultTexts.ColumnHeader("status", null), DefaultTexts.Text("stagedImport.status"));
+    }
+
     /// <summary>SCRUM-1445: a changed text stands before the shipped one, a language left out keeps its words, and one that cannot be filled is not
     /// used.</summary>
     [Fact]
