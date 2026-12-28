@@ -28,6 +28,7 @@
         "title": { "en": "Classify as {kind} equipment", "fa": "ثبت زیررده {Kind}" },
         "openIn": "dialog",
         "warnOnLeave": true,
+        "record": "mechanicalEquipmentId",
         "save": {
           "title": { "en": "Classify as {kind}", "fa": "ثبت زیررده {Kind}" },
           "success": { "en": "{Kind} sub-class recorded.", "fa": "زیررده‌ی {Kind} Equipment ثبت شد." },

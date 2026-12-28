@@ -173,7 +173,13 @@
         "record": "productionRunId",
         "fields": [
           { "use": "production.material-choice" },
-          { "name": "productionBatchId", "kind": "number", "label": { "en": "Existing batch id (empty = new batch)", "fa": "شناسه‌ی بچ موجود (خالی = بچ جدید)" } },
+          {
+            "name": "productionBatchId",
+            "kind": "select",
+            "label": { "en": "Existing batch (empty = new batch)", "fa": "بچ موجود (خالی = بچ جدید)" },
+            "optionsFrom": "production-batches",
+            "searched": true
+          },
           "quantity",
           { "field": "uom", "optionsFrom": "production-uoms" },
           { "field": "classification", "name": "outputClassification", "required": true },

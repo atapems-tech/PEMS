@@ -208,8 +208,20 @@
         "title": { "en": "Release the inspection before shipment", "fa": "آزادسازی بازرسی پیش از حمل" },
         "submitLabel": { "en": "Release", "fa": "آزادسازی" },
         "record": ["id", "lineId"],
-        "fields": [{ "name": "inspectionTestPlanId", "label": { "en": "Inspection test plan id", "fa": "شناسه‌ی ITP" }, "kind": "number" }],
+        "fields": [{ "field": "inspection-plan", "name": "inspectionTestPlanId", "optionsFrom": "qc-itp-options", "searched": true }],
         "columns": 1
+      }
+    },
+    "sources": {
+      "irn-order-lines": {
+        "title": { "en": "Lines of the order of a receipt", "fa": "ردیف‌های سفارش یک رسید" },
+        "permission": "IRN.Create",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "warehouse.order-line",
+        "label": "{line-no} - {description}",
+        "order": "line-no",
+        "where": { "order": { "inRows": { "model": "warehouse.irn", "take": "purchase-order", "where": { "id": "param:id" } } } }
       }
     }
   }

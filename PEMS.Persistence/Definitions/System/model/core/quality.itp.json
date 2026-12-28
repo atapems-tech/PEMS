@@ -268,6 +268,24 @@
       }
     },
     "sources": {
+      "qc-itp-options": {
+        "title": { "en": "Inspection test plans", "fa": "طرح‌های بازرسی" },
+        "permission": "IRN.Approve",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "quality.itp",
+        "label": "{itp-number} - {title}",
+        "order": "itp-number"
+      },
+      "qc-itp-line-options": {
+        "title": { "en": "ITP line items", "fa": "ردیف‌های ITP" },
+        "permission": "Inspection.Create",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "quality.itp-line",
+        "label": "{itp.itp-number} - {sequence-no} {activity}",
+        "order": ["itp", "sequence-no"]
+      },
       "qc-project-options": {
         "title": { "fa": "پروژه‌ها", "en": "Projects" },
         "permission": "Inspection.View",

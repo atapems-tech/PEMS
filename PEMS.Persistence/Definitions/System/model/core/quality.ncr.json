@@ -286,7 +286,7 @@
           { "use": "quality.qc-discipline" },
           "severity",
           { "field": "equipment", "optionsFrom": "qc-equipment-options", "searched": true },
-          { "name": "itpLineItemId", "kind": "number", "label": { "en": "ITP line item id (optional)", "fa": "شناسه ردیف ITP (اختیاری)" } },
+          { "field": "itp-line", "name": "itpLineItemId", "optionsFrom": "qc-itp-line-options", "searched": true },
           { "field": "description", "kind": "textArea", "span": null }
         ]
       },

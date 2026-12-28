@@ -192,7 +192,7 @@
                 { "key": "approvedFMEACount", "label": { "en": "Approved FMEA", "fa": "FMEA تأییدشده" } },
                 { "key": "approvedRCMCount", "label": { "en": "Approved RCM", "fa": "RCM تأییدشده" } },
                 { "key": "repeatFailureGroupCount", "label": { "en": "Repeat failure groups", "fa": "گروه تکرار" } },
-                { "key": "badActorCount", "label": { "en": "Bad actors", "fa": "Bad Actor" } }
+                { "key": "badActorCount", "label": { "en": "Bad actors", "fa": "تجهیزات مشکل‌ساز" } }
               ]
             }
           ]
@@ -353,7 +353,7 @@
                 { "key": "rcmReadiness", "label": { "en": "RCM readiness", "fa": "آمادگی RCM" } },
                 { "key": "anyLinkedJobPlanRequiresPermit", "label": { "en": "A job plan needs a permit", "fa": "Job Plan نیازمند مجوز" } },
                 { "key": "anyLinkedJobPlanRequiresLOTO", "label": { "en": "A job plan needs LOTO", "fa": "Job Plan نیازمند LOTO" } },
-                { "key": "isBadActor", "label": { "en": "Bad actor", "fa": "Bad Actor" } },
+                { "key": "isBadActor", "label": { "en": "Bad actor", "fa": "تجهیز مشکل‌ساز" } },
                 { "key": "weibullDataStatus", "label": { "en": "Weibull data", "fa": "داده وایبول" } },
                 { "key": "predictiveStatus", "label": { "en": "Predictive status", "fa": "وضعیت پیش‌بینی" } },
                 { "key": "conditionMonitoringStatus", "label": { "en": "Condition monitoring", "fa": "پایش وضعیت" } }

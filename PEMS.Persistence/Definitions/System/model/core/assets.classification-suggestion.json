@@ -191,7 +191,7 @@
             "fields": { "use": "fields" },
             "sort": ["-created-at"],
             "permission": "MaintenanceMasterData.View",
-            "where": { "status": { "byParam": "status", "missing": "PENDING", "map": { "PENDING": "PENDING", "ACCEPTED": "ACCEPTED", "REJECTED": "REJECTED" } } },
+            "where": { "status": { "byParam": "status", "missing": "PENDING" } },
             "lookups": {
               "tagNumber": "equipment.tag-number",
               "equipmentName": "equipment.name",

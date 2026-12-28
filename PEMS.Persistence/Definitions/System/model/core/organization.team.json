@@ -602,7 +602,7 @@
               }
             ],
             "computed": [{ "name": "isVacant", "expression": "row.holderCount == 0" }],
-            "as": { "teamId": "team", "isActive": "is-active", "positionId": "id" }
+            "as": ["isActive", { "teamId": "team", "positionId": "id" }]
           }
         }
       },

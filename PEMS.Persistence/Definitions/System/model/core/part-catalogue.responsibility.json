@@ -204,7 +204,7 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Id (0 for new)", "fa": "شناسه (۰ برای جدید)" } },
+          { "name": "id", "kind": "select", "label": { "en": "Responsibility", "fa": "مسئولیت" }, "required": true, "optionsFrom": "pc-admin-responsibility-choices" },
           { "field": "kind", "maxLength": 50 },
           { "field": "required-action", "maxLength": 50 },
           { "field": "role-name", "label": { "en": "Role (optional)", "fa": "نقش (اختیاری)" } },
@@ -219,6 +219,18 @@
             "maxLength": 200
           }
         ]
+      }
+    },
+    "sources": {
+      "pc-admin-responsibility-choices": {
+        "title": { "en": "Responsibilities", "fa": "مسئولیت‌ها" },
+        "permission": "PartCatalogue.Admin",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "part-catalogue.responsibility",
+        "label": "{responsibility-key} - {display-name}",
+        "order": "responsibility-key",
+        "activeOnly": false
       }
     }
   }

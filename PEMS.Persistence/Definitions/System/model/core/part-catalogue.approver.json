@@ -92,7 +92,14 @@
         "columns": 1,
         "fields": [
           { "field": "step-key", "maxLength": 100 },
-          { "name": "approverEmployeeId", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" }, "required": true }
+          {
+            "name": "approverEmployeeId",
+            "kind": "select",
+            "label": { "en": "Employee", "fa": "کارمند" },
+            "required": true,
+            "optionsFrom": "pc-admin-employee-choices",
+            "searched": true
+          }
         ]
       },
       "pc-admin-remove-approver": {

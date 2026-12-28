@@ -77,7 +77,6 @@
         "use": "assets.classify",
         "with": { "kind": "static", "Kind": "Static" },
         "fields": [
-          { "name": "mechanicalEquipmentId", "kind": "number", "label": { "en": "Mechanical equipment id", "fa": "شناسه تجهیز مکانیکی" } },
           { "field": "equipment-type" },
           "volume",
           { "field": "design-pressure" },
