@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "warehouse", "slug": "material-item", "titleField": "material-code" },
     "shared": {
-      "batch": { "name": "id", "kind": "number", "label": { "fa": "شناسه‌ی دسته‌ی ورود", "en": "Import batch ID" }, "required": true, "readonly": true },
       "columns": {
         "materialCode": "material-code",
         "materialType": "material-type",
@@ -347,8 +346,8 @@
         "openIn": "dialog",
         "title": { "fa": "ثبت نهایی ردیف‌های ورود MRS", "en": "Commit MRS import rows" },
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های انتخاب‌شده", "en": "Commit the chosen rows" },
+        "record": "id",
         "fields": [
-          { "use": "batch" },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)", "en": "Row ids (separated by commas)" }, "maxLength": 4000 },
           {
             "name": "status",
@@ -362,15 +361,15 @@
         "openIn": "dialog",
         "title": { "fa": "لغو دسته‌ی ورود MRS", "en": "Discard MRS import batch" },
         "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
-        "fields": [{ "use": "batch" }]
+        "record": "id"
       },
       "mrs-import-reject": {
         "columns": 1,
         "openIn": "dialog",
         "title": { "fa": "رد ردیف‌های ورود MRS", "en": "Reject MRS import rows" },
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
+        "record": "id",
         "fields": [
-          { "use": "batch" },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)", "en": "Row ids (separated by commas)" }, "maxLength": 4000 },
           {
             "name": "status",

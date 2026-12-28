@@ -89,12 +89,7 @@
             }
           ]
         },
-        "fields": [
-          { "name": "lineItemId", "kind": "number", "label": { "en": "Line item id", "fa": "شناسه ردیف" }, "required": true },
-          { "field": "result", "required": true },
-          "inspector",
-          { "field": "description", "kind": "textArea", "span": null }
-        ]
+        "fields": [{ "field": "result", "required": true }, "inspector", { "field": "description", "kind": "textArea", "span": null }]
       }
     }
   }

@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "supply", "slug": "purchase-order", "titleField": "po-number", "workflow": "purchase-order" },
     "shared": {
-      "order": { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
       "ask-approver": {
         "as": "task",
         "handler": "workflow.start",
@@ -431,7 +430,8 @@
             { "as": "link", "handler": "record.update", "when": "steps.c.link == 'true'", "gate": "edit" }
           ]
         },
-        "fields": [{ "use": "order" }, { "field": "requisition-id", "name": "mrId", "optionsFrom": "po-requisitions", "required": true }]
+        "record": "id",
+        "fields": [{ "field": "requisition-id", "name": "mrId", "optionsFrom": "po-requisitions", "required": true }]
       },
       "po-approve": {
         "columns": 1,
@@ -489,7 +489,7 @@
             }
           ]
         },
-        "fields": [{ "use": "order" }]
+        "record": "id"
       },
       "po-issue": {
         "title": { "en": "Issue the order", "fa": "صدور سفارش" },
@@ -525,8 +525,7 @@
               "values": { "state": "step:po.state" }
             }
           ]
-        },
-        "fields": [{ "use": "order" }]
+        }
       },
       "po-reject": {
         "columns": 1,
@@ -597,7 +596,8 @@
             }
           ]
         },
-        "fields": [{ "use": "order" }, { "name": "reason", "kind": "textArea", "required": true, "maxLength": 500 }]
+        "record": "id",
+        "fields": [{ "name": "reason", "kind": "textArea", "required": true, "maxLength": 500 }]
       },
       "po-route": {
         "columns": 1,
@@ -662,7 +662,7 @@
             { "use": "ask-approver" }
           ]
         },
-        "fields": [{ "use": "order" }]
+        "record": "id"
       },
       "po-submit": {
         "columns": 1,
@@ -720,7 +720,7 @@
             { "use": "ask-approver" }
           ]
         },
-        "fields": [{ "use": "order" }],
+        "record": "id",
         "reads": {
           "po-stock-material": {
             "title": { "en": "Stock material of a part code", "fa": "کالای انبار یک کد قطعه" },

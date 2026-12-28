@@ -103,8 +103,6 @@
           "limit": 1
         }
       },
-      "irn-id": { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
-      "line-id": { "name": "lineId", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "kind": "number", "required": true },
       "storage-location": {
         "slug": "storage-location",
         "type": "lookup",

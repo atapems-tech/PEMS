@@ -272,7 +272,7 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Vendor id", "fa": "شناسه‌ی فروشنده" }, "required": true }]
+        "record": "id"
       },
       "vendor-qualification": {
         "title": { "en": "Set the qualification", "fa": "ثبت صلاحیت" },
@@ -311,8 +311,8 @@
             }
           ]
         },
+        "record": "id",
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Vendor id", "fa": "شناسه‌ی فروشنده" }, "required": true },
           {
             "name": "newStatus",
             "kind": "select",

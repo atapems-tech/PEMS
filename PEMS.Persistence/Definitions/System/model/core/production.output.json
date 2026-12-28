@@ -171,8 +171,8 @@
           ]
         },
         "columns": 1,
+        "record": "productionRunId",
         "fields": [
-          { "use": "production.run-id" },
           { "use": "production.material-choice" },
           { "name": "productionBatchId", "kind": "number", "label": { "en": "Existing batch id (empty = new batch)", "fa": "شناسه‌ی بچ موجود (خالی = بچ جدید)" } },
           "quantity",
@@ -244,10 +244,8 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "productionOutputId", "kind": "number", "label": { "en": "Line id", "fa": "شناسه‌ی ردیف" }, "required": true },
-          { "use": "production.run-and-place" }
-        ]
+        "record": "productionOutputId",
+        "fields": [{ "use": "production.run-and-place" }]
       }
     }
   }

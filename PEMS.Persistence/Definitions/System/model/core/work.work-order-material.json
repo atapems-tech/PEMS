@@ -161,11 +161,8 @@
             }
           ]
         },
-        "fields": [
-          { "use": "order-id" },
-          { "name": "workOrderMaterialId", "kind": "number", "label": { "en": "Required material id", "fa": "شناسه متریال موردنیاز" }, "required": true },
-          { "field": "supply-code", "label": { "en": "Supply code", "fa": "کد تامین" }, "required": true }
-        ]
+        "record": "workOrderMaterialId",
+        "fields": [{ "use": "order-id" }, { "field": "supply-code", "label": { "en": "Supply code", "fa": "کد تامین" }, "required": true }]
       },
       "work-order-remove-required-material": {
         "title": { "en": "Remove the required material", "fa": "حذف متریال موردنیاز" },
@@ -229,10 +226,8 @@
             }
           ]
         },
-        "fields": [
-          { "use": "order-id" },
-          { "name": "workOrderMaterialId", "kind": "number", "label": { "en": "Required material id", "fa": "شناسه متریال موردنیاز" }, "required": true }
-        ]
+        "record": "workOrderMaterialId",
+        "fields": [{ "use": "order-id" }]
       }
     },
     "sources": {

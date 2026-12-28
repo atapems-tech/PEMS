@@ -71,7 +71,14 @@
             "where": { "is-active": true, "irn.is-active": true, "irn.state": "closed" },
             "everyRow": true
           },
-          { "name": "inspectedTenders", "recordType": "supply.tender", "parent": "id", "on": "tender", "where": { "package.requires-inspection": true }, "everyRow": true }
+          {
+            "name": "inspectedTenders",
+            "recordType": "supply.tender",
+            "parent": "id",
+            "on": "tender",
+            "where": { "package.requires-inspection": true },
+            "everyRow": true
+          }
         ],
         "computed": [
           { "name": "outstanding", "expression": "max(0, row.quantity - row.received + row.replaced)" },
@@ -201,11 +208,8 @@
       "po-release-inspection": {
         "title": { "en": "Release the inspection before shipment", "fa": "آزادسازی بازرسی پیش از حمل" },
         "submitLabel": { "en": "Release", "fa": "آزادسازی" },
-        "fields": [
-          { "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true },
-          { "use": "warehouse.line-id" },
-          { "name": "inspectionTestPlanId", "label": { "en": "Inspection test plan id", "fa": "شناسه‌ی ITP" }, "kind": "number" }
-        ],
+        "record": ["id", "lineId"],
+        "fields": [{ "name": "inspectionTestPlanId", "label": { "en": "Inspection test plan id", "fa": "شناسه‌ی ITP" }, "kind": "number" }],
         "columns": 1
       }
     }

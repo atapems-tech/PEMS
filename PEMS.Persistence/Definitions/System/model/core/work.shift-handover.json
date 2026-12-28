@@ -8,7 +8,6 @@
   "payload": {
     "model": { "module": "work", "slug": "shift-handover", "titleField": "shift-label" },
     "shared": {
-      "id": [{ "name": "id", "kind": "number", "label": { "en": "Handover id", "fa": "شناسه‌ی تحویل" }, "required": true }],
       "item": { "handover": { "input": "id" }, "item-type": { "value": "{type}" }, "reference-type": { "value": "{of}" }, "reference": { "from": "id" } },
       "log": {
         "as": "history",
@@ -222,7 +221,7 @@
             { "use": "log", "with": { "gate": "acknowledge" }, "values": { "reason": "literal:تایید دریافت توسط کارمند ورودی" } }
           ]
         },
-        "fields": { "use": "id" }
+        "record": "id"
       },
       "shift-handover-complete": {
         "columns": 1,
@@ -272,7 +271,7 @@
             { "use": "log", "with": { "gate": "complete" }, "values": { "reason": "literal:بستن نهایی توسط کارمند خروجی" } }
           ]
         },
-        "fields": { "use": "id" }
+        "record": "id"
       },
       "shift-handover-prepare": {
         "columns": 1,
@@ -392,7 +391,7 @@
             { "use": "log", "with": { "gate": "prepare" }, "values": { "reason": "literal:آماده‌سازی و ثبت وضعیت لحظه‌ای عملیات" } }
           ]
         },
-        "fields": { "use": "id" }
+        "record": "id"
       }
     },
     "detail": {

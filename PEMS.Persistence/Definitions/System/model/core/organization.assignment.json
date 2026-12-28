@@ -239,9 +239,9 @@
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "record": "returnTeamId",
         "fields": [
           { "field": "position", "label": { "en": "Position id", "fa": "شناسه سمت" }, "kind": "number" },
-          { "use": "organization.team-id" },
           { "field": "employee", "optionsFrom": "team-employees", "searched": true },
           { "field": "notes", "span": 2 }
         ]
@@ -279,9 +279,8 @@
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "record": ["fromPositionId", "returnTeamId"],
         "fields": [
-          { "name": "fromPositionId", "kind": "number", "label": { "en": "From position id", "fa": "از سمت" }, "required": true },
-          { "use": "organization.team-id" },
           {
             "name": "toPositionId",
             "kind": "select",

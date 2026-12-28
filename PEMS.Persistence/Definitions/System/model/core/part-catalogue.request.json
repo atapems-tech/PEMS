@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "part-catalogue", "slug": "request", "titleField": "request-number" },
     "shared": {
-      "request": { "name": "id", "kind": "number", "label": { "en": "Request", "fa": "درخواست" }, "required": true, "hidden": true },
       "parts-like-this": {
         "name": "CatalogueRequest",
         "recordType": "part-catalogue.request",
@@ -1121,8 +1120,8 @@
             "as": { "commodityGroup1Id": "commodity-group-1", "commodityGroup2Id": "commodity-group-2" }
           }
         },
+        "record": "id",
         "fields": [
-          { "use": "request" },
           { "name": "rowVersion", "label": { "en": "Version", "fa": "نسخه" }, "hidden": true },
           { "field": "request-type", "label": { "en": "Type", "fa": "نوع" }, "kind": "text", "hidden": true },
           { "field": "urgent", "kind": "switch" },
@@ -1443,8 +1442,8 @@
             }
           ]
         },
+        "record": "id",
         "fields": [
-          { "use": "request" },
           {
             "field": "existing-part-number",
             "required": true,
@@ -1491,8 +1490,8 @@
             { "as": "move", "handler": "workflow.transition", "values": { "transition": "step:v.transition", "partNumber": "step:v.number" } }
           ]
         },
+        "record": "id",
         "fields": [
-          { "use": "part-catalogue.request-id" },
           {
             "name": "action",
             "label": { "en": "Decision", "fa": "تصمیم" },
@@ -1535,7 +1534,8 @@
             }
           ]
         },
-        "fields": [{ "use": "request" }, { "name": "rowVersion", "label": { "en": "Version", "fa": "نسخه" }, "hidden": true }]
+        "record": "id",
+        "fields": [{ "name": "rowVersion", "label": { "en": "Version", "fa": "نسخه" }, "hidden": true }]
       },
       "pc-request-retry-routing": {
         "title": { "en": "Retry the routing", "fa": "تلاش مجدد مسیریابی" },
@@ -1545,8 +1545,7 @@
         "save": {
           "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "success": { "en": "The routing was retried.", "fa": "مسیریابی دوباره انجام شد." }
-        },
-        "fields": [{ "use": "part-catalogue.request-id" }]
+        }
       }
     },
     "detail": {

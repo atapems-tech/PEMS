@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "assets", "slug": "equipment", "titleField": "tag-number" },
     "shared": {
-      "batch": { "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true },
       "read-equipment": {
         "as": "now",
         "handler": "record.read",
@@ -483,8 +482,8 @@
             ]
           }
         },
+        "record": "equipmentId",
         "fields": [
-          { "name": "equipmentId", "label": { "en": "Equipment ID", "fa": "شناسه تجهیز" }, "kind": "number", "required": true },
           { "field": "tag-number" },
           { "field": "name", "label": null },
           { "field": "equipment-type", "label": null },
@@ -557,22 +556,22 @@
         "openIn": "dialog",
         "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
         "submitLabel": { "en": "Commit the selected assignments", "fa": "ثبت تخصیص‌های انتخاب‌شده" },
-        "fields": [{ "use": "batch" }]
+        "record": "id"
       },
       "efla-discard": {
         "columns": 1,
         "openIn": "dialog",
         "title": { "en": "Discard the batch", "fa": "حذف دسته" },
         "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "fields": [{ "use": "batch" }]
+        "record": "id"
       },
       "efla-reject": {
         "columns": 1,
         "openIn": "dialog",
         "title": { "en": "Reject assignment rows", "fa": "رد ردیف‌های تخصیص" },
         "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
+        "record": "id",
         "fields": [
-          { "use": "batch" },
           { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
           { "name": "status", "kind": "text", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60 }
         ]
@@ -599,8 +598,8 @@
             { "handler": "record.update", "id": "field:equipmentId", "writes": ["functional-location", "parent-equipment", "installation-date"] }
           ]
         },
+        "record": "equipmentId",
         "fields": [
-          { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "kind": "number", "required": true },
           { "field": "functional-location", "optionsFrom": "asset-location-options", "searched": true },
           { "field": "parent-equipment", "optionsFrom": "equipment-options", "searched": true },
           { "field": "installation-date", "kind": "date" }

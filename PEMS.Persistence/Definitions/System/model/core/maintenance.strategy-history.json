@@ -243,8 +243,8 @@
             { "use": "log", "values": { "action": "literal:OverrideRequested", "summary": "step:v.summary", "note": "step:v.why" } }
           ]
         },
+        "record": "assignment",
         "fields": [
-          { "use": "assignment" },
           { "field": "strategy", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number" },
           { "name": "overrideIntervalDays", "kind": "number", "label": { "en": "Interval (days)", "fa": "فاصله (روز)" }, "min": 1 },
           { "name": "overrideTaskNote", "kind": "textarea", "label": { "en": "Task note", "fa": "یادداشت وظیفه" }, "maxLength": 1000, "span": 2 },
@@ -311,7 +311,8 @@
             }
           ]
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "required": true }, { "use": "comment" }]
+        "record": "id",
+        "fields": [{ "use": "comment" }]
       },
       "strategy-unassign": {
         "title": { "en": "Remove the tag from the strategy", "fa": "حذف تگ از استراتژی" },

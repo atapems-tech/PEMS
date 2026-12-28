@@ -348,10 +348,8 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "planId", "kind": "number", "label": { "fa": "شناسه‌ی برنامه", "en": "Plan id" }, "required": true },
-          { "name": "currentReading", "kind": "number", "label": { "fa": "قرائت فعلی", "en": "Current reading" }, "required": true }
-        ]
+        "record": "planId",
+        "fields": [{ "name": "currentReading", "kind": "number", "label": { "fa": "قرائت فعلی", "en": "Current reading" }, "required": true }]
       },
       "maintenance-plan-create": {
         "title": { "en": "New maintenance plan", "fa": "برنامه‌ی نگهداری جدید" },
@@ -994,7 +992,7 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "name": "planId", "kind": "number", "label": { "en": "Plan id", "fa": "شناسه‌ی برنامه" }, "required": true }]
+        "record": "planId"
       }
     }
   }

@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "warehouse", "slug": "irn", "titleField": "irn-number", "workflow": "irn" },
     "shared": {
-      "id-and-reason": [{ "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true }, { "name": "reason", "maxLength": 500 }],
       "open-holds": {
         "as": "holds",
         "handler": "record.measure",
@@ -221,8 +220,8 @@
             { "handler": "workflow.start", "when": "number(steps.holds.open) > 0", "flow": "warehouse.irn-hold-resolution", "values": { "recordId": "field:id" } }
           ]
         },
+        "record": "id",
         "fields": [
-          { "use": "warehouse.irn-id" },
           {
             "name": "decision",
             "kind": "select",
@@ -240,7 +239,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "cancel", "comment": "reason", "values": { "reason": "field:reason" } },
         "save": { "permission": "IRN.View", "success": { "fa": "IRN لغو شد.", "en": "The IRN was cancelled." } },
-        "fields": { "use": "id-and-reason" }
+        "fields": [{ "name": "reason", "maxLength": 500 }]
       },
       "irn-disposition": {
         "title": { "en": "Record the disposition of every line", "fa": "ثبت Disposition همه‌ی اقلام" },
@@ -249,7 +248,6 @@
         "step": { "take": "disposition", "comment": "notes", "values": { "field": ["mode", "notes"] } },
         "save": { "permission": "IRN.View", "success": { "fa": "Disposition ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." } },
         "fields": [
-          { "use": "warehouse.irn-id" },
           {
             "name": "mode",
             "kind": "select",
@@ -290,7 +288,6 @@
           ]
         },
         "fields": [
-          { "use": "warehouse.irn-id" },
           {
             "name": "lines",
             "kind": "textArea",
@@ -308,7 +305,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "submit", "comment": "reason", "values": { "reason": "field:reason" } },
         "save": { "permission": "IRN.View", "success": { "fa": "IRN برای بازرسی ارسال شد.", "en": "The IRN was submitted for inspection." } },
-        "fields": { "use": "id-and-reason" }
+        "fields": [{ "name": "reason", "maxLength": 500 }]
       }
     },
     "detail": {

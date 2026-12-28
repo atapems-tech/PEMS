@@ -57,8 +57,7 @@
         "labelWith": "model",
         "required": true,
         "mustExist": { "message": { "en": "Employee not found.", "fa": "کارمند یافت نشد." } }
-      },
-      "team-id": { "name": "returnTeamId", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" }, "required": true }
+      }
     },
     "contents": {
       "models": [

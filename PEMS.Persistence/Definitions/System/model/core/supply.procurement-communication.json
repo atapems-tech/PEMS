@@ -10,7 +10,6 @@
   },
   "payload": {
     "model": { "module": "supply", "slug": "procurement-communication", "titleField": "subject" },
-    "shared": { "communication": { "name": "communicationId", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "kind": "number", "required": true } },
     "storage": {
       "adopt": {
         "entity": "ProcurementCommunication",
@@ -160,20 +159,17 @@
     "form": {
       "procurement-package-communication-status": {
         "title": { "en": "Set the status of a clarification", "fa": "تعیین وضعیت شفاف‌سازی" },
-        "fields": [
-          { "name": "packageId", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "kind": "number", "required": true },
-          { "use": "communication" },
-          { "name": "actionStatus", "label": { "en": "Status (Open, Responded, Closed)", "fa": "وضعیت (Open, Responded, Closed)" }, "required": true }
-        ],
+        "record": ["packageId", "communicationId"],
+        "fields": [{ "name": "actionStatus", "label": { "en": "Status (Open, Responded, Closed)", "fa": "وضعیت (Open, Responded, Closed)" }, "required": true }],
         "columns": 1
       },
       "procurement-package-respond": {
         "title": { "en": "Respond to a clarification", "fa": "پاسخ به شفاف‌سازی" },
         "submitLabel": { "en": "Respond", "fa": "پاسخ" },
         "columns": 1,
+        "record": "communicationId",
         "fields": [
           { "field": "package", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" } },
-          { "use": "communication" },
           { "field": "response-text", "kind": "textArea", "required": true, "maxLength": 2000, "span": null }
         ]
       },
@@ -182,11 +178,8 @@
         "submitLabel": { "en": "Respond", "fa": "پاسخ" },
         "warnOnLeave": true,
         "columns": 1,
-        "fields": [
-          { "name": "tenderId", "kind": "number", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "required": true },
-          { "use": "communication" },
-          { "field": "response-text", "kind": "textArea", "maxLength": 4000, "required": true, "span": null }
-        ]
+        "record": ["tenderId", "communicationId"],
+        "fields": [{ "field": "response-text", "kind": "textArea", "maxLength": 4000, "required": true, "span": null }]
       }
     }
   }

@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "work", "slug": "work-request", "titleField": "title", "workflow": "work-request" },
     "shared": {
-      "request": { "name": "id", "kind": "number", "label": { "en": "Work request id", "fa": "شناسه‌ی درخواست کار" }, "required": true },
       "row": {
         "permission": "WorkRequest.View",
         "fields": ["requestNumber", "title", "status", "priority", "requestedDate", { "name": "requested-by", "hidden": true }, { "name": "equipment", "hidden": true }],
@@ -470,7 +469,7 @@
         "warnOnLeave": true,
         "step": { "take": "cancel", "comment": "reason" },
         "save": { "title": { "en": "Cancel the request", "fa": "لغو درخواست" }, "success": { "en": "The request was cancelled.", "fa": "درخواست لغو شد." } },
-        "fields": [{ "use": "request" }, { "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "maxLength": 1000, "required": true }]
+        "fields": [{ "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "maxLength": 1000, "required": true }]
       },
       "work-request-convert": {
         "columns": 1,
@@ -622,8 +621,8 @@
             }
           ]
         },
+        "record": "id",
         "fields": [
-          { "use": "request" },
           {
             "name": "workOrderType",
             "kind": "select",
@@ -644,15 +643,15 @@
         "warnOnLeave": true,
         "step": { "take": "reject", "comment": "reason" },
         "save": { "title": { "en": "Reject the request", "fa": "رد درخواست" }, "success": { "en": "The request was rejected.", "fa": "درخواست رد شد." } },
-        "fields": [{ "use": "request" }, { "name": "reason", "label": { "en": "Rejection reason (required)", "fa": "دلیل رد (الزامی)" }, "maxLength": 1000, "required": true }]
+        "fields": [{ "name": "reason", "label": { "en": "Rejection reason (required)", "fa": "دلیل رد (الزامی)" }, "maxLength": 1000, "required": true }]
       },
       "work-request-workflow-action": {
         "columns": 1,
         "title": { "en": "Workflow action", "fa": "اقدام گردش‌کار" },
         "submitLabel": { "en": "Send", "fa": "ارسال" },
         "warnOnLeave": true,
+        "record": "id",
         "fields": [
-          { "use": "request" },
           { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "maxLength": 100, "required": true },
           { "name": "comment", "label": { "fa": "توضیح", "en": "Comment" }, "maxLength": 1000 }
         ]

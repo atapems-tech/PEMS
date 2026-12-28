@@ -231,8 +231,8 @@
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "record": "teamId",
         "fields": [
-          { "name": "teamId", "label": { "en": "Team id", "fa": "شناسه تیم" }, "kind": "number", "required": true },
           {
             "name": "newParentTeamId",
             "kind": "select",
@@ -277,8 +277,8 @@
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "record": "parent-team",
         "fields": [
-          { "field": "parent-team", "label": { "en": "Parent team id", "fa": "شناسه تیم والد" }, "kind": "number", "required": true },
           { "field": "maintenance-group", "optionsFrom": "team-groups" },
           "code",
           "name",

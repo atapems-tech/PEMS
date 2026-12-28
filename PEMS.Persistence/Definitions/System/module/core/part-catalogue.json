@@ -33,8 +33,7 @@
         "permission": "PartCatalogue.Create",
         "where": { "request.requester": "$userEmployee", "request.status": { "in": ["Draft", "Returned"] } },
         "message": { "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست.", "en": "The request cannot be edited in its current status." }
-      },
-      "request-id": { "name": "id", "kind": "number", "label": { "en": "Request id", "fa": "شناسه‌ی درخواست" }, "required": true }
+      }
     },
     "contents": {
       "models": [

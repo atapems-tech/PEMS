@@ -503,10 +503,8 @@
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          { "name": "employeeId", "label": { "en": "Employee id", "fa": "شناسه کارمند" }, "kind": "number", "required": true },
-          { "name": "positionId", "kind": "select", "optionsFrom": "employee-vacant-positions", "searched": true }
-        ]
+        "record": "employeeId",
+        "fields": [{ "name": "positionId", "kind": "select", "optionsFrom": "employee-vacant-positions", "searched": true }]
       },
       "employee-import": {
         "columns": 1,

@@ -460,8 +460,8 @@
             }
           ]
         },
+        "record": "instrumentId",
         "fields": [
-          { "name": "instrumentId", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "kind": "number", "required": true },
           { "name": "calibrationDate", "kind": "date", "label": { "en": "Date", "fa": "تاریخ" }, "required": true },
           { "name": "calibrationType", "kind": "select", "label": { "en": "Type", "fa": "نوع" }, "optionsFrom": "assets.calibration.calibration-type.options" },
           { "name": "standardReference", "label": { "en": "Standard reference", "fa": "مرجع استاندارد" }, "maxLength": 200 },

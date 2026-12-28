@@ -70,7 +70,6 @@
         "approval",
         "notes"
       ],
-      "mr-id": { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true },
       "question-answered": {
         "as": "answered",
         "handler": "record.update",

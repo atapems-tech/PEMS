@@ -174,9 +174,8 @@
             }
           ]
         },
+        "record": ["mrId", "mrqId"],
         "fields": [
-          { "use": "supply.mr-id" },
-          { "name": "mrqId", "kind": "number", "label": { "en": "Quotation id", "fa": "شناسه‌ی استعلام" }, "required": true },
           { "field": "technical", "required": true, "maxLength": null },
           { "field": "commercial", "required": true, "maxLength": null },
           { "field": "approval", "label": { "en": "Approval status", "fa": "وضعیت تأیید" }, "required": true, "maxLength": null }
@@ -193,8 +192,8 @@
           "map": ["*", { "mrId": "requisition" }],
           "defaults": { "quotation-status": "Sent" }
         },
+        "record": "mrId",
         "fields": [
-          { "use": "supply.mr-id" },
           { "field": "mrq-number" },
           { "field": "vendor-name", "label": { "en": "Vendor", "fa": "تأمین‌کننده" } },
           { "field": "inquiry-date", "kind": "date" },

@@ -147,10 +147,7 @@
         "modeCode": "failure-mode-code",
         "typeRef": "type-ref"
       },
-      "id-and-comment": [
-        { "name": "id", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "required": true },
-        { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" } }
-      ],
+      "comment": [{ "name": "comment", "label": { "en": "Comment", "fa": "توضیح" } }],
       "saved": {
         "strategyType": "step:c.strategyType",
         "consequenceCategory": "step:c.consequenceCategory",
@@ -1097,8 +1094,8 @@
             "lookups": [{ "name": "tag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }]
           }
         },
+        "record": "id",
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "required": true },
           {
             "name": "moveAssignments",
             "kind": "checkbox",
@@ -1135,7 +1132,8 @@
             }
           }
         },
-        "fields": { "use": "id-and-comment" }
+        "record": "id",
+        "fields": { "use": "comment" }
       },
       "strategy-review-reject": {
         "title": { "en": "Reject the strategy", "fa": "رد استراتژی" },
@@ -1162,7 +1160,8 @@
             }
           }
         },
-        "fields": { "use": "id-and-comment" }
+        "record": "id",
+        "fields": { "use": "comment" }
       },
       "strategy": {
         "actionKey": "strategy-save",

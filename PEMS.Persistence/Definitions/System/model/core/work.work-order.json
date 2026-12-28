@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "work", "slug": "work-order", "titleField": "work-order-number" },
     "shared": {
-      "order-id": { "name": "workOrderId", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "required": true },
       "while-done": {
         "Created": "hidden",
         "Planning": "hidden",
@@ -45,12 +44,6 @@
         ],
         "values": { "made": "step:order.created-at" }
       },
-      "fields-of-action": [
-        { "name": "id", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "required": true },
-        { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100 },
-        { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
-      ],
-      "order": { "name": "id", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "required": true },
       "action": { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100 },
       "may-plan": [
         { "use": "under-workflow" },
@@ -1341,7 +1334,11 @@
             }
           ]
         },
-        "fields": { "use": "fields-of-action" }
+        "record": "id",
+        "fields": [
+          { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100 },
+          { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
+        ]
       },
       "work-order-release": {
         "title": { "en": "Release or start the work", "fa": "آزادسازی یا شروع کار" },
@@ -1457,7 +1454,11 @@
             }
           ]
         },
-        "fields": { "use": "fields-of-action" }
+        "record": "id",
+        "fields": [
+          { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100 },
+          { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
+        ]
       },
       "instrument-generate-calibration-work-order": {
         "title": { "en": "Generate a calibration work order", "fa": "ایجاد دستور کار کالیبراسیون" },
@@ -1518,7 +1519,7 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "name": "instrumentId", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "kind": "number", "required": true }]
+        "record": "instrumentId"
       },
       "work-order-assign-executor": {
         "title": { "en": "Assign the executor", "fa": "تخصیص مجری" },
@@ -1617,8 +1618,8 @@
             }
           ]
         },
+        "record": "id",
         "fields": [
-          { "use": "order" },
           { "field": "assigned-team", "name": "teamId", "optionsFrom": "work-order-team-options-opts", "searched": true, "optionsArgs": { "id": "id" } },
           {
             "name": "employeeId",
@@ -1679,8 +1680,8 @@
             }
           ]
         },
+        "record": "id",
         "fields": [
-          { "use": "order" },
           {
             "field": "responsible-discipline",
             "label": { "en": "Responsible maintenance discipline", "fa": "دیسیپلین مسئول نگهداری" },
@@ -1754,8 +1755,8 @@
       "work-order-create-crew": {
         "title": { "en": "Create a crew for this work order", "fa": "ساخت Crew برای این WorkOrder" },
         "submitLabel": { "en": "Create a crew for this work order", "fa": "ساخت Crew برای این WorkOrder" },
+        "record": "workOrderId",
         "fields": [
-          { "use": "order-id" },
           { "name": "code", "label": { "en": "Crew code", "fa": "کد Crew" }, "required": true, "maxLength": 50 },
           { "name": "name", "label": { "en": "Crew name", "fa": "نام Crew" }, "required": true, "maxLength": 200 }
         ]
@@ -1835,8 +1836,8 @@
             }
           ]
         },
+        "record": "workOrderId",
         "fields": [
-          { "use": "order-id" },
           {
             "name": "disciplineIds",
             "label": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
@@ -1878,20 +1879,22 @@
             }
           ]
         },
-        "fields": [{ "use": "order" }, { "field": "planned-start", "required": true }, { "field": "planned-finish", "required": true }]
+        "record": "id",
+        "fields": [{ "field": "planned-start", "required": true }, { "field": "planned-finish", "required": true }]
       },
       "work-order-workflow-reason": {
         "title": { "en": "Run the workflow action with a reason", "fa": "اجرای اقدام گردش‌کار با دلیل" },
         "submitLabel": { "en": "Run the workflow action with a reason", "fa": "اجرای اقدام گردش‌کار با دلیل" },
         "actionKey": "work-order-workflow-action",
-        "fields": [{ "use": "order" }, { "use": "action" }, { "name": "comment", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000, "required": true }]
+        "record": "id",
+        "fields": [{ "use": "action" }, { "name": "comment", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000, "required": true }]
       },
       "work-order-legacy-assign": {
         "title": { "en": "Assign a team", "fa": "تخصیص گروه کاری" },
         "submitLabel": { "en": "Assign a team", "fa": "تخصیص گروه کاری" },
         "actionKey": "work-order-workflow-action",
+        "record": "id",
         "fields": [
-          { "use": "order" },
           { "use": "action" },
           { "field": "assigned-team", "optionsFrom": "work-order-team-options-opts", "searched": true, "optionsArgs": { "id": "id" }, "required": true },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
@@ -2097,8 +2100,8 @@
             }
           ]
         },
+        "record": "id",
         "fields": [
-          { "use": "order" },
           { "use": "action" },
           { "name": "typeCode", "label": { "en": "Type of work", "fa": "نوع کار" }, "hidden": true },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 },
@@ -2209,11 +2212,8 @@
             }
           ]
         },
-        "fields": [
-          { "use": "order" },
-          { "use": "action" },
-          { "name": "comment", "label": { "en": "Reason for reopening", "fa": "دلیل بازگشایی" }, "maxLength": 500, "required": true }
-        ]
+        "record": "id",
+        "fields": [{ "use": "action" }, { "name": "comment", "label": { "en": "Reason for reopening", "fa": "دلیل بازگشایی" }, "maxLength": 500, "required": true }]
       },
       "work-order-request-materials": {
         "title": { "en": "Request the materials from the warehouse", "fa": "درخواست متریال از انبار" },
@@ -2287,7 +2287,7 @@
             }
           ]
         },
-        "fields": [{ "use": "order-id" }]
+        "record": "workOrderId"
       }
     },
     "detail": {

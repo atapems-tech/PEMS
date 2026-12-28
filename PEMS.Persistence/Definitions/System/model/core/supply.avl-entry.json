@@ -10,7 +10,7 @@
   },
   "payload": {
     "model": { "module": "supply", "slug": "avl-entry", "titleField": "company-name", "legacy": { "recordType": "avl-entry" } },
-    "shared": { "batch": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }] },
+    "shared": {},
     "menu": {
       "in": "proc.sub.avl",
       "order": 10,
@@ -217,7 +217,7 @@
             "redirect": "/p/avl-import-review?batchId={id}"
           }
         },
-        "fields": { "use": "batch" },
+        "record": "id",
         "columns": 1
       },
       "avl-import-discard": {
@@ -230,7 +230,7 @@
           "handler": "record.import.discard",
           "parameters": { "batchField": "id", "redirect": "/p/avl-imports" }
         },
-        "fields": { "use": "batch" },
+        "record": "id",
         "columns": 1
       },
       "avl-import-stage": {

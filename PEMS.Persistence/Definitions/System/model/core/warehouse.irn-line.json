@@ -312,9 +312,8 @@
           ]
         },
         "columns": 1,
+        "record": ["id", "lineId"],
         "fields": [
-          { "use": "warehouse.irn-id" },
-          { "use": "warehouse.line-id" },
           {
             "name": "action",
             "label": { "en": "Decision", "fa": "تصمیم" },
@@ -328,9 +327,8 @@
         "title": { "en": "Resolve a hold", "fa": "رفع تعلیق" },
         "submitLabel": { "en": "Resolve Hold", "fa": "تعیین تکلیف Hold" },
         "submitConfirm": { "en": "Resolve this Hold? The accepted part is posted to stock.", "fa": "تعیین تکلیف این Hold؟ بخش پذیرفته‌شده به موجودی اضافه می‌شود." },
+        "record": ["id", "lineId"],
         "fields": [
-          { "use": "warehouse.irn-id" },
-          { "use": "warehouse.line-id" },
           { "name": "accepted", "label": { "en": "Accepted quantity", "fa": "مقدار پذیرفته" }, "kind": "number", "required": true },
           { "name": "rejected", "label": { "en": "Rejected quantity", "fa": "مقدار ردشده" }, "kind": "number", "required": true },
           { "name": "notes", "kind": "textArea", "maxLength": 1000 }
@@ -339,9 +337,8 @@
       "irn-disposition-line": {
         "title": { "fa": "ثبت Disposition یک قلم", "en": "Record the disposition of one line" },
         "submitLabel": { "fa": "ثبت", "en": "Record" },
+        "record": ["id", "lineId"],
         "fields": [
-          { "use": "warehouse.irn-id" },
-          { "use": "warehouse.line-id" },
           { "name": "accepted", "label": { "en": "Accepted quantity", "fa": "مقدار پذیرفته" }, "kind": "number", "required": true },
           { "name": "rejected", "label": { "en": "Rejected quantity", "fa": "مقدار ردشده" }, "kind": "number", "required": true },
           { "name": "hold", "label": { "fa": "مقدار معلق", "en": "Hold quantity" }, "kind": "number", "required": true }
@@ -358,8 +355,8 @@
           "handler": "record.create",
           "map": ["materialItemId", "receivedQuantity", { "irnReceiptId": "irn" }]
         },
+        "record": "irnReceiptId",
         "fields": [
-          { "name": "irnReceiptId", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
           { "field": "material-item", "label": { "en": "Material", "fa": "ماده" }, "optionsFrom": "irn-stock-materials", "searched": true },
           { "field": "received-quantity" }
         ]
@@ -470,8 +467,8 @@
             }
           ]
         },
+        "record": "id",
         "fields": [
-          { "use": "warehouse.irn-id" },
           { "name": "purchaseOrderLineId", "kind": "number", "label": { "en": "Order line id", "fa": "شناسه‌ی خط سفارش" }, "required": true },
           {
             "name": "quantity",

@@ -74,7 +74,8 @@
           ]
         },
         "columns": 1,
-        "fields": ["id", { "field": "requires-spare-parts-review" }, { "name": "isActive", "kind": "checkbox" }]
+        "record": "id",
+        "fields": [{ "field": "requires-spare-parts-review" }, { "name": "isActive", "kind": "checkbox" }]
       }
     }
   }

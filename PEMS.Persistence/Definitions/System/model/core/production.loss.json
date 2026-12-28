@@ -119,8 +119,8 @@
           }
         },
         "columns": 1,
+        "record": "productionRunId",
         "fields": [
-          { "use": "production.run-id" },
           "quantity",
           { "field": "uom", "optionsFrom": "production-uoms" },
           { "field": "category", "name": "lossCategory" },

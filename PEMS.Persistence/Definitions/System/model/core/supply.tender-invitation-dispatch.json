@@ -314,8 +314,8 @@
             }
           ]
         },
+        "record": "tenderId",
         "fields": [
-          { "name": "tenderId", "kind": "number", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "required": true },
           {
             "name": "vendorIds",
             "kind": "number",

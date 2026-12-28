@@ -10,14 +10,7 @@
   },
   "payload": {
     "model": { "module": "production", "slug": "batch", "titleField": "batch-number", "workflow": "batch" },
-    "shared": {
-      "duties": { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
-      "id": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
-      "id-and-reason": [
-        { "name": "id", "kind": "number", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "required": true },
-        { "name": "reason", "required": true, "maxLength": 500 }
-      ]
-    },
+    "shared": { "duties": { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } } },
     "storage": {
       "adopt": {
         "entity": "ProductionBatch",
@@ -113,15 +106,13 @@
         "title": { "en": "Submit the batch for QC", "fa": "ارسال بچ برای کنترل کیفیت" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "submit",
-        "save": { "success": { "en": "The batch was submitted for QC.", "fa": "بچ برای بازرسی کیفیت ارسال شد." }, "permission": "Production.Create" },
-        "fields": { "use": "id" }
+        "save": { "success": { "en": "The batch was submitted for QC.", "fa": "بچ برای بازرسی کیفیت ارسال شد." }, "permission": "Production.Create" }
       },
       "production-batch-release": {
         "title": { "en": "Release the batch", "fa": "Release بچ" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "release",
-        "save": { "success": { "en": "The batch was released.", "fa": "بچ Release شد." }, "permission": "Production.Approve", "steps": [{ "use": "duties" }] },
-        "fields": { "use": "id" }
+        "save": { "success": { "en": "The batch was released.", "fa": "بچ Release شد." }, "permission": "Production.Approve", "steps": [{ "use": "duties" }] }
       },
       "production-batch-block": {
         "title": { "en": "Block the batch", "fa": "توقف بچ" },
@@ -142,14 +133,13 @@
             }
           ]
         },
-        "fields": { "use": "id-and-reason" }
+        "fields": [{ "name": "reason", "required": true, "maxLength": 500 }]
       },
       "production-batch-unblock": {
         "title": { "en": "Unblock the batch", "fa": "رفع توقف بچ" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "unblock",
-        "save": { "success": { "en": "The batch was unblocked.", "fa": "توقف بچ برداشته شد." }, "permission": "Production.ReleaseHold" },
-        "fields": { "use": "id" }
+        "save": { "success": { "en": "The batch was unblocked.", "fa": "توقف بچ برداشته شد." }, "permission": "Production.ReleaseHold" }
       },
       "production-batch-reject": {
         "title": { "en": "Reject the batch", "fa": "رد بچ" },
@@ -171,7 +161,7 @@
             }
           ]
         },
-        "fields": { "use": "id-and-reason" }
+        "fields": [{ "name": "reason", "required": true, "maxLength": 500 }]
       }
     },
     "detail": {

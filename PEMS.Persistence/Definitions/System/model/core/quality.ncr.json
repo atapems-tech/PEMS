@@ -323,7 +323,6 @@
           "steps": [{ "as": "approved", "handler": "workflow.transition", "when": "values.decision == 'Approve'", "values": { "transition": "literal:approve" } }]
         },
         "fields": [
-          { "use": "quality.record-id" },
           {
             "name": "decision",
             "kind": "select",
@@ -339,8 +338,7 @@
         "permission": "Inspection.Create|Inspection.Approve",
         "warnOnLeave": true,
         "step": "close",
-        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "NCR بسته شد.", "en": "NCR closed." } },
-        "fields": [{ "use": "quality.record-id" }]
+        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "NCR بسته شد.", "en": "NCR closed." } }
       },
       "qc-ncr-disposition": {
         "title": { "en": "Record the NCR disposition", "fa": "ثبت Disposition" },
@@ -354,7 +352,6 @@
           "steps": [{ "as": "texts", "handler": "record.update", "required": ["disposition"] }]
         },
         "fields": [
-          { "use": "quality.record-id" },
           { "field": "disposition", "required": true },
           { "field": "root-cause", "kind": "textArea", "span": null },
           { "field": "corrective-action", "kind": "textArea", "span": null },

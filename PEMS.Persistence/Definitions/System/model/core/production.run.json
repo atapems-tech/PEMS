@@ -11,11 +11,6 @@
   "payload": {
     "model": { "module": "production", "slug": "run", "titleField": "run-number", "workflow": "run" },
     "shared": {
-      "id": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
-      "id-and-reason": [
-        { "name": "id", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
-        { "name": "reason", "required": true, "maxLength": 500 }
-      ],
       "row": {
         "permission": "Production.View",
         "fields": ["order", "runNumber", "status", "startDate", "endDate"],
@@ -249,8 +244,8 @@
           "steps": [{ "as": "new", "handler": "record.create", "id": "literal:", "gate": "create", "map": ["*", { "productionOrderId": "order" }] }]
         },
         "columns": 1,
+        "record": "productionOrderId",
         "fields": [
-          { "name": "productionOrderId", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
           { "field": "equipment", "optionsFrom": "production-equipment", "searched": true },
           { "field": "operator", "name": "operatorEmployeeId", "optionsFrom": "production-employees", "searched": true },
           { "field": "shift", "name": "shiftDefinitionId", "optionsFrom": "production-shifts" },
@@ -271,22 +266,19 @@
         "title": { "en": "Start the run", "fa": "شروع اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "start",
-        "save": { "success": { "en": "The run started.", "fa": "اجرا شروع شد." }, "permission": "Production.Create" },
-        "fields": { "use": "id" }
+        "save": { "success": { "en": "The run started.", "fa": "اجرا شروع شد." }, "permission": "Production.Create" }
       },
       "production-run-pause": {
         "title": { "en": "Pause the run", "fa": "توقف موقت اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "pause",
-        "save": { "success": { "en": "The run was paused.", "fa": "اجرا موقتاً متوقف شد." }, "permission": "Production.Create" },
-        "fields": { "use": "id" }
+        "save": { "success": { "en": "The run was paused.", "fa": "اجرا موقتاً متوقف شد." }, "permission": "Production.Create" }
       },
       "production-run-resume": {
         "title": { "en": "Resume the run", "fa": "ازسرگیری اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "resume",
-        "save": { "success": { "en": "The run resumed.", "fa": "اجرا ازسرگیری شد." }, "permission": "Production.ReleaseHold" },
-        "fields": { "use": "id" }
+        "save": { "success": { "en": "The run resumed.", "fa": "اجرا ازسرگیری شد." }, "permission": "Production.ReleaseHold" }
       },
       "production-run-hold": {
         "title": { "en": "Hold the run", "fa": "تعلیق اجرا" },
@@ -294,14 +286,13 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "hold",
         "save": { "success": { "en": "The run was held.", "fa": "اجرا معلق شد." }, "permission": "Production.Hold", "steps": { "use": "production.hold-with-reason" } },
-        "fields": { "use": "id-and-reason" }
+        "fields": [{ "name": "reason", "required": true, "maxLength": 500 }]
       },
       "production-run-complete": {
         "title": { "en": "Complete the run", "fa": "تکمیل اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "complete",
-        "save": { "success": { "en": "The run was completed.", "fa": "اجرا تکمیل شد." }, "permission": "Production.Create" },
-        "fields": { "use": "id" }
+        "save": { "success": { "en": "The run was completed.", "fa": "اجرا تکمیل شد." }, "permission": "Production.Create" }
       },
       "production-run-cancel": {
         "title": { "en": "Cancel the run", "fa": "لغو اجرا" },
@@ -309,7 +300,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "cancel",
         "save": { "success": { "en": "The run was cancelled.", "fa": "اجرا لغو شد." }, "permission": "Production.Delete", "steps": { "use": "production.cancel-with-reason" } },
-        "fields": { "use": "id-and-reason" }
+        "fields": [{ "name": "reason", "required": true, "maxLength": 500 }]
       }
     },
     "detail": {

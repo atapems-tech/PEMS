@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "supply", "slug": "demand", "titleField": "description" },
     "shared": {
-      "demand": { "name": "id", "kind": "number", "label": { "en": "Demand id", "fa": "شناسه‌ی تقاضا" }, "required": true },
       "decided": {
         "gate": "decide",
         "map": { "status": "status", "decidedAt": "decided-at", "decidedByEmployee": "decided-by-employee", "decidedByUser": "decided-by-user", "requisition": "requisition" }
@@ -265,7 +264,7 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "use": "demand" }]
+        "record": "id"
       },
       "pre-procurement-convert-existing": {
         "title": { "en": "Add to a Draft requisition", "fa": "افزودن به MR پیش‌نویس" },
@@ -331,8 +330,8 @@
             "where": { "state": "draft", "is-active": true }
           }
         },
+        "record": "id",
         "fields": [
-          { "use": "demand" },
           {
             "name": "existingMrId",
             "kind": "select",
@@ -406,8 +405,8 @@
             "order": "project-code"
           }
         },
+        "record": "id",
         "fields": [
-          { "use": "demand" },
           { "name": "mrNumber", "label": { "en": "MR number (blank = automatic)", "fa": "شماره MR (خالی = خودکار)" }, "maxLength": 50 },
           { "name": "projectId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-projects" },
           { "name": "disciplineId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-disciplines" },
@@ -469,10 +468,8 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "use": "demand" },
-          { "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true, "maxLength": 500 }
-        ]
+        "record": "id",
+        "fields": [{ "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true, "maxLength": 500 }]
       }
     },
     "detail": {

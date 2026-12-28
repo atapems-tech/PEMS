@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "supply", "slug": "tender", "titleField": "tender-number" },
     "shared": {
-      "tender": { "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true },
       "log-exemption": {
         "handler": "access.record",
         "when": "steps.sod.exempt == 'true'",
@@ -364,8 +363,8 @@
           "redirect": "/p/tenders",
           "steps": [{ "as": "tender", "handler": "record.create", "gate": "create", "map": ["*", { "procurementPackageId": "package" }] }]
         },
+        "record": "procurementPackageId",
         "fields": [
-          { "name": "procurementPackageId", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی پکیج" }, "required": true },
           "title",
           { "field": "issue-date", "label": { "en": "Issue date", "fa": "تاریخ انتشار" }, "kind": "date" },
           { "field": "response-deadline", "kind": "date" },
@@ -402,7 +401,7 @@
             }
           ]
         },
-        "fields": [{ "use": "tender" }]
+        "record": "tenderId"
       },
       "tender-create-contract": {
         "title": { "en": "Create the contract draft from the winning bid", "fa": "ایجاد پیش‌نویس قرارداد از پیشنهاد برنده" },
@@ -471,8 +470,8 @@
             }
           ]
         },
+        "record": "tenderId",
         "fields": [
-          { "use": "tender" },
           { "name": "contractNo", "label": { "en": "Contract number", "fa": "شماره قرارداد" }, "maxLength": 100, "required": true },
           { "name": "startDate", "kind": "date" },
           { "name": "endDate", "kind": "date" }
@@ -504,7 +503,7 @@
             }
           ]
         },
-        "fields": [{ "use": "tender" }]
+        "record": "tenderId"
       },
       "tender-raise-clarification": {
         "columns": 1,
@@ -548,8 +547,8 @@
             }
           ]
         },
+        "record": "tenderId",
         "fields": [
-          { "use": "tender" },
           { "name": "type", "kind": "select", "optionsFrom": "supply.procurement-communication.type.options", "required": true },
           {
             "name": "vendorId",

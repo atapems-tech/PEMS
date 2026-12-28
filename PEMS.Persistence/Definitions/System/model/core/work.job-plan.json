@@ -137,8 +137,8 @@
             "asStored": true
           }
         },
+        "record": "jobPlanId",
         "fields": [
-          { "name": "jobPlanId", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "kind": "number", "required": true },
           "title",
           { "field": "scope", "kind": "text", "span": null },
           { "field": "estimated-duration-hours" },

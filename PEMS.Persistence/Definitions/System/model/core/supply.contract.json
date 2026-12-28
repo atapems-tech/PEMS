@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "supply", "slug": "contract", "titleField": "contract-no", "workflow": "contract" },
     "shared": {
-      "contract": { "name": "contractId", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "required": true },
       "row": {
         "version": 2,
         "permission": "Contracts.View",
@@ -287,7 +286,7 @@
             }
           ]
         },
-        "fields": [{ "use": "contract" }],
+        "record": "contractId",
         "columns": 1
       },
       "contract-record-discipline-review": {
@@ -358,8 +357,8 @@
           ]
         },
         "columns": 1,
+        "record": "contractId",
         "fields": [
-          { "use": "contract" },
           {
             "name": "disciplineRole",
             "kind": "select",
@@ -416,7 +415,7 @@
             }
           ]
         },
-        "fields": [{ "use": "contract" }, { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 2000 }]
+        "fields": [{ "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 2000 }]
       },
       "contract-reject": {
         "title": { "en": "Reject", "fa": "رد" },
@@ -435,14 +434,13 @@
             { "handler": "workflow.cancel", "flow": "supply.contract-finalization", "transition": "cancel", "values": { "recordId": "field:contractId" } }
           ]
         },
-        "fields": [{ "use": "contract" }, { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "required": true, "maxLength": 2000 }]
+        "fields": [{ "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "required": true, "maxLength": 2000 }]
       },
       "contract-sign": {
         "title": { "en": "Sign", "fa": "امضا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "sign", "id": "contractId" },
-        "save": { "title": { "en": "Sign contract", "fa": "امضای قرارداد" }, "success": { "en": "The contract was signed.", "fa": "قرارداد امضا شد." } },
-        "fields": [{ "use": "contract" }]
+        "save": { "title": { "en": "Sign contract", "fa": "امضای قرارداد" }, "success": { "en": "The contract was signed.", "fa": "قرارداد امضا شد." } }
       },
       "contract-mark-effective": {
         "title": { "en": "Mark effective", "fa": "اجراپذیر کردن" },
@@ -451,22 +449,20 @@
         "save": {
           "title": { "en": "Mark contract effective", "fa": "اثربخش‌کردن قرارداد" },
           "success": { "en": "The contract is now Effective.", "fa": "قرارداد اکنون اثربخش است." }
-        },
-        "fields": [{ "use": "contract" }]
+        }
       },
       "contract-complete": {
         "title": { "en": "Complete", "fa": "تکمیل" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "complete", "id": "contractId" },
-        "save": { "title": { "en": "Complete contract", "fa": "تکمیل قرارداد" }, "success": { "en": "The contract was completed.", "fa": "قرارداد تکمیل شد." } },
-        "fields": [{ "use": "contract" }]
+        "save": { "title": { "en": "Complete contract", "fa": "تکمیل قرارداد" }, "success": { "en": "The contract was completed.", "fa": "قرارداد تکمیل شد." } }
       },
       "contract-terminate": {
         "title": { "en": "Terminate", "fa": "فسخ" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "terminate", "id": "contractId" },
         "save": { "title": { "en": "Terminate contract", "fa": "فسخ قرارداد" }, "success": { "en": "The contract was terminated.", "fa": "قرارداد فسخ شد." } },
-        "fields": [{ "use": "contract" }, { "name": "reason", "maxLength": 2000 }]
+        "fields": [{ "name": "reason", "maxLength": 2000 }]
       },
       "contract-approve-revision": {
         "title": { "en": "Approve the revision", "fa": "تأیید بازنگری" },
@@ -525,7 +521,7 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "use": "contract" }, { "name": "contractRevisionId", "kind": "number", "label": { "en": "Revision id", "fa": "شناسه‌ی بازنگری" }, "required": true }]
+        "record": ["contractId", "contractRevisionId"]
       },
       "contract-schedule-kickoff": {
         "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه Kick-off" },
@@ -536,7 +532,6 @@
           "success": { "en": "The kick-off meeting was scheduled.", "fa": "جلسه‌ی Kick-off برنامه‌ریزی شد." }
         },
         "fields": [
-          { "use": "contract" },
           {
             "name": "meetingDate",
             "label": { "en": "Date and time", "fa": "تاریخ و ساعت" },

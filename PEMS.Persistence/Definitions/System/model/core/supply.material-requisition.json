@@ -503,8 +503,8 @@
             }
           ]
         },
+        "record": "mrId",
         "fields": [
-          { "use": "supply.mr-id" },
           {
             "name": "status",
             "kind": "select",

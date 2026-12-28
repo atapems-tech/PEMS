@@ -97,8 +97,8 @@
           ]
         },
         "columns": 1,
+        "record": "id",
         "fields": [
-          { "use": "part-catalogue.request-id" },
           {
             "field": "text",
             "label": { "en": "Note", "fa": "یادداشت" },

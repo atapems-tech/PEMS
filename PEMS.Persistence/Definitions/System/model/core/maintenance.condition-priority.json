@@ -77,7 +77,10 @@
           "handler": "record.update",
           "parameters": { "permission": "MaintenanceMasterData.Edit", "required": ["priority"] }
         },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }, { "name": "priority", "required": true, "maxLength": 500 }],
+        "fields": [
+          { "name": "id", "label": { "en": "Condition", "fa": "وضعیت" }, "kind": "select", "optionsFrom": "maintenance.condition-priority.options", "required": true },
+          { "name": "priority", "required": true, "maxLength": 500 }
+        ],
         "columns": 1
       },
       "mmd-toggle-condition-priority-mapping-active": {

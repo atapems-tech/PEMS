@@ -170,10 +170,8 @@
             }
           ]
         },
-        "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
-          { "name": "requiredSkillId", "kind": "number", "label": { "en": "Required skill id", "fa": "شناسه مهارت موردنیاز" }, "required": true }
-        ]
+        "record": "requiredSkillId",
+        "fields": [{ "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" }]
       }
     }
   }
