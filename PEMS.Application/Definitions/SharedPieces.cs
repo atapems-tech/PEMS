@@ -64,16 +64,23 @@ public static partial class SharedPieces
         _ => [],
     };
 
-    /// <summary>Takes away the expressions of the object's <c>let</c> that nothing in it names any more.</summary>
-    public static void DropUnusedNames(JsonObject node)
+    /// <summary>Takes away the expressions of the object's <c>let</c> that <paramref name="before"/> named and nothing in the object names any more. A name
+    /// that <paramref name="before"/> did not name itself is read by a piece it uses, or beside the piece it stands in, and stays.</summary>
+    public static void DropUnusedNames(JsonObject node, JsonObject before)
     {
         if (node[Let] is not JsonObject named) return;
-        var asked = LetName().Matches(string.Join('\n', node.Where(p => p.Key != Let).Select(p => p.Value?.ToJsonString()))).Select(m => m.Groups[1].Value)
-            .ToHashSet(StringComparer.Ordinal);
-        foreach (var _ in named)   // a name may use another one, wherever that stands
-            asked.UnionWith(asked.ToList().SelectMany(name => LetName().Matches(Str(named[name]) ?? "")).Select(m => m.Groups[1].Value));
-        foreach (var name in named.Select(n => n.Key).Where(n => !asked.Contains(n)).ToList()) named.Remove(name);
+        var (was, now) = (Asked(before), Asked(node));
+        foreach (var name in named.Select(n => n.Key).Where(n => was.Contains(n) && !now.Contains(n)).ToList()) named.Remove(name);
         if (named.Count == 0) node.Remove(Let);
+    }
+
+    // the names an object with a let reads itself, and the names those use
+    private static HashSet<string> Asked(JsonObject node)
+    {
+        static IEnumerable<string> In(string? text) => LetName().Matches(text ?? "").Select(m => m.Groups[1].Value);
+        var asked = node.Where(p => p.Key != Let).SelectMany(p => In(p.Value?.ToJsonString())).ToHashSet(StringComparer.Ordinal);
+        for (var more = asked.ToList(); more.Count > 0;) more = more.SelectMany(name => In(Str(node[Let]?[name]))).Where(asked.Add).ToList();
+        return asked;
     }
 
     private static bool IsUse(JsonNode? node) => node is JsonObject o && Str(o[Use]) is not null;

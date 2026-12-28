@@ -45,7 +45,7 @@ public sealed class KeptShortTests
     public void A_name_another_name_uses_stays_in_whatever_order_they_are_stored()
     {
         var field = JsonNode.Parse("""{ "let": { "a": "let.b", "b": "x", "c": "let.a", "old": "y" }, "formula": "let.c" }""")!.AsObject();
-        SharedPieces.DropUnusedNames(field);
+        SharedPieces.DropUnusedNames(field, JsonNode.Parse("""{ "let": { "old": "y" }, "formula": "let.old" }""")!.AsObject());
         Same("""{ "let": { "a": "let.b", "b": "x", "c": "let.a" }, "formula": "let.c" }""", field);
     }
 
@@ -63,6 +63,24 @@ public sealed class KeptShortTests
     {
         var kept = Kept("fields", f => { f[1]!["visible"] = "true"; f.AsArray().RemoveAt(0); })!;
         Same("""{ "slug": "late", "let": { "due": "days(end)" }, "formula": "let.due > 3", "visible": "true", "title": "Late" }""", kept[0]);
+    }
+
+    [Fact]
+    public void A_name_that_only_a_piece_reads_stays_when_something_beside_it_changes()
+    {
+        const string written = """
+            { "shared": { "trend": "row.{of} < let.steady", "asked": { "let": { "one": "count == 1" }, "message": "No" } },
+              "field": { "let": { "steady": "9" }, "title": "A", "a": { "use": "trend", "with": { "of": "a" } } },
+              "rule": { "use": "asked", "when": "let.one" } }
+            """;
+        var stored = JsonNode.Parse(written)!.AsObject();
+        Assert.Null(SharedPieces.Edit(stored, shown => { shown["field"]!["title"] = "B"; shown["shared"]!["asked"]!["message"] = "Never"; return null; }));
+        var problems = new List<DefinitionFieldError>();
+        var whole = SharedPieces.Whole(stored, problems);
+        Assert.Empty(problems);
+        Same("""{ "title": "B", "a": "row.a < (9)" }""", whole["field"]);
+        Same("""{ "message": "Never", "when": "(count == 1)" }""", whole["rule"]);
+        Same("""{ "let": { "one": "count == 1" }, "message": "Never" }""", stored["shared"]!["asked"]);
     }
 
     [Fact]

@@ -386,7 +386,7 @@ public sealed class FileActionsTests
     [Fact]
     public async Task A_pdf_export_returns_a_pdf_built_from_the_columns_with_the_rights_of_the_user()
     {
-        var json = ExportJson.Replace("\"format\": \"csv\"", "\"format\": \"pdf\", \"title\": { \"en\": \"Stock\", \"fa\": \"موجودی\" }");
+        var json = ExportJson.Replace("\"format\": \"csv\"", "\"format\": \"pdf\"");
         Assert.Empty(new FileExportAction(Scopes()).ValidateParameters(P(json)));
         var outcome = await new FileExportAction(Scopes(rows: new Rows(30))).ExecuteAsync(Invocation(P(json)), default);
         Assert.True(outcome.Ok);

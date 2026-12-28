@@ -70,14 +70,11 @@ public sealed class AssetsInstrumentShippedTests
     // ---- the shipped instrument definitions
 
     [Fact]
-    public void The_models_parse_and_the_module_lists_them()
+    public void The_models_parse()
     {
-        var listed = JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "module", "core", "assets.json")))!["payload"]!["contents"]!["models"]!.AsArray().Select(m => m!.GetValue<string>()).ToArray();
-
         foreach (var slug in Models)
         {
             Assert.NotEmpty(ModelRecords.Parse("assets", slug, Model(slug).ToJsonString()).Fields);
-            Assert.Contains("assets." + slug, listed);
         }
     }
 

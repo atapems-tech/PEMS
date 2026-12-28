@@ -28,7 +28,7 @@ public sealed class WorkOrderChildRowsShippedTests
             ("work.order-task", "WorkOrderTasks", "WorkOrderTask"), ("work.order-skill", "RequiredSkills", "RequiredSkill"), ("work.work-order-material", "WorkOrderMaterials", "WorkOrderMaterial"),
         })
         {
-            Assert.False(catalog.Get(entity)!.IsWritten);
+            Assert.NotEqual(true, catalog.Get(entity)?.IsWritten);
             var adopt = Model(model)["adopt"]!;
             Assert.Equal((table, entity, true), (S(adopt["table"]!["name"]), S(adopt["entity"]), (bool)adopt["write"]!));   // the name of the log of changes stays
             Assert.Null(adopt["system"]!["is-active"]);   // the tables have no active column

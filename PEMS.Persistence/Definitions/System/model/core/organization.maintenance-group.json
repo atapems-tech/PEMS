@@ -177,7 +177,7 @@
           { "field": "code", "maxLength": 500 },
           { "field": "name", "maxLength": 500 },
           { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" },
-          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
+          { "field": "description", "kind": "text", "maxLength": 500 }
         ]
       },
       "mmd-create-sub-group": {
@@ -210,7 +210,7 @@
             "required": true,
             "optionsFrom": "mmd-groups-choices"
           },
-          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
+          { "field": "description", "kind": "text", "maxLength": 500 }
         ]
       },
       "mmd-move-group": {

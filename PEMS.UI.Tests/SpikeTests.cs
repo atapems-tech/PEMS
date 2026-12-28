@@ -94,7 +94,7 @@ public sealed class SpikeTests(SpikeHost host, ITestOutputHelper output) : IClas
         Assert.DoesNotContain("https://", html);
 
         var css = UiScripts.Sheets("pems-ui");
-        Assert.DoesNotMatch(@"(margin|padding|border)-(left|right)|(^|[\s;{])(left|right)\s*:|text-align\s*:\s*(left|right)|float\s*:", css);
+        Assert.DoesNotMatch(@"(margin|padding|border)-(left|right)|(^|[\s;{])(left|right)\s*:|text-align\s*:\s*(left|right)|float\s*:(?!\s*none)", css);
         Assert.DoesNotContain("url(", css);
         Assert.DoesNotContain("http", css);
         Assert.DoesNotMatch(@"#[0-9a-fA-F]{3,8}\b", css);           // tokens only, no hex colours

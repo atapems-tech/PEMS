@@ -21,9 +21,8 @@ public sealed class AssetsClassificationShippedTests
     {
         var (rows, id) = (new FakeRecordRows(), 1);
         var list = ShippedDefinitions.Payload("reference-data", "assets-classification-rules");
-        var names = list["columns"]!.AsArray().Select(c => (string)c!).ToList();
-        foreach (var row in list["rows"]!.AsArray())
-            rows.Add(Rule, id++, [.. names.Select((n, i) => (n, n == "display-order" ? (int)row![i]! : (object?)(string?)row![i])), ("is-active", true)]);
+        foreach (var row in list["rows"]!.AsArray().Select(r => (JsonObject)r!["values"]!))
+            rows.Add(Rule, id++, [.. row.Select(c => (c.Key, c.Key == "display-order" ? (int)c.Value! : (object?)(string?)c.Value)), ("is-active", true)]);
         return rows;
     }
 

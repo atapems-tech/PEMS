@@ -124,7 +124,8 @@ public sealed class DesignerStudioPagesTests : IDisposable
         var text = ShippedDefinitions.ContainerText("screen", "core." + page);
         foreach (var (letter, kind) in new[] { ("f", "form"), ("p", "page"), ("d", "data-source"), ("a", "action") })
             foreach (var key in Regex.Matches(text, $"\"/{letter}/([a-z0-9-]+)").Select(m => m.Groups[1].Value).Distinct())
-                Assert.True(ShippedDefinitions.Exists(kind, key), $"/{letter}/{key}");
+                Assert.True(ShippedDefinitions.Exists(kind, key) || kind == "page" && key == page + PageDetails.Suffix
+                    && ShippedDefinitions.Payload("page", page)[PageDetails.Property] is not null, $"/{letter}/{key}");
         foreach (var panel in Parts(JsonNode.Parse(text)!).Where(p => (string?)p["component"] == "side-panel"))
             foreach (var form in (JsonArray)panel["inputs"]!["forms"]!) Assert.True(ShippedDefinitions.Exists("form", (string)form!), (string)form!);
     }

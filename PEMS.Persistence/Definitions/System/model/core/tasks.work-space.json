@@ -625,7 +625,7 @@
             "permission": "tasks.work-space.write",
             "read": {
               "recordType": "tasks.status",
-              "fields": ["name"],
+              "fields": ["name", "sort-order"],
               "where": { "work-space": "param:id", "is-active": true },
               "sort": ["sort-order"]
             },
@@ -635,7 +635,7 @@
                 "join": {
                   "read": {
                     "recordType": "tasks.status",
-                    "fields": ["name"],
+                    "fields": ["name", "sort-order"],
                     "where": { "work-space": "param:id", "is-active": true },
                     "sort": ["sort-order"]
                   },

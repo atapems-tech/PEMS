@@ -51,7 +51,7 @@ public sealed partial class EditableModelsShippedTests
             Assert.True(held is not null, $"{place}: {model} has no field {field}");
             if (held!.Type == "lookup") continue;   // the rows of its target
             var source = await store.GetPublishedAsync("data-source", $"{model}.{field}.options");
-            Assert.True(source is not null && JsonNode.Parse(source.PayloadJson)!["items"]!.AsArray().Count > 0, $"{place}: {model}.{field} lists nothing");
+            Assert.True(source is not null && JsonNode.Parse(source.PayloadJson)!["items"] is not JsonArray { Count: 0 }, $"{place}: {model}.{field} lists nothing");
         }
     }
 

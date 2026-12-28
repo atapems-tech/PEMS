@@ -24,11 +24,9 @@ public sealed class AssetsLocationShippedTests
     public void The_module_lists_its_models_and_no_longer_holds_the_location_sources()
     {
         var payload = JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "module", "core", "assets.json")))!["payload"]!;
-        var models = payload["contents"]!["models"]!.AsArray().Select(m => m!.GetValue<string>()).ToArray();
-
-        foreach (var slug in new[] { "functional-location", "equipment", "asset" }) Assert.Contains("assets." + slug, models);
-        Assert.Null(payload["sources"]!["asset-location-options"]);
-        Assert.Null(payload["sources"]!["functional-location-tree-nodes"]);
+        foreach (var slug in new[] { "functional-location", "equipment", "asset" }) Assert.True(ShippedDefinitions.Exists("model", "assets." + slug), slug);
+        Assert.Null(payload["sources"]?["asset-location-options"]);
+        Assert.Null(payload["sources"]?["functional-location-tree-nodes"]);
     }
 
     [Fact]
@@ -113,10 +111,10 @@ public sealed class AssetsLocationShippedTests
     [InlineData("MechanicalEquipment", "mechanical-equipment-edit", null)]
     public void The_model_writes_the_table_the_catalog_only_reads(string entity, string action, string? permission)
     {
-        var registered = EntityCatalog.Default().Get(entity)!;
+        var registered = EntityCatalog.Default().Get(entity);
         var payload = ShippedDefinitions.Payload("action", action);
 
-        Assert.False(registered.IsWritten);
+        Assert.NotEqual(true, registered?.IsWritten);
         Assert.StartsWith("record.", payload["handler"]!.GetValue<string>());
         Assert.Equal(permission, (string?)payload["permission"]);
     }

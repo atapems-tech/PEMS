@@ -79,6 +79,15 @@ public static class ShippedDefinitions
         return kind is "data-source" or "action" ? ShippedSettings.Filled(payload) : payload;
     }
 
+    /// <summary>The rights a shipped permission set gives, by role.</summary>
+    public static ILookup<string, string> Rights(string set)
+    {
+        static IEnumerable<string> Of(JsonObject grant, string one, string many) => (grant[many] as JsonArray ?? [grant[one]?.DeepClone()]).Select(v => (string)v!);
+        return ((JsonArray)Payload("permission-set", set)["grants"]!).OfType<JsonObject>()
+            .SelectMany(g => Of(g, "role", "roles").SelectMany(role => Of(g, "permission", "permissions").Select(right => (role, right)))).Distinct()
+            .ToLookup(x => x.role, x => x.right);
+    }
+
     /// <summary>The text of the definition as its own file reads (the file itself while it is one).</summary>
     public static string Text(string kind, string key, string? folder = null)
         => Find(kind, key, folder) is { } found ? ShippedDefinitionFiles.Text(found) : throw new FileNotFoundException($"The {kind} '{key}' is not shipped.", Path.Combine(folder ?? Folder, kind, "core", key + ".json"));

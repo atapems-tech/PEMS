@@ -85,8 +85,8 @@ public class BorrowedModelPartsTests
             { "statuses": [ { "slug": "open", "title": { "fa": "باز", "en": "Open" } }, { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" } } ] }
             """;
         const string line = """
-            { "fields": [ { "slug": "to-state", "title": { "fa": "به", "en": "To" }, "choices": "shop.order.state" },
-                { "slug": "kind", "title": { "fa": "نوع", "en": "Kind" }, "choices": "used" } ] }
+            { "fields": [ { "slug": "to-state", "type": "text", "title": { "fa": "به", "en": "To" }, "choices": "shop.order.state" },
+                { "slug": "kind", "type": "text", "title": { "fa": "نوع", "en": "Kind" }, "choices": "used" } ] }
             """;
         var store = new BorrowedPartsStore(new Held(new PublishedDefinition("model", "shop.order", "core", 1, order, "h1"),
             new PublishedDefinition("model", "shop.line", "core", 1, line, "h2"),

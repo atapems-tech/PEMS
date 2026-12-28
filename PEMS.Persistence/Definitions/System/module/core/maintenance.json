@@ -82,7 +82,7 @@
           { "field": "code", "maxLength": 500 },
           { "field": "name", "maxLength": 500 },
           { "field": "name-fa", "maxLength": 500 },
-          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
+          { "field": "description", "kind": "text", "maxLength": 500 }
         ]
       },
       "new-name": {
@@ -93,7 +93,7 @@
         "fields": [
           { "field": "name", "maxLength": 500 },
           { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" },
-          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
+          { "field": "description", "kind": "text", "maxLength": 500 }
         ]
       },
       "master-rights": { "create": "MaintenanceMasterData.Create", "edit": "MaintenanceMasterData.Edit" },

@@ -141,6 +141,8 @@ def form(m: Model, key: str, e: dict, at: Places | None = None) -> list[tuple[st
         out |= save({k: e[k] for k in ("save", "actionKey") if k in e}, key, {})
     lines = e.get("fields", []) if carried else e["fields"]
     out["fields"] = [m.form_line(f, e.get("requiredText"), at.of_model) for f in lines]
+    if out.get("columns", 2) < 2:   # a wide field takes the one column
+        out["fields"] = [{k: v for k, v in d.items() if k != "span" or isinstance(f, dict) and f.get("span")} for f, d in zip(lines, out["fields"])]
     asked = [Asked(d["name"], m.field_of(f), bool(d.get("readOnly"))) for f, d in zip(lines, out["fields"]) if m.field_of(f)]
     left = [(name, slug) for name, slug in carried if all(f["name"] != name for f in out["fields"])]
     asked += [Asked(name, slug, False) for name, slug in left if slug]

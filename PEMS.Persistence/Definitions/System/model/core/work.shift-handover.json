@@ -159,7 +159,7 @@
         "fields": [
           { "field": "outgoing-employee", "optionsFrom": "production-employees", "searched": true },
           { "field": "incoming-employee", "optionsFrom": "production-employees", "searched": true },
-          { "field": "shift-label", "kind": "text", "maxLength": 100, "span": null },
+          { "field": "shift-label", "kind": "text", "maxLength": 100 },
           {
             "field": "handover-date",
             "kind": "text",
@@ -167,7 +167,7 @@
             "placeholder": { "en": "YYYY-MM-DD HH:mm", "fa": "YYYY-MM-DD HH:mm" },
             "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?"
           },
-          { "field": "notes", "kind": "text", "maxLength": 2000, "span": null }
+          { "field": "notes", "kind": "text", "maxLength": 2000 }
         ]
       },
       "shift-handover-acknowledge": {

@@ -69,10 +69,9 @@ public sealed class DocumentsServicesGoneShippedTests
     [Fact]
     public void The_documents_module_seeds_the_matrix_rows_the_permission_service_seeded()
     {
-        var matrix = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "module", "core", "documents.json")))!["payload"]!["permissions"]!["documents-defaults"]!["payload"]!["matrix"]!.AsArray();
-        var modules = matrix.Select(r => r!["module"]!.GetValue<string>()).Distinct().ToHashSet();
+        var rows = ShippedDefinitions.Rights("documents-defaults").SelectMany(r => r.Select(p => (Role: r.Key, Module: p.Split('.')[0]))).Distinct().ToList();
 
-        Assert.Equal(new[] { "DisciplineMaster", "DisciplineWorkspace", "EngineeringDocuments", "MDRImport", "OCRProcessing", "Transmittal" }, modules.OrderBy(m => m).ToArray());
-        Assert.Equal(21, matrix.Count);   // 5 + 5 + 5 + 1 + 3 + 2 rows: one per role the C# seeds named
+        Assert.Equal(new[] { "DisciplineMaster", "DisciplineWorkspace", "EngineeringDocuments", "MDRImport", "OCRProcessing", "Transmittal" }, rows.Select(r => r.Module).Distinct().Order().ToArray());
+        Assert.Equal(21, rows.Count);   // 5 + 5 + 5 + 1 + 3 + 2 rows: one per role the C# seeds named
     }
 }

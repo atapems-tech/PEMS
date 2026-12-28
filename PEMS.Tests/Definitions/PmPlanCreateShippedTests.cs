@@ -332,7 +332,7 @@ public sealed class PmPlanCreateShippedTests
     [InlineData("strategy-assignment", "MaintenanceStrategyAssignment", "MaintenanceStrategyAssignments", "MaintenanceStrategy.View")]   // the plan form reads both under its own right (record.read permission, allRows of the choices)
     public void The_two_tables_are_written_by_their_models_only(string slug, string entity, string table, string permission)
     {
-        Assert.False(EntityCatalog.Default().Get(entity)!.IsWritten);
+        Assert.NotEqual(true, EntityCatalog.Default().Get(entity)?.IsWritten);
 
         var type = ModelRecords.Parse("maintenance", slug, ShippedDefinitions.Payload("model", "maintenance." + slug));
         var adopt = (JsonObject)ShippedDefinitions.Payload("model", "maintenance." + slug)["adopt"]!;

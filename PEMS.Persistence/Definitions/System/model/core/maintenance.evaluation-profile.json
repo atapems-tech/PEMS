@@ -80,13 +80,13 @@
         },
         "columns": 1,
         "fields": [
-          { "field": "code", "kind": "text", "maxLength": 500, "span": null },
-          { "field": "name", "kind": "text", "maxLength": 500, "span": null },
-          { "field": "name-fa", "kind": "text", "maxLength": 500, "span": null },
+          { "field": "code", "kind": "text", "maxLength": 500 },
+          { "field": "name", "kind": "text", "maxLength": 500 },
+          { "field": "name-fa", "kind": "text", "maxLength": 500 },
           { "field": "variable-type", "maxLength": 500 },
           { "field": "standard-reference", "optionsFrom": "mmd-standards-choices" },
           { "field": "equipment-class", "optionsFrom": "mmd-equipment-classes-choices" },
-          { "field": "operating-condition", "kind": "text", "maxLength": 500, "span": null },
+          { "field": "operating-condition", "kind": "text", "maxLength": 500 },
           { "field": "effective-from", "kind": "text", "maxLength": 500 }
         ],
         "reads": {

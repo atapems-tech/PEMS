@@ -121,7 +121,7 @@
             "optionsFrom": "mmd-groups-choices"
           },
           { "field": "maintenance-type", "optionsFrom": "mmd-maintenance-types-choices" },
-          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
+          { "field": "description", "kind": "text", "maxLength": 500 }
         ],
         "reads": {
           "mmd-maintenance-types-choices": {

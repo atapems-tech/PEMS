@@ -97,13 +97,15 @@ public sealed class ModelFlowCutoverSqlTests
         return new World(services, completed, neverStarted, owner.EmployeeId);
     }
 
-    private static async Task<CutoverReport> CutOverAsync(PEMSDbContext db, World w)
-    {
-        await using var tx = await db.Database.BeginTransactionAsync();
-        var report = await new ModelFlowCutoverRun(db, Type, Flow, Legacy, new SqlCutoverTarget(w.Services, db, Type, Flow)).RunAsync(default);
-        await tx.CommitAsync();
-        return report;
-    }
+    // the transaction opens inside the strategy of the context, as in the program
+    private static Task<CutoverReport> CutOverAsync(PEMSDbContext db, World w)
+        => db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            await using var tx = await db.Database.BeginTransactionAsync();
+            var report = await new ModelFlowCutoverRun(db, Type, Flow, Legacy, new SqlCutoverTarget(w.Services, db, Type, Flow)).RunAsync(default);
+            await tx.CommitAsync();
+            return report;
+        });
 
     [Fact]
     public async Task Maturity_like_fixture_history_shows_in_the_model_detail_after_cut_over()

@@ -17,7 +17,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class EveryModelEditedTests
 {
     private const string User = "tester";
-    private static readonly string[] Rules = ["access", "conditions", "reminders", "rules"];
+    private static readonly string[] Rules = ["access", "attachments", "conditions", "reminders", "rules"];
     private static readonly string[] Plain = ["number", "decimal", "date", "datetime"];
     private static readonly IDefinitionPart[] Kinds = BuildKinds();
 

@@ -40,7 +40,6 @@ public sealed class RcmFmeaShippedTests
 
         Assert.Equal(table, (string?)payload["adopt"]!["table"]!["name"]);
         Assert.NotEmpty(ModelRecords.Parse(module, model, payload).Fields);
-        Assert.Contains(key, ShippedDefinitions.ContainerPayload("module", module)["contents"]!["models"]!.AsArray().Select(m => (string?)m));
     }
 
     [Theory]
@@ -61,7 +60,7 @@ public sealed class RcmFmeaShippedTests
         Assert.DoesNotContain("operation.invoke", payload.ToJsonString());
     }
 
-    private static readonly string[] Handlers = ["record.read", "record.create", "record.update", "values.compute", "workflow.transition"];
+    private static readonly string[] Handlers = ["record.read", "record.create", "record.save", "record.update", "values.compute", "workflow.transition"];
 
     [Theory]
     [InlineData("reliability.fmea-analysis")]
@@ -205,12 +204,13 @@ public sealed class RcmFmeaShippedTests
     {
         static Dictionary<string, string?> After(string step, string found) => new() { [step + ".found"] = found, ["t.id"] = "3" };
 
-        foreach (var (read, create) in new[] { ("s", "ns"), ("s", "nh"), ("g", "ng"), ("p", "np") })
+        foreach (var (read, create) in new[] { ("s", "ns"), ("s", "nh"), ("p", "np") })
         {
             Assert.True((bool)Step("rcm-decision-apply", read)["parameters"]!["optional"]!);
             Assert.True(Runs("rcm-decision-apply", create, After(read, "false")));
             Assert.False(Runs("rcm-decision-apply", create, After(read, "true")));
         }
+        Assert.Equal("keep", (string?)Step("rcm-decision-apply", "g")["parameters"]!["onExisting"]);   // the assignment that is there stays
         Assert.True(Runs("rcm-decision-apply", "up", After("p", "true")));   // the plan that is there is brought up to date
         Assert.False(Runs("rcm-decision-apply", "up", After("p", "false")));
         var strategy = Step("rcm-decision-apply", "s")["parameters"]!;

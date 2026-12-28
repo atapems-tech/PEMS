@@ -32,7 +32,7 @@ public static class KeptShort
             else if (after.ContainsKey(name)) kept[name] = Of(value, before[name], after[name]);
         foreach (var (name, value) in after)
             if (!written.ContainsKey(name) && !(before.ContainsKey(name) && JsonNode.DeepEquals(before[name], value))) kept[name] = value?.DeepClone();
-        SharedPieces.DropUnusedNames(kept);
+        SharedPieces.DropUnusedNames(kept, written);
         return kept;
     }
 

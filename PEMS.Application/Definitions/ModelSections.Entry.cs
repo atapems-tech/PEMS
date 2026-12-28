@@ -247,8 +247,12 @@ public static partial class ModelSections
             if ((entry["fields"] ?? (carried.Count == 0 ? null : new JsonArray())) is not JsonArray lines)
                 throw new FormatException("The fields of a form are a list of names or objects with 'name' or 'field'.");
             var shown = lines.Select(l => fields.FormLine(l, entry["requiredText"] as JsonObject, _places.OfModel)).ToList();
+            var narrow = form["columns"] is JsonValue columns && columns.TryGetValue<int>(out var count) && count < 2;   // a wide field takes the one column
             foreach (var (line, given) in lines.Zip(shown))
+            {
+                if (narrow && (line as JsonObject)?["span"] is null) given.Remove("span");
                 if (Word(given["name"]) is { } name && fields.FieldOf(line) is { } slug) _asked.Add(new(name, slug, On(given["readOnly"])));
+            }
             var left = carried.Where(record => shown.All(line => Word(line["name"]) != record.Name)).ToList();
             _asked.AddRange(left.Where(record => record.Field is not null).Select(record => new AskedField(record.Name, record.Field!, false)));
             form["fields"] = new JsonArray([.. left.Select(record => Lines.RecordLine(record.Name)), .. shown]);
