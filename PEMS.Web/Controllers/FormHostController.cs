@@ -39,6 +39,28 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
             ? loaded with { Options = await HttpContext.RequestServices.GetRequiredService<FormOptionsHydrator>()
                 .ChosenAsync(loaded.Form.Id, searched, loaded.Request!, loaded.Options, values, ct) } : loaded;
 
+    /// <summary>A choice the record holds already stays valid, although the field does not offer it any more (the field shows it as it is stored).</summary>
+    private async Task<Loaded> StoredChoicesAsync(Loaded loaded, IReadOnlyDictionary<string, string?> posted, string? id, CancellationToken ct)
+    {
+        var unlisted = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        foreach (var field in loaded.Form!.Fields.Where(f => f.Kind is FieldKind.Select or FieldKind.Radio or FieldKind.MultiSelect))
+        {
+            var offered = loaded.Options.GetValueOrDefault(field.Name) ?? field.Options ?? [];
+            var missing = field.ChosenOf(posted.GetValueOrDefault(field.Name)).Where(v => offered.All(o => o.Value != v)).ToArray();
+            if (offered.Count > 0 && missing.Length > 0) unlisted[field.Name] = missing;
+        }
+        if (unlisted.Count == 0) return loaded;
+        var stored = await new FormStartValues(HttpContext, loaded.Form, loaded.Context, actions, records, reader).StoredAsync(id, ct);
+        var options = new Dictionary<string, IReadOnlyList<FieldOption>>(loaded.Options, StringComparer.Ordinal);
+        foreach (var field in loaded.Form.Fields.Where(f => unlisted.ContainsKey(f.Name)))
+        {
+            var held = field.ChosenOf(stored.GetValueOrDefault(field.Name));
+            options[field.Name] = [.. options.GetValueOrDefault(field.Name) ?? field.Options ?? [],
+                .. unlisted[field.Name].Where(v => held.Contains(v)).Select(v => new FieldOption { Value = v, Label = v })];
+        }
+        return loaded with { Options = options };
+    }
+
     // The slug comes from the address only ([FromRoute]); without it MVC takes a posted field named "key" first, and 17 shipped forms have one
     [HttpPost("{id?}")]
     // A file field of a form is checked by the file.upload action with the profile the definition names
@@ -51,7 +73,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         var form = loaded.Form!;
         var posted = Posted(form);
         // the choices a Select accepts are the ones the data source gave this user, so the post is checked against the form as it was shown
-        loaded = await ChosenAsync(loaded, posted, ct);
+        loaded = await StoredChoicesAsync(await ChosenAsync(loaded, posted, ct), posted, id, ct);
         var shown = FormEngine.Effective(form, FormEngine.Evaluate(form, posted, loaded.Context), loaded.Options);
         var validation = FormEngine.Validate(shown, posted, loaded.Context);
         if (!validation.IsValid) return await Show(key, loaded, posted, validation.Errors, validation.FormErrors);

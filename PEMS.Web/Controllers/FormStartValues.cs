@@ -27,6 +27,10 @@ internal sealed class FormStartValues(HttpContext http, FormDefinition form, For
         return DataStatus.Ok;
     }
 
+    /// <summary>What the record <paramref name="id"/> holds now, without what an address gives; empty when it cannot be read.</summary>
+    public async Task<IReadOnlyDictionary<string, string?>> StoredAsync(string? id, CancellationToken ct)
+        => await SavedAsync(id, ct) == DataStatus.Ok ? _values : new Dictionary<string, string?>();
+
     private async Task<DataStatus> SavedAsync(string? id, CancellationToken ct)
     {
         // a form with its own load does not read the record its action writes

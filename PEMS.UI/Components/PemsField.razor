@@ -75,7 +75,7 @@ else
                     <span class="pems-field__required" aria-hidden="true">*</span>
                 }
             </legend>
-            @foreach (var o in Descriptor.Options ?? [])
+            @foreach (var o in Offered())
             {
                 <label class="pems-field__check">
                     <input type="radio" name="@Descriptor.Name" value="@o.Value" checked="@(o.Value == Value)" required="@Descriptor.Required"
@@ -101,9 +101,9 @@ else
                     data-pems-select-source="@Descriptor.SearchSource" data-pems-select-url="@Descriptor.SearchUrl"
                         required="@Descriptor.Required" disabled="@Descriptor.ReadOnly" aria-label="@label" aria-describedby="@state.DescribedBy"
                         aria-invalid="@(state.Invalid ? "true" : null)">
-                    @foreach (var selected in ChosenValues().Where(value => (Descriptor.Options ?? []).All(option => option.Value != value)))
+                    @foreach (var kept in Unlisted)
                     {
-                        <option value="@selected" selected>@selected</option>
+                        <option value="@kept" selected>@kept</option>
                     }
                     @* SCRUM-845: known choices (optionsFrom) only label the chosen values; the rest come from the search *@
                     @foreach (var o in (Descriptor.Options ?? []).Where(o => IsChosen(o.Value)))
@@ -126,7 +126,7 @@ else
             }
             else
             {
-                @foreach (var o in Descriptor.Options ?? [])
+                @foreach (var o in Offered())
                 {
                     <label class="pems-field__check">
                         <input type="checkbox" name="@Descriptor.Name" value="@o.Value" checked="@IsChosen(o.Value)" disabled="@Descriptor.ReadOnly" />
@@ -176,13 +176,22 @@ else
                                 }@Locale.Stored(r.Label)</th>
                             @foreach (var c in Descriptor.Columns ?? [])
                             {
-                                <td><input type="checkbox" name="@Descriptor.Name" value="@(r.Value + "|" + c.Value)" checked="@IsChosen(r.Value + "|" + c.Value)"
-                                    disabled="@Descriptor.ReadOnly" aria-label="@(Locale.Text(r.Label) + " / " + Locale.Text(c.Label))" /></td>
+                                <td><input type="checkbox" name="@Descriptor.Name" value="@(r.Value + "|" + c.Value)"
+                                    checked="@IsChosen(r.Value + "|" + c.Value)" disabled="@Descriptor.ReadOnly"
+                                    aria-label="@(Locale.Text(r.Label) + " / " + Locale.Text(c.Label))" /></td>
                             }
                         </tr>
                     }
                 </tbody>
             </table>
+            @* a stored cell without a row or a column here is carried, so a save does not clear it *@
+            @if (!Descriptor.ReadOnly)
+            {
+                @foreach (var kept in UnlistedCells)
+                {
+                    <input type="hidden" name="@Descriptor.Name" value="@kept" />
+                }
+            }
         </fieldset>
     }
     else if (Descriptor.Kind == FieldKind.DateTime)
@@ -233,12 +242,9 @@ else
                     {
                         <option value="" selected="@string.IsNullOrEmpty(Value)">@(placeholderAttr ?? "—")</option>
                     }
-                    @* SCRUM-1270: a value the record holds that is not among the options (a choice removed later, or carried from a value list) stays chosen,
-                        shown as it is, so a save does not change it *@
-                    @if (!string.IsNullOrEmpty(Value) && (Descriptor.Options ?? []).All(x => x.Value != Value)
-                        && (!string.IsNullOrEmpty(Descriptor.SearchSource) || Descriptor.Searched || (Descriptor.Options ?? []).Any()))
+                    @foreach (var kept in Unlisted)
                     {
-                        <option value="@Value" selected>@Value</option>
+                        <option value="@kept" selected>@kept</option>
                     }
                     @foreach (var o in Descriptor.Options ?? [])
                     {
@@ -325,15 +331,23 @@ else
 
     private string? Written => Descriptor.Written(Value);
 
-    private bool IsChosen(string option) => (Value ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Contains(option);
+    private bool IsChosen(string option) => ChosenValues().Contains(option);
 
+    // the chosen ones first, in the order they are stored
     private IEnumerable<FieldOption> OrderedOptions()
-    {
-        var options = Descriptor.Options ?? [];
-        var chosen = ChosenValues().Select(v => options.FirstOrDefault(o => o.Value == v)).OfType<FieldOption>().ToList();
-        return chosen.Concat(options.Where(o => !chosen.Contains(o)));
-    }
-    private string[] ChosenValues() =>(Value ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        => ChosenValues().Select(v => Offered().First(o => o.Value == v)).Concat(Offered().Where(o => !IsChosen(o.Value)));
+
+    private string[] ChosenValues() => Descriptor.ChosenOf(Value);
+
+    /// <summary>What the record holds and the field does not offer (a choice removed later, or one this user is not given): it stays chosen and is shown as it
+    /// is stored, so a save does not change it.</summary>
+    private IEnumerable<string> Unlisted => ChosenValues().Where(v => (Descriptor.Options ?? []).All(o => o.Value != v));
+
+    private IEnumerable<string> UnlistedCells => ChosenValues().Where(v => !(Descriptor.Options ?? []).Any(r =>
+        (Descriptor.Columns ?? []).Any(c => r.Value + "|" + c.Value == v)));
+
+    /// <summary>The choices, and after them the unlisted ones.</summary>
+    private IEnumerable<FieldOption> Offered() => (Descriptor.Options ?? []).Concat(Unlisted.Select(v => new FieldOption { Value = v, Label = v }));
 
     // SCRUM-932: the texts of the checkbox matrix tools
     /// <summary>SCRUM-1270: the name under which a form lists the fields it carries that a browser may not post (an unchecked box); read by the
