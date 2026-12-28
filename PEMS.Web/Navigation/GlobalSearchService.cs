@@ -2,7 +2,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Web.Security;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Web.Navigation;
 
@@ -79,8 +78,7 @@ public sealed class GlobalSearchService(IEnumerable<ISearchableEntityProvider> p
             // no silent failure: an unknown type is named, not answered as "nothing found"
             var known = string.Join(", ", types.Select(t => t.Type).Concat(providers.Select(p => p.EntityType)));
             throw new InvalidOperationException(
-                T($"نوع «{entityType}» در جستجو تعریف نشده است. ", $"The type \"{entityType}\" is not searchable. ")
-                    + T($"نوع‌های موجود: {known}", $"The types are: {known}"));
+                Say("search.typeNotSearchableTypes", entityType, known));
         }
         response.HasMore = page * pageSize < response.TotalCount;
         return response;

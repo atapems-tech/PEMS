@@ -6,7 +6,18 @@ namespace PEMS.Application.Migration;
 // screen or workflow joins the importer's open change set, so it goes through the same check and admin publish as an edit made on this site.
 
 /// <summary>A text of the packages in both languages.</summary>
-public sealed record PackageText(string En, string Fa);
+public sealed record PackageText(string En, string Fa)
+{
+    /// <summary>The engine text of a key.</summary>
+    public static PackageText Of(string key, params object?[] values)
+    {
+        var (en, fa) = InBoth(key, values);
+        return new(en, fa);
+    }
+
+    /// <summary>In the language of the person who is signed in.</summary>
+    public string Told => IsPersian ? Fa : En;
+}
 
 /// <summary>One definition version to put into a package: <c>appKey:kind:key</c> and the version number (null: the published version).</summary>
 public sealed record DefinitionVersionRef(string Reference, int? Version);
@@ -33,7 +44,7 @@ public sealed record DefinitionPackageFile(PackageManifest? Manifest, string? Pa
     /// <summary>True for a package signed with a trusted key of the vendor (a signature that does not match is refused when the file is read).</summary>
     public bool IsOfVendor => Ok && Manifest is { IsSigned: true };
 
-    public static DefinitionPackageFile Refused(string en, string fa) => new(null, null, new Dictionary<string, byte[]>(), [], new PackageText(en, fa));
+    public static DefinitionPackageFile Refused(PackageText problem) => new(null, null, new Dictionary<string, byte[]>(), [], problem);
 }
 
 /// <summary>What an import did: how many definitions were created and how many got a new draft, the change set the drafts joined (null when none did), and the

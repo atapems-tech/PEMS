@@ -3,7 +3,7 @@ using FluentFTP.Exceptions;
 using PEMS.Application.DTOs;
 using PEMS.Application.Exceptions;
 using PEMS.Application.Interfaces;
-using static PEMS.Shared.Localization.CurrentText;
+using static PEMS.Application.Definitions.EngineWords;
 
 namespace PEMS.Infrastructure.FileStorage;
 
@@ -28,7 +28,7 @@ public sealed class FtpStorageProviderClient(string host, int port, string usern
     {
         var normalized = relativePath.Replace('\\', '/').TrimStart('/');
         if (normalized.Contains(".."))
-            throw new StorageException(StorageErrorCodes.StoragePathInvalid, T("مسیر فایل درخواستی نامعتبر است.", "The requested file path is invalid."));
+            throw new StorageException(StorageErrorCodes.StoragePathInvalid, Say("storage.requestedFilePathInvalid"));
 
         return $"{_rootPath.TrimEnd('/')}/{normalized}";
     }
@@ -43,17 +43,17 @@ public sealed class FtpStorageProviderClient(string host, int port, string usern
             var remotePath = ResolveRemotePath(relativePath);
             var status = await client.UploadStream(content, remotePath, FtpRemoteExists.Overwrite, createRemoteDir: true, token: cancellationToken);
             if (status != FtpStatus.Success)
-                throw new StorageException(StorageErrorCodes.StorageWriteFailed, T("آپلود فایل روی FTP ناموفق بود.", "Uploading the file to FTP failed."));
+                throw new StorageException(StorageErrorCodes.StorageWriteFailed, Say("storage.uploadingFileFtpFailed"));
             return remotePath;
         }
         catch (FtpAuthenticationException ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageAuthenticationFailed, T("احراز هویت FTP ناموفق بود.", "FTP authentication failed."), ex);
+            throw new StorageException(StorageErrorCodes.StorageAuthenticationFailed, Say("storage.ftpAuthenticationFailed"), ex);
         }
         catch (StorageException) { throw; }
         catch (Exception ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageUnavailable, T("اتصال به سرور FTP ناموفق بود.", "Connecting to the FTP server failed."), ex);
+            throw new StorageException(StorageErrorCodes.StorageUnavailable, Say("storage.connectingFtpServerFailed"), ex);
         }
         finally
         {

@@ -3,7 +3,6 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -67,7 +66,7 @@ public class StorageRouteService : IStorageRouteService
     public async Task<(bool Success, string? Error)> UpdateAsync(int id, StorageRouteUpsertRequest request, string? modifiedBy)
     {
         var route = await _context.StorageRoutes.FirstOrDefaultAsync(x => x.StorageRouteId == id && x.IsActive);
-        if (route == null) return (false, T("قانون مسیریابی یافت نشد.", "Routing rule not found."));
+        if (route == null) return (false, Say("storage.routingRuleNotFound"));
 
         var validationError = await ValidateRequestAsync(request, excludeId: id);
         if (validationError != null) return (false, validationError);
@@ -89,7 +88,7 @@ public class StorageRouteService : IStorageRouteService
     public async Task<(bool Success, string? Error)> DeleteAsync(int id)
     {
         var route = await _context.StorageRoutes.FirstOrDefaultAsync(x => x.StorageRouteId == id && x.IsActive);
-        if (route == null) return (false, T("قانون مسیریابی یافت نشد.", "Routing rule not found."));
+        if (route == null) return (false, Say("storage.routingRuleNotFound"));
 
         route.IsActive = false;
         await _context.SaveChangesAsync();
@@ -98,18 +97,17 @@ public class StorageRouteService : IStorageRouteService
 
     private async Task<string?> ValidateRequestAsync(StorageRouteUpsertRequest request, int? excludeId)
     {
-        if (string.IsNullOrWhiteSpace(request.Module)) return T("ماژول الزامی است.", "The module is required.");
+        if (string.IsNullOrWhiteSpace(request.Module)) return Say("storage.moduleRequired");
 
         var provider = await _context.StorageProviders.FirstOrDefaultAsync(x => x.StorageProviderId == request.StorageProviderId && x.IsActive);
-        if (provider == null) return T("ارائه‌دهنده‌ی ذخیره‌سازی انتخاب‌شده یافت نشد.", "The selected storage provider was not found.");
+        if (provider == null) return Say("storage.selectedStorageProviderNotFound");
 
         var documentType = string.IsNullOrWhiteSpace(request.DocumentType) ? null : request.DocumentType;
         var duplicateExists = await _context.StorageRoutes.AnyAsync(x =>
             x.IsActive && x.Module == request.Module && x.DocumentType == documentType
             && (excludeId == null || x.StorageRouteId != excludeId));
         if (duplicateExists)
-            return T("یک قانون مسیریابی فعال دیگر ", "Another active routing rule ")
-                + T("از قبل برای همین ماژول/نوع سند وجود دارد.", "already exists for the same module/document type.");
+            return Say("storage.anotherActiveRoutingRuleAlready");
 
         return null;
     }

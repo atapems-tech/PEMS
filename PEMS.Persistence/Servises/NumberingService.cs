@@ -3,7 +3,6 @@ using PEMS.Application.Interfaces;
 using PEMS.Application.Numbering;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -145,8 +144,7 @@ public class NumberingService : INumberingService
         }
 
         throw new InvalidOperationException(
-            T($"شماره‌گذاری برای {documentType}/{scope} ", $"Numbering for {documentType}/{scope} ")
-                + T($"پس از {maxAttempts} تلاش ناموفق بود.", $"failed after {maxAttempts} attempts."));
+            Say("numbering.numberingFailedAfterAttempts", documentType, scope, maxAttempts));
     }
 
     private static bool IsUniqueConstraintViolation(DbUpdateException ex)

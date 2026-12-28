@@ -4,7 +4,6 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -25,8 +24,7 @@ public sealed partial class DefinitionDesigner
         var kind = Clean(type) ?? Str(now?["type"]);
         if (kind is null || !Slug.FieldTypes.Contains(kind)) return (false, "The type is one of " + string.Join(", ", Slug.FieldTypes) + ".");
         if (Clean(values) is not (null or "convert" or "empty"))
-            return (false, "The values of a changed field are kept with convert "
-                + "or left out with empty." + " | مقدارهای فیلدِ تغییرکرده با convert منتقل و با empty کنار گذاشته می‌شوند.");
+            return (false, Twice("designer.convertOrEmpty"));
         var publishedFields = Items(published, "fields").ToList();
 
         return await EditAsync(reference, actor, "Designer: field " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), root =>
@@ -121,7 +119,14 @@ public sealed partial class DefinitionDesigner
         return ChangeType(root, published, was, field, values, draftType);
     }
 
-    private const string NoTarget = "A lookup names the model it points to as module.model (slugs)." + " | ارجاع، مدل مقصد را به شکل module.model نام می‌برد.";
+    private static string NoTarget => Twice("designer.lookupTarget");
+
+    // a refusal in both languages, one after the other
+    private static string Twice(string key, params object?[] values)
+    {
+        var (en, fa) = EngineWords.InBoth(key, values);
+        return $"{en} | {fa}";
+    }
 
     /// <summary>Declares what becomes of the values of a published field that is saved with another type or a shorter size; the published type again takes
     /// the declaration back. The question to confirm, or null.</summary>
@@ -140,8 +145,7 @@ public sealed partial class DefinitionDesigner
         }
         if ((values ?? (draftType == now ? Str(((root["changed"] as JsonObject)?[slug] as JsonObject)?["values"]) : null)) is not { } then)
         {
-            var confirm = DefaultTexts.Format("designer.confirmType", slug, before);
-            return DefaultTexts.In(confirm, "en") + " | " + DefaultTexts.In(confirm, "fa");
+            return Twice("designer.confirmType", slug, before);
         }
         DeclareChange(root, published, slug, then);
         return null;
@@ -191,8 +195,8 @@ public sealed partial class DefinitionDesigner
         => Str(field?["choices"])?.Split('.') is [var module, var model, var named] ? (module, model, named) : ("", "", "");
 
     private static string ChoicesElsewhere(string field) => field == "used"
-        ? T("گزینه‌ها همان واژه‌های امروز ردیف‌هاست.", "The choices are the words the rows hold today.")
-        : T($"گزینه‌ها از فیلد «{field}» می‌آید؛ همان‌جا تغییرشان دهید.", $"The choices come from the field '{field}': change them there.");
+        ? Say("designer.choicesInUse")
+        : Say("designer.choicesOfAnotherField", field);
 
     /// <summary>Why the type of a field cannot be changed; null when it can.</summary>
     private async Task<string?> FixedReasonAsync(string reference, string pointer, string? culture)

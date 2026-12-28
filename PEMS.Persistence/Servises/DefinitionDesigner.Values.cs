@@ -5,7 +5,6 @@ using PEMS.Application.Common;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Definitions;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -32,7 +31,7 @@ public sealed partial class DefinitionDesigner
     {
         JsonNode? value;
         try { value = JsonNode.Parse(valueJson); }
-        catch (JsonException) { return Refuse(T("مقدار JSON معتبری نیست.", "The value is not valid JSON.")); }
+        catch (JsonException) { return Refuse(Say("designer.valueNotValidJson")); }
         return EditAsync(reference, actor, "Designer: set " + pointer, root => Put(root, pointer, _ => value));
     }
 
@@ -53,13 +52,13 @@ public sealed partial class DefinitionDesigner
                 break;
             case DefinitionValueTypes.YesNo:
                 var answer = text.Trim().ToLowerInvariant() switch { "true" or "yes" or "1" => (bool?)true, "false" or "no" or "0" => false, _ => null };
-                if (answer is null) return Refuse(T($"«{text}» بله یا خیر نیست (true یا false).", $"'{text}' is not yes or no (true or false)."));
+                if (answer is null) return Refuse(Say("designer.notYesOrNo", text));
                 node = JsonValue.Create(answer.Value);
                 break;
             case DefinitionValueTypes.Empty:
                 return RemoveAsync(reference, pointer, actor);
             default:
-                return Refuse(T("نوع باید متن، عدد، بله/خیر یا خالی باشد.", "The type is text, number, yes-no or empty."));
+                return Refuse(Say("designer.typeTextNumberYesNo"));
         }
         return EditAsync(reference, actor, "Designer: set " + pointer, root => Put(root, pointer, _ => node));
     }
@@ -67,7 +66,7 @@ public sealed partial class DefinitionDesigner
     public Task<(bool Success, string? Error)> SetTextAsync(string reference, string pointer, string textEn, string textFa, string actor)
     {
         if (Clean(textEn) is null || Clean(textFa) is null)
-            return Refuse(T("متن باید هم انگلیسی و هم فارسی داشته باشد.", "A text needs both English and Persian."));
+            return Refuse(Say("designer.textNeedsBothEnglishPersian"));
         return EditAsync(reference, actor, "Designer: text " + pointer, root => Put(root, pointer, before =>
         {
             var text = before is JsonObject there && DefinitionValueTypes.IsTexts(there) ? (JsonObject)there.DeepClone() : [];   // its other languages stay
@@ -100,7 +99,7 @@ public sealed partial class DefinitionDesigner
             {
                 case JsonObject o when o.Remove(name): return null;
                 case JsonArray list when int.TryParse(name, out var at) && at >= 0 && at < list.Count: list.RemoveAt(at); return null;
-                default: return T($"در «{pointer}» چیزی برای حذف نیست.", $"Nothing at '{pointer}' to remove.");
+                default: return Say("designer.nothingRemove", pointer);
             }
         });
 
@@ -108,7 +107,7 @@ public sealed partial class DefinitionDesigner
     private static string? Put(JsonObject root, string pointer, Func<JsonNode?, JsonNode?> value)
     {
         if (pointer is not ['/', _, ..])
-            return T("نشانی با / شروع می‌شود (مانند /fields/0/label).", "A pointer starts with '/' (for example /fields/0/label).");
+            return Say("designer.pointerShape");
         var names = pointer.Split('/').Skip(1).Select(JsonPointer.Unescape).ToList();
         JsonNode? node = root;
         foreach (var name in names.SkipLast(1))
@@ -121,7 +120,7 @@ public sealed partial class DefinitionDesigner
             case JsonObject o: o[names[^1]] = value(o[names[^1]]); return null;
             case JsonArray list when int.TryParse(names[^1], out var at) && at >= 0 && at < list.Count: list[at] = value(list[at]); return null;
             default:
-                return T($"نشانی «{pointer}» به جایی که بتوان مقدار داد اشاره نمی‌کند.", $"The pointer '{pointer}' does not point at a place that can be set.");
+                return Say("designer.pointerUnknown", pointer);
         }
     }
 }

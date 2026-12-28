@@ -1,5 +1,6 @@
 global using static PEMS.Application.Definitions.EngineWords;
 
+using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.UI.Abstractions;
 
@@ -19,6 +20,13 @@ public static class EngineWords
         var (en, fa) = InBoth(key, values);
         return persian ? fa : en;
     }
+
+    /// <summary>The person who is signed in reads Persian.</summary>
+    public static bool IsPersian => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
+
+    /// <summary>The text in the language of the person who is signed in. A text that is stored and read later by others keeps both languages instead
+    /// (<see cref="InBoth"/>).</summary>
+    public static string Say(string key, params object?[] values) => Say(IsPersian, key, values);
 
     /// <summary>The words of a list with the comma of each language, as a value of another text.</summary>
     public static TranslatableText Joined(IReadOnlyCollection<string> words)

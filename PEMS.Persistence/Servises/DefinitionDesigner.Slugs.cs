@@ -99,7 +99,7 @@ public sealed partial class DefinitionDesigner
         if (store is null) return options;
         // The platform tables the shipped lookups point to, so a field that points to one shows its name and keeps it
         var models = await store.ListPublishedAsync(SlugKinds.Model);
-        var table = DefinitionChanges.IsPersian(culture) ? "جدول سامانه" : "platform table";
+        var table = Say(DefinitionChanges.IsPersian(culture), "designer.platformTable");
         options.AddRange(ModelTargets.PlatformTargets(models).Select(t => new SlugOption(t, Label(table, ModelTargets.Title(t, models), culture))));
         return options;
     }

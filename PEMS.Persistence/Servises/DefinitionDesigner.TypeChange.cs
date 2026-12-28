@@ -9,8 +9,7 @@ namespace PEMS.Persistence.Services;
 /// <c>SaveTypeChange</c>.</summary>
 public sealed partial class DefinitionDesigner
 {
-    private const string NotPublished = "The field is not published yet: "
-        + "change its type in its own form." + " | این فیلد هنوز منتشر نشده است: نوع آن را در فرم خودش تغییر دهید.";
+    private static string NotPublished => Twice("designer.fieldNotPublished");
 
     public async Task<List<TypeChangeRow>> TypeChangeAsync(string reference, string field, string to, string? target = null)
     {

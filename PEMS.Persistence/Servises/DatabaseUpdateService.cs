@@ -9,7 +9,6 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Initialization;
 using PEMS.UI.Abstractions;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -61,8 +60,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         {
             dto.State = DatabaseSetupState.Unreachable;
             dto.Summary =
-                T("سرور پایگاه داده یا خود پایگاه داده در دسترس نیست. ", "The database server or database cannot be reached. ")
-                    + T("رشته‌ی اتصال و وجود پایگاه داده را بررسی کنید.", "Check the connection string and that the database exists.");
+                Say("database.notReached");
             return dto;
         }
 
@@ -142,11 +140,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         {
             _logger.LogError(ex, "The definitions of this version could not be installed.");
             result.Succeeded = false;
-            result.Message +=
-                T(" تعریف‌های این نسخه ", " The definitions of this version ")
-                    + T($"نصب نشد: {ex.GetBaseException().Message} ", $"could not be installed: {ex.GetBaseException().Message} ")
-                + T("علت را برطرف کنید و به‌روزرسانی یا برنامه را دوباره اجرا کنید؛ ", "Fix the cause and run the update or start again; ")
-                + T("کار از همین‌جا ادامه می‌یابد.", "it goes on from here.");
+            result.Message += " " + Say("database.definitionsNotInstalled", ex.GetBaseException().Message);
         }
     }
 
@@ -159,7 +153,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         {
             result.Succeeded = true;
             result.NothingToDo = true;
-            result.Message = T("پایگاه داده از پیش به‌روز است.", "The database is already up to date.");
+            result.Message = Say("database.alreadyUpToDate");
             return result;
         }
         if (status.State is DatabaseSetupState.Unreachable or DatabaseSetupState.UnmanagedSchema or DatabaseSetupState.DatabaseNewerThanApplication)
@@ -244,8 +238,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
                 directory = await folder.ExecuteScalarAsync(ct) as string;
                 if (string.IsNullOrWhiteSpace(directory))
                     throw new InvalidOperationException(
-                        T("پوشه‌ی پیش‌فرض پشتیبان SQL Server مشخص نیست؛ ", "The SQL Server default backup folder is unknown; ")
-                            + T("تنظیم Database:BackupDirectory را پر کنید.", "set Database:BackupDirectory."));
+                        Say("database.backupFolderUnknown"));
             }
 
             var file = BackupFilePath(directory, connection.Database, Clock.UtcNow);

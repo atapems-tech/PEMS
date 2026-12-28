@@ -21,9 +21,9 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         var read = packages.Read(package);
         if (!read.Ok || read.Manifest is null)
         {
-            var problem = read.Problem ?? new PackageText("The file is not a migrator package (.zip).", "این فایل بستهٔ مهاجرت (‎.zip) نیست.");
+            var problem = read.Problem ?? PackageText.Of("migrator.fileNotMigratorPackageZip");
             log.LogWarning("Migrator inspect by {Actor} refused a package: {Reason}", actor, problem.En);
-            return new(false, problem.En, problem.Fa);
+            return Refused(problem);
         }
         var manifest = read.Manifest;
         var hash = read.PackageHash!;
@@ -64,13 +64,13 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
 
     public async Task<MigratorResult> RunAsync(byte[] package, bool confirm, string actor)
     {
-        if (!confirm) return new(false, "Confirm the run: it changes the database.", "اجرا را تأیید کنید: پایگاه داده را تغییر می‌دهد.");
+        if (!confirm) return Refused(PackageText.Of("migrator.confirmRun"));
         var read = packages.Read(package);
         if (!read.Ok || read.Manifest is null)
         {
-            var problem = read.Problem ?? new PackageText("The file is not a migrator package (.zip).", "این فایل بستهٔ مهاجرت (‎.zip) نیست.");
+            var problem = read.Problem ?? PackageText.Of("migrator.fileNotMigratorPackageZip");
             log.LogWarning("Migrator run by {Actor} refused a package: {Reason}", actor, problem.En);
-            return new(false, problem.En, problem.Fa);
+            return Refused(problem);
         }
         var manifest = read.Manifest;
         var files = read.Files;
@@ -103,8 +103,8 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         catch (Exception e)
         {
             log.LogError(e, "Migrator run by {Actor} of package {Hash} failed", actor, hash[..12]);
-            return await RecordAsync(hash, manifest, actor, backup, false,
-                "The run failed and was stopped: " + e.Message, "اجرا شکست خورد و متوقف شد: " + e.Message);
+            var (stopped, stoppedFa) = InBoth("migrator.runFailed");
+            return await RecordAsync(hash, manifest, actor, backup, false, stopped, stoppedFa);
         }
     }
 
@@ -124,6 +124,8 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
                 return (applied.Succeeded, applied.Message, applied.BackupFile);
         }
     }
+
+    private static MigratorResult Refused(PackageText why) => new(false, why.En, why.Fa);
 
     private static string Join(string first, string next) => string.IsNullOrEmpty(first) ? next : $"{first} {next}";
 

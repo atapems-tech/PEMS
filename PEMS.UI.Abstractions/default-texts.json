@@ -336,6 +336,59 @@
       "en": "The field '{0}' is published as {1} and may have values. Confirm what becomes of them: convert (what fits the new type is taken over) or empty (the field starts empty); the old values are kept.",
       "fa": "فیلد «{0}» با نوع {1} منتشر شده و شاید مقدار دارد. تأیید کنید با آن‌ها چه شود: convert (آنچه در نوع تازه جا شود منتقل می‌شود) یا empty (فیلد خالی شروع می‌کند)؛ مقدارهای پیشین نگه داشته می‌شوند."
     },
+    "designer.choicesInUse": {
+      "en": "The choices are the words the rows hold today.",
+      "fa": "گزینه‌ها همان واژه‌های امروز ردیف‌هاست."
+    },
+    "designer.choicesOfAnotherField": {
+      "en": "The choices come from the field '{0}': change them there.",
+      "fa": "گزینه‌ها از فیلد «{0}» می‌آید؛ همان‌جا تغییرشان دهید."
+    },
+    "designer.valueNotValidJson": { "en": "The value is not valid JSON.", "fa": "مقدار JSON معتبری نیست." },
+    "designer.notYesOrNo": { "en": "'{0}' is not yes or no (true or false).", "fa": "«{0}» بله یا خیر نیست (true یا false)." },
+    "designer.typeTextNumberYesNo": {
+      "en": "The type is text, number, yes-no or empty.",
+      "fa": "نوع باید متن، عدد، بله/خیر یا خالی باشد."
+    },
+    "designer.textNeedsBothEnglishPersian": {
+      "en": "A text needs both English and Persian.",
+      "fa": "متن باید هم انگلیسی و هم فارسی داشته باشد."
+    },
+    "designer.nothingRemove": { "en": "Nothing at '{0}' to remove.", "fa": "در «{0}» چیزی برای حذف نیست." },
+    "designer.pointerShape": {
+      "en": "A pointer starts with '/' (for example /fields/0/label).",
+      "fa": "نشانی با / شروع می‌شود (مانند /fields/0/label)."
+    },
+    "designer.pointerUnknown": {
+      "en": "The pointer '{0}' does not point at a place that can be set.",
+      "fa": "نشانی «{0}» به جایی که بتوان مقدار داد اشاره نمی‌کند."
+    },
+    "designer.onlyRowsListCanMoved": {
+      "en": "Only rows of a list can be moved.",
+      "fa": "فقط ردیف‌های یک فهرست را می‌توان جابه‌جا کرد."
+    },
+    "designer.positionOutsideList": { "en": "The position is outside the list.", "fa": "جایگاه بیرون از فهرست است." },
+    "designer.notADesignerRow": { "en": "The row is not one of a designer list.", "fa": "این ردیف از فهرست‌های طراح نیست." },
+    "designer.right.read": { "en": "See the rows", "fa": "دیدن ردیف‌ها" },
+    "designer.right.write": { "en": "Add and change rows", "fa": "افزودن و تغییر ردیف‌ها" },
+    "designer.right.delete": { "en": "Delete rows", "fa": "حذف ردیف‌ها" },
+    "designer.right.create": { "en": "Add rows", "fa": "افزودن ردیف" },
+    "designer.right.edit": { "en": "Change rows", "fa": "تغییر ردیف‌ها" },
+    "designer.right.open": { "en": "Open the page", "fa": "باز کردن صفحه" },
+    "designer.rightsTitle": { "en": "Who may do what", "fa": "چه کسی چه کاری می‌تواند بکند" },
+    "designer.lookupTarget": {
+      "en": "A lookup names the model it points to as module.model (slugs).",
+      "fa": "ارجاع، مدل مقصد را به شکل module.model نام می‌برد."
+    },
+    "designer.convertOrEmpty": {
+      "en": "The values of a changed field are kept with convert or left out with empty.",
+      "fa": "مقدارهای فیلدِ تغییرکرده با convert منتقل و با empty کنار گذاشته می‌شوند."
+    },
+    "designer.fieldNotPublished": {
+      "en": "The field is not published yet: change its type in its own form.",
+      "fa": "این فیلد هنوز منتشر نشده است: نوع آن را در فرم خودش تغییر دهید."
+    },
+    "designer.platformTable": { "en": "platform table", "fa": "جدول سامانه" },
     "workbench.valid": {
       "en": "The draft of the {0} {1} is valid. It changes: {2}.",
       "fa": "پیش‌نویس {0} {1} معتبر است. این‌ها را تغییر می‌دهد: {2}."
@@ -368,6 +421,9 @@
       "en": "{0} is not a property the section {1} of a {2} is read for: it has no effect. Check its spelling or take it out.",
       "fa": "{0} ویژگی‌ای نیست که از بخش {1} یک {2} خوانده شود: اثری ندارد. نوشتارش را بررسی کنید یا آن را بردارید."
     },
+    "workbench.noDraftToCheck": { "en": "There is no draft to validate.", "fa": "پیش‌نویسی برای اعتبارسنجی نیست." },
+    "workbench.noDraftToDiscard": { "en": "There is no draft to discard.", "fa": "پیش‌نویسی برای کنار گذاشتن نیست." },
+    "workbench.definitionDoesNotExist": { "en": "The definition {0}/{1} does not exist.", "fa": "تعریف {0}/{1} وجود ندارد." },
 
     "package.refused": { "en": "The package was not accepted: {0}", "fa": "بسته پذیرفته نشد: {0}" },
     "package.imported": {
@@ -396,6 +452,59 @@
     "database.reinstall.problems": { "en": "The definitions were installed again, but some parts could not be updated. This page shows which; the next start tries again.", "fa": "تعریف‌ها دوباره نصب شدند، ولی بخش‌هایی به‌روز نشد. همین صفحه نشان می‌دهد کدام‌ها؛ اجرای بعدی برنامه دوباره تلاش می‌کند." },
     "database.reinstall.failed": { "en": "The definitions could not be installed. This page shows the reason; fix it and try again.", "fa": "تعریف‌ها نصب نشدند. همین صفحه دلیل را نشان می‌دهد؛ آن را برطرف و دوباره تلاش کنید." },
     "database.reinstall.notNow": { "en": "The definitions can be installed again only when the database is up to date (now: {0}). Apply the pending updates first.", "fa": "تعریف‌ها فقط وقتی پایگاه داده به‌روز است دوباره نصب می‌شوند (اکنون: {0}). نخست به‌روزرسانی‌های در انتظار را اعمال کنید." },
+    "database.notReached": {
+      "en": "The database server or database cannot be reached. Check the connection string and that the database exists.",
+      "fa": "سرور پایگاه داده یا خود پایگاه داده در دسترس نیست. رشته‌ی اتصال و وجود پایگاه داده را بررسی کنید."
+    },
+    "database.definitionsNotInstalled": {
+      "en": "The definitions of this version could not be installed: {0} Fix the cause and run the update or start again; it goes on from here.",
+      "fa": "تعریف‌های این نسخه نصب نشد: {0} علت را برطرف کنید و به‌روزرسانی یا برنامه را دوباره اجرا کنید؛ کار از همین‌جا ادامه می‌یابد."
+    },
+    "database.alreadyUpToDate": { "en": "The database is already up to date.", "fa": "پایگاه داده از پیش به‌روز است." },
+    "database.backupFolderUnknown": {
+      "en": "The SQL Server default backup folder is unknown; set Database:BackupDirectory.",
+      "fa": "پوشه‌ی پیش‌فرض پشتیبان SQL Server مشخص نیست؛ تنظیم Database:BackupDirectory را پر کنید."
+    },
+    "database.backupFailed": {
+      "en": "Database update was not started because the pre-update backup failed: {0} Fix the backup (permissions, Database:BackupDirectory, disk space) or take a backup by hand and set Database:BackupBeforeUpdate=false.",
+      "fa": "به‌روزرسانی پایگاه داده آغاز نشد، چون گرفتن نسخه‌ی پشتیبان ناموفق بود: {0} مشکل پشتیبان‌گیری را برطرف کنید (دسترسی، Database:BackupDirectory، فضای دیسک)، یا خودتان نسخه‌ی پشتیبان بگیرید و Database:BackupBeforeUpdate=false بگذارید."
+    },
+    "database.installed": {
+      "en": "Database installed ({0} migrations applied).",
+      "fa": "پایگاه داده نصب شد ({0} مهاجرت اجرا شد)."
+    },
+    "database.updated": {
+      "en": "Database updated ({0} migration(s) applied).",
+      "fa": "پایگاه داده به‌روز شد ({0} مهاجرت اجرا شد)."
+    },
+    "database.installFailed": { "en": "Database install failed: {0}", "fa": "نصب پایگاه داده ناموفق بود: {0}" },
+    "database.updateFailed": { "en": "Database update failed: {0}", "fa": "به‌روزرسانی پایگاه داده ناموفق بود: {0}" },
+    "database.preUpdateBackup": { "en": "Pre-update backup: {0}", "fa": "نسخه‌ی پشتیبان پیش از به‌روزرسانی: {0}" },
+    "database.empty": {
+      "en": "The database is empty. Applying will install the schema ({0} migrations).",
+      "fa": "پایگاه داده خالی است. با اجرا، ساختار آن نصب می‌شود ({0} مهاجرت)."
+    },
+    "database.updatesPending": {
+      "en": "{0} update(s) are pending. Take a backup, then apply.",
+      "fa": "{0} به‌روزرسانی در انتظار است. نسخه‌ی پشتیبان بگیرید و سپس اجرا کنید."
+    },
+    "database.upToDate": {
+      "en": "The database is up to date with this application version.",
+      "fa": "پایگاه داده با این نسخه‌ی برنامه به‌روز است."
+    },
+    "database.noHistory": {
+      "en": "The database has tables but no migration history (it was not created by this migrator). It is never changed automatically; restore it into an empty database or baseline it manually.",
+      "fa": "پایگاه داده جدول دارد ولی تاریخچه‌ی مهاجرت ندارد (این برنامه آن را نساخته است). چنین پایگاهی خودکار تغییر نمی‌کند؛ آن را در یک پایگاه خالی بازیابی کنید یا خط پایه‌ی آن را دستی ثبت کنید."
+    },
+    "database.mixed": {
+      "en": "The database is mixed: it has {0} migration(s) this version does not contain ({1}) and misses {2} of this version ({3}). It was probably used by another branch. Use one database per branch: give this one a new Database= name in env/local.secrets.env, or restore a backup taken before the other branch ran.",
+      "fa": "پایگاه داده آمیخته است: {0} مهاجرت دارد که در این نسخه نیست ({1}) و {2} مهاجرت این نسخه را ندارد ({3}). احتمالاً شاخه‌ی دیگری از آن استفاده کرده است. برای هر شاخه یک پایگاه جدا به کار ببرید: در env/local.secrets.env نام تازه‌ای برای Database= بگذارید، یا نسخه‌ی پشتیبان پیش از اجرای شاخه‌ی دیگر را بازیابی کنید."
+    },
+    "database.newerThanProgram": {
+      "en": "The database has migrations this application version does not contain. Deploy the matching or newer application version.",
+      "fa": "پایگاه داده مهاجرت‌هایی دارد که در این نسخه‌ی برنامه نیست. نسخه‌ی هماهنگ یا جدیدتر برنامه را نصب کنید."
+    },
+    "database.stateUnknown": { "en": "The state is unknown.", "fa": "وضعیت نامشخص است." },
     "migrator.refused": { "en": "The package is not run: {0}", "fa": "بسته اجرا نمی‌شود: {0}" },
     "migrator.summary": { "en": "{0} {1} file(s), {2} definition(s).", "fa": "{0} {1} فایل، {2} تعریف." },
     "migrator.action.install": { "en": "First install.", "fa": "نصب نخست." },
@@ -406,6 +515,18 @@
     "migrator.draftsNote": {
       "en": "Its definitions become drafts in your open change set; nothing is published until the set is checked and published.",
       "fa": "تعریف‌های آن پیش‌نویس‌هایی در بستهٔ تغییر باز شما می‌شوند؛ تا بسته بررسی و منتشر نشود چیزی منتشر نمی‌شود."
+    },
+    "migrator.fileNotMigratorPackageZip": {
+      "en": "The file is not a migrator package (.zip).",
+      "fa": "این فایل بستهٔ مهاجرت (‎.zip) نیست."
+    },
+    "migrator.runFailed": {
+      "en": "The run failed and was stopped. The reason is in the log of the program.",
+      "fa": "اجرا شکست خورد و متوقف شد. علت در گزارش برنامه آمده است."
+    },
+    "migrator.confirmRun": {
+      "en": "Confirm the run: it changes the database.",
+      "fa": "اجرا را تأیید کنید: پایگاه داده را تغییر می‌دهد."
     },
 
     "account.accountNeedsPerson": { "en": "The account needs a person.", "fa": "حساب کاربری به یک فرد نیاز دارد." },
@@ -1023,6 +1144,10 @@
     "screen.uploadFile": { "en": "Upload a file", "fa": "بارگذاری فایل" },
     "screen.uploaded": { "en": "Uploaded", "fa": "بارگذاری" },
     "screen.youMayNotChangeRecord": { "en": "You may not change this record.", "fa": "اجازه‌ی تغییر این رکورد را ندارید." },
+    "screen.slugTaken": {
+      "en": "The module {0} has a model '{1}': a module screen and a model both live at {2}, so the screen needs another slug.",
+      "fa": "ماژول {0} مدل «{1}» را دارد: صفحه‌ی ماژول و مدل هر دو در نشانی {2} هستند، پس صفحه نام کوتاه دیگری می‌خواهد."
+    },
     "stagedImport.actionNotAvailable": { "en": "The action is not available.", "fa": "کنش در دسترس نیست." },
     "stagedImport.alreadyExists": { "en": "Already exists", "fa": "از قبل موجود" },
     "stagedImport.batchAlreadyCommittedRowsNo": {
@@ -1293,6 +1418,7 @@
       "en": "No step of the action of the form '{0}' reads the field '{1}', so what is typed there is lost. Add it to a saving step.",
       "fa": "هیچ گامی از کنشِ فرم «{0}» فیلد «{1}» را نمی‌خواند؛ آنچه در آن نوشته شود از دست می‌رود. آن را به گام ذخیره بیفزایید."
     },
+    "form.noAction": { "en": "This form has no action.", "fa": "این فرم کنشی ندارد." },
     "page.unknownRegion": {
       "en": "The layout '{0}' has no region '{1}', so its parts are not shown. It has: {2}.",
       "fa": "چیدمان «{0}» ناحیه‌ی «{1}» ندارد و بخش‌های آن دیده نمی‌شود. ناحیه‌های آن: {2}."
@@ -1316,6 +1442,16 @@
       "en": "The database keeps the old column until the model says what becomes of the values (convert or empty).",
       "fa": "پایگاه داده ستون پیشین را نگه می‌دارد تا مدل بگوید با مقدارها چه شود (convert یا empty)."
     },
+    "impact.definitionDoesNotExist": { "en": "The definition does not exist.", "fa": "تعریف وجود ندارد." },
+    "impact.noDraft": { "en": "There is no draft to publish.", "fa": "پیش‌نویسی برای انتشار نیست." },
+    "impact.versionNotPublished": {
+      "en": "That version does not exist or was never published.",
+      "fa": "این نسخه وجود ندارد یا هرگز منتشر نشده است."
+    },
+    "impact.referenceNotPublished": {
+      "en": "The {0} '{1}' ({2}) does not exist or is not published.",
+      "fa": "{0} «{1}» ({2}) وجود ندارد یا منتشر نشده است."
+    },
     "part.valueMissing": { "en": "Give the new part a value.", "fa": "برای بخش تازه مقداری بنویسید." },
     "part.formOutOfDate": { "en": "The form is out of date. Open it again.", "fa": "فرم قدیمی است. دوباره آن را باز کنید." },
     "part.notNumber": { "en": "{0}: '{1}' is not a number (use digits and a dot).", "fa": "{0}: «{1}» عدد نیست (رقم و نقطه به کار ببرید)." },
@@ -1328,6 +1464,45 @@
     "definition.filesOnlyInDevelopment": {
       "en": "Reading definitions from files is for Development only; this environment reads them from the database. Remove Definitions__Files__Serve.",
       "fa": "خواندن تعریف‌ها از فایل فقط در محیط توسعه مجاز است. تنظیم Definitions__Files__Serve را حذف کنید."
+    },
+    "definition.formatExpected": { "en": "Expected '{0}'.", "fa": "قالب باید «{0}» باشد." },
+    "definition.packageNoItems": { "en": "The package has no items.", "fa": "بسته هیچ موردی ندارد." },
+    "definition.draftOpen": {
+      "en": "This definition has an open draft; publish or discard it first.",
+      "fa": "این تعریف پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید."
+    },
+    "definition.keyNotValid": { "en": "The key is not valid.", "fa": "کلید معتبر نیست." },
+    "definition.appKeyNotValid": { "en": "The app key is not valid.", "fa": "کلید برنامه معتبر نیست." },
+    "definition.titleMustStringLanguageMap": {
+      "en": "The title must be a string or a language map.",
+      "fa": "عنوان باید متن یا فهرستی از متن هر زبان باشد."
+    },
+    "definition.payloadDoesNotMatchContent": {
+      "en": "The payload does not match its content hash; the package was changed.",
+      "fa": "محتوا با اثر انگشت آن هم‌خوان نیست؛ بسته تغییر کرده است."
+    },
+    "definition.sameDefinitionAppearsTwicePackage": {
+      "en": "The same definition appears twice in the package.",
+      "fa": "یک تعریف دو بار در بسته آمده است."
+    },
+    "definition.payloadMustJsonObject": { "en": "The payload must be a JSON object.", "fa": "محتوا باید یک شیء JSON باشد." },
+    "definition.payloadRequired": { "en": "The payload is required.", "fa": "محتوا الزامی است." },
+    "definition.payloadLargerThanBytes": {
+      "en": "The payload is larger than {0} bytes.",
+      "fa": "محتوا بزرگ‌تر از {0} بایت است."
+    },
+    "definition.keyShape": {
+      "en": "Use lower-case letters, digits and . _ - (for example work-orders.list).",
+      "fa": "حروف کوچک انگلیسی، رقم و . _ - به کار ببرید (مانند work-orders.list)."
+    },
+    "definition.appKeyShape": { "en": "Use lower-case letters, digits and -.", "fa": "حروف کوچک انگلیسی، رقم و - به کار ببرید." },
+    "definition.descriptionMustStringLanguageMap": {
+      "en": "The description must be a string or a language map.",
+      "fa": "توضیح باید متن یا فهرستی از متن هر زبان باشد."
+    },
+    "definition.unknownKind": {
+      "en": "'{0}' is not a definition kind; a definition is a {1}.",
+      "fa": "«{0}» نوع تعریف نیست؛ تعریف یکی از این‌هاست: {1}."
     },
     "definitionWord.fields": { "en": "Field", "fa": "فیلد" },
     "definitionWord.statuses": "columns.status",
@@ -1397,6 +1572,99 @@
       "en": "This migrator package ({0}) runs in the migrator center, not here.",
       "fa": "این بستهٔ نصب، به‌روزرسانی یا تغذیهٔ مهاجرت است ({0}): آن را در مرکز مهاجرت اجرا کنید."
     },
+    "package.buildNotCovered": {
+      "en": "This build is not covered by the licence maintenance period or the licence is not active. Open the Licence page.",
+      "fa": "این نسخه در دوره‌ی پشتیبانی مجوز نیست یا مجوز فعال نیست. صفحه‌ی مجوز را باز کنید."
+    },
+    "package.filePackageNotDefinition": {
+      "en": "The file '{0}' of the package is not a definition.",
+      "fa": "فایل «{0}» در بسته تعریف نیست."
+    },
+    "package.unknownFile": {
+      "en": "The file is neither a migrator package (.zip) nor a definition package (pems.definitions/1).",
+      "fa": "این فایل نه بستهٔ مهاجرت (‎.zip) است و نه بستهٔ تعریف (pems.definitions/1)."
+    },
+    "package.definitionDoesNotExist": { "en": "The definition {0} does not exist.", "fa": "تعریف {0} وجود ندارد." },
+    "package.askedInTwoVersions": {
+      "en": "{0} is asked in two versions; a package holds one.",
+      "fa": "از {0} دو نسخه خواسته شده؛ بسته یکی را دارد."
+    },
+    "package.versionNoLongerExists": { "en": "Version {0} of {1} no longer exists.", "fa": "نسخهٔ {0} از {1} دیگر نیست." },
+    "package.definitionNoPublishedVersion": {
+      "en": "The definition {0} has no published version.",
+      "fa": "تعریف {0} نسخهٔ منتشرشده ندارد."
+    },
+    "package.nothingToExport": { "en": "There is nothing to export.", "fa": "چیزی برای خروجی نیست." },
+    "package.packageNoDefinitions": { "en": "The package has no definitions.", "fa": "بسته تعریفی ندارد." },
+    "package.definitionsWereNotImported": { "en": "The definitions were not imported: {0}", "fa": "تعریف‌ها وارد نشدند: {0}" },
+    "package.rowsCannotBeFed": { "en": "{0} row(s) cannot be fed: {1}", "fa": "{0} ردیف پذیرفته نمی‌شود: {1}" },
+    "package.feedPlan": {
+      "en": "Feed package to version {0}: entity {1}, mode {2}, key {3}, {4} row(s).",
+      "fa": "بسته‌ی داده برای نسخه‌ی {0}: موجودیت {1}، روش {2}، کلید {3}، {4} ردیف."
+    },
+    "package.everyRowPassesEntityCheck": {
+      "en": "Every row passes the entity check.",
+      "fa": "همه‌ی ردیف‌ها با موجودیت هم‌خوان است."
+    },
+    "package.rowsRefused": {
+      "en": "{0} row(s) are refused and the package would not be built: {1}",
+      "fa": "{0} ردیف پذیرفته نشد و بسته ساخته نمی‌شود: {1}"
+    },
+    "package.sayWhichEntityRows": { "en": "Say which entity the rows are for.", "fa": "بگویید ردیف‌ها برای کدام موجودیت است." },
+    "package.modeAppendOverwriteMerge": {
+      "en": "The mode is append, overwrite or merge.",
+      "fa": "روش باید append، overwrite یا merge باشد."
+    },
+    "package.entityNotFed": {
+      "en": "'{0}' is not an entity a feed may write.",
+      "fa": "بسته‌ی داده نمی‌تواند در موجودیت «{0}» بنویسد."
+    },
+    "package.rowsNotValidJson": { "en": "The rows are not valid JSON.", "fa": "ردیف‌ها JSON معتبری نیست." },
+    "package.rowsShape": {
+      "en": "The rows are a JSON array of objects (field name to text) or CSV with a header line, at least one row.",
+      "fa": "ردیف‌ها باید آرایه‌ی JSON از شیءها (نام فیلد به متن) یا CSV با سطر عنوان باشد، دست‌کم یک ردیف."
+    },
+    "package.fieldNotFed": {
+      "en": "'{0}' is not a field a feed may write.",
+      "fa": "بسته‌ی داده نمی‌تواند در فیلد «{0}» بنویسد."
+    },
+    "package.fieldUnknown": { "en": "'{0}' is not a field of {1}.", "fa": "«{0}» فیلدی از {1} نیست." },
+    "package.valueDoesNotFit": { "en": "'{0}' has a value that does not fit.", "fa": "مقدار «{0}» با فیلد آن نمی‌خواند." },
+    "package.nameADefinition": {
+      "en": "Name at least one definition (appKey:kind:key).",
+      "fa": "دست‌کم یک تعریف را نام ببرید (appKey:kind:key)."
+    },
+    "package.updateNamesVersionComes": {
+      "en": "An update names the version it comes from.",
+      "fa": "به‌روزرسانی باید نسخه‌ی مبدأ را بگوید."
+    },
+    "package.sayWhichVersionPackageGoes": {
+      "en": "Say which version the package goes to.",
+      "fa": "بگویید بسته برای کدام نسخه است."
+    },
+    "package.installationNoVendorSigningKey": {
+      "en": "This installation has no vendor signing key; packages are built on the vendor's own deployment.",
+      "fa": "این نصب کلید امضای سازنده را ندارد؛ بسته‌ها در نصب خود سازنده ساخته می‌شود."
+    },
+    "package.notSigned": {
+      "en": "The package could not be signed or verified. The reason is in the log of the program.",
+      "fa": "بسته امضا یا بررسی نشد. علت در گزارش برنامه آمده است."
+    },
+    "package.referenceShape": { "en": "'{0}' is not appKey:kind:key.", "fa": "«{0}» به شکل appKey:kind:key نیست." },
+    "package.csvNeedsHeaderLineLeast": {
+      "en": "The CSV needs a header line and at least one row.",
+      "fa": "CSV باید سطر عنوان و دست‌کم یک ردیف داشته باشد."
+    },
+    "package.csvHeaderEmptyRepeatedField": {
+      "en": "The CSV header has an empty or repeated field name.",
+      "fa": "سطر عنوان CSV نام فیلد خالی یا تکراری دارد."
+    },
+    "package.csvCells": {
+      "en": "CSV line {0} has {1} cells; the header has {2}.",
+      "fa": "سطر {0} CSV دارای {1} خانه است، ولی سطر عنوان {2} خانه دارد."
+    },
+    "package.csvQuoteNeverClosed": { "en": "The CSV has a quote that is never closed.", "fa": "در CSV گیومه‌ای باز مانده است." },
+    "package.rowProblem": { "en": "row {0}: {1}", "fa": "ردیف {0}: {1}" },
     "part.inEnglish": { "en": "{0} (English)", "fa": "{0} (انگلیسی)" },
     "part.inPersian": { "en": "{0} (Persian)", "fa": "{0} (فارسی)" },
     "part.onePerLine": { "en": "One in each line.", "fa": "هر کدام در یک خط." },
@@ -1416,8 +1684,36 @@
     "access.onlyShippedIsFixed": { "en": "Only a model that comes with the product has a fixed access.", "fa": "فقط مدلی که همراه محصول می‌آید دسترسیِ ثابت دارد." },
     "access.tablesOfFixedModel": { "en": "These tables belong to a model with fixed access: {0}.", "fa": "این جدول‌ها از آنِ مدلی با دسترسیِ ثابت‌اند: {0}." },
     "access.fixedForModel": { "en": "The access of {0} is fixed: '{1}' cannot be given here.", "fa": "دسترسیِ {0} ثابت است: «{1}» را نمی‌توان اینجا داد." },
+    "access.underSeparationDutiesPolicyUser": {
+      "en": "Under the separation-of-duties policy a user who did \"{0}\" on this record may not also do \"{1}\" on it.",
+      "fa": "طبق سیاست تفکیک وظایف، کاربری که «{0}» را روی این رکورد انجام داده نمی‌تواند «{1}» را هم روی همان رکورد انجام دهد."
+    },
+    "access.systemadminBypass": { "en": "SystemAdmin bypass", "fa": "دسترسی کامل مدیر سیستم" },
+    "access.noPermissionDefined": {
+      "en": "No permission is defined for \"{0}.{1}\".",
+      "fa": "مجوزی برای «{0}.{1}» تعریف نشده است."
+    },
+    "access.userNoRole": { "en": "The user has no role.", "fa": "کاربر هیچ نقشی ندارد." },
+    "access.noneRolesUserKnown": {
+      "en": "None of the roles of the user is known.",
+      "fa": "هیچ‌کدام از نقش‌های کاربر شناخته‌شده نیست."
+    },
+    "access.noneRolesUserPermission": {
+      "en": "None of the roles of the user has the permission \"{0}\".",
+      "fa": "هیچ‌کدام از نقش‌های کاربر مجوز «{0}» ندارند."
+    },
+    "access.rolesUserPermissionOnlyScope": {
+      "en": "The roles of the user have the permission \"{0}\" only in a scope that does not match this request.",
+      "fa": "نقش‌های کاربر مجوز «{0}» را فقط در محدوده‌ی خاصی دارند که با درخواست فعلی مطابقت ندارد."
+    },
+    "access.throughRole": { "en": "Through the role \"{0}\"", "fa": "از طریق نقش «{0}»" },
+    "access.throughRoleScope": { "en": "Through the role \"{0}\" (scope: {1})", "fa": "از طریق نقش «{0}» (محدوده: {1})" },
     "flow.makeWorkflow": { "en": "Make the workflow of this model", "fa": "ساخت گردش‌کار این مدل" },
     "file.ftpUploadFailed": { "en": "The upload to the FTP server failed.", "fa": "آپلود روی FTP ناموفق بود." },
+    "file.tooManyRows": {
+      "en": "The file could not be made from these filters. Narrow them and try again.",
+      "fa": "با این فیلترها فایل ساخته نشد. فیلترها را محدودتر کنید و دوباره تلاش کنید."
+    },
     "operation.confirmFirst": { "en": "Confirm first.", "fa": "ابتدا تأیید کنید." },
     "notification.record": { "en": "{0} record {1}: {2}", "fa": "رکورد {1} از {0}: {2}" },
     "flow.noRuleFits": { "en": "No approval rule fits this record; the step is blocked until one is set up.", "fa": "هیچ قاعده‌ی تأییدی با این رکورد جور نیست؛ تا تنظیم آن این گام بسته است." },
@@ -2112,6 +2408,278 @@
       "en": "{0}: this file type is not allowed ({1}).",
       "fa": "{0}: این نوع فایل مجاز نیست ({1})."
     },
-    "ui.uploader.remove": "rowActions.remove"
+    "ui.uploader.remove": "rowActions.remove",
+    "storage.rootPathNotReachable": { "en": "The root path is not reachable.", "fa": "مسیر ریشه در دسترس نیست." },
+    "storage.noWriteAccessStoragePath": {
+      "en": "No write access to the storage path.",
+      "fa": "دسترسی نوشتن به مسیر ذخیره‌سازی وجود ندارد."
+    },
+    "storage.writingFileStorageFailed": {
+      "en": "Writing the file to storage failed.",
+      "fa": "نوشتن فایل روی ذخیره‌سازی ناموفق بود."
+    },
+    "storage.testWriteFailed": { "en": "The test write failed.", "fa": "نوشتن آزمایشی ناموفق بود." },
+    "storage.noReadAccessStoragePath": {
+      "en": "No read access to the storage path.",
+      "fa": "دسترسی خواندن از مسیر ذخیره‌سازی وجود ندارد."
+    },
+    "storage.readingFileStorageFailed": {
+      "en": "Reading the file from storage failed.",
+      "fa": "خواندن فایل از ذخیره‌سازی ناموفق بود."
+    },
+    "storage.noDeleteAccessStoragePath": {
+      "en": "No delete access to the storage path.",
+      "fa": "دسترسی حذف از مسیر ذخیره‌سازی وجود ندارد."
+    },
+    "storage.deletingFileStorageFailed": {
+      "en": "Deleting the file from storage failed.",
+      "fa": "حذف فایل از ذخیره‌سازی ناموفق بود."
+    },
+    "storage.requestedFilePathInvalid": { "en": "The requested file path is invalid.", "fa": "مسیر فایل درخواستی نامعتبر است." },
+    "storage.uploadingFileFtpFailed": { "en": "Uploading the file to FTP failed.", "fa": "آپلود فایل روی FTP ناموفق بود." },
+    "storage.ftpAuthenticationFailed": { "en": "FTP authentication failed.", "fa": "احراز هویت FTP ناموفق بود." },
+    "storage.connectingFtpServerFailed": { "en": "Connecting to the FTP server failed.", "fa": "اتصال به سرور FTP ناموفق بود." },
+    "storage.storedFileNotFound": { "en": "The stored file was not found.", "fa": "فایل ذخیره‌شده یافت نشد." },
+    "storage.requestedFilePathOutsideAllowed": {
+      "en": "The requested file path is outside the allowed storage area.",
+      "fa": "مسیر فایل درخواستی خارج از محدوده‌ی مجاز ذخیره‌سازی است."
+    },
+    "storage.userNamePasswordWrong": { "en": "The user name or password is wrong.", "fa": "نام کاربری/رمز عبور نادرست است." },
+    "storage.authenticationFailed": { "en": "Authentication failed.", "fa": "احراز هویت ناموفق بود." },
+    "storage.serverUnreachableConnectionTimedOut": {
+      "en": "The server is unreachable or the connection timed out.",
+      "fa": "سرور در دسترس نیست یا زمان اتصال به پایان رسید."
+    },
+    "storage.connectingServerFailed": { "en": "Connecting to the {0} server failed.", "fa": "اتصال به سرور {0} ناموفق بود." },
+    "storage.configuredRootPathNotFound": {
+      "en": "The configured root path was not found on the server.",
+      "fa": "مسیر ریشه‌ی پیکربندی‌شده روی سرور یافت نشد."
+    },
+    "storage.ftpNotSet": {
+      "en": "The address and user name of the FTP server are not set; fill in the settings Ftp:Host and Ftp:Username first.",
+      "fa": "نشانی و نام کاربری سرور FTP تنظیم نشده است؛ ابتدا آن‌ها را در تنظیمات (Ftp:Host و Ftp:Username) پر کنید."
+    },
+    "storage.providerTypeNotSupported": {
+      "en": "The provider type «{0}» is not supported.",
+      "fa": "نوع ارائه‌دهنده «{0}» پشتیبانی نمی‌شود."
+    },
+    "storage.codeAlreadyUsedAnotherStorage": {
+      "en": "The code «{0}» is already used by another storage provider.",
+      "fa": "کد «{0}» قبلاً برای یک ارائه‌دهنده‌ی ذخیره‌سازی دیگر استفاده شده است."
+    },
+    "storage.storageProviderNotFound": { "en": "Storage provider not found.", "fa": "ارائه‌دهنده‌ی ذخیره‌سازی یافت نشد." },
+    "storage.defaultCannotBeDisabled": {
+      "en": "The system default storage provider cannot be disabled. Make another provider the default first.",
+      "fa": "امکان غیرفعال‌سازی ارائه‌دهنده‌ی ذخیره‌سازی پیش‌فرض سیستم وجود ندارد. ابتدا یک ارائه‌دهنده‌ی دیگر را پیش‌فرض کنید."
+    },
+    "storage.disabledCannotBeDefault": {
+      "en": "A disabled storage provider cannot be made the default.",
+      "fa": "امکان تعیین یک ارائه‌دهنده‌ی ذخیره‌سازی غیرفعال به‌عنوان پیش‌فرض وجود ندارد."
+    },
+    "storage.usedByRules": {
+      "en": "This storage provider is used by one or more active routing rules and cannot be deleted.",
+      "fa": "این ارائه‌دهنده‌ی ذخیره‌سازی توسط یک یا چند قانون مسیریابی فعال استفاده می‌شود و قابل حذف نیست."
+    },
+    "storage.defaultCannotBeDeleted": {
+      "en": "The system default storage provider cannot be deleted. Make another provider the default first.",
+      "fa": "امکان حذف ارائه‌دهنده‌ی ذخیره‌سازی پیش‌فرض سیستم وجود ندارد. ابتدا یک ارائه‌دهنده‌ی دیگر را پیش‌فرض کنید."
+    },
+    "storage.storageProviderNameRequired": {
+      "en": "The storage provider name is required.",
+      "fa": "نام ارائه‌دهنده‌ی ذخیره‌سازی الزامی است."
+    },
+    "storage.storageProviderCodeRequired": {
+      "en": "The storage provider code is required.",
+      "fa": "کد ارائه‌دهنده‌ی ذخیره‌سازی الزامی است."
+    },
+    "storage.providerTypeNotValid": { "en": "The provider type «{0}» is not valid.", "fa": "نوع ارائه‌دهنده «{0}» معتبر نیست." },
+    "storage.rootPathRequired": { "en": "The root path is required.", "fa": "مسیر ریشه الزامی است." },
+    "storage.ftpSftpNeedsServerAddress": {
+      "en": "FTP/SFTP needs the server address (Host).",
+      "fa": "برای FTP/SFTP، آدرس سرور الزامی است."
+    },
+    "storage.ftpSftpNeedsUserName": { "en": "FTP/SFTP needs a user name.", "fa": "برای FTP/SFTP، نام کاربری الزامی است." },
+    "storage.routingRuleNotFound": { "en": "Routing rule not found.", "fa": "قانون مسیریابی یافت نشد." },
+    "storage.moduleRequired": { "en": "The module is required.", "fa": "ماژول الزامی است." },
+    "storage.selectedStorageProviderNotFound": {
+      "en": "The selected storage provider was not found.",
+      "fa": "ارائه‌دهنده‌ی ذخیره‌سازی انتخاب‌شده یافت نشد."
+    },
+    "storage.anotherActiveRoutingRuleAlready": {
+      "en": "Another active routing rule already exists for the same module/document type.",
+      "fa": "یک قانون مسیریابی فعال دیگر از قبل برای همین ماژول/نوع سند وجود دارد."
+    },
+    "organization.noPositionRoleConfigured": {
+      "en": "No position or role is configured.",
+      "fa": "هیچ سمت یا نقشی تنظیم نشده است."
+    },
+    "organization.samePriority": {
+      "en": "Several positions share the same priority under SingleActor; ties are broken by employee id.",
+      "fa": "در انتخاب تک‌نفره چند سمت اولویت یکسان دارند؛ برنده با شناسه‌ی کارمند تعیین می‌شود."
+    },
+    "organization.positionNoActiveAssignment": {
+      "en": "Position '{0}' has no active assignment.",
+      "fa": "سمت «{0}» انتساب فعال ندارد."
+    },
+    "organization.assignmentExpired": { "en": "The assignment to '{0}' has expired.", "fa": "انتساب سمت «{0}» منقضی شده است." },
+    "organization.holderInactive": { "en": "The holder of '{0}' is inactive.", "fa": "دارنده‌ی سمت «{0}» غیرفعال است." },
+    "organization.holderLacks": { "en": "The holder of '{0}' lacks {1}.{2}.", "fa": "دارنده‌ی سمت «{0}» مجوز {1}.{2} را ندارد." },
+    "organization.noActiveResponsibilityConfigurationExists": {
+      "en": "No active responsibility configuration exists for this key.",
+      "fa": "برای این کلید تنظیم مسئولیت فعالی وجود ندارد."
+    },
+    "organization.neitherPositionNorRoleConfigured": {
+      "en": "Neither a position nor a role is configured.",
+      "fa": "نه سمتی تنظیم شده است و نه نقشی."
+    },
+    "organization.responsibilityWithoutField": {
+      "en": "The record-field responsibility key does not name a field.",
+      "fa": "کلید مسئولیتِ فیلد رکورد نام فیلدی را نمی‌گوید."
+    },
+    "organization.recordFieldNamesNoUser": {
+      "en": "The record field '{0}' names no user.",
+      "fa": "فیلد «{0}» رکورد کاربری را نام نمی‌برد."
+    },
+    "organization.userNamedRecordFieldNo": {
+      "en": "The user named in the record field '{0}' has no employee.",
+      "fa": "کاربر فیلد «{0}» رکورد به کارمندی وصل نیست."
+    },
+    "organization.unknownResponsibilityKind": { "en": "Unknown responsibility kind.", "fa": "نوع مسئولیت شناخته‌شده نیست." },
+    "organization.nobodyCurrentlyHoldsResponsibility": {
+      "en": "Nobody currently holds this responsibility.",
+      "fa": "اکنون کسی این مسئولیت را ندارد."
+    },
+    "organization.separationDutiesRequesterCannotAct": {
+      "en": "Separation of duties: the requester cannot act on their own request.",
+      "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند روی درخواست خودش اقدام کند."
+    },
+    "organization.employeeInactive": { "en": "Employee is inactive.", "fa": "کارمند غیرفعال است." },
+    "organization.outsideRequiredScope": { "en": "Outside the required {0} scope.", "fa": "بیرون از محدوده‌ی لازم ({0}) است." },
+    "organization.doesNotHoldRole": { "en": "Does not hold role '{0}'.", "fa": "نقش «{0}» را ندارد." },
+    "organization.employeeNoUserAccountRoles": {
+      "en": "Employee has no user account/roles.",
+      "fa": "کارمند حساب کاربری یا نقش ندارد."
+    },
+    "organization.lacksPermission": { "en": "Lacks permission {0}.{1}.", "fa": "مجوز {0}.{1} را ندارد." },
+    "organization.scopeTypeConfiguredWithoutScope": {
+      "en": "A scope type is configured without a scope value.",
+      "fa": "نوع محدوده بدون مقدار محدوده تنظیم شده است."
+    },
+    "organization.noModelSaysWhoBelongs": {
+      "en": "No model says who belongs to the scope '{0}'.",
+      "fa": "هیچ مدلی نمی‌گوید چه کسی در محدوده‌ی «{0}» است."
+    },
+    "organization.positionInactive": { "en": "Position '{0}' is inactive.", "fa": "سمت «{0}» غیرفعال است." },
+    "organization.assignmentNotValidNow": {
+      "en": "Assignment to '{0}' is outside its validity period.",
+      "fa": "انتساب سمت «{0}» بیرون از دوره‌ی اعتبار آن است."
+    },
+    "organization.employeeNoEffectivePrimaryPosition": {
+      "en": "The employee has no effective primary position.",
+      "fa": "کارمند سمت اصلی معتبری ندارد."
+    },
+    "organization.employeeMoreThanOneEffective": {
+      "en": "The employee has more than one effective primary position.",
+      "fa": "کارمند بیش از یک سمت اصلی معتبر دارد."
+    },
+    "organization.primaryPositionInactive": {
+      "en": "The primary position '{0}' is inactive.",
+      "fa": "سمت اصلی «{0}» غیرفعال است."
+    },
+    "organization.primaryPosition": { "en": "Primary Position: {0}", "fa": "سمت اصلی: {0}" },
+    "organization.rootPosition": {
+      "en": "'{0}' is a root position without a parent; there is no Direct Manager.",
+      "fa": "«{0}» بالاترین سمت است و مدیر مستقیم ندارد."
+    },
+    "organization.noSuperior": {
+      "en": "Superior: none (the direct manager position is the root)",
+      "fa": "مقام بالاتر: ندارد (سمت مدیر مستقیم بالاترین سمت است)"
+    },
+    "organization.ownParent": { "en": "'{0}' is its own parent.", "fa": "«{0}» بالاسر خودش ثبت شده است." },
+    "organization.hierarchyLoops": {
+      "en": "The managerial hierarchy loops back on itself.",
+      "fa": "زنجیره‌ی مدیریت به خودش برمی‌گردد."
+    },
+    "organization.parentPositionInactive": { "en": "Parent position '{0}' is inactive.", "fa": "سمت بالاتر «{0}» غیرفعال است." },
+    "organization.parentPosition": { "en": "Parent Position: {0}", "fa": "سمت بالاتر: {0}" },
+    "organization.parentPositionLevel": { "en": "Parent Position (level {0}): {1}", "fa": "سمت بالاتر (سطح {0}): {1}" },
+    "organization.positionVacant": { "en": "Position '{0}' is vacant.", "fa": "سمت «{0}» خالی است." },
+    "organization.positionAssignmentNotValidNow": {
+      "en": "The assignment to '{0}' is outside its validity period.",
+      "fa": "انتساب سمت «{0}» بیرون از دوره‌ی اعتبار آن است."
+    },
+    "organization.holder": { "en": "Holder", "fa": "دارنده‌ی سمت" },
+    "organization.managerIsEmployee": {
+      "en": "The holder of the manager position is the employee themself.",
+      "fa": "دارنده‌ی سمت مدیر خود همین کارمند است."
+    },
+    "organization.employee": { "en": "Employee: {0}", "fa": "کارمند: {0}" },
+    "numbering.numberingFailedAfterAttempts": {
+      "en": "Numbering for {0}/{1} failed after {2} attempts.",
+      "fa": "شماره‌گذاری برای {0}/{1} پس از {2} تلاش ناموفق بود."
+    },
+    "recovery.targetUnknown": { "en": "Recovery target account does not exist.", "fa": "حسابی که باید بازیابی شود وجود ندارد." },
+    "recovery.targetNotAdministrator": {
+      "en": "Recovery target is not an administrator account.",
+      "fa": "حسابی که باید بازیابی شود حساب مدیر نیست."
+    },
+    "recovery.sessionsNotRevoked": {
+      "en": "Could not revoke the sessions of the recovered account.",
+      "fa": "نشست‌های حساب بازیابی‌شده بسته نشد."
+    },
+    "recovery.method.SecondAdminReset": { "en": "reset by another administrator", "fa": "ریست توسط مدیر دیگر" },
+    "recovery.method.RecoveryCode": { "en": "recovery code", "fa": "کد بازیابی" },
+    "recovery.method.BreakGlass": { "en": "break-glass on the server", "fa": "دسترسی اضطراری روی سرور" },
+    "recovery.method.VendorToken": { "en": "vendor token", "fa": "توکن فروشنده" },
+    "recovery.method.AdminConsole": { "en": "edit of the user by an administrator", "fa": "ویرایش کاربر در پنل مدیریت" },
+    "recovery.method.ForgotPassword": {
+      "en": "request on the page of the forgotten password",
+      "fa": "درخواست از صفحه‌ی فراموشی گذرواژه"
+    },
+    "recovery.accountTitle": { "en": "Recovery of an administrator account", "fa": "بازیابی حساب مدیر" },
+    "recovery.helpTitle": { "en": "Help with a forgotten password", "fa": "درخواست کمک برای گذرواژه" },
+    "recovery.helpAsked": {
+      "en": "The user \"{0}\" forgot the password and asks for help.",
+      "fa": "کاربر «{0}» گذرواژه‌ی خود را فراموش کرده و کمک می‌خواهد."
+    },
+    "recovery.accountRecovered": {
+      "en": "The administrator account \"{0}\" was recovered ({1}) and all its sessions were closed.",
+      "fa": "حساب مدیر «{0}» با روش «{1}» بازیابی شد و همه‌ی نشست‌های آن بسته شد."
+    },
+    "passkey.responseInvalid": { "en": "The response is invalid.", "fa": "پاسخ نامعتبر است." },
+    "passkey.registrationFailed": {
+      "en": "The passkey was not registered. Try again; the reason is in the log of the program.",
+      "fa": "Passkey ثبت نشد. دوباره تلاش کنید؛ علت در گزارش برنامه آمده است."
+    },
+    "passkey.noneOfUser": {
+      "en": "No registered passkey was found for this user.",
+      "fa": "Passkey ثبت‌شده‌ای برای این کاربر یافت نشد."
+    },
+    "passkey.verificationFailed": {
+      "en": "The passkey was not accepted. Try again; the reason is in the log of the program.",
+      "fa": "Passkey پذیرفته نشد. دوباره تلاش کنید؛ علت در گزارش برنامه آمده است."
+    },
+    "passkey.noneOfAccount": {
+      "en": "No passkey is registered for this account.",
+      "fa": "هیچ Passkey ای برای این حساب ثبت نشده."
+    },
+    "preview.noScreen": {
+      "en": "There is no screen to show here: no page, form or flow.",
+      "fa": "صفحه، فرم یا گردش‌کاری برای نمایش نیست."
+    },
+    "preview.form": { "en": "Form", "fa": "فرم" },
+    "preview.page": "texts.ui.filePreview.page",
+    "preview.workflow": { "en": "Flow", "fa": "گردش‌کار" },
+    "search.typeNotSearchableTypes": {
+      "en": "The type \"{0}\" is not searchable. The types are: {1}",
+      "fa": "نوع «{0}» در جستجو تعریف نشده است. نوع‌های موجود: {1}"
+    },
+    "navigation.roleDoesNotExist": { "en": "The role does not exist.", "fa": "این نقش وجود ندارد." },
+    "permission.roleRequired": { "en": "The role is required.", "fa": "نقش الزامی است." },
+    "permission.noSuchRole": { "en": "There is no such role.", "fa": "این نقش پیدا نشد." },
+    "user.passwordChangedNotRecorded": {
+      "en": "The password was changed but recording or session revocation failed.",
+      "fa": "رمز عوض شد اما ثبت رویداد یا بستن نشست‌ها ناموفق بود."
+    }
   }
 }

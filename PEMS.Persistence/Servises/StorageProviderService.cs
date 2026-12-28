@@ -3,7 +3,6 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -40,8 +39,7 @@ public class StorageProviderService : IStorageProviderService
 
         var codeExists = await _context.StorageProviders.AnyAsync(x => x.IsActive && x.Code == request.Code);
         if (codeExists) return (false,
-            T($"کد «{request.Code}» ", $"The code «{request.Code}» ")
-                + T("قبلاً برای یک ارائه‌دهنده‌ی ذخیره‌سازی دیگر استفاده شده است.", "is already used by another storage provider."), null);
+            Say("storage.codeAlreadyUsedAnotherStorage", request.Code), null);
 
         var provider = new StorageProvider
         {
@@ -74,15 +72,14 @@ public class StorageProviderService : IStorageProviderService
     public async Task<(bool Success, string? Error)> UpdateAsync(int id, StorageProviderUpsertRequest request, string? modifiedBy)
     {
         var provider = await _context.StorageProviders.FirstOrDefaultAsync(x => x.StorageProviderId == id && x.IsActive);
-        if (provider == null) return (false, T("ارائه‌دهنده‌ی ذخیره‌سازی یافت نشد.", "Storage provider not found."));
+        if (provider == null) return (false, Say("storage.storageProviderNotFound"));
 
         var validationError = ValidateRequest(request);
         if (validationError != null) return (false, validationError);
 
         var codeExists = await _context.StorageProviders.AnyAsync(x => x.IsActive && x.Code == request.Code && x.StorageProviderId != id);
         if (codeExists) return (false,
-            T($"کد «{request.Code}» ", $"The code «{request.Code}» ")
-                + T("قبلاً برای یک ارائه‌دهنده‌ی ذخیره‌سازی دیگر استفاده شده است.", "is already used by another storage provider."));
+            Say("storage.codeAlreadyUsedAnotherStorage", request.Code));
 
         provider.Name = request.Name;
         provider.Code = request.Code;
@@ -110,12 +107,11 @@ public class StorageProviderService : IStorageProviderService
     public async Task<(bool Success, string? Error)> SetEnabledAsync(int id, bool enabled, string? modifiedBy)
     {
         var provider = await _context.StorageProviders.FirstOrDefaultAsync(x => x.StorageProviderId == id && x.IsActive);
-        if (provider == null) return (false, T("ارائه‌دهنده‌ی ذخیره‌سازی یافت نشد.", "Storage provider not found."));
+        if (provider == null) return (false, Say("storage.storageProviderNotFound"));
 
         if (!enabled && provider.IsDefault)
             return (false,
-                T("امکان غیرفعال‌سازی ارائه‌دهنده‌ی ذخیره‌سازی پیش‌فرض سیستم وجود ندارد. ", "The system default storage provider cannot be disabled. ")
-                    + T("ابتدا یک ارائه‌دهنده‌ی دیگر را پیش‌فرض کنید.", "Make another provider the default first."));
+                Say("storage.defaultCannotBeDisabled"));
 
         provider.IsEnabled = enabled;
         provider.ModifiedBy = modifiedBy;
@@ -126,10 +122,10 @@ public class StorageProviderService : IStorageProviderService
     public async Task<(bool Success, string? Error)> SetDefaultAsync(int id, string? modifiedBy)
     {
         var provider = await _context.StorageProviders.FirstOrDefaultAsync(x => x.StorageProviderId == id && x.IsActive);
-        if (provider == null) return (false, T("ارائه‌دهنده‌ی ذخیره‌سازی یافت نشد.", "Storage provider not found."));
+        if (provider == null) return (false, Say("storage.storageProviderNotFound"));
         if (!provider.IsEnabled)
             return (false,
-                T("امکان تعیین یک ارائه‌دهنده‌ی ذخیره‌سازی غیرفعال به‌عنوان پیش‌فرض وجود ندارد.", "A disabled storage provider cannot be made the default."));
+                Say("storage.disabledCannotBeDefault"));
 
         var currentDefaults = await _context.StorageProviders
             .Where(x => x.IsActive && x.IsDefault && x.StorageProviderId != id)
@@ -146,18 +142,16 @@ public class StorageProviderService : IStorageProviderService
     public async Task<(bool Success, string? Error)> DeleteAsync(int id)
     {
         var provider = await _context.StorageProviders.FirstOrDefaultAsync(x => x.StorageProviderId == id && x.IsActive);
-        if (provider == null) return (false, T("ارائه‌دهنده‌ی ذخیره‌سازی یافت نشد.", "Storage provider not found."));
+        if (provider == null) return (false, Say("storage.storageProviderNotFound"));
 
         var hasActiveRoutes = await _context.StorageRoutes.AnyAsync(x => x.StorageProviderId == id && x.IsActive);
         if (hasActiveRoutes)
             return (false,
-                T("این ارائه‌دهنده‌ی ذخیره‌سازی ", "This storage provider is used ")
-                    + T("توسط یک یا چند قانون مسیریابی فعال استفاده می‌شود و قابل حذف نیست.", "by one or more active routing rules and cannot be deleted."));
+                Say("storage.usedByRules"));
 
         if (provider.IsDefault)
             return (false,
-                T("امکان حذف ارائه‌دهنده‌ی ذخیره‌سازی پیش‌فرض سیستم وجود ندارد. ", "The system default storage provider cannot be deleted. ")
-                    + T("ابتدا یک ارائه‌دهنده‌ی دیگر را پیش‌فرض کنید.", "Make another provider the default first."));
+                Say("storage.defaultCannotBeDeleted"));
 
         provider.IsActive = false;
         await _context.SaveChangesAsync();
@@ -172,7 +166,7 @@ public class StorageProviderService : IStorageProviderService
             return new StorageHealthResultDto
             {
                 OverallStatus = StorageHealthStatuses.Unknown,
-                Message = T("ارائه‌دهنده‌ی ذخیره‌سازی یافت نشد.", "Storage provider not found.")
+                Message = Say("storage.storageProviderNotFound")
             };
         }
 
@@ -189,16 +183,16 @@ public class StorageProviderService : IStorageProviderService
 
     private static string? ValidateRequest(StorageProviderUpsertRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.Name)) return T("نام ارائه‌دهنده‌ی ذخیره‌سازی الزامی است.", "The storage provider name is required.");
-        if (string.IsNullOrWhiteSpace(request.Code)) return T("کد ارائه‌دهنده‌ی ذخیره‌سازی الزامی است.", "The storage provider code is required.");
+        if (string.IsNullOrWhiteSpace(request.Name)) return Say("storage.storageProviderNameRequired");
+        if (string.IsNullOrWhiteSpace(request.Code)) return Say("storage.storageProviderCodeRequired");
         if (!Domain.Entities.StorageProviderTypes.All.Contains(request.ProviderType))
-            return T($"نوع ارائه‌دهنده «{request.ProviderType}» معتبر نیست.", $"The provider type «{request.ProviderType}» is not valid.");
-        if (string.IsNullOrWhiteSpace(request.RootPath)) return T("مسیر ریشه الزامی است.", "The root path is required.");
+            return Say("storage.providerTypeNotValid", request.ProviderType);
+        if (string.IsNullOrWhiteSpace(request.RootPath)) return Say("storage.rootPathRequired");
 
         if (Domain.Entities.StorageProviderTypes.RequiresNetworkCredentials(request.ProviderType))
         {
-            if (string.IsNullOrWhiteSpace(request.Host)) return T("برای FTP/SFTP، آدرس سرور الزامی است.", "FTP/SFTP needs the server address (Host).");
-            if (string.IsNullOrWhiteSpace(request.Username)) return T("برای FTP/SFTP، نام کاربری الزامی است.", "FTP/SFTP needs a user name.");
+            if (string.IsNullOrWhiteSpace(request.Host)) return Say("storage.ftpSftpNeedsServerAddress");
+            if (string.IsNullOrWhiteSpace(request.Username)) return Say("storage.ftpSftpNeedsUserName");
         }
 
         return null;

@@ -199,7 +199,7 @@ public class StartConversionTests
     {
         using var stream = typeof(MovedKeysStep).Assembly.GetManifestResourceStream("PEMS.Persistence.moved-keys.json")!;
         var moves = JsonNode.Parse(stream)!.AsObject().SelectMany(m => m.Value!.AsObject()).ToList();
-        static bool Ships(string key) => ShippedDefinitions.Exists("model", key) || ShippedDefinitions.Exists("screen", key);
+        static bool Ships(string key) => ShippedDefinitions.ContainerExists("model", key) || ShippedDefinitions.ContainerExists("screen", key);
         Assert.All(moves, m => Assert.False(Ships(m.Key), m.Key));
         Assert.All(moves.Where(m => m.Value is not null), m => Assert.True(Ships((string)m.Value!), (string)m.Value!));
     }

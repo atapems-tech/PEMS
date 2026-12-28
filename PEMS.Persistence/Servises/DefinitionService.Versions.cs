@@ -55,9 +55,8 @@ public sealed partial class DefinitionService
     }
 
     private static DefinitionFieldError UnknownKind(string pointer, string kind)
-        => Err(pointer, "unknown-kind", "Def_Err_UnknownKind", 
-            $"'{kind}' is not a definition kind; a definition is a {string.Join(", ", DefinitionSections.ContainerKinds)}.",
-            $"«{kind}» نوع تعریف نیست؛ تعریف یکی از این‌هاست: {string.Join("، ", DefinitionSections.ContainerKinds)}.");
+        => Told(pointer, "unknown-kind", "Def_Err_UnknownKind", "definition.unknownKind", kind,
+            Joined(DefinitionSections.ContainerKinds));
 
     private IReadOnlyList<DefinitionFieldError> Check(string kind, string canonicalPayload)
         => DefinitionMembers.ContainerErrors(kind, canonicalPayload, _kinds, _limits);
@@ -264,10 +263,7 @@ public sealed partial class DefinitionService
 
     private static string? Trim(string? s, int max) => s == null ? null : (s.Length <= max ? s : s[..max]);
 
-    private static DefinitionFieldError Err(string pointer, string code, string key, string message, string? messageFa = null)
-        => new(pointer, code, key, message, messageFa);
-
-    private static DefinitionFieldError NotAnObject() => Err("", "type", "Def_Err_Type", "The payload must be a JSON object.", "محتوا باید یک شیء JSON باشد.");
+    private static DefinitionFieldError NotAnObject() => Told("", "type", "Def_Err_Type", "definition.payloadMustJsonObject");
 
     private static DefinitionFieldError Told(string pointer, string code, string key, string text, params object?[] args)
     {
@@ -287,16 +283,15 @@ public sealed partial class DefinitionService
     private string? Canonicalize(string? json, out DefinitionFieldError? error)
     {
         error = null;
-        if (string.IsNullOrWhiteSpace(json)) { error = Err("", "required", "Def_Err_Required", "The payload is required.", "محتوا الزامی است."); return null; }
+        if (string.IsNullOrWhiteSpace(json)) { error = Told("", "required", "Def_Err_Required", "definition.payloadRequired"); return null; }
         if (Encoding.UTF8.GetByteCount(json) > _limits.MaxPayloadBytes)
         {
-            error = Err("", "too-large", "Def_Err_TooLarge",
-                $"The payload is larger than {_limits.MaxPayloadBytes} bytes.", $"محتوا بزرگ‌تر از {_limits.MaxPayloadBytes} بایت است.");
+            error = Told("", "too-large", "Def_Err_TooLarge", "definition.payloadLargerThanBytes", _limits.MaxPayloadBytes);
             return null;
         }
         JsonNode? node;
         try { node = JsonNode.Parse(json, documentOptions: new JsonDocumentOptions { MaxDepth = _limits.MaxJsonDepth }); }
-        catch (JsonException ex) { error = Err("", "malformed", "Def_Err_Malformed", ex.Message); return null; }
+        catch (JsonException ex) { error = new("", "malformed", "Def_Err_Malformed", ex.Message); return null; }
         if (node is not JsonObject) { error = NotAnObject(); return null; }
         return Sort(node)!.ToJsonString(CanonicalOptions);
     }

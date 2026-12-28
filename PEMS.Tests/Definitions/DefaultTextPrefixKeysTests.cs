@@ -58,6 +58,14 @@ public sealed class DefaultTextPrefixKeysTests
     }
 
     [Fact]
+    public void Every_right_every_way_of_a_recovery_and_every_kind_of_a_preview_has_a_text()
+    {
+        AllIn("designer.right.", DefinitionDesigner.ModelVerbs.Concat(DefinitionDesigner.OwnVerbs).Append("open"));
+        AllIn("recovery.method.", RecoveryMethods.All);
+        AllIn("preview.", ["page", "form", "workflow"]);
+    }
+
+    [Fact]
     public void Every_effect_a_diagram_tells_has_a_text()
         => AllIn("effect.", ["set-field", "create-record", "update-records", "clone-record", "notify", "resolve-notifications", "other", "conditional"]);
 

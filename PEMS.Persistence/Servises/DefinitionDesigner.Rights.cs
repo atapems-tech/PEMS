@@ -11,11 +11,8 @@ public sealed partial class DefinitionDesigner
 {
     private const string PermissionSection = "permissions", Grants = "grants";
 
-    private static readonly (string Verb, string En, string Fa)[] ModelVerbs =
-        [("read", "See the rows", "دیدن ردیف‌ها"), ("write", "Add and change rows", "افزودن و تغییر ردیف‌ها"), ("delete", "Delete rows", "حذف ردیف‌ها")];
-
-    private static readonly Dictionary<string, (string En, string Fa)> OwnVerbs = new(StringComparer.Ordinal) { ["create"] = ("Add rows", "افزودن ردیف"),
-        ["edit"] = ("Change rows", "تغییر ردیف‌ها") };
+    /// <summary>The rights every model has, and the ones a model may add; <c>designer.right.*</c> says what each allows.</summary>
+    public static readonly IReadOnlyList<string> ModelVerbs = ["read", "write", "delete"], OwnVerbs = ["create", "edit"];
 
     public async Task<List<RightRow>> ModuleRightsAsync(string module, string? permission = null, string? culture = null)
     {
@@ -28,22 +25,22 @@ public sealed partial class DefinitionDesigner
             if (rows.All(r => r.Permission != right))
                 rows.Add(new RightRow(m, right, owner, text, string.Join(", ", given[right].SelectMany(r => r.Split(", ")).Distinct(StringComparer.Ordinal))));
         }
-        string Text((string En, string Fa) label) => DefinitionChanges.IsPersian(culture) ? label.Fa : label.En;
+        string Text(string verb) => Say(DefinitionChanges.IsPersian(culture), "designer.right." + verb);
         bool Asked(string key) => Clean(permission) is not { } only || only.StartsWith(key + ".", StringComparison.Ordinal);
 
         foreach (var model in (await AllAsync(SlugKinds.Model)).Where(d => InModule(SlugKinds.Model, d.Key, m) && Asked(d.Key)))
         {
             var owner = Label(model.Key, ParseOrNull(model.TitleJson), culture);
-            foreach (var (verb, en, fa) in ModelVerbs) Add(model.Key, owner, verb, Text((en, fa)));
+            foreach (var verb in ModelVerbs) Add(model.Key, owner, verb, Text(verb));
             var (_, document, _) = await ReadAsync($"core:{SlugKinds.Model}:{model.Key}");
-            foreach (var verb in (document?["rights"] as JsonArray ?? []).Select(Str).OfType<string>().Where(OwnVerbs.ContainsKey))
-                Add(model.Key, owner, verb, Text(OwnVerbs[verb]));
+            foreach (var verb in (document?["rights"] as JsonArray ?? []).Select(Str).OfType<string>().Where(OwnVerbs.Contains))
+                Add(model.Key, owner, verb, Text(verb));
             var (_, flow, _) = await ReadAsync($"core:{SlugKinds.Workflow}:{model.Key}");
             foreach (var step in Items(flow, "transitions"))
                 if (Str(step["slug"]) is { } slug) Add(model.Key, owner, slug, Label(slug, step["title"], culture));
         }
         foreach (var screen in (await AllAsync(SlugKinds.Screen)).Where(d => d.Key.Split('.') is [var own, _] && own == m && Asked(d.Key)))
-            Add(screen.Key, Label(screen.Key, ParseOrNull(screen.TitleJson), culture), "read", Text(("Open the page", "باز کردن صفحه")));
+            Add(screen.Key, Label(screen.Key, ParseOrNull(screen.TitleJson), culture), "read", Text("open"));
         return rows.Where(r => Clean(permission) is not { } only || r.Permission == only).ToList();
     }
 
@@ -92,7 +89,7 @@ public sealed partial class DefinitionDesigner
         if (root[PermissionSection] is not JsonObject sets) root[PermissionSection] = sets = new JsonObject();
         sets[module + "-rights"] = new JsonObject
         {
-            ["version"] = 1, ["title"] = new JsonObject { ["en"] = "Who may do what", ["fa"] = "چه کسی چه کاری می‌تواند بکند" }, ["payload"] = payload,
+            ["version"] = 1, ["title"] = Shipped("designer.rightsTitle"), ["payload"] = payload,
         };
         return payload;
     }

@@ -5,7 +5,6 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -52,7 +51,7 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
     {
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return (false, ServedDefinitions.Missing(reference));
         var draft = await definitions.GetDraftAsync(served.Row.Id);
-        if (!draft.Success) return (false, T("پیش‌نویسی برای اعتبارسنجی نیست.", "There is no draft to validate."));
+        if (!draft.Success) return (false, Say("workbench.noDraftToCheck"));
         var validated = await definitions.ValidateAsync(served.Row.Id, draft.Value!.Info.Revision, actor);
         return validated.Success ? await DoneAsync("workbench.valid", served.Row, draft.Value.PayloadJson) : Answer(validated);
     }
@@ -62,7 +61,7 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return (false, ServedDefinitions.Missing(reference));
         var id = served.Row.Id;
         var draft = await definitions.GetDraftAsync(id);
-        if (!draft.Success) return (false, T("پیش‌نویسی برای انتشار نیست.", "There is no draft to publish."));
+        if (!draft.Success) return (false, Say("impact.noDraft"));
         // A protected definition is published by a second person, as in the REST API; also one that a container holds
         if (await TwoPersonPublish.WaitsForAsync(definitions, configuration?["Definitions:ProtectedDefinitions"], id, actor) is not null)
             return (false, TwoPersonPublish.Message);
@@ -100,7 +99,7 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return (false, ServedDefinitions.Missing(reference));
         var (row, held) = (served.Row, served.Held);
         var draft = await definitions.GetDraftAsync(row.Id);
-        if (!draft.Success) return (false, T("پیش‌نویسی برای کنار گذاشتن نیست.", "There is no draft to discard."));
+        if (!draft.Success) return (false, Say("workbench.noDraftToDiscard"));
         var revision = draft.Value!.Info.Revision;
         // Only this definition goes back to what is published; the container's draft stays while it changes anything else
         if (served.IsMember && await ServedDefinitions.PublishedAsync(definitions, row) is { } published)
@@ -167,7 +166,7 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
 
     private static OperationAnswer Refused(ImpactReport report) => new(false, report.Text(), report.TextFa());
 
-    private static string NotFound(string kind, string key) => T($"تعریف {kind}/{key} وجود ندارد.", $"The definition {kind}/{key} does not exist.");
+    private static string NotFound(string kind, string key) => Say("workbench.definitionDoesNotExist", kind, key);
 
     private static OperationAnswer Answer<T>(DefinitionOutcome<T> outcome)
     {

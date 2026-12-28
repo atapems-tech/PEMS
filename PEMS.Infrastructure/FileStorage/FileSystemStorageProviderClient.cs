@@ -1,7 +1,7 @@
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
-using static PEMS.Shared.Localization.CurrentText;
+using static PEMS.Application.Definitions.EngineWords;
 
 namespace PEMS.Infrastructure.FileStorage;
 
@@ -32,7 +32,7 @@ public sealed class FileSystemStorageProviderClient(string rootPath) : IStorageP
         catch (Exception ex)
         {
             Add("Connection", false, ex.Message);
-            return Ends(StorageHealthStatuses.Offline, T("مسیر ریشه در دسترس نیست.", "The root path is not reachable."));
+            return Ends(StorageHealthStatuses.Offline, Say("storage.rootPathNotReachable"));
         }
         Add("Connection", true);
         Add("RootPath", true, rootPath);
@@ -42,16 +42,16 @@ public sealed class FileSystemStorageProviderClient(string rootPath) : IStorageP
         {
             Directory.CreateDirectory(Path.GetDirectoryName(probe)!);
             await File.WriteAllBytesAsync(probe, StorageConnectionTest.ProbeContent().ToArray(), cancellationToken);
-        }, T("دسترسی نوشتن به مسیر ذخیره‌سازی وجود ندارد.", "No write access to the storage path."),
-            T("نوشتن فایل روی ذخیره‌سازی ناموفق بود.", "Writing the file to storage failed."));
-        if (!written) return Ends(StorageHealthStatuses.PermissionDenied, T("نوشتن آزمایشی ناموفق بود.", "The test write failed."));
+        }, Say("storage.noWriteAccessStoragePath"),
+            Say("storage.writingFileStorageFailed"));
+        if (!written) return Ends(StorageHealthStatuses.PermissionDenied, Say("storage.testWriteFailed"));
 
         await TryAsync("Read", () => File.ReadAllBytesAsync(probe, cancellationToken),
-            T("دسترسی خواندن از مسیر ذخیره‌سازی وجود ندارد.", "No read access to the storage path."),
-            T("خواندن فایل از ذخیره‌سازی ناموفق بود.", "Reading the file from storage failed."));
+            Say("storage.noReadAccessStoragePath"),
+            Say("storage.readingFileStorageFailed"));
         await TryAsync("Delete", () => { File.Delete(probe); return Task.CompletedTask; },
-            T("دسترسی حذف از مسیر ذخیره‌سازی وجود ندارد.", "No delete access to the storage path."),
-            T("حذف فایل از ذخیره‌سازی ناموفق بود.", "Deleting the file from storage failed."));
+            Say("storage.noDeleteAccessStoragePath"),
+            Say("storage.deletingFileStorageFailed"));
         return Ends(result.Steps.All(x => x.Pass) ? StorageHealthStatuses.Online : StorageHealthStatuses.PermissionDenied);
     }
 }

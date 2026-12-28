@@ -1,3 +1,4 @@
+global using static PEMS.Application.Definitions.EngineWords;
 global using static PEMS.Application.Definitions.JsonText;
 using System.Data;
 using System.Data.Common;
