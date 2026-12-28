@@ -561,6 +561,15 @@
           ]
         },
         "reads": {
+          "permit-work-orders": {
+            "title": { "en": "Work orders", "fa": "دستورکارها" },
+            "permission": "Permit.Create",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "work.work-order",
+            "label": "work-order-number",
+            "order": "-created-at"
+          },
           "permit-locations": {
             "title": { "fa": "محل‌های عملیاتی", "en": "Functional locations" },
             "permission": "Permit.Create",
@@ -598,9 +607,9 @@
           { "field": "title", "maxLength": 300 },
           { "field": "priority", "required": true },
           { "field": "description", "kind": "text", "maxLength": 4000, "span": null },
-          { "field": "equipment", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "number" },
+          { "field": "equipment", "optionsFrom": "equipment-options", "searched": true },
           { "field": "functional-location", "optionsFrom": "permit-locations", "searched": true },
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه‌ی دستورکار" }, "kind": "number", "optionsFrom": null },
+          { "field": "work-order", "optionsFrom": "permit-work-orders", "searched": true },
           { "name": "permitReceiverEmployeeId", "kind": "select", "label": { "en": "Receiver", "fa": "دریافت‌کننده" }, "optionsFrom": "permit-receivers" },
           {
             "field": "valid-from",

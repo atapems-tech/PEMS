@@ -103,7 +103,15 @@
         "record": "id",
         "fields": [
           { "field": "link-type", "maxLength": null },
-          { "name": "target", "label": { "en": "Target (key or #id)", "fa": "مقصد (کلید یا #شناسه)" }, "kind": "text", "maxLength": 30, "optionsFrom": null }
+          {
+            "name": "target",
+            "kind": "select",
+            "label": { "en": "Target task", "fa": "وظیفه‌ی مقصد" },
+            "optionsFrom": "tm-link-targets",
+            "optionsArgs": { "id": "id" },
+            "searched": true,
+            "required": true
+          }
         ]
       },
       "tm-remove-link": {
@@ -121,6 +129,17 @@
       }
     },
     "sources": {
+      "tm-link-targets": {
+        "title": { "en": "Tasks to link to", "fa": "وظایف برای پیوند" },
+        "permission": "Task.View",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "tasks.item",
+        "value": "item-key",
+        "label": "{item-key} - {title}",
+        "order": "item-key",
+        "where": { "id": { "ne": "param:id" }, "item-key": { "null": false } }
+      },
       "task-links": {
         "title": { "en": "Links", "fa": "پیوندها" },
         "permission": "Task.View",

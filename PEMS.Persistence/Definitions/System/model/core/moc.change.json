@@ -393,8 +393,8 @@
           { "field": "risk-level" },
           { "field": "project", "optionsFrom": "report-projects" },
           { "field": "discipline", "optionsFrom": "moc-disciplines" },
-          { "field": "related-document", "kind": "number", "label": { "en": "Related document id", "fa": "شناسه‌ی سند مرتبط" } },
-          { "field": "related-equipment", "kind": "number", "label": { "en": "Related equipment id", "fa": "شناسه‌ی تجهیز مرتبط" } },
+          { "field": "related-document", "optionsFrom": "document-options", "searched": true, "label": { "en": "Related document", "fa": "سند مرتبط" } },
+          { "field": "related-equipment", "optionsFrom": "equipment-options", "searched": true },
           { "field": "temporary-expiry-date", "label": { "en": "Temporary expiry date", "fa": "تاریخ پایان موقت" } },
           { "field": "training-required", "required": null }
         ]
