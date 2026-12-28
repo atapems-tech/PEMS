@@ -69,7 +69,7 @@
               ],
               "texts": { "empty": { "en": "There is no such module", "fa": "چنین ماژولی نیست" } }
             },
-            { "use": "core.studio-fixed", "with": { "of": "core:module:{{params.module" } },
+            { "use": "core.studio-fixed", "with": { "shown": "core:module:{{params.module" } },
             {
               "id": "models-title",
               "blocks": [
@@ -203,9 +203,9 @@
                 }
               ]
             },
-            { "use": "core.studio-parts", "with": { "of": "core:module:{{params.module" } },
+            { "use": "core.studio-parts", "with": { "shown": "core:module:{{params.module" } },
             { "use": "core.studio-problems-title" },
-            { "use": "core.studio-problems", "with": { "of": "core:module:{{params.module" } }
+            { "use": "core.studio-problems", "with": { "shown": "core:module:{{params.module" } }
           ]
         },
         "layout": "detail-page",

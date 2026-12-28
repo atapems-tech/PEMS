@@ -58,8 +58,8 @@
                 }
               ]
             },
-            { "use": "core.studio-editor", "with": { "of": "core:workflow:{{params.key" }, "visible": "params.part == 'advanced'" },
-            { "use": "core.studio-fixed", "with": { "of": "core:workflow:{{params.key" }, "visible": "params.part == 'advanced'" },
+            { "use": "core.studio-editor", "with": { "shown": "core:workflow:{{params.key" }, "visible": "params.part == 'advanced'" },
+            { "use": "core.studio-fixed", "with": { "shown": "core:workflow:{{params.key" }, "visible": "params.part == 'advanced'" },
             {
               "id": "parts-title",
               "visible": "params.part == 'advanced'",
@@ -73,9 +73,9 @@
                 }
               ]
             },
-            { "use": "core.studio-parts", "with": { "of": "core:workflow:{{params.key" }, "visible": "params.part == 'advanced'" },
+            { "use": "core.studio-parts", "with": { "shown": "core:workflow:{{params.key" }, "visible": "params.part == 'advanced'" },
             { "use": "core.studio-problems-title", "visible": "params.part == 'advanced'" },
-            { "use": "core.studio-problems", "with": { "of": "core:workflow:{{params.key" }, "visible": "params.part == 'advanced'" }
+            { "use": "core.studio-problems", "with": { "shown": "core:workflow:{{params.key" }, "visible": "params.part == 'advanced'" }
           ]
         },
         "layout": "detail-page",

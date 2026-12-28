@@ -28,7 +28,7 @@
         "id": "editor",
         "component": "button",
         "settings": { "tone": "neutral" },
-        "inputs": { "label": { "en": "Open in the definition editor", "fa": "باز کردن در ویرایشگر تعریف" }, "href": "/p/definition-editor?ref={of}|url}}&pointer=%2F" }
+        "inputs": { "label": { "en": "Open in the definition editor", "fa": "باز کردن در ویرایشگر تعریف" }, "href": "/p/definition-editor?ref={shown}|url}}&pointer=%2F" }
       },
       "studio-fixed": {
         "id": "fixed",
@@ -39,11 +39,11 @@
           "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
           "empty": { "en": "Everything here can be changed.", "fa": "هر چیزی در اینجا قابل تغییر است." }
         },
-        "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:{of}|url}}@stored", "into": "items" } }
+        "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:{shown}|url}}@stored", "into": "items" } }
       },
       "studio-parts": {
         "id": "parts",
-        "grid": "/d/definition-schema-grid?f.ref=eq:{of}|url}}@stored&f.pointer=eq:/",
+        "grid": "/d/definition-schema-grid?f.ref=eq:{shown}|url}}@stored&f.pointer=eq:/",
         "idField": "rowId",
         "columns": [
           { "key": "name", "header": { "en": "Part", "fa": "بخش" }, "sortable": false, "filterable": false },
@@ -73,7 +73,7 @@
       },
       "studio-problems": {
         "id": "problems",
-        "grid": "/d/definition-problems-grid?f.ref=eq:{of}|url}}",
+        "grid": "/d/definition-problems-grid?f.ref=eq:{shown}|url}}",
         "idField": "rowId",
         "columns": [
           { "key": "pointer", "header": { "en": "Where", "fa": "کجا" }, "width": 200, "sortable": false, "filterable": false },

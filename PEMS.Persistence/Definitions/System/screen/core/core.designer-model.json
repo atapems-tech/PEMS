@@ -316,8 +316,8 @@
               "columns": [{ "key": "fromKind", "header": { "en": "Kind", "fa": "نوع" } }, { "key": "fromKey", "header": { "en": "Key", "fa": "کلید" }, "width": 260 }, "role"],
               "texts": { "empty": { "en": "Not used by another definition", "fa": "تعریف دیگری از آن استفاده نمی‌کند" } }
             },
-            { "use": "core.studio-editor", "with": { "of": "core:model:{{params.key" }, "visible": "params.part == 'advanced'" },
-            { "use": "core.studio-fixed", "with": { "of": "core:model:{{params.key" }, "visible": "params.part == 'advanced'" },
+            { "use": "core.studio-editor", "with": { "shown": "core:model:{{params.key" }, "visible": "params.part == 'advanced'" },
+            { "use": "core.studio-fixed", "with": { "shown": "core:model:{{params.key" }, "visible": "params.part == 'advanced'" },
             {
               "id": "parts-title",
               "visible": "params.part == 'advanced'",
@@ -331,9 +331,9 @@
                 }
               ]
             },
-            { "use": "core.studio-parts", "with": { "of": "core:model:{{params.key" }, "visible": "params.part == 'advanced'" },
+            { "use": "core.studio-parts", "with": { "shown": "core:model:{{params.key" }, "visible": "params.part == 'advanced'" },
             { "use": "core.studio-problems-title", "visible": "params.part == 'advanced'" },
-            { "use": "core.studio-problems", "with": { "of": "core:model:{{params.key" }, "visible": "params.part == 'advanced'" }
+            { "use": "core.studio-problems", "with": { "shown": "core:model:{{params.key" }, "visible": "params.part == 'advanced'" }
           ]
         },
         "layout": "detail-page",
