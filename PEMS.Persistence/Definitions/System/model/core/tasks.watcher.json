@@ -53,7 +53,8 @@
             }
           ]
         },
-        "fields": [{ "use": "tasks.task-id" }, { "name": "watch", "label": { "en": "Watch (true) or stop (false)", "fa": "پیگیری (true) یا توقف (false)" }, "required": true }]
+        "record": "id",
+        "fields": [{ "name": "watch", "label": { "en": "Watch (true) or stop (false)", "fa": "پیگیری (true) یا توقف (false)" }, "required": true }]
       }
     }
   }

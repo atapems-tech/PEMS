@@ -11,7 +11,6 @@
   "payload": {
     "model": { "module": "vdr", "slug": "submission", "titleField": "vendor-transmittal-no" },
     "shared": {
-      "submission-id": { "name": "submissionId", "kind": "number", "label": { "en": "Submission", "fa": "ارسال" }, "required": true, "hidden": true },
       "item-id": { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
       "of-this-item": { "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } },
       "kept-file": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } }
@@ -342,7 +341,8 @@
             }
           ]
         },
-        "fields": [{ "use": "item-id" }, { "use": "submission-id" }, { "name": "file", "kind": "file", "required": true }]
+        "record": "submissionId",
+        "fields": [{ "use": "item-id" }, { "name": "file", "kind": "file", "required": true }]
       },
       "vdr-reply-sheet": {
         "title": { "en": "Upload the reply sheet", "fa": "بارگذاری برگه پاسخ" },
@@ -376,7 +376,8 @@
             }
           ]
         },
-        "fields": [{ "use": "item-id" }, { "use": "submission-id" }, { "name": "file", "kind": "file", "required": true }]
+        "record": "submissionId",
+        "fields": [{ "use": "item-id" }, { "name": "file", "kind": "file", "required": true }]
       },
       "vdr-submission-file": {
         "title": { "en": "Upload a file to a submission", "fa": "بارگذاری فایل برای ارسال" },
@@ -549,9 +550,9 @@
           ]
         },
         "columns": 1,
+        "record": "submissionId",
         "fields": [
           { "use": "item-id" },
-          { "use": "submission-id" },
           {
             "name": "file",
             "kind": "file",

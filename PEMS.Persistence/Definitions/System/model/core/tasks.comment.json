@@ -98,7 +98,8 @@
             }
           ]
         },
-        "fields": [{ "use": "tasks.task-id" }, "body"]
+        "record": "id",
+        "fields": ["body"]
       },
       "tm-delete-comment": {
         "title": { "en": "Delete the comment", "fa": "حذف نظر" },
@@ -110,7 +111,8 @@
           "redirectBack": true,
           "steps": [{ "handler": "record.update", "id": "field:commentId", "gate": "delete", "values": { "isDeleted": "literal:true" }, "map": ["isDeleted"] }]
         },
-        "fields": [{ "use": "tasks.task-id" }, { "name": "commentId", "label": { "en": "Comment id", "fa": "شناسه نظر" }, "kind": "number", "required": true }]
+        "record": ["id", "commentId"],
+        "fields": []
       }
     }
   }

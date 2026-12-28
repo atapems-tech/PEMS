@@ -130,7 +130,8 @@
           "handler": "record.create",
           "gate": "create"
         },
-        "fields": [{ "use": "tasks.space-id" }, { "use": "space-key" }, "name", { "field": "goal", "span": 2 }, { "field": "start-date" }, { "field": "end-date" }]
+        "record": "work-space",
+        "fields": [{ "use": "space-key" }, "name", { "field": "goal", "span": 2 }, { "field": "start-date" }, { "field": "end-date" }]
       },
       "tm-update-sprint": {
         "title": { "fa": "ویرایش اسپرینت", "en": "Edit the sprint" },
@@ -162,7 +163,8 @@
             "as": { "key": "work-space" }
           }
         },
-        "fields": [{ "use": "sprint-id" }, { "use": "space-key" }, "name", { "field": "goal", "span": 2 }, { "field": "start-date" }, { "field": "end-date" }]
+        "record": "sprintId",
+        "fields": [{ "use": "space-key" }, "name", { "field": "goal", "span": 2 }, { "field": "start-date" }, { "field": "end-date" }]
       },
       "tm-start-sprint": {
         "use": "step-of-the-sprint",
@@ -225,15 +227,8 @@
       }
     },
     "shared": {
-      "sprint-id": { "name": "sprintId", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "kind": "number", "required": true },
       "space-key": { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },
-      "step-of-the-sprint": {
-        "step": { "take": "{take}", "id": "sprintId" },
-        "redirect": "/p/task-backlog?key={key}",
-        "redirectBack": true,
-        "columns": 2,
-        "fields": [{ "use": "sprint-id" }, { "use": "space-key" }]
-      }
+      "step-of-the-sprint": { "step": { "take": "{take}", "id": "sprintId" }, "redirect": "/p/task-backlog?key={key}", "redirectBack": true, "columns": 2, "fields": [{ "use": "space-key" }] }
     }
   }
 }

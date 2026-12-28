@@ -475,10 +475,8 @@
             }
           ]
         },
-        "fields": [
-          { "name": "attachmentId", "kind": "number", "label": { "en": "Attachment", "fa": "پیوست" }, "required": true, "hidden": true },
-          { "field": "document", "kind": "number", "required": true, "hidden": true, "optionsFrom": null }
-        ]
+        "record": ["attachmentId", "document"],
+        "fields": []
       },
       "document-upload": {
         "title": { "en": "Upload to the AI intake queue", "fa": "بارگذاری در صف ورودی هوشمند" },
@@ -766,7 +764,8 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "name": "attachmentId", "kind": "number", "label": { "en": "File id", "fa": "شناسه‌ی فایل" }, "required": true }]
+        "record": "attachmentId",
+        "fields": []
       }
     },
     "detail": {

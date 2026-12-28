@@ -278,8 +278,8 @@
             "where": { "is-active": true, "exists": { "model": "documents.mdb", "match": { "project-id": "project" }, "where": { "id": "param:id" } } }
           }
         },
+        "record": "mdbId",
         "fields": [
-          { "name": "mdbId", "kind": "number", "label": { "en": "Data book", "fa": "کتاب اطلاعات" }, "required": true, "hidden": true },
           { "name": "part", "label": { "en": "Part", "fa": "بخش" }, "required": true, "hidden": true },
           {
             "name": "documentId",
@@ -350,10 +350,8 @@
             }
           ]
         },
-        "fields": [
-          { "name": "mdbId", "kind": "number", "label": { "en": "Data book", "fa": "کتاب اطلاعات" }, "required": true, "hidden": true },
-          { "field": "hard-copy-count", "label": { "en": "Number of volumes", "fa": "تعداد جلد" }, "min": null }
-        ]
+        "record": "mdbId",
+        "fields": [{ "field": "hard-copy-count", "label": { "en": "Number of volumes", "fa": "تعداد جلد" }, "min": null }]
       }
     },
     "detail": {

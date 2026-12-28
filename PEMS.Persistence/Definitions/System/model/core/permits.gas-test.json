@@ -269,8 +269,8 @@
             "as": { "min": "min-value", "max": "max-value" }
           }
         },
+        "record": "permit",
         "fields": [
-          { "field": "permit", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "kind": "number", "optionsFrom": null },
           { "field": "location", "maxLength": 300 },
           { "field": "tested-at", "label": { "en": "Tested at (yyyy-MM-dd HH:mm)", "fa": "زمان تست (yyyy-MM-dd HH:mm)" }, "kind": "text", "maxLength": 20 },
           { "field": "instrument-tag", "maxLength": 100 },
@@ -299,11 +299,8 @@
           ]
         },
         "success": { "en": "The gas test was invalidated.", "fa": "تست گاز باطل شد." },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Gas test id", "fa": "شناسه‌ی تست گاز" }, "required": true },
-          { "field": "permit", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "kind": "number", "optionsFrom": null },
-          { "name": "reason", "maxLength": 1000, "required": true }
-        ]
+        "record": "permit",
+        "fields": [{ "name": "reason", "maxLength": 1000, "required": true }]
       }
     },
     "shared": {

@@ -108,7 +108,6 @@
           "values": { "state": "step:permit.state", "status": "step:permit.state.stored", "chain": "step:chain.status" }
         }
       ],
-      "permit-id": { "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true },
       "answer-of-the-gate": [
         { "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "permitId", "case": "literal:{case}" } },
         {
@@ -685,7 +684,7 @@
             "use": "read-of-the-gate"
           }
         },
-        "fields": [{ "use": "permit-id", "name": "permitId" }, { "name": "reason", "maxLength": 1000, "required": true }]
+        "fields": [{ "name": "reason", "maxLength": 1000, "required": true }]
       },
       "execution-gate-start-work": {
         "title": { "en": "Start work", "fa": "شروع کار" },
@@ -728,15 +727,14 @@
             "permission": "ExecutionGate.StartWork",
             "use": "read-of-the-gate"
           }
-        },
-        "fields": [{ "use": "permit-id", "name": "permitId" }]
+        }
       },
       "permit-cancel": {
         "title": { "en": "Cancel the permit", "fa": "لغو مجوز" },
         "warnOnLeave": true,
         "step": { "take": "cancel", "permission": "Permit.Cancel" },
         "success": { "en": "The permit was cancelled.", "fa": "Permit لغو شد." },
-        "fields": [{ "use": "permit-id" }, { "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "name": "reason", "maxLength": 1000 }]
       },
       "permit-close": {
         "title": { "en": "Close the permit", "fa": "بستن مجوز" },
@@ -746,7 +744,7 @@
         "success": { "en": "The permit was closed.", "fa": "Permit بسته شد." },
         "stepUp": { "resource": "Permit", "action": "Close" },
         "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "id", "case": "literal:close" } }] },
-        "fields": [{ "use": "permit-id" }, { "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "name": "reason", "maxLength": 1000 }]
       },
       "permit-respond-approval": {
         "title": { "en": "Respond to the approval step", "fa": "پاسخ به مرحله‌ی تأیید" },
@@ -781,7 +779,6 @@
           ]
         },
         "fields": [
-          { "use": "permit-id" },
           {
             "name": "decision",
             "kind": "select",
@@ -818,7 +815,7 @@
             }
           ]
         },
-        "fields": [{ "use": "permit-id" }, { "name": "comment", "label": { "en": "Rework instructions", "fa": "دستور اصلاح" }, "maxLength": 1000 }]
+        "fields": [{ "name": "comment", "label": { "en": "Rework instructions", "fa": "دستور اصلاح" }, "maxLength": 1000 }]
       },
       "permit-revoke": {
         "title": { "en": "Revoke the permit", "fa": "ابطال مجوز" },
@@ -826,7 +823,7 @@
         "warnOnLeave": true,
         "step": { "take": "revoke", "permission": "Permit.Revoke" },
         "success": { "en": "The permit was revoked.", "fa": "Permit ابطال شد." },
-        "fields": [{ "use": "permit-id" }, { "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "name": "reason", "maxLength": 1000 }]
       },
       "permit-suspend": {
         "title": { "en": "Suspend the permit", "fa": "تعلیق مجوز" },
@@ -834,7 +831,7 @@
         "warnOnLeave": true,
         "step": { "take": "suspend", "permission": "Permit.Suspend" },
         "success": { "en": "The permit was suspended.", "fa": "Permit معلق شد." },
-        "fields": [{ "use": "permit-id" }, { "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "name": "reason", "maxLength": 1000 }]
       }
     },
     "detail": {

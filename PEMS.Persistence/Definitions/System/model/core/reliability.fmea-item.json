@@ -133,8 +133,8 @@
             }
           ]
         },
+        "record": "equipmentClassId",
         "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
           {
             "name": "fmeaAnalysisId",
             "kind": "select",

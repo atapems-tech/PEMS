@@ -163,10 +163,8 @@
             }
           ]
         },
-        "fields": [
-          { "field": "document", "name": "documentId", "required": true, "hidden": true },
-          { "name": "classificationId", "kind": "number", "required": true, "hidden": true }
-        ]
+        "record": "classificationId",
+        "fields": [{ "field": "document", "name": "documentId", "required": true, "hidden": true }]
       },
       "eng-intel-approve-classification": {
         "title": { "en": "Approve and apply the classification", "fa": "تأیید و اعمال طبقه‌بندی" },
@@ -281,9 +279,9 @@
             }
           ]
         },
+        "record": "classificationId",
         "fields": [
           { "field": "document", "name": "documentId", "required": true, "hidden": true },
-          { "name": "classificationId", "kind": "number", "required": true, "hidden": true },
           { "name": "applyDiscipline", "kind": "checkbox", "label": { "en": "Apply the discipline", "fa": "اعمال دیسیپلین" } },
           { "name": "applyVendor", "kind": "checkbox", "label": { "en": "Apply the vendor", "fa": "اعمال فروشنده" } },
           { "name": "applyMR", "kind": "checkbox", "label": { "en": "Apply the related MR", "fa": "اعمال MR مرتبط" } },

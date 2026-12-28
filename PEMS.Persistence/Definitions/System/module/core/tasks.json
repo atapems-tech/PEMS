@@ -47,8 +47,7 @@
       ],
       "person": { "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
-      "task-id": { "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "name": "id", "required": true },
-      "space-id": { "field": "work-space", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "optionsFrom": null }
+      "task-ids": { "name": "ids", "required": true, "hidden": true }
     },
     "contents": {
       "models": [

@@ -34,8 +34,7 @@
         "where": { "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
         "everyRow": true
       },
-      "space-key": { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
-      "task-ids": { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 }
+      "space-key": { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null }
     },
     "menu": { "in": "sec.projctrl", "order": 15, "key": "proj.taskmanager", "page": "task-manager", "title": { "en": "Task Manager", "fa": "مدیریت وظایف" }, "icon": "bi-kanban" },
     "storage": {
@@ -449,8 +448,8 @@
           "handler": "record.update",
           "map": ["name", "nameFa", "description", "ownerDepartmentId", "isActive"]
         },
+        "record": "id",
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "required": true },
           {
             "field": "key",
             "readOnly": true,
@@ -469,7 +468,7 @@
         "submitLabel": { "en": "Archive the selected tasks", "fa": "بایگانی وظایف انتخاب‌شده" },
         "save": { "use": "tasks.several-tasks-changed", "with": { "change": "archive", "action": "tm-archive", "input": "archived" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
-          { "use": "task-ids" },
+          { "use": "tasks.task-ids" },
           { "use": "space-key" },
           { "name": "value", "label": { "en": "Archive (true) or restore (false)", "fa": "بایگانی (true) یا بازگردانی (false)" }, "default": "true" }
         ]
@@ -483,7 +482,7 @@
           "redirect": "/p/task-backlog?key={key}"
         },
         "fields": [
-          { "use": "task-ids" },
+          { "use": "tasks.task-ids" },
           { "use": "space-key" },
           {
             "name": "value",
@@ -499,7 +498,7 @@
         "submitLabel": { "en": "Move the selected tasks to a sprint", "fa": "انتقال وظایف انتخاب‌شده به اسپرینت" },
         "save": { "use": "tasks.several-tasks-changed", "with": { "change": "sprint", "action": "tm-set-sprint", "input": "sprintId" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
-          { "use": "task-ids" },
+          { "use": "tasks.task-ids" },
           { "use": "space-key" },
           {
             "name": "value",
@@ -516,7 +515,7 @@
         "submitLabel": { "en": "Change the status of the selected tasks", "fa": "تغییر وضعیت وظایف انتخاب‌شده" },
         "save": { "use": "tasks.several-tasks-changed", "with": { "change": "status", "action": "tm-bulk-move", "input": "status" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
-          { "use": "task-ids" },
+          { "use": "tasks.task-ids" },
           { "use": "space-key" },
           {
             "name": "value",
@@ -538,8 +537,8 @@
           "redirectBack": true,
           "steps": [{ "handler": "rank.set-scope", "recordType": "tasks.item", "id": "field:id", "field": "rank", "scope": "sprint", "values": { "sprint": "field:sprintId" } }]
         },
+        "record": "id",
         "fields": [
-          { "use": "tasks.task-id" },
           { "use": "space-key" },
           {
             "name": "sprintId",

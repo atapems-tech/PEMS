@@ -73,8 +73,8 @@
             "where": { "equipment-class": "param:equipmentClassId" }
           }
         },
+        "record": "equipmentClassId",
         "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
           { "field": "functional-requirement", "optionsFrom": "rcm-functional-requirement-options", "optionsArgs": { "equipmentClassId": "equipmentClassId" } },
           "code",
           "title",

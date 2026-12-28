@@ -40,7 +40,6 @@
         { "slug": "major", "value": "4", "title": { "fa": "۴ - عمده", "en": "4 - Major" } },
         { "slug": "severe", "value": "5", "title": { "fa": "۵ - شدید", "en": "5 - Severe" } }
       ],
-      "chosen-assessment": [{ "name": "id", "kind": "number", "label": { "en": "Assessment id", "fa": "شناسه‌ی ارزیابی" }, "required": true }],
       "the-assessment": { "as": "a", "handler": "record.read", "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." } }
     },
     "menu": {
@@ -279,8 +278,8 @@
           ]
         },
         "columns": 1,
+        "record": "id",
         "fields": [
-          { "use": "chosen-assessment" },
           {
             "name": "sourceType",
             "kind": "select",
@@ -400,7 +399,8 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "use": "chosen-assessment" }]
+        "record": "id",
+        "fields": []
       },
       "criticality-assessment-reject": {
         "title": { "en": "Reject to draft", "fa": "بازگشت به پیش‌نویس" },
@@ -419,7 +419,7 @@
           ]
         },
         "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." },
-        "fields": [{ "use": "chosen-assessment" }]
+        "fields": []
       },
       "criticality-assessment-set-scores": {
         "title": { "en": "Set dimension scores", "fa": "ثبت امتیازها" },
@@ -472,8 +472,8 @@
           ]
         },
         "columns": 1,
+        "record": "id",
         "fields": [
-          { "use": "chosen-assessment" },
           { "field": "safety-score", "label": { "en": "Safety (1 negligible to 5 severe)", "fa": "ایمنی (۱ ناچیز تا ۵ شدید)" } },
           { "field": "production-score", "label": { "en": "Production / availability", "fa": "تولید / دسترس‌پذیری" } },
           { "field": "environment-score", "label": { "en": "Environment", "fa": "محیط‌زیست" } },
@@ -544,7 +544,7 @@
             }
           ]
         },
-        "fields": [{ "use": "chosen-assessment" }]
+        "fields": []
       }
     },
     "detail": {

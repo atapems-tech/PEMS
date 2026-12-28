@@ -60,8 +60,8 @@
             }
           ]
         },
+        "record": "equipment-class",
         "fields": [
-          { "field": "equipment-class", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "optionsFrom": null },
           "code",
           "title",
           { "field": "required-function", "kind": "text", "maxLength": 500, "span": null },

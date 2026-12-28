@@ -168,12 +168,8 @@
         "submitLabel": { "en": "Add", "fa": "افزودن" },
         "actionKey": "task-add-meeting-item",
         "columns": 1,
-        "fields": [
-          { "name": "relatedId", "kind": "number", "label": { "en": "Meeting id", "fa": "شناسه‌ی جلسه" }, "required": true },
-          "title",
-          { "name": "assignedToEmployeeId", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" } },
-          { "name": "dueDate", "kind": "date" }
-        ]
+        "record": "relatedId",
+        "fields": ["title", { "name": "assignedToEmployeeId", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" } }, { "name": "dueDate", "kind": "date" }]
       },
       "meeting-mark-attended": {
         "title": { "en": "Mark attendance", "fa": "ثبت حضور" },
@@ -184,10 +180,8 @@
           "recordType": "tasks.attendee",
           "map": ["attended"]
         },
-        "fields": [
-          { "name": "meetingId", "label": { "en": "Meeting id", "fa": "شناسه‌ی جلسه" }, "kind": "number", "required": true },
-          { "name": "attended", "label": { "en": "Attended", "fa": "حاضر" }, "kind": "checkbox" }
-        ],
+        "record": "meetingId",
+        "fields": [{ "name": "attended", "label": { "en": "Attended", "fa": "حاضر" }, "kind": "checkbox" }],
         "columns": 1
       },
       "meeting-update-minutes": {
@@ -200,11 +194,8 @@
           "required": ["minutes-notes", "status"]
         },
         "columns": 1,
-        "fields": [
-          { "name": "meetingId", "kind": "number", "label": { "en": "Meeting id", "fa": "شناسه‌ی جلسه" }, "required": true },
-          { "field": "status", "required": true, "maxLength": null },
-          { "field": "minutes-notes", "kind": "text", "required": true, "maxLength": 8000, "span": null }
-        ]
+        "record": "meetingId",
+        "fields": [{ "field": "status", "required": true, "maxLength": null }, { "field": "minutes-notes", "kind": "text", "required": true, "maxLength": 8000, "span": null }]
       }
     },
     "detail": {

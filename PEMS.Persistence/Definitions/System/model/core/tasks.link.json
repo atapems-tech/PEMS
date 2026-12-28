@@ -100,8 +100,8 @@
             }
           ]
         },
+        "record": "id",
         "fields": [
-          { "use": "tasks.task-id" },
           { "field": "link-type", "maxLength": null },
           { "name": "target", "label": { "en": "Target (key or #id)", "fa": "مقصد (کلید یا #شناسه)" }, "kind": "text", "maxLength": 30, "optionsFrom": null }
         ]
@@ -116,7 +116,8 @@
           "redirectBack": true,
           "steps": [{ "handler": "record.delete", "id": "field:linkId", "gate": "remove" }]
         },
-        "fields": [{ "use": "tasks.task-id" }, { "name": "linkId", "kind": "number", "label": { "en": "Link id", "fa": "شناسه پیوند" }, "required": true }]
+        "record": ["id", "linkId"],
+        "fields": []
       }
     }
   }

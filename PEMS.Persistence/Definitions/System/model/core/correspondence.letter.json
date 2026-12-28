@@ -402,7 +402,6 @@
         "userId": "user",
         "expr": "row.trashed == true or row.purged == true or row.archived == true"
       },
-      "letter-id": { "name": "letterId", "kind": "number", "required": true, "hidden": true },
       "sent-back-with-a-reason": {
         "openIn": "dialog",
         "step": { "id": "letterId", "comment": "reason" },
@@ -2501,8 +2500,8 @@
             }
           ]
         },
+        "record": "letterId",
         "fields": [
-          { "use": "letter-id" },
           {
             "name": "recipientType",
             "kind": "select",
@@ -2612,8 +2611,8 @@
             "order": "name"
           }
         },
+        "record": "letterId",
         "fields": [
-          { "use": "letter-id" },
           { "name": "tagId", "label": { "en": "Existing tag", "fa": "برچسب موجود" }, "kind": "select", "optionsFrom": "letter-tag-options-opts" },
           { "name": "newTagName", "label": { "en": "Or a new tag", "fa": "یا برچسب جدید" } },
           {
@@ -2674,11 +2673,8 @@
             }
           ]
         },
-        "fields": [
-          { "use": "letter-id" },
-          { "name": "referralId", "kind": "number", "label": { "en": "Referral", "fa": "ارجاع" }, "required": true, "hidden": true },
-          { "name": "responseNote", "kind": "textArea", "label": { "en": "Response note", "fa": "یادداشت پاسخ" } }
-        ]
+        "record": ["letterId", "referralId"],
+        "fields": [{ "name": "responseNote", "kind": "textArea", "label": { "en": "Response note", "fa": "یادداشت پاسخ" } }]
       },
       "letter-detach-tag": {
         "title": { "en": "Remove the tag", "fa": "حذف برچسب" },
@@ -2701,7 +2697,8 @@
             { "as": "off", "handler": "record.delete", "when": "steps.link.found == 'true'", "recordType": "correspondence.letter-tag", "id": "step:link.id" }
           ]
         },
-        "fields": [{ "use": "letter-id" }, { "name": "tagId", "label": { "en": "Tag", "fa": "برچسب" }, "kind": "number", "required": true, "hidden": true }]
+        "record": ["letterId", "tagId"],
+        "fields": []
       },
       "letter-reassign-approver": {
         "title": { "en": "Reassign the approver", "fa": "تغییر تأییدکننده" },
@@ -2775,8 +2772,8 @@
             "firstWithPermission": "Correspondence.Approve"
           }
         },
+        "record": "letterId",
         "fields": [
-          { "use": "letter-id" },
           { "name": "stepOrder", "kind": "number", "label": { "en": "Step", "fa": "مرحله" }, "required": true, "hidden": true },
           {
             "name": "newApproverUserId",
@@ -2849,8 +2846,8 @@
             }
           ]
         },
+        "record": "letterId",
         "fields": [
-          { "use": "letter-id" },
           { "field": "response-required", "label": { "en": "A response is required", "fa": "نیاز به پاسخ" }, "kind": "switch" },
           { "field": "response-due-date", "kind": "date" }
         ]
@@ -2882,10 +2879,8 @@
             }
           ]
         },
-        "fields": [
-          { "use": "letter-id" },
-          { "name": "signedByName", "label": { "en": "Type your full name to sign", "fa": "نام کامل خود را برای امضا بنویسید" }, "required": true }
-        ]
+        "record": "letterId",
+        "fields": [{ "name": "signedByName", "label": { "en": "Type your full name to sign", "fa": "نام کامل خود را برای امضا بنویسید" }, "required": true }]
       },
       "letter-upload-attachment": {
         "title": { "en": "Upload an attachment", "fa": "بارگذاری پیوست" },
@@ -2917,7 +2912,8 @@
             }
           ]
         },
-        "fields": [{ "use": "letter-id" }, { "name": "file", "kind": "file", "required": true }]
+        "record": "letterId",
+        "fields": [{ "name": "file", "kind": "file", "required": true }]
       },
       "letter-refer": {
         "title": { "en": "Refer the letter", "fa": "ارجاع نامه" },
@@ -2949,8 +2945,8 @@
             }
           ]
         },
+        "record": "letterId",
         "fields": [
-          { "use": "letter-id" },
           { "name": "referredToEmployeeId", "kind": "select", "label": { "en": "To (employee)", "fa": "به (کارمند)" }, "searchSource": "Employee" },
           { "name": "referredToDepartmentId", "kind": "select", "label": { "en": "Or to a department", "fa": "یا به واحد" }, "optionsFrom": "letter-departments-opts" },
           { "name": "instructions", "kind": "textArea", "label": { "en": "Instructions", "fa": "دستورالعمل" }, "span": 2 },

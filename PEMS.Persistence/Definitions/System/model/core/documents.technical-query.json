@@ -15,8 +15,7 @@
         { "name": "isOverdue", "expression": "row.status in ['Open', 'Reopened'] and row['required-response-date'] < now()" },
         { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
         { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
-      ],
-      "query-id": { "name": "technicalQueryId", "kind": "number", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "required": true }
+      ]
     },
     "menu": {
       "in": "sec.correspondence",
@@ -285,7 +284,8 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "use": "query-id" }]
+        "record": "technicalQueryId",
+        "fields": []
       },
       "technical-query-reopen": {
         "title": { "en": "Reopen", "fa": "بازگشایی" },
@@ -305,7 +305,8 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "use": "query-id" }, { "name": "reason", "required": true, "maxLength": 1000 }]
+        "record": "technicalQueryId",
+        "fields": [{ "name": "reason", "required": true, "maxLength": 1000 }]
       },
       "technical-query-respond": {
         "title": { "en": "Respond", "fa": "پاسخ" },
@@ -345,7 +346,8 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "use": "query-id" }, { "field": "response-text", "kind": "text", "required": true, "maxLength": 4000, "span": null }]
+        "record": "technicalQueryId",
+        "fields": [{ "field": "response-text", "kind": "text", "required": true, "maxLength": 4000, "span": null }]
       },
       "tq-upload-attachment": {
         "title": { "en": "Add an attachment", "fa": "افزودن پیوست" },
@@ -359,8 +361,8 @@
           "nameField": "fileName"
         },
         "columns": 1,
+        "record": "technicalQueryId",
         "fields": [
-          { "use": "query-id" },
           { "name": "file", "kind": "file", "required": true },
           { "name": "fileName", "label": { "en": "File name (with extension)", "fa": "نام فایل (با پسوند)" }, "maxLength": 200 }
         ]

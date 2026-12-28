@@ -88,8 +88,8 @@
             }
           ]
         },
+        "record": "work-space",
         "fields": [
-          { "use": "tasks.space-id" },
           {
             "field": "employee",
             "optionsSource": {
@@ -118,12 +118,8 @@
           "redirect": "/p/task-admin-space?id={workSpaceId}",
           "steps": [{ "as": "member", "handler": "record.update", "id": "field:memberId", "writes": ["role", "is-active"] }]
         },
-        "fields": [
-          { "use": "tasks.space-id" },
-          { "name": "memberId", "kind": "number", "label": { "en": "Member id", "fa": "شناسه عضو" }, "required": true },
-          { "field": "role", "maxLength": null },
-          { "name": "isActive", "kind": "checkbox" }
-        ]
+        "record": ["work-space", "memberId"],
+        "fields": [{ "field": "role", "maxLength": null }, { "name": "isActive", "kind": "checkbox" }]
       }
     }
   }
