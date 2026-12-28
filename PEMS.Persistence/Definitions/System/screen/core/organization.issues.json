@@ -99,7 +99,7 @@
               "columns": [
                 { "key": "module" },
                 { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 160 },
-                { "key": "requesterName", "header": { "en": "Requester", "fa": "درخواست‌دهنده" }, "width": 220 },
+                { "field": "requesterName", "width": 220 },
                 { "key": "reason", "width": 360 },
                 { "key": "submittedDate", "header": { "en": "Submitted", "fa": "ارسال" }, "width": 150, "type": "datetime" }
               ]

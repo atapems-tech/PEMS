@@ -626,22 +626,9 @@
           "template": {
             "order": ["department", "position-code", "title", "parent-position", "holder-code", "holder-primary", "holder-type", "holder-from", "holder-to"],
             "references": [
-              { "name": "Ref-Departments", "source": "organization-import-departments", "columns": [{ "field": "name", "header": "Department" }] },
-              {
-                "name": "Ref-Employees",
-                "source": "employees-grid-base",
-                "columns": [
-                  { "field": "personnelCode", "header": "EmployeePersonnelCode" },
-                  { "field": "firstName", "header": "FirstName" },
-                  { "field": "lastName", "header": "LastName" },
-                  { "field": "isActive", "header": "Active" }
-                ]
-              },
-              {
-                "name": "Ref-Positions",
-                "source": "organization-positions-base",
-                "columns": [{ "field": "positionCode", "header": "PositionCode" }, { "field": "title", "header": "PositionTitle" }, { "field": "isActive", "header": "Active" }]
-              }
+              { "name": "Ref-Departments", "source": "organization-import-departments", "columns": ["name"] },
+              { "name": "Ref-Employees", "source": "employees-grid-base", "columns": ["personnelCode", "firstName", "lastName", "isActive"] },
+              { "name": "Ref-Positions", "source": "organization-positions-base", "columns": ["positionCode", "title", "isActive"] }
             ]
           },
           "previewTitle": "{position-code}",

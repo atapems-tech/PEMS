@@ -46,9 +46,9 @@
         "id": "workflow",
         "idField": "instanceId",
         "columns": [
-          { "key": "stage", "header": { "en": "Current stage", "fa": "مرحله‌ی جاری" }, "width": 240, "sortable": false, "filterable": false },
-          { "key": "waitingFor", "header": { "en": "Waiting for", "fa": "در انتظار" }, "width": 260, "sortable": false, "filterable": false },
-          { "key": "workflow", "header": { "en": "Workflow", "fa": "گردش‌کار" }, "width": 240, "sortable": false, "filterable": false },
+          { "field": "stage", "width": 240, "sortable": false, "filterable": false },
+          { "field": "waitingFor", "width": 260, "sortable": false, "filterable": false },
+          { "field": "workflow", "width": 240, "sortable": false, "filterable": false },
           { "field": "version", "width": 90, "sortable": false, "filterable": false }
         ]
       },

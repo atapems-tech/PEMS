@@ -31,7 +31,7 @@
       "toggle": {
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "save": { "redirect": "/p/maintenance-master-data", "handler": "record.toggle", "parameters": { "permission": "MaintenanceMasterData.Edit" } },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
+        "fields": [{ "field": "id", "required": true }],
         "columns": 1
       },
       "trigger-types": [
