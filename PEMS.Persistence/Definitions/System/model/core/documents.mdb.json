@@ -318,7 +318,7 @@
         "fields": [
           { "field": "project-id", "name": "projectId", "optionsFrom": "report-projects" },
           { "field": "equipment-id", "name": "equipmentId", "optionsFrom": "mdb-equipment-options", "searched": true },
-          { "name": "vendorId", "label": { "en": "Vendor", "fa": "وندور" }, "kind": "select", "required": true, "optionsFrom": "mdb-vendor-options", "searched": true },
+          { "name": "vendorId", "kind": "select", "required": true, "optionsFrom": "mdb-vendor-options", "searched": true },
           {
             "name": "poId",
             "kind": "select",

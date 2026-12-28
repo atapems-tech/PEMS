@@ -123,7 +123,7 @@
             {
               "id": "filters",
               "filters": [
-                { "name": "queryType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "source": "/d/documents.technical-query.query-type.options" },
+                { "name": "queryType", "kind": "select", "source": "/d/documents.technical-query.query-type.options" },
                 { "name": "status", "kind": "select", "source": "/d/documents.technical-query.status.options" },
                 { "name": "projectId", "kind": "select", "options": [], "valueField": "projectId", "source": "/d/tq-projects-filter", "labelField": "projectName" }
               ],
@@ -345,10 +345,7 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "use": "query-id" },
-          { "field": "response-text", "label": { "en": "Response", "fa": "متن پاسخ" }, "kind": "text", "required": true, "maxLength": 4000, "span": null }
-        ]
+        "fields": [{ "use": "query-id" }, { "field": "response-text", "kind": "text", "required": true, "maxLength": 4000, "span": null }]
       },
       "tq-upload-attachment": {
         "title": { "en": "Add an attachment", "fa": "افزودن پیوست" },
@@ -380,8 +377,8 @@
               "record": "/d/tq-head",
               "inputId": "tq-record",
               "fields": [
-                { "key": "queryNumber", "label": { "en": "Number", "fa": "شماره" } },
-                { "key": "queryType", "label": { "en": "Type", "fa": "نوع" } },
+                "queryNumber",
+                "queryType",
                 "statusText",
                 { "key": "workflowStage", "label": { "en": "Workflow stage", "fa": "مرحله‌ی گردش کار" } },
                 { "key": "subject", "wide": true },

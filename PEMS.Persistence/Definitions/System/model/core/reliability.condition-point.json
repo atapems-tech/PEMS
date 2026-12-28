@@ -300,7 +300,7 @@
           { "field": "unit", "maxLength": 30 },
           { "field": "alarm-low" },
           { "field": "alarm-high" },
-          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 1000, "span": null }
+          { "field": "description", "kind": "textArea", "maxLength": 1000, "span": null }
         ]
       },
       "reliability-cm-reading-record": {
@@ -628,7 +628,7 @@
         "columns": 1,
         "fields": [
           { "name": "conditionReadingId", "kind": "number", "label": { "en": "Condition reading id", "fa": "شناسه‌ی قرائت" }, "required": true },
-          { "field": "description", "label": { "en": "Description", "fa": "توضیح" }, "kind": "text", "maxLength": 2000, "required": true, "span": null },
+          { "field": "description", "kind": "text", "maxLength": 2000, "required": true, "span": null },
           { "name": "recommendedAction", "label": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "maxLength": 2000 },
           { "name": "failureModeId", "kind": "select", "optionsFrom": "finding-failure-modes", "searched": true },
           { "name": "failureCauseId", "kind": "select", "optionsFrom": "finding-failure-causes" }

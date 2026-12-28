@@ -84,7 +84,7 @@
         { "key": "status", "width": 130 },
         { "key": "overdue", "width": 90, "type": "bool" },
         { "key": "related", "width": 140, "header": { "en": "Related", "fa": "مرتبط" } },
-        { "key": "completionNote", "width": 200, "header": { "en": "Completion Note", "fa": "یادداشت تکمیل" } }
+        { "key": "completionNote", "width": 200 }
       ],
       "personal-tasks-buttons": [
         { "key": "open", "url": "/p/task-details?id={id}" },
@@ -497,7 +497,7 @@
           { "key": "status", "width": 120 },
           { "key": "priority", "width": 100 },
           { "key": "assignee", "width": 160 },
-          { "key": "dueDate", "header": { "en": "Due date", "fa": "مهلت" } },
+          "dueDate",
           { "key": "overdue", "width": 90, "type": "bool" },
           { "key": "points", "header": { "en": "Points", "fa": "امتیاز" }, "width": 80 },
           { "key": "archived", "width": 90, "type": "bool", "header": { "en": "Archived", "fa": "بایگانی‌شده" } }
@@ -803,7 +803,7 @@
           { "key": "status", "width": 120 },
           { "key": "priority", "width": 100 },
           { "key": "assignee", "width": 160 },
-          { "key": "dueDate", "header": { "en": "Due date", "fa": "مهلت" } },
+          "dueDate",
           { "key": "points", "header": { "en": "Points", "fa": "امتیاز" }, "width": 80 }
         ],
         "width": 110,
@@ -872,7 +872,7 @@
           { "key": "status", "width": 120 },
           { "key": "priority", "width": 100 },
           { "key": "assignee", "width": 160 },
-          { "key": "dueDate", "type": "date", "header": { "en": "Due date", "fa": "مهلت" } },
+          { "key": "dueDate", "type": "date", "header": { "en": "Due date", "fa": "سررسید" } },
           { "key": "overdue", "width": 90, "type": "bool" },
           { "key": "points", "width": 80, "type": "number", "header": { "en": "Points", "fa": "امتیاز" } },
           { "key": "sprint", "width": 160 },
@@ -919,7 +919,7 @@
             ],
             "required": true
           },
-          { "field": "completion-note", "kind": "textarea", "label": { "en": "Completion note", "fa": "یادداشت پایان" }, "span": 2 }
+          { "field": "completion-note", "kind": "textarea", "span": 2 }
         ]
       },
       "tm-create-item": {
@@ -961,12 +961,12 @@
             "optionsFrom": null
           },
           { "field": "priority", "default": "Normal", "maxLength": null },
-          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "maxLength": 8000 },
+          { "field": "description", "maxLength": 8000 },
           { "field": "assigned-to", "name": "assigneeEmployeeId", "optionsFrom": "tm-assignee-options-opts", "optionsArgs": { "id": "workSpaceId" } },
           { "field": "sprint", "optionsFrom": "tm-sprint-options-opts", "optionsArgs": { "id": "workSpaceId" } },
           { "field": "start-date" },
           { "field": "due-date" },
-          { "field": "story-points", "label": { "en": "Story points", "fa": "امتیاز" }, "step": "0.5" }
+          { "field": "story-points", "step": "0.5" }
         ]
       },
       "tm-transition-item": {
@@ -1198,10 +1198,10 @@
           { "use": "row-version" },
           { "field": "parent", "label": { "en": "Parent id", "fa": "شناسه والد" }, "kind": "number", "optionsFrom": null },
           { "field": "title", "span": 2 },
-          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "maxLength": 8000 },
+          { "field": "description", "maxLength": 8000 },
           { "field": "type", "optionsFrom": "tm-item-type-options-opts", "optionsArgs": { "id": "id" } },
           { "field": "priority", "maxLength": null },
-          { "field": "story-points", "label": { "en": "Story points", "fa": "امتیاز" }, "step": "0.5" },
+          { "field": "story-points", "step": "0.5" },
           { "field": "start-date" },
           { "field": "due-date" }
         ]
@@ -1238,8 +1238,8 @@
                 { "key": "completed", "label": { "en": "Completed", "fa": "تکمیل" }, "type": "date" },
                 { "key": "related", "label": { "en": "Related", "fa": "مرتبط" } },
                 { "key": "watchers", "label": { "en": "Watchers", "fa": "ناظران" }, "wide": true },
-                { "key": "completionNote", "label": { "en": "Completion note", "fa": "یادداشت پایان" }, "wide": true },
-                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" } }
+                { "key": "completionNote", "wide": true },
+                "description"
               ]
             },
             { "id": "tools", "component": "def:task-head", "inputs": { "asked": "?f.id={{params.id|url}}" } },

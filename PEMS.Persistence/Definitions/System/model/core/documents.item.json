@@ -3069,8 +3069,8 @@
           { "field": "document-type", "kind": "text", "optionsFrom": null, "maxLength": null },
           { "field": "project", "optionsFrom": "report-projects", "required": null },
           { "field": "discipline", "name": "disciplineCode", "optionsFrom": "intake-disciplines" },
-          { "field": "area", "label": { "en": "Area", "fa": "منطقه" }, "maxLength": null },
-          { "field": "revision-no", "label": { "en": "Revision", "fa": "بازنگری" }, "maxLength": null },
+          { "field": "area", "maxLength": null },
+          { "field": "revision-no", "maxLength": null },
           "issuePurpose",
           "vendorName"
         ]
@@ -3387,7 +3387,7 @@
                 { "key": "waiting", "label": { "en": "Responsible / Waiting", "fa": "مسئول / در انتظار" } },
                 { "key": "idcAwaited", "label": { "fa": "دیسیپلین‌های در انتظار پاسخ (IDC)", "en": "Disciplines still to answer (IDC)" } },
                 "frozen",
-                { "key": "onHold", "label": { "en": "On hold", "fa": "در تعلیق" }, "type": "bool" },
+                { "key": "onHold", "type": "bool" },
                 { "key": "commentStatus", "label": { "en": "Comments", "fa": "وضعیت نظرات" } }
               ],
               "hero": {
@@ -4563,7 +4563,7 @@
           { "field": "projectName", "header": { "en": "Project", "fa": "پروژه" } },
           { "field": "revision", "header": { "en": "Revision", "fa": "رویژن" } },
           { "field": "statusText", "header": { "en": "Status", "fa": "وضعیت" } },
-          { "field": "commentStatus", "header": { "en": "Comment Status", "fa": "وضعیت نظر" } },
+          { "field": "commentStatus", "header": { "en": "Comment status", "fa": "وضعیت نظر" } },
           { "field": "frozenText", "header": { "en": "Frozen", "fa": "منجمد" } },
           { "field": "delayDays", "header": { "en": "Delay (days)", "fa": "تأخیر (روز)" } },
           { "field": "created", "header": { "en": "Created", "fa": "تاریخ ایجاد" }, "format": "yyyy-MM-dd" }

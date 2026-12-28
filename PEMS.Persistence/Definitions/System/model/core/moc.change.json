@@ -352,7 +352,7 @@
             }
           ]
         },
-        "more": { "fields": [{ "field": "implementation-plan", "label": { "en": "Implementation", "fa": "شرح اجرا" }, "kind": "text", "required": true, "span": null }] }
+        "more": { "fields": [{ "field": "implementation-plan", "kind": "text", "required": true, "span": null }] }
       },
       "moc-reject": {
         "title": { "en": "Reject", "fa": "رد" },
@@ -436,7 +436,7 @@
           { "field": "related-document", "kind": "number", "label": { "en": "Related document id", "fa": "شناسه‌ی سند مرتبط" } },
           { "field": "related-equipment", "kind": "number", "label": { "en": "Related equipment id", "fa": "شناسه‌ی تجهیز مرتبط" } },
           { "field": "temporary-expiry-date", "label": { "en": "Temporary expiry date", "fa": "تاریخ پایان موقت" } },
-          { "field": "training-required", "label": { "en": "Training required", "fa": "نیازمند آموزش" }, "required": null }
+          { "field": "training-required", "required": null }
         ]
       }
     },

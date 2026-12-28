@@ -72,7 +72,7 @@
           { "key": "title", "width": 280 },
           { "key": "dvdVolume", "width": 100, "type": "number", "header": { "en": "DVD volume", "fa": "حجم DVD" } },
           { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
-          { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
+          { "key": "notes", "width": 240 }
         ],
         "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger", "method": "post" }],
         "buttonsWidth": 120,

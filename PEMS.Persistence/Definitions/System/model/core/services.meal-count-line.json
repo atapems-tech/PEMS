@@ -39,7 +39,7 @@
           "fields": { "count": null }
         },
         "fields": [
-          { "name": "count", "label": { "fa": "آمار روزانه‌ی غذا", "en": "Daily meal count" }, "kind": "number", "hidden": true, "optionsFrom": null },
+          { "name": "count", "kind": "number", "hidden": true, "optionsFrom": null },
           "unit",
           "headcount",
           "site-breakfast",

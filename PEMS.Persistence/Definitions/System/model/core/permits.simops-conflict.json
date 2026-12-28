@@ -227,10 +227,7 @@
         "success": { "en": "The conflict was resolved.", "fa": "تعارض رفع شد." },
         "stepUp": { "resource": "Simops", "action": "Resolve" },
         "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "permitId", "case": "literal:resolve" } }] },
-        "fields": [
-          { "use": "chosen-conflict" },
-          { "field": "resolution-notes", "label": { "en": "Resolution notes", "fa": "شرح رفع" }, "kind": "textArea", "maxLength": 2000, "required": true, "span": null }
-        ]
+        "fields": [{ "use": "chosen-conflict" }, { "field": "resolution-notes", "kind": "textArea", "maxLength": 2000, "required": true, "span": null }]
       }
     },
     "sources": {

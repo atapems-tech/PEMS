@@ -152,7 +152,7 @@
           { "key": "due", "width": 220 },
           { "key": "ftp", "width": 110, "header": { "en": "Ftp", "fa": "FTP" } },
           { "key": "commentSheetNo", "header": { "en": "Comment Sheet No", "fa": "شماره برگه نظر" } },
-          { "key": "commentDate", "type": "date", "header": { "en": "Comment Date", "fa": "تاریخ نظر" } },
+          { "key": "commentDate", "type": "date" },
           { "key": "category", "width": 90, "header": null },
           { "key": "resubmission", "width": 110, "type": "bool", "header": { "en": "Resubmission", "fa": "ارسال مجدد" } }
         ],
@@ -184,14 +184,14 @@
             "url": "/Files/Download/{raw.commentSheetFile}",
             "icon": "bi-file-earmark-text",
             "showWhen": "row.canCommentSheet == false",
-            "label": { "en": "Comment sheet file", "fa": "فایل برگه‌ی نظر" }
+            "label": { "en": "Comment sheet file", "fa": "فایل برگه نظر" }
           },
           {
             "key": "reply-sheet-file",
             "url": "/Files/Download/{raw.replySheetFile}",
             "icon": "bi-file-earmark-check",
             "showWhen": "row.canReplySheet == false",
-            "label": { "en": "Reply sheet file", "fa": "فایل برگه‌ی پاسخ" }
+            "label": { "en": "Reply sheet file", "fa": "فایل برگه پاسخ" }
           }
         ],
         "buttonsWidth": 160,

@@ -164,8 +164,8 @@
             "searched": true,
             "optionsArgs": { "equipmentClassId": "equipmentClassId" }
           },
-          { "field": "consequence-category", "label": { "en": "Consequence category", "fa": "دسته پیامد" }, "required": true, "maxLength": null },
-          { "field": "rationale", "label": { "en": "Rationale", "fa": "توجیه" }, "kind": "text", "maxLength": 1000, "span": null }
+          { "field": "consequence-category", "required": true, "maxLength": null },
+          { "field": "rationale", "kind": "text", "maxLength": 1000, "span": null }
         ]
       },
       "rcm-decision-approve": {

@@ -128,8 +128,8 @@
         "columns": [
           "delegateName",
           { "key": "delegatePosition", "width": 160, "header": { "en": "Position", "fa": "سمت" } },
-          { "key": "fromDate", "header": { "en": "From", "fa": "از" }, "width": 110 },
-          { "key": "toDate", "header": { "en": "To", "fa": "تا" }, "width": 110 },
+          { "key": "fromDate", "width": 110 },
+          { "key": "toDate", "width": 110 },
           "note",
           { "use": "in-effect" },
           {
@@ -179,8 +179,8 @@
         "settings": { "variant": "minimal", "height": 300, "density": "comfortable" },
         "columns": [
           { "key": "delegatorName", "header": { "en": "From colleague", "fa": "از همکار" } },
-          { "key": "fromDate", "header": { "en": "From", "fa": "از" }, "width": 110 },
-          { "key": "toDate", "header": { "en": "To", "fa": "تا" }, "width": 110 },
+          { "key": "fromDate", "width": 110 },
+          { "key": "toDate", "width": 110 },
           "note",
           { "use": "in-effect" }
         ],

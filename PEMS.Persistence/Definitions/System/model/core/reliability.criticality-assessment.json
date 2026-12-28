@@ -566,7 +566,7 @@
                 "preparedBy",
                 "reviewedBy",
                 "approvedBy",
-                { "key": "approvedAt", "label": { "en": "Approved at", "fa": "تاریخ تأیید" }, "type": "date" },
+                { "key": "approvedAt", "type": "date" },
                 { "key": "reasonForChange", "wide": true }
               ]
             },

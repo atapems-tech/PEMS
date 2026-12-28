@@ -117,7 +117,7 @@
           { "use": "tasks.space-id" },
           "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
-          { "field": "category", "label": { "en": "Category", "fa": "گروه" }, "maxLength": null }
+          { "field": "category", "maxLength": null }
         ]
       },
       "tm-edit-status": {
@@ -134,7 +134,7 @@
           { "name": "statusId", "label": { "en": "Status id", "fa": "شناسه وضعیت" }, "kind": "number", "required": true },
           "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
-          { "field": "category", "label": { "en": "Category", "fa": "گروه" }, "maxLength": null },
+          { "field": "category", "maxLength": null },
           { "field": "sort-order" },
           { "name": "isActive", "kind": "checkbox" }
         ]

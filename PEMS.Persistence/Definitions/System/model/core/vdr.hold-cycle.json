@@ -63,7 +63,7 @@
           "discipline",
           { "key": "released", "width": 130, "type": "datetime", "header": { "en": "Released", "fa": "آزادشده" } },
           { "key": "releasedBy", "header": { "en": "Released By", "fa": "آزادکننده" } },
-          { "key": "releaseReason", "width": 240, "header": { "en": "Release Reason", "fa": "دلیل آزادسازی" } }
+          { "key": "releaseReason", "width": 240 }
         ],
         "args": { "id": "holds", "title": null }
       }

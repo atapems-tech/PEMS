@@ -152,7 +152,7 @@
             "default": "true"
           },
           { "name": "markReadOnOpen", "kind": "switch", "label": { "en": "Mark as read when opened", "fa": "علامت‌گذاری خوانده‌شده هنگام باز کردن" }, "default": "true" },
-          { "field": "confirm-trash", "kind": "switch", "label": { "en": "Ask before moving to trash", "fa": "پرسش پیش از انتقال به سطل زباله" }, "default": "true" }
+          { "field": "confirm-trash", "kind": "switch", "default": "true" }
         ]
       }
     },

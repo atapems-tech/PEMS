@@ -92,7 +92,7 @@
           { "key": "reviewedByName", "header": { "en": "Reviewed by", "fa": "بازبین" } },
           { "key": "reviewedDate", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 120, "type": "date" },
           { "key": "reviewComment", "header": { "en": "Comment", "fa": "یادداشت" }, "width": 200 },
-          { "key": "generatedDate", "header": { "en": "Generated", "fa": "تولید" }, "width": 120, "type": "date" },
+          { "key": "generatedDate", "width": 120, "type": "date" },
           { "key": "provenance", "header": { "en": "Provenance", "fa": "منبع" }, "width": 200 }
         ],
         "width": 130,

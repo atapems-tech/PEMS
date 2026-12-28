@@ -217,8 +217,8 @@
         "title": { "en": "VDR document numbers", "fa": "شماره‌ی مدارک VDR" },
         "columns": [
           { "key": "search", "header": { "en": "Search (type document number, description or vendor)", "fa": "جستجو" }, "width": 340 },
-          { "key": "documentNumber", "header": { "en": "Document number", "fa": "شماره‌ی مدرک" }, "filterable": false, "sortable": false },
-          { "key": "documentDescription", "header": { "en": "Description", "fa": "شرح" }, "width": 300, "filterable": false, "sortable": false },
+          { "key": "documentNumber", "filterable": false, "sortable": false },
+          { "key": "documentDescription", "width": 300, "filterable": false, "sortable": false },
           { "key": "vendorName", "filterable": false, "sortable": false }
         ],
         "width": 200,
@@ -960,7 +960,7 @@
           { "name": "vendorCode", "label": { "en": "Vendor code (e.g. FSK)", "fa": "کد فروشنده" }, "maxLength": 20, "kind": null },
           { "name": "plantCode", "label": { "en": "Plant code (e.g. J)", "fa": "کد واحد" }, "maxLength": 20, "kind": null },
           { "name": "unitCode", "label": { "en": "Unit code (e.g. 85)", "fa": "کد یونیت" }, "maxLength": 20, "kind": null },
-          { "field": "material-code", "label": { "en": "Material code", "fa": "کد مواد" }, "maxLength": 20, "kind": null }
+          { "field": "material-code", "maxLength": 20, "kind": null }
         ]
       },
       "numbering-vdr-vendor": {
@@ -1015,7 +1015,7 @@
         "fields": [
           { "name": "jobNumber", "label": { "en": "Job number (e.g. 3863)", "fa": "شماره‌ی کار" }, "maxLength": 20, "kind": null },
           { "name": "unitCode", "label": { "en": "Unit code (e.g. 85)", "fa": "کد یونیت" }, "maxLength": 20, "kind": null },
-          { "field": "typology-code", "label": { "en": "Typology code", "fa": "کد تایپولوژی" }, "maxLength": 20, "kind": null }
+          { "field": "typology-code", "maxLength": 20, "kind": null }
         ]
       },
       "vdr-create": {
@@ -1066,7 +1066,7 @@
         "fields": [
           { "field": "sequence-no", "label": { "en": "Seq No", "fa": "ردیف" } },
           { "field": "project", "optionsFrom": "report-projects" },
-          { "field": "vendor", "label": { "en": "Vendor", "fa": "وندور" }, "optionsFrom": "mdb-vendor-options", "searched": true },
+          { "field": "vendor", "optionsFrom": "mdb-vendor-options", "searched": true },
           {
             "name": "disciplineCodeRaw",
             "label": { "en": "Discipline code", "fa": "کد دیسیپلین" },
@@ -1089,7 +1089,7 @@
           },
           {
             "name": "typologyCode",
-            "label": { "en": "Typology code", "fa": "کد تایپولوژی" },
+            "label": { "en": "Typology code", "fa": "کد تیپولوژی" },
             "placeholder": { "en": "e.g. GS, LG, IS ...", "fa": "مثلاً GS، LG، IS ..." },
             "helpText": { "en": "Appendix 3, vendor-format numbering", "fa": "پیوست ۳، شماره‌گذاری با قالب فروشنده" }
           },
@@ -1100,7 +1100,7 @@
             "placeholder": { "en": "Engineering / QC / Procurement ...", "fa": "مهندسی / کنترل کیفیت / تدارکات ..." }
           },
           { "field": "document-class", "label": { "en": "Class (1-3)", "fa": "کلاس (۱ تا ۳)" }, "min": 1, "max": 3 },
-          { "field": "planned-first-issue-date", "label": { "en": "Planned first issue", "fa": "تاریخ برنامه‌ریزی‌شده‌ی اولین صدور" }, "kind": "date" }
+          { "field": "planned-first-issue-date", "kind": "date" }
         ]
       },
       "vdr-deactivate": {
@@ -1386,9 +1386,9 @@
         },
         "fields": [
           { "use": "item-id" },
-          { "field": "document-description", "label": { "en": "Description", "fa": "شرح" }, "kind": "textArea", "span": 2, "maxLength": null },
+          { "field": "document-description", "kind": "textArea", "span": 2, "maxLength": null },
           { "field": "document-class", "label": { "en": "Class", "fa": "کلاس" }, "min": 1 },
-          { "field": "planned-first-issue-date", "label": { "en": "Planned first issue", "fa": "اولین صدور برنامه‌ریزی‌شده" }, "kind": "date" },
+          { "field": "planned-first-issue-date", "kind": "date" },
           { "name": "equipmentTag", "label": { "en": "Equipment tag", "fa": "تگ تجهیز" } },
           { "field": "discipline-code", "name": "disciplineCodeRaw", "maxLength": null },
           { "name": "vendorFormatDocumentNumber", "label": { "en": "Vendor format document no.", "fa": "شماره مدرک با قالب فروشنده" }, "span": 2 }

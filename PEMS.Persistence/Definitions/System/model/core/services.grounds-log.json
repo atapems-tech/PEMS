@@ -60,8 +60,8 @@
           { "key": "log-date", "width": 110 },
           { "key": "area", "width": 160 },
           "activity_label",
-          { "key": "quantity-done", "header": { "fa": "مقدار", "en": "Quantity done" } },
-          { "key": "workers", "header": { "fa": "کارگر", "en": "Workers" }, "width": 80 },
+          "quantity-done",
+          { "key": "workers", "width": 80 },
           { "key": "supervisor-check_label", "width": 120 }
         ],
         "page": {}

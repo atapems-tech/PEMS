@@ -224,7 +224,7 @@
                 "organizerName",
                 "projectName",
                 "agenda",
-                { "key": "minutesNotes", "label": { "en": "Minutes", "fa": "صورتجلسه" }, "wide": true }
+                { "key": "minutesNotes", "wide": true }
               ]
             },
             {
