@@ -27,15 +27,6 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
         "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
             + "form-action 'none'; base-uri 'none'; frame-ancestors 'self'";
 
-    private static readonly TranslatableText NoScreen = TranslatableText.Of(("en", "There is no screen to show here: no page, form or flow."),
-        ("fa", "صفحه، فرم یا گردش‌کاری برای نمایش نیست."));
-
-    private static readonly Dictionary<string, TranslatableText> Kinds = new(StringComparer.Ordinal)
-    {
-        ["page"] = TranslatableText.Of(("en", "Page"), ("fa", "صفحه")), ["form"] = TranslatableText.Of(("en", "Form"), ("fa", "فرم")),
-            ["workflow"] = TranslatableText.Of(("en", "Flow"), ("fa", "گردش‌کار")),
-    };
-
     /// <summary>The options of the toggles: language (fa, en), direction (rtl, ltr; the language decides when absent), theme (light, dark).</summary>
     public sealed record PreviewOptions(string Culture, string Dir, string Theme)
     {
@@ -83,9 +74,9 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
             ("set", set?.ToString(CultureInfo.InvariantCulture)) }
             .Where(q => !string.IsNullOrEmpty(q.Item2)).Select(q => $"{q.Item1}={Uri.EscapeDataString(q.Item2!)}"));
         if (Shown(screens, show, @ref) is not { } screen)
-            return Page(options, "/preview/definition?" + asked, @ref ?? "", new RenderedPage("", null, [NoScreen.Resolve(language)]));
+            return Page(options, "/preview/definition?" + asked, @ref ?? "", new RenderedPage("", null, [DefaultTexts.Text("preview.noScreen").Resolve(language)]));
         var rendered = await preview.RenderAsync(screen, RequestOf(screen.Kind, screen.Key, options, screen.AppKey), language, ct);
-        var links = screens.Select(s => new PreviewLink($"{Kinds[s.Kind].Resolve(language)}: {PageRenderer.TitleOf(s.TitleJson, language) ?? s.Key}",
+        var links = screens.Select(s => new PreviewLink($"{DefaultTexts.Text("preview." + s.Kind).Resolve(language)}: {PageRenderer.TitleOf(s.TitleJson, language) ?? s.Key}",
             $"/preview/definition?{asked}&show={Uri.EscapeDataString(s.Reference)}", s == screen)).ToList();
         return Page(options, $"/preview/definition?{asked}&show={Uri.EscapeDataString(screen.Reference)}",
             PageRenderer.TitleOf(screen.TitleJson, language) ?? screen.Key, rendered, links);

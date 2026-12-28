@@ -1,7 +1,6 @@
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Web.Services;
 
@@ -24,11 +23,11 @@ public sealed class PermissionMatrixPageService(IPermissionService permissions, 
 
     public async Task<MatrixSaveResult> SetRoleAsync(string roleName, string? cells)
     {
-        if (string.IsNullOrWhiteSpace(roleName)) return new MatrixSaveResult(false, T("نقش الزامی است.", "The role is required."));
+        if (string.IsNullOrWhiteSpace(roleName)) return new MatrixSaveResult(false, Say("permission.roleRequired"));
         var ticked = (cells ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(cell => cell.Replace('|', '.')).ToHashSet(StringComparer.Ordinal);
         // only the rights of the matrix are saved; another cell is ignored
         return await permissions.SetAsync(roleName.Trim(), await RightsAsync(), ticked) ? new MatrixSaveResult(true, null)
-            : new MatrixSaveResult(false, T("این نقش پیدا نشد.", "There is no such role."));
+            : new MatrixSaveResult(false, Say("permission.noSuchRole"));
     }
 }

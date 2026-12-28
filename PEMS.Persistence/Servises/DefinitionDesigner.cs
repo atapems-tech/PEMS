@@ -4,7 +4,6 @@ using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Validation;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -31,11 +30,11 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
     private Task<(bool Success, string? Error)> MoveAsync(string rowId, Func<int, int, int?> place, string actor)
     {
         if (Row(rowId) is not { } row) return Refuse(NotARow);
-        if (row.Index is not { } from) return Refuse(T("فقط ردیف‌های یک فهرست را می‌توان جابه‌جا کرد.", "Only rows of a list can be moved."));
+        if (row.Index is not { } from) return Refuse(Say("designer.onlyRowsListCanMoved"));
         return EditAsync(row.Reference, actor, "Designer: order of " + row.Pointer, root =>
         {
             if (JsonPointer.Resolve(root, row.Pointer) is not JsonArray list || from >= list.Count) return Gone;
-            if (place(from, list.Count - 1) is not { } to) return T("جایگاه بیرون از فهرست است.", "The position is outside the list.");
+            if (place(from, list.Count - 1) is not { } to) return Say("designer.positionOutsideList");
             var item = list[from];
             list.RemoveAt(from);
             list.Insert(to, item);
@@ -104,7 +103,7 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         => (rowId ?? "").Split('|', 3) is [var reference, var pointer, var name] && pointer.StartsWith('/')
             ? (reference, pointer, name, int.TryParse(name, NumberStyles.None, CultureInfo.InvariantCulture, out var index) ? index : null) : null;
 
-    private static string NotARow => T("این ردیف از فهرست‌های طراح نیست.", "The row is not one of a designer list.");
+    private static string NotARow => Say("designer.notADesignerRow");
 
     private static Task<(bool Success, string? Error)> Refuse(string error) => Task.FromResult((false, (string?)error));
 

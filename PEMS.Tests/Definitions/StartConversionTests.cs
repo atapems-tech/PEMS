@@ -283,6 +283,14 @@ public class StartConversionTests
         Assert.StartsWith("phaseAccess is gone", Assert.Single(lost), StringComparison.Ordinal);   // levels a customer changed are told: the gates of the product hold
     }
 
+    [Theory]
+    [InlineData("""{"module":{"slug":"core"},"menu":{"mine":1}}""", """{"module":{"slug":"core"},"menu":{"mine":1},"settings":{"userMenu":["theirs"]}}""")]
+    [InlineData("""{"module":{"slug":"core"},"settings":{"userMenu":["mine"]}}""", """{"module":{"slug":"core"},"settings":{"userMenu":["mine"]}}""")]
+    [InlineData("""{"module":{"slug":"desk"}}""", """{"module":{"slug":"desk"}}""")]
+    public void A_module_that_lacks_the_new_user_menu_gets_it_and_nothing_else(string stored, string read)
+        => Assert.Equal(read, MovedWord.Read(O(stored), MovedWordsStep.Words.Single(w => w.Key == "user-menu-of-the-module").Value,
+            O("""{"module":{"slug":"core"},"menu":{"theirs":1},"settings":{"userMenu":["theirs"]}}"""), []).ToJsonString());
+
     [Fact]
     public void Every_word_that_moved_reads_what_has_no_old_word_as_it_is()
         => Assert.Equal("""{"a":{"component":"tabs"}}""",
@@ -298,8 +306,9 @@ public class StartConversionTests
     {
         using var stream = typeof(MovedKeysStep).Assembly.GetManifestResourceStream("PEMS.Persistence.moved-keys.json")!;
         var moves = JsonNode.Parse(stream)!.AsObject().SelectMany(m => m.Value!.AsObject()).ToList();
-        Assert.All(moves, m => Assert.False(ShippedDefinitions.Exists("model", m.Key), m.Key));
-        Assert.All(moves.Where(m => m.Value is not null), m => Assert.True(ShippedDefinitions.Exists("model", (string)m.Value!), (string)m.Value!));
+        static bool Ships(string key) => ShippedDefinitions.ContainerExists("model", key) || ShippedDefinitions.ContainerExists("screen", key);
+        Assert.All(moves, m => Assert.False(Ships(m.Key), m.Key));
+        Assert.All(moves.Where(m => m.Value is not null), m => Assert.True(Ships((string)m.Value!), (string)m.Value!));
     }
 
     [Fact]

@@ -760,7 +760,7 @@
         },
         "parts": {
           "content": [
-            { "id": "filters", "filters": { "use": "filters" }, "inputId": "work-orders-filters", "settings": { "variant": "minimal" }, "resetUrl": "/p/work-orders" },
+            { "id": "filters", "filters": { "use": "filters" }, "inputId": "work-orders-filters", "resetUrl": "/p/work-orders" },
             { "id": "counts", "component": "def:work-order-counts" },
             {
               "id": "links",
@@ -1184,7 +1184,6 @@
               "id": "filters",
               "filters": { "use": "filters" },
               "inputId": "work-orders-mine-filters",
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/work-orders-mine"
             },
             { "id": "counts", "component": "def:work-orders-mine-counts" },

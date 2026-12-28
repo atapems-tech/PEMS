@@ -83,7 +83,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         var chosen = chosenAction?.ActionKey;
         var actionKey = chosen ?? form.ActionKey;
         if (string.IsNullOrEmpty(actionKey))
-            return await Show(key, loaded, posted, validation.Errors, [TranslatableText.Of(("en", "This form has no action."), ("fa", "این فرم کنشی ندارد."))]);
+            return await Show(key, loaded, posted, validation.Errors, [DefaultTexts.Text("form.noAction")]);
         var actionValues = FormEngine.ActionValues(form, validation.Values);   // a template picker only reopens the form
         var result = await actions.RunAsync(actionKey, ActionHostController.Invocation(Request, id is null ? actionValues
             : new Dictionary<string, string?>(actionValues) { ["id"] = id }, loaded.Context.Roles, loaded.Context.UserName), "core", ct);

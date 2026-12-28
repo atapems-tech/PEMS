@@ -10,7 +10,6 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.UI.Abstractions;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -21,19 +20,8 @@ public class RecoveryEventService : IRecoveryEventService
     public const string UsersUrl = "/p/users";
     public const string NotificationRelatedType = "SecurityEvent";
 
-    private static readonly Dictionary<string, TranslatableText> Labels = new(StringComparer.Ordinal)
-    {
-        [RecoveryMethods.SecondAdminReset] = TranslatableText.Of(("en", "reset by another administrator"), ("fa", "ریست توسط مدیر دیگر")),
-        [RecoveryMethods.RecoveryCode] = TranslatableText.Of(("en", "recovery code"), ("fa", "کد بازیابی")),
-        [RecoveryMethods.BreakGlass] = TranslatableText.Of(("en", "break-glass on the server"), ("fa", "دسترسی اضطراری روی سرور")),
-        [RecoveryMethods.VendorToken] = TranslatableText.Of(("en", "vendor token"), ("fa", "توکن فروشنده")),
-        [RecoveryMethods.AdminConsole] = TranslatableText.Of(("en", "edit of the user by an administrator"), ("fa", "ویرایش کاربر در پنل مدیریت")),
-        [RecoveryMethods.ForgotPassword] = TranslatableText.Of(("en", "request on the page of the forgotten password"),
-            ("fa", "درخواست از صفحه‌ی فراموشی گذرواژه")),
-    };
-
     /// <summary>The name of a method in both languages, for a notification; an unknown method is shown as it is.</summary>
-    public static TranslatableText Label(string method) => Labels.GetValueOrDefault(method) ?? TranslatableText.Literal(method);
+    public static TranslatableText Label(string method) => DefaultTexts.Find("recovery.method." + method) ?? TranslatableText.Literal(method);
 
     private readonly PEMSDbContext _ctx;
     private readonly UserManager<ApplicationUser> _users;
@@ -60,30 +48,28 @@ public class RecoveryEventService : IRecoveryEventService
         if (target == null)
         {
             await RecordFailureAsync(attempt, RecoveryFailureReasons.UnknownTarget, ct);
-            throw new InvalidOperationException(T("حسابی که باید بازیابی شود وجود ندارد.", "Recovery target account does not exist."));
+            throw new InvalidOperationException(Say("recovery.targetUnknown"));
         }
 
         if (!await _users.IsInRoleAsync(target, SystemRoles.SystemAdmin))
         {
             await RecordFailureAsync(attempt, RecoveryFailureReasons.TargetNotAdmin, ct);
-            throw new InvalidOperationException(T("حسابی که باید بازیابی شود حساب مدیر نیست.", "Recovery target is not an administrator account."));
+            throw new InvalidOperationException(Say("recovery.targetNotAdministrator"));
         }
 
         var revoke = await _users.UpdateSecurityStampAsync(target);
         if (!revoke.Succeeded)
         {
             await RecordFailureAsync(attempt with { TargetUserName = target.UserName }, RecoveryFailureReasons.SessionRevocationFailed, ct);
-            throw new InvalidOperationException(T("نشست‌های حساب بازیابی‌شده بسته نشد.", "Could not revoke the sessions of the recovered account."));
+            throw new InvalidOperationException(Say("recovery.sessionsNotRevoked"));
         }
 
         var ev = NewEvent(attempt with { TargetUserName = target.UserName }, RecoveryResults.Success, null);
         _ctx.SecurityEvents.Add(ev);
         await _ctx.SaveChangesAsync(ct);
 
-        string Method(string language) => Label(ev.Method).Resolve(CultureInfo.GetCultureInfo(language));
-        var notified = await NotifyAdminsAsync(ev, TranslatableText.Of(("en", "Recovery of an administrator account"), ("fa", "بازیابی حساب مدیر")),
-            TranslatableText.Of(("en", $"The administrator account \"{ev.TargetUserName}\" was recovered ({Method("en")}) and all its sessions were closed."),
-                ("fa", $"حساب مدیر «{ev.TargetUserName}» با روش «{Method("fa")}» بازیابی شد و همه‌ی نشست‌های آن بسته شد.")), SecurityEventsUrl, ct);
+        var notified = await NotifyAdminsAsync(ev, DefaultTexts.Text("recovery.accountTitle"),
+            DefaultTexts.Format("recovery.accountRecovered", ev.TargetUserName, Label(ev.Method)), SecurityEventsUrl, ct);
 
         _log.LogInformation(
             "SecurityEvent {EventType} {Result} method={Method} actor={Actor} target={Target} ip={Ip} id={EventId}",
@@ -119,9 +105,8 @@ public class RecoveryEventService : IRecoveryEventService
             RecoveryEventTypes.PasswordHelp);
         _ctx.SecurityEvents.Add(ev);
         await _ctx.SaveChangesAsync(ct);
-        return await NotifyAdminsAsync(ev, TranslatableText.Of(("en", "Help with a forgotten password"), ("fa", "درخواست کمک برای گذرواژه")),
-            TranslatableText.Of(("en", $"The user \"{user.UserName}\" forgot the password and asks for help."),
-                ("fa", $"کاربر «{user.UserName}» گذرواژه‌ی خود را فراموش کرده و کمک می‌خواهد.")), UsersUrl, ct);
+        return await NotifyAdminsAsync(ev, DefaultTexts.Text("recovery.helpTitle"),
+            DefaultTexts.Format("recovery.helpAsked", user.UserName), UsersUrl, ct);
     }
 
     private SecurityEvent NewEvent(RecoveryAttempt a, string result, string? reason, string type = RecoveryEventTypes.AdminRecovery) => new()

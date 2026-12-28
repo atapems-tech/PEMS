@@ -10,7 +10,7 @@ using PEMS.Domain.Entities.Definitions;
 namespace PEMS.Persistence.Definitions;
 
 /// <summary>
-/// Models and flows that have a new key (<c>core.vendor</c> is <c>supply.vendor</c>): one entry of <c>moved-keys.json</c>, a name and the old keys with the
+/// Models, flows and screens that have a new key (<c>core.vendor</c> is <c>supply.vendor</c>): one entry of <c>moved-keys.json</c>, a name and the old keys with the
 /// new ones; null for a model the product gives no more, which is only taken out of publication (its table and rows stay). The definitions keep their rows,
 /// versions and changes. Everything stored that names an old key names the new one after it: the customer's definitions, the own table and view of the model,
 /// the steps and history of its records, rights, grants, references, links. The way back is the same with the keys turned round

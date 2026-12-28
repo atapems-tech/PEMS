@@ -31,5 +31,8 @@
   },
   "one-version-table": {
     "admin.definition-version": null
+  },
+  "kpi-of-reliability": {
+    "core.kpi-executive": "reliability.kpi-executive"
   }
 }

@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PEMS.Application.Interfaces;
 using PEMS.Web.Security;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Web.Controllers;
 
@@ -49,7 +48,7 @@ public class WebAuthnController : Controller
         if (!_currentUser.UserId.HasValue) return Unauthorized();
 
         var optionsJson = await _webAuthnService.GetAssertionOptionsJsonAsync(_currentUser.UserId.Value);
-        if (optionsJson == null) return NotFound(new { error = T("هیچ Passkey ای برای این حساب ثبت نشده.", "No passkey is registered for this account.") });
+        if (optionsJson == null) return NotFound(new { error = Say("passkey.noneOfAccount") });
 
         return Content(optionsJson, "application/json");
     }

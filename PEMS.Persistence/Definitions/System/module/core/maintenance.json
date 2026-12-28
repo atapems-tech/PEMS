@@ -258,6 +258,273 @@
       }
     },
     "seed": {
+      "failure-mechanism": {
+        "title": { "en": "Failure mechanisms", "fa": "سازوکارهای خرابی" },
+        "payload": {
+          "list": "failure-mechanism",
+          "owner": "platform",
+          "table": { "entity": "FailureMechanism", "key": "Code" },
+          "columns": ["key", "name", "nameFa", "displayOrder"],
+          "rows": [
+            ["GENERAL_CORROSION", "General Corrosion", "خوردگی عمومی", 10],
+            ["LOCALIZED_CORROSION", "Localized Corrosion", "خوردگی موضعی", 20],
+            ["PITTING", "Pitting", "خوردگی حفره‌ای", 30],
+            ["EROSION", "Erosion", "فرسایش سایشی", 40],
+            ["EROSION_CORROSION", "Erosion-Corrosion", "خوردگی-فرسایشی", 50],
+            ["CAVITATION", "Cavitation", "کاویتاسیون", 60],
+            ["FATIGUE", "Mechanical Fatigue", "خستگی مکانیکی", 70],
+            ["THERMAL_FATIGUE", "Thermal Fatigue", "خستگی حرارتی", 80],
+            ["CREEP", "Creep", "خزش", 90],
+            ["BRITTLE_FRACTURE", "Brittle Fracture", "شکست ترد", 100],
+            ["STRESS_CORROSION_CRACKING", "Stress Corrosion Cracking", "ترک خوردگی تنشی", 110],
+            ["HYDROGEN_DAMAGE", "Hydrogen Damage", "آسیب هیدروژنی", 120],
+            ["WEAR", "Mechanical Wear", "سایش مکانیکی", 130],
+            ["FRETTING", "Fretting", "فرتینگ (سایش لرزشی)", 140],
+            ["OVERHEATING", "Overheating Damage", "آسیب ناشی از حرارت بیش‌ازحد", 150],
+            ["ELECTRICAL_BREAKDOWN", "Electrical Breakdown", "شکست عایقی/الکتریکی", 160]
+          ]
+        }
+      },
+      "maintenance-type": {
+        "title": { "en": "Maintenance types", "fa": "انواع نگهداری" },
+        "payload": {
+          "list": "maintenance-type",
+          "owner": "platform",
+          "table": { "entity": "MaintenanceType", "key": "Code" },
+          "columns": ["key", "name", "nameFa", "displayOrder"],
+          "rows": [
+            ["CORRECTIVE", "Corrective", "اصلاحی", 10],
+            ["PREVENTIVE", "Preventive", "پیشگیرانه", 20],
+            ["PREDICTIVE", "Predictive", "پیش‌بینانه", 30],
+            ["CONDITION_BASED", "Condition Based", "مبتنی بر وضعیت", 40],
+            ["EMERGENCY", "Emergency", "اضطراری", 50],
+            ["BREAKDOWN", "Breakdown", "خرابی ناگهانی", 60],
+            ["OPPORTUNITY", "Opportunity", "فرصت‌طلبانه", 70],
+            ["SHUTDOWN", "Shutdown", "توقف کامل", 80],
+            ["TURNAROUND", "Turnaround", "توقف دوره‌ای (Turnaround)", 90],
+            ["OVERHAUL", "Overhaul", "بازسازی کامل", 100],
+            ["MODIFICATION", "Modification", "اصلاح/تغییر", 110],
+            ["INSPECTION", "Inspection", "بازرسی", 120],
+            ["TESTING", "Testing", "تست", 130],
+            ["CALIBRATION", "Calibration", "کالیبراسیون", 140],
+            ["LUBRICATION", "Lubrication", "روانکاری", 150],
+            ["CLEANING", "Cleaning", "نظافت/شست‌وشو", 160],
+            ["ALIGNMENT", "Alignment", "هم‌راستاسازی", 170],
+            ["FUNCTIONAL_TEST", "Functional Test", "تست عملکردی", 180]
+          ]
+        }
+      },
+      "standard-reference": {
+        "title": { "en": "Standards", "fa": "استانداردها" },
+        "payload": {
+          "list": "standard-reference",
+          "owner": "platform",
+          "table": { "entity": "StandardReference", "key": "Code" },
+          "columns": ["key", "organization", "standardNumber", "title", "category", "description", "status", "edition"],
+          "rows": [
+            [
+              "ISO-14224",
+              "ISO",
+              "14224",
+              "Collection and exchange of reliability and maintenance data for equipment",
+              "Reliability Data",
+              "مرجع طبقه‌بندی Failure Mode/Cause و ساختار جمع‌آوری داده‌ی نگهداری - همون واژگانی که WorkOrder.FailureModeCode/FailureCauseCode در PEMS استفاده می‌کنند.",
+              "Current",
+              null
+            ],
+            [
+              "IEC-60300",
+              "IEC",
+              "60300",
+              "Dependability management",
+              "Dependability Management",
+              "چارچوب مدیریت Dependability (قابلیت اطمینان/نت‌پذیری/پشتیبان‌پذیری) - مرجع مفهومی برای طراحی استراتژی نگهداری.",
+              "Current",
+              null
+            ],
+            [
+              "API-580",
+              "API",
+              "RP 580",
+              "Risk-Based Inspection",
+              "Inspection / RBI",
+              "چارچوب کلی برنامه‌ریزی بازرسی مبتنی بر ریسک (RBI) برای تجهیزات ثابت.",
+              "Current",
+              null
+            ],
+            [
+              "API-581",
+              "API",
+              "RP 581",
+              "Risk-Based Inspection Methodology",
+              "Inspection / RBI",
+              "روش‌شناسی محاسباتی RBI (احتمال و پیامد خرابی) - مکمل API RP 580.",
+              "Current",
+              null
+            ],
+            [
+              "API-510",
+              "API",
+              "510",
+              "Pressure Vessel Inspection Code",
+              "Inspection / Static Equipment",
+              "مرجع بازرسی، تعمیر، تغییر و ارزیابی مجدد مخازن تحت فشار.",
+              "Current",
+              null
+            ],
+            [
+              "API-570",
+              "API",
+              "570",
+              "Piping Inspection Code",
+              "Inspection / Piping",
+              "مرجع بازرسی، تعمیر، تغییر و ارزیابی مجدد سیستم‌های لوله‌کشی در سرویس.",
+              "Current",
+              null
+            ],
+            [
+              "API-653",
+              "API",
+              "653",
+              "Tank Inspection, Repair, Alteration, and Reconstruction",
+              "Inspection / Storage Tanks",
+              "مرجع بازرسی و تعمیر تانک‌های ذخیره‌ی اتمسفریک فولادی.",
+              "Current",
+              null
+            ],
+            [
+              "API-576",
+              "API",
+              "576",
+              "Inspection of Pressure-Relieving Devices",
+              "Inspection / Relief Devices",
+              "مرجع بازرسی و تست دوره‌ای شیرهای اطمینان فشار (PSV/PRV).",
+              "Current",
+              null
+            ],
+            [
+              "API-571",
+              "API",
+              "571",
+              "Damage Mechanisms Affecting Fixed Equipment in the Refining Industry",
+              "Damage Mechanisms",
+              "مرجع طبقه‌بندی مکانیزم‌های آسیب (خوردگی، ترک، خزش و ...) برای تجهیزات ثابت - ورودی مهم برای RBI.",
+              "Current",
+              null
+            ],
+            [
+              "ASME",
+              "ASME",
+              "General",
+              "American Society of Mechanical Engineers codes and standards",
+              "Mechanical / Pressure Equipment",
+              "خانواده‌ی استانداردهای مکانیکی/تجهیزات تحت فشار (مثلاً ASME Section VIII برای مخازن، B31.3 برای Piping) - به‌عنوان دسته‌ی کلی مرجع، نه یک سند واحد.",
+              "Current",
+              null
+            ],
+            [
+              "IEC",
+              "IEC",
+              "General",
+              "International Electrotechnical Commission standards",
+              "Electrical / Instrumentation",
+              "خانواده‌ی استانداردهای الکتریکی/کنترل (مثلاً IEC 61508 برای SIS) - به‌عنوان دسته‌ی کلی مرجع.",
+              "Current",
+              null
+            ],
+            [
+              "ISA",
+              "ISA",
+              "General",
+              "International Society of Automation standards",
+              "Instrumentation & Control",
+              "خانواده‌ی استانداردهای ابزاردقیق/اتوماسیون (مثلاً ISA-5.1 نمادگذاری) - به‌عنوان دسته‌ی کلی مرجع.",
+              "Current",
+              null
+            ],
+            [
+              "NFPA",
+              "NFPA",
+              "General",
+              "National Fire Protection Association standards",
+              "Fire Protection",
+              "خانواده‌ی استانداردهای حفاظت حریق (مثلاً NFPA 25 برای سیستم‌های آب‌آتش‌نشانی) - به‌عنوان دسته‌ی کلی مرجع.",
+              "Current",
+              null
+            ],
+            [
+              "SMRP",
+              "SMRP",
+              "Best Practices",
+              "Society for Maintenance & Reliability Professionals best practices",
+              "Reliability / Best Practice",
+              "بهترین‌روش‌های صنعتی نگهداری و قابلیت‌اطمینان (KPI ها و طبقه‌بندی نگهداری) - مرجع مفهومی، نه یک کد اجباری.",
+              "Current",
+              null
+            ],
+            [
+              "AMPP",
+              "AMPP",
+              "Best Practices",
+              "Association for Materials Protection and Performance practices",
+              "Corrosion",
+              "بهترین‌روش‌های مدیریت خوردگی و حفاظت مواد (ادغام NACE/SSPC سابق) - مرجع مفهومی برای گروه Corrosion Management.",
+              "Current",
+              null
+            ],
+            [
+              "SAE-JA1011",
+              "SAE",
+              "JA1011",
+              "Evaluation Criteria for Reliability-Centered Maintenance (RCM) Processes",
+              "Reliability / RCM",
+              "معیارهای ارزیابی یک فرآیند RCM معتبر - چارچوب مفهومی پایه‌ی ماژول RCM در PEMS (نه یک متن اجباری کپی‌شده).",
+              "Current",
+              null
+            ],
+            [
+              "SAE-JA1012",
+              "SAE",
+              "JA1012",
+              "A Guide to the Reliability-Centered Maintenance (RCM) Standard",
+              "Reliability / RCM",
+              "راهنمای تفسیری SAE JA1011 - مرجع مفهومی برای واژگان و گردش‌کار RCM (Functional Failure/Failure Mode/Consequence) استفاده‌شده در PEMS.",
+              "Current",
+              null
+            ],
+            [
+              "ISO-17359",
+              "ISO",
+              "17359",
+              "Condition monitoring and diagnostics of machines — General guidelines",
+              "Condition Monitoring",
+              "چارچوب کلی برنامه‌ریزی یک برنامه‌ی Condition Monitoring (از انتخاب پارامتر تا تصمیم‌گیری) - مرجع مفهومی برای ساختار ماژول CM در PEMS، نه یک متن کپی‌شده.",
+              "Current",
+              "2018"
+            ],
+            [
+              "ISO-20816-1",
+              "ISO",
+              "20816-1",
+              "Mechanical vibration — Measurement and evaluation of machine vibration — Part 1: General guidelines",
+              "Condition Monitoring / Vibration",
+              "چارچوب کلی اندازه‌گیری و ارزیابی ارتعاش ماشین‌آلات - مرجع مفهومی برای EvaluationProfile های نوع Vibration؛ مقادیر آستانه‌ی واقعی فقط با تأیید مهندسی در EvaluationLimit ثبت می‌شوند، نه از این سند.",
+              "Current",
+              "2016"
+            ],
+            [
+              "ISO-18436-2",
+              "ISO",
+              "18436-2",
+              "Condition monitoring and diagnostics of machines — Requirements for qualification and assessment of personnel — Part 2: Vibration condition monitoring and diagnostics",
+              "Condition Monitoring / Personnel Competence",
+              "الزامات صلاحیت پرسنل اندازه‌گیری/تفسیر ارتعاش - حداقل نیاز PEMS همان ثبت مسئول قرائت (Employee) در ConditionReading.RecordedBy است، نه یک پلتفرم گواهی‌نامه‌ی جدید.",
+              "Current",
+              "2014"
+            ]
+          ]
+        }
+      },
       "maintenance-failure-causes": {
         "title": { "en": "Failure causes", "fa": "علل خرابی" },
         "payload": {

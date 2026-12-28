@@ -3,7 +3,6 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -85,9 +84,7 @@ public class AccessControlService(PEMSDbContext context) : IAccessControlService
             .Select(a => a.ResourceName + "." + a.ActionName).ToHashSet(StringComparer.OrdinalIgnoreCase);
         return apart.Find(p => done.Contains(p.ResourceName + "." + p.ActionName)) is not { } other ? null
             : AccessDecision.Deny(AccessDecisionReason.DeniedBySoD,
-                T($"طبق سیاست تفکیک وظایف، کاربری که «{other.Name}» را روی این رکورد انجام داده ",
-                    $"Under the separation-of-duties policy a user who did \"{other.Name}\" on this record ")
-                + T($"نمی‌تواند «{permission.Name}» را هم روی همان رکورد انجام دهد.", $"may not also do \"{permission.Name}\" on it."));
+                Say("access.underSeparationDutiesPolicyUser", other.Name, permission.Name));
     }
 
     /// <summary>The roles of the account, then the assignments that count now.</summary>

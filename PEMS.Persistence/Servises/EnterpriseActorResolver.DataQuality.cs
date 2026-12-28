@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.ActorResolution;
 using PEMS.Domain.Entities;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -30,10 +29,9 @@ public partial class EnterpriseActorResolver
                 continue;
             }
             if (c.Positions.Count == 0 && string.IsNullOrWhiteSpace(c.RoleName))
-                Add("P1", "RESPONSIBILITY_WITHOUT_POSITION", T("هیچ سمت یا نقشی تنظیم نشده است.", "No position or role is configured."));
+                Add("P1", "RESPONSIBILITY_WITHOUT_POSITION", Say("organization.noPositionRoleConfigured"));
             if (c.SelectionStrategy == ActorSelectionStrategies.SingleActor && c.Positions.GroupBy(p => p.Priority).Any(g => g.Count() > 1))
-                Add("P3", "AMBIGUOUS_SINGLE_ACTOR", T("در انتخاب تک‌نفره چند سمت اولویت یکسان دارند؛ برنده با شناسه‌ی کارمند تعیین می‌شود.",
-                    "Several positions share the same priority under SingleActor; ties are broken by employee id."));
+                Add("P3", "AMBIGUOUS_SINGLE_ACTOR", Say("organization.samePriority"));
             foreach (var p in c.Positions) await CheckPositionAsync(c, p.PositionId, holders, employees, roles, now, Add);
         }
         return findings;
@@ -46,20 +44,19 @@ public partial class EnterpriseActorResolver
         var title = holders.Positions.GetValueOrDefault(position)?.Title;
         if (holders.Assignments[position].FirstOrDefault() is not { } holder)
         {
-            add("P1", "POSITION_WITHOUT_EMPLOYEE", T($"سمت «{title}» انتساب فعال ندارد.", $"Position '{title}' has no active assignment."));
+            add("P1", "POSITION_WITHOUT_EMPLOYEE", Say("organization.positionNoActiveAssignment", title));
             return;
         }
-        if (holder.EndDate < now) add("P2", "EXPIRED_ASSIGNMENT", T($"انتساب سمت «{title}» منقضی شده است.", $"The assignment to '{title}' has expired."));
+        if (holder.EndDate < now) add("P2", "EXPIRED_ASSIGNMENT", Say("organization.assignmentExpired", title));
         if (employees.GetValueOrDefault(holder.EmployeeId) is not { IsActive: true })
         {
-            add("P1", "INACTIVE_ASSIGNED_EMPLOYEE", T($"دارنده‌ی سمت «{title}» غیرفعال است.", $"The holder of '{title}' is inactive."));
+            add("P1", "INACTIVE_ASSIGNED_EMPLOYEE", Say("organization.holderInactive", title));
             return;
         }
         if (string.IsNullOrWhiteSpace(c.RequiredModule) || string.IsNullOrWhiteSpace(c.RequiredAction)) return;
         if (roles.GetValueOrDefault(holder.EmployeeId) is not { Count: > 0 } held
             || !await permissions.HasPermissionAsync(held, c.RequiredModule, c.RequiredAction))
-            add("P2", "POSITION_WITHOUT_PERMISSION", T($"دارنده‌ی سمت «{title}» مجوز {c.RequiredModule}.{c.RequiredAction} را ندارد.",
-                $"The holder of '{title}' lacks {c.RequiredModule}.{c.RequiredAction}."));
+            add("P2", "POSITION_WITHOUT_PERMISSION", Say("organization.holderLacks", title, c.RequiredModule, c.RequiredAction));
     }
 
     /// <summary>Nobody at all is the first finding of a source; the second is a group without a person, or, for a source without groups, that only one

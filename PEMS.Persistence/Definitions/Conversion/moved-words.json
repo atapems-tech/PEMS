@@ -66,5 +66,8 @@
     {"with": {"use": "work.part-note", "audit": "{to}"}, "word": "audit", "now": ["values.after"], "as": "step:target.to"},
     {"with": {"use": "work.part-note"}, "word": "before", "now": ["values.before"], "as": "text:*"},
     {"with": {"use": "work.part-note"}, "word": "audit", "now": ["values.after"], "as": "text:*"}
+  ],
+  "user-menu-of-the-module": [
+    { "with": { "module": { "slug": "core" } }, "word": "settings.userMenu", "shipped": "missing" }
   ]
 }

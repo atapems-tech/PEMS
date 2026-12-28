@@ -3,10 +3,10 @@ using System.Text.Json;
 using Fido2NetLib;
 using Fido2NetLib.Objects;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -17,11 +17,13 @@ public class WebAuthnService : IWebAuthnService
 {
     private readonly IFido2 _fido2;
     private readonly PEMSDbContext _context;
+    private readonly ILogger<WebAuthnService> _log;
 
-    public WebAuthnService(IFido2 fido2, PEMSDbContext context)
+    public WebAuthnService(IFido2 fido2, PEMSDbContext context, ILogger<WebAuthnService> log)
     {
         _fido2 = fido2;
         _context = context;
+        _log = log;
     }
 
     public async Task<string> GetRegistrationOptionsJsonAsync(int userId, string username, string displayName)
@@ -58,7 +60,7 @@ public class WebAuthnService : IWebAuthnService
         try
         {
             var attestationResponse = JsonSerializer.Deserialize<AuthenticatorAttestationRawResponse>(attestationResponseJson);
-            if (attestationResponse == null) return (false, T("پاسخ نامعتبر است.", "The response is invalid."), null);
+            if (attestationResponse == null) return (false, Say("passkey.responseInvalid"), null);
 
             var originalOptions = CredentialCreateOptions.FromJson(optionsJson);
 
@@ -89,13 +91,10 @@ public class WebAuthnService : IWebAuthnService
 
             return (true, null, credential.WebAuthnCredentialId);
         }
-        catch (Fido2VerificationException ex)
-        {
-            return (false, ex.Message, null);
-        }
         catch (Exception ex)
         {
-            return (false, T($"ثبت Passkey ناموفق بود: {ex.Message}", $"Passkey registration failed: {ex.Message}"), null);
+            _log.LogWarning(ex, "The registration of a passkey failed.");
+            return (false, Say("passkey.registrationFailed"), null);
         }
     }
 
@@ -126,14 +125,14 @@ public class WebAuthnService : IWebAuthnService
         try
         {
             var assertionResponse = JsonSerializer.Deserialize<AuthenticatorAssertionRawResponse>(assertionResponseJson);
-            if (assertionResponse == null) return (false, T("پاسخ نامعتبر است.", "The response is invalid."), null);
+            if (assertionResponse == null) return (false, Say("passkey.responseInvalid"), null);
 
             var originalOptions = AssertionOptions.FromJson(optionsJson);
 
             var storedCredential = await _context.WebAuthnCredentials
                 .FirstOrDefaultAsync(x => x.UserId == userId && x.IsActive && x.CredentialId == assertionResponse.RawId);
             if (storedCredential == null)
-                return (false, T("Passkey ثبت‌شده‌ای برای این کاربر یافت نشد.", "No registered passkey was found for this user."), null);
+                return (false, Say("passkey.noneOfUser"), null);
 
             var result = await _fido2.MakeAssertionAsync(new MakeAssertionParams
             {
@@ -151,13 +150,10 @@ public class WebAuthnService : IWebAuthnService
 
             return (true, null, storedCredential.WebAuthnCredentialId);
         }
-        catch (Fido2VerificationException ex)
-        {
-            return (false, ex.Message, null);
-        }
         catch (Exception ex)
         {
-            return (false, T($"تایید Passkey ناموفق بود: {ex.Message}", $"Passkey verification failed: {ex.Message}"), null);
+            _log.LogWarning(ex, "The verification of a passkey failed.");
+            return (false, Say("passkey.verificationFailed"), null);
         }
     }
 

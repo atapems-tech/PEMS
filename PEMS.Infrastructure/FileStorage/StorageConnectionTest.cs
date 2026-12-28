@@ -1,6 +1,6 @@
 using PEMS.Application.DTOs;
 using PEMS.Domain.Entities;
-using static PEMS.Shared.Localization.CurrentText;
+using static PEMS.Application.Definitions.EngineWords;
 
 namespace PEMS.Infrastructure.FileStorage;
 
@@ -52,14 +52,14 @@ internal sealed class StorageConnectionTest
         catch (Exception ex) when (IsSignInRefusal(ex))
         {
             Add("Connection", true);
-            Add("Authentication", false, T("نام کاربری/رمز عبور نادرست است.", "The user name or password is wrong."));
-            return Ends(StorageHealthStatuses.AuthenticationFailed, T("احراز هویت ناموفق بود.", "Authentication failed."));
+            Add("Authentication", false, Say("storage.userNamePasswordWrong"));
+            return Ends(StorageHealthStatuses.AuthenticationFailed, Say("storage.authenticationFailed"));
         }
         catch (Exception)
         {
-            Add("Connection", false, T("سرور در دسترس نیست یا زمان اتصال به پایان رسید.", "The server is unreachable or the connection timed out."));
+            Add("Connection", false, Say("storage.serverUnreachableConnectionTimedOut"));
             return Ends(StorageHealthStatuses.Offline,
-                T($"اتصال به سرور {Protocol} ناموفق بود.", $"Connecting to the {Protocol} server failed."));
+                Say("storage.connectingServerFailed", Protocol));
         }
     }
 
@@ -72,7 +72,7 @@ internal sealed class StorageConnectionTest
             Add("RootPath", exists, RootPath);
             if (exists) return true;
             Ends(StorageHealthStatuses.PermissionDenied,
-                T("مسیر ریشه‌ی پیکربندی‌شده روی سرور یافت نشد.", "The configured root path was not found on the server."));
+                Say("storage.configuredRootPathNotFound"));
             await Disconnect();
             return false;
         }

@@ -152,6 +152,29 @@
       }
     },
     "seed": {
+      "material-uom": {
+        "title": { "en": "Units of measure", "fa": "واحدهای اندازه‌گیری" },
+        "payload": {
+          "list": "material-uom",
+          "owner": "platform",
+          "table": { "entity": "MaterialUOM", "key": "Code" },
+          "columns": ["key", "name"],
+          "rows": [
+            ["PCS", "Piece"],
+            ["SET", "Set"],
+            ["KG", "Kilogram"],
+            ["MT", "Metric Ton"],
+            ["LT", "Liter"],
+            ["MTR", "Meter"],
+            ["ROLL", "Roll"],
+            ["BOX", "Box"],
+            ["PAIR", "Pair"],
+            ["NO", "Number"],
+            ["DRUM", "Drum"],
+            ["BAG", "Bag"]
+          ]
+        }
+      },
       "warehouse-warehouses": {
         "title": { "en": "Warehouses", "fa": "انبارها" },
         "payload": {
