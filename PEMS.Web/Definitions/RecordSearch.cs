@@ -136,6 +136,7 @@ public static class RecordSearch
     private static void CheckLabels(JsonObject o, RecordType type, List<DefinitionFieldError> errors)
     {
         foreach (var k in new[] { "label", "subLabel" })
+        {
             if (o[k] is JsonObject byLanguage)
             {
                 foreach (var (lang, fieldNode) in byLanguage)
@@ -146,6 +147,7 @@ public static class RecordSearch
                 && !(k == "label" && RecordSearchTyped.LabelTemplate(Str(n)) is { } parts && parts.All(f => RecordSearchTyped.IsField(type, f)))
                 && (Str(n) is not { } name || RecordFields.Of(type, name) is null))
                 errors.UnknownField($"/search/{k}", $"search.{k} is a field of the record type.");
+        }
     }
 
     // a model's hit opens its detail /m/x/{id} when url is left out

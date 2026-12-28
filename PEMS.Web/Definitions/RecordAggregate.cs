@@ -148,6 +148,13 @@ public sealed partial class RecordAggregateProvider(IServiceScopeFactory scopes)
         var total = result.Sum(r => Num(r.GetValueOrDefault(d.Of)) ?? 0m);
         foreach (var r in result)
             r[d.Name] = total == 0m || Num(r.GetValueOrDefault(d.Of)) is not { } part ? null : (object?)Math.Round(part / total, 6);
+    }
+
+    // an expression over the group's values, the measures before it and a settings row; empty when it does not work out or the settings row is missing
+    private static void AddExpression(List<Dictionary<string, object?>> rows, DerivedMeasure measure,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? settings)
+    {
+        IReadOnlyDictionary<string, object?>? settingsRow = null;
         var missing = measure.Settings is { } key && (settings is null || !settings.TryGetValue(key, out settingsRow));
         var compiled = !missing && ExpressionCompiler.TryCompile(measure.Expr ?? "", out var c, out _, ExprRoots) ? c : null;
         var shown = settingsRow is null ? new Dictionary<string, object?>() : RecordRules.Shown(settingsRow);

@@ -243,7 +243,6 @@ public static class ComponentTemplate
     }
 
     // the instance once for every item of the array its "each" names; the id gets the position
-    // the instance once for every item of the array its "each" names
     private static IEnumerable<JsonObject> Repeated(JsonObject rep, IReadOnlyDictionary<string, JsonNode?> values)
     {
         var source = Substitute(rep["each"], values) as JsonArray;

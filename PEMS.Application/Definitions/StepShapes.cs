@@ -72,7 +72,7 @@ public static class StepShapes
 
     /// <summary>The values a step is given: <c>"field": ["reason"]</c> is <c>"reason": "field:reason"</c>, and <c>"step:v": ["note"]</c> is
     /// <c>"note": "step:v.note"</c>.</summary>
-    internal static JsonObject WholeValues(JsonObject values)
+    public static JsonObject WholeValues(JsonObject values)
     {
         if (!values.Any(v => v.Value is JsonArray)) return values;
         var whole = new JsonObject();

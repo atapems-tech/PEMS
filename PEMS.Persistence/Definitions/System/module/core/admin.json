@@ -507,13 +507,13 @@
                 "id": "record",
                 "component": "record-view",
                 "inputs": { "id": "${id}", "fields": "${fields}" },
-                "bindings": { "record": { "source": "${url}", "idField": "${idField}", "id": "{{params.id}}" } }
+                "bindings": { "record": { "source": "${url}", "idField": "${idField}" } }
               },
               {
                 "id": "workflow",
                 "if": "${workflowUrl}",
                 "component": "def:entity-workflow",
-                "inputs": { "id": "${id}-workflow", "url": "${workflowUrl}", "action": "${workflowAction}", "history": true }
+                "inputs": { "id": "${id}-workflow", "url": "${workflowUrl}", "action": "${workflowAction}" }
               },
               {
                 "id": "related",
@@ -530,7 +530,6 @@
                 "if": "${editUrl}",
                 "permission": "${editPermission}",
                 "component": "button",
-                "settings": { "tone": "primary" },
                 "inputs": { "label": "${editLabel}", "href": "${editUrl}/{{params.id|url}}" }
               },
               {
@@ -538,7 +537,6 @@
                 "if": "${editHref}",
                 "permission": "${editPermission}",
                 "component": "button",
-                "settings": { "tone": "primary" },
                 "inputs": { "label": "${editLabel}", "href": "${editHref}" }
               }
             ]
@@ -574,9 +572,7 @@
               "id": "file",
               "component": "file-preview",
               "inputs": { "id": "${id}", "annotationsUrl": "${annotationsUrl}", "saveUrl": "${saveUrl}", "deleteUrl": "${deleteUrl}" },
-              "bindings": {
-                "record": { "source": "${url}", "idField": "${idField}", "id": "{{params.id}}", "map": { "src": "${srcField}", "title": "${titleField}", "fileId": "${idField}" } }
-              }
+              "bindings": { "record": { "source": "${url}", "idField": "${idField}", "map": { "src": "${srcField}", "title": "${titleField}", "fileId": "${idField}" } } }
             }
           ]
         }
@@ -757,7 +753,6 @@
                 "if": "${newUrl}",
                 "permission": "${newPermission}",
                 "component": "button",
-                "settings": { "tone": "primary" },
                 "inputs": { "label": "${newLabel}", "href": "${newUrl}" }
               }
             ]
@@ -898,12 +893,7 @@
             "showToolbar": { "type": "boolean", "default": false, "description": "Show the top toolbar (search, filter, columns, density); defaults to false for embedded child tables" }
           },
           "instances": [
-            {
-              "id": "title",
-              "component": "content-blocks",
-              "inputs": { "id": "${id}-title", "blocks": [{ "type": "heading", "level": 6, "text": "${title}" }] },
-              "if": "${title}"
-            },
+            { "id": "title", "component": "content-blocks", "inputs": { "id": "${id}-title", "blocks": [{ "level": 6, "text": "${title}" }] }, "if": "${title}" },
             {
               "id": "grid",
               "component": "data-grid",

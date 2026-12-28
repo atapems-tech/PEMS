@@ -104,6 +104,7 @@ public static class RecordNumbers
         JsonObject? require, CancellationToken ct, string? userName, string? field, int? self)
     {
         if (NumberTokens.Parse(pattern, out _) is not { } parts) return (null, NotSetUp);
+        var values = await ValuesAsync(services, db, type, row, parts, ct);
         if (await MissingAsync(services, db, type, row, values, require ?? [], ct) is { } missing) return (null, missing);
 
         var resolved = new Dictionary<NumberPart, string>();

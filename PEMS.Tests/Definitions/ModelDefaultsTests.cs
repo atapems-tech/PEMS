@@ -46,7 +46,7 @@ public sealed class ModelDefaultsTests
         Assert.Equal("""{"recordType":"survey.state","label":"title","value":"code","order":"-rank"}""", ModelDefaults.Options(info)["parameters"]!.ToJsonString());
         var form = (JsonArray)ModelDefaults.Form(info)["fields"]!;
         Assert.Equal(["survey.group.options", "survey-old-options"], form.Select(f => (string?)f!["optionsFrom"]).OfType<string>());
-        Assert.Contains(new ModelDefinitionKind().References(State), r => r is { Kind: "model", Key: "survey.group" });
+        Assert.Contains(new ModelDefinitionKind().References(State), r => r is { ToKind: "model", ToKey: "survey.group" });
         Assert.Contains(new ModelDefinitionKind().Validate(State.Replace("\"value\": \"code\"", "\"value\": \"none\"", StringComparison.Ordinal), new DefinitionLimits()),
             e => e.Pointer == "/options/value");
     }
