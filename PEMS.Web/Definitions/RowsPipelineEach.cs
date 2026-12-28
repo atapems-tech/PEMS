@@ -14,6 +14,13 @@ public static class RowsPipelineEach
     /// <summary>The condition over <c>param</c> of a join or union: when it does not hold the source is not asked, as if it had no row.</summary>
     public const string When = "when";
 
+    internal static Dictionary<string, object?> Param(IReadOnlyDictionary<string, string?> given)
+        => given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.Ordinal);
+
+    /// <summary>Whether the source of a join or union is asked at all (<see cref="When"/>).</summary>
+    internal static bool Asked(JsonObject other, Dictionary<string, object?> param, DateTime now)
+        => Str(other[When]) is not { } when || RowsPipelineStages.Needed(when, param, now);
+
     /// <summary>Whether a stage's arguments take a value of the rows.</summary>
     public static bool Asks(JsonObject? args) => args?.Any(a => IsRow(Str(a.Value))) == true;
 
@@ -29,7 +36,7 @@ public static class RowsPipelineEach
         IReadOnlyDictionary<string, string?> given, DateTime now, int maxRows,
         Func<string, List<KeyValuePair<string, string?>>, Task<List<Dictionary<string, object?>>>> read, string? culture = null)
     {
-        var param = given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.Ordinal);
+        var param = Param(given);
         List<Dictionary<string, object?>> One(JsonNode stage, List<Dictionary<string, object?>> over, List<Dictionary<string, object?>>? joined)
             => RowsPipelineStages.Run(new JsonArray(stage.DeepClone()), over, joined is null ? new Dictionary<int, List<Dictionary<string, object?>>>()
                 : new() { [0] = joined }, param, now, culture);
@@ -40,7 +47,7 @@ public static class RowsPipelineEach
             if ((join ?? stage["union"] as JsonObject) is not { } other) { rows = One(stage, rows, null); continue; }
             var source = Str(other["source"])!;
             var args = other["args"] as JsonObject;
-            if (Str(other[When]) is { } when && !RowsPipelineStages.Needed(when, param, now)) { rows = One(stage, rows, []); continue; }
+            if (!Asked(other, param, now)) { rows = One(stage, rows, []); continue; }
             if (args?.FirstOrDefault(a => AllOf(Str(a.Value)) is not null) is { Key: { } many })
                 { rows = One(stage, rows, await ManyAsync(source, args!, many, rows, given, maxRows, read)); continue; }
             if (!Asks(args)) { rows = One(stage, rows, RowsPipelineProvider.Filters(args, given) is { } filters ? await read(source, filters) : []); continue; }
