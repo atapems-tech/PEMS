@@ -1308,18 +1308,18 @@
             },
             {
               "name": "checkedBy",
-              "expression": "if(isEmpty(row['checked-by-name']), null, row['checked-by-name'] + if(row['checked-date'] == null, '', ' (' + left(text(row['checked-date']), 10) + ')'))"
+              "expression": "if(isEmpty(row['checked-by-name']), null, row['checked-by-name'] + if(row['checked-date'] == null, '', ' (' + dateOf(row['checked-date']) + ')'))"
             },
             {
               "name": "approvedBy",
-              "expression": "if(isEmpty(row['approved-by-name']), null, row['approved-by-name'] + if(row['approved-date'] == null, '', ' (' + left(text(row['approved-date']), 10) + ')'))"
+              "expression": "if(isEmpty(row['approved-by-name']), null, row['approved-by-name'] + if(row['approved-date'] == null, '', ' (' + dateOf(row['approved-date']) + ')'))"
             },
             { "name": "clientResponse", "expression": "if(isEmpty(row['client-status']), null, trim(row['client-status'] + ' ' + coalesce(row['client-comment'], '')))" },
             {
               "name": "frozenNote",
               "let": {
                 "person": "if(isEmpty(row.frozenByName), '', ' — ' + row.frozenByName)",
-                "since": "if(row['frozen-date'] == null, '', ' — ' + left(text(row['frozen-date']), 10))",
+                "since": "if(row['frozen-date'] == null, '', ' — ' + dateOf(row['frozen-date']))",
                 "because": "if(isEmpty(row['freeze-reason']), '', ' — ' + row['freeze-reason'])"
               },
               "expression": "if(row.frozen == true, coalesce(row['revision-no'], '00') + let.person + let.since + let.because, null)"
@@ -2064,7 +2064,7 @@
             "where": { "letter-type": "Incoming", "is-active": true, "$or": [{ "related-document": null }, { "related-document": "param:id" }] },
             "sort": ["-letter-date"],
             "limit": 30,
-            "computed": [{ "name": "label", "expression": "row['letter-number'] + ' - ' + row.subject + ' (' + left(text(row['letter-date']), 10) + ')'" }]
+            "computed": [{ "name": "label", "expression": "row['letter-number'] + ' - ' + row.subject + ' (' + dateOf(row['letter-date']) + ')'" }]
           }
         },
         "record": "id",
@@ -2422,7 +2422,7 @@
               "when": "steps.v.letter == 'yes'",
               "texts": { "issued": { "fa": "صدور مدرک {{number}}", "en": "Issue of the document {{number}}" } },
               "compute": {
-                "number": "given(values.given, 'OUT-' + values.no + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)))",
+                "number": "given(values.given, 'OUT-' + values.no + '-' + digits(dateOf(now())) + '-' + digits(right(now(), 8)))",
                 "subject": "given(values.subject, fillTokens(values.issued, 'number', values.no))"
               },
               "values": { "given": "field:letterNumber", "no": "step:d.document-no", "subject": "field:letterSubject" }

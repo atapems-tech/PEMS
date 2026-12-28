@@ -106,7 +106,7 @@
             { "name": "stateLabel", "expression": "row.stateCode", "texts": "tasks.sprint.status" },
             {
               "name": "period",
-              "expression": "trim(coalesce(left(text(row['start-date']), 10), '') + if(row['start-date'] != null or row['end-date'] != null, ' - ', '') + coalesce(left(text(row['end-date']), 10), ''))"
+              "expression": "trim(coalesce(dateOf(row['start-date']), '') + if(row['start-date'] != null or row['end-date'] != null, ' - ', '') + coalesce(dateOf(row['end-date']), ''))"
             },
             { "name": "counts", "expression": "'' + text(row.toDoCount) + ' / ' + text(row.inProgressCount) + ' / ' + text(row.doneCount)" },
             { "name": "canStart", "gate": "start" },

@@ -86,7 +86,7 @@
           "computed": [
             { "name": "name", "expression": "given(row.employeeName, row.departmentName, coalesce(row['external-name'], '-'))" },
             { "name": "readWord", "expression": "'read'", "texts": { "read": { "fa": "خوانده‌شده", "en": "Read" } } },
-            { "name": "read", "expression": "if(row['is-read'] == true, if(isEmpty(row['read-date']), row.readWord, left(row['read-date'], 10)), '')" },
+            { "name": "read", "expression": "if(row['is-read'] == true, if(isEmpty(row['read-date']), row.readWord, dateOf(row['read-date'])), '')" },
             { "name": "typeText", "expression": "row.type", "texts": "correspondence.letter-recipient.type" }
           ]
         }

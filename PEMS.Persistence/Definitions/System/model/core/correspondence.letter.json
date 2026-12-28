@@ -3130,10 +3130,10 @@
                     "project": "coalesce(row.sProject, '')",
                     "subjectOfSender": "fillTokens(row.tSubject, 'Date', today(), 'UserName', row.senderName, 'LetterType', row.letterType, 'SenderName', row.senderName, 'SenderTitle', let.title, 'SenderDepartment', let.department)",
                     "bodyOfSender": "fillTokensHtml(row.tBody, 'Date', today(), 'UserName', row.senderName, 'LetterType', row.letterType, 'SenderName', row.senderName, 'SenderTitle', let.title, 'SenderDepartment', let.department)",
-                    "subjectOfAnswer": "fillTokens(let.subjectOfSender, 'ParentNumber', row.sNumber, 'ParentSubject', row.sSubject, 'ParentDate', left(row.sDate, 10), 'Counterparty', let.counterparty, 'ParentProject', let.project)",
-                    "bodyOfAnswer": "fillTokensHtml(let.bodyOfSender, 'ParentNumber', row.sNumber, 'ParentSubject', row.sSubject, 'ParentDate', left(row.sDate, 10), 'Counterparty', let.counterparty, 'ParentProject', let.project)",
+                    "subjectOfAnswer": "fillTokens(let.subjectOfSender, 'ParentNumber', row.sNumber, 'ParentSubject', row.sSubject, 'ParentDate', dateOf(row.sDate), 'Counterparty', let.counterparty, 'ParentProject', let.project)",
+                    "bodyOfAnswer": "fillTokensHtml(let.bodyOfSender, 'ParentNumber', row.sNumber, 'ParentSubject', row.sSubject, 'ParentDate', dateOf(row.sDate), 'Counterparty', let.counterparty, 'ParentProject', let.project)",
                     "answerSubject": "trim(left(if(startsWith(lower(trim(row.sSubject)), 're:'), trim(row.sSubject), 'Re: ' + trim(row.sSubject)), settings['correspondence.settings']['subject-length-max']))",
-                    "quoteHead": "fillTokensHtml('<p></p><blockquote><p><strong>{{Number}}</strong> &middot; {{Date}}', 'Number', row.sNumber, 'Date', left(row.sDate, 10))",
+                    "quoteHead": "fillTokensHtml('<p></p><blockquote><p><strong>{{Number}}</strong> &middot; {{Date}}', 'Number', row.sNumber, 'Date', dateOf(row.sDate))",
                     "quoteFrom": "if(isEmpty(row.from), '', fillTokensHtml(' &middot; {{From}}', 'From', row.from))",
                     "quote": "let.quoteHead + let.quoteFrom + '</p>' + coalesce(row.sBody, '') + '</blockquote>'",
                     "answerTo": "if(isEmpty(row.replyFrom) or text(row.replyFrom) == text(row.me), row.others, isEmpty(row.sSenderEmployee) or lower(text(row.sSenderActive)) == 'true', text(row.replyFrom), '')"
@@ -3218,7 +3218,7 @@
               {
                 "compute": {
                   "let": { "head": "'<p><strong>{{Subject}}</strong> — <span>{{Number}}</span> · <span>{{From}}</span> · <span>{{Date}}</span></p>'" },
-                  "html": "fillTokensHtml(let.head, 'Subject', row.subject, 'Number', row['letter-number'], 'From', row.sender, 'Date', left(row['letter-date'], 10)) + coalesce(row.body, '')"
+                  "html": "fillTokensHtml(let.head, 'Subject', row.subject, 'Number', row['letter-number'], 'From', row.sender, 'Date', dateOf(row['letter-date'])) + coalesce(row.body, '')"
                 }
               },
               { "group": { "by": [], "measures": { "thread": { "calc": "join", "of": "html", "separator": "<hr />" } } } }
@@ -3574,7 +3574,7 @@
                   "letterDate": "given(values.letterDate, today())",
                   "referenceNumber": "trim(coalesce(values.referenceNumber, ''))",
                   "responseRequired": "values.responseRequired == 'true'",
-                  "responseDueDate": "if(values.responseRequired == 'true', left(values.responseDueDate, 10), '')",
+                  "responseDueDate": "if(values.responseRequired == 'true', dateOf(values.responseDueDate), '')",
                   "approvalRequired": "let.approved-first",
                   "approverUserIds": "if(let.approved-first, values.approverIds, '')",
                   "receiver": "if(values.letterType == 'Outgoing', trim(coalesce(values.externalReceiver, '')), left(values.toNames, 200))",
@@ -4142,7 +4142,7 @@
               "compute": {
                 "reference": "trim(coalesce(values.senderReference, ''))",
                 "partyName": "trim(coalesce(values.newPartyName, ''))",
-                "received": "if(isEmpty(values.receivedDate), today(), left(values.receivedDate, 10))"
+                "received": "if(isEmpty(values.receivedDate), today(), dateOf(values.receivedDate))"
               }
             },
             {
@@ -4250,7 +4250,7 @@
                 "confidentialityLevel": "given(values.confidentialityLevel, 'Internal')",
                 "receiptChannel": "given(values.receiptChannel, 'OfficialLetter')",
                 "responseRequired": "values.responseRequired == 'true'",
-                "responseDueDate": "if(values.responseRequired == 'true', left(values.responseDueDate, 10), '')",
+                "responseDueDate": "if(values.responseRequired == 'true', dateOf(values.responseDueDate), '')",
                 "referredBy": "coalesce(user.employeeName, 'DCC')",
                 "document": "if(isEmpty(values.linkDocumentIds), before(coalesce(values.linkVdrItemIds, '') + ',', ','), before(values.linkDocumentIds + ',', ','))",
                 "requisition": "before(coalesce(values.linkRequisitionIds, '') + ',', ',')"
@@ -6545,7 +6545,7 @@
           },
           {
             "name": "signed",
-            "expression": "if(isEmpty(row['signed-by']), null, row['signed-by'] + ' ' + if(isEmpty(row['signed-date']), '', left(row['signed-date'], 10)))"
+            "expression": "if(isEmpty(row['signed-by']), null, row['signed-by'] + ' ' + if(isEmpty(row['signed-date']), '', dateOf(row['signed-date'])))"
           },
           { "name": "printed", "expression": "now()" }
         ],

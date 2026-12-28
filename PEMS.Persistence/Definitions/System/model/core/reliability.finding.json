@@ -164,7 +164,7 @@
               },
               "compute": {
                 "title": "fillTokens(values.titleText, 'condition', coalesce(values.condition, ''), 'equipment', coalesce(values.equipment, ''))",
-                "reported": "fillTokens(values.reportedText, 'condition', coalesce(values.condition, ''), 'date', left(values.observedAt, 10), 'description', coalesce(values.description, ''))",
+                "reported": "fillTokens(values.reportedText, 'condition', coalesce(values.condition, ''), 'date', dateOf(values.observedAt), 'description', coalesce(values.description, ''))",
                 "source": "'Finding#' + coalesce(values.id, '')"
               },
               "values": {

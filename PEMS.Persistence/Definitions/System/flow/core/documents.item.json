@@ -38,7 +38,7 @@
       ],
       "rejection-letter": {
         "letter-type": "'Internal'",
-        "letter-number": "'REJ-' + record['document-no'] + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8))",
+        "letter-number": "'REJ-' + record['document-no'] + '-' + digits(dateOf(now())) + '-' + digits(right(now(), 8))",
         "subject": "fillTokens(step.texts.subject, 'number', record['document-no'])",
         "body": "given(step.comment, step.texts.none)",
         "priority": "'High'",
