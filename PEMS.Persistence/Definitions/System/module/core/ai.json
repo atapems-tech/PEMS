@@ -215,7 +215,6 @@
             "as": "f",
             "handler": "record.read",
             "recordType": "ai.file",
-            "id": "field:id",
             "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." },
             "gate": "analyse",
             "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"

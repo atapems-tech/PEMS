@@ -390,7 +390,7 @@
                 { "key": "indexOverdue", "label": { "en": "Index overdue", "fa": "فهرست مطالب دیرکرد دارد" }, "type": "bool" },
                 { "key": "indexSubmitted", "label": { "en": "Index submitted", "fa": "فهرست مطالب تحویل شد" }, "type": "date" },
                 { "key": "hardCopyShipped", "label": { "en": "Hard copy shipped", "fa": "ارسال نسخه‌ی کاغذی" }, "type": "date" },
-                { "key": "hardCopyCount", "label": { "en": "Hard copy volumes", "fa": "تعداد جلد نسخه‌ی کاغذی" }, "type": "number" },
+                { "key": "hardCopyCount", "type": "number" },
                 { "key": "softCopyDelivered", "label": { "en": "Soft copy delivered", "fa": "تحویل نسخه‌ی الکترونیک" }, "type": "date" }
               ]
             },

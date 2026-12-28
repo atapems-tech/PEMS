@@ -78,7 +78,6 @@
               {
                 "as": "r",
                 "handler": "record.read",
-                "id": "field:id",
                 "permission": "AIExtraction.Create",
                 "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
               },

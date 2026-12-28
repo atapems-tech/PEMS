@@ -239,7 +239,7 @@
                 { "key": "sourceFileName", "label": { "en": "File", "fa": "فایل" } },
                 { "key": "tableExtractionBatchId", "label": { "en": "Batch", "fa": "بسته" }, "type": "number" },
                 { "key": "extractionMethod", "label": { "en": "Method", "fa": "روش" } },
-                { "key": "totalRows", "label": { "en": "Rows", "fa": "ردیف‌ها" }, "type": "number" },
+                { "key": "totalRows", "type": "number" },
                 { "key": "createdDate", "label": { "en": "Created", "fa": "ایجاد" }, "type": "datetime" },
                 { "key": "unmatched", "label": { "en": "Unmatched", "fa": "بدون تطبیق" }, "type": "number" },
                 { "key": "matchedNoInstrument", "label": { "en": "Matched - no instrument yet", "fa": "تطبیق‌یافته - هنوز بدون Instrument" }, "type": "number" },

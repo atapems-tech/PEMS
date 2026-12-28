@@ -229,7 +229,7 @@
                 "status",
                 { "key": "meetingDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
                 "location",
-                { "key": "organizerName", "label": { "en": "Organizer", "fa": "برگزارکننده" } },
+                { "key": "organizerName" },
                 "projectName",
                 "agenda",
                 { "key": "minutesNotes", "label": { "en": "Minutes", "fa": "صورتجلسه" }, "wide": true }

@@ -1988,9 +1988,9 @@
         "table": "def:related-table",
         "columns": [
           { "key": "typeText", "header": { "en": "Type", "fa": "نوع" }, "width": 100 },
-          { "key": "number", "width": 150, "header": { "en": "Number", "fa": "شماره" } },
+          { "key": "number", "width": 150 },
           { "key": "subject", "width": 320 },
-          { "key": "date", "type": "date", "header": { "en": "Date", "fa": "تاریخ" } },
+          { "key": "date", "type": "date" },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" } }
         ],
         "width": 110,
@@ -4845,7 +4845,7 @@
                   "section": { "en": "Response & signature", "fa": "پاسخ و امضا" },
                   "label": { "en": "Response overdue", "fa": "مهلت گذشته" }
                 },
-                { "key": "signedBy", "section": { "en": "Response & signature", "fa": "پاسخ و امضا" }, "label": { "en": "Signed by", "fa": "امضاکننده" } },
+                { "key": "signedBy", "section": { "en": "Response & signature", "fa": "پاسخ و امضا" } },
                 {
                   "key": "signedDate",
                   "type": "date",

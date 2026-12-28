@@ -227,14 +227,7 @@
           "success": { "en": "The new revision was created.", "fa": "رویژن جدید ایجاد شد." },
           "redirect": "/p/eng-doc-details?id={id}",
           "steps": [
-            {
-              "as": "d",
-              "handler": "record.read",
-              "recordType": "documents.item",
-              "id": "field:id",
-              "gate": "create",
-              "missing": { "en": "Document not found.", "fa": "مدرک یافت نشد." }
-            },
+            { "as": "d", "handler": "record.read", "recordType": "documents.item", "gate": "create", "missing": { "en": "Document not found.", "fa": "مدرک یافت نشد." } },
             {
               "as": "last",
               "handler": "record.read",
