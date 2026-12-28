@@ -28,8 +28,10 @@ public static class PermissionSetApplier
     {
         var log = services.GetService<ILoggerFactory>()?.CreateLogger("PermissionSetApplier");
         var db = services.GetRequiredService<PEMSDbContext>();
-        var problems = new List<string>();
-        var sets = (await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("permission-set", "core", ct))
+        var store = services.GetRequiredService<IDefinitionStore>();
+        // who feeds and imports may let write which table: kept by the program, the rest below by the database
+        var problems = services.GetService<EntityCatalog>() is { } entities ? new List<string>(await entities.ReadAsync(store, ct)) : [];
+        var sets = (await store.ListPublishedAsync("permission-set", "core", ct))
             .Select(d => (d.Key, Root: JsonNode.Parse(d.PayloadJson) as JsonObject)).Where(d => d.Root is not null)
                 .Select(d => new PermissionSet(d.Key, d.Root!)).ToList();
         var roles = await PermissionSetRoles.ApplyAsync(db, sets.SelectMany(s => s.Of("roles")).ToList(), problems, ct);

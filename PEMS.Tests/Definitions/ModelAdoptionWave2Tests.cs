@@ -72,10 +72,8 @@ public sealed class ModelAdoptionWave2Tests
         return db.Model;
     });
 
-    private static EntityCatalog Catalog() => new EntityCatalog()
-        .Add<W2Paper>("W2PaperId", b => b.Read("W2.Read").Readable("PaperNo", "Title"))
-        .Add<W2VendorPaper>("W2PaperId", b => b.Read("W2.Read").Readable("PaperNo", "Title", "Status"))
-        .Add<W2Note>("W2NoteId", b => b.Read("W2.Read").Readable("Text"));
+    private static EntityCatalog Catalog()
+        => new(new[] { typeof(W2Paper), typeof(W2VendorPaper), typeof(W2Note) }.Select(t => EntityRegistration.Of(t)!));
 
     private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new ModelDefinitionKind(Catalog()).Validate(payload, new DefinitionLimits());
 

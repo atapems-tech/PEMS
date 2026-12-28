@@ -198,55 +198,20 @@
         }
       },
       "reliability-entities": {
-        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
+        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
         "payload": {
           "module": "Reliability",
           "entities": {
             "Finding": {
-              "key": "FindingId",
-              "permissions": { "read": "CMFinding.View", "create": "CMFinding.Create", "edit": "CMFinding.Create" },
-              "fields": {
-                "EquipmentId": "read",
-                "ConditionReadingId": "read-write",
-                "InspectionRecordId": "read-write",
-                "ObservedAt": "read",
-                "Description": "read-write",
-                "RecommendedAction": "read-write",
-                "Condition": "read",
-                "FailureModeId": "read-write",
-                "FailureCauseId": "read-write",
-                "WorkRequestId": "read-write",
-                "Status": "read-write",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              },
-              "grants": [{ "permission": "Equipment.View", "fields": ["EquipmentId", "Status", "IsActive"] }]
+              "create": "CMFinding.Create",
+              "edit": "CMFinding.Create",
+              "fields": [
+                "ConditionReadingId", "InspectionRecordId", "Description", "RecommendedAction", "FailureModeId", "FailureCauseId", "WorkRequestId",
+                "Status"
+              ]
             },
-            "FunctionalRequirement": {
-              "key": "FunctionalRequirementId",
-              "permissions": { "read": "RCMFMEA.View", "create": "RCMFMEA.Edit" },
-              "fields": {
-                "EquipmentClassId": "read-write",
-                "Code": "read-write",
-                "Title": "read-write",
-                "Description": "read-write",
-                "RequiredFunction": "read-write",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              }
-            },
-            "FunctionalFailure": {
-              "key": "FunctionalFailureId",
-              "permissions": { "read": "RCMFMEA.View", "create": "RCMFMEA.Edit" },
-              "fields": {
-                "FunctionalRequirementId": "read-write",
-                "Code": "read-write",
-                "Title": "read-write",
-                "FailureDefinition": "read-write",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              }
-            }
+            "FunctionalRequirement": { "create": "RCMFMEA.Edit", "fields": ["EquipmentClassId", "Code", "Title", "Description", "RequiredFunction"] },
+            "FunctionalFailure": { "create": "RCMFMEA.Edit", "fields": ["FunctionalRequirementId", "Code", "Title", "FailureDefinition"] }
           }
         }
       }

@@ -5223,8 +5223,7 @@
       "admin"
     ],
     "permission-set": [
-      "admin-defaults",
-      "admin-entities"
+      "admin-defaults"
     ]
   },
   "facts": {

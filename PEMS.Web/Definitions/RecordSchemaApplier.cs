@@ -37,8 +37,11 @@ public static class RecordSchemaApplier
     /// <summary>What the engines keep in memory of the EF model: every start does this, also one with nothing to install (it writes nothing).</summary>
     public static async Task<string?> StartAsync(IServiceProvider services, ILogger log, CancellationToken ct = default)
     {
-        var models = (await new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>()).ModelsAsync(ct)).Where(m => m.Adopt is not null).ToList();
-        var problems = await ResolveAsync(services.GetRequiredService<PEMSDbContext>(), models, services.GetService<EntityCatalog>(), ct);
+        var store = services.GetRequiredService<IDefinitionStore>();
+        var entities = services.GetService<EntityCatalog>();
+        var models = (await new RecordTypeRegistry(store).ModelsAsync(ct)).Where(m => m.Adopt is not null).ToList();
+        var problems = await ResolveAsync(services.GetRequiredService<PEMSDbContext>(), models, entities, ct);
+        if (entities is not null) problems.AddRange(await entities.ReadAsync(store, ct));   // the published write rights, in place of the shipped ones
         foreach (var problem in problems) log.Log(InstallNote.Is(problem) ? LogLevel.Information : LogLevel.Error, "Record types: {Problem}", problem);
         return $"{models.Count} adopted model(s), {problems.Count} problem(s)";
     }

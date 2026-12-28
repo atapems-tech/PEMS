@@ -20,7 +20,7 @@ public sealed class ModelAdoptionTests
         """;
 
     private static EntityCatalog Catalog(bool catalogWrites = false)
-        => new EntityCatalog().Add<Project>("ProjectId", b => { b.Read("Desk.Meeting.Read").Readable("ProjectName", "StartDate", "IsActive", "CreatedDate"); if (catalogWrites) b.Edit("Desk.Meeting.Edit").Writable("ProjectName"); });
+        => new([EntityRegistration.Of(typeof(Project))! with { Writable = new HashSet<string>(catalogWrites ? ["ProjectName"] : []) }]);
 
     private static IReadOnlyList<DefinitionFieldError> Check(string payload, bool catalogWrites = false)
         => new ModelDefinitionKind(Catalog(catalogWrites)).Validate(payload, new DefinitionLimits());
@@ -89,7 +89,7 @@ public sealed class ModelAdoptionTests
         """;
 
     private static IReadOnlyList<DefinitionFieldError> CheckNote(string payload)
-        => new ModelDefinitionKind(new EntityCatalog().Add<Notification>("NotificationId", b => b.Read("Task.Read").Readable("Title", "RelatedId", "RelatedType", "CreatedDate")))
+        => new ModelDefinitionKind(new EntityCatalog([EntityRegistration.Of(typeof(Notification))!]))
             .Validate(payload, new DefinitionLimits());
 
     [Fact]
@@ -155,7 +155,7 @@ public sealed class ModelAdoptionTests
         """;
 
     private static IReadOnlyList<DefinitionFieldError> CheckKpi(string payload)
-        => new ModelDefinitionKind(new EntityCatalog().Add<KpiTarget>("KpiTargetId", b => b.Read("Kpi.Read").Readable("KpiKey", "TargetValue", "WarnValue", "IsActive", "CreatedDate")))
+        => new ModelDefinitionKind(new EntityCatalog([EntityRegistration.Of(typeof(KpiTarget))!]))
             .Validate(payload, new DefinitionLimits());
 
     [Fact]

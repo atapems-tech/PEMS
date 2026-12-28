@@ -15,27 +15,6 @@
         "title": { "en": "Default access of setup", "fa": "دسترسی پیش‌فرض راه‌اندازی" },
         "payload": { "module": "Admin", "resources": ["Setup"], "grants": [{ "permission": "Setup.View", "roles": ["EngineeringManager"] }] }
       },
-      "admin-entities": {
-        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
-        "payload": {
-          "module": "Admin",
-          "entities": {
-            "ApplicationRole": {
-              "key": "Id",
-              "roles": { "read": ["SystemAdmin"], "write": ["SystemAdmin"] },
-              "fields": {
-                "Name": "read-write",
-                "DisplayName": "read-write",
-                "Description": "read-write",
-                "Domain": "read",
-                "Category": "read",
-                "IsSystemRole": "read",
-                "SortOrder": "read"
-              }
-            }
-          }
-        }
-      },
       "platform-roles": {
         "title": { "en": "Base roles of the platform", "fa": "نقش‌های پایه سامانه" },
         "description": {

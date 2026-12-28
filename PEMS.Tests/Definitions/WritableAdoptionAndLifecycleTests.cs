@@ -23,7 +23,7 @@ public sealed class WritableAdoptionAndLifecycleTests
         """;
 
     private static IReadOnlyList<DefinitionFieldError> Check(string payload)
-        => new ModelDefinitionKind(new EntityCatalog().Add<KpiTarget>("KpiTargetId", b => b.Read("Kpi.Read").Readable("KpiKey", "TargetValue", "IsActive", "CreatedDate")))
+        => new ModelDefinitionKind(new EntityCatalog([EntityRegistration.Of(typeof(KpiTarget))!]))
             .Validate(payload, new DefinitionLimits());
 
     [Fact]

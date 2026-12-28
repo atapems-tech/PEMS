@@ -72,43 +72,20 @@
         }
       },
       "assets-entities": {
-        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
+        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
         "payload": {
           "module": "Assets",
           "entities": {
             "Asset": {
-              "key": "AssetId",
-              "fields": {
-                "EquipmentId": "read-write",
-                "AssetNumber": "read-write",
-                "FunctionalLocation": "read-write",
-                "FunctionalLocationId": "read-write",
-                "MaintenanceClass": "read-write",
-                "CommissioningDate": "read-write",
-                "Status": "read-write",
-                "Description": "read-write",
-                "IsActive": "read-write"
-              }
+              "fields": [
+                "EquipmentId", "AssetNumber", "FunctionalLocation", "FunctionalLocationId", "MaintenanceClass", "CommissioningDate", "Status",
+                "Description", "IsActive"
+              ]
             },
             "EquipmentClass": {
-              "key": "EquipmentClassId",
-              "permissions": { "read": "MaintenanceMasterData.View", "create": "MaintenanceMasterData.Create", "edit": "MaintenanceMasterData.Edit" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "NameFa": "read-write",
-                "Description": "read-write",
-                "ParentEquipmentClassId": "read",
-                "IsSystemDefault": "read-write",
-                "IsActive": "read-write",
-                "DisplayOrder": "read",
-                "CreatedDate": "read-write"
-              },
-              "grants": [
-                { "permission": "JobPlan.View", "fields": ["Code", "Name", "IsActive"] },
-                { "permission": "MaintenanceStrategy.View", "fields": ["Code", "Name", "IsActive"] },
-                { "permission": "CriticalityAssessment.View", "fields": ["Name", "IsActive"] }
-              ]
+              "create": "MaintenanceMasterData.Create",
+              "edit": "MaintenanceMasterData.Edit",
+              "fields": ["Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"]
             }
           }
         }

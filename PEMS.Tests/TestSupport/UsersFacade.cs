@@ -28,11 +28,14 @@ public sealed class UsersFacade(UserAdminPageService service, int actorId, strin
 {
     public static UsersFacade For(UserManager<ApplicationUser> users, RoleManager<ApplicationRole> roles, PEMSDbContext ctx,
         IRecoveryEventService? events = null, IAdminAccountService? admins = null, int actorId = 0, string? actorName = null)
+        => new(Service(users, roles, ctx, events, admins), actorId, actorName);
+
+    public static UserAdminPageService Service(UserManager<ApplicationUser> users, RoleManager<ApplicationRole> roles, PEMSDbContext ctx,
+        IRecoveryEventService? events = null, IAdminAccountService? admins = null)
     {
         var recovery = events ?? new RecoveryEventService(ctx, users);
-        var service = new UserAdminPageService(users, roles, ctx, null!, new UserRoleAssignmentSynchronizer(ctx),
-            recovery, admins ?? new AdminAccountService(ctx, users, recovery));
-        return new UsersFacade(service, actorId, actorName);
+        return new UserAdminPageService(users, roles, ctx, null!, new UserRoleAssignmentSynchronizer(ctx), recovery,
+            admins ?? new AdminAccountService(ctx, users, recovery));
     }
 
     private static UserSaveInput Input(UserForm f) => new(f.Id, f.UserName, f.Email, f.FullName, f.Password, f.IsActive,

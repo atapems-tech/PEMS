@@ -20,7 +20,7 @@ public sealed class WorkOrderChildRowsShippedTests
     private static string? S(JsonNode? node) => (string?)node;
 
     [Fact]
-    public void The_tables_are_adopted_by_the_models_and_have_no_catalog_row()
+    public void The_tables_are_adopted_by_the_models_and_written_by_nothing_else()
     {
         var catalog = EntityCatalog.Default();
         foreach (var (model, table, entity) in new[]
@@ -28,7 +28,7 @@ public sealed class WorkOrderChildRowsShippedTests
             ("work.order-task", "WorkOrderTasks", "WorkOrderTask"), ("work.order-skill", "RequiredSkills", "RequiredSkill"), ("work.work-order-material", "WorkOrderMaterials", "WorkOrderMaterial"),
         })
         {
-            Assert.Null(catalog.Get(entity));
+            Assert.False(catalog.Get(entity)!.IsWritten);
             var adopt = Model(model)["adopt"]!;
             Assert.Equal((table, entity, true), (S(adopt["table"]!["name"]), S(adopt["entity"]), (bool)adopt["write"]!));   // the name of the log of changes stays
             Assert.Null(adopt["system"]!["is-active"]);   // the tables have no active column

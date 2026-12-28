@@ -216,69 +216,33 @@
         }
       },
       "production-entities": {
-        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
+        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
         "payload": {
           "module": "Production",
           "entities": {
             "ProductionProduct": {
-              "key": "ProductionProductId",
-              "permissions": { "read": "Production.View", "create": "Production.Create", "edit": "Production.Edit", "delete": "Production.Delete" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "Grade": "read-write",
-                "Category": "read-write",
-                "DefaultUnit": "read-write",
-                "IsActive": "read",
-                "Notes": "read-write",
-                "CreatedDate": "read"
-              }
+              "create": "Production.Create",
+              "edit": "Production.Edit",
+              "fields": ["Code", "Name", "Grade", "Category", "DefaultUnit", "Notes"]
             },
             "ProductionWorkCenter": {
-              "key": "ProductionWorkCenterId",
-              "permissions": { "read": "Production.View", "create": "Production.Create", "edit": "Production.Edit", "delete": "Production.Delete" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "FunctionalLocationId": "read-write",
-                "EquipmentId": "read-write",
-                "Description": "read-write",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              }
+              "create": "Production.Create",
+              "edit": "Production.Edit",
+              "fields": ["Code", "Name", "FunctionalLocationId", "EquipmentId", "Description"]
             },
             "ProductionRecipeItem": {
-              "key": "ProductionRecipeItemId",
-              "permissions": { "read": "Production.View", "create": "Production.Edit" },
-              "fields": {
-                "ProductionRecipeId": "read-write",
-                "SequenceNo": "read-write",
-                "MaterialCode": "read-write",
-                "MaterialName": "read-write",
-                "ItemType": "read-write",
-                "StandardQuantityPerBase": "read-write",
-                "Unit": "read-write",
-                "ScrapAllowancePercent": "read-write",
-                "IsCritical": "read-write",
-                "Notes": "read-write"
-              }
+              "create": "Production.Edit",
+              "fields": [
+                "ProductionRecipeId", "SequenceNo", "MaterialCode", "MaterialName", "ItemType", "StandardQuantityPerBase", "Unit",
+                "ScrapAllowancePercent", "IsCritical", "Notes"
+              ]
             },
             "ProductionRecipe": {
-              "key": "ProductionRecipeId",
-              "permissions": { "read": "Production.View", "create": "Production.Create" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "ProductionProductId": "read-write",
-                "ProductCode": "read-write",
-                "ProductName": "read-write",
-                "VersionNumber": "read-write",
-                "ManufacturingMode": "read-write",
-                "BaseOutputQuantity": "read-write",
-                "BaseOutputUnit": "read-write",
-                "IsActive": "read",
-                "Notes": "read-write"
-              }
+              "create": "Production.Create",
+              "fields": [
+                "Code", "Name", "ProductionProductId", "ProductCode", "ProductName", "VersionNumber", "ManufacturingMode", "BaseOutputQuantity",
+                "BaseOutputUnit", "Notes"
+              ]
             }
           }
         }

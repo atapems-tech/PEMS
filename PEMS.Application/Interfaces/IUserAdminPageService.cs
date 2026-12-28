@@ -50,8 +50,8 @@ public class UserAuditRowDto
 public sealed record UserSaveInput(int Id, string UserName, string Email, string FullName, string? Password, bool IsActive, string? Roles,
     int? ExistingEmployeeId, int? DepartmentId, int? DisciplineId, int? PositionId);
 
-/// <summary>Success, or Error = a resource key; Detail fills the {0} of the message (an Identity error, a list).</summary>
-public sealed record UserSaveResult(bool Success, string? Error, string? Detail = null);
+/// <summary>Success, or Error = a resource key; Detail fills the {0} of the message (an Identity error, a list), Field names the field it is about.</summary>
+public sealed record UserSaveResult(bool Success, string? Error, string? Detail = null, string? Field = null);
 
 /// <summary>The one-time temporary password of an administrator reset: SecretValue is shown once by the generic secret page; all Secret* texts are resource
 /// keys.</summary>
@@ -87,4 +87,12 @@ public interface IUserAdminPageService
 
     [PEMS.Application.Common.PemsOperation("Users", "AuditRows", Roles = "SystemAdmin")]
     Task<List<UserAuditRowDto>> AuditRowsAsync(int userId);
+
+    /// <summary>A new role without any permission.</summary>
+    [PEMS.Application.Common.PemsOperation("Roles", "Create", Roles = "SystemAdmin")]
+    Task<UserSaveResult> CreateRoleAsync(string name, string? displayName, string? description);
+
+    /// <summary>Removes a role that is neither built in nor still used.</summary>
+    [PEMS.Application.Common.PemsOperation("Roles", "Delete", Roles = "SystemAdmin")]
+    Task<UserSaveResult> DeleteRoleAsync(int id);
 }

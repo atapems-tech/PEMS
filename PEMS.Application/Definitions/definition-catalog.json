@@ -1272,7 +1272,7 @@
       "grants": { "type": "array", "items": { "$ref": "#/inputs/permission-set.grant" }, "description": { "en": "Which roles get which permission.", "fa": "کدام نقش‌ها کدام مجوز را می‌گیرند." } },
       "separationOfDuties": { "type": "array", "items": { "$ref": "#/inputs/permission-set.separation" }, "description": { "en": "Pairs of permissions one user may not hold together.", "fa": "جفت مجوزهایی که یک کاربر نباید هم‌زمان داشته باشد." } },
       "replaces": { "type": "array", "items": { "$ref": "#/inputs/permission-set.replacement" }, "description": { "en": "What this definition takes over from an older one.", "fa": "آنچه این تعریف از تعریف قدیمی‌تر بر عهده می‌گیرد." } },
-      "entities": {"type": "object", "description": {"en": "Entity name to who reads and writes which of its fields and rows. Read from the package at start: a change in the studio opens no data.", "fa": "نام موجودیت و اینکه چه کسی کدام فیلدها و ردیف‌هایش را می‌خواند و می‌نویسد. هنگام شروع از بسته خوانده می‌شود: تغییر در استودیو داده‌ای را باز نمی‌کند."}}
+      "entities": { "type": "object", "description": { "en": "Table name to who may write which of its fields from a feed or an import. Published changes hold at once.", "fa": "نام جدول و اینکه چه کسی کدام فیلدهایش را از بسته‌ی داده یا ورود گروهی می‌نویسد. تغییر منتشرشده بی‌درنگ برقرار است." } }
     } },
     "permission-set.permission": { "type": "object", "description": { "en": "The inputs of permission-set.permission.", "fa": "ورودی‌های permission-set.permission." }, "properties": {
       "name": { "type": "string", "description": { "en": "The name of the part.", "fa": "نام این بخش." } },
@@ -1297,40 +1297,12 @@
     } },
     "permission-set.entity": {
       "type": "object",
-      "description": {"en": "The access of one entity.", "fa": "دسترسی یک موجودیت."},
+      "description": {"en": "Who may write a table from a feed or an import. A table no set names is written by nobody.", "fa": "چه کسی از بسته‌ی داده یا ورود گروهی در یک جدول می‌نویسد. جدولی که هیچ مجموعه‌ای نام نبرده، نوشته نمی‌شود."},
       "properties": {
-        "key": {"type": "string", "required": true, "description": {"en": "The key property.", "fa": "ویژگی کلید."}},
-        "permissions": {"$ref": "#/inputs/permission-set.entity.permissions", "description": {"en": "The permission to read, create, edit and delete.", "fa": "مجوز خواندن، ایجاد، ویرایش و حذف."}},
-        "roles": {"$ref": "#/inputs/permission-set.entity.roles", "description": {"en": "The roles that may read and write.", "fa": "نقش‌هایی که می‌خوانند و می‌نویسند."}},
-        "fields": {"type": "object", "description": {"en": "Field name to read, write or read-write.", "fa": "نام فیلد و read، write یا read-write."}},
-        "grants": {"type": "array", "items": {"$ref": "#/inputs/permission-set.entity.grant"}, "description": {"en": "Fields that a user with another permission or role may read.", "fa": "فیلدهایی که کاربر با مجوز یا نقش دیگر می‌خواند."}}
-      }
-    },
-    "permission-set.entity.permissions": {
-      "type": "object",
-      "description": {"en": "The permissions of an entity.", "fa": "مجوزهای یک موجودیت."},
-      "properties": {
-        "read": {"type": "string", "description": {"en": "The permission to read.", "fa": "مجوز خواندن."}},
-        "create": {"type": "string", "description": {"en": "The permission to create.", "fa": "مجوز ایجاد."}},
-        "edit": {"type": "string", "description": {"en": "The permission to edit.", "fa": "مجوز ویرایش."}},
-        "delete": {"type": "string", "description": {"en": "The permission to delete.", "fa": "مجوز حذف."}}
-      }
-    },
-    "permission-set.entity.roles": {
-      "type": "object",
-      "description": {"en": "The roles of an entity.", "fa": "نقش‌های یک موجودیت."},
-      "properties": {
-        "read": {"type": "array", "description": {"en": "The roles that may read.", "fa": "نقش‌هایی که می‌خوانند."}},
-        "write": {"type": "array", "description": {"en": "The roles that may write.", "fa": "نقش‌هایی که می‌نویسند."}}
-      }
-    },
-    "permission-set.entity.grant": {
-      "type": "object",
-      "description": {"en": "A narrow read grant.", "fa": "اجازه‌ی خواندن محدود."},
-      "properties": {
-        "permission": {"type": "string", "description": {"en": "The permission that opens the fields.", "fa": "مجوزی که فیلدها را باز می‌کند."}},
-        "roles": {"type": "array", "description": {"en": "The roles that open the fields, in place of a permission.", "fa": "نقش‌هایی که به‌جای مجوز فیلدها را باز می‌کنند."}},
-        "fields": {"type": "array", "description": {"en": "The fields it opens.", "fa": "فیلدهایی که باز می‌کند."}}
+        "create": {"type": "string", "description": {"en": "The permission to add rows; empty: everyone with the roles.", "fa": "مجوز افزودن ردیف؛ خالی: همه‌ی دارندگان نقش‌ها."}},
+        "edit": {"type": "string", "description": {"en": "The permission to change rows; empty: everyone with the roles.", "fa": "مجوز تغییر ردیف؛ خالی: همه‌ی دارندگان نقش‌ها."}},
+        "roles": {"type": "array", "items": {"type": "string"}, "description": {"en": "The roles that may write; empty: every role with the permission.", "fa": "نقش‌هایی که می‌نویسند؛ خالی: هر نقشی که مجوز را دارد."}},
+        "fields": {"type": "array", "required": true, "items": {"type": "string"}, "description": {"en": "The fields that may be written.", "fa": "فیلدهایی که نوشته می‌شوند."}}
       }
     },
     "permission-set.replacement": { "type": "object", "description": { "en": "The inputs of permission-set.replacement.", "fa": "ورودی‌های permission-set.replacement." }, "properties": {
@@ -2356,17 +2328,6 @@
       "optional": { "type": "boolean", "description": { "en": "A row that belongs to no record passes.", "fa": "ردیفی که به رکوردی تعلق ندارد عبور می‌کند." } },
       "audit": { "type": "string", "description": { "en": "The text of the values after the change, with {value} placeholders.", "fa": "متن مقدارها پس از تغییر، با جای‌نگهدار {value}." } },
       "before": { "type": "string", "description": { "en": "The text of the values before the change, with {value} placeholders.", "fa": "متن مقدارها پیش از تغییر، با جای‌نگهدار {value}." } }
-    } },
-    "action:entity.create": { "type": "object", "description": { "en": "The parameters of the action handler entity.create.", "fa": "پارامترهای هندلر کنش entity.create." }, "properties": {
-      "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
-      "map": { "type": "object", "description": { "en": "A mapping from one name to another: posted value, column or option to field.", "fa": "نگاشت یک نام به نام دیگر: مقدار ارسالی، ستون یا گزینه به فیلد." } },
-      "required": { "type": "array", "description": { "en": "Whether a value is required, or the list of required names.", "fa": "اینکه مقدار الزامی است، یا فهرست نام‌های الزامی." } },
-      "unique": { "type": "array", "description": { "en": "Fields, or a rule, whose values may not repeat.", "fa": "فیلدها یا قاعده‌ای که مقدارشان نباید تکرار شود." } },
-      "redirect": { "type": "string", "description": { "en": "The local address the user goes to afterwards.", "fa": "نشانی محلی که کاربر پس از آن به آنجا می‌رود." } }
-    } },
-    "action:entity.delete": { "type": "object", "description": { "en": "The parameters of the action handler entity.delete.", "fa": "پارامترهای هندلر کنش entity.delete." }, "properties": {
-      "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
-      "deny": { "type": "array", "description": { "en": "Rules that refuse the action, each with its message.", "fa": "قاعده‌هایی که کنش را رد می‌کنند، هرکدام با پیام خود." } }
     } },
     "action:grid.view.delete": { "type": "object", "description": { "en": "The parameters of the action handler grid.view.delete.", "fa": "پارامترهای هندلر کنش grid.view.delete." }, "properties": {} },
     "action:grid.view.save": { "type": "object", "description": { "en": "The parameters of the action handler grid.view.save.", "fa": "پارامترهای هندلر کنش grid.view.save." }, "properties": {} },

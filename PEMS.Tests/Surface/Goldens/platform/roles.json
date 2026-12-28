@@ -1,55 +1,31 @@
 {
   "addresses": {
     "/a/roles-create": {
-      "handler": "entity.create",
+      "handler": "operation.invoke",
       "handlerGate": true,
       "key": "roles-create",
       "kind": "action",
       "parameters": {
-        "entity": "ApplicationRole",
-        "map": {
-          "description": "Description",
-          "displayName": "DisplayName",
-          "name": "Name"
-        },
-        "redirect": "/p/permission-matrix",
-        "required": [
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Name"
-            ],
-            "message": {
-              "en": "A role with this name already exists.",
-              "fa": "نقشی با این نام از قبل وجود دارد."
-            }
-          }
-        ]
+        "action": "Create",
+        "model": "Roles"
       },
-      "redirect": "/p/roles",
+      "redirect": "/p/permission-matrix",
       "success": {
         "en": "Role created.",
         "fa": "نقش ایجاد شد."
       }
     },
     "/a/roles-delete": {
-      "handler": "entity.delete",
+      "handler": "operation.invoke",
       "handlerGate": true,
       "key": "roles-delete",
       "kind": "action",
       "parameters": {
-        "deny": [
-          {
-            "message": {
-              "en": "System roles cannot be deleted.",
-              "fa": "نقش‌های سیستمی حذف نمی‌شوند."
-            },
-            "when": "row.IsSystemRole or (row.Name in ['ContractManager', 'DisciplineEngineer', 'DocumentController', 'EngineeringManager', 'EngineeringSupervisor', 'Finance', 'HSE', 'Legal', 'MaintenanceEngineer', 'QAManager', 'SystemAdmin', 'Viewer'])"
-          }
-        ],
-        "entity": "ApplicationRole"
+        "action": "Delete",
+        "args": {
+          "id": "field:id"
+        },
+        "model": "Roles"
       },
       "redirect": "/p/roles",
       "success": {

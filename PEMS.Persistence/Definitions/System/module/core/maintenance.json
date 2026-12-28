@@ -44,16 +44,6 @@
         { "field": "discipline", "optionsFrom": "skills-discipline-id-options" },
         { "field": "description", "kind": "textArea", "maxLength": 500 }
       ],
-      "fields-of-a-type": {
-        "Code": "read-write",
-        "Name": "read-write",
-        "NameFa": "read-write",
-        "Description": "read-write",
-        "IsSystemDefault": "read-write",
-        "IsActive": "read-write",
-        "DisplayOrder": "read",
-        "CreatedDate": "read-write"
-      },
       "skill": {
         "slug": "skill",
         "type": "lookup",
@@ -86,7 +76,7 @@
           { "field": "description", "kind": "text", "maxLength": 500, "span": null }
         ]
       },
-      "master-entity": { "permissions": { "read": "MaintenanceMasterData.View", "create": "MaintenanceMasterData.Create", "edit": "MaintenanceMasterData.Edit" } },
+      "master-rights": { "create": "MaintenanceMasterData.Create", "edit": "MaintenanceMasterData.Edit" },
       "tab-list": {
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 360 },
@@ -201,160 +191,48 @@
         }
       },
       "maintenance-entities": {
-        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
+        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
         "payload": {
           "module": "Maintenance",
           "entities": {
-            "Skill": {
-              "use": "master-entity",
-              "key": "SkillId",
-              "fields": { "Name": "read-write", "DisciplineId": "read-write", "Description": "read-write", "IsActive": "read-write", "CreatedDate": "read-write" },
-              "grants": [
-                { "permission": "JobPlan.View", "fields": ["Name", "IsActive"] },
-                { "permission": "WorkOrder.View", "fields": ["Name", "IsActive"] },
-                { "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["Name", "IsActive"] }
-              ]
+            "Skill": { "use": "master-rights", "fields": ["Name", "DisciplineId", "Description", "IsActive", "CreatedDate"] },
+            "Qualification": { "use": "master-rights", "fields": ["Name", "DisciplineId", "Description", "IsActive", "CreatedDate"] },
+            "MaintenanceType": {
+              "use": "master-rights",
+              "fields": ["Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"]
             },
-            "Qualification": {
-              "use": "master-entity",
-              "key": "QualificationId",
-              "fields": { "Name": "read-write", "DisciplineId": "read-write", "Description": "read-write", "IsActive": "read-write", "CreatedDate": "read-write" },
-              "grants": [{ "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["Name", "IsActive"] }]
-            },
-            "MaintenanceType": { "use": "master-entity", "key": "MaintenanceTypeId", "fields": { "use": "fields-of-a-type" } },
             "MaintenanceStrategyType": {
-              "use": "master-entity",
-              "key": "MaintenanceStrategyTypeId",
-              "fields": { "use": "fields-of-a-type" },
-              "grants": [{ "permission": "RCMFMEA.View", "fields": ["Name", "IsActive"] }]
+              "use": "master-rights",
+              "fields": ["Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"]
             },
             "MaintenanceActivity": {
-              "use": "master-entity",
-              "key": "MaintenanceActivityId",
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "NameFa": "read-write",
-                "Description": "read-write",
-                "MaintenanceGroupId": "read-write",
-                "MaintenanceTypeId": "read-write",
-                "IsSystemDefault": "read-write",
-                "IsActive": "read-write",
-                "DisplayOrder": "read",
-                "CreatedDate": "read-write"
-              }
-            },
-            "FailureMode": {
-              "use": "master-entity",
-              "key": "FailureModeId",
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "NameFa": "read-write",
-                "Description": "read-write",
-                "EquipmentClassId": "read-write",
-                "FailureEffectId": "read",
-                "FailureConsequenceId": "read",
-                "IsSystemDefault": "read-write",
-                "IsActive": "read-write",
-                "DisplayOrder": "read",
-                "CreatedDate": "read-write"
-              },
-              "grants": [{ "permission": "CMFinding.View", "fields": ["Name", "IsActive"] }, { "permission": "RCMFMEA.View", "fields": ["Name", "IsActive", "EquipmentClassId"] }]
-            },
-            "PMTemplate": {
-              "use": "master-entity",
-              "key": "PMTemplateId",
-              "fields": {
-                "Code": "read",
-                "Name": "read",
-                "NameFa": "read",
-                "Description": "read",
-                "EquipmentClassId": "read",
-                "MaintenanceStrategyTypeId": "read",
-                "MaintenanceTypeId": "read",
-                "JobPlanId": "read",
-                "TriggerType": "read",
-                "IntervalDays": "read",
-                "MeterType": "read",
-                "MeterInterval": "read",
-                "ApplicableCriticalityClasses": "read",
-                "StandardReferenceId": "read",
-                "IsSystemDefault": "read",
-                "IsActive": "read-write",
-                "DisplayOrder": "read",
-                "CreatedDate": "read"
-              },
-              "grants": [
-                { "permission": "RCMFMEA.View", "fields": ["Name", "IsActive", "EquipmentClassId"] },
-                { "permission": "Equipment.View", "fields": ["EquipmentClassId", "Code", "Name", "TriggerType", "IntervalDays", "IsActive"] }
+              "use": "master-rights",
+              "fields": [
+                "Code", "Name", "NameFa", "Description", "MaintenanceGroupId", "MaintenanceTypeId", "IsSystemDefault", "IsActive", "CreatedDate"
               ]
             },
+            "FailureMode": {
+              "use": "master-rights",
+              "fields": ["Code", "Name", "NameFa", "Description", "EquipmentClassId", "IsSystemDefault", "IsActive", "CreatedDate"]
+            },
+            "PMTemplate": { "use": "master-rights", "fields": ["IsActive"] },
             "StandardReference": {
-              "use": "master-entity",
-              "key": "StandardReferenceId",
-              "fields": {
-                "Code": "read-write",
-                "Organization": "read-write",
-                "StandardNumber": "read-write",
-                "Title": "read-write",
-                "TitleFa": "read",
-                "Category": "read-write",
-                "Description": "read-write",
-                "IsSystemDefault": "read-write",
-                "IsActive": "read-write",
-                "Edition": "read",
-                "PublishedDate": "read",
-                "EffectiveFrom": "read",
-                "EffectiveTo": "read",
-                "Status": "read",
-                "CreatedDate": "read-write"
-              },
-              "grants": [{ "permission": "Equipment.View", "fields": ["Code", "Title"] }]
+              "use": "master-rights",
+              "fields": ["Code", "Organization", "StandardNumber", "Title", "Category", "Description", "IsSystemDefault", "IsActive", "CreatedDate"]
             },
-            "Certification": {
-              "use": "master-entity",
-              "key": "CertificationId",
-              "fields": { "Name": "read-write", "DisciplineId": "read-write", "Description": "read-write", "IsActive": "read-write", "CreatedDate": "read-write" },
-              "grants": [{ "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["Name", "IsActive"] }]
-            },
+            "Certification": { "use": "master-rights", "fields": ["Name", "DisciplineId", "Description", "IsActive", "CreatedDate"] },
             "EvaluationProfile": {
-              "use": "master-entity",
-              "key": "EvaluationProfileId",
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "NameFa": "read-write",
-                "StandardReferenceId": "read-write",
-                "EquipmentClassId": "read-write",
-                "VariableType": "read-write",
-                "OperatingCondition": "read-write",
-                "Version": "read-write",
-                "EffectiveFrom": "read-write",
-                "EffectiveTo": "read",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              }
+              "use": "master-rights",
+              "fields": [
+                "Code", "Name", "NameFa", "StandardReferenceId", "EquipmentClassId", "VariableType", "OperatingCondition", "Version", "EffectiveFrom",
+                "IsActive", "CreatedDate"
+              ]
             },
             "EvaluationLimit": {
-              "use": "master-entity",
-              "key": "EvaluationLimitId",
-              "fields": {
-                "EvaluationProfileId": "read-write",
-                "Status": "read-write",
-                "LowValue": "read-write",
-                "HighValue": "read-write",
-                "LowInclusive": "read-write",
-                "HighInclusive": "read-write",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              }
+              "use": "master-rights",
+              "fields": ["EvaluationProfileId", "Status", "LowValue", "HighValue", "LowInclusive", "HighInclusive", "IsActive", "CreatedDate"]
             },
-            "ConditionPriorityMapping": {
-              "use": "master-entity",
-              "key": "ConditionPriorityMappingId",
-              "fields": { "Condition": "read-write", "Priority": "read-write", "IsSystemDefault": "read-write", "IsActive": "read-write", "CreatedDate": "read-write" }
-            }
+            "ConditionPriorityMapping": { "use": "master-rights", "fields": ["Condition", "Priority", "IsSystemDefault", "IsActive", "CreatedDate"] }
           }
         }
       }

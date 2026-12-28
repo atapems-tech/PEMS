@@ -45,7 +45,7 @@ public sealed class PermissionSetPart : IDefinitionPart
         set.Permissions();
         set.Roles();
         set.Grants();
-        EntityCatalogDefaults.Check(root, errors);
+        EntityCatalog.Check(root, errors);
         set.Replaces();
         set.SeparationOfDuties();
         return errors;

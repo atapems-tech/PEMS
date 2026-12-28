@@ -272,4 +272,28 @@ public sealed class UserAdminPageService(
         return new UserResetResult(true, null, result.TemporaryPassword, "Administrator Account Reset", "Temporary password",
             "Copy or print this password now. It cannot be shown again; if it is lost, reset the account again.", "/p/users", "Back to users");
     }
+
+    public async Task<UserSaveResult> CreateRoleAsync(string name, string? displayName, string? description)
+    {
+        if (!string.IsNullOrWhiteSpace(name) && await roles.RoleExistsAsync(name))
+            return new UserSaveResult(false, "A role with this name already exists.", Field: "name");
+        var result = await roles.CreateAsync(new ApplicationRole(name)
+            { DisplayName = displayName, Description = description, ConcurrencyStamp = Guid.NewGuid().ToString() });
+        return Saved(result);
+    }
+
+    public async Task<UserSaveResult> DeleteRoleAsync(int id)
+    {
+        if (await roles.FindByIdAsync(id.ToString()) is not { } role) return Refuse("The role was not found.");
+        if (role.IsSystemRole || SystemRoles.Names.Contains(role.Name!)) return Refuse("System roles cannot be deleted.");
+        try { return Saved(await roles.DeleteAsync(role)); }
+        catch (DbUpdateException)
+        {
+            db.ChangeTracker.Clear();
+            return Refuse("This role is still used and cannot be deleted.");
+        }
+    }
+
+    private static UserSaveResult Saved(IdentityResult result) => result.Succeeded ? new UserSaveResult(true, null)
+        : Refuse("The role could not be saved: {0}", string.Join(" ", result.Errors.Select(e => e.Description)));
 }

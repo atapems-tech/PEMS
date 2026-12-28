@@ -24,7 +24,7 @@ public sealed class ModelAdoptionSqlTests
     public async Task The_record_sql_reads_the_dbo_rows()
     {
         await using var db = PemsDbContextFactory.CreateSqlServerOrThrow();
-        var catalog = new EntityCatalog().Add<Project>("ProjectId", b => b.Read("Desk.Meeting.Read").Readable("ProjectName", "IsActive", "CreatedDate"));
+        var catalog = new EntityCatalog([EntityRegistration.Of(typeof(Project))!]);
         var type = ModelRecords.Parse("adoptsql", "minute", Minute);
         Assert.Empty(ModelAdoptions.Register(type, catalog, db.Model));
         var meeting = new Project { ProjectCode = "QA" + Guid.NewGuid().ToString("N")[..8], ProjectName = "QA adopted " + Guid.NewGuid().ToString("N")[..8] };
@@ -58,7 +58,7 @@ public sealed class ModelAdoptionSqlTests
     public async Task A_reference_on_two_columns_reads_as_target_and_id()
     {
         await using var db = PemsDbContextFactory.CreateSqlServerOrThrow();
-        var catalog = new EntityCatalog().Add<Notification>("NotificationId", b => b.Read("Task.Read").Readable("Title", "RelatedId", "RelatedType", "CreatedDate"));
+        var catalog = new EntityCatalog([EntityRegistration.Of(typeof(Notification))!]);
         var type = ModelRecords.Parse("adoptsql", "note", Note);
         Assert.Empty(ModelAdoptions.Register(type, catalog, db.Model));
         var mark = "QA adopted " + Guid.NewGuid().ToString("N")[..8];
@@ -116,7 +116,7 @@ public sealed class ModelAdoptionSqlTests
     public async Task The_record_engine_writes_a_writable_adoption(bool sizeWritten)
     {
         var definition = sizeWritten ? Kpi : Kpi.Replace(" \"precision\": 18, \"scale\": 4,", "", StringComparison.Ordinal);
-        var catalog = new EntityCatalog().Add<KpiTarget>("KpiTargetId", b => b.Read("Kpi.Read").Readable("KpiKey", "TargetValue", "WarnValue", "IsActive", "CreatedDate"));
+        var catalog = new EntityCatalog([EntityRegistration.Of(typeof(KpiTarget))!]);
         Assert.Empty(new ModelDefinitionKind(catalog).Validate(definition, new DefinitionLimits()));
         var module = "qa" + Guid.NewGuid().ToString("N")[..12];
         var key = Slug.Address(module, "kpi");
@@ -172,7 +172,7 @@ public sealed class ModelAdoptionSqlTests
     [Fact]
     public async Task A_write_without_a_user_is_stamped_by_the_system_actor()
     {
-        var catalog = new EntityCatalog().Add<KpiTarget>("KpiTargetId", b => b.Read("Kpi.Read").Readable("KpiKey", "TargetValue", "WarnValue", "IsActive", "CreatedDate"));
+        var catalog = new EntityCatalog([EntityRegistration.Of(typeof(KpiTarget))!]);
         var module = "qa" + Guid.NewGuid().ToString("N")[..12];
         var key = Slug.Address(module, "kpi");
         await using var services = new ServiceCollection()
@@ -216,7 +216,7 @@ public sealed class ModelAdoptionSqlTests
     [Fact]
     public async Task An_adopted_row_is_updated_with_and_without_a_mapped_version_column()
     {
-        var catalog = new EntityCatalog().Add<KpiTarget>("KpiTargetId", b => b.Read("Kpi.Read").Readable("KpiKey", "TargetValue", "WarnValue", "IsActive", "CreatedDate"));
+        var catalog = new EntityCatalog([EntityRegistration.Of(typeof(KpiTarget))!]);
         var versionedPayload = Kpi.Replace("\"updated-by\": \"ModifiedBy\" }", "\"updated-by\": \"ModifiedBy\", \"row-version\": \"RowVersion\" }", StringComparison.Ordinal);
         Assert.Empty(new ModelDefinitionKind(catalog).Validate(versionedPayload, new DefinitionLimits()));
         var module = "qa" + Guid.NewGuid().ToString("N")[..12];

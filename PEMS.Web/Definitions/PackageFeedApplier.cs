@@ -52,7 +52,7 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
         foreach (var set in manifest.DataSets)
         {
             var entity = catalog.Get(set.Entity);
-            if (entity is null) return new FeedApplyResult(false, false, results, $"The entity '{set.Entity}' is not one a feed may write.");
+            if (entity is not { IsWritten: true }) return new FeedApplyResult(false, false, results, $"The entity '{set.Entity}' is not one a feed may write.");
             (IReadOnlyList<string> keys, IReadOnlyList<IReadOnlyDictionary<string, string?>> rows) data;
             try { data = ReadDataFile(files[set.File]); }
             catch (PackageRefusedException ex) { return new FeedApplyResult(false, false, results, $"{set.File}: {ex.Message}"); }
@@ -63,10 +63,10 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
             results.Add(new FeedDataSetResult(entity.Name, set.Mode, planned.Plan.Count(FeedRowAction.Add), planned.Plan.Count(FeedRowAction.Change),
                 planned.Plan.Count(FeedRowAction.Skip), planned.Plan.Rows.Where(r => r.Action == FeedRowAction.Refuse).ToList()));
             if (planned.Plan.Count(FeedRowAction.Add) > 0
-                && !await EntityAccess.CanWriteAsync(scope.ServiceProvider, entity, entity.CreatePermission, roles, ct))
+                && !await entity.MayWriteAsync(scope.ServiceProvider, entity.CreatePermission, roles, ct))
                 return new FeedApplyResult(false, false, results, $"You may not add {entity.Name} rows.");
             if (planned.Plan.Count(FeedRowAction.Change) > 0
-                && !await EntityAccess.CanWriteAsync(scope.ServiceProvider, entity, entity.EditPermission, roles, ct))
+                && !await entity.MayWriteAsync(scope.ServiceProvider, entity.EditPermission, roles, ct))
                 return new FeedApplyResult(false, false, results, $"You may not change {entity.Name} rows.");
             steps.Add(planned.Write);
         }
@@ -129,7 +129,6 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
                 {
                     var created = Activator.CreateInstance<T>();
                     Fill(created, row, props);
-                    entity.BeforeCreate?.Invoke(created);
                     db.Add(created);
                 }
                 else if (rp.Action == FeedRowAction.Change && byKey.TryGetValue(rp.Key, out var current))

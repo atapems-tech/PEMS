@@ -1,8 +1,11 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Common;
 using PEMS.Application.Definitions;
+using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
@@ -12,21 +15,25 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>A role is created and deleted by the entity handlers with the parameters of the shipped definitions (its log rows hold the values of the role, which the record engine does not write); the list is read through its model.</summary>
+/// <summary>A role is created and deleted by the account service with the parameters of the shipped definitions (its log rows hold the values of the role,
+/// which the record engine does not write); the list is read through its model.</summary>
 public sealed class RolesDefinitionsTests
 {
-    private static readonly EntityCatalog Catalog = EntityCatalog.Default();
-
     private sealed class Access : IDefinitionAccess
     {
         public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
     }
 
-    private static (IServiceScopeFactory Scopes, string Db) Setup()
+    private static (OperationInvokeAction Act, string Db) Setup()
     {
         var db = "w1-" + Guid.NewGuid();
-        var sp = new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory(db)).AddSingleton<IDefinitionAccess>(new Access()).BuildServiceProvider();
-        return (sp.GetRequiredService<IServiceScopeFactory>(), db);
+        var services = new ServiceCollection();
+        services.AddLogging().AddScoped(_ => PemsDbContextFactory.CreateInMemory(db)).AddSingleton<IDefinitionAccess>(new Access());
+        services.AddIdentityCore<ApplicationUser>().AddRoles<ApplicationRole>().AddEntityFrameworkStores<PEMSDbContext>();
+        services.AddScoped<IUserAdminPageService>(sp => UsersFacade.Service(sp.GetRequiredService<UserManager<ApplicationUser>>(),
+            sp.GetRequiredService<RoleManager<ApplicationRole>>(), sp.GetRequiredService<PEMSDbContext>()));
+        var scopes = services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>();
+        return (new OperationInvokeAction(scopes, OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly)), db);
     }
 
     /// <summary>The payload of a shipped definition file, as the engine reads it.</summary>
@@ -70,11 +77,10 @@ public sealed class RolesDefinitionsTests
     [Fact]
     public async Task Creating_a_role_normalizes_the_name_refuses_a_duplicate_and_redirects_to_its_permissions()
     {
-        var (scopes, name) = Setup();
-        var create = new EntityCreateAction(scopes, Catalog);
+        var (create, name) = Setup();
         var ok = await create.ExecuteAsync(Invoke("roles-create", ("name", " Auditor "), ("displayName", "Auditor role"), ("description", "")), CancellationToken.None);
         Assert.True(ok.Ok, ok.FormError?.ToString() + string.Join(",", ok.FieldErrors?.Keys ?? []));
-        Assert.Equal("/p/permission-matrix", ok.Redirect);
+        Assert.Equal("/p/permission-matrix", (string?)Shipped("action", "roles-create")["redirect"]);
         using (var db = PemsDbContextFactory.CreateInMemory(name))
         {
             var role = await db.Roles.SingleAsync();
@@ -88,15 +94,14 @@ public sealed class RolesDefinitionsTests
     }
 
     [Fact]
-    public async Task A_system_role_cannot_be_deleted_by_the_rule_of_the_definition_and_another_role_can()
+    public async Task A_system_role_cannot_be_deleted_and_another_role_can()
     {
-        var (scopes, name) = Setup();
+        var (delete, name) = Setup();
         using (var db = PemsDbContextFactory.CreateInMemory(name))
         {
             db.Roles.AddRange(new ApplicationRole("SystemAdmin") { NormalizedName = "SYSTEMADMIN", Id = 1 }, new ApplicationRole("Reviewer") { NormalizedName = "REVIEWER", Id = 2, IsSystemRole = true }, new ApplicationRole("Custom") { NormalizedName = "CUSTOM", Id = 3 });
             db.SaveChanges();
         }
-        var delete = new EntityDeleteAction(scopes, Catalog);
         var byName = await delete.ExecuteAsync(Invoke("roles-delete", ("id", "1")), CancellationToken.None);
         var byFlag = await delete.ExecuteAsync(Invoke("roles-delete", ("id", "2")), CancellationToken.None);
         Assert.False(byName.Ok); Assert.False(byFlag.Ok);
@@ -108,10 +113,10 @@ public sealed class RolesDefinitionsTests
     }
 
     [Fact]
-    public async Task The_catalog_roles_are_enforced_by_the_code_not_by_the_definition()
+    public async Task The_roles_of_the_operation_are_enforced_by_the_code_not_by_the_definition()
     {
-        var (scopes, db) = Setup();
-        var refused = await new EntityCreateAction(scopes, Catalog).ExecuteAsync(Invoke("roles-create", ("name", "Sneaky")) with { Roles = ["Viewer"] }, CancellationToken.None);
+        var (create, db) = Setup();
+        var refused = await create.ExecuteAsync(Invoke("roles-create", ("name", "Sneaky")) with { Roles = ["Viewer"] }, CancellationToken.None);
         Assert.False(refused.Ok);
         using var ctx = PemsDbContextFactory.CreateInMemory(db);
         Assert.Empty(await ctx.Roles.ToListAsync());

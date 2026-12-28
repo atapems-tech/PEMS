@@ -168,8 +168,8 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         }
         if (parameters?["row"] is not JsonObject row)
             { errors.Required("/row", "row is { entity, property, owner, user }: the user's own row and the property the URL is written to."); return; }
-        var entity = catalog.Get(Str(row["entity"]));
-        if (entity is null) { errors.Add(new("/row/entity", "unknown-entity", "Def_Err_UnknownEntity", "The entity is not registered.")); return; }
+        if (catalog.Get(Str(row["entity"])) is not { IsWritten: true } entity)
+            { errors.Add(new("/row/entity", "unknown-entity", "Def_Err_UnknownEntity", "The entity is not registered.")); return; }
         var owner = Str(row["owner"]);
         var ownerType = owner is null ? null : entity.ClrType.GetProperty(owner)?.PropertyType;
         if (ownerType is null || (Nullable.GetUnderlyingType(ownerType) ?? ownerType) != typeof(int))

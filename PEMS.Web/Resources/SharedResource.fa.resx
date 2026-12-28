@@ -1554,4 +1554,9 @@
   <data name="Adjust" xml:space="preserve"><value>اصلاح</value></data>
   <data name="Transfer" xml:space="preserve"><value>انتقال</value></data>
 <data name="Scan a PDF"><value>اسکن PDF</value></data>
+  <data name="A role with this name already exists." xml:space="preserve"><value>نقشی با این نام از قبل وجود دارد.</value></data>
+  <data name="The role was not found." xml:space="preserve"><value>نقش پیدا نشد.</value></data>
+  <data name="System roles cannot be deleted." xml:space="preserve"><value>نقش‌های سیستمی حذف نمی‌شوند.</value></data>
+  <data name="This role is still used and cannot be deleted." xml:space="preserve"><value>این نقش هنوز استفاده می‌شود و حذف نمی‌شود.</value></data>
+  <data name="The role could not be saved: {0}" xml:space="preserve"><value>نقش ذخیره نشد: {0}</value></data>
 </root>
