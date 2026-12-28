@@ -79,7 +79,6 @@ public sealed class SecretColumnsTests
         Model("\"UserName\"", createdAt: "PasswordHash"),
         Model("\"PasswordHash\"", table: "ASPNETUSERS"),
         Model("""{ "column": "PasswordHash", "values": { "a": "b" } }"""),
-        Model("""{ "id": "EmployeeId", "type": "PasswordHash", "types": { "x": "y" } }"""),
         Model("""{ "child": "Token", "table": "AspNetUserTokens", "key": "UserId", "column": "Value" }"""),
         Model("""{ "child": "Token", "table": "AspNetUserTokens", "key": "UserId", "column": "Name", "where": { "Value": "x" } }"""),
         Model("""{ "child": "PasswordHistoryEntry", "key": "UserId", "column": "PasswordHash" }"""),
@@ -87,6 +86,14 @@ public sealed class SecretColumnsTests
         Model("""{ "links": "Token", "table": "AspNetUserTokens", "key": "UserId", "value": "UserId", "order": "Value" }"""),
         Model("\"PasswordHash\"", table: "Employees").Replace("\"key\": \"Id\"", "\"key\": \"Id\", \"base\": { \"name\": \"AspNetUsers\", \"key\": \"Id\", \"columns\": [\"PasswordHash\"] }", StringComparison.Ordinal),
     };
+
+    [Fact]
+    public void A_column_written_in_a_way_the_engine_does_not_know_is_refused_and_never_read()
+    {
+        var payload = Model("""{ "id": "EmployeeId", "type": "PasswordHash", "types": { "x": "y" } }""");
+        Assert.Contains(new ModelDefinitionKind().Validate(payload, new DefinitionLimits()), e => e.Pointer.StartsWith("/adopt/columns/", StringComparison.Ordinal));
+        Assert.DoesNotContain("PasswordHash", ModelRecords.Parse("secretqa", "unknown", payload).Adopt!.Columns.Values);
+    }
 
     [Theory]
     [MemberData(nameof(Ways))]

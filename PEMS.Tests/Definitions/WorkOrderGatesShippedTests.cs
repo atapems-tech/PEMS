@@ -82,7 +82,7 @@ public class WorkOrderGatesTableTests
     /// <summary>The steps of the shipped actions that check a part of the order (record.read) or log its change (record.create).</summary>
     private static List<JsonObject> Steps(string handler)
         => ShippedDefinitions.Containers("model", "flow", "screen", "module").SelectMany(Objects)
-            .Where(o => (string?)o["handler"] == handler && o["values"] is JsonObject v && (string?)v["part"] is { } part && !part.Contains('{')).ToList();
+            .Where(o => (string?)o["handler"] == handler && o["values"] is JsonObject v && (string?)v["part"] is { } part && part.StartsWith("literal:", StringComparison.Ordinal)).ToList();
 
     private static IEnumerable<JsonObject> Objects(JsonNode? node) => node switch
     {
