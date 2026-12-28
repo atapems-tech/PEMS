@@ -212,6 +212,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
     `PEMS.UI.Abstractions/default-texts.json`, where `status`, `statusText` and `status-id` are one name. A choice or an option without a text shows its `value`.
   - A column of a table among other parts is a name or `{ "field": "due", "width": 90 }`: title and type come from the model when its source (`/d/<key>`) stands in the same container and reads the rows of that model.
     A column with `key` stays as it is; the grid heads it with the standard text of exactly that key, else with the key. Write `"header": ""` for a column that shall have no header; a header left out is not an empty one.
+  - A column, a shown field or a filter that nothing nearer names (its rows come from another source, the value is worked out) has the title of the field of the own model it is the camel case of.
   - A page, a source or an action without `title` has the title of its container, a page with its description too. A form and a table keep their own title.
   - A new standard text must be the plain name of the thing in both languages. Before one is changed or taken away, the definitions that rely on it get their label back (`tools/unify`).
 - **Short steps (SCRUM-1444, `StepShapes.cs`, `tools/unify/step_shapes.py`).** A parameter of the handler stands on the step itself, without `parameters` (its parameter `values` is written `compute` there, because `values` are what

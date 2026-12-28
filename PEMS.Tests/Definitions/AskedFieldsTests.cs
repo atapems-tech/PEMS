@@ -62,6 +62,21 @@ public class AskedFieldsTests
             StepShapes.WholeValues(O("""{ "field": [ "reason" ], "step:v": [ "note", "code" ], "context": [ "who" ], "a": "literal:1" }""")));
 
     [Fact]
+    public void A_line_nothing_names_has_the_title_of_the_field_of_the_model()
+    {
+        const string sections = """
+            "model": { "module": "shop", "slug": "order" }, "fields": [ { "slug": "awarded-bid", "type": "text", "title": { "en": "X", "fa": "X" } } ],
+            "detail": { "o": { "title": { "en": "O", "fa": "O" }, "parts": { "content": [
+                { "id": "t", "component": "def:related-table", "inputs": { "url": "/d/other", "columns": [ "awardedBid", "nothing" ] } },
+                { "id": "f", "component": "page-filters", "inputs": { "fields": [ "awardedBid" ] } } ] } } }
+            """;
+        var page = O(ModelSections.Read(StepShapes.Whole(O("{ " + sections + " }")), new List<DefinitionFieldError>()).Single(d => d.Kind == "page").PayloadJson);
+        var content = page["regions"]!["content"]!;
+        Same("""[ { "key": "awardedBid", "header": { "en": "X", "fa": "X" } }, { "key": "nothing" } ]""", content[0]!["inputs"]!["columns"]);
+        Same("""{ "en": "X", "fa": "X" }""", content[1]!["inputs"]!["fields"]![0]!["label"]);
+    }
+
+    [Fact]
     public void A_source_that_opens_its_rows_says_the_permission_once()
     {
         var source = Given("data-source", "rows", """ "sources": { "rows": { "permission": "Shop.View", "opensRows": true, "fields": [ "code" ] } } """);

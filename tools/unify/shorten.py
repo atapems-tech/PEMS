@@ -79,9 +79,9 @@ def short_column(m: ms.Model, written, names: dict | None):
     return shorter(written, [{ms.FIELD: full["key"], **rest} if rest else full["key"]])
 
 
-def short_filter(written):
-    full = ms.filter_line(written)
-    return bare_options(shorter(written, [rd.fold_line(full, ms.filter_line, "name")]))
+def short_filter(m: ms.Model, written):
+    full = m.filter_line(written)
+    return bare_options(shorter(written, [rd.fold_line(full, m.filter_line, "name")]))
 
 
 def short_labels(m: ms.Model, e: dict, names: dict) -> dict:
@@ -94,7 +94,7 @@ def short_labels(m: ms.Model, e: dict, names: dict) -> dict:
         if isinstance(given, dict) and isinstance(given.get("columns"), list):
             given = {**given, "columns": [short_column(m, c, m.names_at(given.get("url"))) for c in given["columns"]]}
         if isinstance(given, dict) and p.get("component") == ms.FILTERS and isinstance(given.get("fields"), list):
-            given = {**given, "fields": [short_filter(f) for f in given["fields"]]}
+            given = {**given, "fields": [short_filter(m, f) for f in given["fields"]]}
         return {**p, "inputs": given} if isinstance(given, dict) else p
     if isinstance(e.get("parts"), dict):
         parts = {name: [part(p) for p in some] if isinstance(some, list) else some for name, some in e["parts"].items()}

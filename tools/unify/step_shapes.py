@@ -24,9 +24,9 @@ import re
 import sys
 
 import model_sections as ms
+import name_lists
 import set_shapes
 from model_sections import size
-from name_lists import like_text, short_names
 from section_sources import name_list
 
 STEP = {"as", "handler", "when", "writes", "parameters", "values", "afterRefusal"}   # what a step says itself, whatever its handler reads
@@ -130,10 +130,10 @@ def short_step(step: dict, record: str | None) -> dict:
     if handler in ON_ONE and values.get(ID) == POSTED and not (handler == READ and "match" in parameters):
         values.pop(ID)
     if isinstance(parameters.get(FIRST), dict):
-        parameters[FIRST] = short_names(parameters[FIRST], str)
+        parameters[FIRST] = name_lists.short_names(parameters[FIRST], str)
     if ID in values and ID not in declared:
         out[ID] = values.pop(ID)
-    if not like_text(parameters.get("values")) and all(name in declared and (name == "values" or name not in STEP) for name in parameters):
+    if not name_lists.like_text(parameters.get("values")) and all(name in declared and (name == "values" or name not in STEP) for name in parameters):
         out.update({COMPUTE if name == "values" else name: value for name, value in parameters.items()})
     elif parameters:
         out["parameters"] = parameters

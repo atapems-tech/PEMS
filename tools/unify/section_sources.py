@@ -98,10 +98,14 @@ class Model:
             return SYSTEM.get(names.get(name) or name, {})
         return {"title": field.get("title"), "type": VIEW_TYPE.get(field["type"]), "long": field.get("multiline") or None}
 
+    def text_of(self, name: str) -> dict | None:
+        """The text of a name nothing nearer names: the standard one, else the title of the field of the model it is the camel case of."""
+        return standard(name) or name and (self.fields.get(self.slug_of(name, self.record)) or {}).get("title")
+
     def list_column(self, name: str, names: dict, width) -> dict:
         c = self.shown(name, names)
-        # the grid heads a system column itself
-        return over({"key": name, "header": None if name in SYSTEM else c.get("title"), "type": c.get("type"), "width": width}, {})
+        # the grid heads a system column and one with a standard text itself
+        return over({"key": name, "header": None if name in SYSTEM else c.get("title") or (None if standard(name) else self.text_of(name)), "type": c.get("type"), "width": width}, {})
 
     def part_column(self, written, names: dict | None):
         """A column of a table among other parts: a name, or an object that names it in `field`, takes the title and the type of the field when the rows are
@@ -114,16 +118,20 @@ class Model:
         name = written[FIELD] if isinstance(written, dict) else written
         column = {"key": name} if names is None else self.list_column(name, names, None)
         if "header" not in column and name not in SYSTEM:
-            column["header"] = standard(name)
+            column["header"] = self.text_of(name)
         return over(column, {k: v for k, v in written.items() if k != FIELD} if isinstance(written, dict) else {})
 
     def label(self, name: str, names: dict) -> dict:
         """A line that is only labelled: a field of the arguments of a page."""
-        return over({"key": name, "label": self.shown(name, names).get("title") or standard(name)}, {})
+        return over({"key": name, "label": self.shown(name, names).get("title") or self.text_of(name)}, {})
 
     def detail_field(self, name: str, names: dict) -> dict:
         c = self.shown(name, names)
         return self.label(name, names) | over({"type": c.get("type"), "wide": c.get("long")}, {})
+
+    def filter_line(self, written) -> dict:
+        """A filter of a page: without a label it has the text of its name."""
+        return with_options(line(written, lambda n: over({"name": n, "label": self.text_of(n)}, {}), "name"))
 
     def export_column(self, name: str, names: dict) -> dict:
         return over({"field": name, "header": self.shown(name, names).get("title")}, {})

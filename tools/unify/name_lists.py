@@ -55,8 +55,8 @@ def short_names(names: dict, stands_for) -> dict | list:
 
 
 def like_text(node) -> bool:
-    """True for names that read as languages (`id`, `ok`): the check of the stored files takes such an object for a text, but under `map`, `values` and the like
-    (FileDefinitionStore.cs: NotText)."""
+    """True for names that read as languages (`id`, `ok`): the module guard takes such an object for a text, but under `map`, `values` and the like (guard.py:
+    NOT_TEXT_SUFFIXES)."""
     return isinstance(node, dict) and node != {} and all(re.fullmatch("[a-z]{2}(-[A-Za-z]{2})?", name) and isinstance(v, str) for name, v in node.items())
 
 

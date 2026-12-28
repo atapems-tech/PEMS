@@ -60,6 +60,10 @@ class StepShapes(unittest.TestCase):
         self.assertEqual(whole, set_shapes.whole_set(whole))
         self.assertEqual({**short, "fields": whole["fields"]}, {**set_shapes.short_set(whole), "fields": whole["fields"]})
 
+    def test_an_order_by_the_id_is_written_in_full(self):
+        full = {"by": {"field": "id", "set": "demand", "column": "item"}}   # {"id": "demand.item"} reads as a text by language
+        self.assertEqual(full, ss.set_shapes.short_set({"by": {"id": "demand.item"}}))
+
     def test_the_steps_of_a_form_are_short_too(self):
         save = {"steps": [{"handler": "record.create", "parameters": {"recordType": OWN, "map": {"a": "a"}}},
             {"handler": "workflow.cancel", "parameters": {"recordType": OWN, "flow": "shop.pay"}}]}
