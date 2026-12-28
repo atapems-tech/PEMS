@@ -136,6 +136,7 @@ public static class ModelRecords
             // A formula is worked out by the engine on every write and stored in the field's column, so it is listed, sorted and exported like any field
             Compute = ModelDefinitionKind.CanCompute(type) ? Str(f["formula"]) : null,
             ComputeSettings = Str(f["formula"]) is null ? null : ComputedSettings.Parse(f["settings"]),
+            ComputeTexts = f["texts"] as JsonObject,
             ReadRoles = Roles(f["read"]),
             WriteRoles = Roles(f["write"]),
             Rollup = RecordRollups.Parse(f["rollup"]),   // a total of the child rows of a model or record type, written by the engine

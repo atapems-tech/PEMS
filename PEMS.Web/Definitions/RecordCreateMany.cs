@@ -77,12 +77,12 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
         IEnumerable<Func<JsonObject, string?>> values;
         if (RecordCreateManySources.IsLines(source))
             values = RecordCreateManySources.Lines(invocation.Values.GetValueOrDefault(Str(source["lines"]) ?? ""))
-                .Select(line => (Func<JsonObject, string?>)(spec => RecordCreateManySources.Value(spec, new() { ["line"] = line }, null, invocation.Values)));
+                .Select(line => (Func<JsonObject, string?>)(spec => RecordCreateManySources.Value(spec, new() { ["line"] = line }, null, invocation)));
         else
         {
             var (read, refused) = await RecordCreateManySources.ReadAsync(services, db, source, Str(p[RecordAccess.Permission]), invocation, ct);
             if (read is null) return ([], refused);
-            values = read.Rows.Select(row => (Func<JsonObject, string?>)(spec => RecordCreateManySources.Value(spec, row, read, invocation.Values)));
+            values = read.Rows.Select(row => (Func<JsonObject, string?>)(spec => RecordCreateManySources.Value(spec, row, read, invocation)));
         }
         var rows = new List<Dictionary<string, object?>>();
         foreach (var valueOf in values)

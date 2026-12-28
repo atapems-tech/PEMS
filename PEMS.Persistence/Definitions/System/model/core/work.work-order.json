@@ -2516,6 +2516,15 @@
               },
               { "select": { "id": "id", "state": "state", "canRequest": "canRequest", "isOpen": "isOpen" } }
             ]
+          },
+          "work-order-material-rows": {
+            "title": { "en": "Required materials of a work order", "fa": "متریال موردنیاز یک دستور کار" },
+            "permission": "WorkOrder.View",
+            "fields": ["work-order", "material-item", "required-quantity", "supply-code"],
+            "where": { "work-order": "param:id" },
+            "lookups": [{ "name": "material", "field": "material-item", "label": "{material-code} - {description}", "labelAccess": "grid" }],
+            "computed": [{ "name": "canRemove", "gate": "requirements" }],
+            "recordType": "work.work-order-material"
           }
         }
       }
@@ -2611,15 +2620,6 @@
         },
         "rows": "answer",
         "columns": ["workOrderMaterialId", "supply", "unsourced", "progress", "requisitionNumbers", "intakeOpen", "refusal", "material"],
-        "recordType": "work.work-order-material"
-      },
-      "work-order-material-rows": {
-        "title": { "en": "Required materials of a work order", "fa": "متریال موردنیاز یک دستور کار" },
-        "permission": "WorkOrder.View",
-        "fields": ["work-order", "material-item", "required-quantity", "supply-code"],
-        "where": { "work-order": "param:id" },
-        "lookups": [{ "name": "material", "field": "material-item", "label": "{material-code} - {description}", "labelAccess": "grid" }],
-        "computed": [{ "name": "canRemove", "gate": "requirements" }],
         "recordType": "work.work-order-material"
       }
     }

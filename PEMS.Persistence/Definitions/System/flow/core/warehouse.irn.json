@@ -331,8 +331,13 @@
           {
             "use": "warehouse.status-history",
             "with": { "history": "warehouse.irn-history", "of": "irn" },
+            "texts": {
+              "line": { "en": "Hold resolved on line ", "fa": "تعلیق رفع شد، ردیف " },
+              "accepted": { "en": ": accepted ", "fa": ": پذیرفته " },
+              "rejected": { "en": ", rejected ", "fa": "، ردشده " }
+            },
             "values": {
-              "reason": "'Hold resolved on line ' + posted.line + ': accepted ' + text(round(coalesce(number(posted.accepted), 0), 3)) + ', rejected ' + text(round(coalesce(number(posted.rejected), 0), 3))"
+              "reason": "step.texts.line + posted.line + step.texts.accepted + text(round(coalesce(number(posted.accepted), 0), 3)) + step.texts.rejected + text(round(coalesce(number(posted.rejected), 0), 3))"
             }
           }
         ]

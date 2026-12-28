@@ -42,10 +42,13 @@ public sealed class RecordEngineInputsTests
         var row = new Dictionary<string, object?> { ["id"] = 7, ["order"] = 3, ["until"] = new DateTime(2026, 12, 25, 9, 30, 0), ["state"] = "under-review", ["state.stored"] = "UnderReview", ["place"] = null };
         var read = new RecordCreateManySources.Read([row], new Dictionary<string, IReadOnlyDictionary<int, Dictionary<string, object?>>>
             { ["order"] = new Dictionary<int, Dictionary<string, object?>> { [3] = new() { ["number"] = "O-3" } } });
-        string? Value(string spec) => RecordCreateManySources.Value(Obj(spec), row, read, new Dictionary<string, string?> { ["owner"] = "12" });
+        string? Value(string spec, string culture = "en") => RecordCreateManySources.Value(Obj(spec), row, read, new ActionInvocation(new Dictionary<string, string?> { ["owner"] = "12" }, culture, [], null));
         Assert.Equal(("7", "Test", "12"), (Value("""{ "from": "id" }"""), Value("""{ "value": "Test" }"""), Value("""{ "input": "owner" }""")));
         Assert.Null(Value("""{ "from": "place" }"""));
         Assert.Equal("O-3 () until 2026-12-25 09:30: UnderReview", Value("""{ "text": "{order.number} ({place}) until {until:yyyy-MM-dd HH:mm}: {state.stored}" }"""));
+
+        const string both = """{ "text": { "en": "Status: {state.stored}", "fa": "وضعیت: {state.stored}" } }""";
+        Assert.Equal(("Status: UnderReview", "وضعیت: UnderReview"), (Value(both), Value(both, "fa-IR")));
 
         var (own, pointed) = RecordCreateManySources.Names(Obj("""{ "a": { "from": "id" }, "b": { "text": "{order.number} {state.stored} {until:yyyy}" } }"""));
         Assert.Equal(["id", "order", "state", "until"], own);

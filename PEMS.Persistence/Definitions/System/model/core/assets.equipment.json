@@ -1260,7 +1260,7 @@
             "suggest": {
               "recordType": "assets.classification-suggestion",
               "once": ["equipment", "suggested-class"],
-              "set": { "equipment": "record", "suggested-class": "result", "confidence": "tier", "source": "literal:RULE", "reason": "reason", "status": "literal:PENDING" }
+              "set": { "equipment": "record", "suggested-class": "result", "confidence": "tier", "source": "literal:RULE", "reason": "reason", "reason-fa": "reason.fa", "status": "literal:PENDING" }
             }
           }
         }

@@ -75,7 +75,8 @@ public sealed class AssetsClassificationShippedTests
     {
         var match = Table.Find(Texts(type, name));
         Assert.Equal((tier, code), (match!.Value.Tier.Label, match.Value.Rule.Result));
-        Assert.False(string.IsNullOrWhiteSpace(match.Value.Rule.Reason));
+        Assert.DoesNotContain(match.Value.Rule.ReasonIn(false)!, c => c > '\u0600' && c < '\u0700');   // each reader in the own language
+        Assert.Contains(match.Value.Rule.ReasonIn(true)!, c => c > '\u0600' && c < '\u0700');
     }
 
     [Theory]
@@ -109,6 +110,8 @@ public sealed class AssetsClassificationShippedTests
 
         var made = Assert.Single(rows.Rows[Suggestion]);
         Assert.Equal((1, "MEDIUM", "RULE", "PENDING"), (made["equipment"], made["confidence"], made["source"], made["status"]));
+        Assert.StartsWith("Probably a part of the alarm panel", (string?)made["reason"]);
+        Assert.StartsWith("احتمالاً", (string?)made["reason-fa"]);
         Assert.Null(rows.Rows[Equipment][0]["equipment-class"]);
         made["status"] = "REJECTED";
         await RunAsync(rows);

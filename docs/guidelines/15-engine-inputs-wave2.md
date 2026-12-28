@@ -1725,7 +1725,8 @@ Every table with a model is read by `record`, `record-options`, `record-aggregat
 - **`permission` of `record.toggle`**: as on update and delete, the row is found under this permission in place of the model's read right.
 - Test of the four: `RecordEngineTwinInputsTests.cs`.
 - **A list in one text**: `normalize` of a text field takes `{ "list": "," }` (entries trimmed, each once, joined with a comma and a space), and a unique rule takes `"separator": ","` with `"against": ["code", "aliases"]` (`RecordListUnique.cs`): an entry another row holds in one of these fields refuses the save.
-- **Step `record.createMany`** (`RecordCreateMany.cs`, `RecordCreateManySources.cs`): the open rows of other tables become child records of one, all in the transaction of the action.
+- **`texts` of a field with a `formula`** (`RecordValues.cs`, SCRUM-1501): words in fa and en the formula reads as `step.texts.name`, so a stored text is in the language of the user who saves.
+- **Step `record.createMany`** (a `text` of the map may be `{ en, fa }`) (`RecordCreateMany.cs`, `RecordCreateManySources.cs`): the open rows of other tables become child records of one, all in the transaction of the action.
   `{ "recordType": "shop.item", "permission": "Shop.Prepare", "sources": [ { "recordType": "shop.test", "where": { "is-active": true, "valid-until": { "gte": "$now" } },
   "map": { "parent": { "input": "id" }, "kind": { "value": "Test" }, "reference": { "from": "id" }, "text": { "text": "{order.number} until {valid-until:yyyy-MM-dd}, {state.stored}" } } }, { "lines": "notes", "map": { "text": { "from": "line" } } } ] }`.
   A place in a text goes one lookup away (`{order.number}`), takes a format after `:`, and `.stored` gives a status as the table keeps it. `lines` makes one record per line of a posted text. Used by `shift-handover-prepare`.

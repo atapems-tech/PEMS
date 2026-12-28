@@ -626,6 +626,16 @@
               "where": { "target-type": "Equipment", "status": "Active", "target-id": { "in": "param:targetIds" } },
               "sort": ["id"]
             }
+          },
+          "barcode-label-sheet": {
+            "title": { "en": "Barcode label sheet (PDF)", "fa": "برگه‌ی برچسب بارکد (PDF)" },
+            "permission": "Barcode.View",
+            "kind": "provider",
+            "provider": "pdf",
+            "layout": { "use": "label" },
+            "fileName": "barcode-label",
+            "disposition": "attachment",
+            "datasets": { "labels": { "source": "barcode-labels", "args": { "ids": "param:ids" }, "required": true } }
           }
         }
       }
@@ -825,16 +835,6 @@
         "layout": { "use": "label" },
         "fileName": "barcode-label",
         "disposition": "attachment"
-      },
-      "barcode-label-sheet": {
-        "title": { "en": "Barcode label sheet (PDF)", "fa": "برگه‌ی برچسب بارکد (PDF)" },
-        "permission": "Barcode.View",
-        "kind": "provider",
-        "provider": "pdf",
-        "layout": { "use": "label" },
-        "fileName": "barcode-label",
-        "disposition": "attachment",
-        "datasets": { "labels": { "source": "barcode-labels", "args": { "ids": "param:ids" }, "required": true } }
       }
     }
   }

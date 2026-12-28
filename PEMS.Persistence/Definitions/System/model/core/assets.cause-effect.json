@@ -60,26 +60,14 @@
           "fields": ["id", "alarm", "cause", "effect", "actionType", "tripSignal"],
           "where": { "alarm.instrument": "param:id", "alarm.is-active": true, "is-active": true },
           "lookups": { "alarmTag": "alarm.{alarm-tag}" }
-        }
-      }
-    },
-    "actions": {
-      "instrument-add-cause-effect": {
-        "title": { "en": "Add cause and effect", "fa": "ثبت علت و معلول" },
-        "success": { "en": "Cause and effect recorded.", "fa": "Cause & Effect ثبت شد." },
-        "redirect": "/p/instruments",
-        "handler": "record.create",
-        "map": ["alarmId", "cause", "effect", "actionType", "tripSignal", "description"]
-      },
-      "instrument-raise-work-request": {
-        "title": { "en": "Raise a work request from a cause and effect", "fa": "ثبت درخواست کار از علت و معلول" },
-        "payload": {
-          "success": { "en": "The work request was created.", "fa": "درخواست کار ساخته شد." },
-          "redirect": "/p/instruments",
-          "redirectBack": true,
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
+        },
+        "actions": {
+          "instrument-raise-work-request": {
+            "title": { "en": "Raise a work request from a cause and effect", "fa": "ثبت درخواست کار از علت و معلول" },
+            "success": { "en": "The work request was created.", "fa": "درخواست کار ساخته شد." },
+            "redirect": "/p/instruments",
+            "redirectBack": true,
+            "handler": "action.steps",
             "steps": [
               { "as": "ce", "handler": "record.read" },
               { "as": "alarm", "handler": "record.read", "parameters": { "recordType": "assets.alarm" }, "values": { "id": "step:ce.alarm" } },
@@ -101,10 +89,7 @@
                 "parameters": {
                   "texts": {
                     "title": { "fa": "آلارم/تریپ ابزار دقیق - {{tag}} - تجهیز #{{equipment}}", "en": "I&C Alarm/Trip - {{tag}} - Equipment #{{equipment}}" },
-                    "alarm": {
-                      "fa": "آلارم {{tag}} ({{type}}): علت «{{cause}}» → نتیجه «{{effect}}»",
-                      "en": "Alarm {{tag}} ({{type}}): cause «{{cause}}» → effect «{{effect}}»"
-                    },
+                    "alarm": { "fa": "آلارم {{tag}} ({{type}}): علت «{{cause}}» → نتیجه «{{effect}}»", "en": "Alarm {{tag}} ({{type}}): cause «{{cause}}» → effect «{{effect}}»" },
                     "action": { "fa": " - اقدام: {{action}}", "en": " - action: {{action}}" },
                     "signal": { "fa": " (سیگنال: {{signal}})", "en": " (signal: {{signal}})" }
                   },
@@ -141,6 +126,15 @@
             ]
           }
         }
+      }
+    },
+    "actions": {
+      "instrument-add-cause-effect": {
+        "title": { "en": "Add cause and effect", "fa": "ثبت علت و معلول" },
+        "success": { "en": "Cause and effect recorded.", "fa": "Cause & Effect ثبت شد." },
+        "redirect": "/p/instruments",
+        "handler": "record.create",
+        "map": ["alarmId", "cause", "effect", "actionType", "tripSignal", "description"]
       }
     }
   }

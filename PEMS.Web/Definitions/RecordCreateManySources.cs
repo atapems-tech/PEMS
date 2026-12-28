@@ -49,7 +49,7 @@ public static class RecordCreateManySources
             if (!RecordSql.IsName(field)) yield return new($"{at}/map/{field}", "invalid-name", "Def_Err_Key", "map names fields of the new row.");
             if (!FitsMap(spec, lines))
                 yield return new($"{at}/map/{field}", "wrong-type", "Def_Err_Type",
-                    "A map value is one of { from: field }, { value }, { input } or { text: \"{field} - {lookup.field}\" }; for lines { from: \"line\" }, { "
+                    "A map value is one of { from: field }, { value }, { input } or { text: \"{field} - {lookup.field}\" } (also in fa and en); for lines { from: \"line\" }, { "
                     + "value } or { input }.");
         }
     }
@@ -63,10 +63,14 @@ public static class RecordCreateManySources
             "from" => lines ? Str(node) == "line" : RecordSql.IsName(Str(node)),
             "value" => node is null or JsonValue,
             "input" => !string.IsNullOrWhiteSpace(Str(node)),
-            "text" => !lines && Fits(Str(node)),
+            "text" => !lines && (Str(node) is not null || IsInBoth(node)) && Templates(one).All(Fits),
             _ => false,
         };
     }
+
+    // the text of a map value; one in fa and en is read in the language of the user
+    private static IEnumerable<string> Templates(JsonObject spec)
+        => Str(spec["text"]) is { } text ? [text] : (spec["text"] as JsonObject)?.Select(t => Str(t.Value)).OfType<string>() ?? [];
 
     private static bool Fits(string? text) => !string.IsNullOrWhiteSpace(text) && Place.IsMatch(text) && !Place.Replace(text, "").Any(c => c is '{' or '}');
 
@@ -78,7 +82,7 @@ public static class RecordCreateManySources
         foreach (var spec in map.Select(m => m.Value).OfType<JsonObject>())
         {
             if (Str(spec["from"]) is { } field) own.Add(field);
-            foreach (Match place in Place.Matches(Str(spec["text"]) ?? ""))
+            foreach (var place in Templates(spec).SelectMany(text => Place.Matches(text)))
             {
                 own.Add(place.Groups[1].Value);
                 if (!place.Groups[2].Success || place.Groups[2].Value == Stored) continue;
@@ -91,8 +95,8 @@ public static class RecordCreateManySources
 
     /// <summary>The fields a text of the map shows as the table keeps them. Pure.</summary>
     public static IReadOnlyList<string> StoredNames(JsonObject map)
-        => map.Select(m => m.Value).OfType<JsonObject>().SelectMany(spec => Place.Matches(Str(spec["text"]) ?? "")).Where(p => p.Groups[2].Value == Stored)
-            .Select(p => p.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
+        => map.Select(m => m.Value).OfType<JsonObject>().SelectMany(Templates).SelectMany(text => Place.Matches(text))
+            .Where(p => p.Groups[2].Value == Stored).Select(p => p.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
 
     /// <summary>The model of a source and the models its texts point to, as the reader sees them: under <paramref name="permission"/>, else each under its own
     /// read right and row access.</summary>
@@ -175,15 +179,15 @@ public static class RecordCreateManySources
     }
 
     /// <summary>The text of one map value for one row; null stays null. Pure.</summary>
-    public static string? Value(JsonObject spec, Dictionary<string, object?> row, Read? read, IReadOnlyDictionary<string, string?> values)
+    public static string? Value(JsonObject spec, Dictionary<string, object?> row, Read? read, ActionInvocation invocation)
     {
         var (kind, node) = spec.First();
         return kind switch
         {
             "from" => row.GetValueOrDefault(Str(node)!) is { } own ? EntityJson.Show(own) : null,
             "value" => AsText(node),
-            "input" => values.GetValueOrDefault(Str(node)!),
-            _ => Place.Replace(Str(node) ?? "", place =>
+            "input" => invocation.Values.GetValueOrDefault(Str(node)!),
+            _ => Place.Replace(Str(node) ?? ValuesComputeStep.TextIn(node, invocation.Culture), place =>
             {
                 if (place.Groups[2].Value == Stored) return EntityJson.Show(row.GetValueOrDefault($"{place.Groups[1].Value}.{Stored}"));
                 var from = !place.Groups[2].Success ? row

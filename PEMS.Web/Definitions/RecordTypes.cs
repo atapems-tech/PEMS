@@ -34,6 +34,9 @@ public sealed record RecordField(string Name, string Type, int? MaxLength = null
     /// <summary>The row a computed field reads as <c>settings.x</c> (<see cref="ComputedSettings"/>); null = the expression reads values only.</summary>
     public ComputedSettings? ComputeSettings { get; init; }
 
+    /// <summary>The words of a computed text in fa and en, read by the expression as <c>step.texts.name</c> (<see cref="EffectTexts"/>).</summary>
+    public JsonObject? ComputeTexts { get; init; }
+
     /// <summary>The number pattern of a text field (<c>RSK-{jyyyy}-{seq:4}</c>) the engine fills on create when the value is empty; see
     /// <see cref="RecordNumbering"/>.</summary>
     public string? Numbering { get; init; }
