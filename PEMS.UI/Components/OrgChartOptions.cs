@@ -109,10 +109,18 @@ public sealed record OrgChartRowsSummary
     public IReadOnlyDictionary<string, string>? Where { get; init; }
 }
 
-/// <summary>A kind of node in the legend. The style sheet has colours for Group, Team, Shift, Position-Occupied and Position-Vacant.</summary>
+/// <summary>Whether somebody holds a node.</summary>
+public enum OrgChartState { Filled, Vacant }
+
+/// <summary>A line of the legend. The colour of a kind is its place among the lines without a state (three colours, then again from the first); a held and a
+/// vacant node have their own.</summary>
 public sealed record OrgChartKind
 {
     public required string Kind { get; init; }
+    /// <summary>More kinds the line stands for: they have its colour.</summary>
+    public IReadOnlyList<string>? Also { get; init; }
+    /// <summary>The line stands for the filled or the vacant nodes of the kind.</summary>
+    public OrgChartState? State { get; init; }
     public required TranslatableText Label { get; init; }
 }
 
@@ -139,8 +147,8 @@ public sealed record OrgChartLevel
     public required string Kind { get; init; }
     /// <summary>The field that gives the kind of a row; empty in the row, the kind is <see cref="Kind"/>.</summary>
     public string? KindField { get; init; }
-    /// <summary>The field that is true on a vacant row. The rows of this level are the ones the summary counts, their kind is <c>{Kind}-Vacant</c> or
-    /// <c>{Kind}-Occupied</c>.</summary>
+    /// <summary>The field that is true on a vacant row. The rows of this level are the ones the summary counts, each filled or
+    /// vacant.</summary>
     public string? Vacant { get; init; }
     /// <summary>The field that is false on a row the summary does not count.</summary>
     public string? Active { get; init; }

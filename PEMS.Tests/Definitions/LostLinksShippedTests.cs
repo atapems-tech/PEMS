@@ -16,6 +16,9 @@ public sealed class LostLinksShippedTests
     private static readonly Dictionary<string, string> Unnamed = new(StringComparer.Ordinal)
     {
         ["action organization-import-reject"] = "the engine gives every import its six actions; this import never had a rejection, only commit and discard",
+        ["action avl-import-reject"] = "as above: the import has commit and discard",
+        ["action avl-import-template"] = "as above: the import never had a template",
+        ["action avl-import-errors"] = "as above: the page lists the wrong rows itself",
         ["action grid-view-delete"] = "pems-grid.js deletes a saved view of any list with it",
         ["action grid-view-save"] = "pems-grid.js saves the view of any list with it",
         ["data-source grid-views"] = "pems-grid.js reads the saved views of any list from it",
@@ -93,7 +96,7 @@ public sealed class LostLinksShippedTests
     public void No_definition_sends_to_an_address_nothing_serves()
     {
         // a page address of the product is /p, /f, /d, /a, /x or /module/model; a word with a capital is a controller, and these are the ones there are
-        var controller = new Regex(@"(?:^|['""(=])(/(?!(?:Account|Culture|Files|Home|Theme)\b)[A-Z][A-Za-z]+(?:/[A-Za-z0-9.]+)*)");
+        var controller = new Regex(@"(?:^|['""(=])(/(?!(?:Account|Culture|Files|Home|RecoveryCodes|Theme)\b)[A-Z][A-Za-z]+(?:/[A-Za-z0-9.]+)*)");
         var texts = Package().Where(t => t.Property is not ("pattern" or "description" or "fa" or "en")).ToList();
         var lost = texts.SelectMany(t => controller.Matches(t.Text).Select(m => $"{t.Who}: {m.Groups[1].Value}"));
         var files = texts.SelectMany(t => Address.Matches(t.Text).Where(m => m.Groups[1].Value == "x" && !ShippedDefinitions.Exists("data-source", m.Groups[2].Value.TrimEnd('.'))).Select(m => $"{t.Who}: /x/{m.Groups[2].Value}"));

@@ -70,6 +70,14 @@
   "user-menu-of-the-module": [
     { "with": { "module": { "slug": "core" } }, "word": "settings.userMenu", "shipped": "missing" }
   ],
+  "state-of-a-chart-node": [
+    {"with": {"kind": "^Position-Occupied$", "label": "*"}, "word": "kind", "now": ["kind", "state"]},
+    {"with": {"state": "^Position-Occupied$", "label": "*"}, "word": "state", "now": ["state"], "as": "filled"},
+    {"with": {"kind": "^Position-Occupied$", "label": "*"}, "word": "kind", "now": ["kind"], "as": "Position"},
+    {"with": {"kind": "^Position-Vacant$", "label": "*"}, "word": "kind", "now": ["kind", "state"]},
+    {"with": {"state": "^Position-Vacant$", "label": "*"}, "word": "state", "now": ["state"], "as": "vacant"},
+    {"with": {"kind": "^Position-Vacant$", "label": "*"}, "word": "kind", "now": ["kind"], "as": "Position"}
+  ],
   "inputs-nothing-reads": [
     {"with": {"batchField": "id"}, "word": "batchField"},
     {"with": {"$schema": "*"}, "word": "$schema"}

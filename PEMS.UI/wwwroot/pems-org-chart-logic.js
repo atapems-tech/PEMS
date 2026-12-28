@@ -6,8 +6,8 @@
     var Dom = window.PemsDom, text = Dom.text, normalize = Dom.normalize;
 
     // ---- where the rows come from ----
-    // A source names the fields of its rows: id, parent, title, subtitle, badge, kindField or one kind for all, filter, summary; linkOf gives the
-    // page of a node.
+    // A source names the fields of its rows: id, parent, title, subtitle, badge, kindField or one kind for all, stateField, filter, summary; linkOf gives
+    // the page of a node.
 
     function rowsSource(rows, url) {
         return Object.assign({}, rows, {
@@ -20,7 +20,8 @@
     function treeSource(tree) {
         var counts = Object.keys(tree.levels).some(function (name) { return tree.levels[name].vacant; });
         return {
-            url: tree.url, tree: tree, id: "id", parent: "parent", title: "title", subtitle: "subtitle", badge: "badge", kindField: "kind", countId: "countId",
+            url: tree.url, tree: tree, id: "id", parent: "parent", title: "title", subtitle: "subtitle", badge: "badge", kindField: "kind",
+            stateField: "state", countId: "countId",
             summary: counts ? { vacant: "holder", active: "active", where: { counted: "yes" } } : null,
             linkOf: function (node) { return node.row.link; }
         };
@@ -46,7 +47,7 @@
                 active: !level.active || item[level.active] !== false,
                 holder: empty ? "" : "yes", title: field(item, level.title), subtitle: empty ? "" : field(item, level.subtitle),
                 badge: empty ? vacantWord : filled(level.badge, item, function () { return ""; }), link: linkTo(level, item),
-                kind: level.vacant ? level.kind + (empty ? "-Vacant" : "-Occupied") : field(item, level.kindField) || level.kind
+                kind: field(item, level.kindField) || level.kind, state: level.vacant ? (empty ? "vacant" : "filled") : ""
             });
             Object.keys(level.lists || {}).forEach(function (list) {
                 (item[list] || []).forEach(function (child, place) { add(child, level.lists[list], id, list + "-" + place); });
@@ -58,11 +59,19 @@
 
     // ---- the nodes ----
 
-    function kindOf(source, row, subtitle) {
-        if (source.kindField) return field(row, source.kindField);
-        if (source.kind) return source.kind;
-        if (!source.subtitle) return "Team";
-        return subtitle ? "Position-Occupied" : "Position-Vacant";
+    /** Whether somebody holds the node: "filled", "vacant", or nothing where that is no question. Rows of one named kind are not asked. */
+    function stateOf(source, row, subtitle) {
+        if (source.stateField) return field(row, source.stateField);
+        return source.subtitle && !source.kind ? (subtitle ? "filled" : "vacant") : "";
+    }
+
+    /** The colour of every kind: its place among the lines of the legend that name no state. */
+    function tonesOf(legend) {
+        var tones = Object.create(null);
+        (legend || []).filter(function (line) { return !line.state; }).forEach(function (line, at) {
+            [line.kind].concat(line.also || []).forEach(function (kind) { tones[kind] = at % 3 + 1; });
+        });
+        return tones;
     }
 
     /** One node per row id. A row whose parent is empty, unknown, itself or part of a circle stands under the root. */
@@ -82,7 +91,7 @@
             var row = byId[id], subtitle = field(row, source.subtitle);
             return {
                 id: id, parentId: hangsUnder(id), title: field(row, source.title), subtitle: subtitle, badge: field(row, source.badge),
-                kind: kindOf(source, row, subtitle), row: row
+                kind: source.kindField ? field(row, source.kindField) : source.kind || "", state: stateOf(source, row, subtitle), row: row
             };
         });
     }
@@ -173,7 +182,8 @@
     }
 
     window.PemsOrgChartLogic = {
-        rowsSource: rowsSource, treeSource: treeSource, rowsOfTree: rowsOfTree, nodes: nodes, normalize: normalize, filterOptions: filterOptions,
+        rowsSource: rowsSource, treeSource: treeSource, rowsOfTree: rowsOfTree, nodes: nodes, tonesOf: tonesOf, normalize: normalize,
+        filterOptions: filterOptions,
         summarizeRows: summarizeRows, filterRowsByField: filterRowsByField, filterRowsByVacancy: filterRowsByVacancy, rowOptions: rowOptions, field: field
     };
 })();

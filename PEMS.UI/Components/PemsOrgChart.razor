@@ -10,7 +10,7 @@
     var noFilter = rows is not null ? FilterOf(rows) is null : tree?.Filter is null;
 }
 <div @attributes="Options.Attributes" class="@Join("pems-orgchart-page", Options.Css)" id="@Options.Id" data-pems-org-chart
-     data-rows-url="@rows?.Url" data-rows="@RowsJson(rows)" data-tree="@TreeJson(tree)"
+     data-rows-url="@rows?.Url" data-rows="@RowsJson(rows)" data-tree="@TreeJson(tree)" data-legend="@LegendJson"
      data-empty-text="@X(t.Empty)" data-error-text="@X(t.Error)" data-vacant-text="@X(t.Vacant)"
      data-root-text="@X(t.Root)" data-view-details-text="@X(t.ViewDetails)" data-filter-empty-text="@X(t.FilterEmpty)">
 
@@ -107,9 +107,11 @@
 
             <div class="pems-org-legend" aria-label="@X(t.LegendTitle)" hidden="@(Options.Legend is null)">
                 <span class="pems-org-legend-title">@X(t.LegendTitle)</span>
+                @{ var place = 0; }
                 @foreach (var item in Options.Legend ?? [])
                 {
-                    <span class="pems-org-legend-item"><span class="pems-org-swatch" data-kind="@item.Kind"></span>@X(item.Label)</span>
+                    <span class="pems-org-legend-item"><span class="pems-org-swatch" data-tone="@(item.State is null ? (int?)(place++ % 3 + 1) : null)"
+                        data-state="@(item.State?.ToString().ToLowerInvariant())"></span>@X(item.Label)</span>
                 }
             </div>
         </div>
@@ -140,6 +142,9 @@
     /// <summary>The rows source only as a data source of this site (<c>/d/</c>), the item link only as a path of this site.</summary>
     private OrgChartRows? RowsSource
         => Options.Rows is { } r && r.Url.StartsWith("/d/", StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(r.Title) ? r : null;
+    /// <summary>The kinds of the legend in their order: the script gives the nodes the colours of the swatches.</summary>
+    private string? LegendJson => Options.Legend is null ? null
+        : System.Text.Json.JsonSerializer.Serialize(Options.Legend.Select(l => new { l.Kind, l.Also, l.State }), PemsJson.Options);
     private OrgChartTree? TreeSource => Options.Tree is { } tree && PemsContentBlocks.SafeHref(tree.Url) is not null ? tree : null;
 
     private string? TreeJson(OrgChartTree? tree) => tree is null ? null : System.Text.Json.JsonSerializer.Serialize(tree with

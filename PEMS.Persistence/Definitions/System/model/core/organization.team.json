@@ -532,9 +532,9 @@
                 "legend": [
                   { "kind": "Group", "label": { "en": "Maintenance group", "fa": "گروه نگهداری" } },
                   { "kind": "Team", "label": { "en": "Team", "fa": "تیم" } },
-                  { "kind": "Shift", "label": { "en": "Shift / sub-team / unit", "fa": "شیفت / زیرتیم / واحد" } },
-                  { "kind": "Position-Occupied", "label": { "en": "Filled position", "fa": "سمت تکمیل‌شده" } },
-                  { "kind": "Position-Vacant", "label": { "en": "Vacant position", "fa": "سمت خالی" } }
+                  { "kind": "Shift", "also": ["SubTeam", "Unit"], "label": { "en": "Shift / sub-team / unit", "fa": "شیفت / زیرتیم / واحد" } },
+                  { "kind": "Position", "state": "filled", "label": { "en": "Filled position", "fa": "سمت تکمیل‌شده" } },
+                  { "kind": "Position", "state": "vacant", "label": { "en": "Vacant position", "fa": "سمت خالی" } }
                 ],
                 "texts": {
                   "empty": { "en": "No maintenance organization has been configured yet.", "fa": "هیچ ساختار سازمانی تعمیرونگهداری هنوز پیکربندی نشده." },

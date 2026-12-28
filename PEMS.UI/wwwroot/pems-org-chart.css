@@ -116,20 +116,20 @@
     border: 1px solid var(--pems-chart-warning-text, var(--pems-chart-warning));
 }
 
-/* Node-kind accent bar (color communicated alongside text/icon, never color alone) */
-.pems-org-node[data-kind="Group"] { border-inline-start: 3px solid var(--pems-chart-primary); }
-.pems-org-node[data-kind="Team"] { border-inline-start: 3px solid var(--pems-chart-secondary); }
-.pems-org-node[data-kind="Shift"],
-.pems-org-node[data-kind="SubTeam"],
-.pems-org-node[data-kind="Unit"] { border-inline-start: 3px solid var(--pems-chart-tertiary); }
-.pems-org-node[data-kind="Position-Occupied"] { border-inline-start: 3px solid var(--pems-chart-positive); }
-.pems-org-node[data-kind="Position-Vacant"] {
+/* The accent of a kind is its place in the legend, the one of a held or vacant node its state (told by text and icon too, never by color alone).
+   The swatches of the legend have the same. */
+[data-tone="1"] { --pems-org-tone: var(--pems-chart-primary); }
+[data-tone="2"] { --pems-org-tone: var(--pems-chart-secondary); }
+[data-tone="3"] { --pems-org-tone: var(--pems-chart-tertiary); }
+.pems-org-node[data-tone]:not([data-tone=""]) { border-inline-start: 3px solid var(--pems-org-tone); }
+.pems-org-node[data-state="filled"] {
+    border-inline-start: 3px solid var(--pems-chart-positive);
+    background: color-mix(in srgb, var(--pems-chart-positive) 6%, var(--pems-surface));
+}
+.pems-org-node[data-state="vacant"] {
     border-inline-start: 4px dashed var(--pems-chart-warning);
     /* tinted background so a vacancy stands out at a glance (older browsers without color-mix keep the plain card) */
     background: color-mix(in srgb, var(--pems-chart-warning) 12%, var(--pems-surface));
-}
-.pems-org-node[data-kind="Position-Occupied"] {
-    background: color-mix(in srgb, var(--pems-chart-positive) 6%, var(--pems-surface));
 }
 
 /* Expand/collapse toggle sits above the node, centered on the connector */
@@ -230,7 +230,6 @@
 .pems-org-legend-title { font-weight: 700; color: var(--pems-text); }
 .pems-org-legend-item { display: inline-flex; align-items: center; gap: 6px; }
 
-/* swatches mirror the node accent bars above (same tokens, same solid/dashed distinction) */
 .pems-org-swatch {
     display: inline-block;
     width: 22px;
@@ -239,10 +238,12 @@
     border: 1px solid var(--pems-surface-border);
     background: var(--pems-surface);
 }
-.pems-org-swatch[data-kind="Group"] { border-inline-start: 4px solid var(--pems-chart-primary); }
-.pems-org-swatch[data-kind="Team"] { border-inline-start: 4px solid var(--pems-chart-secondary); }
-.pems-org-swatch[data-kind="Shift"] { border-inline-start: 4px solid var(--pems-chart-tertiary); }
-.pems-org-swatch[data-kind="Position-Occupied"] { border-inline-start: 4px solid var(--pems-chart-positive);
-    background: color-mix(in srgb, var(--pems-chart-positive) 6%, var(--pems-surface)); }
-.pems-org-swatch[data-kind="Position-Vacant"] { border-inline-start: 4px dashed var(--pems-chart-warning);
-    background: color-mix(in srgb, var(--pems-chart-warning) 12%, var(--pems-surface)); }
+.pems-org-swatch[data-tone] { border-inline-start: 4px solid var(--pems-org-tone); }
+.pems-org-swatch[data-state="filled"] {
+    border-inline-start: 4px solid var(--pems-chart-positive);
+    background: color-mix(in srgb, var(--pems-chart-positive) 6%, var(--pems-surface));
+}
+.pems-org-swatch[data-state="vacant"] {
+    border-inline-start: 4px dashed var(--pems-chart-warning);
+    background: color-mix(in srgb, var(--pems-chart-warning) 12%, var(--pems-surface));
+}
