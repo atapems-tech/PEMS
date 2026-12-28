@@ -1,0 +1,58 @@
+{
+  "kind": "model",
+  "key": "supply.contract-reviewers",
+  "appKey": "core",
+  "version": 1,
+  "title": { "fa": "نقش‌های بازبینی قرارداد", "en": "Contract review roles" },
+  "description": {
+    "fa": "نقشی که در بازبینی قرارداد برای هر رشته تصمیم می‌گیرد. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض به کار می‌روند.",
+    "en": "The role that decides for each discipline in the review of a contract. One row; until it is saved these defaults apply."
+  },
+  "payload": {
+    "model": { "module": "supply", "slug": "contract-reviewers", "singleton": true },
+    "menu": { "in": "admin.sub.settings", "order": 65 },
+    "fields": [
+      { "slug": "engineering", "title": { "fa": "مهندسی", "en": "Engineering" }, "required": true, "maxLength": 256, "default": "EngineeringManager" },
+      { "slug": "technical-inspection", "title": { "fa": "بازرسی فنی", "en": "Technical inspection" }, "required": true, "maxLength": 256, "default": "QAManager" },
+      { "slug": "legal", "title": { "fa": "حقوقی", "en": "Legal" }, "required": true, "maxLength": 256, "default": "Legal" },
+      { "slug": "finance", "title": { "fa": "مالی", "en": "Finance" }, "required": true, "maxLength": 256, "default": "Finance" },
+      { "slug": "procurement", "title": { "fa": "تدارکات", "en": "Procurement" }, "required": true, "maxLength": 256, "default": "ContractManager" },
+      { "slug": "hse", "title": { "fa": "HSE", "en": "HSE" }, "required": true, "maxLength": 256, "default": "HSE" }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "each": [{ "of": "engineering" }, { "of": "technical-inspection" }, { "of": "legal" }, { "of": "finance" }, { "of": "procurement" }, { "of": "hse" }],
+          "part": {
+            "when": "counts.role == 0",
+            "field": "{of}",
+            "message": { "en": "This role is not known in the system.", "fa": "این نقش در سیستم شناخته‌شده نیست." },
+            "counts": { "role": { "recordType": "core.role", "match": { "name": "{of}" } } }
+          }
+        },
+        {
+          "each": [
+            { "of": "technical-inspection", "before": "values.engineering" },
+            { "of": "legal", "before": "values.engineering, values['technical-inspection']" },
+            { "of": "finance", "before": "values.engineering, values['technical-inspection'], values.legal" },
+            { "of": "procurement", "before": "values.engineering, values['technical-inspection'], values.legal, values.finance" },
+            { "of": "hse", "before": "values.engineering, values['technical-inspection'], values.legal, values.finance, values.procurement" }
+          ],
+          "part": {
+            "when": "values['{of}'] in [{before}]",
+            "field": "{of}",
+            "message": { "en": "Another discipline already has this role. Each discipline needs a role of its own.", "fa": "این نقش از قبل برای رشته‌ی دیگری است. هر رشته نقش جداگانه می‌خواهد." }
+          }
+        },
+        {
+          "when": "counts.running > 0",
+          "message": {
+            "en": "A contract is in review now. Change the roles when no contract is in review.",
+            "fa": "اکنون قراردادی در حال بازبینی است. وقتی هیچ قراردادی در بازبینی نیست نقش‌ها را تغییر دهید."
+          },
+          "counts": { "running": { "recordType": "supply.contract", "where": { "state": "under-review" } } }
+        }
+      ]
+    }
+  }
+}

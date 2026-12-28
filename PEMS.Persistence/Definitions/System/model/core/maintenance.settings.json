@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "تنظیمات نگهداری", "en": "Maintenance settings" },
   "description": {
-    "fa": "فاصله‌ی روزهای هر تناوب راهبرد و حد آماده بودن داده‌ی برنامه‌ها. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود.",
-    "en": "The days of each strategy frequency and when the plan data counts as ready. One row; until it is saved these defaults apply."
+    "fa": "فاصله‌ی روزهای هر تناوب راهبرد، نوع نگهداری هر نوع راهبرد و حد آماده بودن داده‌ی برنامه‌ها. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود.",
+    "en": "The days of each strategy frequency, the maintenance type of each strategy type and when the plan data counts as ready. One row; until it is saved these defaults apply."
   },
   "payload": {
     "model": { "module": "maintenance", "slug": "settings", "singleton": true },
@@ -53,7 +53,12 @@
         "min": 0.01,
         "max": 100,
         "default": 1.5
-      }
+      },
+      { "slug": "preventive-type", "title": { "fa": "کد نوع نگهداری راهبرد پیشگیرانه", "en": "Maintenance type code of a preventive strategy" }, "required": true, "maxLength": 50, "default": "PM" },
+      { "slug": "predictive-type", "title": { "fa": "کد نوع نگهداری راهبرد پیش‌بینانه", "en": "Maintenance type code of a predictive strategy" }, "required": true, "maxLength": 50, "default": "PDM" },
+      { "slug": "cbm-type", "title": { "fa": "کد نوع نگهداری راهبرد مبتنی بر وضعیت", "en": "Maintenance type code of a condition-based strategy" }, "required": true, "maxLength": 50, "default": "CBM" },
+      { "slug": "corrective-type", "title": { "fa": "کد نوع نگهداری راهبرد اصلاحی", "en": "Maintenance type code of a corrective strategy" }, "required": true, "maxLength": 50, "default": "CM" },
+      { "slug": "run-to-failure-type", "title": { "fa": "کد نوع نگهداری راهبرد اجرا تا خرابی", "en": "Maintenance type code of a run-to-failure strategy" }, "required": true, "maxLength": 50, "default": "RTF" }
     ]
   }
 }

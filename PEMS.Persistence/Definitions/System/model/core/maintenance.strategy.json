@@ -30,6 +30,11 @@
             "quarterly": "text(settings['maintenance.settings']['quarterly-days'])",
             "semi-annual": "text(settings['maintenance.settings']['semi-annual-days'])",
             "yearly": "text(settings['maintenance.settings']['yearly-days'])",
+            "preventive": "settings['maintenance.settings']['preventive-type']",
+            "predictive": "settings['maintenance.settings']['predictive-type']",
+            "cbm": "settings['maintenance.settings']['cbm-type']",
+            "corrective": "settings['maintenance.settings']['corrective-type']",
+            "run-to-failure": "settings['maintenance.settings']['run-to-failure-type']",
             "by-frequency": "pick(values.frequency, 'Daily', let.daily, 'Weekly', let.weekly, 'Monthly', let.monthly, 'Quarterly', let.quarterly, 'SemiAnnual', let.semi-annual, 'Yearly', let.yearly, '')"
           },
           "strategyType": "if(isEmpty(values.strategyType), '', trim(values.strategyType))",
@@ -40,7 +45,7 @@
           "description": "if(isEmpty(values.description), '', trim(values.description))",
           "recommendedTriggerType": "if(isEmpty(values.recommendedTriggerType), 'Calendar', trim(values.recommendedTriggerType))",
           "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), let.by-frequency, values.defaultIntervalDays)",
-          "typeCode": "pick(trim(coalesce(values.strategyType, '')), 'Preventive', 'PM', 'Predictive', 'PDM', 'CBM', 'CBM', 'Corrective', 'CM', 'RunToFailure', 'RTF', '')"
+          "typeCode": "pick(trim(coalesce(values.strategyType, '')), 'Preventive', let.preventive, 'Predictive', let.predictive, 'CBM', let.cbm, 'Corrective', let.corrective, 'RunToFailure', let.run-to-failure, '')"
         }
       },
       "headers": [
