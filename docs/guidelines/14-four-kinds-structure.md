@@ -195,6 +195,8 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   is `readOnly`, a mode what it takes away. `"map": ["*", "isActive", { "note": null }]` is those, one more, and one less.
 - **The values of a step from one source are a list** (`StepShapes.cs`): `"values": { "field": ["reason"], "step:v": ["note"] }` is `"reason": "field:reason", "note": "step:v.note"`.
 - **`"opensRows": true`** beside the `permission` of a source: the same permission opens the rows it reads.
+- **A value list says in its model how it offers its rows**: `"model": { "options": { "value": "code", "order": "display-order" } }` is what `module.model.options` answers (the id by the title field when nothing is
+  said); a choice field names the model as its `list`. The old `<record-type>-options` answers with the same by itself.
 - **A field of a `record`** has the title and the type of the field of the model its rows give under that name (`startDate` of `start-date`).
 - **`writes`** in a step lists the fields the step writes from the form fields that fill them; `map` and `values` say only what differs. A step on the rows of the own model (`record.create`, `record.read`, `record.update`, `record.delete`) does not name the model.
 - **A part without `component`** is texts and links (`{ "id": "back", "blocks": [...] }`) or a row of figures of one source (`{ "source": "/d/team?f.id={{params.id}}", "tiles": [{ "id": "code", "value": "code", "label": {...} }] }`).

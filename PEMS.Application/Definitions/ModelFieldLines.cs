@@ -280,11 +280,14 @@ public sealed class ModelFieldLines
         return new()
         {
             ["name"] = name, ["label"] = TitleOf(name, f), ["kind"] = listed ? "select" : wide ? "textarea" : InputType(type), ["span"] = wide ? 2 : null,
-            ["optionsFrom"] = choices is null ? null
-                : choices + (choices.Contains('.', StringComparison.Ordinal) ? ".options" : "-options"), ["required"] = On(f["required"]) ? true : null,
+            ["optionsFrom"] = OptionsOf(choices), ["required"] = On(f["required"]) ? true : null,
             ["maxLength"] = f["maxLength"]?.DeepClone(), ["min"] = f["min"]?.DeepClone(), ["max"] = f["max"]?.DeepClone(),
         };
     }
+
+    /// <summary>The source of the choices of a model, a field or an old value list.</summary>
+    public static string? OptionsOf(string? of)
+        => of is null ? null : of + (of.Contains('.', StringComparison.Ordinal) ? ".options" : DerivedDataSources.OptionsSuffix);
 
     /// <summary>A button of a row of the list <paramref name="list"/>; a name of its own is a link unless it says post.</summary>
     public static JsonObject Button(string? name, string list) => name switch

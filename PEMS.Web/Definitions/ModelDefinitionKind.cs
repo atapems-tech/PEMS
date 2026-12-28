@@ -128,6 +128,13 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
     {
         var known = slugs.Concat(Slug.SystemColumns).ToHashSet(StringComparer.Ordinal);
         if (root["titleField"] is { } title && !IsOneOf(title, known)) errors.UnknownField("/titleField", "titleField is the slug of a field.");
+        if (root["options"] is JsonObject options)
+        {
+            OptionInputs.CheckOrder(options, errors, "/options/order");
+            foreach (var name in new[] { "value", "label" })
+                if (options[name] is { } read && !(Str(read) is { } text && RecordLookups.Names(text).All(known.Contains)))
+                    errors.UnknownField("/options/" + name, $"{name} is a field of the model, or a template of them.");
+        }
         if (root["workflow"] is { } workflow && !IsSlug(workflow))
             errors.Add(new("/workflow", "slug", "Def_Err_Type", "workflow is the slug of the model's workflow."));
         if (root["indexes"] is not { } node) return;
@@ -176,7 +183,8 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [];
         var fields = Objects(root["fields"]).ToList();
         var models = fields.SelectMany(TargetsOf).OfType<string>().Select(target => new DefinitionRef(Kind, target, "lookup"));
-        var lists = fields.Select(f => Str(f["list"])).OfType<string>().Select(list => new DefinitionRef("reference-data", list, "choice"));
+        var lists = fields.Select(f => Str(f["list"])).OfType<string>()
+            .Select(list => new DefinitionRef(RecordSql.IsModel(list) ? Kind : "reference-data", list, "choice"));
         var taken = BorrowedModelParts.ModelsOf(root).Select(model => new DefinitionRef(Kind, model, "part"));
         return models.Concat(lists).Concat(taken).Distinct().ToList();
     }

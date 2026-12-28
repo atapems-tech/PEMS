@@ -40,7 +40,7 @@ public static partial class DefinitionSections
                 ("adopt", "storage", "adopt"),   // an adopted EF table (storage.adopt, F1 of the fast waves)
                 ("changed", "storage", "changed"),   // the fields whose type changed after they were published (storage.changed, FieldChange)
                 // the knowledge-base entry of a record
-                ("singleton", "model", "singleton"), ("reminders", "reminders", null), ("search", "search", null), ("index", "index", null),
+                ("singleton", "model", "singleton"), ("options", "model", "options"), ("reminders", "reminders", null), ("search", "search", null), ("index", "index", null),
                 ("everyone", "access", "everyone"), ("accessOf", "access", "of"), ("derivedOff", "access", "derivedOff"), ("derived", "access", "derived"),
                     ("grants", "access", "grants"), ("fixed", "access", "fixed"),
                 ("permissions", "access", "permissions"), ("listPage", "list", "page"),   // the permissions the model names itself, and its list
@@ -81,7 +81,7 @@ public static partial class DefinitionSections
 
     // today's flat model properties (ModelDefinitionKind): a model payload with anything else, or with rules as an object, is sectioned
     private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "changed", "titleField", "workflow",
-        "rules", "search", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "accessOf",
+        "rules", "search", "options", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "accessOf",
         "derivedOff", "derived", "grants", "fixed", "detailPage", "attachments", "gates", "conditions", "follows", "persons", "phaseAccess", "link", "palette",
         "permissions", "listPage" };
 
