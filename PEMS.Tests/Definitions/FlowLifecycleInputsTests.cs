@@ -123,8 +123,6 @@ public sealed class FlowLifecycleInputsTests
               "missing": { "code": "Missing", "text": { "fa": "یافت نشد.", "en": "Missing." } }, "noRecord": { "code": "NotNamed", "text": { "fa": "مشخص نیست.", "en": "Not named." } } } } }
         """;
 
-    private static readonly EntityCatalog Catalog = new EntityCatalog().Add<Project>("ProjectId", b => b.Read("Desk.Read").Readable("ProjectCode", "ProjectName", "Status", "IsActive", "CreatedDate"));
-
     private sealed class Position(RecordPosition? position) : IRecordFlowPosition
     {
         public Task<RecordPosition?> ReadAsync(RecordType type, int id, CancellationToken ct) => Task.FromResult(position);
