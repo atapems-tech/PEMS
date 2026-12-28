@@ -233,7 +233,7 @@
         try {
             var doc = frame.contentDocument;
             if (!doc) return;
-            doc.documentElement.setAttribute('data-framed', '');
+            doc.documentElement.setAttribute('data-framed', 'true');
             if (!isForm) return;
             doc.querySelectorAll(FORM_TITLES).forEach(function (el) { el.style.display = 'none'; });
             fitCard(frame.closest('.pems-grid__modal-card'), doc.querySelector('main') || doc.body);
