@@ -127,18 +127,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
         errors.AddRange(CatalogInputs.Of("reference-data.list").Refused(root, prefix, "a property of a reference data list"));
         ValidateSeedInputs(root, prefix, errors);
         errors.AddRange(ReferenceTable.Problems(root).Select(p => new DefinitionFieldError(prefix + p.Pointer, "invalid-table", "Def_Err_Type", p.Message)));
-        // The rows of a list may go to a model of a module (no catalog line), and a list may be synthetic sample data (applied only where samples are switched
-        // on) or to a model (m.x), keyed by its unique field (keyField, else the model's only unique field)
-        if (root["recordType"] is { } rt && (Str(rt) is not { } recordType || !IsTargetKey(recordType)))
-            errors.Add(new(prefix + "/recordType", "invalid-key", "Def_Err_Key",
-                "recordType is the key of a record type (small letters, digits and -) or the address of a model (module.model)."));
-        if (root["keyField"] is { } kf && (Str(kf) is not { } keyField || !Slug.IsValid(keyField) || !(Str(root["recordType"]) ?? "").Contains('.')))
-            errors.Add(new(prefix + "/keyField", "invalid-key", "Def_Err_Key",
-                "keyField is the slug of a unique field of the model the rows go to (recordType module.model), or record-key, its system row key."));
-        if (root["sample"] is { } sample && !IsYesNo(sample))
-            errors.Add(new(prefix + "/sample", "wrong-type", "Def_Err_Type", "sample is true or false."));
-        if (On(root["sample"]) && root["recordType"] is null)
-            errors.Add(new(prefix + "/sample", "needs-record-type", "Def_Err_Type", "Sample rows go to a record type (recordType)."));
+        ValidateTarget(root, prefix, errors);
 
         if (Str(root["list"]) is not { } list || !KeyShape.IsMatch(list) || list.Length > 80)
             errors.Add(new(prefix + "/list", "invalid-key", "Def_Err_Key", "list is the key of the list (letters, digits and . _ -)."));
@@ -152,29 +141,51 @@ public sealed class ReferenceDataKind : IDefinitionKind
         for (var i = 0; i < rows.Count; i++)
         {
             var at = $"{prefix}/rows/{i}";
-            if (rows[i] is not JsonObject row) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A row is an object.")); continue; }
-            errors.AddRange(CatalogInputs.Of("reference-data.row").Refused(row, at, "a property of a row"));
-            if (Str(row["key"]) is not { } key || !KeyShape.IsMatch(key) || key.Length > 80)
-                errors.Add(new($"{at}/key", "invalid-key", "Def_Err_Key", "A row has a stable key (letters, digits and . _ -)."));
-            else if (!keys.Add(key)) errors.Add(new($"{at}/key", "duplicate", "Def_Err_Duplicate", $"The row key '{key}' is used twice."));
-            if (row["owner"] is { } owner && !DataOwners.IsOwner(Str(owner)))
-                errors.Add(new($"{at}/owner", "unknown-owner", "Def_Err_Type", "owner is platform or application."));
-            if (row["values"] is not JsonObject values || values.Count == 0)
-                errors.Add(new($"{at}/values", "required", "Def_Err_Required", "A row has values."));
-            else
-            {
-                foreach (var v in values)
-                    if (v.Value is not null && !(v.Value is JsonValue))
-                        errors.Add(new($"{at}/values/{v.Key}", "wrong-type", "Def_Err_Type", "A value is text, a number, true or false."));
-                // a Persian value {x}Fa comes with its English value {x}, both filled (the platform lists' name/nameFa and the models' twins)
-                foreach (var v in values)
-                    if (v.Key.Length > 2 && v.Key.EndsWith("Fa", StringComparison.Ordinal)
-                        && (string.IsNullOrWhiteSpace(Str(v.Value)) || string.IsNullOrWhiteSpace(Str(values[v.Key[..^2]]))))
-                        errors.Add(new($"{at}/values/{v.Key}", "missing-translation", "Def_Err_Translation",
-                            $"'{v.Key}' and '{v.Key[..^2]}' are the fa and en of one text: both are filled."));
-            }
+            if (rows[i] is JsonObject row) ValidateRow(row, at, keys, errors);
+            else errors.Add(new(at, "wrong-type", "Def_Err_Type", "A row is an object, or with columns the list of its values, one for each column."));
         }
         return errors;
+    }
+
+    // where the rows go
+    private static void ValidateTarget(JsonObject root, string prefix, List<DefinitionFieldError> errors)
+    {
+        // The rows of a list may go to a model of a module (no catalog line), and a list may be synthetic sample data (applied only where samples are switched
+        // on) or to a model (m.x), keyed by its unique field (keyField, else the model's only unique field)
+        if (root["recordType"] is { } rt && (Str(rt) is not { } recordType || !IsTargetKey(recordType)))
+            errors.Add(new(prefix + "/recordType", "invalid-key", "Def_Err_Key",
+                "recordType is the key of a record type (small letters, digits and -) or the address of a model (module.model)."));
+        if (root["keyField"] is { } kf && (Str(kf) is not { } keyField || !Slug.IsValid(keyField) || !(Str(root["recordType"]) ?? "").Contains('.')))
+            errors.Add(new(prefix + "/keyField", "invalid-key", "Def_Err_Key",
+                "keyField is the slug of a unique field of the model the rows go to (recordType module.model), or record-key, its system row key."));
+        if (root["sample"] is { } sample && !IsYesNo(sample))
+            errors.Add(new(prefix + "/sample", "wrong-type", "Def_Err_Type", "sample is true or false."));
+        if (On(root["sample"]) && root["recordType"] is null)
+            errors.Add(new(prefix + "/sample", "needs-record-type", "Def_Err_Type", "Sample rows go to a record type (recordType)."));
+    }
+
+    private static void ValidateRow(JsonObject row, string at, HashSet<string> keys, List<DefinitionFieldError> errors)
+    {
+        errors.AddRange(CatalogInputs.Of("reference-data.row").Refused(row, at, "a property of a row"));
+        if (Str(row["key"]) is not { } key || !KeyShape.IsMatch(key) || key.Length > 80)
+            errors.Add(new($"{at}/key", "invalid-key", "Def_Err_Key", "A row has a stable key (letters, digits and . _ -)."));
+        else if (!keys.Add(key)) errors.Add(new($"{at}/key", "duplicate", "Def_Err_Duplicate", $"The row key '{key}' is used twice."));
+        if (row["owner"] is { } owner && !DataOwners.IsOwner(Str(owner)))
+            errors.Add(new($"{at}/owner", "unknown-owner", "Def_Err_Type", "owner is platform or application."));
+        if (row["values"] is not JsonObject values || values.Count == 0)
+            errors.Add(new($"{at}/values", "required", "Def_Err_Required", "A row has values."));
+        else
+        {
+            foreach (var v in values)
+                if (v.Value is not null && !(v.Value is JsonValue))
+                    errors.Add(new($"{at}/values/{v.Key}", "wrong-type", "Def_Err_Type", "A value is text, a number, true or false."));
+            // a Persian value {x}Fa comes with its English value {x}, both filled (the platform lists' name/nameFa and the models' twins)
+            foreach (var v in values)
+                if (v.Key.Length > 2 && v.Key.EndsWith("Fa", StringComparison.Ordinal)
+                    && (string.IsNullOrWhiteSpace(Str(v.Value)) || string.IsNullOrWhiteSpace(Str(values[v.Key[..^2]]))))
+                    errors.Add(new($"{at}/values/{v.Key}", "missing-translation", "Def_Err_Translation",
+                        $"'{v.Key}' and '{v.Key[..^2]}' are the fa and en of one text: both are filled."));
+        }
     }
 
     // The seed inputs (Options) are for a list that writes into a model (recordType module.model); each is checked here, the fields they name when the list is
@@ -191,17 +202,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
             errors.Add(new(prefix + "/retire", "wrong-type", "Def_Err_Type", "retire is { field (a field slug), value (the value that switches a row off) }."));
         if (root["defaults"] is { } defaults && (defaults is not JsonObject d || d.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonValue)))
             errors.Add(new(prefix + "/defaults", "wrong-type", "Def_Err_Type", "defaults maps a field slug to a text, number, true or false."));
-        if (root["ensure"] is { } ensure)
-        {
-            if (ensure is not JsonArray list || list.Count > 50)
-                errors.Add(new(prefix + "/ensure", "wrong-type", "Def_Err_Type",
-                    "ensure is a list of at most 50 rows: { recordType (a model), key, values }."));
-            else for (var i = 0; i < list.Count; i++)
-                if (list[i] is not JsonObject e || Str(e["recordType"]) is not { } target || !IsTargetKey(target) || !target.Contains('.')
-                    || Str(e["key"]) is not { } key || !KeyShape.IsMatch(key) || e["values"] is not JsonObject { Count: > 0 } v
-                    || v.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonValue) || CatalogInputs.Of("reference-data.ensure").Unknown(e).Any())
-                    errors.Add(new($"{prefix}/ensure/{i}", "wrong-type", "Def_Err_Type", "An ensure row is { recordType (a model), key, values }."));
-        }
+        if (root["ensure"] is { } ensure) ValidateEnsure(ensure, prefix, errors);
         if (root["legacy"] is { } legacy
             && (legacy is not JsonObject l || Str(l["list"]) is not { } ll || !KeyShape.IsMatch(ll) || l["names"] is not JsonObject names
             || names.Any(p => !Slug.IsValid(p.Key) || Str(p.Value) is null)
@@ -222,16 +223,31 @@ public sealed class ReferenceDataKind : IDefinitionKind
                 "file is { name (a shipped data file), columns (the field of each column) }; it stands in place of rows and needs addMissing."));
         if (root["rows"] is JsonArray rows)
             for (var i = 0; i < rows.Count; i++)
-            {
-                if (rows[i] is not JsonObject row) continue;
-                if (row["fill"] is { } fill && (fill is not JsonObject f || f.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonValue)))
-                    errors.Add(new($"{prefix}/rows/{i}/fill", "wrong-type", "Def_Err_Type", "fill maps a field slug to a text, number, true or false."));
-                if (row["links"] is { } links && root["table"] is null
-                    && (!isModel || links is not JsonObject lk
-                    || lk.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonArray keys || keys.Any(k => Str(k) is not { } ks || !KeyShape.IsMatch(ks)))))
-                    errors.Add(new($"{prefix}/rows/{i}/links", "wrong-type", "Def_Err_Type",
-                        "links maps a link-list field slug to the list of row keys it links to (a list for a model)."));
-            }
+                if (rows[i] is JsonObject row) ValidateRowInputs(row, $"{prefix}/rows/{i}", isModel, root["table"] is not null, errors);
+    }
+
+    // rows of another model a list needs
+    private static void ValidateEnsure(JsonNode ensure, string prefix, List<DefinitionFieldError> errors)
+    {
+        if (ensure is not JsonArray list || list.Count > 50)
+            errors.Add(new(prefix + "/ensure", "wrong-type", "Def_Err_Type",
+                "ensure is a list of at most 50 rows: { recordType (a model), key, values }."));
+        else for (var i = 0; i < list.Count; i++)
+            if (list[i] is not JsonObject e || Str(e["recordType"]) is not { } target || !IsTargetKey(target) || !target.Contains('.')
+                || Str(e["key"]) is not { } key || !KeyShape.IsMatch(key) || e["values"] is not JsonObject { Count: > 0 } v
+                || v.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonValue) || CatalogInputs.Of("reference-data.ensure").Unknown(e).Any())
+                errors.Add(new($"{prefix}/ensure/{i}", "wrong-type", "Def_Err_Type", "An ensure row is { recordType (a model), key, values }."));
+    }
+
+    private static void ValidateRowInputs(JsonObject row, string at, bool isModel, bool isTable, List<DefinitionFieldError> errors)
+    {
+        if (row["fill"] is { } fill && (fill is not JsonObject f || f.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonValue)))
+            errors.Add(new(at + "/fill", "wrong-type", "Def_Err_Type", "fill maps a field slug to a text, number, true or false."));
+        if (row["links"] is { } links && !isTable
+            && (!isModel || links is not JsonObject lk
+            || lk.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonArray keys || keys.Any(k => Str(k) is not { } ks || !KeyShape.IsMatch(ks)))))
+            errors.Add(new(at + "/links", "wrong-type", "Def_Err_Type",
+                "links maps a link-list field slug to the list of row keys it links to (a list for a model)."));
     }
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];

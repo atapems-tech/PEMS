@@ -25,6 +25,7 @@ import model_targets
 import named_choices
 import part_shapes
 import shared_pieces
+import seed_rows
 import step_shapes
 # noqa: F401
 from folding import (
@@ -252,7 +253,7 @@ def load(ref: str | None = None) -> dict[str, dict]:
     modules = shared_pieces.of_modules(found.values())
     docs = borrowed_parts.whole({path: shared_pieces.whole(doc, modules) for path, doc in found.items()})
     targets = model_targets.Targets(docs)
-    return {path: lengthened(model_targets.whole(derived_words.whole(grant_shapes.whole(step_shapes.whole(part_shapes.whole(doc)))), targets))
+    return {path: lengthened(model_targets.whole(derived_words.whole(seed_rows.whole(grant_shapes.whole(step_shapes.whole(part_shapes.whole(doc))))), targets))
         for path, doc in docs.items()}
 
 
