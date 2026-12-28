@@ -201,7 +201,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **A field of a `record`** has the title and the type of the field of the model its rows give under that name (`startDate` of `start-date`).
 - **`writes`** in a step lists the fields the step writes from the form fields that fill them; `map` and `values` say only what differs. A step on the rows of the own model (`record.create`, `record.read`, `record.update`, `record.delete`) does not name the model.
 - **A part without `component`** is texts and links (`{ "id": "back", "blocks": [...] }`) or a row of figures of one source (`{ "source": "/d/team?f.id={{params.id}}", "tiles": [{ "id": "code", "value": "code", "label": {...} }] }`).
-- **`storage.adopt.same`** lists the fields whose column has their own name (`OrderDate` of `order-date`, `SupplierId` of the lookup `supplier`); `columns` names only the others.
+- **`storage.adopt`**: a field is the column of the old table with its own name (`OrderDate` of `order-date`, `SupplierId` of the lookup `supplier`); `columns` names only the others, and `own` lists the fields that were added later and have a column of their own.
 - **Default labels (SCRUM-1443).** A label is written only where it says something else than its name does. In a database it may still stand everywhere, and what is written wins:
   - A field of a model without `title`, and a form line, a filter or a shown field without `label`, has the title of the field it names, else the standard text of its name: `columns` of
     `PEMS.UI.Abstractions/default-texts.json`, where `status`, `statusText` and `status-id` are one name. A choice or an option without a text shows its `value`.

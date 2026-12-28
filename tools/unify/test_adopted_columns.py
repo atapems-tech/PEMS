@@ -17,7 +17,6 @@ class AdoptedColumns(unittest.TestCase):
         written = model({"entity": "Order", "columns": {"note": "Remarks"}, "own": ["added"]})
         self.assertEqual(self.WHOLE, ac.whole_storage(written)["storage"]["adopt"]["columns"])
         self.assertEqual(written, ac.short_storage(model({"entity": "Order", "columns": self.WHOLE, "own": ["added"]})))
-        self.assertEqual(written, ac.short_storage(model({"entity": "Order", "same": ["order-date", "supplier"], "columns": {"note": "Remarks"}})))
 
     def test_a_field_whose_type_changed_left_its_column(self):
         whole = ac.whole_storage(model({"columns": {"note": "Remarks"}, "own": ["added"]}, changed={"order-date": {"from": "text"}}))

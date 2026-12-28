@@ -6,7 +6,7 @@ import sys
 
 from section_words import whole_field
 
-OWN, SAME = "own", "same"   # SAME: only until every file and every stored model is written the short way
+OWN = "own"
 OF_TABLE = {"entity", "objectTypes"}   # a flow that names one of these had no record type
 
 
@@ -66,9 +66,8 @@ def whole_storage(payload: dict) -> dict:
         return payload
     fields = {f["slug"]: f for f in payload.get("fields") or [] if f.get("slug")}
     left = {*(adopt.get(OWN) or []), *(storage.get("changed") or {})}
-    named = adopt.get(SAME) or [slug for slug in fields if slug not in left]
-    columns = {**{slug: column_of(fields.get(slug), slug) for slug in named}, **(adopt.get("columns") or {})}
-    return {**payload, "storage": {**storage, "adopt": {**{k: v for k, v in adopt.items() if k != SAME}, "columns": columns}}}
+    columns = {**{slug: column_of(field, slug) for slug, field in fields.items() if slug not in left}, **(adopt.get("columns") or {})}
+    return {**payload, "storage": {**storage, "adopt": {**adopt, "columns": columns}}}
 
 
 def short_storage(payload: dict) -> dict:
@@ -82,7 +81,7 @@ def short_storage(payload: dict) -> dict:
     others = {slug: column for slug, column in adopt["columns"].items() if slug not in fields or column != column_of(fields[slug], slug)}
     own = [slug for slug in fields if slug not in adopt["columns"] and slug not in (storage.get("changed") or {})]
     said = {"columns": others, OWN: own}
-    kept = {k: said.pop(k, v) for k, v in written.items() if k != SAME}
+    kept = {k: said.pop(k, v) for k, v in written.items()}
     return {**payload, "storage": {**storage, "adopt": {k: v for k, v in {**kept, **said}.items() if v or k not in ("columns", OWN)}}}
 
 
