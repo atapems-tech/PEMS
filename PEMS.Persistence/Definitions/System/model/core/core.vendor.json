@@ -313,10 +313,8 @@
               "as": "set",
               "handler": "record.update",
               "writes": ["qualification-effective-date", "qualification-expiry-date", "qualification-evidence-reference"],
-              "parameters": {
-                "gate": "qualify",
-                "map": { "newStatus": "qualification-status", "category": "qualification-category", "reviewedBy": "qualification-reviewed-by", "reason": "qualification-notes" }
-              },
+              "gate": "qualify",
+              "map": { "newStatus": "qualification-status", "category": "qualification-category", "reviewedBy": "qualification-reviewed-by", "reason": "qualification-notes" },
               "values": { "field": ["newStatus", "category", "reason"], "reviewedBy": "context:employeeId" }
             }
           ]

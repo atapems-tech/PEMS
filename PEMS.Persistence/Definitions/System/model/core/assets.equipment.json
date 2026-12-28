@@ -470,9 +470,10 @@
               },
               {
                 "handler": "record.update",
+                "id": "field:equipmentId",
                 "writes": ["project", "discipline", "functional-location", "parent-equipment", "installation-date"],
-                "parameters": { "map": ["tagNumber", "name", "equipmentType", "manufacturer", "model", "status", "area", "pidNumber", "description"] },
-                "values": { "step:v": ["tagNumber", "name", "equipmentType", "manufacturer", "model", "status", "area", "pidNumber", "description"], "id": "field:equipmentId" }
+                "map": ["tagNumber", "name", "equipmentType", "manufacturer", "model", "status", "area", "pidNumber", "description"],
+                "values": { "step:v": ["tagNumber", "name", "equipmentType", "manufacturer", "model", "status", "area", "pidNumber", "description"] }
               }
             ]
           }

@@ -142,21 +142,19 @@
             {
               "as": "assignment",
               "handler": "record.create",
-              "parameters": {
-                "deny": [
-                  { "when": "values.postActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
-                  { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } },
-                  { "use": "ends-before-start" },
-                  {
-                    "when": "values.primary == 'true' and number(values.primaries) > 0",
-                    "message": { "en": "The employee already has an active primary position.", "fa": "کارمند هم‌اکنون یک سمت اصلیِ فعال دارد." }
-                  }
-                ],
-                "map": ["positionId", "employeeId", "startDate", "endDate", "notes", { "primary": "is-primary", "type": "assignment-type" }]
-              },
+              "id": "literal:",
+              "deny": [
+                { "when": "values.postActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
+                { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } },
+                { "use": "ends-before-start" },
+                {
+                  "when": "values.primary == 'true' and number(values.primaries) > 0",
+                  "message": { "en": "The employee already has an active primary position.", "fa": "کارمند هم‌اکنون یک سمت اصلیِ فعال دارد." }
+                }
+              ],
+              "map": ["positionId", "employeeId", "startDate", "endDate", "notes", { "primary": "is-primary", "type": "assignment-type" }],
               "values": {
                 "step:kind": ["primary", "type"],
-                "id": "literal:",
                 "positionId": "field:id",
                 "postActive": "step:post.is-active",
                 "personActive": "step:person.is-active",
@@ -197,17 +195,16 @@
             {
               "as": "assignment",
               "handler": "record.update",
-              "parameters": {
-                "deny": [
-                  { "use": "ends-before-start" },
-                  {
-                    "when": "values.primary == 'true' and values.wasPrimary != 'true' and number(values.primaries) > 0",
-                    "message": { "en": "The employee already has an active primary position.", "fa": "کارمند هم‌اکنون یک سمت اصلیِ فعال دارد." }
-                  }
-                ],
-                "map": ["startDate", "endDate", { "primary": "is-primary", "type": "assignment-type" }]
-              },
-              "values": { "step:kind": ["primary", "type"], "id": "step:current.id", "wasPrimary": "step:current.is-primary", "primaries": "step:m.primaries" }
+              "id": "step:current.id",
+              "deny": [
+                { "use": "ends-before-start" },
+                {
+                  "when": "values.primary == 'true' and values.wasPrimary != 'true' and number(values.primaries) > 0",
+                  "message": { "en": "The employee already has an active primary position.", "fa": "کارمند هم‌اکنون یک سمت اصلیِ فعال دارد." }
+                }
+              ],
+              "map": ["startDate", "endDate", { "primary": "is-primary", "type": "assignment-type" }],
+              "values": { "step:kind": ["primary", "type"], "wasPrimary": "step:current.is-primary", "primaries": "step:m.primaries" }
             }
           ]
         },

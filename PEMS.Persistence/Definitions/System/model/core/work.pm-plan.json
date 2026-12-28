@@ -488,19 +488,17 @@
               "as": "plan",
               "handler": "record.create",
               "writes": ["description"],
-              "parameters": {
-                "gate": "create",
-                "map": [
-                  "title",
-                  "equipment",
-                  "strategy",
-                  "jobPlan",
-                  "meterType",
-                  "meterInterval",
-                  { "assignment": "strategy-assignment", "trigger": "trigger-type", "interval": "interval-days", "due": "next-due-date", "mode": "schedule-mode" }
-                ],
-                "rules": "form"
-              },
+              "gate": "create",
+              "map": [
+                "title",
+                "equipment",
+                "strategy",
+                "jobPlan",
+                "meterType",
+                "meterInterval",
+                { "assignment": "strategy-assignment", "trigger": "trigger-type", "interval": "interval-days", "due": "next-due-date", "mode": "schedule-mode" }
+              ],
+              "rules": "form",
               "values": {
                 "step:n": ["interval", "due", "mode"],
                 "step:a": ["equipment", "strategy"],

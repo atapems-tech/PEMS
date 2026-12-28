@@ -207,7 +207,8 @@
               "as": "c",
               "handler": "record.create",
               "writes": ["contract-no", "project", "vendor", "start-date", "end-date", "requires-inspection"],
-              "parameters": { "gate": "create", "map": { "scope": "scope-of-work", "value": "contract-value" } },
+              "gate": "create",
+              "map": { "scope": "scope-of-work", "value": "contract-value" },
               "values": { "field": ["scope", "value"] }
             },
             {

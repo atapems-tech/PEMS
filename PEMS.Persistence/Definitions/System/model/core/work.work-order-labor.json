@@ -247,7 +247,8 @@
               "as": "entry",
               "handler": "record.create",
               "writes": ["work-order", "employee", "team", "work-date", "notes"],
-              "parameters": { "gate": "create", "map": ["rate", "overtimeRate", { "regular": "regular-hours", "overtime": "overtime-hours", "total": "labor-cost" }] },
+              "gate": "create",
+              "map": ["rate", "overtimeRate", { "regular": "regular-hours", "overtime": "overtime-hours", "total": "labor-cost" }],
               "values": { "step:cost": ["rate", "overtimeRate", "total"], "step:hours": ["regular", "overtime"] }
             },
             {

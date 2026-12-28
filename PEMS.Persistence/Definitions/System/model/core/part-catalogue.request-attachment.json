@@ -141,17 +141,11 @@
             {
               "as": "row",
               "handler": "record.create",
-              "parameters": {
-                "gate": "create",
-                "map": [
-                  "request",
-                  "kind",
-                  { "name": "file-name", "key": "storage-key", "type": "content-type", "size": "file-size", "hash": "file-hash", "by": "uploaded-by" }
-                ]
-              },
+              "id": "literal:",
+              "gate": "create",
+              "map": ["request", "kind", { "name": "file-name", "key": "storage-key", "type": "content-type", "size": "file-size", "hash": "file-hash", "by": "uploaded-by" }],
               "values": {
                 "step:up": ["key", "size", "hash"],
-                "id": "literal:",
                 "request": "field:id",
                 "name": "step:up.fileName",
                 "type": "step:up.contentType",

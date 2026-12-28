@@ -1252,7 +1252,10 @@
               {
                 "as": "n",
                 "handler": "record.create",
-                "parameters": { "gate": "create", "rules": "content", "defaults": { "author-employee": "$employee" }, "map": { "use": "columns" } },
+                "gate": "create",
+                "rules": "content",
+                "defaults": { "author-employee": "$employee" },
+                "map": { "use": "columns" },
                 "values": {
                   "step:c": ["strategyType", "consequenceCategory", "isHiddenFailure", "justification", "title", "description", "recommendedTriggerType", "defaultIntervalDays"],
                   "modeCode": "step:m.code",

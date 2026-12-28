@@ -346,7 +346,8 @@
             {
               "as": "po",
               "handler": "record.create",
-              "parameters": { "gate": "create", "map": ["poNumber", "projectId", "vendorId", "description", "currency", { "mrId": "requisition-id" }] },
+              "gate": "create",
+              "map": ["poNumber", "projectId", "vendorId", "description", "currency", { "mrId": "requisition-id" }],
               "values": { "step:c": ["description", "currency"], "projectId": "step:mr.project-id" }
             },
             { "use": "award-of-requisition", "with": { "right": "Create" } },

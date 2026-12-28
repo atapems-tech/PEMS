@@ -1574,42 +1574,40 @@
             },
             {
               "handler": "record.update",
-              "parameters": {
-                "gate": "assign",
-                "deny": [
-                  {
-                    "when": "coalesce(values.stage, '') == ''",
-                    "message": { "fa": "Work Order تحت گردش‌کار فعال نیست.", "en": "The Work Order is not under an active workflow." }
-                  },
-                  {
-                    "when": "row.status != 'Assigned'",
-                    "message": { "fa": "تخصیص مجری فقط در مرحله‌ی آماده‌سازی/تخصیص مجاز است.", "en": "Executors can only be assigned during Preparation / Assignment." }
-                  },
-                  {
-                    "when": "row['responsible-discipline'] == null",
-                    "message": { "fa": "دیسیپلین مسئول هنوز تعیین نشده است.", "en": "The responsible discipline has not been set." }
-                  },
-                  {
-                    "when": "user.domain != 'Maintenance' or user.discipline != row['responsible-discipline']",
-                    "message": {
-                      "fa": "تخصیص فقط توسط سرگروه/معاون دیسیپلین مسئول نگهداری مجاز است.",
-                      "en": "Assignment is restricted to the head/deputy of the responsible maintenance discipline."
-                    }
-                  },
-                  {
-                    "when": "coalesce(values.employeeId, '') != '' and (values.executorDomain != 'Maintenance' or number(values.executorDiscipline) != row['responsible-discipline'])",
-                    "message": {
-                      "fa": "مجری باید عضو دیسیپلین مسئول نگهداری (سازمان نگهداری) باشد.",
-                      "en": "The executor must belong to the responsible maintenance discipline (Maintenance organization)."
-                    }
-                  },
-                  {
-                    "when": "coalesce(values.teamId, '') != '' and number(values.teamDiscipline) != row['responsible-discipline']",
-                    "message": { "fa": "گروه کاری باید متعلق به دیسیپلین مسئول نگهداری باشد.", "en": "The team must belong to the responsible maintenance discipline." }
+              "gate": "assign",
+              "deny": [
+                {
+                  "when": "coalesce(values.stage, '') == ''",
+                  "message": { "fa": "Work Order تحت گردش‌کار فعال نیست.", "en": "The Work Order is not under an active workflow." }
+                },
+                {
+                  "when": "row.status != 'Assigned'",
+                  "message": { "fa": "تخصیص مجری فقط در مرحله‌ی آماده‌سازی/تخصیص مجاز است.", "en": "Executors can only be assigned during Preparation / Assignment." }
+                },
+                {
+                  "when": "row['responsible-discipline'] == null",
+                  "message": { "fa": "دیسیپلین مسئول هنوز تعیین نشده است.", "en": "The responsible discipline has not been set." }
+                },
+                {
+                  "when": "user.domain != 'Maintenance' or user.discipline != row['responsible-discipline']",
+                  "message": {
+                    "fa": "تخصیص فقط توسط سرگروه/معاون دیسیپلین مسئول نگهداری مجاز است.",
+                    "en": "Assignment is restricted to the head/deputy of the responsible maintenance discipline."
                   }
-                ],
-                "map": { "employee": "assigned-employee", "team": "assigned-team" }
-              },
+                },
+                {
+                  "when": "coalesce(values.employeeId, '') != '' and (values.executorDomain != 'Maintenance' or number(values.executorDiscipline) != row['responsible-discipline'])",
+                  "message": {
+                    "fa": "مجری باید عضو دیسیپلین مسئول نگهداری (سازمان نگهداری) باشد.",
+                    "en": "The executor must belong to the responsible maintenance discipline (Maintenance organization)."
+                  }
+                },
+                {
+                  "when": "coalesce(values.teamId, '') != '' and number(values.teamDiscipline) != row['responsible-discipline']",
+                  "message": { "fa": "گروه کاری باید متعلق به دیسیپلین مسئول نگهداری باشد.", "en": "The team must belong to the responsible maintenance discipline." }
+                }
+              ],
+              "map": { "employee": "assigned-employee", "team": "assigned-team" },
               "values": {
                 "field": ["employeeId", "teamId"],
                 "step:pick": ["employee", "team"],
@@ -2068,15 +2066,13 @@
               "handler": "record.update",
               "when": "(steps.order['work-order-type'] == 'Corrective' or steps.order['work-order-type'] == 'Emergency')",
               "writes": ["root-cause"],
-              "parameters": {
-                "map": {
-                  "mode": "failure-mode-code",
-                  "cause": "failure-cause-code",
-                  "modeId": "failure-mode",
-                  "causeId": "failure-cause",
-                  "effect": "failure-effect",
-                  "downtime": "downtime-hours"
-                }
+              "map": {
+                "mode": "failure-mode-code",
+                "cause": "failure-cause-code",
+                "modeId": "failure-mode",
+                "causeId": "failure-cause",
+                "effect": "failure-effect",
+                "downtime": "downtime-hours"
               },
               "values": { "step:done": ["mode", "cause", "effect"], "modeId": "step:done.modeid", "causeId": "step:done.causeid", "downtime": "field:downtimeHours" }
             },
@@ -2112,10 +2108,8 @@
             {
               "as": "history",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "work.maintenance-history",
-                "map": ["equipment", "cost", { "order": "work-order", "date": "execution-date", "text": "action-taken", "person": "technician", "hours": "duration-hours" }]
-              },
+              "recordType": "work.maintenance-history",
+              "map": ["equipment", "cost", { "order": "work-order", "date": "execution-date", "text": "action-taken", "person": "technician", "hours": "duration-hours" }],
               "values": {
                 "step:done": ["person", "hours", "cost"],
                 "order": "field:id",
