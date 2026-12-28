@@ -204,9 +204,9 @@ public static class ModelViews
     /// because its new end comes from the row; a lane move has no span. Empty for an unknown mode.</summary>
     public static IReadOnlyList<string> MoveSteps(string? mode) => mode switch
     {
-        "span" => ["duration", "row", "deny", "guards", "write"],
-        "day" => ["row", "duration", "deny", "guards", "write"],
-        "lane" => ["row", "deny", "guards", "write"],
+        "span" => ["duration", "row", "deny", "write"],
+        "day" => ["row", "duration", "deny", "write"],
+        "lane" => ["row", "deny", "write"],
         _ => [],
     };
 

@@ -17,7 +17,7 @@ public sealed partial class FileExportAction
         var format = Str(p?["format"]);
         var columns = (p?["columns"] as JsonArray)?.OfType<JsonObject>().ToList() ?? [];
         if (key is null || format is null || columns.Count == 0) return ActionOutcome.NotSetUp;
-        var maxRows = WholeNumber(p?["maxRows"]) ?? format switch { "pdf" => DefaultMaxRows, "xlsx" => ExportFiles.SheetRows, _ => int.MaxValue };
+        var maxRows = format switch { "pdf" => PdfRows, "xlsx" => ExportFiles.SheetRows, _ => int.MaxValue };
 
         using var scope = ActionScope.Open(scopes);
         var data = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
@@ -42,7 +42,7 @@ public sealed partial class FileExportAction
         ActionOutcome? refused = null;
         var pages = PagesAsync(data, key, invocation, narrowing, columns, culture, maxRows, no => refused = no, ct);
         Stream content;
-        if (format == "pdf")   // the pages of a PDF are laid out together, so its rows are held (maxRows)
+        if (format == "pdf")   // the pages of a PDF are laid out together, so its rows are held
         {
             var rows = new List<IReadOnlyList<string>>();
             await foreach (var page in pages) rows.AddRange(page);

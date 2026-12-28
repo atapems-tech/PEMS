@@ -197,7 +197,6 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : St
     {
         if (!Standalone(parameters)) RecordFields.CheckKey(parameters, errors);
         StagedImportProfile.CheckProfileKey(parameters, errors);
-        FileExportAction.CheckGet(parameters, errors);
         if (parameters["profile"] is null) StagedImportProfile.CheckColumns(parameters["columns"], errors);   // its own columns are the profile
         if (parameters["fileName"] is { } fn && (Str(fn) is not { } name || !FileName.IsMatch(name)))
             errors.Add(new("/fileName", "invalid-name", "Def_Err_Type", "fileName is letters, digits, space . _ - (no extension, no path)."));
@@ -239,7 +238,6 @@ public sealed class StagedImportErrorsAction(IServiceScopeFactory scopes) : Stag
     {
         RecordFields.CheckKey(parameters, errors);
         StagedImportProfile.CheckProfileKey(parameters, errors);
-        FileExportAction.CheckGet(parameters, errors);
     }
 
     public override async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)

@@ -15,8 +15,6 @@ public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory sco
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (Str(parameters?["field"]) is not { Length: > 0 }) errors.Required("/field", "field is the form field the file comes in.");
-        if (parameters?["profile"] is { } profile && (Str(profile) is not { } name || !FileUploadAction.ProfileNames.Contains(name, StringComparer.Ordinal)))
-            errors.Add(new("/profile", "unknown-profile", "Def_Err_Type", $"profile is one of: {string.Join(", ", FileUploadAction.ProfileNames)}."));
         if (parameters?["failed"] is { } failed) DataSourceDefinitionKind.CheckLabel(failed, "/failed", errors);
     }
 
@@ -25,9 +23,8 @@ public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory sco
         var p = invocation.Parameters;
         var field = Str(p?["field"]);
         if (field is null) return ActionOutcome.NotSetUp;
-        var profile = Enum.TryParse<UploadProfile>(Str(p?["profile"]), ignoreCase: true, out var chosen) ? chosen : UploadProfile.Attachment;
         var none = new Dictionary<string, string?> { ["remotePath"] = "", ["fileName"] = "" };
-        var (file, name, answer) = await FileUploadAction.TakeAsync(guard, invocation, field, profile, none, ct);
+        var (file, name, answer) = await FileUploadAction.TakeAsync(guard, invocation, field, UploadProfile.Attachment, none, ct);
         if (file is null) return answer!;
         var folder = invocation.Values.GetValueOrDefault("folder") ?? "";
         try

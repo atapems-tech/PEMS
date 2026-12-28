@@ -178,13 +178,9 @@ public sealed class OperationGridProvider(OperationReader reader) : DefinitionHa
         if (searchGoesToOperation && !string.IsNullOrWhiteSpace(request.Grid.Search)) typed["search"] = request.Grid.Search.Trim();
         var rows = await reader.ReadAsync(request.Parameters, request.Culture, request.Roles, request.UserName, ct, typed)
             ?? throw new UnauthorizedAccessException();
-        // fixed equality filters of the definition (<c>"where": { "key": "ByDiscipline" }</c>): one operation answers several charts, each source keeps the
-        // rows of one stable key
-        var where = JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject ?? [];
         // The filters the service already took as arguments (a page passes them in the url of the grid) and a search it already made are not asked of the rows
         // again
-        return GridRows.Page(rows, request.Grid, ArgumentParameters(request.Parameters.GetValueOrDefault("args")), !searchGoesToOperation,
-            where.Select(w => KeyValuePair.Create(w.Key, Str(w.Value))));
+        return GridRows.Page(rows, request.Grid, ArgumentParameters(request.Parameters.GetValueOrDefault("args")), !searchGoesToOperation);
     }
 
     private static HashSet<string> ArgumentParameters(string? argsJson)
@@ -196,7 +192,7 @@ public sealed class OperationGridProvider(OperationReader reader) : DefinitionHa
     }
 }
 
-/// <summary>Choices from a read operation (parameters: model, action, args, path, and value and label unless the answer is a list of text).</summary>
+/// <summary>Choices from a read operation (parameters: model, action, args, and value and label unless the answer is a list of text).</summary>
 public sealed class OperationOptionsProvider(OperationReader reader) : DefinitionHandler("operation-options"), IDataSourceProvider,
     IAccessGate<DataSourceRequest>
 {

@@ -41,7 +41,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
                 errors.WrongType("/results", "results is an object: a choice of actions to its answer in fa and en.");
             else foreach (var (choice, text) in perChoice) if (text is not null) DataSourceDefinitionKind.CheckLabel(text, "/results/" + choice, errors);
         }
-        foreach (var name in new[] { "result", "unknown", "none" })
+        foreach (var name in new[] { "result", "unknown" })
             if (parameters[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + name, errors);
     }
 
@@ -106,8 +106,6 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
             failed.Add(id);
             reasons.Add(reason);
         }
-        if (done == 0 && p["none"]?.Deserialize<TranslatableText>(PemsJson.Options) is { } none)
-            return ActionOutcome.Refused(none);
         var labels = await LabelsAsync(p["label"] as JsonObject, failed, invocation, ct);
         return Answer(p, done, labels, choice, reasons);
     }

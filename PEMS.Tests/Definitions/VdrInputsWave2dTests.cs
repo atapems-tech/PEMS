@@ -98,9 +98,8 @@ public sealed class VdrInputsWave2dTests
     public void FileFtp_ChecksTheSettings()
     {
         var action = new FtpUploadAction(new Guard(), Scopes());
-        Assert.Empty(action.ValidateParameters((JsonObject)JsonNode.Parse("""{ "field": "file", "profile": "pdf", "maxFileMb": 50, "required": true, "failed": { "en": "x", "fa": "y" } }""")!));
-        Assert.NotEmpty(action.ValidateParameters((JsonObject)JsonNode.Parse("""{ "profile": "pdf" }""")!));
+        Assert.Empty(action.ValidateParameters((JsonObject)JsonNode.Parse("""{ "field": "file", "required": true, "failed": { "en": "x", "fa": "y" } }""")!));
+        Assert.NotEmpty(action.ValidateParameters((JsonObject)JsonNode.Parse("{}")!));
         Assert.NotEmpty(action.ValidateParameters((JsonObject)JsonNode.Parse("""{ "field": "file", "host": "ftp.example" }""")!));
-        Assert.NotEmpty(action.ValidateParameters((JsonObject)JsonNode.Parse("""{ "field": "file", "profile": "movie" }""")!));
     }
 }

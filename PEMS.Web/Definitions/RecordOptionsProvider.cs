@@ -105,8 +105,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
         var value = request.Parameters.GetValueOrDefault("value") ?? "id";
         var label = request.Parameters.GetValueOrDefault("label") ?? type.TitleField ?? "id";
         var order = OptionInputs.Order(request.Parameters.GetValueOrDefault("order"));
-        var limit = int.TryParse(request.Parameters.GetValueOrDefault("limit"), out var most) ? Math.Clamp(most, 1, MaxOptions)
-            : RecordOptionRows.Of(request.Parameters);
+        var limit = RecordOptionRows.Of(request.Parameters);
         if (RecordFields.Unknown(type, Reads(value).Concat(RecordOptionLabels.Own(label)).Concat(order.Select(o => o.Field))) is { } unknown)
             throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
         // a value field the reader may not read gives no options; a hidden label or order falls back to the id

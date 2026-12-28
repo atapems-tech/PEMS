@@ -30,14 +30,10 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : Definition
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters is not null && parameters.ContainsKey("inline") && !IsYesNo(parameters["inline"]))
-            errors.WrongType("/inline", "inline is true or false.");
         if (parameters?["field"] is { } f && !(Str(f) is { } fs && FileUploadAction.FieldName.IsMatch(fs)))
             errors.Add(new("/field", "invalid-field", "Def_Err_Type", "field is the name of the posted value that holds the file key."));
         if (Str(parameters?["prefix"]) is not { } prefix || !Prefix.IsMatch(prefix) || prefix.Contains("//", StringComparison.Ordinal))
             errors.Required("/prefix", "prefix is the logical folder the files are in (lower-case letters, digits, / _ -).");
-        if (parameters?["fileName"] is { } n && !(Str(n) is { } ns && ns.Length is >= 1 and <= 120))
-            errors.Add(new("/fileName", "invalid-name", "Def_Err_Type", "fileName is a name of 1 to 120 characters."));
         if (parameters?["authorizeBy"] is { } by)
         {
             if (by is not JsonObject auth) errors.WrongType("/authorizeBy", "authorizeBy is { dataSource, filter }.");
@@ -82,7 +78,7 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : Definition
         if (buffer.Length > limit)
             return ActionOutcome.Refused(field, EngineText("file.fileTooLargeDownloadHere"));
 
-        var name = UploadPolicy.SafeFileName(Str(p?["fileName"]) ?? invocation.Values.GetValueOrDefault("fileName") ?? Path.GetFileName(key!));
+        var name = UploadPolicy.SafeFileName(invocation.Values.GetValueOrDefault("fileName") ?? Path.GetFileName(key!));
         return ActionOutcome.Download(new FileResult(buffer.ToArray(), name, UploadPolicy.ContentTypeFor(name), IsInline(p)));
     }
 }

@@ -13,7 +13,7 @@ namespace PEMS.Web.Definitions;
 // "display-order" ], which row wins when several match: rows with the value first, then fields ("-field" = descending) "fields": { "code": "code", "title":
 // "title" }, JSON name to field (a text field with a Persian twin reads in the reader's language) "add": { "url": "/docs/article?code={code|url}",
 // "languageCode": "$language" }, JSON name to a text with {field} ({field|url} escaped), or "$language" "lists": { "related": { "linkedFrom": "related",
-// "where": { "is-published": true }, "fields": { "code": "code", "title": "title" }, "limit": 20 } }, "flags": { "hasVisual": { "recordType": "help.visual",
+// "where": { "is-published": true }, "fields": { "code": "code", "title": "title" } } }, "flags": { "hasVisual": { "recordType": "help.visual",
 // "parent": "article", "where": { "is-published": true } } }, "found": "found" } } It is served by GET /x/{key} (the file host).
 
 public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : DefinitionHandler(ProviderKey), IDataSourceProvider,
@@ -24,7 +24,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         : RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
 
     public const string ProviderKey = "record-object";
-    public const int MaxNames = 30, MaxLists = 5, MaxListRows = 200, DefaultListRows = 50;
+    public const int MaxNames = 30, MaxLists = 5, MaxListRows = 50;
     private static readonly Regex JsonName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
     private static readonly Regex Slot = new(@"\{([A-Za-z][A-Za-z0-9-]*)(\|url)?\}", RegexOptions.Compiled);
 
@@ -67,9 +67,8 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
                 var at = "/lists/" + name;
                 if (!JsonName.IsMatch(name) || node is not JsonObject list || !RecordSql.IsName(Str(list["linkedFrom"]))
                     || CatalogInputs.Of("source:record-object.list").Unknown(list).Any()
-                    || list["where"] is { } lw && !RecordFilter.IsWhere(lw) || list["limit"] is { } limit
-                        && WholeNumber(limit) is not (>= 1 and <= MaxListRows))
-                { errors.WrongType(at, $"A list is {{ linkedFrom (a link-list field of the record), where, fields, limit (1 to {MaxListRows}) }}."); continue; }
+                    || list["where"] is { } lw && !RecordFilter.IsWhere(lw))
+                { errors.WrongType(at, "A list is { linkedFrom (a link-list field of the record), where, fields }."); continue; }
                 CheckMap(list["fields"], at + "/fields", true, errors);
             }
         }
@@ -189,9 +188,8 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
             var listMap = list["fields"] as JsonObject ?? [];
             var listNames = listMap.Select(m => Str(m.Value) ?? "").Where(n => n == "id" || RecordFields.Of(type, n) is not null)
                 .Distinct(StringComparer.Ordinal).ToList();
-            var top = WholeNumber(list["limit"]) ?? DefaultListRows;
             foreach (var linked in await RowsAsync(services, db, type, where, n => n == "record-object-id" ? id.ToString(CultureInfo.InvariantCulture)
-                : Query(n), _ => RecordSql.Column(type, "id") + " ASC", top, listNames, request, ct))
+                : Query(n), _ => RecordSql.Column(type, "id") + " ASC", MaxListRows, listNames, request, ct))
                 items.Add(Mapped(listMap, linked));
             result[name] = items;
         }

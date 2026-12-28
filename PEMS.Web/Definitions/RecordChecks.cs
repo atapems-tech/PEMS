@@ -147,7 +147,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
                 g.Select(a => Part("check", "{detail}").Replace("{name}", a.Name, StringComparison.Ordinal)
                 .Replace("{detail}", a.Detail, StringComparison.Ordinal))), StringComparison.Ordinal));
         return new(StringComparer.Ordinal) { ["id"] = id, ["passed"] = failed.Count == 0, ["failed"] = failed.Count,
-            ["text"] = string.Join(Part("lines", "\n"), lines) };
+            ["text"] = string.Join('\n', lines) };
     }
 
     private static async Task<JsonObject?> ShapeAsync(IServiceProvider services, IReadOnlyDictionary<string, string?> parameters, CancellationToken ct)

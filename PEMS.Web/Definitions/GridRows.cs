@@ -36,7 +36,7 @@ public static class GridRows
     }
 
     public static (IReadOnlyList<object> Items, int Total) Page(IEnumerable<IDictionary<string, object?>> rows, GridRequest grid, IReadOnlySet<string> taken,
-        bool search = true, IEnumerable<KeyValuePair<string, string?>>? where = null)
+        bool search = true)
     {
         var query = rows;
         if (search && !string.IsNullOrWhiteSpace(grid.Search))
@@ -57,7 +57,6 @@ public static class GridRows
             query = f.Op == "eq" ? query.Where(r => string.Equals(Text(r, field), value, StringComparison.OrdinalIgnoreCase))
                 : query.Where(r => (Text(r, field) ?? "").Contains(value, StringComparison.OrdinalIgnoreCase));
         }
-        foreach (var (field, expected) in where ?? []) query = query.Where(r => string.Equals(Text(r, field), expected, StringComparison.OrdinalIgnoreCase));
         var list = query.ToList();
         if (grid.Sort.FirstOrDefault(s => list.Count > 0 && list[0].ContainsKey(s.Field)) is { } sort)
             list = (sort.Descending ? list.OrderByDescending(r => r[sort.Field], Comparer<object?>.Create(Compare))

@@ -308,15 +308,6 @@ public sealed class FileActionsTests
     }
 
     [Fact]
-    public void No_shipped_csv_or_workbook_export_stops_at_a_number()
-    {
-        var files = ShippedDefinitions.Containers("model", "flow", "screen", "module").Select(c => c["actions"] as JsonObject).OfType<JsonObject>();
-        var exports = files.SelectMany(a => a).Select(a => a.Value?["payload"]).Where(a => (string?)a?["handler"] == FileExportAction.HandlerKey).Select(a => a!["parameters"]!).ToList();
-        Assert.NotEmpty(exports);
-        Assert.All(exports, p => Assert.True((string?)p["format"] == "pdf" || p["maxRows"] is null, (string?)p["dataSource"]));
-    }
-
-    [Fact]
     public async Task A_headers_are_in_the_language_of_the_request()
     {
         var fa = Invocation(P(ExportJson)) with { Culture = "fa" };
@@ -383,7 +374,6 @@ public sealed class FileActionsTests
     [InlineData("""{ "dataSource": "d", "format": "csv", "columns": [ { "header": { "en": "A", "fa": "آ" } } ] }""", "/columns/0/field")]
     [InlineData("""{ "dataSource": "d", "format": "csv", "columns": [ { "field": "a", "header": { "en": "A" } } ] }""", "/columns/0/header")]
     [InlineData("""{ "dataSource": "d", "format": "csv", "fileName": "../x", "columns": [ { "field": "a", "header": { "en": "A", "fa": "آ" } } ] }""", "/fileName")]
-    [InlineData("""{ "dataSource": "d", "format": "csv", "maxRows": 999999, "columns": [ { "field": "a", "header": { "en": "A", "fa": "آ" } } ] }""", "/maxRows")]
     public void A_bad_export_setting_is_refused_when_the_definition_is_loaded(string parameters, string pointer)
         => Assert.Contains(new FileExportAction(Scopes()).ValidateParameters(P(parameters)), e => e.Pointer == pointer);
 

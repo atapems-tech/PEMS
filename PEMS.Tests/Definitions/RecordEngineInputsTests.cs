@@ -13,18 +13,17 @@ public sealed class RecordEngineInputsTests
 
     // ---- record.createMany
 
-    private static string[] CreateMany(string sources, string more = "")
-        => Pointers(new RecordCreateManyAction(null!).ValidateParameters(Obj($$"""{ "recordType": "shop.item", "permission": "Shop.Prepare"{{more}}, "sources": {{sources}} }""")));
+    private static string[] CreateMany(string sources)
+        => Pointers(new RecordCreateManyAction(null!).ValidateParameters(Obj($$"""{ "recordType": "shop.item", "permission": "Shop.Prepare", "sources": {{sources}} }""")));
 
     [Fact]
     public void Many_records_come_from_the_rows_of_models_and_the_lines_of_a_text()
     {
         Assert.Empty(CreateMany("""
-            [ { "recordType": "shop.test", "where": { "state": "passed", "valid-until": { "gte": "$now" } }, "sort": "-valid-until", "limit": 5,
+            [ { "recordType": "shop.test", "where": { "state": "passed", "valid-until": { "gte": "$now" } },
                 "map": { "parent": { "input": "id" }, "kind": { "value": "Test" }, "reference": { "from": "id" }, "text": { "text": "{order.number} until {valid-until:yyyy-MM-dd}, {state.stored}" } } },
               { "lines": "notes", "map": { "parent": { "input": "id" }, "text": { "from": "line" } } } ]
-            """, """, "limit": 100 """));
-        Assert.Equal(["/limit"], CreateMany("""[ { "lines": "notes", "map": { "text": { "from": "line" } } } ]""", """, "limit": 0 """));
+            """));
         Assert.Equal(["/sources"], CreateMany("[]"));
     }
 
@@ -32,7 +31,6 @@ public sealed class RecordEngineInputsTests
     [InlineData("""{ "map": { "a": { "value": 1 } } }""", "/sources/0/recordType")]
     [InlineData("""{ "recordType": "shop.test" }""", "/sources/0/map")]
     [InlineData("""{ "recordType": "shop.test", "colour": 1, "map": { "a": { "value": 1 } } }""", "/sources/0/colour")]
-    [InlineData("""{ "recordType": "shop.test", "limit": 0, "map": { "a": { "value": 1 } } }""", "/sources/0/limit")]
     [InlineData("""{ "recordType": "shop.test", "map": { "a": { "from": "x", "value": 1 } } }""", "/sources/0/map/a")]
     [InlineData("""{ "recordType": "shop.test", "map": { "a": { "text": "no place" } } }""", "/sources/0/map/a")]
     [InlineData("""{ "lines": "notes", "map": { "a": { "from": "title" } } }""", "/sources/0/map/a")]   // a line has no fields

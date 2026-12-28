@@ -59,13 +59,6 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         foreach (var (name, needed) in new[] { ("start", mode is "day" or "span"), ("end", false), ("lane", mode == "lane") })
             if (parameters?[name] is { } node ? !IsSlug(node) : needed)
                 errors.Required("/" + name, $"{name} is the slug of the field the move writes.");
-        if (parameters?["guards"] is { } guards)
-        {
-            if (RecordRules.Parse(guards) is not { } rules)
-                errors.WrongType("/guards", "guards is a list of rules { when, message }: one that holds refuses the move with its message.");
-            else for (var i = 0; i < rules.Count; i++)   // a condition that names a root a rule does not have would never hold
-                errors.CheckExpression(rules[i].When, RecordRules.Roots, $"/guards/{i}/when");
-        }
     }
 
     private static ViewMove Moved(string? mode, IReadOnlyDictionary<string, object?>? row, string startField, string endField,
@@ -114,10 +107,6 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
                 case "deny":
                     // with the user's employee, discipline and domain
                     return await RefusalTexts.DeniedAsync(services, db, type, p["deny"], row, invocation, ct);
-                case "guards":
-                    if (RecordRules.Parse(p["guards"]) is not { Count: > 0 } guards) return null;
-                    return RefusalTexts.Join((await RecordRules.CheckAsync(services, db, type with { Rules = guards }, row!, id, invocation.UserName, ct))
-                        .Select(RecordRules.MessageOf));
                 default:
                     return null;   // the write runs after the checks
             }

@@ -107,8 +107,8 @@ public sealed class FailureModeCatalogShippedTests
             [2] = new() { ["name"] = "Corrosion", ["name-fa"] = null, ["is-active"] = true },
             [3] = new() { ["name"] = "Old cause", ["name-fa"] = null, ["is-active"] = false },
         };
-        Assert.Equal("Corrosion, Wear / سایش", RecordLinkTexts.Compose([1, 2, 3, 8], values, "name", "name-fa", "is-active", ", "));
-        Assert.Equal("", RecordLinkTexts.Compose([], values, "name", "name-fa", "is-active", ", "));
+        Assert.Equal("Corrosion, Wear / سایش", RecordLinkTexts.Compose([1, 2, 3, 8], values, "name", "name-fa", "is-active"));
+        Assert.Equal("", RecordLinkTexts.Compose([], values, "name", "name-fa", "is-active"));
 
         var errors = new List<DefinitionFieldError>();
         RecordLinkTexts.Check(JsonNode.Parse("""{ "linkTexts": [ { "name": "code", "field": "nope", "model": "x y", "label": "Name", "other": 1 } ] }""") as JsonObject, ["code", "causes"], errors);

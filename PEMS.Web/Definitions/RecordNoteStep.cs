@@ -51,10 +51,9 @@ public sealed class RecordNoteStep(IServiceScopeFactory scopes) : DefinitionHand
         if (!int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0) return notFound;
         if (await RecordFields.RowAsync(db, type, id, ct) is null
             || !await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return notFound;
-        var max = WholeNumber(p["max"]) ?? 1000;
         await RecordAudit.WriteAsync(db,
             [new RecordAuditRow(RecordAudit.EntityOf(type), id.ToString(CultureInfo.InvariantCulture), action,
-            RecordAuditNote.Text(text, invocation.Values, max))], invocation.UserName, ct);
+            RecordAuditNote.Text(text, invocation.Values, 1000))], invocation.UserName, ct);
         return ActionOutcome.Done();
     }
 }

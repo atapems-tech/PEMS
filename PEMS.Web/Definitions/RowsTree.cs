@@ -33,9 +33,9 @@ public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSo
     {
         errors.ExpectOnly(level, allowed, at, "an input of rows-tree here");
         if (!IsSlug(level["source"])) errors.Required(at + "/source", "source is the key of a grid data source.");
-        foreach (var name in new[] { "id", "parent", "children", "on" })
+        foreach (var name in new[] { "id", "parent", "on" })
             if (level[name] is { } column && !IsName(column))
-                errors.InvalidName($"{at}/{name}", $"{name} is a column of the rows (children: the name of the new list).");
+                errors.InvalidName($"{at}/{name}", $"{name} is a column of the rows.");
         if (level["id"] is null && (level["parent"] is not null || level["lists"] is not null))
             errors.Required(at + "/id", "id is the column a parent or a list points to.");
         if (level["lists"] is not { } lists) return;
@@ -77,7 +77,6 @@ public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSo
     private static ILookup<string, JsonNode?> Level(JsonObject level, string at, Func<string, IReadOnlyList<JsonObject>> rowsOf)
     {
         string? id = Str(level["id"]), parent = Str(level["parent"]), on = at.Length == 0 ? null : Str(level["on"]);
-        var children = Str(level["children"]) ?? "children";
         var lists = (level["lists"] as JsonObject ?? []).Where(l => l.Value is JsonObject)
             .ToDictionary(l => l.Key, l => Level((JsonObject)l.Value!, $"{at}/{l.Key}", rowsOf), StringComparer.Ordinal);
         var rows = rowsOf(at);
@@ -89,7 +88,7 @@ public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSo
             var made = (JsonObject)row.DeepClone();
             var own = id is null ? "" : Text(row, id);
             foreach (var (name, found) in lists) made[name] = new JsonArray([.. found[own].Select(n => n!.DeepClone())]);
-            if (below is not null) made[children] = new JsonArray([.. below[own].Select(Finish)]);
+            if (below is not null) made["children"] = new JsonArray([.. below[own].Select(Finish)]);
             return made;
         }
         var roots = below is null ? rows : rows.Where(r => Text(r, parent!) is var p && (p.Length == 0 || !ids.Contains(p)));

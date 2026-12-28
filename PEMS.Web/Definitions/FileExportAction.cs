@@ -27,7 +27,7 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
     }
 
     public const string HandlerKey = "file.export";
-    public const int DefaultMaxRows = 5000;
+    public const int PdfRows = 5000;
     private static readonly Regex Name = new("^[A-Za-z0-9._ -]{1,80}$", RegexOptions.Compiled);
     private static readonly Regex DateFormat = new("^[yMdHhmsft:/. -]{1,40}$", RegexOptions.Compiled);
     private static readonly Regex FieldName = new("^[A-Za-z][A-Za-z0-9_]{0,60}$", RegexOptions.Compiled);
@@ -36,10 +36,6 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
     /// <summary>Whether the parameters of a <c>file.export</c> action declare <c>get: true</c> (a link may download it).</summary>
     public static bool IsGet(JsonObject? parameters) => On(parameters?["get"]);
 
-    /// <summary>The error of a <c>get</c> that is not true or false (<c>file.export</c>, <c>record.import.template</c> and <c>.errors</c> take it).</summary>
-    public static void CheckGet(JsonObject? parameters, List<DefinitionFieldError> errors)
-    {
-    }
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
@@ -49,7 +45,6 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
         if (Str(parameters?["format"]) is not ("csv" or "xlsx" or "pdf"))
             errors.Add(new("/format", "unknown-format", "Def_Err_Type", "format is csv, xlsx or pdf."));
         if (parameters?["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, "/title", errors);
-        CheckGet(parameters, errors);
         if (parameters?["dateFormat"] is { } df
             && !(Str(df) is { Length: <= 20 } stamp && System.Text.RegularExpressions.Regex.IsMatch(stamp, "^[yMdHms]{2,}([-_][yMdHms]{2,})*$")))
             errors.WrongType("/dateFormat", "dateFormat is a date format of y, M, d, H, m and s, with - or _ between them, e.g. yyyyMMdd_HHmm.");
