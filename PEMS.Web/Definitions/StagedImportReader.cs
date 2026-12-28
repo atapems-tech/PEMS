@@ -108,7 +108,7 @@ public static partial class StagedImportReader
                     case JsonValue v when v.TryGetValue<int>(out var index):
                         Add(key, [index.ToString(CultureInfo.InvariantCulture)]);
                         break;
-                    // the old form (AVL): source header or column number to field
+                    // the other way round: source header or column number to field
                     case JsonValue v when Str(v) is { } field:
                         Add(field, [key]);
                         break;

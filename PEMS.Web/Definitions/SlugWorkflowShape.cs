@@ -25,14 +25,9 @@ public static partial class SlugWorkflowShape
     /// <summary>The roots the condition (<c>when</c>) of an effect other than notify may read.</summary>
     public static readonly string[] WhenRoots = ["record", "user", "posted", "step"];
 
-    // legacy is the map of a flow converted from an old workflow (its content is the cut-over's keyed check)
-    private static readonly CatalogInputs Root = CatalogInputs.Of("flow");   // rows // timers
-    // responsible (the owner of the status as the old responsibility stage has it; only its candidates act)
-    private static readonly CatalogInputs Status = CatalogInputs.Of("flow.status");   // the SLA; B11: vote
-    // forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
-    // requirePermission inbox (false keeps the step out of My Work) // lifecycle (flow or legacy) // guards (record rules over the record)
+    private static readonly CatalogInputs Root = CatalogInputs.Of("flow");
+    private static readonly CatalogInputs Status = CatalogInputs.Of("flow.status");
     private static readonly CatalogInputs Transition = CatalogInputs.Of("flow.transition");
-    // to, exceptActor, when, title (and link) of notify // values of create-record; B8: update-records; B9: clone-record
     private static readonly CatalogInputs Effect = CatalogInputs.Of("flow.effect");
     public const int MaxSlaHours = 8760;
 

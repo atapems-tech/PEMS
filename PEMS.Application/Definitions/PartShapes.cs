@@ -3,8 +3,8 @@ using Lines = PEMS.Application.Definitions.ModelFieldLines;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>The short way to write a table, a grid, a record or the filters among the <c>parts</c> of a page, written out before the page is read, so the
-/// engine gets the same part as before.</summary>
+/// <summary>The short way to write a table, a grid, a record or the filters among the <c>parts</c> of a page, written out before the page is
+/// read: the engine knows the long form alone.</summary>
 public static class PartShapes
 {
     private const string Component = "component", Components = "components", Settings = "settings", Inputs = "inputs", Bindings = "bindings",

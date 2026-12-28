@@ -227,9 +227,8 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
 
     public bool PerRoleVote { get; init; }
 
-    /// <summary><c>flow</c> when only a record started in this flow (it has a start row: a governed record of the old platform, carried over with its Start
-    /// row, or one created here) may take this step, <c>legacy</c> when only a record that never started (one the old service moved without an instance)
-    /// may.</summary>
+    /// <summary><c>flow</c> when only a record started in this flow (it has a start row) may take this step, <c>legacy</c> when only a record that never
+    /// started may.</summary>
     public string? Lifecycle { get; init; }
 
     /// <summary><c>"inbox": false</c> keeps the step out of My Work (<see cref="ModelInbox"/>).</summary>

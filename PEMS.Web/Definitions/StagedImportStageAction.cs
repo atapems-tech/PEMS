@@ -179,7 +179,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         return (types, null);
     }
 
-    /// <summary>The target rows that already hold an identity key (scoped by the context values, as before), by that key.</summary>
+    /// <summary>The target rows that already hold an identity key (scoped by the context values), by that key.</summary>
     internal static async Task<Dictionary<string, StagedImportClassifier.ExistingTarget>> ExistingAsync(PEMSDbContext db, RecordType targetType, JsonObject p,
         IReadOnlyDictionary<string, object?> scopeValues, CancellationToken ct)
     {

@@ -5,10 +5,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// A model declares that its rows are found by the existing search (the command palette and the search page, ISearchableEntityProvider), so a module made of
-// definitions reaches the search without a provider class of its own.
-
-// A search may also name the field the search's project narrows by ("project": "project", a lookup or number field: with a project chosen only its rows are
+// A model declares that its rows are found by the search (the command palette and the search page, ISearchableEntityProvider).
+// It may also name the field the search's project narrows by ("project": "project", a lookup or number field: with a project chosen only its rows are
 // found) and several sub-label fields ("subLabel": ["title", "risk-level", "status"]: their texts joined by " — ", a choice or status shown by its title).
 
 /// <summary>The search input of a model: the text fields searched, the label and sub-label of a hit, a fixed filter, the local page a hit opens ({id}) and the

@@ -29,8 +29,8 @@ public static partial class ModelFlows
         [created-by], [employee], [action]) VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10);
         """;
 
-    /// <summary>The history of one record, newest first (with the actor's employee, and the legacy mark and old action name of a row carried over from the old
-    /// engine).</summary>
+    /// <summary>The history of one record, newest first: with the actor's employee, and for a carried-over row (<c>legacy</c>) the name of its
+    /// action.</summary>
     public const string HistorySelect = """
         SELECT [transition], [from-status], [to-status], [comment], [role], [created-by], [created-at], [employee], [legacy], [action]
         FROM [admin].[workflow-history]

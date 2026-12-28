@@ -111,8 +111,12 @@ internal sealed class RecordGridRead
         List<Dictionary<string, object?>> rows;
         var tree = Json("tree") as JsonObject;
         if (nodeParent is null && Field(tree?["parent"]) is { } parent) (rows, total) = await TreeAsync(parent, LabelOf(tree!), from, order, total);
-        else rows = await RowsAsync("", from, order, $" OFFSET @p{_parameters.Count} ROWS FETCH NEXT @p{_parameters.Count + 1} ROWS ONLY",
-            (_request.Grid.Page - 1) * _request.Grid.PageSize, _request.Grid.PageSize);
+        else
+        {
+            List<object?> paged = [.. _parameters];
+            var skip = RecordDb.Param(paged, (_request.Grid.Page - 1) * _request.Grid.PageSize);
+            rows = await RowsAsync("", from, order, $" OFFSET {skip} ROWS FETCH NEXT {RecordDb.Param(paged, _request.Grid.PageSize)} ROWS ONLY", paged);
+        }
 
         await OverlapsAsync(rows, total);
         await FillAsync(rows);
@@ -256,10 +260,10 @@ internal sealed class RecordGridRead
 
     // ---- the rows
 
-    private async Task<List<Dictionary<string, object?>>> RowsAsync(string top, string from, List<string> order, string paging, params object?[] more)
+    private async Task<List<Dictionary<string, object?>>> RowsAsync(string top, string from, List<string> order, string paging, IReadOnlyList<object?> values)
     {
         var sql = $"SELECT {top}{string.Join(", ", _fields.Select(Read))}{from} ORDER BY {string.Join(", ", order)}{paging};";
-        var rows = await RecordDb.RowsAsync(_db, sql, [.. _parameters, .. more], _fields, _ct);
+        var rows = await RecordDb.RowsAsync(_db, sql, values, _fields, _ct);
         foreach (var row in rows)
             foreach (var name in row.Keys.ToList()) row[name] = RecordValues.Shown(row[name]);
         return rows;
@@ -267,7 +271,9 @@ internal sealed class RecordGridRead
 
     private async Task<(List<Dictionary<string, object?>> Rows, int Total)> TreeAsync(string parent, string label, string from, List<string> order, int total)
     {
-        var walked = RecordGridProvider.Walk(await RowsAsync($"TOP (@p{_parameters.Count}) ", from, order, "", RecordGridProvider.MaxTreeRows), parent);
+        List<object?> capped = [.. _parameters];
+        var top = $"TOP ({RecordDb.Param(capped, RecordGridProvider.MaxTreeRows)}) ";
+        var walked = RecordGridProvider.Walk(await RowsAsync(top, from, order, "", capped), parent);
         foreach (var (row, depth) in walked)
         {
             row["depth"] = depth;

@@ -235,7 +235,7 @@ public static class RecordWhere
         : null;
 
     /// <summary>Adds the condition of one where entry when it is one of this file's parts; false when it is a plain or operator entry, which
-    /// <see cref="RecordFilter.Fixed"/> then reads as before. A part that is not set up (an unknown member, a path that is not a lookup to a model) keeps no
+    /// <see cref="RecordFilter.Fixed"/> then reads. A part that is not set up (an unknown member, a path that is not a lookup to a model) keeps no
     /// row or is refused: it never widens the read.</summary>
     internal static bool Special(RecordFilter filter, RecordType type, string name, JsonNode? value, string? userName)
     {
