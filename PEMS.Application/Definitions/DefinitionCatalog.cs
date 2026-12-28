@@ -85,45 +85,42 @@ public static class DefinitionCatalog
         foreach (var (name, line) in properties)
         {
             if (!values.TryGetPropertyValue(name, out var value) || value is null) continue;
-            var target = line;
-            var replaced = false;
-            if (Resolve(line) is JsonObject l && l["select"] is JsonObject select && select["by"]?.ToString() is { Length: > 0 } by
-                && Str(values[by]) is { } chosen
-                && (Loaded.Value["inputs"] as JsonObject)?[select["in"]?.ToString() + chosen] is JsonObject entry)
-            {
-                target = entry;
-                replaced = true;
-            }
+            var chosen = Chosen(line, values);
+            var target = chosen ?? line;
             var inner = false;
-            JsonNode? exact;
-            if (value is JsonArray items && Resolve(target) is JsonObject list && list["items"] is { } item)
-            {
-                JsonObject? each = null;
-                for (var i = 0; i < items.Count; i++)
-                {
-                    var one = false;
-                    var exactItem = Exact(item, items[i], depth + 1, ref one);
-                    if (one) (each ??= new JsonObject())[i.ToString(System.Globalization.CultureInfo.InvariantCulture)] = exactItem?.DeepClone();
-                }
-                exact = target;
-                if (each is not null)
-                {
-                    var listed = (JsonObject)list.DeepClone();
-                    listed["properties"] = each;
-                    exact = listed;
-                    inner = true;
-                }
-            }
-            else exact = Exact(target, value, depth + 1, ref inner);
-            if (!replaced && !inner) continue;
+            var exact = value is JsonArray items && Resolve(target) is JsonObject list && list["items"] is { } item
+                ? ExactItems(target, list, item, items, depth, ref inner) : Exact(target, value, depth + 1, ref inner);
+            if (chosen is null && !inner) continue;
             copy ??= (JsonObject)declared.DeepClone();
             var written = exact?.Parent is null && !ReferenceEquals(exact, target) ? exact : exact?.DeepClone();
-            if (replaced && written is JsonObject w && line is JsonObject own && own["description"] is { } described && !w.ContainsKey("description"))
+            if (chosen is not null && written is JsonObject w && line is JsonObject own && own["description"] is { } described && !w.ContainsKey("description"))
                 w["description"] = described.DeepClone();
             ((JsonObject)copy["properties"]!)[name] = written;
             changed = true;
         }
         return copy ?? schema;
+    }
+
+    // the inputs a line with select takes for the value the document chose; null when it has none
+    private static JsonObject? Chosen(JsonNode? line, JsonObject values)
+        => Resolve(line) is JsonObject l && l["select"] is JsonObject select && select["by"]?.ToString() is { Length: > 0 } by
+            && Str(values[by]) is { } chosen ? (Loaded.Value["inputs"] as JsonObject)?[select["in"]?.ToString() + chosen] as JsonObject : null;
+
+    // a list whose items differ gets a schema for each of those items, by its place
+    private static JsonNode? ExactItems(JsonNode? target, JsonObject list, JsonNode item, JsonArray items, int depth, ref bool changed)
+    {
+        JsonObject? each = null;
+        for (var i = 0; i < items.Count; i++)
+        {
+            var one = false;
+            var exactItem = Exact(item, items[i], depth + 1, ref one);
+            if (one) (each ??= new JsonObject())[i.ToString(System.Globalization.CultureInfo.InvariantCulture)] = exactItem?.DeepClone();
+        }
+        if (each is null) return target;
+        var listed = (JsonObject)list.DeepClone();
+        listed["properties"] = each;
+        changed = true;
+        return listed;
     }
 
     /// <summary>The whole catalog: the root every <c>$ref</c> of a schema is resolved in.</summary>

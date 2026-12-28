@@ -85,25 +85,29 @@ public static partial class RecordReadColumns
             return $"{nodes} SELECT t.[root] AS [k], COUNT({counted}) AS [v] FROM [t] t "
                 + $"INNER JOIN (SELECT {parent} AS [k], {column ?? id} AS [v] FROM {from}) x ON x.[k] = t.[node] GROUP BY t.[root];";
         }
-        if (measure == "latest")   // the field of the newest child row by order, then by id (as the stored rollup)
-        {
-            var order = Str(count["order"]) is { } by ? RecordSql.Column(child, by) + " DESC, " : "";
-            var newest = $"ROW_NUMBER() OVER (PARTITION BY {parent} ORDER BY {order}{id} DESC)";
-            return $"SELECT x.[k], x.[v] FROM (SELECT {parent} AS [k], {column} AS [v], {newest} AS [n] FROM {from}) x WHERE x.[n] = 1;";
-        }
+        if (measure == "latest") return LatestSql(child, count, parent, column, from);
         if (measure == "list" && Str(count["text"]) is { } text) return TextsSql(child, count, text, parent, from, filter, models);
         // the values of the field of the child rows of each parent as one comma list (the ids a card may be dropped on)
         if (measure == "list")
             return $"SELECT {parent} AS [k], STRING_AGG(CONVERT(nvarchar(60), {column}), ',') WITHIN GROUP (ORDER BY {column}) AS [v] FROM {from} GROUP BY "
                 + $"{parent};";
-        var aggregate = measure switch
-        {
-            "count" => Distinct(count) ? $"COUNT(DISTINCT {column})" : "COUNT(*)",
-            "sum" => $"COALESCE(SUM({column}), 0)",
-            "min" => $"MIN({column})",
-            _ => $"MAX({column})",
-        };
-        return $"SELECT {parent} AS [k], {aggregate} AS [v] FROM {from} GROUP BY {parent};";
+        return $"SELECT {parent} AS [k], {Aggregate(count, measure, column)} AS [v] FROM {from} GROUP BY {parent};";
+    }
+
+    private static string Aggregate(JsonObject count, string measure, string? column) => measure switch
+    {
+        "count" => Distinct(count) ? $"COUNT(DISTINCT {column})" : "COUNT(*)",
+        "sum" => $"COALESCE(SUM({column}), 0)",
+        "min" => $"MIN({column})",
+        _ => $"MAX({column})",
+    };
+
+    // the field of the newest child row by order, then by id (as the stored rollup)
+    private static string LatestSql(RecordType child, JsonObject count, string parent, string? column, string from)
+    {
+        var order = Str(count["order"]) is { } by ? RecordSql.Column(child, by) + " DESC, " : "";
+        var newest = $"ROW_NUMBER() OVER (PARTITION BY {parent} ORDER BY {order}{RecordSql.Column(child, "id")} DESC)";
+        return $"SELECT x.[k], x.[v] FROM (SELECT {parent} AS [k], {column} AS [v], {newest} AS [n] FROM {from}) x WHERE x.[n] = 1;";
     }
 
     // one composed text per child row, in the order of the child rows; the texts are worked out in an inner select: an aggregate cannot be over an expression

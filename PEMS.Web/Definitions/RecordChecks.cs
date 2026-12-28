@@ -266,24 +266,14 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
             return named is null ? ([], 0) : throw new GridQueryException("The record the checks are about no longer exists.");
 
         var roots = await RootsAsync(db, type, id, row, request, ct);
-        // a fact that reads the case is read for every case, the others once
-        var (facts, checks, cases) = ((shape["facts"] as JsonArray ?? []).OfType<JsonObject>().ToList(), shape["checks"] as JsonArray,
+        var (facts, checks, cases) = (AskedFacts(shape, named), shape["checks"] as JsonArray,
             (shape["cases"] as JsonArray ?? []).OfType<JsonObject>().ToList());
-        var needed = Needed(facts, checks, named is null ? shape["when"] : null, named is null ? shape["cases"] : null);
-        facts.RemoveAll(f => !needed.Contains(Str(f["as"])!));
-        var ofCase = OfCase(facts);
-        async Task ReadAsync(bool perCase)
-        {
-            foreach (var fact in facts)
-                if (Str(fact["as"]) is { } name && ofCase.Contains(name) == perCase)
-                    ((Dictionary<string, object?>)roots["facts"]!)[name] = await FactAsync(services, fact, roots, request, ct);
-        }
 
         var now = Clock.Now;
         ExpressionContext Context() => new(Seen(), now);
         Dictionary<string, object?> Seen() => Roots.ToDictionary(r => r, r => roots[r], StringComparer.Ordinal);
         if (named is not null && !cases.Any(c => Str(c["key"]) == named)) throw new GridQueryException($"The checks have no case '{named}'.");
-        await ReadAsync(perCase: false);
+        await ReadFactsAsync(services, facts[false], roots, request, ct);
         if (named is null && !Holds(shape["when"], Context(), true)) return ([], 0);
 
         var culture = CultureInfo.GetCultureInfo(request.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? "fa" : "en");
@@ -292,16 +282,40 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         foreach (var one in cases.Where(c => named is null || Str(c["key"]) == named))
         {
             if (named is null && !Holds(one["when"], Context(), true)) continue;
-            var values = (one["values"] as JsonObject ?? []).ToDictionary(v => v.Key, v => (object?)Str(v.Value), StringComparer.Ordinal);
-            values["key"] = Str(one["key"]);
-            values["holds"] = Str(one["permission"]) is not { } permission
-                || await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, request.Roles, ct);
-            roots["case"] = values;
-            await ReadAsync(perCase: true);
+            roots["case"] = await CaseAsync(services, one, request, ct);
+            await ReadFactsAsync(services, facts[true], roots, request, ct);
             answers.AddRange(Ask(checks, one, Seen(), culture, now));
         }
         if (shape["summary"] is JsonObject summary) return ([Summary(id, answers, summary)], 1);
         return GridRows.Page(answers.Select(Row), request.Grid, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "id", "case" });
+    }
+
+    // the facts something asks for: one that reads the case is read for every case (true), the others once (false)
+    private static ILookup<bool, JsonObject> AskedFacts(JsonObject shape, string? named)
+    {
+        var facts = (shape["facts"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        var needed = Needed(facts, shape["checks"] as JsonArray, named is null ? shape["when"] : null, named is null ? shape["cases"] : null);
+        facts.RemoveAll(f => !needed.Contains(Str(f["as"])!));
+        var ofCase = OfCase(facts);
+        return facts.ToLookup(f => ofCase.Contains(Str(f["as"])!));
+    }
+
+    // one after the other: a fact may read the ones before it
+    private static async Task ReadFactsAsync(IServiceProvider services, IEnumerable<JsonObject> facts, Dictionary<string, object?> roots,
+        GridDataRequest request, CancellationToken ct)
+    {
+        foreach (var fact in facts)
+            ((Dictionary<string, object?>)roots["facts"]!)[Str(fact["as"])!] = await FactAsync(services, fact, roots, request, ct);
+    }
+
+    // a case as the checks read it: its values, its key and whether the user holds its permission
+    private static async Task<Dictionary<string, object?>> CaseAsync(IServiceProvider services, JsonObject one, GridDataRequest request, CancellationToken ct)
+    {
+        var values = (one["values"] as JsonObject ?? []).ToDictionary(v => v.Key, v => (object?)Str(v.Value), StringComparer.Ordinal);
+        values["key"] = Str(one["key"]);
+        values["holds"] = Str(one["permission"]) is not { } permission
+            || await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, request.Roles, ct);
+        return values;
     }
 
     // what the facts and the checks read: the record, the case, the facts and the user

@@ -20,45 +20,60 @@ public static partial class SlugWorkflowShape
                     errors.WrongType(e + "/when", "when is an expression over record, user, posted and step.");
                 else errors.CheckExpression(condition, WhenRoots, e + "/when");
             }
-            switch (Str(effect["kind"]))
-            {
-                case "set-field":
-                    if (!IsSlug(effect["field"])) errors.Required(e + "/field", "A set-field effect names the field of the model by its slug.");
-                    if (effect["value"] is { } value && Str(value) is not { Length: <= 2000 })
-                        errors.WrongType(e + "/value", "value is a text of at most 2000 characters.");
-                    break;
-                case "create-record":
-                    CreateRecord(effect, e, errors);
-                    break;
-                case "update-records":
-                    UpdateRecords(effect, e, errors);
-                    break;
-                case "clone-record":
-                    CloneRecord(effect, e, errors);
-                    break;
-                case "notify":
-                    Roles(effect["roles"], e + "/roles", errors);
-                    if (effect["roles"] is null && effect["to"] is null) errors.Required(e + "/roles", "A notify effect names the roles it tells.");
-                    RecordNotify.Check(effect, e, errors);
-                    if (effect["text"] is { } text && !IsInBoth(text)) errors.WrongType(e + "/text", "text is a text in fa and en.");
-                    break;
-                case "resolve-notifications":   // marks the notifications linked to the record (these related types) as resolved
-                    if (!RecordNotify.CheckTypes(effect["types"])) errors.Required(e + "/types", "types is a list of 1 to 5 related types of notifications.");
-                    break;
-                case RecordPosting.Kind:   // a quantity posting, { kind: "post", post: { refuse, each, legs } }
-                    RecordPosting.Check(effect[RecordPosting.Kind], e + "/" + RecordPosting.Kind, errors, action: false);
-                    break;
-                case RecordPersonalRules.Kind:
-                    RecordPersonalRules.Check(effect, e, errors, (then, thenAt) => Effects(then, thenAt, errors));
-                    break;
-                case "allocate" or "consume" or "release" or "settle":
-                    RecordAllocations.Validate(effect, e, errors);
-                    break;
-                default:
-                    errors.Add(new(e + "/kind", "unknown-kind", "Def_Err_Type", "kind is one of " + string.Join(", ", EffectKinds) + "."));
-                    break;
-            }
+            EffectOfKind(effect, e, errors);
         }
+    }
+
+    private static void EffectOfKind(JsonObject effect, string e, List<DefinitionFieldError> errors)
+    {
+        switch (Str(effect["kind"]))
+        {
+            case "set-field":
+                SetField(effect, e, errors);
+                break;
+            case "create-record":
+                CreateRecord(effect, e, errors);
+                break;
+            case "update-records":
+                UpdateRecords(effect, e, errors);
+                break;
+            case "clone-record":
+                CloneRecord(effect, e, errors);
+                break;
+            case "notify":
+                Notify(effect, e, errors);
+                break;
+            case "resolve-notifications":   // marks the notifications linked to the record (these related types) as resolved
+                if (!RecordNotify.CheckTypes(effect["types"])) errors.Required(e + "/types", "types is a list of 1 to 5 related types of notifications.");
+                break;
+            case RecordPosting.Kind:   // a quantity posting, { kind: "post", post: { refuse, each, legs } }
+                RecordPosting.Check(effect[RecordPosting.Kind], e + "/" + RecordPosting.Kind, errors, action: false);
+                break;
+            case RecordPersonalRules.Kind:
+                RecordPersonalRules.Check(effect, e, errors, (then, thenAt) => Effects(then, thenAt, errors));
+                break;
+            case "allocate" or "consume" or "release" or "settle":
+                RecordAllocations.Validate(effect, e, errors);
+                break;
+            default:
+                errors.Add(new(e + "/kind", "unknown-kind", "Def_Err_Type", "kind is one of " + string.Join(", ", EffectKinds) + "."));
+                break;
+        }
+    }
+
+    private static void SetField(JsonObject effect, string e, List<DefinitionFieldError> errors)
+    {
+        if (!IsSlug(effect["field"])) errors.Required(e + "/field", "A set-field effect names the field of the model by its slug.");
+        if (effect["value"] is { } value && Str(value) is not { Length: <= 2000 })
+            errors.WrongType(e + "/value", "value is a text of at most 2000 characters.");
+    }
+
+    private static void Notify(JsonObject effect, string e, List<DefinitionFieldError> errors)
+    {
+        Roles(effect["roles"], e + "/roles", errors);
+        if (effect["roles"] is null && effect["to"] is null) errors.Required(e + "/roles", "A notify effect names the roles it tells.");
+        RecordNotify.Check(effect, e, errors);
+        if (effect["text"] is { } text && !IsInBoth(text)) errors.WrongType(e + "/text", "text is a text in fa and en.");
     }
 
     private static void CreateRecord(JsonObject effect, string e, List<DefinitionFieldError> errors)

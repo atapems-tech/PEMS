@@ -24,47 +24,40 @@ public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts
         if (needsModule && module is null || needsModel && model is null || q.Kind == SlugKinds.Choice && parent is null)
             return new SlugCheck(slug, false, null, SlugProblem.NoParent);
 
-        var taken = new HashSet<string>(StringComparer.Ordinal);
-        var workflowExists = false;
-        switch (q.Kind)
-        {
-            case SlugKinds.Module:
-                foreach (var key in await KeysAsync(SlugKinds.Module, ct)) if (Slug.TryParseKey(SlugKinds.Module, key, out var m, out _, out _)) taken.Add(m);
-                break;
-            case SlugKinds.Model:
-                taken.UnionWith(await ChildrenAsync(SlugKinds.Model, module!, null, ct));
-                taken.UnionWith(await ChildrenAsync(SlugKinds.Screen, module!, null, ct));   // module screens live at /m/<slug> like the models
-                break;
-            case SlugKinds.Screen:
-                taken.UnionWith(await ChildrenAsync(SlugKinds.Screen, module!, model, ct));
-                if (model is null) taken.UnionWith(await ChildrenAsync(SlugKinds.Model, module!, null, ct));
-                break;
-            case SlugKinds.Field:
-                foreach (var payload in await PayloadsAsync(SlugKinds.Model, module!, model!, ct)) taken.UnionWith(Slug.SlugsIn(payload["fields"]));
-                break;
-            case SlugKinds.Workflow:
-                var flow = Slug.Address(module, model);
-                workflowExists = q.Self is null && (await store.GetPublishedAsync(SlugKinds.Workflow, flow, "core", ct) is not null
-                    || drafts is not null && (await drafts.KeysAsync(SlugKinds.Workflow, "core", ct)).Contains(flow, StringComparer.Ordinal));
-                break;
-            case SlugKinds.Status:
-                foreach (var payload in await PayloadsAsync(SlugKinds.Workflow, module!, model!, ct)) taken.UnionWith(Slug.SlugsIn(payload["statuses"]));
-                break;
-            case SlugKinds.Transition:
-                foreach (var payload in await PayloadsAsync(SlugKinds.Workflow, module!, model!, ct)) taken.UnionWith(Slug.SlugsIn(payload["transitions"]));
-                break;
-            case SlugKinds.Choice:
-                foreach (var payload in await PayloadsAsync(SlugKinds.Model, module!, model!, ct))
-                {
-                    var field = (payload["fields"] as JsonArray ?? []).OfType<JsonObject>()
-                        .FirstOrDefault(f => Str(f["slug"]) is { } s && s == parent);
-                    taken.UnionWith(Slug.SlugsIn(field?["choices"]));
-                }
-                break;
-        }
+        var flow = Slug.Address(module, model);
+        var workflowExists = q.Kind == SlugKinds.Workflow && q.Self is null && (await store.GetPublishedAsync(SlugKinds.Workflow, flow, "core", ct) is not null
+            || drafts is not null && (await drafts.KeysAsync(SlugKinds.Workflow, "core", ct)).Contains(flow, StringComparer.Ordinal));
+        var taken = (await SiblingsAsync(q.Kind, module, model, parent, ct)).ToHashSet(StringComparer.Ordinal);
         if (q.Self is { Length: > 0 } self) taken.Remove(self.Trim());
         if (q.Taken is not null) taken.UnionWith(q.Taken.Select(t => t.Trim()).Where(t => t.Length > 0 && t != q.Self?.Trim()));
         return Slug.Check(q.Kind, slug, taken, workflowExists);
+    }
+
+    /// <summary>The slugs beside an item of a kind; none for a flow, which has the address of its model.</summary>
+    private async Task<IEnumerable<string>> SiblingsAsync(string kind, string? module, string? model, string? parent, CancellationToken ct)
+    {
+        async Task<IEnumerable<string>> Listed(string holder, Func<JsonObject, JsonNode?> list)
+            => (await PayloadsAsync(holder, module!, model!, ct)).SelectMany(payload => Slug.SlugsIn(list(payload)));
+        switch (kind)
+        {
+            case SlugKinds.Module:
+                return (await KeysAsync(kind, ct)).Select(key => Slug.TryParseKey(kind, key, out var m, out _, out _) ? m : null).OfType<string>();
+            case SlugKinds.Model:
+            case SlugKinds.Screen when model is null:   // module screens live at /m/<slug> like the models
+                return (await ChildrenAsync(SlugKinds.Model, module!, null, ct)).Concat(await ChildrenAsync(SlugKinds.Screen, module!, null, ct));
+            case SlugKinds.Screen:
+                return await ChildrenAsync(kind, module!, model, ct);
+            case SlugKinds.Field:
+                return await Listed(SlugKinds.Model, payload => payload["fields"]);
+            case SlugKinds.Status:
+                return await Listed(SlugKinds.Workflow, payload => payload["statuses"]);
+            case SlugKinds.Transition:
+                return await Listed(SlugKinds.Workflow, payload => payload["transitions"]);
+            case SlugKinds.Choice:
+                return await Listed(SlugKinds.Model, payload => (payload["fields"] as JsonArray ?? []).OfType<JsonObject>()
+                    .FirstOrDefault(f => Str(f["slug"]) is { } s && s == parent)?["choices"]);
+        }
+        return [];
     }
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();

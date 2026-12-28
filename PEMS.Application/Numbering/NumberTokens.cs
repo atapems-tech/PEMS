@@ -84,12 +84,8 @@ public static class NumberTokens
         var args = rest.Split(':');
         switch (name)
         {
-            case "field" when args.Length is 1 or 2 && IsPath(args[0]) && (args.Length == 1 || args[1] == "int"):
-                return new NumberPart("field", args[0], Mode: args.Length == 2 ? "int" : null);
-            case "field" when args.Length == 3 && IsPath(args[0]) && args[1] == "code" && IsFallback(args[2]):
-                return new NumberPart("field", args[0], Mode: "code:" + args[2]);
-            case "field" when args.Length == 3 && IsPath(args[0]) && args[1] == "else" && IsFallback(args[2]):
-                return new NumberPart("field", args[0], Else: args[2]);
+            case "field" when Field(args) is { } field:
+                return field;
             case "tail" when !inScope && args.Length == 3 && IsPath(args[0]) && args[1] is [>= '1' and <= '9'] && args[2] is "digits" or "upper":
                 return new NumberPart("tail", args[0], args[1][0] - '0', args[2]);
             case "code" when !inScope && args.Length is 1 or 2 && IsSegment(args[0]) && (args.Length == 1 || AreAlternatives(args[1])):
@@ -105,18 +101,31 @@ public static class NumberTokens
             case "seq" when !inScope && rest is [>= '1' and <= '9']:
                 return new NumberPart("seq", "seq", rest[0] - '0');
             case "counter" when !inScope && rest.IndexOf(':') is > 0 and var typeEnd:
-            {
-                var type = rest[..typeEnd]; var scope = rest[(typeEnd + 1)..]; var width = 0;
-                if (scope is [.., ':', >= '1' and <= '9']) { width = scope[^1] - '0'; scope = scope[..^2]; }
-                if (!IsSegment(type) || type.Contains('-') || scope.Length == 0) break;
-                var scopeParts = Read(scope, inScope: true, out error);
-                if (scopeParts is null) return null;
-                return new NumberPart("counter", type, width, Scope: scopeParts);
-            }
+                if (Counter(rest[..typeEnd], rest[(typeEnd + 1)..], out error) is { } counter) return counter;
+                if (error is not null) return null;   // the scope says what is wrong with it
+                break;
         }
         error = $"'{{{token}}}' is not a token of a number "
             + $"pattern{(inScope ? " (a counter's scope holds fixed text, the date parts, {id}, {field:..} and {user:..})" : "")}.";
         return null;
+    }
+
+    private static NumberPart? Field(string[] args) => !IsPath(args[0]) ? null : args switch
+    {
+        [var path] => new NumberPart("field", path),
+        [var path, "int"] => new NumberPart("field", path, Mode: "int"),
+        [var path, "code", var fallback] when IsFallback(fallback) => new NumberPart("field", path, Mode: "code:" + fallback),
+        [var path, "else", var fallback] when IsFallback(fallback) => new NumberPart("field", path, Else: fallback),
+        _ => null,
+    };
+
+    private static NumberPart? Counter(string type, string scope, out string? error)
+    {
+        error = null;
+        var width = 0;
+        if (scope is [.., ':', >= '1' and <= '9']) { width = scope[^1] - '0'; scope = scope[..^2]; }
+        if (!IsSegment(type) || type.Contains('-') || scope.Length == 0) return null;
+        return Read(scope, inScope: true, out error) is { } scopeParts ? new NumberPart("counter", type, width, Scope: scopeParts) : null;
     }
 
     /// <summary>The path of a user part: the user's own <c>department</c> and one property of it (<c>department.Code</c>).</summary>

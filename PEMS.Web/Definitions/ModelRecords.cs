@@ -50,6 +50,7 @@ public static class ModelRecords
 
     public static RecordType Parse(string module, string model, JsonObject root)
     {
+        var key = Slug.Address(module, model);
         var (fields, titles) = Fields(root);
         var titleField = Str(root["titleField"]);
         if (titleField is not null && fields.All(f => f.Name != titleField) && !RecordSql.ModelSystemColumns.Contains(titleField, StringComparer.Ordinal))
@@ -65,13 +66,12 @@ public static class ModelRecords
         var everyone = ModelOpenAccess.Of(root);   // the verbs any signed-in user may use (no permission); field roles, row access and the flow still decide
         // delete opens only when listed
         string? Right(string verb) => everyone.Contains(verb) ? null : ModelRights.Permission(module, model, verb, rights, named);
-        return FixedAccess.Apply(new RecordType(Slug.Address(module, model), fields, titleField, Right(ModelOpenAccess.Read), Right(ModelOpenAccess.Create),
-            Right(ModelOpenAccess.Edit),
-            Right(ModelOpenAccess.Delete), null, null)
+        return FixedAccess.Apply(WithRowRights(new RecordType(key, fields, titleField, Right(ModelOpenAccess.Read), Right(ModelOpenAccess.Create),
+            Right(ModelOpenAccess.Edit), Right(ModelOpenAccess.Delete), null, null)
         {
             Everyone = everyone,
             NamesPermissions = named.Count > 0,
-            KeptKey = legacy?.RecordType ?? Slug.Address(module, model),
+            KeptKey = legacy?.RecordType ?? key,
             OldNames = (legacy?.Columns ?? new Dictionary<string, string>()).DistinctBy(c => c.Value)
                 .ToDictionary(c => c.Value, c => c.Key, StringComparer.Ordinal),
             ListPage = Str(root["listPage"]),   // where the conventional actions of its old key lead (ActionConventions)
@@ -79,22 +79,26 @@ public static class ModelRecords
             Singleton = ModelSingletons.IsSingleton(root),
             DetailPage = detailPage,
             System = ModelSystemTables.IsSystem(root),
-            RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
-            RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
-            RowGrant = RecordRowAccess.ParseGrant(root["rowAccess"]),
-            Grants = RecordFieldGrants.Parse(root[RecordFieldGrants.Property]),
-            Gates = RecordGates.Parse(root["gates"], root["conditions"]),
-            PhaseAccess = RecordPhaseAccess.Parse(root[RecordPhaseAccess.Property]),
             // the rules of the cascading lookups after the model's own; A12: the singleton's
-            Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(ParameterSettings.WithChoices(root["rules"], fields, Slug.Address(module, model))),
-                fields, titles), root, Slug.Address(module, model)),
+            Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(ParameterSettings.WithChoices(root["rules"], fields, key)), fields, titles), root, key),
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),
             Follows = RecordFollows.Parse(root["follows"]),
             Index = RecordIndex.Parse(root["index"], fields),
             UniqueRules = ModelDefinitionKind.ParseUnique(root["unique"]),
-        }, root);   // the roles of a fixed access
+        }, root), root);   // the roles of a fixed access
     }
+
+    /// <summary>The model with what limits its rows and fields for a reader: row access, grants, gates and phases.</summary>
+    private static RecordType WithRowRights(RecordType type, JsonObject root) => type with
+    {
+        RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
+        RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
+        RowGrant = RecordRowAccess.ParseGrant(root["rowAccess"]),
+        Grants = RecordFieldGrants.Parse(root[RecordFieldGrants.Property]),
+        Gates = RecordGates.Parse(root["gates"], root["conditions"]),
+        PhaseAccess = RecordPhaseAccess.Parse(root[RecordPhaseAccess.Property]),
+    };
 
     /// <summary>The fields in use, and the title of each: the message of a filter rule names them.</summary>
     private static (List<RecordField> Fields, Dictionary<string, JsonNode?> Titles) Fields(JsonObject root)
@@ -128,16 +132,12 @@ public static class ModelRecords
     {
         var (text, lookup, number, file) = (type == "text", type == "lookup", type is "number" or "decimal", type == RecordFiles.FileType);
         var html = text && RecordHtml.IsHtml(Str(f["format"]));
-        var numbering = text ? Str(f["numbering"]) : null;
-        var bySequence = numbering is not null && RecordNumbering.ModelPattern.IsMatch(numbering);
-        return new RecordField(slug, type, WholeNumber(f["maxLength"]), On(f["multiline"]), WholeNumber(f["precision"]) ?? 18, WholeNumber(f["scale"]) ?? 2,
-            On(f["required"]), On(f["unique"]), lookup ? Str(f["target"]) : null, type == "choice" ? Str(f["list"]) : null,
+        var field = new RecordField(slug, type, WholeNumber(f["maxLength"]), On(f["multiline"]), WholeNumber(f["precision"]) ?? 18,
+            WholeNumber(f["scale"]) ?? 2, On(f["required"]), On(f["unique"]), lookup ? Str(f["target"]) : null, type == "choice" ? Str(f["list"]) : null,
             f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))
         {
             Title = ModelFieldLines.TitleOf(slug, f),
-            Choices = (f["choices"] as JsonArray)?.OfType<JsonObject>().Where(c => IsSlug(c["slug"]))
-                .Select(c => new RecordChoice(Str(c["slug"])!, Str((c["title"] as JsonObject)?["en"]),
-                    Str((c["title"] as JsonObject)?["fa"])) { Value = Str(c["value"]) ?? Str(c["slug"])! }).ToList(),
+            Choices = ChoicesOf(f),
             Searchable = text,
             // A formula is worked out by the engine on every write and stored in the field's column, so it is listed, sorted and exported like any field
             Compute = ModelDefinitionKind.CanCompute(type) ? Str(f["formula"]) : null,
@@ -145,11 +145,6 @@ public static class ModelRecords
             ReadRoles = Roles(f["read"]),
             WriteRoles = Roles(f["write"]),
             Rollup = RecordRollups.Parse(f["rollup"]),   // a total of the child rows of a model or record type, written by the engine
-            // A numbered text field, filled inside the insert; a pattern that does not validate is never read, so the insert never works out a wrong prefix
-            Numbering = bySequence || numbering is not null && RecordNumbers.IsComposed(numbering) ? numbering : null,   // with lookup tokens
-            NumberingCases = text && f["numbering"] is not null ? FieldNormalize.NumberingCases(f["numberingWhen"]) : null,
-            Scheme = text ? RecordNumberScheme.Parse(f[RecordNumberScheme.Property]) : null,
-            NumberingScope = bySequence ? FieldNormalize.NumberingScope(f["numberingScope"]) : null,   // the sequence per value of these fields
             // the field formats of stream E's components (rich text, file, rank)
             Format = html ? RecordHtml.Format : null,
             Images = html && On(f["images"]),
@@ -164,17 +159,41 @@ public static class ModelRecords
             ClampToRange = number && On(f["clampInsteadOfRefuse"]),
             DefaultForInvalid = On(f["defaultInsteadOfRefuse"]),
             NextScope = number ? FieldNormalize.NextScope(f["default"]) : null,
-            RequireActive = lookup && On(f["requireActive"]),
-            MustExist = lookup ? (f["mustExist"] as JsonObject)?.DeepClone() as JsonObject : null,
-            TargetLabel = lookup ? Str(f["targetLabel"]) : null,
-            LabelByModel = lookup && ModelLabelWith.Of(f),
             Targets = ModelReferences.TargetsOf(f),
-            TreeDepth = lookup && On(f["tree"]) ? WholeNumber(f["maxDepth"]) ?? RecordTrees.DefaultDepth : null,
-            // a cascading lookup (target field to own field); that the own fields exist is checked by Parse
-            Filter = lookup && f["filter"] is JsonObject filter
-                ? filter.Where(e => Slug.IsValid(e.Key) && IsSlug(e.Value) && Str(e.Value) != slug).Take(ModelDefinitionKind.MaxFilters)
-                    .ToDictionary(e => e.Key, e => Str(e.Value)!, StringComparer.Ordinal)
-                : null,
+        };
+        return text ? Numbered(field, f) : lookup ? LookedUp(field, f) : field;
+    }
+
+    private static List<RecordChoice>? ChoicesOf(JsonObject f)
+        => (f["choices"] as JsonArray)?.OfType<JsonObject>().Where(c => IsSlug(c["slug"]))
+            .Select(c => new RecordChoice(Str(c["slug"])!, Str((c["title"] as JsonObject)?["en"]),
+                Str((c["title"] as JsonObject)?["fa"])) { Value = Str(c["value"]) ?? Str(c["slug"])! }).ToList();
+
+    /// <summary>The lookup field with what its definition says of the row it points to.</summary>
+    private static RecordField LookedUp(RecordField field, JsonObject f) => field with
+    {
+        RequireActive = On(f["requireActive"]),
+        MustExist = (f["mustExist"] as JsonObject)?.DeepClone() as JsonObject,
+        TargetLabel = Str(f["targetLabel"]),
+        LabelByModel = ModelLabelWith.Of(f),
+        TreeDepth = On(f["tree"]) ? WholeNumber(f["maxDepth"]) ?? RecordTrees.DefaultDepth : null,
+        // a cascading lookup (target field to own field); that the own fields exist is checked by Parse
+        Filter = (f["filter"] as JsonObject)?.Where(e => Slug.IsValid(e.Key) && IsSlug(e.Value) && Str(e.Value) != field.Name)
+            .Take(ModelDefinitionKind.MaxFilters).ToDictionary(e => e.Key, e => Str(e.Value)!, StringComparer.Ordinal),
+    };
+
+    /// <summary>The text field with the numbering its definition gives.</summary>
+    private static RecordField Numbered(RecordField field, JsonObject f)
+    {
+        var numbering = Str(f["numbering"]);
+        var bySequence = numbering is not null && RecordNumbering.ModelPattern.IsMatch(numbering);
+        return field with
+        {
+            // A numbered text field, filled inside the insert; a pattern that does not validate is never read, so the insert never works out a wrong prefix
+            Numbering = bySequence || numbering is not null && RecordNumbers.IsComposed(numbering) ? numbering : null,   // with lookup tokens
+            NumberingCases = f["numbering"] is not null ? FieldNormalize.NumberingCases(f["numberingWhen"]) : null,
+            Scheme = RecordNumberScheme.Parse(f[RecordNumberScheme.Property]),
+            NumberingScope = bySequence ? FieldNormalize.NumberingScope(f["numberingScope"]) : null,   // the sequence per value of these fields
         };
     }
 

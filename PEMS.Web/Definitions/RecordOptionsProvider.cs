@@ -133,18 +133,26 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
         if (treeParent is not null)
             return OptionInputs.WithFirst(first,
                 await RecordLookupPaths.OptionsAsync(db, type, treeParent, value, label, filter.Sql, parameters, path!, request.Culture, limit, ct));
+        return OptionInputs.WithFirst(first, await ReadRowsAsync(db, type, value, label, labels, filter.Sql, parameters, orderColumns, limit, ct));
+    }
+
+    // the options of the read rows: a composed value or label from every field it reads, else the two columns
+    private static async Task<IReadOnlyList<FieldOption>> ReadRowsAsync(PEMSDbContext db, RecordType type, string value, string label,
+        IReadOnlyDictionary<string, string> labels, string filterSql, List<object?> parameters, IReadOnlyList<(string Column, bool Descending)> order,
+        int limit, CancellationToken ct)
+    {
         if (EntityLabel.IsTemplate(value) || EntityLabel.IsTemplate(label))
         {
             // every field the value and the label read, once; the label's fields as a Persian reader sees them, a hidden one empty
             var names = Reads(value).Concat(Reads(label)).Distinct(StringComparer.Ordinal).ToList();
             string Read(string n) => Reads(value).Contains(n) ? RecordSql.Column(type, n) : labels[n];
-            var wide = OptionsSql(type, names.Select(Read).ToList(), filter.Sql, orderColumns, Reads(label).Select(Read).ToList(), limit);
-            return OptionInputs.WithFirst(first, (await RecordDb.RowsAsync(db, wide, parameters, names, ct)).Select(r => Option(value, label, r)).ToList());
+            var wide = OptionsSql(type, names.Select(Read).ToList(), filterSql, order, Reads(label).Select(Read).ToList(), limit);
+            return (await RecordDb.RowsAsync(db, wide, parameters, names, ct)).Select(r => Option(value, label, r)).ToList();
         }
         var shown = labels[label];   // the Persian twin of the label for a Persian reader
-        var sql = OptionsSql(type, [RecordSql.Column(type, value), shown], filter.Sql, orderColumns, [shown], limit);
+        var sql = OptionsSql(type, [RecordSql.Column(type, value), shown], filterSql, order, [shown], limit);
         var rows = await RecordDb.RowsAsync(db, sql, parameters, ["value", "label"], ct);
-        return OptionInputs.WithFirst(first,
-            rows.Select(r => new FieldOption { Value = EntityJson.Show(r["value"]), Label = TranslatableText.Literal(EntityJson.Show(r["label"])) }).ToList());
+        return rows.Select(r => new FieldOption { Value = EntityJson.Show(r["value"]),
+            Label = TranslatableText.Literal(EntityJson.Show(r["label"])) }).ToList();
     }
 }

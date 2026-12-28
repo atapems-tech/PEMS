@@ -21,44 +21,53 @@ public static partial class RecordAllocations
             throw new GridQueryException("The balance fields are not fields of " + model.Key + ".");
         var onHand = Number(balance.GetValueOrDefault(onHandName));
         var reserved = Number(balance.GetValueOrDefault(reservedName));
-        var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
-        var parameters = new List<object?> { Whole(balance["id"]) };
-        string P(object? value) => RecordDb.Param(parameters, value);
+        var update = new BalanceUpdate([Whole(balance["id"])], [], [$"{RecordSql.Column(model, "id")} = @p0"], new(StringComparer.Ordinal));
+        var (parameters, set, where, changes) = update;
         var onHandColumn = ModelAdoptions.WriteColumn(model, onHandName, onHand).Column;
-        var reservedColumn = ModelAdoptions.WriteColumn(model, reservedName, reserved).Column;
-        var set = new List<string>();
-        var where = new List<string> { $"{RecordSql.Column(model, "id")} = @p0" };
         if (onHandDelta != 0)
         {
-            set.Add($"{onHandColumn} = {onHandColumn} + {P(onHandDelta)}");
+            set.Add($"{onHandColumn} = {onHandColumn} + {update.P(onHandDelta)}");
             changes[onHandName] = onHand + onHandDelta;
-            where.Add($"{RecordSql.Column(model, onHandName)} + {P(onHandDelta)} >= 0");
+            where.Add($"{RecordSql.Column(model, onHandName)} + {update.P(onHandDelta)} >= 0");
         }
-        if (floor)
-        {
-            var back = P(-reservedDelta);
-            set.Add($"{reservedColumn} = CASE WHEN {reservedColumn} < {back} THEN 0 ELSE {reservedColumn} - {back} END");
-            changes[reservedName] = Math.Max(0m, reserved + reservedDelta);
-        }
-        else if (reservedDelta != 0)
-        {
-            set.Add($"{reservedColumn} = {reservedColumn} + {P(reservedDelta)}");
-            changes[reservedName] = reserved + reservedDelta;
-            // more reserved: only what is free (on-hand minus reserved, before the move); less reserved: only what is reserved
-            where.Add(reservedDelta > 0
-                ? $"{RecordSql.Column(model, onHandName)} - {RecordSql.Column(model, reservedName)} >= {P(reservedDelta)}"
-                : $"{RecordSql.Column(model, reservedName)} + {P(reservedDelta)} >= 0");
-        }
+        MoveReserved(update, model, onHandName, reservedName, reserved, reservedDelta, floor);
         if (Str(spec["stamp"]) is { } stamp && model.Field(stamp) is not null)
         {
             var now = Clock.Now;
-            set.Add($"{ModelAdoptions.WriteColumn(model, stamp, now).Column} = {P(now)}");
+            set.Add($"{ModelAdoptions.WriteColumn(model, stamp, now).Column} = {update.P(now)}");
             changes[stamp] = now;
         }
         if (set.Count == 0) return true;
-        var user = P(PEMS.Application.Common.ActorName.Resolve(run.Invocation.UserName));
+        var user = update.P(PEMS.Application.Common.ActorName.Resolve(run.Invocation.UserName));
         var assignments = string.Join(", ", set) + ModelAdoptions.Stamp(model, user);
         return await RecordAudit.UpdateAsync(run.Db, model, assignments, string.Join(" AND ", where), parameters, changes, run.Invocation.UserName, run.Ct) > 0;
+    }
+
+    /// <summary>What an UPDATE of a balance row is made of: its parameters, the columns it sets, its conditions and the new values by field.</summary>
+    private sealed record BalanceUpdate(List<object?> Parameters, List<string> Set, List<string> Where, Dictionary<string, object?> Changes)
+    {
+        public string P(object? value) => RecordDb.Param(Parameters, value);
+    }
+
+    private static void MoveReserved(BalanceUpdate update, RecordType model, string onHandName, string reservedName, decimal reserved,
+        decimal delta, bool floor)
+    {
+        var column = ModelAdoptions.WriteColumn(model, reservedName, reserved).Column;
+        if (floor)
+        {
+            var back = update.P(-delta);
+            update.Set.Add($"{column} = CASE WHEN {column} < {back} THEN 0 ELSE {column} - {back} END");
+            update.Changes[reservedName] = Math.Max(0m, reserved + delta);
+        }
+        else if (delta != 0)
+        {
+            update.Set.Add($"{column} = {column} + {update.P(delta)}");
+            update.Changes[reservedName] = reserved + delta;
+            // more reserved: only what is free (on-hand minus reserved, before the move); less reserved: only what is reserved
+            update.Where.Add(delta > 0
+                ? $"{RecordSql.Column(model, onHandName)} - {RecordSql.Column(model, reservedName)} >= {update.P(delta)}"
+                : $"{RecordSql.Column(model, reservedName)} + {update.P(delta)} >= 0");
+        }
     }
 
     private static string? FieldOf(RecordType model, JsonObject? spec, string property) => Str(spec?[property]) is { } name && model.Field(name) is not null
