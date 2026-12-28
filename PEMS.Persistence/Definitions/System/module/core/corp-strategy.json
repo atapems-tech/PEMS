@@ -59,7 +59,14 @@
         { "slug": "council-approval", "title": { "fa": "تصویب شورا", "en": "Council approval" } },
         { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
         { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
-      ]
+      ],
+      "fields-of-a-value": [
+        { "slug": "code", "maxLength": 30, "required": true, "unique": true },
+        { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
+        { "slug": "title-fa", "maxLength": 200, "required": true },
+        { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب نمایش", "en": "Display order" } }
+      ],
+      "list-of-values": { "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
     },
     "access": {
       "strategy": {

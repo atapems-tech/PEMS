@@ -6,19 +6,8 @@
   "title": { "fa": "نوع ارزیابی", "en": "Assessment kinds" },
   "payload": {
     "model": { "module": "erm", "slug": "assessment-kind", "titleField": "title", "options": { "use": "erm.by-code" } },
-    "fields": [
-      { "slug": "code", "maxLength": 40, "required": true, "unique": true },
-      { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
-      { "slug": "title-fa", "maxLength": 200, "required": true },
-      { "slug": "display-order", "type": "number" }
-    ],
+    "fields": [{ "use": "erm.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "erm.unique-code" }] },
-    "list": {
-      "erm.assessment-kind.list": {
-        "title": { "fa": "نوع ارزیابی", "en": "Assessment kinds" },
-        "buttons": ["new", "edit", "toggle"],
-        "columns": ["code", "title", "title-fa", "display-order", "is-active"]
-      }
-    }
+    "list": { "erm.assessment-kind.list": { "title": { "fa": "نوع ارزیابی", "en": "Assessment kinds" }, "use": "erm.list-of-values" } }
   }
 }

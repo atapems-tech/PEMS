@@ -47,7 +47,14 @@
         { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
         { "slug": "review", "title": { "fa": "بررسی کمیته", "en": "Committee review" } },
         { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true }
-      ]
+      ],
+      "fields-of-a-value": [
+        { "slug": "code", "maxLength": 40, "required": true, "unique": true },
+        { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
+        { "slug": "title-fa", "maxLength": 200, "required": true },
+        { "slug": "display-order", "type": "number" }
+      ],
+      "list-of-values": { "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
     },
     "access": {
       "audits": {

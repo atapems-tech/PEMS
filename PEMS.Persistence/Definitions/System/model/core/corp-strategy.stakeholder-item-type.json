@@ -6,19 +6,8 @@
   "title": { "fa": "نوع مورد ذی‌نفع", "en": "Stakeholder item type" },
   "payload": {
     "model": { "module": "corp-strategy", "slug": "stakeholder-item-type", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" } },
-    "fields": [
-      { "slug": "code", "maxLength": 30, "required": true, "unique": true },
-      { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
-      { "slug": "title-fa", "maxLength": 200, "required": true },
-      { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب نمایش", "en": "Display order" } }
-    ],
+    "fields": [{ "use": "corp-strategy.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
-    "list": {
-      "corp-strategy.stakeholder-item-type.list": {
-        "title": { "fa": "نوع مورد ذی‌نفع", "en": "Stakeholder item type" },
-        "buttons": ["new", "edit", "toggle"],
-        "columns": ["code", "title", "title-fa", "display-order", "is-active"]
-      }
-    }
+    "list": { "corp-strategy.stakeholder-item-type.list": { "title": { "fa": "نوع مورد ذی‌نفع", "en": "Stakeholder item type" }, "use": "corp-strategy.list-of-values" } }
   }
 }
