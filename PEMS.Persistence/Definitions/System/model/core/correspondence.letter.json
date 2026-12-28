@@ -334,7 +334,6 @@
       ],
       "letters-to-a-file": {
         "title": { "fa": "خروجی CSV مکاتبات", "en": "Correspondence export (csv)" },
-        "description": { "fa": "ردیف‌های فهرست نامه‌ها با همان فیلترها.", "en": "The rows of the letter list with the same filters." },
         "permission": "Correspondence.View",
         "handler": "file.export",
         "dataSource": "letter-list",

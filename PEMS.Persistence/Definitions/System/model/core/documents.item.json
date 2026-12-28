@@ -702,20 +702,12 @@
                 {
                   "name": "status",
                   "kind": "select",
-                  "options": [
-                    { "value": "", "label": { "en": "All", "fa": "همه" } },
-                    { "value": "Draft", "label": { "en": "Draft", "fa": "پیش‌نویس" } },
-                    { "value": "Submitted", "label": { "en": "Submitted", "fa": "ارسال‌شده" } },
-                    { "value": "IDC Review", "label": { "en": "IDC Review", "fa": "بازبینی IDC" } },
-                    { "value": "Checked", "label": { "en": "Checked", "fa": "بررسی‌شده" } },
-                    { "value": "Approved", "label": { "en": "Approved", "fa": "تاییدشده" } },
-                    { "value": "Issued", "label": { "en": "Issued", "fa": "صادرشده" } },
-                    { "value": "Rejected", "label": { "en": "Rejected", "fa": "ردشده" } },
-                    { "value": "Revise & Resubmit", "label": { "en": "Revise & resubmit", "fa": "اصلاح و ارسال مجدد" } },
-                    { "value": "Client Approved", "label": { "en": "Client Approved", "fa": "تایید کارفرما" } },
-                    { "value": "Frozen", "label": { "en": "Frozen", "fa": "منجمد" } },
-                    { "value": "Overdue", "label": { "en": "Overdue", "fa": "دیرکرد" } }
-                  ]
+                  "options": {
+                    "of": "documents.item.state",
+                    "any": { "en": "All", "fa": "همه" },
+                    "only": ["draft", "submitted", "idc-review", "checked", "approved", "issued", "rejected", "revise", "client-approved"],
+                    "also": [{ "value": "Frozen", "label": { "en": "Frozen", "fa": "منجمد" } }, { "value": "Overdue", "label": { "en": "Overdue", "fa": "دیرکرد" } }]
+                  }
                 },
                 { "name": "area", "kind": "text" }
               ],
@@ -2785,13 +2777,7 @@
             "name": "fileRole",
             "kind": "select",
             "label": { "en": "File role (optional)", "fa": "نقش فایل (اختیاری)" },
-            "options": [
-              { "value": "Native", "label": { "en": "Native / Source File", "fa": "فایل اصلی / مبدأ" } },
-              { "value": "PdfRendition", "label": { "en": "PDF Rendition", "fa": "نسخه PDF" } },
-              { "value": "MarkedUp", "label": { "en": "Marked-up File", "fa": "فایل علامت‌گذاری‌شده" } },
-              { "value": "ReviewCopy", "label": { "en": "Review Copy", "fa": "نسخه بازبینی" } },
-              { "value": "SupportingAttachment", "label": { "en": "Supporting Attachment", "fa": "پیوست پشتیبان" } }
-            ],
+            "options": { "of": "ai.file.file-role" },
             "helpText": {
               "en": "If this revision has no official file yet, the first upload for it becomes official automatically.",
               "fa": "اگر این ویرایش هنوز فایل رسمی ندارد، اولین فایل بارگذاری‌شده به‌طور خودکار رسمی می‌شود."

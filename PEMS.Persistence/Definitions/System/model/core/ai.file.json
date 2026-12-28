@@ -124,7 +124,18 @@
       { "slug": "ai-error", "title": { "en": "AI error", "fa": "خطای هوش مصنوعی" } },
       { "slug": "ai-processed-at", "type": "datetime", "title": { "en": "Analysed at", "fa": "زمان تحلیل" } },
       { "slug": "revision", "type": "lookup", "target": "documents.revision" },
-      { "slug": "file-role", "title": { "en": "File role", "fa": "نقش فایل" }, "maxLength": 50 },
+      {
+        "slug": "file-role",
+        "title": { "en": "File role", "fa": "نقش فایل" },
+        "maxLength": 50,
+        "choices": [
+          { "slug": "native", "value": "Native", "title": { "en": "Native / Source File", "fa": "فایل اصلی / مبدأ" } },
+          { "slug": "pdf-rendition", "value": "PdfRendition", "title": { "en": "PDF Rendition", "fa": "نسخه PDF" } },
+          { "slug": "marked-up", "value": "MarkedUp", "title": { "en": "Marked-up File", "fa": "فایل علامت‌گذاری‌شده" } },
+          { "slug": "review-copy", "value": "ReviewCopy", "title": { "en": "Review Copy", "fa": "نسخه بازبینی" } },
+          { "slug": "supporting-attachment", "value": "SupportingAttachment", "title": { "en": "Supporting Attachment", "fa": "پیوست پشتیبان" } }
+        ]
+      },
       { "slug": "official", "type": "bool", "title": { "en": "Official file", "fa": "فایل رسمی" }, "default": false },
       { "slug": "file-hash", "title": { "en": "Content hash", "fa": "درهم‌ساز محتوا" }, "maxLength": 128 }
     ],
