@@ -1,5 +1,6 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.UI/Rendering/ComponentLook.cs | clean | b3cc445bc1 |  | 
+PEMS.UI/Rendering/PageParts.cs | ok | 4b089807f2 |  | SCRUM-1486
 PEMS.UI/Rendering/PemsComponentAttribute.cs | clean | d85125cc49 |  | 
 PEMS.UI/Rendering/PemsComponentRegistry.cs | clean | 8c2e5f7289 |  | 
 PEMS.UI/Rendering/PemsComponentRenderer.cs | clean | a67f1efa19 |  | 

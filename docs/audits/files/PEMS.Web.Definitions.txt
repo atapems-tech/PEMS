@@ -210,12 +210,12 @@ PEMS.Web/Definitions/OwnColumnCheck.cs | clean | f8095aa55b |  |
 PEMS.Web/Definitions/PackageFeedApplier.cs | clean | 7b053702c4 |  | 
 PEMS.Web/Definitions/PageBindingCheck.cs | clean | 815d593dc0 |  | 
 PEMS.Web/Definitions/PageBindings.Flows.cs | clean | 2286a9ed16 |  | 
-PEMS.Web/Definitions/PageBindings.cs | clean | 0df4f3dbcb |  | 
+PEMS.Web/Definitions/PageBindings.cs | ok | fc183ca90f |  | SCRUM-1486
 PEMS.Web/Definitions/PageBlocks.cs | clean | d68313ba21 |  | 
 PEMS.Web/Definitions/PageFilterChoices.cs | clean | 525de3606c |  | 
-PEMS.Web/Definitions/PageRenderer.Pieces.cs | clean | 92f2e20f34 |  | 
-PEMS.Web/Definitions/PageRenderer.Regions.cs | clean | 0f3f25e14a |  | 
-PEMS.Web/Definitions/PageRenderer.cs | clean | 32e5dd8e10 |  | 
+PEMS.Web/Definitions/PageRenderer.Pieces.cs | ok | c32539f3cf |  | SCRUM-1486
+PEMS.Web/Definitions/PageRenderer.Regions.cs | ok | fb6f4b6029 |  | SCRUM-1486
+PEMS.Web/Definitions/PageRenderer.cs | ok | 2dea7e3a48 |  | SCRUM-1486
 PEMS.Web/Definitions/ParameterSettings.cs | clean | 52d2dcf7c5 |  | 
 PEMS.Web/Definitions/ParameterStages.cs | clean | d95ca78b50 |  | 
 PEMS.Web/Definitions/ParameterTexts.cs | clean | 41a8b8a196 |  | 
