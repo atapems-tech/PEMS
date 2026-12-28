@@ -18,7 +18,7 @@ public sealed partial class DefinitionDesigner
         if (Unnamed("A field", titleEn, titleFa) is { } unnamed) return (false, unnamed);
         if (Halved("The help", helpEn, helpFa) is { } halved) return (false, halved);
         var (found, current, published) = await ReadAsync(reference);
-        if (found is null) return (false, Say("designer.definitionUnknown", reference));
+        if (found is null) return (false, Say("package.definitionDoesNotExist", reference));
         if (found.Kind != SlugKinds.Model) return (false, Say("designer.fieldsBelongToModel"));
         var now = Clean(type) is null && current is not null ? FieldOf(current, Clean(self)) : null;   // a form with a fixed type sends none: it stays
         var kind = Clean(type) ?? Str(now?["type"]);

@@ -98,7 +98,8 @@ public class WorkOrderGatesTableTests
         var fits = asked switch
         {
             null => true,
-            JsonArray only => only.Any(s => (string?)s == stage),
+            JsonValue only => (string?)only == stage,
+            _ when asked["in"] is JsonArray some => some.Any(s => (string?)s == stage),
             _ => asked["notIn"]!.AsArray().All(s => (string?)s != stage),
         };
         return fits && (gate.Permission is null || has(gate.Permission)) && (gate.AnyOf.Count == 0 || gate.AnyOf.Any(way => Lets(way.Gate, stage, has)));

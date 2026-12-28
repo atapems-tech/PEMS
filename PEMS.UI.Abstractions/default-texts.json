@@ -369,7 +369,6 @@
       "en": "Only rows of a list can be moved.",
       "fa": "فقط ردیف‌های یک فهرست را می‌توان جابه‌جا کرد."
     },
-    "designer.definitionUnknown": { "en": "The definition {0} does not exist.", "fa": "تعریف {0} وجود ندارد." },
     "designer.moduleUnknown": { "en": "The module {0} does not exist.", "fa": "ماژول {0} وجود ندارد." },
     "designer.fieldsBelongToModel": { "en": "Fields belong to a model.", "fa": "فیلدها به یک مدل تعلق دارند." },
     "designer.typeIsOneOf": { "en": "The type is one of {0}.", "fa": "نوع باید یکی از این‌ها باشد: {0}." },

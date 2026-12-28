@@ -16,7 +16,7 @@ public sealed partial class DefinitionDesigner
         if (Unnamed("A workflow", titleEn, titleFa) is { } unnamed) return (false, unnamed);
         var model = await FindAsync(reference);
         if (model is null || model.Kind != SlugKinds.Model || !Slug.TryParseKey(SlugKinds.Model, model.Key, out _, out _, out var modelSlug))
-            return (false, Say("designer.definitionUnknown", reference));
+            return (false, Say("package.definitionDoesNotExist", reference));
         if (await ServedDefinitions.FindAsync(definitions, model.AppKey, SlugKinds.Workflow, model.Key) is not null)
             return (false, Say("designer.modelHasWorkflow"));
         var s = Clean(slug) ?? Slug.FromName(titleEn);
