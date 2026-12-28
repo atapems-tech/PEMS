@@ -19,6 +19,7 @@ internal static class AdminDb
         {
             await using var cmd = db.Database.GetDbConnection().CreateCommand();
             cmd.CommandText = sql;
+            if (db.Database.GetCommandTimeout() is { } wait) cmd.CommandTimeout = wait;
             cmd.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
             for (var i = 0; i < parameters.Count; i++)
             {

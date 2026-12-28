@@ -1,0 +1,119 @@
+using System.Globalization;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.Extensions.Logging;
+using PEMS.Domain.Entities;
+using PEMS.Domain.Entities.Definitions;
+using PEMS.Persistence.Context;
+
+namespace PEMS.Persistence.Definitions;
+
+/// <summary>
+/// One change of what a database of an earlier version holds, run once before this version ships its definitions, in one transaction. It is recorded as an
+/// <see cref="AppliedPackage"/> of kind <see cref="Kind"/> under its name. The way back: for everything it changes it writes the statement that undoes it into
+/// <c>[dbo].[ConversionUndo]</c>; tools/definitions/conversion-undo.sql runs them from the last to the first.
+/// </summary>
+public abstract class ConversionStep(string name)
+{
+    public const string Kind = "conversion";
+
+    private const string UndoTable = """
+        IF OBJECT_ID(N'[dbo].[ConversionUndo]', N'U') IS NULL
+          CREATE TABLE [dbo].[ConversionUndo] ([Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_ConversionUndo] PRIMARY KEY, [Step] nvarchar(64) NOT NULL,
+            [Undo] nvarchar(max) NOT NULL, [Old] nvarchar(max) NULL);
+        """;
+
+    public string Name => name;
+
+    protected PEMSDbContext Db { get; private set; } = null!;
+    protected ILogger? Log { get; private set; }
+
+    /// <summary>What it did, in a few words.</summary>
+    protected abstract Task<string> ConvertAsync(CancellationToken ct);
+
+    /// <summary>Runs the steps this database has not had yet, in their order; true when one changed something. A database without a definition has nothing to
+    /// convert.</summary>
+    public static async Task<bool> RunAsync(PEMSDbContext db, IReadOnlyList<ConversionStep> steps, ILogger? log, CancellationToken ct = default)
+    {
+        var done = await db.AppliedPackages.AsNoTracking().Where(p => p.Kind == Kind && p.Succeeded).Select(p => p.PackageHash).ToListAsync(ct);
+        var empty = !await db.Definitions.AnyAsync(ct);
+        var wait = db.Database.IsRelational() ? db.Database.GetCommandTimeout() : null;
+        foreach (var step in steps.Where(s => !done.Contains(s.Name)))
+        {
+            if (db.Database.IsRelational()) db.Database.SetCommandTimeout(TimeSpan.FromMinutes(30));   // it reads every table once
+            (step.Db, step.Log) = (db, log);
+            await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+            {
+                db.ChangeTracker.Clear();
+                await using var all = db.Database.IsRelational() ? await db.Database.BeginTransactionAsync(ct) : null;
+                if (db.Database.IsSqlServer()) await AdminDb.ExecuteAsync(db, UndoTable, [], ct);
+                var told = empty ? "Nothing to convert." : await step.ConvertAsync(ct);
+                db.AppliedPackages.Add(new AppliedPackage { Kind = Kind, PackageHash = step.Name, Succeeded = true, AppliedBy = "system", Summary = told });
+                foreach (var stamp in await db.DefinitionStamps.ToListAsync(ct)) stamp.Value++;   // the other instances read again
+                await db.SaveChangesAsync(ct);
+                if (all is not null) await all.CommitAsync(ct);
+                log?.LogInformation("Conversion {Step}: {Told}", step.Name, told);
+            });
+            db.ChangeTracker.Clear();
+        }
+        if (db.Database.IsRelational()) db.Database.SetCommandTimeout(wait);
+        return !empty && steps.Any(s => !done.Contains(s.Name));
+    }
+
+    /// <summary>The row is served no more, and has no open draft; its versions stay.</summary>
+    protected static void Unpublish(Definition def)
+    {
+        foreach (var version in def.Versions.Where(v => v.DefinitionVersionId == def.PublishedVersionId
+            || v.Status is DefinitionStatus.Draft or DefinitionStatus.Validated))
+            (version.Status, version.RetiredAtUtc) = (DefinitionStatus.Retired, DateTime.UtcNow);
+        def.PublishedVersionId = null;
+        def.Revision++;
+    }
+
+    /// <summary>Runs a statement and keeps the one that undoes it, both with the same parameters.</summary>
+    protected async Task<int> DoAsync(string sql, string undo, IReadOnlyList<(string Name, string Value)> values, CancellationToken ct)
+    {
+        string Filled(string text)
+            => values.Aggregate(text, (now, v) => now.Replace("@" + v.Name, "N'" + v.Value.Replace("'", "''") + "'", StringComparison.Ordinal));
+        var rows = await AdminDb.ExecuteAsync(Db, Filled(sql), [], ct);
+        if (rows != 0) await KeepAsync(Filled(undo), null, ct);
+        return rows;
+    }
+
+    private Task KeepAsync(string undo, string? old, CancellationToken ct)
+        => AdminDb.ExecuteAsync(Db, "INSERT INTO [dbo].[ConversionUndo] ([Step], [Undo], [Old]) VALUES (@p0, @p1, @p2);", [Name, undo, old], ct);
+
+    /// <summary>Saves the changed rows and keeps the old value of every changed column; a new row is undone by its key.</summary>
+    protected async Task SaveAsync(CancellationToken ct)
+    {
+        if (!Db.Database.IsSqlServer()) { await Db.SaveChangesAsync(ct); return; }
+        var changed = Db.ChangeTracker.Entries().Where(e => e.State == EntityState.Modified)
+            .SelectMany(e => e.Properties.Where(p => p.IsModified && !p.Metadata.IsPrimaryKey())
+                .Select(p => (Where: Where(e), Set: Column(p.Metadata), Old: Text(p.OriginalValue)))).ToList();
+        var added = Db.ChangeTracker.Entries().Where(e => e.State == EntityState.Added).ToList();
+        await Db.SaveChangesAsync(ct);
+        foreach (var entry in added) await KeepAsync($"DELETE FROM {Where(entry)}", null, ct);
+        // after the rows: undone first, so no column points to a row that is deleted
+        foreach (var (where, set, old) in changed) await KeepAsync("UPDATE " + where.Replace(" WHERE ", $" SET {set} = @old WHERE ", StringComparison.Ordinal), old,
+            ct);
+    }
+
+    private static string Where(EntityEntry row)
+    {
+        var key = row.Metadata.FindPrimaryKey()!.Properties[0];
+        return $"[{row.Metadata.GetSchema() ?? "dbo"}].[{row.Metadata.GetTableName()}] WHERE {Column(key)} = N'{Text(row.Property(key).CurrentValue)}'";
+    }
+
+    private static string Column(IProperty property) => $"[{property.GetColumnName()}]";
+
+    private static string? Text(object? value) => value switch
+    {
+        null => null,
+        DateTime at => at.ToString("O", CultureInfo.InvariantCulture),
+        bool on => on ? "1" : "0",
+        Enum one => Convert.ToInt32(one, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture),
+        IFormattable number => number.ToString(null, CultureInfo.InvariantCulture),
+        _ => value.ToString(),
+    };
+}

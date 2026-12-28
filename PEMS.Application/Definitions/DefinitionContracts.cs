@@ -221,6 +221,9 @@ public interface IDefinitionShipper
     Task<MovedMembersResult> CarryAsync(StoredContainer from, MovedMember member, string actor, CancellationToken ct = default)
         => Task.FromResult(new MovedMembersResult([], []));
 
+    /// <summary>Reads again which definitions the ones a customer changed name, after they were rewritten in place.</summary>
+    Task ReadReferencesAsync(CancellationToken ct = default) => Task.CompletedTask;
+
     /// <summary>Archives (Retired, nothing deleted) every definition an earlier version of the product shipped that is not in <paramref name="package"/>, the
     /// whole System package (only the seeder has it), while it is untouched (System, not customized), the product moved a part of it
     /// to another published definition and no definition of the customer uses the rest.</summary>

@@ -113,6 +113,16 @@ public sealed partial class DefinitionService
             v.References.Add(new DefinitionReference { ToKind = r.ToKind, ToKey = r.ToKey, Role = r.Role });
     }
 
+    public async Task ReadReferencesAsync(CancellationToken ct = default)
+    {
+        var ids = await _db.Definitions.Where(OfFourKinds).Where(d => (d.IsCustomized || d.Origin == DefinitionOrigin.Customer) && d.PublishedVersionId != null)
+            .Select(d => new { d.Kind, Version = d.PublishedVersion! }).ToListAsync(ct);
+        foreach (var d in ids) await ReplaceReferencesAsync(d.Version, d.Kind, ct);
+        await _db.SaveChangesAsync(ct);
+        _db.ChangeTracker.Clear();
+        _store.Forget();
+    }
+
     /// <summary>What publish and the rollbacks end with: <paramref name="version"/> is served from now on, it is
     /// saved, and its followers are told.</summary>
     private async Task<DetailOutcome> PublishAndTellAsync(Definition def, DefinitionVersion version, string actor, CancellationToken ct,
@@ -290,7 +300,7 @@ public sealed partial class DefinitionService
         return Sort(node)!.ToJsonString(CanonicalOptions);
     }
 
-    private static string Canonical(string payloadJson) => Sort(JsonNode.Parse(payloadJson))!.ToJsonString(CanonicalOptions);
+    internal static string Canonical(string payloadJson) => Sort(JsonNode.Parse(payloadJson))!.ToJsonString(CanonicalOptions);
 
     private static readonly JsonSerializerOptions CanonicalOptions = new() { WriteIndented = false,
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };

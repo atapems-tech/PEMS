@@ -24,8 +24,11 @@ public static class SystemDefinitionSeeder
         CheckPackage(kinds, limits, root);   // a bad file stops the start
         var package = LoadContainers(root);
         var shipper = services.GetRequiredService<IDefinitionShipper>();
-        var result = await shipper.ShipAsync(package, "system", ct);
         var log = services.GetService<ILoggerFactory>()?.CreateLogger("SystemDefinitionSeeder");
+        var db = services.GetService<PEMS.Persistence.Context.PEMSDbContext>();
+        // what a database of an earlier version holds is converted once, before anything of this version reads it
+        if (db is not null && await ConversionStep.RunAsync(db, [new FourKindsStep(), .. MovedKeysStep.All()], log, ct)) await shipper.ReadReferencesAsync(ct);
+        var result = await shipper.ShipAsync(package, "system", ct);
         log?.LogInformation("System definitions: {Created} created, {Upgraded} upgraded, {Unchanged} unchanged, {Kept} kept as customized, "
             + "{Customer} owned by customers.", result.Created, result.Upgraded, result.Unchanged, result.KeptCustomized, result.CustomerOwned);
         foreach (var problem in result.Problems) log?.LogError("System definition not shipped: {Problem}", problem);
@@ -45,7 +48,7 @@ public static class SystemDefinitionSeeder
                 "Definition no longer shipped, kept published (customized, an open draft, still used, or nothing of it moved): {Definition}.", key);
         services.GetService<ModuleSwitch>()?.Changed();   // the module definitions may have changed; the appliers that follow read the switch again
         // What a stored row holds that nothing reads is told once per install, never a refusal to run
-        if (log is not null && services.GetService<PEMS.Persistence.Context.PEMSDbContext>() is { } db)
+        if (log is not null && db is not null)
         {
             try
             {
