@@ -19,7 +19,7 @@
       }
     },
     "fields": [
-      { "slug": "document-type", "title": { "en": "Document type", "fa": "نوع سند" }, "maxLength": 50, "required": true },
+      { "slug": "document-type", "title": { "en": "Document type", "fa": "نوع سند" }, "maxLength": 50, "required": true, "choices": "used" },
       { "slug": "pattern", "title": { "en": "Pattern", "fa": "الگو" }, "maxLength": 60, "required": true },
       { "slug": "pad-width", "title": { "en": "Pad width", "fa": "تعداد ارقام" }, "type": "number", "required": true, "min": 1, "max": 12 },
       {

@@ -28,7 +28,16 @@
     "fields": [
       { "slug": "key", "maxLength": 100, "required": true },
       { "slug": "parent-key", "title": { "en": "Parent", "fa": "والد" }, "maxLength": 100 },
-      { "slug": "kind", "maxLength": 20, "required": true },
+      {
+        "slug": "kind",
+        "maxLength": 20,
+        "required": true,
+        "choices": [
+          { "slug": "section", "value": "Section", "title": { "en": "Section", "fa": "بخش" } },
+          { "slug": "subheading", "value": "Subheading", "title": { "en": "Subheading", "fa": "زیرعنوان" } },
+          { "slug": "link", "value": "Link", "title": { "en": "Link", "fa": "پیوند" } }
+        ]
+      },
       { "slug": "title-en", "maxLength": 200 },
       { "slug": "title-fa", "maxLength": 200 },
       { "slug": "icon", "maxLength": 60 },

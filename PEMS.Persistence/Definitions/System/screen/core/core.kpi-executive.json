@@ -80,7 +80,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "level": 6, "text": { "en": "Maintenance", "fa": "Maintenance" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" } }]
             },
             {
               "id": "tiles-maintenance",
@@ -176,7 +176,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "level": 6, "text": { "en": "Production", "fa": "Production" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Production", "fa": "تولید" } }]
             },
             {
               "id": "tiles-production",

@@ -135,7 +135,7 @@
         "args": { "url": "/d/help-visuals-rows?f.helpArticleId=eq:{{params.id|url}}", "idField": "helpVisualId", "viewsKey": null },
         "reads": {
           "help-visuals-rows": {
-            "title": { "en": "Help visuals", "fa": "Help visuals" },
+            "title": { "en": "Help visuals", "fa": "تصویرهای راهنما" },
             "permission": "help.visual.write",
             "fields": [
               "article",
@@ -255,7 +255,7 @@
           }
         },
         "reads": {
-          "help-workflow-sources": { "title": { "en": "Workflow sources", "fa": "Workflow sources" }, "permission": "help.visual.write", "kind": "provider", "provider": "flow-options" }
+          "help-workflow-sources": { "title": { "en": "Workflow sources", "fa": "گردش‌کارهای قابل‌نمایش" }, "permission": "help.visual.write", "kind": "provider", "provider": "flow-options" }
         },
         "fields": [
           { "field": "visual-type", "required": true, "maxLength": null },

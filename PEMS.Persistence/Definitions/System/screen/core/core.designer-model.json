@@ -13,89 +13,7 @@
     "pages": {
       "designer-model": {
         "parts": {
-          "header": [
-            {
-              "id": "bar",
-              "component": "state-bar",
-              "inputs": {
-                "id": "studio-bar",
-                "tabsLabel": { "en": "Parts of the model", "fa": "بخش‌های مدل" },
-                "tabs": [
-                  {
-                    "key": "fields",
-                    "label": { "en": "Fields", "fa": "فیلدها" },
-                    "icon": "bi-input-cursor-text",
-                    "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=fields"
-                  },
-                  {
-                    "key": "list",
-                    "label": { "en": "List", "fa": "فهرست" },
-                    "icon": "bi-table",
-                    "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=list"
-                  },
-                  {
-                    "key": "form",
-                    "label": { "en": "Form", "fa": "فرم" },
-                    "icon": "bi-ui-checks",
-                    "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=form"
-                  },
-                  {
-                    "key": "workflow",
-                    "label": { "en": "Workflow", "fa": "گردش‌کار" },
-                    "icon": "bi-diagram-3",
-                    "url": "/p/designer-workflow?key={{params.key|url}}&module={{params.module|url}}"
-                  },
-                  {
-                    "key": "rules",
-                    "label": { "en": "Rules", "fa": "قاعده‌ها" },
-                    "icon": "bi-shield-check",
-                    "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=rules"
-                  },
-                  {
-                    "key": "access",
-                    "label": { "en": "Access", "fa": "دسترسی" },
-                    "icon": "bi-people",
-                    "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=access"
-                  },
-                  {
-                    "key": "advanced",
-                    "label": { "en": "Advanced", "fa": "پیشرفته" },
-                    "icon": "bi-sliders",
-                    "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=advanced"
-                  }
-                ],
-                "openTab": "{{params.part}}",
-                "links": [
-                  { "label": { "en": "Module", "fa": "ماژول" }, "icon": "bi-arrow-return-left", "url": "/p/designer-module?module={{params.module|url}}" },
-                  { "label": { "en": "History", "fa": "تاریخچه نسخه‌ها" }, "icon": "bi-clock-history", "url": "/p/definition-history?ref=core:model:{{params.key|url}}" },
-                  { "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "icon": "bi-eye", "url": "/preview/definition?ref=core:model:{{params.key|url}}" },
-                  {
-                    "label": { "en": "Publish", "fa": "انتشار" },
-                    "icon": "bi-cloud-check",
-                    "url": "/f/designer-publish?ref=core:model:{{params.key|url}}&back=designer-model",
-                    "primary": true
-                  }
-                ],
-                "buttons": [
-                  {
-                    "action": "designer-undo",
-                    "label": { "en": "Undo", "fa": "واگرد" },
-                    "tone": "neutral",
-                    "icon": "bi-arrow-counterclockwise",
-                    "values": { "id": "core:model:{{params.key}}", "back": "designer-model", "key": "{{params.key}}", "module": "{{params.module}}" }
-                  },
-                  {
-                    "action": "definition-editor-validate",
-                    "label": { "en": "Check", "fa": "بررسی" },
-                    "tone": "neutral",
-                    "icon": "bi-check2-circle",
-                    "values": { "id": "core:model:{{params.key}}" }
-                  }
-                ]
-              },
-              "bindings": { "fill": { "source": "/d/designer-model-state?f.ref=eq:core:model:{{params.key|url}}@stored&f.done=eq:{{params.done|url}}" } }
-            }
-          ],
+          "header": [{ "use": "core.studio-bar", "with": { "kind": "model", "tab": "{{params.part}}" } }],
           "content": [
             {
               "id": "add-field",
@@ -383,28 +301,7 @@
               "visible": "params.part == 'access'",
               "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/access", "into": "items" } }
             },
-            {
-              "id": "rights",
-              "grid": "/d/designer-module-rights?f.module=eq:{{params.module|url}}",
-              "visible": "params.part == 'access'",
-              "idField": "permission",
-              "columns": [
-                { "key": "part", "header": { "en": "Part", "fa": "بخش" }, "width": 240, "sortable": false, "filterable": false },
-                { "key": "right", "header": { "en": "Right", "fa": "حق" }, "width": 220, "sortable": false, "filterable": false },
-                { "field": "roles", "width": 320, "sortable": false, "filterable": false },
-                {
-                  "width": 120,
-                  "actions": [
-                    {
-                      "key": "edit",
-                      "label": { "en": "Choose roles", "fa": "انتخاب نقش‌ها" },
-                      "url": "/f/designer-module-right?module={raw.module}&permission={raw.permission}"
-                    }
-                  ]
-                }
-              ],
-              "texts": { "empty": { "en": "The module has no model, flow or page yet", "fa": "ماژول هنوز مدل، گردش‌کار یا صفحه‌ای ندارد" } }
-            },
+            { "use": "core.studio-rights", "visible": "params.part == 'access'" },
             {
               "id": "usages-title",
               "visible": "params.part == 'advanced'",
@@ -419,28 +316,8 @@
               "columns": [{ "key": "fromKind", "header": { "en": "Kind", "fa": "نوع" } }, { "key": "fromKey", "header": { "en": "Key", "fa": "کلید" }, "width": 260 }, "role"],
               "texts": { "empty": { "en": "Not used by another definition", "fa": "تعریف دیگری از آن استفاده نمی‌کند" } }
             },
-            {
-              "id": "editor",
-              "component": "button",
-              "settings": { "tone": "neutral" },
-              "inputs": {
-                "label": { "en": "Open in the definition editor", "fa": "باز کردن در ویرایشگر تعریف" },
-                "href": "/p/definition-editor?ref=core:model:{{params.key|url}}&pointer=%2F"
-              },
-              "visible": "params.part == 'advanced'"
-            },
-            {
-              "id": "fixed",
-              "component": "card-list",
-              "settings": { "showHeader": true },
-              "inputs": {
-                "id": "studio-fixed",
-                "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
-                "empty": { "en": "Everything here can be changed.", "fa": "هر چیزی در اینجا قابل تغییر است." }
-              },
-              "visible": "params.part == 'advanced'",
-              "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:core:model:{{params.key|url}}@stored", "into": "items" } }
-            },
+            { "use": "core.studio-editor", "with": { "of": "core:model:{{params.key" }, "visible": "params.part == 'advanced'" },
+            { "use": "core.studio-fixed", "with": { "of": "core:model:{{params.key" }, "visible": "params.part == 'advanced'" },
             {
               "id": "parts-title",
               "visible": "params.part == 'advanced'",
@@ -454,50 +331,9 @@
                 }
               ]
             },
-            {
-              "id": "parts",
-              "grid": "/d/definition-schema-grid?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/",
-              "visible": "params.part == 'advanced'",
-              "idField": "rowId",
-              "columns": [
-                { "key": "name", "header": { "en": "Part", "fa": "بخش" }, "sortable": false, "filterable": false },
-                { "key": "description", "header": { "en": "What it says", "fa": "چه می‌گوید" }, "width": 420, "sortable": false, "filterable": false },
-                { "key": "present", "header": { "en": "Written", "fa": "نوشته‌شده" }, "width": 100, "sortable": false, "filterable": false, "type": "bool" },
-                {
-                  "width": 160,
-                  "actions": [
-                    { "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" },
-                    { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" }
-                  ]
-                }
-              ],
-              "texts": { "empty": { "en": "Nothing to show yet", "fa": "هنوز چیزی برای نمایش نیست" } }
-            },
-            {
-              "id": "problems-title",
-              "visible": "params.part == 'advanced'",
-              "blocks": [
-                { "level": 2, "text": { "en": "Problems of the draft", "fa": "مشکلات پیش‌نویس" } },
-                {
-                  "text": {
-                    "en": "What the check of the kind finds in the draft; publish when the list is empty.",
-                    "fa": "آنچه بررسی نوع تعریف در پیش‌نویس می‌یابد؛ وقتی فهرست خالی است منتشر کنید."
-                  }
-                }
-              ]
-            },
-            {
-              "id": "problems",
-              "grid": "/d/definition-problems-grid?f.ref=eq:core:model:{{params.key|url}}",
-              "visible": "params.part == 'advanced'",
-              "idField": "rowId",
-              "columns": [
-                { "key": "pointer", "header": { "en": "Where", "fa": "کجا" }, "width": 200, "sortable": false, "filterable": false },
-                { "key": "message", "header": { "en": "Problem", "fa": "مشکل" }, "width": 420, "sortable": false, "filterable": false },
-                { "width": 120, "actions": [{ "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" }] }
-              ],
-              "texts": { "empty": { "en": "No problems", "fa": "مشکلی نیست" } }
-            }
+            { "use": "core.studio-parts", "with": { "of": "core:model:{{params.key" }, "visible": "params.part == 'advanced'" },
+            { "use": "core.studio-problems-title", "visible": "params.part == 'advanced'" },
+            { "use": "core.studio-problems", "with": { "of": "core:model:{{params.key" }, "visible": "params.part == 'advanced'" }
           ]
         },
         "layout": "detail-page",

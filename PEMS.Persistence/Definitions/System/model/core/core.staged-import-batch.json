@@ -69,6 +69,23 @@
         "committedBy": "committed-by",
         "committedAt": "committed-at",
         "createdAtUtc": "created-at"
+      },
+      "reject-form": {
+        "openIn": "dialog",
+        "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
+        "record": "id",
+        "fields": [
+          { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
+          {
+            "name": "status",
+            "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" },
+            "maxLength": 60,
+            "required": null,
+            "kind": "text",
+            "optionsFrom": "core.staged-import-row.row-status.options"
+          }
+        ],
+        "columns": 1
       }
     },
     "menu": {
@@ -600,6 +617,70 @@
             "createdAtUtc": "created-at"
           }
         }
+      },
+      "fl-import": {
+        "title": { "en": "Functional location import", "fa": "ورود مکان‌های عملیاتی" },
+        "permission": "FunctionalLocationImport.View",
+        "layout": "detail-page",
+        "columns": [
+          { "key": "fileName", "width": 260, "header": { "en": "File", "fa": "فایل" } },
+          { "key": "createdAtUtc", "type": "date", "header": { "en": "Date", "fa": "تاریخ" } },
+          { "key": "status", "width": 110 },
+          { "key": "createdBy", "width": 160, "header": { "en": "Imported by", "fa": "واردکننده" } },
+          { "field": "totalRows", "width": 100, "header": { "en": "Locations", "fa": "محل‌ها" } },
+          { "field": "validRows", "width": 80, "header": { "en": "New", "fa": "جدید" } },
+          { "field": "duplicateRows", "width": 90, "header": { "en": "Existing", "fa": "موجود" } },
+          { "field": "conflictRows", "width": 90, "header": { "en": "Conflict", "fa": "تعارض" } },
+          { "field": "invalidRows", "width": 90, "header": { "en": "Invalid", "fa": "نامعتبر" } }
+        ],
+        "buttons": [{ "key": "open", "url": "/p/staged-import-review?batchId={id}&import=fl-import" }],
+        "buttonsWidth": 120,
+        "args": { "viewsKey": null },
+        "parts": {
+          "content": [
+            { "id": "new", "blocks": [{ "href": "/f/fl-import-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } }] },
+            { "id": "batches", "list": "data-grid", "settings": { "pageSize": 25 } }
+          ]
+        },
+        "rows": {
+          "key": "fl-import-batches",
+          "title": { "en": "Functional location import batches", "fa": "دسته‌های ورود محل‌های عملکردی" },
+          "description": { "en": "The staged import batches of the functional locations, newest first.", "fa": "دسته‌های ورود مرحله‌ای محل‌های عملکردی، جدیدترین اول." },
+          "fields": [
+            "mapping-version",
+            "file-name",
+            "status",
+            "total-rows",
+            "valid-rows",
+            "invalid-rows",
+            "duplicate-rows",
+            "conflict-rows",
+            "committed-rows",
+            "created-rows",
+            "committed-by",
+            "committed-at",
+            "created-by",
+            "created-at"
+          ],
+          "search": ["file-name"],
+          "sort": ["-created-at"],
+          "where": { "target-record-type": "assets.functional-location" },
+          "as": {
+            "mappingVersion": "mapping-version",
+            "fileName": "file-name",
+            "totalRows": "total-rows",
+            "validRows": "valid-rows",
+            "invalidRows": "invalid-rows",
+            "duplicateRows": "duplicate-rows",
+            "conflictRows": "conflict-rows",
+            "committedRows": "committed-rows",
+            "createdRows": "created-rows",
+            "committedBy": "committed-by",
+            "committedAt": "committed-at",
+            "createdBy": "created-by",
+            "createdAtUtc": "created-at"
+          }
+        }
       }
     },
     "form": {
@@ -666,24 +747,7 @@
         "record": "id",
         "columns": 1
       },
-      "equipment-import-reject": {
-        "title": { "en": "Reject equipment import rows", "fa": "رد ردیف‌های ورود تجهیزات" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
-        "record": "id",
-        "fields": [
-          { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
-          {
-            "name": "status",
-            "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" },
-            "maxLength": 60,
-            "required": null,
-            "kind": "text",
-            "optionsFrom": "core.staged-import-row.row-status.options"
-          }
-        ],
-        "columns": 1
-      },
+      "equipment-import-reject": { "use": "reject-form", "title": { "en": "Reject equipment import rows", "fa": "رد ردیف‌های ورود تجهیزات" } },
       "equipment-scan-commit": {
         "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
         "openIn": "dialog",
@@ -698,24 +762,7 @@
         "record": "id",
         "columns": 1
       },
-      "equipment-scan-reject": {
-        "title": { "en": "Reject scanned tags", "fa": "رد تگ‌های اسکن‌شده" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
-        "record": "id",
-        "fields": [
-          { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
-          {
-            "name": "status",
-            "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" },
-            "maxLength": 60,
-            "required": null,
-            "kind": "text",
-            "optionsFrom": "core.staged-import-row.row-status.options"
-          }
-        ],
-        "columns": 1
-      },
+      "equipment-scan-reject": { "use": "reject-form", "title": { "en": "Reject scanned tags", "fa": "رد تگ‌های اسکن‌شده" } },
       "fl-import-upload": {
         "title": { "en": "Upload a workbook", "fa": "بارگذاری فایل" },
         "submitLabel": { "en": "Upload", "fa": "بارگذاری" },
@@ -737,24 +784,7 @@
         "record": "id",
         "columns": 1
       },
-      "fl-import-reject": {
-        "title": { "en": "Reject functional location import rows", "fa": "رد ردیف‌های ورود محل‌های عملکردی" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
-        "record": "id",
-        "fields": [
-          { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
-          {
-            "name": "status",
-            "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" },
-            "maxLength": 60,
-            "required": null,
-            "kind": "text",
-            "optionsFrom": "core.staged-import-row.row-status.options"
-          }
-        ],
-        "columns": 1
-      },
+      "fl-import-reject": { "use": "reject-form", "title": { "en": "Reject functional location import rows", "fa": "رد ردیف‌های ورود محل‌های عملکردی" } },
       "history-import-upload": {
         "title": { "fa": "بارگذاری فایل سوابق نگهداری", "en": "Upload a maintenance history workbook" },
         "submitLabel": { "fa": "بارگذاری فایل سوابق نگهداری", "en": "Upload a maintenance history workbook" },
@@ -776,24 +806,7 @@
         "record": "id",
         "columns": 1
       },
-      "history-import-reject": {
-        "title": { "fa": "رد ردیف‌های ورود سوابق نگهداری", "en": "Reject maintenance history import rows" },
-        "openIn": "dialog",
-        "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
-        "record": "id",
-        "fields": [
-          { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
-          {
-            "name": "status",
-            "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" },
-            "maxLength": 60,
-            "required": null,
-            "kind": "text",
-            "optionsFrom": "core.staged-import-row.row-status.options"
-          }
-        ],
-        "columns": 1
-      },
+      "history-import-reject": { "use": "reject-form", "title": { "fa": "رد ردیف‌های ورود سوابق نگهداری", "en": "Reject maintenance history import rows" } },
       "mdr-import-upload": {
         "title": { "en": "Upload a MDR workbook", "fa": "بارگذاری فایل MDR" },
         "submitLabel": { "en": "Upload a MDR workbook", "fa": "بارگذاری فایل MDR" },
@@ -827,24 +840,7 @@
         "record": "id",
         "columns": 1
       },
-      "mdr-import-reject": {
-        "title": { "fa": "رد ردیف‌های ایمپورت MDR", "en": "Reject MDR import rows" },
-        "openIn": "dialog",
-        "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
-        "record": "id",
-        "fields": [
-          { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
-          {
-            "name": "status",
-            "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" },
-            "maxLength": 60,
-            "required": null,
-            "kind": "text",
-            "optionsFrom": "core.staged-import-row.row-status.options"
-          }
-        ],
-        "columns": 1
-      },
+      "mdr-import-reject": { "use": "reject-form", "title": { "fa": "رد ردیف‌های ایمپورت MDR", "en": "Reject MDR import rows" } },
       "reading-import-upload": {
         "title": { "fa": "بارگذاری فایل قرائت‌های وضعیت", "en": "Upload a condition reading workbook" },
         "submitLabel": { "fa": "بارگذاری فایل قرائت‌های وضعیت", "en": "Upload a condition reading workbook" },
@@ -866,24 +862,7 @@
         "record": "id",
         "columns": 1
       },
-      "reading-import-reject": {
-        "title": { "fa": "رد ردیف‌های ورود قرائت‌های وضعیت", "en": "Reject condition reading import rows" },
-        "openIn": "dialog",
-        "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
-        "record": "id",
-        "fields": [
-          { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
-          {
-            "name": "status",
-            "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" },
-            "maxLength": 60,
-            "required": null,
-            "kind": "text",
-            "optionsFrom": "core.staged-import-row.row-status.options"
-          }
-        ],
-        "columns": 1
-      },
+      "reading-import-reject": { "use": "reject-form", "title": { "fa": "رد ردیف‌های ورود قرائت‌های وضعیت", "en": "Reject condition reading import rows" } },
       "strategy-import-assignments": {
         "title": { "en": "Import tag assignments (Excel)", "fa": "ورود تخصیص تگ‌ها (Excel)" },
         "submitLabel": { "en": "Validate", "fa": "اعتبارسنجی" },
@@ -912,24 +891,7 @@
         "record": "id",
         "columns": 1
       },
-      "strategy-import-reject": {
-        "title": { "fa": "رد ردیف‌های ورود استراتژی‌ها", "en": "Reject strategy import rows" },
-        "openIn": "dialog",
-        "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
-        "record": "id",
-        "fields": [
-          { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
-          {
-            "name": "status",
-            "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" },
-            "maxLength": 60,
-            "required": null,
-            "kind": "text",
-            "optionsFrom": "core.staged-import-row.row-status.options"
-          }
-        ],
-        "columns": 1
-      },
+      "strategy-import-reject": { "use": "reject-form", "title": { "fa": "رد ردیف‌های ورود استراتژی‌ها", "en": "Reject strategy import rows" } },
       "strategy-assignment-import-commit": {
         "title": { "fa": "ثبت نهایی دسته‌ی ورود تخصیص تگ‌ها", "en": "Commit tag assignment import batch" },
         "openIn": "dialog",
@@ -944,24 +906,7 @@
         "record": "id",
         "columns": 1
       },
-      "strategy-assignment-import-reject": {
-        "title": { "fa": "رد ردیف‌های ورود تخصیص تگ‌ها", "en": "Reject tag assignment import rows" },
-        "openIn": "dialog",
-        "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
-        "record": "id",
-        "fields": [
-          { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
-          {
-            "name": "status",
-            "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" },
-            "maxLength": 60,
-            "required": null,
-            "kind": "text",
-            "optionsFrom": "core.staged-import-row.row-status.options"
-          }
-        ],
-        "columns": 1
-      },
+      "strategy-assignment-import-reject": { "use": "reject-form", "title": { "fa": "رد ردیف‌های ورود تخصیص تگ‌ها", "en": "Reject tag assignment import rows" } },
       "vdr-import-upload": {
         "title": { "en": "Upload a VDR workbook", "fa": "بارگذاری فایل VDR" },
         "submitLabel": { "en": "Upload a VDR workbook", "fa": "بارگذاری فایل VDR" },
@@ -995,93 +940,9 @@
         "record": "id",
         "columns": 1
       },
-      "vdr-import-reject": {
-        "title": { "fa": "رد ردیف‌های ایمپورت VDR", "en": "Reject VDR import rows" },
-        "openIn": "dialog",
-        "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
-        "record": "id",
-        "fields": [
-          { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
-          {
-            "name": "status",
-            "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" },
-            "maxLength": 60,
-            "required": null,
-            "kind": "text",
-            "optionsFrom": "core.staged-import-row.row-status.options"
-          }
-        ],
-        "columns": 1
-      }
+      "vdr-import-reject": { "use": "reject-form", "title": { "fa": "رد ردیف‌های ایمپورت VDR", "en": "Reject VDR import rows" } }
     },
     "views": {
-      "fl-import": {
-        "title": { "en": "Functional location import", "fa": "ورود مکان‌های عملیاتی" },
-        "permission": "FunctionalLocationImport.View",
-        "layout": "detail-page",
-        "parts": {
-          "content": [
-            { "id": "new", "blocks": [{ "href": "/f/fl-import-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } }] },
-            {
-              "id": "batches",
-              "grid": "/d/fl-import-batches",
-              "settings": { "pageSize": 25 },
-              "columns": [
-                { "key": "fileName", "width": 260, "header": { "en": "File", "fa": "فایل" } },
-                { "key": "createdAtUtc", "type": "date", "header": { "en": "Date", "fa": "تاریخ" } },
-                { "key": "status", "width": 110 },
-                { "key": "createdBy", "width": 160, "header": { "en": "Imported by", "fa": "واردکننده" } },
-                { "field": "totalRows", "width": 100, "header": { "en": "Locations", "fa": "محل‌ها" } },
-                { "field": "validRows", "width": 80, "header": { "en": "New", "fa": "جدید" } },
-                { "field": "duplicateRows", "width": 90, "header": { "en": "Existing", "fa": "موجود" } },
-                { "field": "conflictRows", "width": 90, "header": { "en": "Conflict", "fa": "تعارض" } },
-                { "field": "invalidRows", "width": 90, "header": { "en": "Invalid", "fa": "نامعتبر" } },
-                { "width": 120, "actions": [{ "key": "open", "url": "/p/staged-import-review?batchId={id}&import=fl-import" }] }
-              ]
-            }
-          ]
-        },
-        "reads": {
-          "fl-import-batches": {
-            "title": { "en": "Functional location import batches", "fa": "دسته‌های ورود محل‌های عملکردی" },
-            "description": { "en": "The staged import batches of the functional locations, newest first.", "fa": "دسته‌های ورود مرحله‌ای محل‌های عملکردی، جدیدترین اول." },
-            "fields": [
-              "mapping-version",
-              "file-name",
-              "status",
-              "total-rows",
-              "valid-rows",
-              "invalid-rows",
-              "duplicate-rows",
-              "conflict-rows",
-              "committed-rows",
-              "created-rows",
-              "committed-by",
-              "committed-at",
-              "created-by",
-              "created-at"
-            ],
-            "search": ["file-name"],
-            "sort": ["-created-at"],
-            "where": { "target-record-type": "assets.functional-location" },
-            "as": {
-              "mappingVersion": "mapping-version",
-              "fileName": "file-name",
-              "totalRows": "total-rows",
-              "validRows": "valid-rows",
-              "invalidRows": "invalid-rows",
-              "duplicateRows": "duplicate-rows",
-              "conflictRows": "conflict-rows",
-              "committedRows": "committed-rows",
-              "createdRows": "created-rows",
-              "committedBy": "committed-by",
-              "committedAt": "committed-at",
-              "createdBy": "created-by",
-              "createdAtUtc": "created-at"
-            }
-          }
-        }
-      },
       "strategy-import": {
         "title": { "en": "Import strategies", "fa": "ورود استراتژی‌ها" },
         "layout": "detail-page",

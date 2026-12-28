@@ -49,7 +49,7 @@
     },
     "fields": [
       { "slug": "applied-at", "title": { "en": "Run (UTC)", "fa": "اجرا (UTC)" }, "type": "datetime" },
-      { "slug": "kind", "maxLength": 20 },
+      { "slug": "kind", "maxLength": 20, "choices": "used" },
       { "slug": "version", "maxLength": 40 },
       { "slug": "succeeded", "title": { "en": "Succeeded", "fa": "موفق" }, "type": "bool" },
       { "slug": "summary", "title": { "en": "What it did", "fa": "نتیجه کار" }, "maxLength": 1000 },

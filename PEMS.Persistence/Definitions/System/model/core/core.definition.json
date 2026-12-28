@@ -36,6 +36,15 @@
           { "value": "danger", "label": { "en": "Red", "fa": "سرخ" } },
           { "value": "secondary", "label": { "en": "Grey", "fa": "خاکستری" } }
         ]
+      },
+      "menu-order": {
+        "name": "order",
+        "label": { "en": "Menu order", "fa": "ترتیب در منو" },
+        "kind": "number",
+        "helpText": {
+          "en": "A whole number, 0 or more; smaller comes first. Empty: after the numbered ones.",
+          "fa": "عددی درست، ۰ یا بیشتر؛ کوچک‌تر زودتر می‌آید. خالی: پس از شماره‌دارها."
+        }
       }
     },
     "menu": {
@@ -516,15 +525,7 @@
             "slugFrom": "titleEn",
             "slugCheck": { "url": "/d/slug-available?f.kind=eq:module", "scope": { "taken": "taken" } }
           },
-          {
-            "name": "order",
-            "label": { "en": "Menu order", "fa": "ترتیب در منو" },
-            "kind": "number",
-            "helpText": {
-              "en": "A whole number, 0 or more; smaller comes first. Empty: after the numbered ones.",
-              "fa": "عددی درست، ۰ یا بیشتر؛ کوچک‌تر زودتر می‌آید. خالی: پس از شماره‌دارها."
-            }
-          },
+          { "use": "menu-order" },
           {
             "name": "license",
             "label": { "en": "Licence key", "fa": "کلید مجوز" },
@@ -606,15 +607,7 @@
             "label": { "en": "Enabled (its pages and menu are shown)", "fa": "روشن (صفحه‌ها و منویش نمایش داده می‌شوند)" },
             "span": 2
           },
-          {
-            "name": "order",
-            "label": { "en": "Menu order", "fa": "ترتیب در منو" },
-            "kind": "number",
-            "helpText": {
-              "en": "A whole number, 0 or more; smaller comes first. Empty: after the numbered ones.",
-              "fa": "عددی درست، ۰ یا بیشتر؛ کوچک‌تر زودتر می‌آید. خالی: پس از شماره‌دارها."
-            }
-          },
+          { "use": "menu-order" },
           {
             "name": "license",
             "label": { "en": "Licence key", "fa": "کلید مجوز" },
