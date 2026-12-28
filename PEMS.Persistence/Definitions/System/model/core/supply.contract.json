@@ -714,7 +714,7 @@
                 { "key": "endDate", "type": "date" },
                 "requiresInspection",
                 { "key": "purchaseOrdersCount", "label": { "en": "Purchase orders", "fa": "سفارش‌های خرید" }, "type": "number" },
-                { "key": "scopeOfWork", "label": { "en": "Scope of work", "fa": "محدوده" }, "wide": true },
+                { "key": "scopeOfWork", "label": { "en": "Scope of work", "fa": "محدوده" } },
                 {
                   "key": "packageNumber",
                   "label": { "en": "Package", "fa": "پکیج" },

@@ -384,9 +384,9 @@
                 { "key": "closedDate", "label": { "en": "Closed", "fa": "بسته‌شدن" }, "type": "date" },
                 { "key": "description" },
                 "disposition",
-                { "key": "rootCause", "wide": true },
-                { "key": "correctiveAction", "wide": true },
-                { "key": "preventiveAction", "wide": true }
+                { "key": "rootCause" },
+                { "key": "correctiveAction" },
+                { "key": "preventiveAction" }
               ]
             },
             {

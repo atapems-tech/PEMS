@@ -10,17 +10,6 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "job-plan", "titleField": "title" },
-    "shared": {
-      "columns": {
-        "title": "title",
-        "scope": "scope",
-        "estimatedDurationHours": "estimated-duration-hours",
-        "safetyRequirements": "safety-requirements",
-        "equipmentClassId": "equipment-class",
-        "permitRequired": "permit-required",
-        "lotoRequired": "loto-required"
-      }
-    },
     "menu": { "in": "sec.cmms", "order": 50, "key": "cmms.jobplan", "title": { "en": "Job Plans", "fa": "برنامه‌های کار" }, "icon": "bi-list-check", "page": "job-plans" },
     "storage": {
       "adopt": {
@@ -176,7 +165,7 @@
                 "title",
                 "scope",
                 "estimatedDurationHours",
-                { "key": "safetyRequirements", "wide": true },
+                { "key": "safetyRequirements" },
                 "equipmentClass",
                 { "key": "permitRequired", "label": { "en": "Permit required", "fa": "نیازمند مجوز" } },
                 "lOTORequired",

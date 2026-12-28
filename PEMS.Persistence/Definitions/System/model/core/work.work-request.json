@@ -448,7 +448,7 @@
         },
         "fields": [
           "title",
-          { "field": "priority", "kind": "select", "required": true, "optionsFrom": "work.work-request.requested-priority.options", "maxLength": null },
+          { "field": "priority", "required": true, "optionsFrom": "work.work-request.requested-priority.options", "maxLength": null },
           { "field": "description", "kind": "text", "span": null },
           { "field": "equipment", "kind": "number", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" } },
           { "field": "asset", "kind": "number", "label": { "en": "Asset id", "fa": "شناسه‌ی دارایی" } },
@@ -689,7 +689,7 @@
                 "isHseRelated",
                 { "key": "risk", "label": { "en": "Risk", "fa": "ریسک" } },
                 { "key": "priorityRationale", "wide": true },
-                { "key": "rejectionReason", "wide": true },
+                { "key": "rejectionReason" },
                 { "key": "convertedTo", "label": { "en": "Converted to work order", "fa": "تبدیل‌شده به دستورکار" } },
                 { "key": "description", "label": { "en": "Description", "fa": "توضیحات" } }
               ]

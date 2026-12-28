@@ -10,16 +10,6 @@
   },
   "payload": {
     "model": { "module": "supply", "slug": "contract-approval-rule", "titleField": "approver-role" },
-    "shared": {
-      "columns": {
-        "minValue": "min-value",
-        "maxValue": "max-value",
-        "criticalityClass": "criticality-class",
-        "requiredApproverRole": "approver-role",
-        "priority": "priority",
-        "description": "description"
-      }
-    },
     "menu": {
       "in": "admin.sub.ai",
       "order": 70,

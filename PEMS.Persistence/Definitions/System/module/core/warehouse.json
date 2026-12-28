@@ -28,28 +28,6 @@
           "intakeOpen": "sets.intake.size > 0"
         }
       },
-      "supplies-of-intake": {
-        "from": "linked",
-        "join": { "head": { "set": "requisitions", "on": "row.requisition" }, "site": { "set": "sites", "on": "head.warehouse" } },
-        "when": "not isEmpty(head)",
-        "add": {
-          "let": {
-            "state": "pick(head.state, 'draft', 'Draft', 'submitted', 'Submitted', 'approved', 'Approved', 'reserved', 'Reserved', 'partially-issued', 'PartiallyIssued', 'issued', 'Issued', 'Closed')"
-          },
-          "quantity": "coalesce(row.approved, row.requested)",
-          "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + let.state + ' · ' + text(row.quantity)",
-          "short": "head.number + ' (' + coalesce(site.code, '') + ')'"
-        },
-        "sort": ["id"],
-        "group": {
-          "by": ["need"],
-          "measures": {
-            "quantity": { "fn": "sum", "expr": "row.quantity" },
-            "full": { "fn": "join", "expr": "row.full", "separator": "; " },
-            "short": { "fn": "join", "expr": "row.short", "separator": ", " }
-          }
-        }
-      },
       "toggle": {
         "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
         "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
@@ -100,7 +78,24 @@
           "by": { "field": "id", "set": "linked", "column": "requisition" }
         },
         "sites": { "model": "warehouse.warehouse", "fields": { "id": "id", "code": "code" } },
-        "supplies": { "use": "warehouse.supplies-of-intake" },
+        "supplies": {
+          "from": "linked",
+          "join": { "head": { "set": "requisitions", "on": "row.requisition" }, "site": { "set": "sites", "on": "head.warehouse" } },
+          "when": "not isEmpty(head)",
+          "add": {
+            "let": {
+              "state": "pick(head.state, 'draft', 'Draft', 'submitted', 'Submitted', 'approved', 'Approved', 'reserved', 'Reserved', 'partially-issued', 'PartiallyIssued', 'issued', 'Issued', 'Closed')"
+            },
+            "quantity": "coalesce(row.approved, row.requested)",
+            "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + let.state + ' · ' + text(row.quantity)",
+            "short": "head.number + ' (' + coalesce(site.code, '') + ')'"
+          },
+          "sort": ["id"],
+          "group": {
+            "by": ["need"],
+            "measures": { "quantity": "sum", "full": { "fn": "join", "expr": "row.full", "separator": "; " }, "short": { "fn": "join", "expr": "row.short", "separator": ", " } }
+          }
+        },
         "intake": {
           "model": "admin.workflow-task",
           "fields": { "id": "id", "status": "status" },

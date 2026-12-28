@@ -407,7 +407,11 @@
         "success": { "fa": "تعلیق رفع شد.", "en": "The hold was resolved." },
         "redirect": "/p/irn-details?id={id}",
         "steps": [
-          { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:resolve-hold", "line": "field:lineId", "comment": "field:notes" } },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "values": { "field": ["accepted", "rejected"], "transition": "literal:resolve-hold", "line": "field:lineId", "comment": "field:notes" }
+          },
           { "use": "open-holds" },
           {
             "handler": "workflow.transition",

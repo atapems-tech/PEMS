@@ -18,18 +18,6 @@
         "sparePartId": "id"
       },
       "fields": ["part-number", "part-name", "manufacturer", "model", "unit", "quantity-on-hand", "min-stock-level", "reorder-point", "storage-location"],
-      "values": {
-        "partNumber": "part-number",
-        "partName": "part-name",
-        "manufacturer": "manufacturer",
-        "model": "model",
-        "unit": "unit",
-        "storageLocation": "storage-location",
-        "quantityOnHand": "quantity-on-hand",
-        "minStockLevel": "min-stock-level",
-        "reorderPoint": "reorder-point",
-        "description": "description"
-      },
       "columns": [
         { "key": "partNumber" },
         { "key": "partName", "width": 240 },

@@ -10,7 +10,6 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "functional-location", "titleField": "code" },
-    "shared": { "columns": { "code": "code", "name": "name", "parentId": "parent", "plant": "plant", "area": "area", "unit": "unit", "description": "description" } },
     "menu": { "in": "sec.cmms", "order": 230, "key": "cmms.fl", "title": { "en": "Functional Locations", "fa": "محل‌های عملکردی" }, "icon": "bi-diagram-3" },
     "storage": {
       "adopt": {

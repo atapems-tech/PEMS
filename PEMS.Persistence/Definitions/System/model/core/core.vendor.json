@@ -11,14 +11,6 @@
   "payload": {
     "model": { "module": "core", "slug": "vendor", "titleField": "name" },
     "shared": {
-      "columns": {
-        "name": "name",
-        "vendorCode": "vendor-code",
-        "country": "country",
-        "contactName": "contact-name",
-        "contactEmail": "contact-email",
-        "contactPhone": "contact-phone"
-      },
       "counts": [
         { "name": "contracts", "recordType": "supply.contract", "parent": "vendor", "on": "id" },
         { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor", "on": "id", "everyRow": true },
@@ -378,8 +370,8 @@
                 { "key": "qualificationCategory", "wide": null },
                 { "key": "qualificationEffectiveDate", "label": { "en": "Effective", "fa": "شروع اعتبار" } },
                 "qualificationExpiryDate",
-                { "key": "qualificationEvidenceReference", "label": { "en": "Evidence", "fa": "مدرک" }, "wide": true },
-                { "key": "qualificationNotes", "label": { "en": "Notes", "fa": "یادداشت" }, "wide": true }
+                { "key": "qualificationEvidenceReference", "label": { "en": "Evidence", "fa": "مدرک" } },
+                { "key": "qualificationNotes", "label": { "en": "Notes", "fa": "یادداشت" } }
               ],
               "hero": {
                 "titleKey": "name",

@@ -632,7 +632,7 @@
         },
         "fields": [
           { "name": "tag", "readOnly": true },
-          { "name": "strategy", "label": { "en": "Strategy", "fa": "استراتژی" }, "kind": "text", "readOnly": true, "optionsFrom": null, "required": null },
+          { "name": "strategy", "label": { "en": "Strategy", "fa": "استراتژی" }, "kind": "text", "readOnly": true, "required": null },
           { "name": "failureMode", "readOnly": true },
           { "field": "title", "minLength": 5, "messages": { "required": { "en": "The title is required.", "fa": "عنوان الزامی است." } } },
           { "field": "trigger-type" },
