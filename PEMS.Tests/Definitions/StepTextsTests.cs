@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -19,6 +21,20 @@ public sealed class StepTextsTests
     [Fact]
     public void The_steps_a_text_reads_are_named_once()
         => Assert.Equal(new[] { "batch", "run" }, StepTexts.Steps("text:{batch.id} {quantity} {run.status} {batch.batch-number}"));
+
+    [Theory]
+    [InlineData("""{ "fa": "{quantity} به {batch.id}", "en": "{quantity} into {batch.id}" }""", 0)]
+    [InlineData("""{ "fa": "{quantity} به {batch.id}", "en": "{quantity} into {run.id}" }""", 1)]   // a step no step before it is named
+    public void A_value_may_be_a_line_in_both_languages(string line, int wrong)
+    {
+        var steps = JsonNode.Parse($$"""
+            { "steps": [ { "handler": "values.compute", "as": "batch", "parameters": { "values": { "id": "1" } } },
+                { "handler": "values.compute", "values": { "details": {{line}} }, "parameters": { "values": { "id": "1" } } } ] }
+            """)!.AsObject();
+        var services = new ServiceCollection()
+            .AddSingleton<IActionHandler, ValuesComputeStep>().BuildServiceProvider();
+        Assert.Equal(wrong, new StepsAction(services, null!).ValidateParameters(steps).Count(e => e.Pointer == "/steps/1/values/details"));
+    }
 
     [Theory]
     [InlineData("text:x", true)]
