@@ -11,21 +11,33 @@
   "payload": {
     "model": { "module": "organization", "slug": "team-member" },
     "shared": {
-      "active": [{ "name": "active", "recordType": "organization.team-member", "where": { "team": "param:teamId", "employee": "param:employeeId", "is-active": true } }],
-      "refusals": [
-        {
-          "when": "values.teamActive == 'false'",
-          "message": { "en": "This team is inactive and cannot take a new member.", "fa": "این تیم غیرفعال است و نمی‌تواند عضو جدید بگیرد." }
+      "joined": {
+        "as": "member",
+        "handler": "record.save",
+        "id": "literal:",
+        "parameters": {
+          "key": ["team", "employee"],
+          "keyWhere": { "is-active": false },
+          "onExisting": "update",
+          "deny": [
+            {
+              "when": "values.teamActive == 'false'",
+              "message": { "en": "This team is inactive and cannot take a new member.", "fa": "این تیم غیرفعال است و نمی‌تواند عضو جدید بگیرد." }
+            },
+            {
+              "when": "values.personActive == 'false'",
+              "message": { "en": "This employee is inactive and cannot be added to a new team.", "fa": "این کارمند غیرفعال است و نمی‌تواند به تیم جدید اضافه شود." }
+            }
+          ]
         },
-        {
-          "when": "values.personActive == 'false'",
-          "message": { "en": "This employee is inactive and cannot be added to a new team.", "fa": "این کارمند غیرفعال است و نمی‌تواند به تیم جدید اضافه شود." }
-        },
-        {
-          "when": "number(values.active) > 0",
-          "message": { "en": "This employee is already an active member of this team.", "fa": "این کارمند از قبل عضو فعال این تیم است." }
-        }
-      ]
+        "values": { "isActive": "literal:true", "teamActive": "step:team.is-active", "personActive": "step:person.is-active" }
+      },
+      "since-now": {
+        "as": "joined",
+        "handler": "record.update-where",
+        "where": { "team": "param:teamId", "employee": "param:employeeId", "is-active": true },
+        "set": { "joined-date": "now()", "left-date": "null" }
+      }
     },
     "storage": {
       "adopt": {
@@ -44,6 +56,15 @@
       { "slug": "joined-date", "type": "datetime", "title": { "en": "Joined", "fa": "عضویت" }, "required": true, "default": "$now" },
       { "slug": "left-date", "type": "datetime", "title": { "en": "Left", "fa": "خروج" } }
     ],
+    "rules": {
+      "unique": [
+        {
+          "fields": ["team", "employee"],
+          "where": { "is-active": true },
+          "message": { "en": "This employee is already an active member of this team.", "fa": "این کارمند از قبل عضو فعال این تیم است." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -114,30 +135,26 @@
           "steps": [
             { "as": "team", "handler": "record.read", "recordType": "organization.team", "id": "field:teamId", "gate": "scope" },
             { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "field:employeeId" },
-            { "as": "m", "handler": "record.measure", "measures": { "use": "active" }, "values": { "teamId": "field:teamId", "employeeId": "field:employeeId" } },
-            {
-              "as": "member",
-              "handler": "record.save",
-              "id": "literal:",
-              "writes": ["team", "employee", "role"],
-              "parameters": { "key": ["team", "employee"], "onExisting": "update", "deny": { "use": "refusals" }, "map": ["isActive"] },
-              "values": { "isActive": "literal:true", "teamActive": "step:team.is-active", "personActive": "step:person.is-active", "active": "step:m.active" }
-            },
-            {
-              "as": "joined",
-              "handler": "record.update-where",
-              "where": { "team": "param:teamId", "employee": "param:employeeId", "is-active": true },
-              "set": { "joined-date": "now()", "left-date": "null" },
-              "values": { "teamId": "field:teamId", "employeeId": "field:employeeId" }
-            }
+            { "use": "joined", "writes": ["team", "employee", "role"], "parameters": { "map": ["isActive"] } },
+            { "use": "since-now", "values": { "teamId": "field:teamId" } }
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "field": "team", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" }, "optionsFrom": null },
+          { "field": "team", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" } },
           { "field": "employee", "optionsFrom": "team-employees", "searched": true },
           { "field": "role", "optionsFrom": "team-maintenance-roles" }
-        ]
+        ],
+        "reads": {
+          "team-maintenance-roles": {
+            "title": { "en": "Maintenance roles", "fa": "نقش‌های نگهداری" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "maintenance.role",
+            "label": "{name} ({discipline.name})",
+            "order": "name"
+          }
+        }
       },
       "team-member-move": {
         "title": { "en": "Move a member", "fa": "انتقال عضو" },
@@ -155,31 +172,10 @@
               "as": "left",
               "handler": "record.update-where",
               "where": { "team": "param:fromTeamId", "employee": "param:employeeId", "is-active": true },
-              "set": { "is-active": "false", "left-date": "now()" },
-              "values": { "fromTeamId": "field:fromTeamId", "employeeId": "field:employeeId" }
+              "set": { "is-active": "false", "left-date": "now()" }
             },
-            { "as": "m", "handler": "record.measure", "measures": { "use": "active" }, "values": { "teamId": "field:toTeamId", "employeeId": "field:employeeId" } },
-            {
-              "as": "member",
-              "handler": "record.save",
-              "id": "literal:",
-              "writes": ["employee", "role"],
-              "parameters": { "key": ["team", "employee"], "onExisting": "update", "deny": { "use": "refusals" }, "map": ["teamId", "isActive"] },
-              "values": {
-                "teamId": "field:toTeamId",
-                "isActive": "literal:true",
-                "teamActive": "step:team.is-active",
-                "personActive": "step:person.is-active",
-                "active": "step:m.active"
-              }
-            },
-            {
-              "as": "joined",
-              "handler": "record.update-where",
-              "where": { "team": "param:teamId", "employee": "param:employeeId", "is-active": true },
-              "set": { "joined-date": "now()", "left-date": "null" },
-              "values": { "teamId": "field:toTeamId", "employeeId": "field:employeeId" }
-            }
+            { "use": "joined", "writes": ["employee", "role"], "parameters": { "map": ["teamId", "isActive"] }, "values": { "teamId": "field:toTeamId" } },
+            { "use": "since-now", "values": { "teamId": "field:toTeamId" } }
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
@@ -217,14 +213,6 @@
         "sources": ["employee-team-history-base"],
         "pass": ["id"],
         "sort": ["-joinedDate"]
-      },
-      "team-maintenance-roles": {
-        "title": { "en": "Maintenance roles", "fa": "نقش‌های نگهداری" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "maintenance.role",
-        "label": "{name} ({discipline.name})",
-        "order": "name"
       }
     }
   }

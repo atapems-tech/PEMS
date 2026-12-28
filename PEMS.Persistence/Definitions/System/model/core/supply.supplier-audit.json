@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "ممیزی تأمین‌کننده", "en": "Supplier audit" },
   "payload": {
-    "model": { "module": "supply", "slug": "supplier-audit", "titleField": "code", "legacy": { "recordType": "supply-supplier-audit" } },
+    "model": { "module": "supply", "slug": "supplier-audit", "titleField": "code", "legacy": true },
     "menu": { "in": "sourcing", "order": 11, "page": "supply-audits" },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "SA-{jyyyy}-{seq:4}" },
@@ -43,10 +43,6 @@
     },
     "form": {
       "supply-supplier-audit": {
-        "description": {
-          "en": "New supplier audit / Edit supplier audit (one form, create and edit modes)",
-          "fa": "ممیزی تأمین‌کننده جدید / ویرایش ممیزی تأمین‌کننده (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "ممیزی تأمین‌کننده جدید", "en": "New supplier audit" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش ممیزی تأمین‌کننده", "en": "Edit supplier audit" }, "warnOnLeave": true },

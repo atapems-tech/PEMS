@@ -34,7 +34,6 @@
     "list": {
       "material-categories": {
         "title": { "en": "Material categories", "fa": "دسته‌بندی‌های مواد" },
-        "description": { "en": "Material categories list (page definition)", "fa": "فهرست دسته‌بندی‌های مواد (تعریف صفحه)" },
         "columns": { "use": "columns" },
         "width": 100,
         "buttons": ["edit", "toggle"],
@@ -43,7 +42,6 @@
         "args": { "idField": "materialCategoryId" },
         "rows": {
           "title": { "en": "Material categories rows", "fa": "ردیف‌های دسته‌بندی‌های مواد" },
-          "description": { "en": "The rows of the material categories grid", "fa": "ردیف‌های جدول دسته‌بندی‌های مواد" },
           "as": ["parentCategoryId", "isActive", { "materialCategoryId": "id" }],
           "search": ["code", "name", "description"]
         }
@@ -56,16 +54,13 @@
         "width": 100,
         "buttons": [{ "key": "edit", "url": "/f/material-categories/{id}" }, { "key": "toggle", "url": "/a/material-categories-toggle" }],
         "buttonsWidth": 280,
-        "args": { "id": "imd-categories", "idField": "materialCategoryId" }
+        "args": { "id": "imd-categories", "idField": "materialCategoryId" },
+        "actions": { "material-categories-toggle": { "use": "warehouse.toggle", "redirect": "/p/material-categories" } }
       }
     },
     "form": {
       "material-categories": {
         "name": { "en": "Create material category", "fa": "ایجاد دسته‌بندی مواد" },
-        "description": {
-          "en": "Create material category / Edit material category (one form, create and edit modes)",
-          "fa": "ایجاد دسته‌بندی مواد / ویرایش دسته‌بندی مواد (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "warnOnLeave": true,
         "create": {
           "openIn": "dialog",
@@ -76,9 +71,7 @@
             "success": { "en": "Material category created.", "fa": "دسته‌بندی مواد ایجاد شد." },
             "redirect": "/p/material-categories",
             "handler": "record.create",
-            "gate": "create",
-            "map": ["code", "name", "parentCategoryId", "description"],
-            "required": ["code", "name"]
+            "gate": "create"
           }
         },
         "edit": {
@@ -89,7 +82,7 @@
             "success": { "en": "Material category saved.", "fa": "دسته‌بندی مواد ذخیره شد." },
             "redirect": "/p/material-categories",
             "handler": "record.update",
-            "parameters": { "permission": "InventoryMasterData.Edit", "map": ["name", "parentCategoryId", "description"], "required": ["name"] }
+            "parameters": { "permission": "InventoryMasterData.Edit", "required": ["name"] }
           }
         },
         "reads": {
@@ -109,7 +102,6 @@
           { "field": "description", "kind": "textArea", "maxLength": 500 }
         ]
       }
-    },
-    "actions": { "material-categories-toggle": { "use": "warehouse.toggle", "redirect": "/p/material-categories" } }
+    }
   }
 }

@@ -1,6 +1,6 @@
 {
   "kind": "screen",
-  "key": "core.qc",
+  "key": "quality.qc",
   "appKey": "core",
   "version": 1,
   "title": { "en": "QC / QA", "fa": "کنترل کیفیت / تضمین کیفیت" },
@@ -9,7 +9,7 @@
     "fa": "صفحه‌ی شروع کیفیت: شمار NCR های باز و ITP های فعال، تازه‌ترین‌های هر دو، و پیوند به فهرست‌ها و فرم‌هایشان."
   },
   "payload": {
-    "screen": { "module": "core", "slug": "qc" },
+    "screen": { "module": "quality", "slug": "qc" },
     "menu": { "in": "sec.quality", "order": 10, "key": "quality.qc", "title": { "en": "QC / QA", "fa": "کنترل کیفیت / تضمین کیفیت" }, "icon": "bi-patch-check" },
     "pages": {
       "qc": {

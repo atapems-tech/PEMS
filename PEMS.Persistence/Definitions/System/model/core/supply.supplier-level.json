@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "تغییر سطح تأمین‌کننده", "en": "Supplier level change" },
   "payload": {
-    "model": { "module": "supply", "slug": "supplier-level", "titleField": "effective-from", "legacy": { "recordType": "supply-supplier-level" } },
+    "model": { "module": "supply", "slug": "supplier-level", "titleField": "effective-from", "legacy": true },
     "menu": { "in": "sourcing", "order": 9 },
     "fields": [
       { "slug": "vendor-id", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
@@ -46,10 +46,6 @@
     },
     "form": {
       "supply-supplier-level": {
-        "description": {
-          "en": "New supplier level change / Edit supplier level change (one form, create and edit modes)",
-          "fa": "تغییر سطح تأمین‌کننده جدید / ویرایش تغییر سطح تأمین‌کننده (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "تغییر سطح تأمین‌کننده جدید", "en": "New supplier level change" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش تغییر سطح تأمین‌کننده", "en": "Edit supplier level change" }, "warnOnLeave": true },

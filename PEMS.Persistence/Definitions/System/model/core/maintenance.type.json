@@ -56,24 +56,9 @@
     },
     "form": {
       "mmd-create-maintenance-type": {
+        "use": "maintenance.new-code",
         "title": { "en": "Create maintenance type", "fa": "ایجاد نوع تعمیرات" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Maintenance type created.", "fa": "نوع نگهداری ساخته شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.create",
-          "gate": "create",
-          "map": ["code", "name", "nameFa", "description"],
-          "required": ["code", "name"]
-        },
-        "columns": 1,
-        "fields": [
-          { "field": "code", "maxLength": 500 },
-          { "field": "name", "maxLength": 500 },
-          { "field": "name-fa", "maxLength": 500 },
-          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
-        ]
+        "save": { "success": { "en": "Maintenance type created.", "fa": "نوع نگهداری ساخته شد." } }
       },
       "mmd-toggle-maintenance-type-active": {
         "use": "maintenance.toggle",

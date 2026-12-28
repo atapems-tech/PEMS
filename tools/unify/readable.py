@@ -11,10 +11,15 @@ An entry is kept only when it gives back the same document; else the member stay
 from __future__ import annotations
 
 import argparse
+import io
 import json
+import pickle
 import subprocess
 import sys
+import tarfile
+import tempfile
 from collections import Counter
+from pathlib import Path
 
 import convert as cv
 import borrowed_parts
@@ -22,6 +27,7 @@ import derived_words
 import grant_shapes
 import model_sections as ms
 import model_targets
+import named_choices
 import part_shapes
 import shared_pieces
 import step_shapes
@@ -238,7 +244,7 @@ def bring_members(docs: dict[str, dict], records: dict[str, str], chosen: set[st
 def lengthened(doc: dict) -> dict:
     """The container with its short members (shorten.py) written out as members."""
     doc = ms.titled(doc)
-    payload = {s: {k: e for k, e in v.items() if "payload" in e} if s in ms.HELD else v for s, v in ms.whole(doc["payload"]).items()}
+    payload = {s: {k: e for k, e in v.items() if "payload" in e} if s in ms.HELD else v for s, v in ms.whole(doc["payload"], doc["key"]).items()}
     for section, key, member, _ in ms.held(ms.Model(doc["key"], doc), doc):
         payload.setdefault(section, {})[key] = member
     return {**doc,
@@ -314,6 +320,7 @@ def convert_modules(modules: list[str]) -> None:
 def given(containers: dict[str, dict]) -> dict[tuple[str, str], object]:
     """Everything the containers serve: each definition by kind and key, each menu link by its key, and what a container says beside them."""
     out, unpacked = {}, {path: cv.unpack(doc) for path, doc in containers.items()}
+    held_by = named_choices.choices(containers)
     tables = {DEF + d["key"]: d["payload"]["instances"][0] for held in unpacked.values() for d in held if d["kind"] == "component"}
 
     def drawn(part: dict) -> dict:
@@ -332,7 +339,7 @@ def given(containers: dict[str, dict]) -> dict[tuple[str, str], object]:
         for d in [*({**p, "kind": "page", "key": k, "appKey": doc.get("appKey", "core")} for k, p in pages.items()), *(d for d in held if d["kind"] != "page")]:
             if (d["kind"], d["key"]) in out:
                 raise cv.ConvertError(f"{d['kind']} {d['key']} stands twice ({path})")
-            out[(d["kind"], d["key"])] = d
+            out[(d["kind"], d["key"])] = {**d, "payload": named_choices.whole(d["payload"], held_by)} if d["kind"] in ("page", "form") else d
         for place in places(doc):
             out[("menu link", place.get("key") or next(place[t] for t in cv.MENU_TARGETS if t in place))] = place
         rest = {k: v for k, v in doc["payload"].items() if k not in MEMBERS and not (k == "menu" and doc["kind"] != "module")
@@ -343,11 +350,24 @@ def given(containers: dict[str, dict]) -> dict[tuple[str, str], object]:
     return out
 
 
+def served_at(ref: str) -> dict[tuple[str, str], object]:
+    """What the containers of a revision serve, read by the tools and the defaults of that revision: a default that changed since then is a difference."""
+    needed = ["tools/unify", cv.DEFS, "PEMS.Application/Definitions", "PEMS.UI.Abstractions", "PEMS.UI/Components"]
+    with tempfile.TemporaryDirectory() as folder:
+        tree = subprocess.run(["git", "archive", ref, *needed], cwd=cv.ROOT, capture_output=True, check=True).stdout
+        with tarfile.open(fileobj=io.BytesIO(tree)) as files_then:
+            files_then.extractall(folder, filter="data")
+        script = "import pickle, readable as rd; from spare import lean; pickle.dump(lean(rd.given(rd.load())), open('served', 'wb'))"
+        at = Path(folder, "tools/unify")
+        subprocess.run([sys.executable, "-X", "utf8", "-c", script], cwd=at, check=True)
+        return pickle.loads((at / "served").read_bytes())
+
+
 def compare(ref: str) -> int:
     """Prints what differs from the revision; a moved screen and its line in the module are what this conversion is for, so they are counted and not told as a
     difference."""
     from spare import lean   # it reads this module
-    before, now = lean(given(load(ref))), lean(given(load()))
+    before, now = lean(served_at(ref)), lean(given(load()))   # what is spare by now is spare in both
     moved = {key for kind, key in before if kind == "container" and key.startswith("screen/") and (kind, key) not in now
         and ("page", cv.origin_of(before[(kind, key)]).get("key")) in now}
     names = {key.split("/")[-1][:-5] for key in moved}

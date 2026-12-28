@@ -40,13 +40,12 @@
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Inspection.View" }] },
-      "grants": [{ "permission": "CMFinding.Create", "fields": ["equipment", "inspection-date", "result"] }]
+      "grants": [{ "permission": "CMFinding.Create", "fields": ["equipment", "inspection-date", "result"] }],
+      "derived": "read"
     },
     "form": {
       "qc-itp-perform-inspection": {
-        "columns": 1,
         "title": { "en": "Record an inspection", "fa": "ثبت بازرسی" },
         "openIn": "dialog",
         "submitLabel": { "en": "Record", "fa": "ثبت" },
@@ -66,26 +65,19 @@
             {
               "as": "inspection",
               "handler": "record.create",
-              "parameters": {
-                "defaults": { "inspection-date": "$now" },
-                "deny": [
-                  {
-                    "when": "isEmpty(values.equipment)",
-                    "message": {
-                      "fa": "این ITP به هیچ تجهیزی وصل نیست - ثبت بازرسی روی ردیف بدون تجهیز ممکن نیست.",
-                      "en": "This ITP is linked to no equipment; an inspection cannot be recorded on a line item without equipment."
-                    }
+              "id": "literal:",
+              "defaults": { "inspection-date": "$now" },
+              "deny": [
+                {
+                  "when": "isEmpty(values.equipment)",
+                  "message": {
+                    "fa": "این ITP به هیچ تجهیزی وصل نیست - ثبت بازرسی روی ردیف بدون تجهیز ممکن نیست.",
+                    "en": "This ITP is linked to no equipment; an inspection cannot be recorded on a line item without equipment."
                   }
-                ],
-                "map": ["equipmentId", "disciplineId", "inspectionType", "inspector", "result", "description", { "lineId": "itp-line" }]
-              },
-              "values": {
-                "id": "literal:",
-                "equipmentId": "step:plan.equipment",
-                "lineId": "field:lineItemId",
-                "disciplineId": "step:line.discipline",
-                "inspectionType": "step:line.activity"
-              }
+                }
+              ],
+              "map": ["*", "equipmentId", "disciplineId", "inspectionType", { "lineId": "itp-line" }],
+              "values": { "equipmentId": "step:plan.equipment", "lineId": "field:lineItemId", "disciplineId": "step:line.discipline", "inspectionType": "step:line.activity" }
             },
             {
               "as": "passed",

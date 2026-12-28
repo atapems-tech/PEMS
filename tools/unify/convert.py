@@ -57,7 +57,7 @@ HEAD_MAP = {
               "rules": ("rules", "validation"), "rowAccess": ("access", "rowAccess"), "rights": ("access", "rights"),
               "adopt": ("storage", "adopt"),   # an adopted EF table (F1 of the fast waves)
               "changed": ("storage", "changed"),   # the fields whose type changed after they were published
-              "singleton": ("model", "singleton"), "reminders": ("reminders", None), "search": ("search", None),
+              "singleton": ("model", "singleton"), "options": ("model", "options"), "reminders": ("reminders", None), "search": ("search", None),
               "index": ("index", None),   # the knowledge-base entry of a record
               "everyone": ("access", "everyone"), "accessOf": ("access", "of"), "derivedOff": ("access", "derivedOff"), "derived": ("access", "derived"),
               "grants": ("access", "grants"), "fixed": ("access", "fixed"),   # who reads a few fields, and the roles that come with the product
@@ -115,7 +115,7 @@ def origin_of(container: dict) -> dict:
         props = [name for name in head if name not in HEAD_OWN]
     for prop, (section, sub) in (HEAD_MAP[old] or {}).items():
         held = payload.get(section) if sub is None else (payload.get(section) or {}).get(sub)
-        if held is not None and (section, sub) not in taken and not (prop == "stages" and "model" in head):
+        if held is not None and (section, sub) not in taken and not (prop == "stages" and ("model" in head or "of" in head)):
             taken.add((section, sub))
             props.append(prop)
     return {"kind": old, "key": container["key"], "props": props} if props else {}
@@ -145,7 +145,7 @@ def unpack(container: dict) -> list[dict]:
     """The old documents a container holds, rebuilt: the head from its sections (origin.props), the members whole."""
     out = []
     container = written_out(container)
-    kind, payload = container["kind"], model_sections.whole(container["payload"])
+    kind, payload = container["kind"], model_sections.whole(container["payload"], container["key"])
     origin = origin_of({**container, "payload": payload})
     app = container.get("appKey", "core")
     if origin and origin["kind"] != "page":

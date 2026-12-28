@@ -106,7 +106,7 @@
     "list": {
       "inventory-ledger": {
         "title": { "en": "Inventory Transaction Ledger", "fa": "دفتر کل تراکنش‌های موجودی" },
-        "description": { "en": "Every stock movement, newest first, read only (page definition)", "fa": "همه حرکت‌های موجودی از جدید به قدیم، فقط خواندنی (تعریف صفحه)" },
+        "description": { "en": "Every stock movement, newest first, read only", "fa": "همه حرکت‌های موجودی از جدید به قدیم، فقط خواندنی" },
         "layout": "detail-page",
         "permission": "MaterialItem.View",
         "columns": [
@@ -133,7 +133,6 @@
                 { "name": "warehouseId", "kind": "select", "options": [], "source": "/d/inventory-warehouses-filter", "valueField": "warehouseId", "labelField": "code" },
                 {
                   "name": "transactionType",
-                  "label": { "en": "Type", "fa": "نوع" },
                   "kind": "select",
                   "source": "/d/warehouse.movement.transaction-type.options",
                   "allText": { "en": "All types", "fa": "همه‌ی نوع‌ها" }
@@ -153,7 +152,7 @@
           "use": "movements",
           "fields": [{ "use": "what-moved" }, "employeeId", "reason"],
           "sort": ["-transaction-date", "-id"],
-          "lookups": { "warehouseText": "warehouse.code", "by": "employee.{first-name} {last-name}" },
+          "lookups": { "by": "employee.{first-name} {last-name}", "warehouseText": "warehouse.code" },
           "computed": [{ "use": "reference" }, { "name": "reasonShown", "expression": "coalesce(row.reason, '-')" }]
         },
         "reads": {

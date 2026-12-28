@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "یافته‌ی ممیزی تأمین‌کننده", "en": "Supplier audit finding" },
   "payload": {
-    "model": { "module": "supply", "slug": "audit-finding", "titleField": "finding", "legacy": { "recordType": "supply-audit-finding" } },
+    "model": { "module": "supply", "slug": "audit-finding", "titleField": "finding", "legacy": true },
     "menu": { "in": "sourcing", "order": 12 },
     "fields": [
       { "slug": "audit", "type": "lookup", "title": { "fa": "ممیزی", "en": "Audit" }, "target": "supply.supplier-audit", "required": true },
@@ -41,7 +41,7 @@
         "settings": { "pageSize": 25, "height": 360 },
         "columns": [
           { "key": "severityIdName", "header": { "fa": "شدت", "en": "Severity" } },
-          { "key": "actionOwner", "header": { "fa": "مسئول اقدام", "en": "Action owner" } },
+          { "key": "actionOwner" },
           { "key": "dueDate", "header": { "fa": "مهلت", "en": "Due date" }, "type": "date" },
           "closed"
         ],
@@ -51,10 +51,6 @@
     },
     "form": {
       "supply-audit-finding": {
-        "description": {
-          "en": "New supplier audit finding / Edit supplier audit finding (one form, create and edit modes)",
-          "fa": "یافته‌ی ممیزی تأمین‌کننده جدید / ویرایش یافته‌ی ممیزی تأمین‌کننده (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "یافته‌ی ممیزی تأمین‌کننده جدید", "en": "New supplier audit finding" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش یافته‌ی ممیزی تأمین‌کننده", "en": "Edit supplier audit finding" }, "warnOnLeave": true },

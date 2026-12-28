@@ -1227,7 +1227,9 @@
   "definitions": {
     "menu": [
       "part-catalogue-menu",
+      "part-catalogue.admin-screen-menu",
       "part-catalogue.limits-model-menu",
+      "part-catalogue.report-screen-menu",
       "part-catalogue.request-model-menu"
     ],
     "model": [

@@ -22,6 +22,10 @@ ROOT = Path(__file__).resolve().parents[2]
 INPUTS = json.loads((ROOT / "PEMS.Application/Definitions/definition-catalog.json").read_text(encoding="utf-8-sig"))["inputs"]
 # the texts a grid heads a known column with
 DEFAULT_TEXTS = json.loads((ROOT / "PEMS.UI.Abstractions/default-texts.json").read_text(encoding="utf-8-sig"))
+for texts in (group for name, group in DEFAULT_TEXTS.items() if isinstance(group, dict) and name != "rowActionIcons"):
+    for same, place in [(key, text) for key, text in texts.items() if isinstance(text, str)]:   # a text of another key: "columns.tagNumber" (DefaultTexts.cs)
+        group, _, key = place.partition(".")
+        texts[same] = DEFAULT_TEXTS[group][key]
 STANDARD, WORDS = DEFAULT_TEXTS["columns"], DEFAULT_TEXTS["texts"]
 ENDINGS = re.compile("(?<=.)(Text|Name|Id|Label)$")   # what a name says beside the field it shows: statusText, projectId
 
@@ -65,7 +69,20 @@ def whole_field(field: dict) -> dict:
 
 
 def norm(obj) -> str:
-    return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    """A document as one text; equal texts mean the same."""
+    return json.dumps(told(obj), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def told(node):
+    """The document without the posted values a new record is given by their own name: a step starts with every posted value (StepsAction.Run.cs)."""
+    if isinstance(node, list):
+        return [told(x) for x in node]
+    if not isinstance(node, dict):
+        return node
+    if node.get("handler") == "record.create" and isinstance(node.get("values"), dict):
+        values = {k: v for k, v in node["values"].items() if v != f"field:{k}"}
+        node = {k: v for k, v in node.items() if k != "values"} | ({"values": values} if values else {})
+    return {k: told(v) for k, v in node.items()}
 
 
 def same(a, b) -> bool:

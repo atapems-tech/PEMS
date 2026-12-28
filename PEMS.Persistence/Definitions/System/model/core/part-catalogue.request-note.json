@@ -89,8 +89,10 @@
             {
               "as": "note",
               "handler": "record.create",
-              "parameters": { "gate": "create", "map": ["request", "text", "author", { "step": "step-key" }] },
-              "values": { "id": "literal:", "request": "field:id", "text": "step:v.text", "author": "context:employeeId", "step": "step:req.current-step-key" }
+              "id": "literal:",
+              "gate": "create",
+              "map": ["request", "text", "author", { "step": "step-key" }],
+              "values": { "request": "field:id", "text": "step:v.text", "author": "context:employeeId", "step": "step:req.current-step-key" }
             }
           ]
         },

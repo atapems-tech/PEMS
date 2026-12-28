@@ -71,19 +71,18 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         return true;
     }
 
-    /// <summary>The record a details part shows: <c>{ "source": "/d/key", "idField": "workOrderId", "id": "{{params.id}}" }</c> reads one row, <c>"first":
-    /// true</c> the first row of the source (a one-object read operation has no id).</summary>
+    /// <summary>The record a details part shows: <c>{ "source": "/d/key" }</c> reads the row of the page, <c>"idField": "workOrderId", "id":
+    /// "{{params.order}}"</c> another one, <c>"first": true</c> the first row of the source (a one-object read operation has no id).</summary>
     public async Task<(bool Allowed, JsonObject? Row)> RecordAsync(PageRender part, JsonObject record)
     {
         if (data is null) { part.Problem("the record cannot be read here."); return (false, null); }
         var (key, query) = SourceOf(part, record);
-        var idField = Text(record, "idField");
-        var first = On(record["first"]);
-        if (key is null || !first && idField is null) { part.Problem("the record binding needs a /d/ source and an idField."); return (false, null); }
-        if (!first)
+        if (key is null) { part.Problem("the record binding needs a /d/ source."); return (false, null); }
+        if (!On(record["first"]))
         {
-            if (Str(RuntimeValues.Substitute(record["id"]?.DeepClone(), part.Request)) is not { } id || string.IsNullOrWhiteSpace(id)) return (true, null);
-            query.Insert(0, new("f." + idField, "eq:" + id));
+            if (Str(RuntimeValues.Substitute(record["id"]?.DeepClone() ?? "{{params.id}}", part.Request)) is not { } id || string.IsNullOrWhiteSpace(id))
+                return (true, null);
+            query.Insert(0, new("f." + (Text(record, "idField") ?? "id"), "eq:" + id));
         }
         if (await PageAsync(part, key, query, 1, 1, "record", "record is") is not { } result) return (false, null);
         return (true, Objects(result.Items).FirstOrDefault() is { } row ? RecordNumberText.Apply(AsText(row), record) : null);   // "numbers"

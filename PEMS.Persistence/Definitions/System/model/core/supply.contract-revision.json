@@ -57,12 +57,12 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Contracts.View" }] },
       "gates": {
         "request": { "permission": "Contracts.Edit", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } },
         "approve": { "permission": "Contracts.Approve", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } }
-      }
+      },
+      "derived": "read"
     },
     "list": {
       "contract-revisions": {
@@ -113,7 +113,7 @@
           "success": { "en": "The value change request was recorded (awaiting approval).", "fa": "درخواست تغییر ارزش ثبت شد (در انتظار تأیید)." },
           "redirect": "/p/contract-details?id={contractId}",
           "steps": [
-            { "as": "c", "handler": "record.read", "recordType": "supply.contract", "match": { "id": "contractId" }, "values": { "contractId": "field:contractId" } },
+            { "as": "c", "handler": "record.read", "recordType": "supply.contract", "match": { "id": "contractId" } },
             {
               "as": "state",
               "handler": "values.compute",
@@ -134,8 +134,9 @@
             {
               "as": "revision",
               "handler": "record.create",
-              "writes": ["change-type", "new-value", "reason", "change-description", "contract"],
-              "parameters": { "gate": "request", "defaults": { "requested-date": "$now", "status": "Pending" }, "map": ["previousValue", "requestedById"] },
+              "gate": "request",
+              "defaults": { "requested-date": "$now", "status": "Pending" },
+              "map": ["*", "previousValue", "requestedById"],
               "values": { "previousValue": "step:c.current-value", "requestedById": "context:employeeId" }
             },
             {
@@ -149,7 +150,7 @@
           ]
         },
         "fields": [
-          { "field": "contract", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "optionsFrom": null },
+          { "field": "contract", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number" },
           { "field": "change-type", "required": true },
           { "field": "new-value", "label": { "en": "New value", "fa": "مبلغ جدید" } },
           { "field": "reason", "kind": "text", "required": true, "maxLength": 2000, "span": null },

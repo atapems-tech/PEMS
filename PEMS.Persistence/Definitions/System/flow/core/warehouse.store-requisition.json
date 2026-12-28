@@ -40,27 +40,31 @@
         "balance": { "use": "stock" },
         "allocation": { "use": "reservation" },
         "ledger": {
-          "model": "warehouse.movement",
+          "use": "stock-movement",
           "values": {
-            "material-item": "allocation['material-item']",
-            "warehouse": "coalesce(allocation.warehouse, record.warehouse)",
             "transaction-type": "'ReservationRelease'",
-            "quantity": "quantity",
-            "reference-type": "'StoreRequisition'",
-            "reference-id": "record.id",
-            "work-order": "record['work-order']",
             "store-requisition-line": "allocation['store-requisition-line']",
-            "material-reservation": "allocation.id",
-            "employee": "user.employee",
-            "transaction-date": "now()",
             "reason": "isEmpty(posted.reason) ? 'آزادسازی رزرو StoreRequisition #' + record['requisition-number'] : posted.reason"
           }
         },
-        "texts": {
-          "ambiguous": {
-            "fa": "برای متریال ردیف {line} در این انبار چند ردیف موجودی فعال وجود دارد (ردیف‌های {ids})؛ ابتدا آن‌ها را یکی کنید.",
-            "en": "Several active stock rows fit the material of line {line} in this warehouse (rows {ids}); merge them first."
-          }
+        "texts": { "ambiguous": { "use": "ambiguous-lot" } }
+      },
+      "ambiguous-lot": {
+        "fa": "برای متریال ردیف {line} در این انبار چند ردیف موجودی فعال وجود دارد (ردیف‌های {ids})؛ ابتدا آن‌ها را یکی کنید.",
+        "en": "Several active stock rows fit the material of line {line} in this warehouse (rows {ids}); merge them first."
+      },
+      "stock-movement": {
+        "model": "warehouse.movement",
+        "values": {
+          "material-item": "allocation['material-item']",
+          "warehouse": "coalesce(allocation.warehouse, record.warehouse)",
+          "quantity": "quantity",
+          "reference-type": "'StoreRequisition'",
+          "reference-id": "record.id",
+          "work-order": "record['work-order']",
+          "material-reservation": "allocation.id",
+          "employee": "user.employee",
+          "transaction-date": "now()"
         }
       }
     },
@@ -199,10 +203,7 @@
             },
             "texts": {
               "short": { "fa": "موجودی قابل‌رزرو کافی نیست برای ردیف {line}.", "en": "There is not enough stock to reserve for line {line}." },
-              "ambiguous": {
-                "fa": "برای متریال ردیف {line} در این انبار چند ردیف موجودی فعال وجود دارد (ردیف‌های {ids})؛ ابتدا آن‌ها را یکی کنید.",
-                "en": "Several active stock rows fit the material of line {line} in this warehouse (rows {ids}); merge them first."
-              }
+              "ambiguous": { "use": "ambiguous-lot" }
             }
           },
           { "use": "log" }
@@ -231,27 +232,15 @@
             "only": "param:line",
             "amount": "param:quantity",
             "ledger": {
-              "model": "warehouse.movement",
+              "use": "stock-movement",
               "values": {
-                "material-item": "allocation['material-item']",
-                "warehouse": "coalesce(allocation.warehouse, record.warehouse)",
                 "transaction-type": "'Issue'",
-                "quantity": "quantity",
-                "reference-type": "'StoreRequisition'",
-                "reference-id": "record.id",
-                "work-order": "record['work-order']",
                 "store-requisition-line": "line.id",
-                "material-reservation": "allocation.id",
-                "employee": "user.employee",
-                "transaction-date": "now()",
                 "reason": "isEmpty(posted.reason) ? 'تحویل برای StoreRequisition #' + record['requisition-number'] : posted.reason"
               }
             },
             "texts": {
-              "ambiguous": {
-                "fa": "برای متریال ردیف {line} در این انبار چند ردیف موجودی فعال وجود دارد (ردیف‌های {ids})؛ ابتدا آن‌ها را یکی کنید.",
-                "en": "Several active stock rows fit the material of line {line} in this warehouse (rows {ids}); merge them first."
-              },
+              "ambiguous": { "use": "ambiguous-lot" },
               "noBalance": { "fa": "ردیف موجودی متریال ردیف {line} یافت نشد.", "en": "The stock row of the material of line {line} was not found." },
               "insufficient": {
                 "fa": "موجودی/رزرو متریال ردیف {line} برای تحویل کافی نیست.",

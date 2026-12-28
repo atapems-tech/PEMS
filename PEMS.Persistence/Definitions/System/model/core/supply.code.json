@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "کد تأمین", "en": "Procurement code" },
   "payload": {
-    "model": { "module": "supply", "slug": "code", "titleField": "title", "legacy": { "recordType": "supply-code" } },
+    "model": { "module": "supply", "slug": "code", "titleField": "title", "legacy": true },
     "menu": { "in": "sourcing", "order": 19 },
     "fields": [
       { "slug": "list-key", "title": { "fa": "فهرست", "en": "List" }, "maxLength": 40, "required": true },
@@ -37,7 +37,6 @@
     },
     "form": {
       "supply-code": {
-        "description": { "en": "New procurement code / Edit procurement code (one form, create and edit modes)", "fa": "کد تأمین جدید / ویرایش کد تأمین (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "کد تأمین جدید", "en": "New procurement code" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش کد تأمین", "en": "Edit procurement code" }, "warnOnLeave": true },

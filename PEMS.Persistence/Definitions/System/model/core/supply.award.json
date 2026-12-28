@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "تصمیم انتخاب برنده", "en": "Award decision" },
   "payload": {
-    "model": { "module": "supply", "slug": "award", "titleField": "code", "workflow": "approval", "legacy": { "recordType": "supply-award" } },
+    "model": { "module": "supply", "slug": "award", "titleField": "code", "workflow": "approval", "legacy": true },
     "menu": { "in": "sourcing", "order": 5 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "AW-{jyyyy}-{seq:4}" },
@@ -55,10 +55,6 @@
     },
     "form": {
       "supply-award": {
-        "description": {
-          "en": "New award decision / Edit award decision (one form, create and edit modes)",
-          "fa": "تصمیم انتخاب برنده جدید / ویرایش تصمیم انتخاب برنده (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "تصمیم انتخاب برنده جدید", "en": "New award decision" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش تصمیم انتخاب برنده", "en": "Edit award decision" }, "warnOnLeave": true, "fields": { "signed-letter": null } },

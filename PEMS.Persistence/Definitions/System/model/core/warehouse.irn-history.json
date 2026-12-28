@@ -43,13 +43,10 @@
         "width": 130,
         "args": { "id": "irnHistory" },
         "rows": {
+          "use": "warehouse.history-rows",
           "title": { "fa": "تاریخچه‌ی وضعیت رسید ورودی", "en": "Incoming receipt status history" },
           "permission": "IRN.View",
-          "fields": ["id", "changed-date", "from-status", "to-status", "reason", { "name": "changed-by", "hidden": true }],
-          "where": { "irn": "param:id" },
-          "sort": ["-changed-date"],
-          "lookups": [{ "name": "by", "field": "changed-by", "label": "{first-name} {last-name}" }],
-          "as": { "date": "changed-date", "from": "from-status", "to": "to-status" }
+          "where": { "irn": "param:id" }
         }
       }
     }

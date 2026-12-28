@@ -43,7 +43,7 @@
           { "key": "unitCost", "header": { "en": "Unit Cost", "fa": "هزینه‌ی واحد" } },
           { "key": "totalCost", "width": 110, "header": { "en": "Total Cost", "fa": "هزینه‌ی کل" } },
           { "key": "returned", "width": 120, "type": "number", "header": { "en": "Returned Quantity", "fa": "مقدار برگشتی" } },
-          { "key": "usageDate", "width": 120, "type": "date", "header": { "en": "Usage Date", "fa": "تاریخ مصرف" } }
+          { "key": "usageDate", "width": 120, "type": "date" }
         ],
         "width": 100,
         "buttons": [
@@ -165,8 +165,9 @@
             {
               "as": "usage",
               "handler": "record.create",
-              "parameters": { "gate": "create", "map": ["workOrderId", "materialItemId", "quantity", "unitCost", { "total": "total-cost", "at": "usage-date" }] },
-              "values": { "total": "step:v.total", "at": "step:v.at" }
+              "gate": "create",
+              "map": ["*", { "total": "total-cost", "at": "usage-date" }],
+              "values": { "step:v": ["total", "at"] }
             },
             {
               "handler": "phase.record",
@@ -179,7 +180,7 @@
           ]
         },
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
+          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
           {
             "name": "correctionReason",
             "label": { "en": "Correction reason (required after execution)", "fa": "دلیل اصلاح (پس از شروع اجرا الزامی است)" },
@@ -210,7 +211,7 @@
               "recordType": "work.work-order",
               "part": "SpareParts",
               "action": "Edit",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:maintenanceSpareUsageId", "reason": "field:reason" }
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:maintenanceSpareUsageId" }
             },
             {
               "as": "v",
@@ -300,12 +301,12 @@
               "part": "SpareParts",
               "action": "Edit",
               "audit": "ReturnQuantity={returnQuantity}",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:maintenanceSpareUsageId", "reason": "field:reason" }
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:maintenanceSpareUsageId" }
             }
           ]
         },
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
+          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
           { "name": "maintenanceSpareUsageId", "kind": "number", "label": { "en": "Usage id", "fa": "شناسه مصرف" }, "required": true },
           { "name": "returnQuantity", "kind": "number", "label": { "en": "Quantity", "fa": "تعداد" }, "required": true, "step": "0.01" },
           { "name": "reason", "label": { "en": "Correction reason", "fa": "دلیل اصلاح" }, "required": true, "maxLength": 500 }

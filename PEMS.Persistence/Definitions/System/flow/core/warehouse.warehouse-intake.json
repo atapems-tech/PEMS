@@ -5,11 +5,7 @@
   "version": 1,
   "title": { "fa": "دریافت انبار مواد دستور کار", "en": "Warehouse intake of work-order materials" },
   "payload": {
-    "flow": {
-      "slug": "warehouse-intake",
-      "of": "work.work-order",
-      "origin": { "kind": "workflow", "key": "warehouse.warehouse-intake", "props": ["slug", "of", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "warehouse-intake", "of": "work.work-order" },
     "statuses": [
       { "slug": "warehouseintake", "title": { "fa": "تأمین از انبار", "en": "WarehouseIntake" }, "initial": true },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
@@ -38,7 +34,7 @@
       "module": "WarehouseIntake",
       "context": "WarehouseIntake",
       "objectTypes": ["WorkOrderMaterialIntake"],
-      "stages": { "warehouseintake": "warehouseintake" },
+      "stages": ["warehouseintake"],
       "completed": "completed",
       "returned": "warehouseintake",
       "cancelled": "cancelled"

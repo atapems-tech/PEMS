@@ -36,8 +36,8 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A crew with the code \"{code}\" already exists.", "fa": "Crew با کد «{code}» قبلاً وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Crew.View" }, { "permission": "Crew.Create" }, { "permission": "Crew.Edit" }] }
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Crew.View" }, { "permission": "Crew.Create" }, { "permission": "Crew.Edit" }] },
+      "derived": "none"
     },
     "list": {
       "crew-list": {
@@ -125,12 +125,7 @@
             {
               "as": "crew",
               "handler": "record.create",
-              "writes": ["code", "name", "work-order"],
-              "parameters": {
-                "deny": [
-                  { "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام Crew الزامی هستند." } }
-                ]
-              }
+              "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام Crew الزامی هستند." } }]
             },
             {
               "handler": "phase.record",
@@ -165,7 +160,7 @@
     "views": {
       "crews": {
         "title": { "en": "Crews", "fa": "گروه‌های کاری" },
-        "description": { "en": "Crews and their active members (page definition)", "fa": "گروه‌های کاری و اعضای فعال (تعریف صفحه)" },
+        "description": { "en": "Crews and their active members", "fa": "گروه‌های کاری و اعضای فعال" },
         "permission": "Crew.View",
         "layout": "detail-page",
         "parts": {

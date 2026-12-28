@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "نیاز سالانه‌ی واحد", "en": "Unit annual demand" },
   "payload": {
-    "model": { "module": "supply", "slug": "demand-line", "titleField": "item", "legacy": { "recordType": "supply-demand-line" } },
+    "model": { "module": "supply", "slug": "demand-line", "titleField": "item", "legacy": true },
     "menu": { "in": "sourcing", "order": 15 },
     "fields": [
       { "slug": "plan", "type": "lookup", "title": { "fa": "برنامه", "en": "Plan" }, "target": "supply.annual-plan", "required": true },
@@ -58,8 +58,8 @@
           { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } },
           "item",
           "quantity",
-          { "key": "unitOfMeasure", "header": { "fa": "واحد سنجش", "en": "Unit of measure" } },
-          { "key": "needDate", "header": { "fa": "تاریخ نیاز", "en": "Need date" }, "type": "date" },
+          { "key": "unitOfMeasure" },
+          { "key": "needDate", "type": "date" },
           { "key": "estimatedValue", "type": "number" },
           "priority",
           { "key": "packageIdName", "header": { "fa": "بسته‌ی برنامه", "en": "Plan package" } }
@@ -70,10 +70,6 @@
     },
     "form": {
       "supply-demand-line": {
-        "description": {
-          "en": "New unit annual demand / Edit unit annual demand (one form, create and edit modes)",
-          "fa": "نیاز سالانه‌ی واحد جدید / ویرایش نیاز سالانه‌ی واحد (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "نیاز سالانه‌ی واحد جدید", "en": "New unit annual demand" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش نیاز سالانه‌ی واحد", "en": "Edit unit annual demand" }, "warnOnLeave": true },

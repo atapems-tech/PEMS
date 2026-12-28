@@ -292,14 +292,7 @@
           "permission": "Inspection.Create",
           "success": { "fa": "NCR ثبت شد.", "en": "The NCR was raised." },
           "redirect": "/p/qc-ncr-details?id={new.id}",
-          "steps": [
-            {
-              "as": "new",
-              "handler": "record.create",
-              "id": "literal:",
-              "parameters": { "map": ["ncrNumber", "projectId", "description", "severity", "equipmentId", { "qcDisciplineId": "discipline", "itpLineItemId": "itp-line" }] }
-            }
-          ]
+          "steps": [{ "as": "new", "handler": "record.create", "id": "literal:", "map": ["*", { "qcDisciplineId": "discipline", "itpLineItemId": "itp-line" }] }]
         },
         "fields": [
           { "field": "ncr-number" },
@@ -327,17 +320,8 @@
         "save": {
           "permission": "Inspection.Create|Inspection.Approve",
           "success": { "fa": "تصمیم ثبت شد.", "en": "The decision was recorded." },
-          "redirect": "/p/qc-ncr-details?id={id}",
-          "steps": [
-            {
-              "as": "approved",
-              "handler": "workflow.transition",
-              "when": "values.decision == 'Approve'",
-              "values": { "transition": "literal:approve", "comment": "field:comment" }
-            }
-          ]
+          "steps": [{ "as": "approved", "handler": "workflow.transition", "when": "values.decision == 'Approve'", "values": { "transition": "literal:approve" } }]
         },
-        "columns": 1,
         "fields": [
           { "use": "quality.record-id" },
           {
@@ -355,28 +339,20 @@
         "permission": "Inspection.Create|Inspection.Approve",
         "warnOnLeave": true,
         "step": "close",
-        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "NCR بسته شد.", "en": "NCR closed." }, "redirect": "/p/qc-ncr-details?id={id}" },
-        "fields": [{ "use": "quality.record-id" }],
-        "columns": 1
+        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "NCR بسته شد.", "en": "NCR closed." } },
+        "fields": [{ "use": "quality.record-id" }]
       },
       "qc-ncr-disposition": {
         "title": { "en": "Record the NCR disposition", "fa": "ثبت Disposition" },
+        "submitLabel": null,
         "permission": "Inspection.Create",
         "warnOnLeave": true,
         "step": ["disposition", "disposition-critical"],
         "save": {
           "permission": "Inspection.Create",
           "success": { "fa": "تعیین تکلیف ثبت شد؛ NCR بحرانی در انتظار تایید مدیر QA است.", "en": "Disposition recorded; a critical NCR waits for the QA manager approval." },
-          "redirect": "/p/qc-ncr-details?id={id}",
-          "steps": [
-            {
-              "as": "texts",
-              "handler": "record.update",
-              "parameters": { "required": ["disposition"], "map": ["disposition", "rootCause", "correctiveAction", "preventiveAction"] }
-            }
-          ]
+          "steps": [{ "as": "texts", "handler": "record.update", "required": ["disposition"] }]
         },
-        "columns": 1,
         "fields": [
           { "use": "quality.record-id" },
           { "field": "disposition", "required": true },
@@ -408,14 +384,14 @@
                 { "key": "closedDate", "label": { "en": "Closed", "fa": "بسته‌شدن" }, "type": "date" },
                 { "key": "description" },
                 "disposition",
-                { "key": "rootCause", "label": { "en": "Root cause", "fa": "علت ریشه‌ای" }, "wide": true },
-                { "key": "correctiveAction", "wide": true },
-                { "key": "preventiveAction", "label": { "en": "Preventive action", "fa": "اقدام پیشگیرانه" }, "wide": true }
+                { "key": "rootCause" },
+                { "key": "correctiveAction" },
+                { "key": "preventiveAction" }
               ]
             },
             {
               "id": "actions",
-              "bindings": { "record": { "source": "/d/qc-ncr-head", "idField": "id", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/qc-ncr-head" } },
               "blocks": [
                 {
                   "href": "/f/qc-ncr-disposition?id={{params.id}}",

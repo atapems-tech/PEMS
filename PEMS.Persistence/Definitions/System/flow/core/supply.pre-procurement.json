@@ -5,11 +5,7 @@
   "version": 1,
   "title": { "fa": "بازبینی پیش از خرید", "en": "Pre-procurement review" },
   "payload": {
-    "flow": {
-      "slug": "pre-procurement",
-      "of": "supply.demand",
-      "origin": { "kind": "workflow", "key": "supply.pre-procurement", "props": ["slug", "of", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "pre-procurement", "of": "supply.demand" },
     "statuses": [
       { "slug": "buyerreview", "title": { "fa": "بررسی کارشناس خرید", "en": "BuyerReview" }, "initial": true },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
@@ -38,7 +34,7 @@
       "module": "PreProcurement",
       "context": "PreProcurement",
       "objectTypes": ["ProcurementDemand"],
-      "stages": { "buyerreview": "buyerreview" },
+      "stages": ["buyerreview"],
       "completed": "completed",
       "returned": "buyerreview",
       "cancelled": "cancelled"

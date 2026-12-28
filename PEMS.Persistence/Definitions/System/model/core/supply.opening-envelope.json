@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "پیشنهاد بازگشایی‌شده", "en": "Opened offer" },
   "payload": {
-    "model": { "module": "supply", "slug": "opening-envelope", "titleField": "note", "legacy": { "recordType": "supply-opening-envelope" } },
+    "model": { "module": "supply", "slug": "opening-envelope", "titleField": "note", "legacy": true },
     "menu": { "in": "sourcing", "order": 4 },
     "fields": [
       { "slug": "minutes", "type": "lookup", "title": { "fa": "صورتجلسه‌ی بازگشایی", "en": "Opening minutes" }, "target": "supply.opening-minutes", "required": true },
@@ -51,9 +51,9 @@
         "settings": { "pageSize": 25, "height": 360 },
         "columns": [
           { "key": "vendorId", "header": { "fa": "پیشنهاددهنده", "en": "Bidder" }, "type": "number" },
-          { "key": "receivedDate", "header": { "fa": "تاریخ دریافت", "en": "Received" }, "type": "date" },
-          { "key": "sealIntact", "header": { "fa": "پاکت سالم و لاک‌شده", "en": "Seal intact" }, "type": "bool" },
-          { "key": "offerAmount", "header": { "fa": "مبلغ پیشنهاد", "en": "Offer amount" }, "type": "number" },
+          { "key": "receivedDate", "type": "date" },
+          { "key": "sealIntact", "type": "bool" },
+          { "key": "offerAmount", "type": "number" },
           { "key": "guaranteeIdName", "header": { "fa": "ضمانت‌نامه‌ی شرکت در مناقصه", "en": "Bid guarantee" } },
           "note"
         ],
@@ -63,10 +63,6 @@
     },
     "form": {
       "supply-opening-envelope": {
-        "description": {
-          "en": "New opened offer / Edit opened offer (one form, create and edit modes)",
-          "fa": "پیشنهاد بازگشایی‌شده جدید / ویرایش پیشنهاد بازگشایی‌شده (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "پیشنهاد بازگشایی‌شده جدید", "en": "New opened offer" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش پیشنهاد بازگشایی‌شده", "en": "Edit opened offer" }, "warnOnLeave": true },

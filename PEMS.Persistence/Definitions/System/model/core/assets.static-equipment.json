@@ -85,7 +85,7 @@
           "handler": "record.save",
           "key": ["mechanical-equipment"],
           "onExisting": "update",
-          "map": ["mechanicalEquipmentId", "equipmentType", "volume", "designPressure", "designTemperature", "material", "orientation", "codeStandard", "description"]
+          "map": ["*", "mechanicalEquipmentId"]
         },
         "fields": [
           { "name": "mechanicalEquipmentId", "kind": "number", "label": { "en": "Mechanical equipment id", "fa": "شناسه تجهیز مکانیکی" } },

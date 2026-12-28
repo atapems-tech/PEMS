@@ -1,15 +1,15 @@
 {
   "kind": "screen",
-  "key": "core.maintenance-master-data",
+  "key": "maintenance.master-data",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Maintenance Master Data", "fa": "داده‌های پایه‌ی نگهداری" },
   "description": {
-    "en": "Groups, skills, qualifications, certifications, types, classes, standards, activities, failure modes, templates, evaluation profiles and priority mappings (page definition)",
-    "fa": "گروه‌ها، مهارت‌ها، صلاحیت‌ها، گواهینامه‌ها، انواع، کلاس‌ها، استانداردها، فعالیت‌ها، حالت‌های خرابی، قالب‌ها، پروفایل‌های ارزیابی و نگاشت اولویت (تعریف صفحه)"
+    "en": "Groups, skills, qualifications, certifications, types, classes, standards, activities, failure modes, templates, evaluation profiles and priority mappings",
+    "fa": "گروه‌ها، مهارت‌ها، صلاحیت‌ها، گواهینامه‌ها، انواع، کلاس‌ها، استانداردها، فعالیت‌ها، حالت‌های خرابی، قالب‌ها، پروفایل‌های ارزیابی و نگاشت اولویت"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "maintenance-master-data" },
+    "screen": { "module": "maintenance", "slug": "master-data" },
     "menu": { "in": "sec.cmms", "order": 120, "key": "cmms.masterdata", "title": { "en": "Maintenance Master Data", "fa": "داده‌های پایه نگهداری" }, "icon": "bi-collection" },
     "pages": {
       "maintenance-master-data": {
@@ -163,17 +163,23 @@
           ]
         },
         "layout": "detail-page",
-        "permission": "MaintenanceMasterData.View"
-      }
-    },
-    "sources": {
-      "mmd-disciplines-choices": { "title": { "en": "Disciplines", "fa": "رشته‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "organization.discipline", "label": "name" },
-      "mmd-groups-choices": {
-        "title": { "en": "Groups", "fa": "گروه‌های تعمیراتی" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "organization.maintenance-group",
-        "label": "name"
+        "permission": "MaintenanceMasterData.View",
+        "reads": {
+          "mmd-disciplines-choices": {
+            "title": { "en": "Disciplines", "fa": "رشته‌ها" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "organization.discipline",
+            "label": "name"
+          },
+          "mmd-groups-choices": {
+            "title": { "en": "Groups", "fa": "گروه‌های تعمیراتی" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "organization.maintenance-group",
+            "label": "name"
+          }
+        }
       }
     }
   }

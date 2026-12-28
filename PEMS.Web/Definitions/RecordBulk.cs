@@ -49,13 +49,18 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
             if (parameters[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + name, errors);
     }
 
-    /// <summary>The selected ids of a posted text ("3, 7,12"): whole numbers above 0, each once, in their order; null when a part is no id.</summary>
-    public static IReadOnlyList<int>? Ids(string? text)
+    private static bool IsMixed(string id) => id.Length <= 64 && id.All(c => char.IsAsciiLetterOrDigit(c) || c == '-')
+        && id.Any(char.IsAsciiDigit) && id.Any(char.IsAsciiLetter);
+
+    /// <summary>The selected ids of a posted text ("3, 7,12-mr"), each once, in their order: whole numbers above 0, or words of a number and letters for rows
+    /// of several tables; null when a part is no id.</summary>
+    public static IReadOnlyList<string>? Ids(string? text)
     {
-        var ids = new List<int>();
+        var ids = new List<string>();
         foreach (var part in (text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            if (RecordLookups.Id(part) is not { } id || id <= 0) return null;
+            var id = RecordLookups.Id(part) is { } number and > 0 ? number.ToString(CultureInfo.InvariantCulture) : IsMixed(part) ? part : null;
+            if (id is null) return null;
             if (!ids.Contains(id)) ids.Add(id);
         }
         return ids;
@@ -95,7 +100,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
                 ?? EngineText("record.actionNotKnown"));
 
         var passed = Passed(p, invocation);
-        var failed = new List<int>();
+        var failed = new List<string>();
         var reasons = new List<TranslatableText?>();
         var done = 0;
         foreach (var id in ids)
@@ -123,7 +128,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
             if (refused is not null) return refused;
             foreach (var (id, name) in RecordBulkSource.Rows(p, rows))
             {
-                var (ok, reason) = await RunOneAsync(actionKey, Inner(invocation, passed, id), ct);
+                var (ok, reason) = await RunOneAsync(actionKey, Inner(invocation, passed, id.ToString(CultureInfo.InvariantCulture)), ct);
                 if (ok) { done++; continue; }
                 failed.Add(name);
                 reasons.Add(reason);
@@ -147,9 +152,9 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         return passed;
     }
 
-    private static ActionInvocation Inner(ActionInvocation invocation, Dictionary<string, string?> passed, int id)
+    private static ActionInvocation Inner(ActionInvocation invocation, Dictionary<string, string?> passed, string id)
         => invocation with { Parameters = null,
-            Values = new Dictionary<string, string?>(passed, StringComparer.Ordinal) { ["id"] = id.ToString(CultureInfo.InvariantCulture) } };
+            Values = new Dictionary<string, string?>(passed, StringComparer.Ordinal) { ["id"] = id } };
 
     private static ActionOutcome Answer(JsonObject p, int done, IReadOnlyList<string> labels, string? choice, IReadOnlyList<TranslatableText?> reasons)
         => ActionOutcome.Done(Result(p, done, labels, choice, reasons), null, new Dictionary<string, string?>(StringComparer.Ordinal)
@@ -171,10 +176,11 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
     }
 
     /// <summary>What the failed rows are called: the label field of each (read under the reader's rights and row access), else its id.</summary>
-    private async Task<IReadOnlyList<string>> LabelsAsync(JsonObject? label, IReadOnlyList<int> failed, ActionInvocation invocation, CancellationToken ct)
+    private async Task<IReadOnlyList<string>> LabelsAsync(JsonObject? label, IReadOnlyList<string> failed, ActionInvocation invocation, CancellationToken ct)
     {
-        var names = failed.ToDictionary(id => id, id => id.ToString(CultureInfo.InvariantCulture));
-        if (label is not null && failed.Count > 0 && run is null)
+        var names = failed.ToDictionary(id => id);
+        var ids = failed.Where(id => id.All(char.IsAsciiDigit)).ToList();
+        if (label is not null && ids.Count > 0 && run is null)
         {
             using var scope = scopes.CreateScope();
             var services = scope.ServiceProvider;
@@ -186,11 +192,11 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
                 var parameters = new List<object?>();
                 var filter = new RecordFilter(type, parameters);
                 RecordRowAccess.Apply(filter, type, invocation.Roles, invocation.UserName);
-                filter.Add($"{RecordSql.Column(type, "id")} IN ({string.Join(", ", failed.Select(i => i.ToString(CultureInfo.InvariantCulture)))})");
+                filter.Add($"{RecordSql.Column(type, "id")} IN ({string.Join(", ", ids)})");
                 foreach (var row in await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
                     $"SELECT {RecordSql.Column(type, "id")}, {RecordSql.Column(type, field.Name)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters,
                     ["id", "label"], ct))
-                    if (RecordLookups.Id(row["id"]) is { } id && EntityJson.Show(RecordValues.Shown(row["label"])) is { Length: > 0 } text) names[id] = text;
+                    if (RecordLookups.Id(row["id"]) is { } id && EntityJson.Show(RecordValues.Shown(row["label"])) is { Length: > 0 } text) names[id.ToString(CultureInfo.InvariantCulture)] = text;
             }
         }
         return failed.Select(id => names[id]).ToList();

@@ -33,7 +33,6 @@
     "list": {
       "storage-locations": {
         "title": { "en": "Storage locations", "fa": "محل‌های نگهداری" },
-        "description": { "en": "Storage locations list (page definition)", "fa": "فهرست محل‌های نگهداری (تعریف صفحه)" },
         "columns": [{ "key": "code", "width": 140 }, { "key": "name", "width": 240 }, "warehouse", "parent", { "key": "isActive", "width": 100 }],
         "width": 180,
         "buttons": ["edit", "toggle"],
@@ -42,7 +41,6 @@
         "args": { "idField": "storageLocationId" },
         "rows": {
           "title": { "en": "Storage locations rows", "fa": "ردیف‌های محل‌های نگهداری" },
-          "description": { "en": "The rows of the storage locations grid", "fa": "ردیف‌های جدول محل‌های نگهداری" },
           "fields": ["code", "name", "isActive", "warehouseId", "parentLocationId"],
           "search": ["code", "name"],
           "lookups": { "warehouseText": "warehouse.name", "parent": "parent-location.name" },
@@ -62,10 +60,6 @@
     "form": {
       "storage-locations": {
         "name": { "en": "Create storage location", "fa": "ایجاد محل نگهداری" },
-        "description": {
-          "en": "Create storage location / Edit storage location (one form, create and edit modes)",
-          "fa": "ایجاد محل نگهداری / ویرایش محل نگهداری (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "warnOnLeave": true,
         "create": {
           "openIn": "dialog",
@@ -76,9 +70,7 @@
             "success": { "en": "Storage location created.", "fa": "محل نگهداری ایجاد شد." },
             "redirect": "/p/storage-locations",
             "handler": "record.create",
-            "gate": "create",
-            "map": ["code", "name", "warehouseId", "parentLocationId"],
-            "required": ["code", "name", "warehouse"]
+            "gate": "create"
           }
         },
         "edit": {
@@ -89,7 +81,7 @@
             "success": { "en": "Storage location saved.", "fa": "محل نگهداری ذخیره شد." },
             "redirect": "/p/storage-locations",
             "handler": "record.update",
-            "parameters": { "permission": "InventoryMasterData.Edit", "map": ["name", "parentLocationId"], "required": ["name"] }
+            "parameters": { "permission": "InventoryMasterData.Edit", "required": ["name"] }
           }
         },
         "reads": {

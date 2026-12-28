@@ -158,7 +158,7 @@
         "warnOnLeave": true,
         "columns": 1,
         "fields": [
-          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "optionsFrom": null },
+          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number" },
           { "use": "bid" },
           {
             "name": "evaluationType",
@@ -177,7 +177,7 @@
         "warnOnLeave": true,
         "columns": 1,
         "fields": [
-          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "optionsFrom": null },
+          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number" },
           { "use": "bid" },
           { "field": "negotiated-value", "label": { "en": "New value", "fa": "مبلغ جدید" }, "required": true },
           { "name": "justification", "maxLength": 1000 }
@@ -209,8 +209,7 @@
                   "name": "confirmed",
                   "recordType": "core.tender-invited-vendor",
                   "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey", "qualification-confirmed": true }
-                },
-                { "name": "bids", "recordType": "core.bid", "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey" } }
+                }
               ],
               "values": { "tenderKey": "field:tenderId", "vendorKey": "field:vendorId" }
             },
@@ -229,30 +228,16 @@
                     "fa": "فروشنده در لحظه‌ی دعوت واجد صلاحیت تایید نشده بود - نمی‌تواند پیشنهاد ثبت کند.",
                     "en": "The vendor was not confirmed as qualified when invited and cannot submit a bid."
                   }
-                },
-                {
-                  "when": "values.bids != '0'",
-                  "message": { "fa": "این فروشنده قبلاً برای این مناقصه پیشنهاد ثبت کرده است.", "en": "This vendor has already submitted a bid for this tender." }
                 }
               ],
               "compute": { "checked": "'yes'" },
-              "values": {
-                "status": "step:tender.tender-status",
-                "requires": "step:tender.requires-vendor-qualification",
-                "invited": "step:m.invited",
-                "confirmed": "step:m.confirmed",
-                "bids": "step:m.bids"
-              }
+              "values": { "step:m": ["invited", "confirmed"], "status": "step:tender.tender-status", "requires": "step:tender.requires-vendor-qualification" }
             },
-            {
-              "as": "bid",
-              "handler": "record.create",
-              "parameters": { "gate": "edit", "map": ["tenderId", "vendorId", "originalValue", "currency", "technicalSubmissionReference", "commercialSubmissionReference"] }
-            }
+            { "as": "bid", "handler": "record.create", "gate": "edit" }
           ]
         },
         "fields": [
-          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "optionsFrom": null },
+          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number" },
           { "field": "vendor", "optionsFrom": "tender-invited-vendor-options" },
           { "field": "original-value", "label": { "en": "Value", "fa": "مبلغ" }, "required": true },
           "currency",

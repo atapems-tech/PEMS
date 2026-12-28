@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "تأمین‌کننده‌ی مسدود", "en": "Blocked supplier" },
   "payload": {
-    "model": { "module": "supply", "slug": "blocked-supplier", "titleField": "code", "workflow": "approval", "legacy": { "recordType": "supply-blocked-supplier" } },
+    "model": { "module": "supply", "slug": "blocked-supplier", "titleField": "code", "workflow": "approval", "legacy": true },
     "menu": { "in": "sourcing", "order": 10 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "BL-{jyyyy}-{seq:4}" },
@@ -39,10 +39,6 @@
     },
     "form": {
       "supply-blocked-supplier": {
-        "description": {
-          "en": "New blocked supplier / Edit blocked supplier (one form, create and edit modes)",
-          "fa": "تأمین‌کننده‌ی مسدود جدید / ویرایش تأمین‌کننده‌ی مسدود (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "تأمین‌کننده‌ی مسدود جدید", "en": "New blocked supplier" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش تأمین‌کننده‌ی مسدود", "en": "Edit blocked supplier" }, "warnOnLeave": true, "fields": { "evidence": null } },

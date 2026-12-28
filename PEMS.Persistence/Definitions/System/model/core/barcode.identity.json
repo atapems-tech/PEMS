@@ -44,6 +44,10 @@
           { "type": "text", "text": "{{code}}", "size": 9, "align": "center", "fontFamily": "Consolas", "paddingTop": 4 },
           { "type": "text", "text": "{{metaLine}}", "size": 7.5, "color": "#757575", "paddingTop": 4, "showWhen": "metaLine" }
         ]
+      },
+      "still-in-use": {
+        "when": "values.status in ['Revoked', 'Replaced']",
+        "message": { "en": "This barcode was already revoked or replaced.", "fa": "این بارکد از قبل باطل یا جایگزین شده است." }
       }
     },
     "menu": { "in": "sec.cmms", "order": 240, "key": "cmms.barcode", "icon": "bi-upc-scan", "page": "barcodes" },
@@ -143,7 +147,7 @@
     },
     "list": {
       "barcodes": {
-        "description": { "en": "Recent barcodes, scan and verify, bulk generation (page definition)", "fa": "بارکدهای اخیر، اسکن و تطبیق، ساخت گروهی (تعریف صفحه)" },
+        "description": { "en": "Recent barcodes, scan and verify, bulk generation", "fa": "بارکدهای اخیر، اسکن و تطبیق، ساخت گروهی" },
         "layout": "detail-page",
         "permission": "Barcode.View",
         "columns": [
@@ -188,8 +192,8 @@
       "barcode-bulk": {
         "title": { "en": "Bulk generate equipment barcodes", "fa": "ساخت گروهی بارکد تجهیزات" },
         "description": {
-          "en": "Filter the equipment (a filter is needed), then generate and download the label sheet (page definition)",
-          "fa": "تجهیزات را فیلتر کنید (فیلتر لازم است)، سپس بسازید و برگه‌ی برچسب را بگیرید (تعریف صفحه)"
+          "en": "Filter the equipment (a filter is needed), then generate and download the label sheet",
+          "fa": "تجهیزات را فیلتر کنید (فیلتر لازم است)، سپس بسازید و برگه‌ی برچسب را بگیرید"
         },
         "layout": "detail-page",
         "permission": "Barcode.Approve",
@@ -321,7 +325,7 @@
               "permission": "Barcode.Delete",
               "where": { "id": "param:id", "status": "Active" },
               "set": { "status": "'Disabled'", "disabled-at": "now()", "disabled-by": "values.actor", "disable-reason": "values.reason" },
-              "values": { "actor": "context:employeeId", "reason": "field:reason" }
+              "values": { "actor": "context:employeeId" }
             }
           ]
         },
@@ -360,7 +364,9 @@
             },
             {
               "handler": "record.save",
-              "parameters": { "key": ["target-type", "target-id"], "keyWhere": { "status": "Active" }, "onExisting": "keep", "map": ["targetType", "targetId", "symbology"] },
+              "key": ["target-type", "target-id"],
+              "keyWhere": { "status": "Active" },
+              "onExisting": "keep",
               "values": { "symbology": "step:v.symbology" }
             }
           ]
@@ -480,10 +486,7 @@
               "as": "v",
               "handler": "values.compute",
               "refuse": [
-                {
-                  "when": "values.status in ['Revoked', 'Replaced']",
-                  "message": { "en": "This barcode was already revoked or replaced.", "fa": "این بارکد از قبل باطل یا جایگزین شده است." }
-                },
+                { "use": "still-in-use" },
                 { "when": "values.others != '0'", "message": { "en": "The record already has another active barcode.", "fa": "این رکورد بارکد فعال دیگری دارد." } }
               ],
               "compute": { "symbology": "isEmpty(values.symbology) ? 'Code128' : values.symbology" },
@@ -500,7 +503,7 @@
             {
               "as": "new",
               "handler": "record.create",
-              "parameters": { "map": ["targetType", "targetId", "symbology", "replaces"] },
+              "map": ["targetType", "targetId", "symbology", "replaces"],
               "values": { "targetType": "step:b.target-type", "targetId": "step:b.target-id", "symbology": "step:v.symbology", "replaces": "field:id" }
             },
             {
@@ -526,23 +529,14 @@
           "redirect": "/p/barcodes",
           "steps": [
             { "use": "read-barcode" },
-            {
-              "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "values.status in ['Revoked', 'Replaced']",
-                  "message": { "en": "This barcode was already revoked or replaced.", "fa": "این بارکد از قبل باطل یا جایگزین شده است." }
-                }
-              ],
-              "values": { "status": "step:b.status" }
-            },
+            { "handler": "values.compute", "refuse": [{ "use": "still-in-use" }], "values": { "status": "step:b.status" } },
             {
               "handler": "record.update-where",
               "id": "field:id",
               "permission": "Barcode.Delete",
               "where": { "id": "param:id" },
               "set": { "status": "'Revoked'", "revoked-at": "now()", "revoked-by": "values.actor", "revoke-reason": "values.reason" },
-              "values": { "actor": "context:employeeId", "reason": "field:reason" }
+              "values": { "actor": "context:employeeId" }
             }
           ]
         },
@@ -638,10 +632,7 @@
     "views": {
       "barcode-scan": {
         "title": { "en": "Scan a barcode", "fa": "اسکن بارکد" },
-        "description": {
-          "en": "Type or scan a code: what it points to and where to open it (page definition)",
-          "fa": "کد را بنویسید یا اسکن کنید: به چه چیزی اشاره دارد و کجا باز می‌شود (تعریف صفحه)"
-        },
+        "description": { "en": "Type or scan a code: what it points to and where to open it", "fa": "کد را بنویسید یا اسکن کنید: به چه چیزی اشاره دارد و کجا باز می‌شود" },
         "permission": "Barcode.View",
         "layout": "detail-page",
         "parts": {
@@ -668,7 +659,7 @@
       },
       "barcode-verify": {
         "title": { "en": "Verify a barcode", "fa": "تطبیق بارکد" },
-        "description": { "en": "Check a code against the record the label should be on (page definition)", "fa": "کد را با رکوردی که برچسب باید روی آن باشد تطبیق دهید (تعریف صفحه)" },
+        "description": { "en": "Check a code against the record the label should be on", "fa": "کد را با رکوردی که برچسب باید روی آن باشد تطبیق دهید" },
         "permission": "Barcode.View",
         "layout": "detail-page",
         "parts": {

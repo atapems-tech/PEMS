@@ -2,7 +2,6 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using PEMS.Application.Definitions;
 
@@ -18,7 +17,6 @@ namespace PEMS.Persistence.Definitions;
 public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, IDisposable
 {
     private static readonly string[] Languages = ["fa", "en"];
-    private static readonly Regex LanguageKey = new("^[a-z]{2}(-[A-Za-z]{2})?$", RegexOptions.Compiled);
 
     private readonly IReadOnlyDictionary<string, IDefinitionKind> _kinds;
     private readonly DefinitionLimits _limits;
@@ -223,26 +221,16 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
 
     private static string KindOf(string rel) => rel.Split('/')[0];
 
-    /// <summary>A translatable text is an object whose keys are all language codes and whose values are all strings: it must carry both product languages,
-    /// not empty. A layout map such as col { "lg": 4 } (numbers) is not a text.</summary> <summary>The properties whose object is a map of names, never a
-    /// translatable text (the same list is NOT_TEXT_SUFFIXES of tools/module-guard/guard.py).</summary>
-    private static readonly string[] NotText = ["/args", "/optionsArgs", "/options", "/map", "/match", "/values", "/compute", "/defaults", "/where", "/tones"];
-
+    /// <summary>A text carries both product languages, not empty.</summary>
     private static void CheckTexts(JsonNode? node, string pointer, Action<string, string> bad)
     {
         switch (node)
         {
             case JsonObject o:
-                // the arguments of an operation (name to source, for example { "id": "field:id" }) and the name maps of the record engine (a createFrom
-                // "map": { "id": "itemId" }, "match", "values" or its short form "compute", "defaults", a fixed "where", the "tones" of a binding) are not a
-                // translatable text even when a name looks like a language code; nor is anything inside a where (an operator object such as { "ne": "Closed"
-                // } or { "lt": "$now" }, the conditions of a "none" test)
-                if (o.Count > 0 && !NotText.Any(s => pointer.EndsWith(s, StringComparison.Ordinal)) && !pointer.Contains("/where/", StringComparison.Ordinal)
-                    && o.All(p => LanguageKey.IsMatch(p.Key) && p.Value is JsonValue jv && jv.GetValueKind() == JsonValueKind.String))
+                if (DefinitionValueTypes.IsTexts(o))
                 {
                     foreach (var lang in Languages)
-                        if (!(o[lang] is JsonValue v && v.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)v)))
-                            bad(pointer, $"The text has no \"{lang}\" translation.");
+                        if (string.IsNullOrWhiteSpace((string?)o[lang])) bad(pointer, $"The text has no \"{lang}\" translation.");
                     return;
                 }
                 foreach (var p in o) CheckTexts(p.Value, pointer + "/" + p.Key, bad);

@@ -64,7 +64,7 @@
       "gates": {
         "all-disciplines": { "roles": ["SystemAdmin", "EngineeringManager"] },
         "own-discipline": { "where": { "discipline": "$userDisciplines" } },
-        "scope": { "anyOf": ["all-disciplines", "own-discipline"], "message": { "en": "You may not do this.", "fa": "اجازه‌ی انجام این کار را ندارید." } },
+        "scope": { "anyOf": ["all-disciplines", "own-discipline"] },
         "create": { "permission": "MaintenanceMasterData.Create" },
         "edit": { "permission": "MaintenanceMasterData.Edit" }
       },
@@ -73,7 +73,6 @@
     "list": {
       "maintenance-groups": {
         "title": { "en": "Maintenance groups", "fa": "گروه‌های تعمیراتی" },
-        "description": { "en": "Maintenance groups list (page definition)", "fa": "فهرست گروه‌های تعمیراتی (تعریف صفحه)" },
         "columns": [
           { "key": "code" },
           { "key": "name", "width": 240 },
@@ -87,7 +86,6 @@
         "args": { "idField": "maintenanceGroupId" },
         "rows": {
           "title": { "en": "Maintenance groups rows", "fa": "ردیف‌های گروه‌های تعمیراتی" },
-          "description": { "en": "The rows of the maintenance groups grid", "fa": "ردیف‌های جدول گروه‌های تعمیراتی" },
           "parameters": {
             "fields": ["code", "name", "description", "isActive", "disciplineId"],
             "search": ["code", "name", "description"],
@@ -143,10 +141,6 @@
     "form": {
       "maintenance-groups": {
         "name": { "en": "Create maintenance group", "fa": "ایجاد گروه تعمیراتی" },
-        "description": {
-          "en": "Create maintenance group / Edit maintenance group (one form, create and edit modes)",
-          "fa": "ایجاد گروه تعمیراتی / ویرایش گروه تعمیراتی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "warnOnLeave": true,
         "create": {
           "title": { "en": "New maintenance group", "fa": "گروه تعمیراتی جدید" },
@@ -157,8 +151,6 @@
             "redirect": "/p/maintenance-groups",
             "handler": "record.create",
             "gate": "create",
-            "map": ["code", "name", "disciplineId", "description"],
-            "required": ["code", "name", "discipline"],
             "rules": "form"
           }
         },
@@ -170,7 +162,7 @@
             "success": { "en": "Maintenance group saved.", "fa": "گروه تعمیراتی ذخیره شد." },
             "redirect": "/p/maintenance-groups",
             "handler": "record.update",
-            "parameters": { "permission": "MaintenanceMasterData.Edit", "map": ["name", "disciplineId", "description"], "required": ["name", "discipline"], "rules": "form" }
+            "parameters": { "permission": "MaintenanceMasterData.Edit", "required": ["name", "discipline"], "rules": "form" }
           }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
@@ -190,8 +182,6 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": ["code", "name", "disciplineId", "description"],
-          "required": ["code", "name", "discipline"],
           "rules": "mmd"
         },
         "columns": 1,
@@ -210,8 +200,8 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": ["code", "name", "disciplineId", "description", { "parentMaintenanceGroupId": "parent-group" }],
-          "required": ["discipline", "parent-group"],
+          "map": ["*", { "parentMaintenanceGroupId": "parent-group" }],
+          "required": ["parent-group"],
           "deny": [
             {
               "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",

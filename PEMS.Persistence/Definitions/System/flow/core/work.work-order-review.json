@@ -5,11 +5,7 @@
   "version": 1,
   "title": { "fa": "بازبینی چند-دیسیپلینه WorkOrder", "en": "Work order multi-discipline review" },
   "payload": {
-    "flow": {
-      "slug": "work-order-review",
-      "of": "work.work-order",
-      "origin": { "kind": "workflow", "key": "work.work-order-review", "props": ["slug", "of", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "work-order-review", "of": "work.work-order" },
     "statuses": [
       {
         "slug": "discipline-review",
@@ -31,7 +27,7 @@
       "module": "WorkOrder",
       "context": "MultiDisciplineReview",
       "objectTypes": ["WorkOrderMultiDisciplineReview", "WorkOrder"],
-      "stages": { "discipline-review": "discipline-review" },
+      "stages": ["discipline-review"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "discipline-review",

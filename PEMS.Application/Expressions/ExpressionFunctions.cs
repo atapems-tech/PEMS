@@ -65,8 +65,9 @@ public static partial class ExpressionCompiler
         public static readonly Dictionary<string, Function> All = new(StringComparer.Ordinal)
         {
             // the evaluator answers these two itself: they work out only the arguments they need
-            ["if"] = new(3, 3, a => a[0]), ["coalesce"] = new(1, Any, a => a[0]),
-            ["pick"] = new(3, Any, a => a[0]),   // the parser reads it as ifs: pick(value, 'a', x, 'b', y, else)
+            ["if"] = new(3, Any, a => a[0]), ["coalesce"] = new(1, Any, a => a[0]),
+            // the parser reads these as ifs, and if(a, x, b, y, else) too: pick(value, 'a', x, 'b', y, else), given(a, b, else)
+            ["pick"] = new(3, Any, a => a[0]), ["given"] = new(2, Any, a => a[0]),
 
             ["isEmpty"] = new(1, 1, a => a[0] is null || a[0] is string s && string.IsNullOrWhiteSpace(s) || a[0] is IList { Count: 0 }),
             ["len"] = new(1, 1, a => a[0] switch { null => 0d, string s => (double)s.Length, IList l => (double)l.Count,

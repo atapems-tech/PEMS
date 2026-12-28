@@ -104,7 +104,7 @@
     "list": {
       "material-items": {
         "title": { "en": "Material Master", "fa": "اقلام مواد" },
-        "description": { "en": "The material catalogue: search, filter, create and edit (page definition)", "fa": "فهرست مواد: جستجو، فیلتر، ایجاد و ویرایش (تعریف صفحه)" },
+        "description": { "en": "The material catalogue: search, filter, create and edit", "fa": "فهرست مواد: جستجو، فیلتر، ایجاد و ویرایش" },
         "layout": "detail-page",
         "permission": "MaterialItem.View",
         "columns": [
@@ -253,7 +253,6 @@
     },
     "form": {
       "material-item": {
-        "description": { "en": "New material / Material (one form, create and edit modes)", "fa": "ماده‌ی جدید / ماده (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": {
           "title": { "en": "New material", "fa": "ماده‌ی جدید" },
@@ -264,7 +263,7 @@
             "permission": "MaterialItem.Create",
             "handler": "record.create",
             "map": { "use": "columns" },
-            "required": ["material-code", "description"]
+            "required": ["material-code"]
           }
         },
         "edit": {
@@ -387,10 +386,7 @@
     "detail": {
       "material-item-details": {
         "title": { "en": "Material", "fa": "ماده" },
-        "description": {
-          "en": "One material with its stock lines, recent transactions and import sources (page definition)",
-          "fa": "یک ماده با موجودی، تراکنش‌های اخیر و منابع ورود (تعریف صفحه)"
-        },
+        "description": { "en": "One material with its stock lines, recent transactions and import sources", "fa": "یک ماده با موجودی، تراکنش‌های اخیر و منابع ورود" },
         "permission": "MaterialItem.View",
         "parts": {
           "content": [
@@ -398,24 +394,24 @@
               "id": "record",
               "record": "/d/material-item-detail",
               "inputId": "material-record",
-              "bindings": { "record": { "source": "/d/material-item-detail", "idField": "materialItemId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/material-item-detail", "idField": "materialItemId" } },
               "fields": [
-                { "key": "materialCode", "label": { "en": "Code", "fa": "کد" }, "mono": true },
-                { "key": "materialType", "label": { "en": "Type", "fa": "نوع" } },
+                { "key": "materialCode", "mono": true },
+                { "key": "materialType", "wide": null },
                 "description",
-                { "key": "longDescription", "label": { "en": "Long description", "fa": "شرح کامل" }, "wide": true },
+                { "key": "longDescription" },
                 { "key": "categoryName", "label": { "en": "Category", "fa": "دسته‌بندی" } },
                 "disciplineName",
                 { "key": "uomCode", "label": { "en": "Unit", "fa": "واحد" } },
                 "vendorName",
                 { "key": "manufacturer", "wide": null },
-                { "key": "manufacturerPartNumber", "label": { "en": "Manufacturer part number", "fa": "شماره قطعه‌ی سازنده" } },
+                { "key": "manufacturerPartNumber", "label": { "en": "Manufacturer part number", "fa": "شماره قطعه‌ی سازنده" }, "wide": null },
                 { "key": "model", "wide": null },
                 { "key": "size", "wide": null },
-                { "key": "materialGrade", "label": { "en": "Grade", "fa": "گرید" } },
+                { "key": "materialGrade", "wide": null },
                 "specification",
-                { "key": "isStockItem", "label": { "en": "Stock item", "fa": "کالای انباری" }, "type": "bool" },
-                { "key": "isCritical", "type": "bool" },
+                { "key": "isStockItem", "label": { "en": "Stock item", "fa": "کالای انباری" } },
+                { "key": "isCritical" },
                 "isActive"
               ]
             },
@@ -502,10 +498,7 @@
     "views": {
       "mrs-import": {
         "title": { "en": "MRS Import", "fa": "ورود MRS" },
-        "description": {
-          "en": "Upload an Excel MRS, review the staged rows, then commit or reject them (page definition)",
-          "fa": "بارگذاری فایل Excel برای MRS، بررسی ردیف‌ها و سپس تأیید یا رد (تعریف صفحه)"
-        },
+        "description": { "en": "Upload an Excel MRS, review the staged rows, then commit or reject them", "fa": "بارگذاری فایل Excel برای MRS، بررسی ردیف‌ها و سپس تأیید یا رد" },
         "permission": "MrsImport.View",
         "layout": "detail-page",
         "parts": {

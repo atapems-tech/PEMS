@@ -37,10 +37,7 @@
     "list": {
       "production-products": {
         "title": { "en": "Production Products (Operations)", "fa": "محصولات تولیدی (بهره‌برداری)" },
-        "description": {
-          "en": "Operations-owned product catalog distinct from warehouse inventory items (page definition)",
-          "fa": "کاتالوگ محصولات تولیدی بهره‌برداری مجزا از اقلام انبار (تعریف صفحه)"
-        },
+        "description": { "en": "Operations-owned product catalog distinct from warehouse inventory items", "fa": "کاتالوگ محصولات تولیدی بهره‌برداری مجزا از اقلام انبار" },
         "layout": "detail-page",
         "permission": "Production.View",
         "columns": [
@@ -98,9 +95,7 @@
           "success": { "en": "The production product was created.", "fa": "محصول تولیدی ایجاد شد." },
           "redirect": "/p/production-products",
           "handler": "record.create",
-          "gate": "create",
-          "map": ["code", "name", "grade", "category", "defaultUnit", "notes"],
-          "required": ["code", "name"]
+          "gate": "create"
         },
         "fields": ["code", "name", "grade", "category", { "field": "default-unit" }, "notes"]
       }

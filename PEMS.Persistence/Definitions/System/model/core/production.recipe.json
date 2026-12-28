@@ -7,6 +7,13 @@
   "description": { "en": "How a product is made, on the ProductionRecipes table.", "fa": "چگونگی ساخت یک محصول، روی جدول ProductionRecipes." },
   "payload": {
     "model": { "module": "production", "slug": "recipe", "titleField": "name" },
+    "shared": {
+      "row": {
+        "fields": ["code", "name", "productCode", "productName", "versionNumber", "manufacturingMode", "baseOutputQuantity", "baseOutputUnit", "isActive"],
+        "computed": [{ "name": "status", "expression": "if(row['is-active'] == true, \"Active\", \"Inactive\")" }],
+        "as": { "productionRecipeId": "id" }
+      }
+    },
     "storage": {
       "adopt": {
         "table": { "name": "ProductionRecipes", "key": "ProductionRecipeId" },
@@ -65,7 +72,7 @@
     "list": {
       "production-recipes": {
         "title": { "en": "Production Recipes & BOM", "fa": "فرمول‌ها و BOM تولید" },
-        "description": { "en": "Production recipes and bill of materials (page definition)", "fa": "فرمول‌های تولید و لیست مواد BOM (تعریف صفحه)" },
+        "description": { "en": "Production recipes and bill of materials", "fa": "فرمول‌های تولید و لیست مواد BOM" },
         "layout": "detail-page",
         "permission": "Production.View",
         "columns": [
@@ -106,16 +113,14 @@
           ]
         },
         "rows": {
+          "use": "row",
           "key": "production-recipes",
           "title": { "en": "Production recipes", "fa": "فرمول‌ها و BOM تولید" },
           "description": { "en": "Production recipes and BOMs", "fa": "فرمول‌ها و لیست مواد تولید" },
-          "fields": ["code", "name", "productCode", "productName", "versionNumber", "manufacturingMode", "baseOutputQuantity", "baseOutputUnit", "isActive"],
           "search": ["code", "name", "product-code", "product-name"],
           "sort": ["code", "-version-number"],
           "where": { "manufacturing-mode": "param:mode?" },
-          "counts": [{ "name": "itemCount", "recordType": "production.recipe-item", "parent": "production-recipe" }],
-          "computed": [{ "name": "status", "expression": "if(row['is-active'] == true, \"Active\", \"Inactive\")" }],
-          "as": { "productionRecipeId": "id" }
+          "counts": [{ "name": "itemCount", "recordType": "production.recipe-item", "parent": "production-recipe" }]
         }
       }
     },
@@ -130,8 +135,7 @@
           "redirect": "/p/production-recipes",
           "handler": "record.create",
           "gate": "create",
-          "map": ["code", "name", "productionProductId", "productCode", "productName", "versionNumber", "manufacturingMode", "baseOutputQuantity", "baseOutputUnit", "notes"],
-          "required": ["code", "name", "base-output-quantity"],
+          "required": ["base-output-quantity"],
           "deny": [
             {
               "when": "number(values.baseOutputQuantity) != null and number(values.baseOutputQuantity) <= 0",
@@ -156,7 +160,7 @@
     "detail": {
       "production-recipe-details": {
         "title": { "en": "Production recipe", "fa": "جزئیات فرمول تولید" },
-        "description": { "en": "One production recipe with its BOM items (page definition)", "fa": "یک فرمول تولید با اقلام BOM آن (تعریف صفحه)" },
+        "description": { "en": "One production recipe with its BOM items", "fa": "یک فرمول تولید با اقلام BOM آن" },
         "permission": "Production.View",
         "parts": {
           "content": [
@@ -164,16 +168,16 @@
               "id": "record",
               "record": "/d/production-recipe-head",
               "inputId": "production-recipe-record",
-              "bindings": { "record": { "source": "/d/production-recipe-head", "idField": "productionRecipeId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/production-recipe-head", "idField": "productionRecipeId" } },
               "fields": [
                 { "key": "code", "label": { "en": "Code", "fa": "کد" } },
                 { "key": "name", "label": { "en": "Name", "fa": "نام" } },
-                { "key": "versionNumber", "label": { "en": "Version", "fa": "نسخه" } },
+                "versionNumber",
                 "status",
                 { "key": "manufacturingMode", "label": { "en": "Mode", "fa": "حالت تولید" } },
                 { "key": "catalogProduct", "label": { "en": "Product (Operations catalog)", "fa": "محصول تولیدی (بهره‌برداری)" } },
-                { "key": "productCode", "label": { "en": "Product code", "fa": "کد محصول" } },
-                { "key": "productName", "label": { "en": "Product name", "fa": "نام محصول" } },
+                "productCode",
+                "productName",
                 { "key": "baseOutputQuantity", "label": { "en": "Base output", "fa": "خروجی پایه" } },
                 { "key": "baseOutputUnit", "label": { "en": "Unit", "fa": "واحد" } },
                 "notes",
@@ -192,24 +196,11 @@
         },
         "reads": {
           "production-recipe-head": {
+            "use": "row",
             "title": { "en": "Production recipe head", "fa": "سرآیند فرمول تولید" },
             "description": { "en": "Header record for one production recipe", "fa": "رکورد سرآیند یک فرمول تولید" },
-            "fields": [
-              "code",
-              "name",
-              "productionProductId",
-              "productCode",
-              "productName",
-              "versionNumber",
-              "manufacturingMode",
-              "baseOutputQuantity",
-              "baseOutputUnit",
-              "isActive",
-              "notes"
-            ],
             "lookups": { "catalogProduct": "production-product.{code} - {name}" },
-            "computed": [{ "name": "status", "expression": "if(row['is-active'] == true, \"Active\", \"Inactive\")" }, { "name": "createdDate", "expression": "today()" }],
-            "as": { "productionRecipeId": "id" }
+            "more": { "fields": ["productionProductId", "notes"], "computed": [{ "name": "createdDate", "expression": "today()" }] }
           }
         }
       }

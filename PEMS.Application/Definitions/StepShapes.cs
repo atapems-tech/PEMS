@@ -2,10 +2,10 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>The short way to write a step of <c>steps</c>, written out before a container is read, so the engine gets the same steps as before.</summary>
+/// <summary>The short way to write a step of <c>steps</c> and the row sets it reads (<see cref="SetShapes"/>), written out before a container is read, so the engine gets the same steps as before.</summary>
 public static class StepShapes
 {
-    private const string Steps = "steps", Handler = "handler", Parameters = "parameters", Values = "values", Compute = "compute";
+    private const string Steps = "steps", Handler = "handler", Parameters = "parameters", Values = "values", Compute = "compute", First = "first";
     private const string RecordType = "recordType", Id = "id", Posted = "field:id", Read = "record.read";
 
     // what a step says itself, whatever its handler reads
@@ -22,11 +22,12 @@ public static class StepShapes
     // the handlers that work on the record the value id names
     private static readonly string[] OnOne = ["record.delete", Read, "record.toggle", "record.update", "workflow.transition"];
 
-    /// <summary>The sections of a container with every step written out; the given sections are not changed.</summary>
+    /// <summary>The sections of a container with every step and row set written out; the given sections are not changed.</summary>
     public static JsonObject Whole(JsonObject payload)
     {
-        if (!StepsOf(payload).Any()) return payload;
+        if (!StepsOf(payload).Any() && !SetShapes.Any(payload)) return payload;
         var whole = (JsonObject)payload.DeepClone();
+        SetShapes.WriteOut(whole);
         var fields = new ModelFieldLines(payload);
         var model = Word(fields.Named()[RecordType]);
         foreach (var step in StepsOf(whole).ToList())
@@ -51,7 +52,7 @@ public static class StepShapes
         if (step[Parameters] is not (null or JsonObject) || step[Values] is not (null or JsonObject)) return;   // the check of the steps says what is wrong
         var handler = Word(step[Handler])!;
         var parameters = step[Parameters] as JsonObject ?? [];
-        var values = step[Values] as JsonObject ?? [];
+        var values = WholeValues(step[Values] as JsonObject ?? []);
         var key = "action:" + handler;
         var inputs = DefinitionCatalog.InputKeys.Contains(key) ? CatalogInputs.Of(key) : null;
         foreach (var (name, value) in step.Where(p => !Own.Contains(p.Key)).ToList())
@@ -62,10 +63,23 @@ public static class StepShapes
             step.Remove(name);
             Put(declared ? parameters : values, parameter, value);
         }
+        if (parameters[First] is JsonArray names && ModelFieldLines.NameList(names, n => n) is { } columns) parameters[First] = columns;
         if (model is not null && OnModel.Contains(handler) && !parameters.ContainsKey(RecordType)) parameters[RecordType] = model;
         if (OnOne.Contains(handler) && !values.ContainsKey(Id) && !(handler == Read && parameters.ContainsKey("match"))) values[Id] = Posted;
         if (parameters.Count > 0 && parameters.Parent is null) step[Parameters] = parameters;
         if (values.Count > 0 && values.Parent is null) step[Values] = values;
+    }
+
+    /// <summary>The values a step is given: <c>"field": ["reason"]</c> is <c>"reason": "field:reason"</c>, and <c>"step:v": ["note"]</c> is
+    /// <c>"note": "step:v.note"</c>.</summary>
+    internal static JsonObject WholeValues(JsonObject values)
+    {
+        if (!values.Any(v => v.Value is JsonArray)) return values;
+        var whole = new JsonObject();
+        foreach (var (name, value) in values)
+            if (value is not JsonArray names) whole[name] = value?.DeepClone();
+            else foreach (var one in names.Select(Word).OfType<string>()) whole[one] = name + (name.Contains(':') ? "." : ":") + one;
+        return whole;
     }
 
     // what stands on the step wins; a part that is also written under parameters (the designer writes there) is joined name by name

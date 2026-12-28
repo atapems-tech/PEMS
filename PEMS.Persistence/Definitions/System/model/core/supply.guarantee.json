@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "ضمانت‌نامه", "en": "Guarantee" },
   "payload": {
-    "model": { "module": "supply", "slug": "guarantee", "titleField": "code", "legacy": { "recordType": "supply-guarantee" } },
+    "model": { "module": "supply", "slug": "guarantee", "titleField": "code", "legacy": true },
     "menu": { "in": "sourcing", "order": 6 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "GR-{jyyyy}-{seq:4}" },
@@ -60,7 +60,6 @@
     },
     "form": {
       "supply-guarantee": {
-        "description": { "en": "New guarantee / Edit guarantee (one form, create and edit modes)", "fa": "ضمانت‌نامه جدید / ویرایش ضمانت‌نامه (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "ضمانت‌نامه جدید", "en": "New guarantee" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش ضمانت‌نامه", "en": "Edit guarantee" }, "warnOnLeave": true, "fields": { "document": null } },

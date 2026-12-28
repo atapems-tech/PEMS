@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "گام پیشرفت", "en": "Progress step" },
   "payload": {
-    "model": { "module": "supply", "slug": "progress-step", "titleField": "title", "legacy": { "recordType": "supply-progress-step" } },
+    "model": { "module": "supply", "slug": "progress-step", "titleField": "title", "legacy": true },
     "menu": { "in": "sourcing", "order": 18 },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
@@ -58,7 +58,6 @@
     },
     "form": {
       "supply-progress-step": {
-        "description": { "en": "New progress step / Edit progress step (one form, create and edit modes)", "fa": "گام پیشرفت جدید / ویرایش گام پیشرفت (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "گام پیشرفت جدید", "en": "New progress step" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش گام پیشرفت", "en": "Edit progress step" }, "warnOnLeave": true },

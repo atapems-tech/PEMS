@@ -89,17 +89,7 @@
           "handler": "record.save",
           "key": ["mechanical-equipment"],
           "onExisting": "update",
-          "map": [
-            "mechanicalEquipmentId",
-            "equipmentType",
-            "flowRate",
-            "head",
-            "driverType",
-            "bearingType",
-            "lubricationType",
-            "description",
-            { "speedRPM": "speed-rpm", "powerKW": "power-kw" }
-          ]
+          "map": ["*", "mechanicalEquipmentId"]
         },
         "fields": [
           { "name": "mechanicalEquipmentId", "kind": "number", "label": { "en": "Mechanical equipment id", "fa": "شناسه تجهیز مکانیکی" } },

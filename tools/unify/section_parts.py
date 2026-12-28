@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import filtered_parts
 import part_shapes
-from section_words import BLOCKS, LIST, LIST_PAGE, PART, TABLE, TILES, TITLED, line, over, parts_of, standard, with_options
+from section_words import BLOCKS, LIST, LIST_PAGE, PART, TABLE, TILES, TITLED, parts_of
 
 def whole_parts(regions):
     """The regions with their short parts written out, after the filters they follow: `blocks` is a part of texts and links, `tiles` a row of figures of one
@@ -44,14 +44,10 @@ def with_list(regions: dict, args: dict) -> dict:
     return {name: [part(p) for p in parts] if isinstance(parts, list) else parts for name, parts in regions.items()}
 
 
-def filter_line(written) -> dict:
-    """A filter of a page: without a label it has the standard text of its name."""
-    return with_options(line(written, lambda n: over({"name": n, "label": standard(n)}, {}), "name"))
-
-
 def shown_parts(regions, change):
-    """The regions of a page with the fields of every record-view changed."""
+    """The regions of a page with the fields of every record-view changed: `change(fields, the address of its record)`."""
     def part(p):
         fields = (p.get("inputs") or {}).get("fields") if isinstance(p, dict) and p.get("component") == "record-view" else None
-        return {**p, "inputs": {**p["inputs"], "fields": change(fields)}} if isinstance(fields, list) else p
+        source = ((p.get("bindings") or {}).get("record") or {}).get("source") if fields else None
+        return {**p, "inputs": {**p["inputs"], "fields": change(fields, source)}} if isinstance(fields, list) else p
     return {name: [part(p) for p in parts] if isinstance(parts, list) else parts for name, parts in regions.items()} if isinstance(regions, dict) else regions

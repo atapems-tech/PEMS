@@ -16,16 +16,6 @@
         "gate": "decide",
         "map": { "status": "status", "decidedAt": "decided-at", "decidedByEmployee": "decided-by-employee", "decidedByUser": "decided-by-user", "requisition": "requisition" }
       },
-      "line-columns": {
-        "requisition": "requisition",
-        "description": "description",
-        "partNumber": "part-number",
-        "materialItem": "material-item",
-        "quantity": "quantity",
-        "unit": "unit",
-        "demand": "demand",
-        "remarks": "remarks"
-      },
       "close-review": {
         "as": "review",
         "handler": "workflow.transition",
@@ -53,13 +43,69 @@
         "permission": "PreProcurement.Edit",
         "match": { "id": "id" }
       },
-      "lookups": [
-        { "name": "materialCode", "field": "material-item", "label": "material-code", "permission": "PreProcurement.View" },
-        { "name": "unit", "field": "uom-id", "label": "name", "permission": "PreProcurement.View" },
-        { "name": "warehouse", "field": "warehouse-id", "label": "code", "permission": "PreProcurement.View" },
-        { "name": "workOrderNumber", "field": "work-order", "label": "work-order-number", "permission": "PreProcurement.View" },
-        { "name": "requisitionNumber", "field": "requisition", "label": "mr-number", "permission": "PreProcurement.View" }
-      ]
+      "row": {
+        "permission": "PreProcurement.View",
+        "fields": [
+          "id",
+          "source-type",
+          "description",
+          "quantity",
+          "status",
+          "raisedAt",
+          "raised-by-user",
+          { "name": "source-requisition", "hidden": true },
+          "requisition",
+          { "name": "material-item", "hidden": true },
+          { "name": "uom-id", "hidden": true },
+          { "name": "warehouse-id", "hidden": true },
+          { "name": "work-order", "hidden": true }
+        ],
+        "lookups": [
+          { "name": "materialCode", "field": "material-item", "label": "material-code", "permission": "PreProcurement.View" },
+          { "name": "unit", "field": "uom-id", "label": "name", "permission": "PreProcurement.View" },
+          { "name": "warehouse", "field": "warehouse-id", "label": "code", "permission": "PreProcurement.View" },
+          { "name": "workOrderNumber", "field": "work-order", "label": "work-order-number", "permission": "PreProcurement.View" },
+          { "name": "requisitionNumber", "field": "requisition", "label": "mr-number", "permission": "PreProcurement.View" }
+        ],
+        "computed": [{ "name": "item", "expression": "isEmpty(row.materialCode) ? row.description : row.materialCode + ' - ' + row.description" }],
+        "as": { "procurementDemandId": "id", "source": "source-type", "raisedBy": "raised-by-user", "requisition": "requisitionNumber" }
+      },
+      "open-demand": {
+        "as": "c",
+        "handler": "values.compute",
+        "refuse": [
+          { "use": "still-open" },
+          {
+            "when": "values.source == 'MaterialRequisition'",
+            "message": {
+              "en": "An engineering MR is accepted or returned, not added to another MR.",
+              "fa": "MR مهندسی پذیرفته یا برگشت داده می‌شود، نه این‌که به MR دیگری افزوده شود."
+            }
+          }
+        ],
+        "compute": { "now": "now()", "user": "user.name", "remarks": "'From pre-procurement #' + text(values.id) + ' (' + values.source + ')'" },
+        "values": { "status": "step:d.status", "source": "step:d.source-type" }
+      },
+      "converted": {
+        "as": "line",
+        "handler": "record.create",
+        "parameters": { "recordType": "supply.mr-item", "map": ["requisition", "description", "partNumber", "materialItem", "quantity", "unit", "demand", "remarks"] },
+        "values": {
+          "step:d": ["description", "quantity"],
+          "partNumber": "step:part.material-code",
+          "materialItem": "step:d.material-item",
+          "unit": "step:unit.name",
+          "demand": "field:id",
+          "remarks": "step:c.remarks"
+        }
+      },
+      "decision-written": {
+        "as": "decision",
+        "handler": "record.update",
+        "parameters": { "gate": "decide", "map": ["status", "decidedAt", "decidedByEmployee", "decidedByUser"] },
+        "values": { "decidedAt": "step:c.now", "decidedByEmployee": "context:employeeId", "decidedByUser": "step:c.user" }
+      },
+      "still-open": { "when": "values.status != 'Open'", "message": { "en": "This item has already been decided.", "fa": "درباره‌ی این مورد قبلاً تصمیم گرفته شده است." } }
     },
     "menu": { "in": "proc.sub.purchasing", "order": 5, "key": "proc.preprocurement", "icon": "bi-inbox" },
     "storage": {
@@ -129,10 +175,7 @@
     "list": {
       "pre-procurement": {
         "title": { "en": "Procurement cartable", "fa": "کارتابل تدارکات" },
-        "description": {
-          "en": "Shortages, direct purchases and engineering MRs waiting for the buyer (page definition)",
-          "fa": "کمبودها، خریدهای مستقیم و MRهای مهندسی در انتظار کارشناس خرید (تعریف صفحه)"
-        },
+        "description": { "en": "Shortages, direct purchases and engineering MRs waiting for the buyer", "fa": "کمبودها، خریدهای مستقیم و MRهای مهندسی در انتظار کارشناس خرید" },
         "permission": "PreProcurement.View",
         "columns": [
           { "key": "source", "width": 190 },
@@ -173,34 +216,18 @@
           ]
         },
         "rows": {
+          "use": "row",
           "key": "pre-procurement-queue",
-          "permission": "PreProcurement.View",
-          "fields": [
-            "id",
-            "source-type",
-            "description",
-            "quantity",
-            "status",
-            "raisedAt",
-            "raised-by-user",
-            { "name": "source-requisition", "hidden": true },
-            "requisition",
-            { "name": "material-item", "hidden": true },
-            { "name": "uom-id", "hidden": true },
-            { "name": "warehouse-id", "hidden": true },
-            { "name": "work-order", "hidden": true }
-          ],
           "orderBy": [{ "expression": "row.status == 'Open'", "desc": true }],
           "sort": ["-raised-at", "-id"],
-          "lookups": { "use": "lookups" },
-          "computed": [
-            { "name": "item", "expression": "isEmpty(row.materialCode) ? row.description : row.materialCode + ' - ' + row.description" },
-            {
-              "name": "sourceNumber",
-              "expression": "if(row['source-type'] == 'WorkOrderDirectPurchase', row.workOrderNumber, if(row['source-type'] == 'MaterialRequisition', row.requisitionNumber, '#' + text(row['source-requisition'])))"
-            }
-          ],
-          "as": { "procurementDemandId": "id", "source": "source-type", "raisedBy": "raised-by-user", "requisition": "requisitionNumber" }
+          "more": {
+            "computed": [
+              {
+                "name": "sourceNumber",
+                "expression": "if(row['source-type'] == 'WorkOrderDirectPurchase', row.workOrderNumber, if(row['source-type'] == 'MaterialRequisition', row.requisitionNumber, '#' + text(row['source-requisition'])))"
+              }
+            ]
+          }
         }
       }
     },
@@ -218,7 +245,7 @@
               "as": "c",
               "handler": "values.compute",
               "refuse": [
-                { "when": "values.status != 'Open'", "message": { "en": "This item has already been decided.", "fa": "درباره‌ی این مورد قبلاً تصمیم گرفته شده است." } },
+                { "use": "still-open" },
                 {
                   "when": "values.source != 'MaterialRequisition'",
                   "message": { "en": "Only an engineering MR can be accepted.", "fa": "فقط MR مهندسی پذیرفته می‌شود." }
@@ -227,12 +254,7 @@
               "compute": { "now": "now()", "user": "user.name" },
               "values": { "status": "step:d.status", "source": "step:d.source-type" }
             },
-            {
-              "as": "decision",
-              "handler": "record.update",
-              "parameters": { "gate": "decide", "map": ["status", "decidedAt", "decidedByEmployee", "decidedByUser"] },
-              "values": { "status": "literal:Accepted", "decidedAt": "step:c.now", "decidedByEmployee": "context:employeeId", "decidedByUser": "step:c.user" }
-            },
+            { "use": "decision-written", "values": { "status": "literal:Accepted" } },
             {
               "as": "review",
               "handler": "workflow.transition",
@@ -255,21 +277,8 @@
           "steps": [
             { "as": "d", "handler": "record.read" },
             {
-              "as": "c",
-              "handler": "values.compute",
-              "refuse": [
-                { "when": "values.status != 'Open'", "message": { "en": "This item has already been decided.", "fa": "درباره‌ی این مورد قبلاً تصمیم گرفته شده است." } },
-                {
-                  "when": "values.source == 'MaterialRequisition'",
-                  "message": {
-                    "en": "An engineering MR is accepted or returned, not added to another MR.",
-                    "fa": "MR مهندسی پذیرفته یا برگشت داده می‌شود، نه این‌که به MR دیگری افزوده شود."
-                  }
-                },
-                { "when": "isEmpty(values.existingMrId)", "message": { "en": "Choose a new or an existing MR.", "fa": "MR جدید یا موجود را انتخاب کنید." } }
-              ],
-              "compute": { "now": "now()", "user": "user.name", "remarks": "'From pre-procurement #' + text(values.id) + ' (' + values.source + ')'" },
-              "values": { "status": "step:d.status", "source": "step:d.source-type" }
+              "use": "open-demand",
+              "more": { "refuse": [{ "when": "isEmpty(values.existingMrId)", "message": { "en": "Choose a new or an existing MR.", "fa": "MR جدید یا موجود را انتخاب کنید." } }] }
             },
             {
               "as": "mr",
@@ -291,21 +300,7 @@
             },
             { "use": "read-part" },
             { "use": "read-unit" },
-            {
-              "as": "line",
-              "handler": "record.create",
-              "parameters": { "recordType": "supply.mr-item", "map": { "use": "line-columns" }, "gate": "add" },
-              "values": {
-                "requisition": "field:existingMrId",
-                "description": "step:d.description",
-                "partNumber": "step:part.material-code",
-                "materialItem": "step:d.material-item",
-                "quantity": "step:d.quantity",
-                "unit": "step:unit.name",
-                "demand": "field:id",
-                "remarks": "step:c.remarks"
-              }
-            },
+            { "use": "converted", "parameters": { "gate": "add" }, "values": { "requisition": "field:existingMrId" } },
             {
               "as": "decision",
               "handler": "record.update",
@@ -358,53 +353,21 @@
           "steps": [
             { "as": "d", "handler": "record.read" },
             {
-              "as": "c",
-              "handler": "values.compute",
-              "refuse": [
-                { "when": "values.status != 'Open'", "message": { "en": "This item has already been decided.", "fa": "درباره‌ی این مورد قبلاً تصمیم گرفته شده است." } },
-                {
-                  "when": "values.source == 'MaterialRequisition'",
-                  "message": {
-                    "en": "An engineering MR is accepted or returned, not added to another MR.",
-                    "fa": "MR مهندسی پذیرفته یا برگشت داده می‌شود، نه این‌که به MR دیگری افزوده شود."
-                  }
-                }
-              ],
-              "compute": {
-                "now": "now()",
-                "user": "user.name",
-                "remarks": "'From pre-procurement #' + text(values.id) + ' (' + values.source + ')'",
-                "description": "isEmpty(trim(values.description)) ? values.demandDescription : trim(values.description)"
-              },
-              "values": { "status": "step:d.status", "source": "step:d.source-type", "demandDescription": "step:d.description" }
+              "use": "open-demand",
+              "compute": { "description": "isEmpty(trim(values.description)) ? values.demandDescription : trim(values.description)" },
+              "values": { "demandDescription": "step:d.description" }
             },
             {
               "as": "mr",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "supply.material-requisition",
-                "gate": "create",
-                "map": ["mrNumber", "projectId", "disciplineId", "requiredDate", { "mrDescription": "description" }]
-              },
+              "recordType": "supply.material-requisition",
+              "gate": "create",
+              "map": ["mrNumber", "projectId", "disciplineId", "requiredDate", { "mrDescription": "description" }],
               "values": { "mrDescription": "step:c.description" }
             },
             { "use": "read-part" },
             { "use": "read-unit" },
-            {
-              "as": "line",
-              "handler": "record.create",
-              "parameters": { "recordType": "supply.mr-item", "map": { "use": "line-columns" } },
-              "values": {
-                "requisition": "step:mr.id",
-                "description": "step:d.description",
-                "partNumber": "step:part.material-code",
-                "materialItem": "step:d.material-item",
-                "quantity": "step:d.quantity",
-                "unit": "step:unit.name",
-                "demand": "field:id",
-                "remarks": "step:c.remarks"
-              }
-            },
+            { "use": "converted", "values": { "requisition": "step:mr.id" } },
             {
               "as": "decision",
               "handler": "record.update",
@@ -446,7 +409,7 @@
         "fields": [
           { "use": "demand" },
           { "name": "mrNumber", "label": { "en": "MR number (blank = automatic)", "fa": "شماره MR (خالی = خودکار)" }, "maxLength": 50 },
-          { "field": "project", "name": "projectId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-projects" },
+          { "name": "projectId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-projects" },
           { "name": "disciplineId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-disciplines" },
           { "name": "requiredDate", "kind": "date", "label": { "en": "Required date", "fa": "تاریخ نیاز" } },
           "description"
@@ -465,29 +428,19 @@
             {
               "as": "c",
               "handler": "values.compute",
-              "refuse": [
-                { "when": "isEmpty(trim(values.reason))", "message": { "en": "A reason is required.", "fa": "ذکر دلیل الزامی است." } },
-                { "when": "values.status != 'Open'", "message": { "en": "This item has already been decided.", "fa": "درباره‌ی این مورد قبلاً تصمیم گرفته شده است." } }
-              ],
+              "refuse": [{ "when": "isEmpty(trim(values.reason))", "message": { "en": "A reason is required.", "fa": "ذکر دلیل الزامی است." } }, { "use": "still-open" }],
               "compute": {
                 "now": "now()",
                 "user": "user.name",
                 "reason": "left(trim(values.reason), 1000)",
                 "returned": "values.source == 'MaterialRequisition' ? values.requisition : ''"
               },
-              "values": { "status": "step:d.status", "source": "step:d.source-type", "requisition": "step:d.requisition" }
+              "values": { "step:d": ["status", "requisition"], "source": "step:d.source-type" }
             },
             {
-              "as": "decision",
-              "handler": "record.update",
-              "parameters": { "gate": "decide", "map": ["status", "decidedAt", "decidedByEmployee", "decidedByUser", "decisionReason"] },
-              "values": {
-                "status": "literal:Dismissed",
-                "decidedAt": "step:c.now",
-                "decidedByEmployee": "context:employeeId",
-                "decidedByUser": "step:c.user",
-                "decisionReason": "step:c.reason"
-              }
+              "use": "decision-written",
+              "values": { "status": "literal:Dismissed", "decisionReason": "step:c.reason" },
+              "more": { "parameters": { "map": ["decisionReason"] } }
             },
             {
               "as": "mr",
@@ -524,10 +477,7 @@
     },
     "detail": {
       "pre-procurement-details": {
-        "description": {
-          "en": "One demand: convert it to a requisition, accept it, or dismiss / return it (page definition)",
-          "fa": "یک تقاضا: تبدیل به MR، پذیرش یا رد / برگشت (تعریف صفحه)"
-        },
+        "description": { "en": "One demand: convert it to a requisition, accept it, or dismiss / return it", "fa": "یک تقاضا: تبدیل به MR، پذیرش یا رد / برگشت" },
         "permission": "PreProcurement.View",
         "parts": {
           "content": [
@@ -535,7 +485,7 @@
               "id": "record",
               "record": "/d/pre-procurement-detail",
               "inputId": "ppr-record",
-              "bindings": { "record": { "source": "/d/pre-procurement-detail", "idField": "procurementDemandId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/pre-procurement-detail", "idField": "procurementDemandId" } },
               "fields": [
                 "source",
                 { "key": "sourceNumber", "label": { "en": "Source number", "fa": "شماره منبع" }, "mono": true, "hrefTemplate": "{{sourceHref}}" },
@@ -548,9 +498,9 @@
                 "raisedBy",
                 { "key": "requisition", "label": { "en": "Requisition", "fa": "MR" }, "hrefTemplate": "/p/mr-details?id={{materialRequisitionId}}" },
                 { "key": "inCatalogue", "label": { "en": "Catalogued", "fa": "ثبت در کاتالوگ" }, "type": "bool" },
-                { "key": "decidedAt", "label": { "en": "Decided", "fa": "تصمیم" }, "type": "datetime" },
-                { "key": "decidedBy", "label": { "en": "Decided by", "fa": "تصمیم‌گیرنده" } },
-                { "key": "decisionReason", "label": { "en": "Reason", "fa": "دلیل" }, "wide": true }
+                { "key": "decidedAt", "label": { "en": "Decided", "fa": "تصمیم" } },
+                "decidedBy",
+                { "key": "decisionReason", "wide": true }
               ],
               "hero": {
                 "titleKey": "item",
@@ -595,57 +545,33 @@
         },
         "reads": {
           "pre-procurement-detail": {
-            "permission": "PreProcurement.View",
-            "lookups": { "use": "lookups" },
+            "use": "row",
             "title": { "en": "Procurement demand", "fa": "مورد کارتابل تدارکات" },
-            "fields": [
-              "id",
-              "source-type",
-              "description",
-              "quantity",
-              "status",
-              "raisedAt",
-              "raised-by-user",
-              "requisition",
-              "decisionReason",
-              "decidedAt",
-              "decided-by-user",
-              { "name": "source-requisition", "hidden": true },
-              { "name": "material-item", "hidden": true },
-              { "name": "uom-id", "hidden": true },
-              { "name": "warehouse-id", "hidden": true },
-              { "name": "work-order", "hidden": true }
-            ],
             "where": { "id": "param:id" },
-            "computed": [
-              { "name": "item", "expression": "isEmpty(row.materialCode) ? row.description : row.materialCode + ' - ' + row.description" },
-              {
-                "name": "sourceNumber",
-                "expression": "pick(row['source-type'], 'WorkOrderDirectPurchase', row.workOrderNumber, 'MaterialRequisition', row.requisitionNumber, '#' + text(row['source-requisition']))"
-              },
-              {
-                "let": {
-                  "replenishment": "'/p/replenishment-details?id=' + text(row['source-requisition'])",
-                  "work-order": "if(row['work-order'] == null, '', '/p/work-order-details?id=' + text(row['work-order']))",
-                  "requisition": "'/p/mr-details?id=' + text(row['source-requisition'])"
+            "as": { "materialRequisitionId": "requisition", "decidedBy": "decided-by-user" },
+            "more": {
+              "fields": ["decisionReason", "decidedAt", "decided-by-user"],
+              "computed": [
+                {
+                  "name": "sourceNumber",
+                  "expression": "pick(row['source-type'], 'WorkOrderDirectPurchase', row.workOrderNumber, 'MaterialRequisition', row.requisitionNumber, '#' + text(row['source-requisition']))"
                 },
-                "name": "sourceHref",
-                "expression": "pick(row['source-type'], 'Replenishment', let.replenishment, 'WorkOrderDirectPurchase', let.work-order, 'MaterialRequisition', let.requisition, '')"
-              },
-              { "name": "inCatalogue", "expression": "row['material-item'] != null" },
-              { "name": "isMaterialRequisition", "expression": "row['source-type'] == 'MaterialRequisition'" },
-              { "name": "isOpen", "expression": "row.status == 'Open'" },
-              { "name": "canConvert", "expression": "hasPermission('PreProcurement.Edit') && row.status == 'Open' && row['source-type'] != 'MaterialRequisition'" },
-              { "name": "canAccept", "expression": "hasPermission('PreProcurement.Edit') && row.status == 'Open' && row['source-type'] == 'MaterialRequisition'" },
-              { "name": "canDismiss", "expression": "hasPermission('PreProcurement.Edit') && row.status == 'Open'" }
-            ],
-            "as": {
-              "procurementDemandId": "id",
-              "source": "source-type",
-              "raisedBy": "raised-by-user",
-              "materialRequisitionId": "requisition",
-              "decidedBy": "decided-by-user",
-              "requisition": "requisitionNumber"
+                {
+                  "let": {
+                    "replenishment": "'/p/replenishment-details?id=' + text(row['source-requisition'])",
+                    "work-order": "if(row['work-order'] == null, '', '/p/work-order-details?id=' + text(row['work-order']))",
+                    "requisition": "'/p/mr-details?id=' + text(row['source-requisition'])"
+                  },
+                  "name": "sourceHref",
+                  "expression": "pick(row['source-type'], 'Replenishment', let.replenishment, 'WorkOrderDirectPurchase', let.work-order, 'MaterialRequisition', let.requisition, '')"
+                },
+                { "name": "inCatalogue", "expression": "row['material-item'] != null" },
+                { "name": "isMaterialRequisition", "expression": "row['source-type'] == 'MaterialRequisition'" },
+                { "name": "isOpen", "expression": "row.status == 'Open'" },
+                { "name": "canConvert", "expression": "hasPermission('PreProcurement.Edit') && row.status == 'Open' && row['source-type'] != 'MaterialRequisition'" },
+                { "name": "canAccept", "expression": "hasPermission('PreProcurement.Edit') && row.status == 'Open' && row['source-type'] == 'MaterialRequisition'" },
+                { "name": "canDismiss", "expression": "hasPermission('PreProcurement.Edit') && row.status == 'Open'" }
+              ]
             }
           }
         }

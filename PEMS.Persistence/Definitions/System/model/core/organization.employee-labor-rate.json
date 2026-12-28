@@ -76,22 +76,19 @@
               "as": "closed",
               "handler": "record.update-where",
               "where": { "employee": "param:employeeId", "rate-type": "param:rateType", "is-active": true, "effective-to": null },
-              "set": { "effective-to": "addDays(values.effectiveFrom, -1)" },
-              "values": { "employeeId": "field:employeeId", "rateType": "field:rateType", "effectiveFrom": "field:effectiveFrom" }
+              "set": { "effective-to": "addDays(values.effectiveFrom, -1)" }
             },
             {
               "as": "rate",
               "handler": "record.create",
               "writes": ["employee", "rate-type", "rate", "currency", "effective-from"],
-              "parameters": {
-                "deny": [
-                  {
-                    "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                    "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                  },
-                  { "when": "number(values.rate) < 0", "message": { "fa": "نرخ نمی‌تواند منفی باشد.", "en": "The rate cannot be negative." } }
-                ]
-              }
+              "deny": [
+                {
+                  "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
+                  "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
+                },
+                { "when": "number(values.rate) < 0", "message": { "fa": "نرخ نمی‌تواند منفی باشد.", "en": "The rate cannot be negative." } }
+              ]
             }
           ]
         },

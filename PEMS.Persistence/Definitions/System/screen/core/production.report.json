@@ -1,12 +1,12 @@
 {
   "kind": "screen",
-  "key": "core.report-operations",
+  "key": "production.report",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Operations report", "fa": "گزارش عملیات" },
-  "description": { "en": "Production output, quality and losses for a period (page definition)", "fa": "تولید، کیفیت و ضایعات یک دوره (تعریف صفحه)" },
+  "description": { "en": "Production output, quality and losses for a period", "fa": "تولید، کیفیت و ضایعات یک دوره" },
   "payload": {
-    "screen": { "module": "core", "slug": "report-operations" },
+    "screen": { "module": "production", "slug": "report" },
     "shared": {
       "totals": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "{value}" }, "numbers": { "value": 1 } } },
       "runs": {
@@ -175,137 +175,137 @@
             }
           ]
         },
-        "layout": "detail-page"
-      }
-    },
-    "sources": {
-      "report-operations-output": {
-        "title": { "en": "Production output of a period", "fa": "تولید یک دوره" },
-        "description": { "en": "The output of the period in total and by the quality status of its batch", "fa": "تولید دوره در مجموع و به تفکیک وضعیت کیفی بچ" },
-        "permission": "Production.View",
-        "recordType": "production.output",
-        "where": { "transaction-date": { "use": "in-period" }, "material": "param:materialItemId?", "run": { "use": "runs" } },
-        "measures": [
-          { "name": "output", "fn": "sum", "field": "quantity" },
-          { "name": "accepted", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": "released" } },
-          { "name": "rejected", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": "rejected" } },
-          { "name": "blocked", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": "blocked" } },
-          { "name": "pending", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": { "in": ["produced", "awaiting-qc"] } } },
-          { "name": "one", "fn": "expr", "expr": "1" }
-        ]
-      },
-      "report-operations-loss": {
-        "title": { "en": "Production losses of a period", "fa": "ضایعات یک دوره" },
-        "description": {
-          "en": "The losses of the period; a loss belongs to a run, so the material filter does not apply",
-          "fa": "ضایعات دوره؛ ضایعات به اجرا تعلق دارد، پس فیلتر مواد روی آن اعمال نمی‌شود"
-        },
-        "permission": "Production.View",
-        "recordType": "production.loss",
-        "where": { "transaction-date": { "use": "in-period" }, "run": { "use": "runs" } },
-        "measures": [{ "name": "loss", "fn": "sum", "field": "quantity" }, { "name": "one", "fn": "expr", "expr": "1" }]
-      },
-      "report-operations-target": {
-        "title": { "en": "Production targets of a period", "fa": "هدف‌های تولید یک دوره" },
-        "description": { "en": "The active production targets of the period", "fa": "هدف‌های فعال تولید در دوره" },
-        "permission": "Production.View",
-        "recordType": "production.target",
-        "where": { "is-active": true, "target-date": { "use": "in-period" }, "material": "param:materialItemId?", "work-center": "param:productionWorkCenterId?" },
-        "measures": [{ "name": "target", "fn": "sum", "field": "target-quantity" }, { "name": "one", "fn": "expr", "expr": "1" }]
-      },
-      "report-operations-totals": {
-        "title": { "en": "Operations report totals", "fa": "جمع‌های گزارش عملیات" },
-        "description": { "en": "Output, quality, losses, target and variance of the period in one row", "fa": "تولید، کیفیت، ضایعات، هدف و انحراف دوره در یک ردیف" },
-        "permission": "Production.View",
-        "source": "report-operations-output",
-        "args": {
-          "periodType": "param:periodType?",
-          "anchorOrFrom": "param:anchorOrFrom?",
-          "toDate": "param:toDate?",
-          "productionWorkCenterId": "param:productionWorkCenterId?",
-          "materialItemId": "param:materialItemId?"
-        },
-        "stages": [
-          {
-            "join": {
-              "source": "report-operations-loss",
-              "args": {
-                "periodType": "param:periodType?",
-                "anchorOrFrom": "param:anchorOrFrom?",
-                "toDate": "param:toDate?",
-                "productionWorkCenterId": "param:productionWorkCenterId?"
-              },
-              "match": { "one": "one" },
-              "columns": ["loss"],
-              "default": 0
-            }
+        "layout": "detail-page",
+        "reads": {
+          "report-operations-output": {
+            "title": { "en": "Production output of a period", "fa": "تولید یک دوره" },
+            "description": { "en": "The output of the period in total and by the quality status of its batch", "fa": "تولید دوره در مجموع و به تفکیک وضعیت کیفی بچ" },
+            "permission": "Production.View",
+            "recordType": "production.output",
+            "where": { "transaction-date": { "use": "in-period" }, "material": "param:materialItemId?", "run": { "use": "runs" } },
+            "measures": [
+              { "name": "output", "fn": "sum", "field": "quantity" },
+              { "name": "accepted", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": "released" } },
+              { "name": "rejected", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": "rejected" } },
+              { "name": "blocked", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": "blocked" } },
+              { "name": "pending", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": { "in": ["produced", "awaiting-qc"] } } },
+              { "name": "one", "fn": "expr", "expr": "1" }
+            ]
           },
-          {
-            "join": {
-              "source": "report-operations-target",
-              "args": {
-                "periodType": "param:periodType?",
-                "anchorOrFrom": "param:anchorOrFrom?",
-                "toDate": "param:toDate?",
-                "productionWorkCenterId": "param:productionWorkCenterId?",
-                "materialItemId": "param:materialItemId?"
-              },
-              "match": { "one": "one" },
-              "columns": ["target"],
-              "default": 0
-            }
-          },
-          {
-            "compute": {
-              "TotalOutputQuantity": "coalesce(row.output, 0)",
-              "AcceptedQuantity": "coalesce(row.accepted, 0)",
-              "RejectedQuantity": "coalesce(row.rejected, 0)",
-              "BlockedQuantity": "coalesce(row.blocked, 0)",
-              "PendingQcQuantity": "coalesce(row.pending, 0)",
-              "TotalLossQuantity": "row.loss",
-              "TotalTargetQuantity": "row.target",
-              "VarianceQuantity": "row.target == 0 ? null : coalesce(row.output, 0) - row.target"
-            }
-          }
-        ]
-      },
-      "report-work-centers": {
-        "title": { "en": "Work centers", "fa": "مراکز کاری" },
-        "description": { "en": "The active work centers, code and name", "fa": "مراکز کار فعال، کد و نام" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "production.work-center",
-        "label": "{code} {name}",
-        "model": "production.target",
-        "field": "work-center",
-        "order": "code"
-      },
-      "report-material-items": {
-        "title": { "en": "Material items", "fa": "اقلام مواد" },
-        "description": { "en": "The active materials by code", "fa": "قلم‌های فعال مواد بر اساس کد" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "warehouse.material-item",
-        "label": "material-code",
-        "model": "production.output",
-        "field": "material"
-      },
-      "report-operations-period": {
-        "title": { "en": "Period of the operations report", "fa": "دوره‌ی گزارش عملیات" },
-        "description": { "en": "Whether the asked range is complete and in order", "fa": "آیا بازه‌ی خواسته‌شده کامل و درست است" },
-        "provider": "steps-row",
-        "steps": [
-          {
-            "as": "range",
-            "handler": "values.compute",
-            "compute": {
-              "incomplete": "values.type == 'CustomRange' and (isEmpty(values.from) or isEmpty(values.to)) ? 'true' : ''",
-              "reversed": "values.type == 'CustomRange' and not isEmpty(values.from) and not isEmpty(values.to) and values.to < values.from ? 'true' : ''"
+          "report-operations-loss": {
+            "title": { "en": "Production losses of a period", "fa": "ضایعات یک دوره" },
+            "description": {
+              "en": "The losses of the period; a loss belongs to a run, so the material filter does not apply",
+              "fa": "ضایعات دوره؛ ضایعات به اجرا تعلق دارد، پس فیلتر مواد روی آن اعمال نمی‌شود"
             },
-            "values": { "type": "field:periodType", "from": "field:anchorOrFrom", "to": "field:toDate" }
+            "permission": "Production.View",
+            "recordType": "production.loss",
+            "where": { "transaction-date": { "use": "in-period" }, "run": { "use": "runs" } },
+            "measures": [{ "name": "loss", "fn": "sum", "field": "quantity" }, { "name": "one", "fn": "expr", "expr": "1" }]
+          },
+          "report-operations-target": {
+            "title": { "en": "Production targets of a period", "fa": "هدف‌های تولید یک دوره" },
+            "description": { "en": "The active production targets of the period", "fa": "هدف‌های فعال تولید در دوره" },
+            "permission": "Production.View",
+            "recordType": "production.target",
+            "where": { "is-active": true, "target-date": { "use": "in-period" }, "material": "param:materialItemId?", "work-center": "param:productionWorkCenterId?" },
+            "measures": [{ "name": "target", "fn": "sum", "field": "target-quantity" }, { "name": "one", "fn": "expr", "expr": "1" }]
+          },
+          "report-operations-totals": {
+            "title": { "en": "Operations report totals", "fa": "جمع‌های گزارش عملیات" },
+            "description": { "en": "Output, quality, losses, target and variance of the period in one row", "fa": "تولید، کیفیت، ضایعات، هدف و انحراف دوره در یک ردیف" },
+            "permission": "Production.View",
+            "source": "report-operations-output",
+            "args": {
+              "periodType": "param:periodType?",
+              "anchorOrFrom": "param:anchorOrFrom?",
+              "toDate": "param:toDate?",
+              "productionWorkCenterId": "param:productionWorkCenterId?",
+              "materialItemId": "param:materialItemId?"
+            },
+            "stages": [
+              {
+                "join": {
+                  "source": "report-operations-loss",
+                  "args": {
+                    "periodType": "param:periodType?",
+                    "anchorOrFrom": "param:anchorOrFrom?",
+                    "toDate": "param:toDate?",
+                    "productionWorkCenterId": "param:productionWorkCenterId?"
+                  },
+                  "match": { "one": "one" },
+                  "columns": ["loss"],
+                  "default": 0
+                }
+              },
+              {
+                "join": {
+                  "source": "report-operations-target",
+                  "args": {
+                    "periodType": "param:periodType?",
+                    "anchorOrFrom": "param:anchorOrFrom?",
+                    "toDate": "param:toDate?",
+                    "productionWorkCenterId": "param:productionWorkCenterId?",
+                    "materialItemId": "param:materialItemId?"
+                  },
+                  "match": { "one": "one" },
+                  "columns": ["target"],
+                  "default": 0
+                }
+              },
+              {
+                "compute": {
+                  "TotalOutputQuantity": "coalesce(row.output, 0)",
+                  "AcceptedQuantity": "coalesce(row.accepted, 0)",
+                  "RejectedQuantity": "coalesce(row.rejected, 0)",
+                  "BlockedQuantity": "coalesce(row.blocked, 0)",
+                  "PendingQcQuantity": "coalesce(row.pending, 0)",
+                  "TotalLossQuantity": "row.loss",
+                  "TotalTargetQuantity": "row.target",
+                  "VarianceQuantity": "row.target == 0 ? null : coalesce(row.output, 0) - row.target"
+                }
+              }
+            ]
+          },
+          "report-work-centers": {
+            "title": { "en": "Work centers", "fa": "مراکز کاری" },
+            "description": { "en": "The active work centers, code and name", "fa": "مراکز کار فعال، کد و نام" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "production.work-center",
+            "label": "{code} {name}",
+            "model": "production.target",
+            "field": "work-center",
+            "order": "code"
+          },
+          "report-material-items": {
+            "title": { "en": "Material items", "fa": "اقلام مواد" },
+            "description": { "en": "The active materials by code", "fa": "قلم‌های فعال مواد بر اساس کد" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "warehouse.material-item",
+            "label": "material-code",
+            "model": "production.output",
+            "field": "material"
+          },
+          "report-operations-period": {
+            "title": { "en": "Period of the operations report", "fa": "دوره‌ی گزارش عملیات" },
+            "description": { "en": "Whether the asked range is complete and in order", "fa": "آیا بازه‌ی خواسته‌شده کامل و درست است" },
+            "provider": "steps-row",
+            "steps": [
+              {
+                "as": "range",
+                "handler": "values.compute",
+                "compute": {
+                  "incomplete": "values.type == 'CustomRange' and (isEmpty(values.from) or isEmpty(values.to)) ? 'true' : ''",
+                  "reversed": "values.type == 'CustomRange' and not isEmpty(values.from) and not isEmpty(values.to) and values.to < values.from ? 'true' : ''"
+                },
+                "values": { "type": "field:periodType", "from": "field:anchorOrFrom", "to": "field:toDate" }
+              }
+            ],
+            "row": { "id": "literal:1", "incomplete": "step:range.incomplete", "reversed": "step:range.reversed" }
           }
-        ],
-        "row": { "id": "literal:1", "incomplete": "step:range.incomplete", "reversed": "step:range.reversed" }
+        }
       }
     }
   }

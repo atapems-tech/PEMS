@@ -9,17 +9,6 @@
     "model": { "module": "assets", "slug": "equipment-class", "titleField": "name" },
     "shared": {
       "nearest": { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } },
-      "match-text": {
-        "texts": {
-          "source": {
-            "of": "source",
-            "texts": {
-              "exact": { "en": "Exact match on {overName}", "fa": "دقیقاً روی {overName}" },
-              "inherited": { "en": "Inherited from {overName}", "fa": "ارث‌برده از {overName}" }
-            }
-          }
-        }
-      },
       "offered": {
         "permission": "Equipment.View",
         "parameters": {
@@ -32,7 +21,17 @@
             { "where": "row.place == 1" },
             { "join": { "source": "{rows}", "match": { "itemId": "id" }, "columns": "{columns}" } },
             { "compute": { "{id}": "row.itemId", "source": "if(row.level == 0, 'exact', 'inherited')" } },
-            { "use": "match-text" },
+            {
+              "texts": {
+                "source": {
+                  "of": "source",
+                  "texts": {
+                    "exact": { "en": "Exact match on {overName}", "fa": "دقیقاً روی {overName}" },
+                    "inherited": { "en": "Inherited from {overName}", "fa": "ارث‌برده از {overName}" }
+                  }
+                }
+              }
+            },
             { "sort": ["name"] },
             { "select": "{shown}" }
           ],
@@ -100,24 +99,9 @@
     },
     "form": {
       "mmd-create-equipment-class": {
+        "use": "maintenance.new-code",
         "title": { "en": "Create equipment class", "fa": "ایجاد کلاس تجهیز" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Equipment class created.", "fa": "کلاس تجهیز ساخته شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.create",
-          "gate": "create",
-          "map": ["code", "name", "nameFa", "description"],
-          "required": ["code", "name"]
-        },
-        "columns": 1,
-        "fields": [
-          { "field": "code", "maxLength": 500 },
-          { "field": "name", "maxLength": 500 },
-          { "field": "name-fa", "maxLength": 500 },
-          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
-        ]
+        "save": { "success": { "en": "Equipment class created.", "fa": "کلاس تجهیز ساخته شد." } }
       },
       "mmd-toggle-equipment-class-active": {
         "use": "maintenance.toggle",

@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "مسیر خرید", "en": "Purchase route" },
   "payload": {
-    "model": { "module": "supply", "slug": "purchase-route", "titleField": "code", "workflow": "approval", "legacy": { "recordType": "supply-purchase-route" } },
+    "model": { "module": "supply", "slug": "purchase-route", "titleField": "code", "workflow": "approval", "legacy": true },
     "shared": { "count-and-value": [{ "name": "count", "fn": "count" }, { "name": "value", "fn": "sum", "field": "estimated-value" }] },
     "menu": { "in": "sourcing", "order": 2 },
     "fields": [
@@ -83,7 +83,6 @@
     },
     "form": {
       "supply-purchase-route": {
-        "description": { "en": "New purchase route / Edit purchase route (one form, create and edit modes)", "fa": "مسیر خرید جدید / ویرایش مسیر خرید (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "مسیر خرید جدید", "en": "New purchase route" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش مسیر خرید", "en": "Edit purchase route" }, "warnOnLeave": true },

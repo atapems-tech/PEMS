@@ -18,11 +18,11 @@ public static class OptionInputs
     public static IReadOnlyList<(string Field, bool Descending)> Order(string? order)
         => Order(order?.StartsWith('[') == true ? JsonNode.Parse(order) : order is null ? null : JsonValue.Create(order));
 
-    public static void CheckOrder(JsonObject? parameters, List<DefinitionFieldError> errors)
+    public static void CheckOrder(JsonObject? parameters, List<DefinitionFieldError> errors, string at = "/order")
     {
         if (parameters?["order"] is not { } node) return;
         if (Order(node) is not { Count: > 0 and <= MaxOrder } fields || fields.Any(f => !RecordSql.IsName(f.Field)))
-            errors.InvalidName("/order", $"parameters.order is a field name, with - in front for the largest first, or a list of 1 to {MaxOrder} of them.");
+            errors.InvalidName(at, $"order is a field name, with - in front for the largest first, or a list of 1 to {MaxOrder} of them.");
     }
 
     public const int MaxFirst = 5;

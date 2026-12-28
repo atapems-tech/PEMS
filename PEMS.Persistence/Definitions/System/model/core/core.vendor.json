@@ -11,14 +11,6 @@
   "payload": {
     "model": { "module": "core", "slug": "vendor", "titleField": "name" },
     "shared": {
-      "columns": {
-        "name": "name",
-        "vendorCode": "vendor-code",
-        "country": "country",
-        "contactName": "contact-name",
-        "contactEmail": "contact-email",
-        "contactPhone": "contact-phone"
-      },
       "counts": [
         { "name": "contracts", "recordType": "supply.contract", "parent": "vendor", "on": "id" },
         { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor", "on": "id", "everyRow": true },
@@ -148,7 +140,7 @@
     "list": {
       "vendors": {
         "title": { "en": "Vendors", "fa": "فروشندگان" },
-        "description": { "en": "Vendors with risk, contracts and VDR load (page definition)", "fa": "فروشندگان با ریسک، قراردادها و بار VDR (تعریف صفحه)" },
+        "description": { "en": "Vendors with risk, contracts and VDR load", "fa": "فروشندگان با ریسک، قراردادها و بار VDR" },
         "permission": "Vendors.View",
         "columns": [
           { "key": "name", "width": 240 },
@@ -193,19 +185,11 @@
     },
     "form": {
       "vendor": {
-        "description": { "en": "New vendor / Vendor (one form, create and edit modes)", "fa": "فروشنده‌ی جدید / فروشنده (یک فرم، حالت ایجاد و ویرایش)" },
         "create": {
           "openIn": "dialog",
           "title": { "en": "New vendor", "fa": "فروشنده‌ی جدید" },
           "submitLabel": { "en": "Create", "fa": "ایجاد" },
-          "save": {
-            "success": { "en": "The vendor was created.", "fa": "فروشنده ساخته شد." },
-            "redirect": "/p/vendors",
-            "handler": "record.create",
-            "gate": "create",
-            "map": { "use": "columns" },
-            "required": ["name"]
-          }
+          "save": { "success": { "en": "The vendor was created.", "fa": "فروشنده ساخته شد." }, "redirect": "/p/vendors", "handler": "record.create", "gate": "create" }
         },
         "edit": {
           "title": { "en": "Vendor", "fa": "فروشنده" },
@@ -214,7 +198,7 @@
             "success": { "en": "The vendor was updated.", "fa": "فروشنده به‌روز شد." },
             "redirect": "/p/vendors",
             "handler": "record.update",
-            "parameters": { "permission": "Vendors.Edit", "map": { "use": "columns" }, "required": ["name"] }
+            "parameters": { "permission": "Vendors.Edit", "required": ["name"] }
           }
         },
         "fields": [
@@ -267,7 +251,7 @@
                 },
                 "value": "if(number(values.items) == 0, null, round(min(1, max(0, let.late + let.again + let.open)), 4))"
               },
-              "values": { "items": "step:m.items", "overdue": "step:m.overdue", "closed": "step:m.closed", "reviewed": "step:m.reviewed", "resub": "step:m.resub" }
+              "values": { "step:m": ["items", "overdue", "closed", "reviewed", "resub"] }
             },
             {
               "as": "level",
@@ -281,7 +265,8 @@
             {
               "as": "risk",
               "handler": "record.update",
-              "parameters": { "permission": "Vendors.Edit", "map": ["riskScore", "riskLevel", "riskAssessedDate"] },
+              "permission": "Vendors.Edit",
+              "map": ["riskScore", "riskLevel", "riskAssessedDate"],
               "values": { "riskScore": "step:score.value", "riskLevel": "step:level.value", "riskAssessedDate": "literal:$now" }
             }
           ]
@@ -300,33 +285,29 @@
             {
               "as": "history",
               "handler": "record.create",
+              "recordType": "core.vendor-qualification",
               "writes": ["new-status", "category", "effective-date", "expiry-date", "evidence-reference", "reason"],
-              "parameters": {
-                "recordType": "core.vendor-qualification",
-                "gate": "record",
-                "deny": [
-                  {
-                    "when": "values.newStatus != 'NotQualified' and values.newStatus != 'Pending' and values.newStatus != 'Qualified' and values.newStatus != 'Suspended' and values.newStatus != 'Expired'",
-                    "message": { "fa": "وضعیت صلاحیت نامعتبر است.", "en": "The qualification status is not valid." }
-                  },
-                  {
-                    "when": "!isEmpty(values.effectiveDate) and !isEmpty(values.expiryDate) and left(text(values.expiryDate), 10) < left(text(values.effectiveDate), 10)",
-                    "message": { "fa": "تاریخ انقضا پیش از تاریخ اعتبار است.", "en": "The expiry date is before the effective date." }
-                  }
-                ],
-                "map": ["previousStatus", "changedBy", "changeDate", { "vendorId": "vendor" }]
-              },
+              "gate": "record",
+              "deny": [
+                {
+                  "when": "values.newStatus != 'NotQualified' and values.newStatus != 'Pending' and values.newStatus != 'Qualified' and values.newStatus != 'Suspended' and values.newStatus != 'Expired'",
+                  "message": { "fa": "وضعیت صلاحیت نامعتبر است.", "en": "The qualification status is not valid." }
+                },
+                {
+                  "when": "!isEmpty(values.effectiveDate) and !isEmpty(values.expiryDate) and left(text(values.expiryDate), 10) < left(text(values.effectiveDate), 10)",
+                  "message": { "fa": "تاریخ انقضا پیش از تاریخ اعتبار است.", "en": "The expiry date is before the effective date." }
+                }
+              ],
+              "map": ["previousStatus", "changedBy", "changeDate", { "vendorId": "vendor" }],
               "values": { "vendorId": "field:id", "previousStatus": "step:vendor.qualification-status", "changedBy": "context:employeeId", "changeDate": "literal:$now" }
             },
             {
               "as": "set",
               "handler": "record.update",
               "writes": ["qualification-effective-date", "qualification-expiry-date", "qualification-evidence-reference"],
-              "parameters": {
-                "gate": "qualify",
-                "map": { "newStatus": "qualification-status", "category": "qualification-category", "reviewedBy": "qualification-reviewed-by", "reason": "qualification-notes" }
-              },
-              "values": { "newStatus": "field:newStatus", "category": "field:category", "reviewedBy": "context:employeeId", "reason": "field:reason" }
+              "gate": "qualify",
+              "map": { "newStatus": "qualification-status", "category": "qualification-category", "reviewedBy": "qualification-reviewed-by", "reason": "qualification-notes" },
+              "values": { "field": ["newStatus", "category", "reason"], "reviewedBy": "context:employeeId" }
             }
           ]
         },
@@ -349,7 +330,7 @@
     },
     "detail": {
       "vendor-details": {
-        "description": { "en": "One vendor with risk and qualification history (page definition)", "fa": "یک فروشنده با ریسک و تاریخچه‌ی صلاحیت (تعریف صفحه)" },
+        "description": { "en": "One vendor with risk and qualification history", "fa": "یک فروشنده با ریسک و تاریخچه‌ی صلاحیت" },
         "version": 2,
         "permission": "Vendors.View",
         "parts": {
@@ -358,18 +339,25 @@
               "id": "record",
               "record": "/d/vendor-detail",
               "inputId": "vendor-record",
-              "bindings": { "record": { "source": "/d/vendor-detail", "idField": "vendorId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/vendor-detail", "idField": "vendorId" } },
               "fields": [
-                { "key": "vendorCode", "label": { "en": "Code", "fa": "کد" }, "mono": true, "section": { "en": "Vendor", "fa": "فروشنده" }, "sectionIcon": "bi-building" },
+                {
+                  "key": "vendorCode",
+                  "label": { "en": "Code", "fa": "کد" },
+                  "mono": true,
+                  "section": { "en": "Vendor", "fa": "فروشنده" },
+                  "sectionIcon": "bi-building",
+                  "wide": null
+                },
                 { "key": "country", "wide": null },
                 { "key": "contracts", "label": { "en": "Contracts", "fa": "قراردادها" }, "type": "number" },
                 { "key": "vdrItems", "label": { "en": "VDR items", "fa": "اقلام VDR" }, "type": "number" },
                 { "key": "overdueVdrItems", "label": { "en": "Overdue VDR items", "fa": "اقلام VDR معوق" }, "type": "number" },
-                { "key": "contactName", "label": { "en": "Contact", "fa": "رابط" } },
-                { "key": "contactEmail", "label": { "en": "Email", "fa": "ایمیل" } },
-                { "key": "contactPhone", "label": { "en": "Phone", "fa": "تلفن" } },
+                { "key": "contactName", "label": { "en": "Contact", "fa": "رابط" }, "wide": null },
+                { "key": "contactEmail", "label": { "en": "Email", "fa": "ایمیل" }, "wide": null },
+                { "key": "contactPhone", "label": { "en": "Phone", "fa": "تلفن" }, "wide": null },
                 "riskLevel",
-                { "key": "riskScore", "label": { "en": "Risk score", "fa": "امتیاز ریسک" }, "type": "number" },
+                "riskScore",
                 { "key": "riskAssessedDate", "label": { "en": "Risk assessed", "fa": "ارزیابی ریسک" }, "type": "date" },
                 "isActive",
                 {
@@ -379,11 +367,11 @@
                   "sectionIcon": "bi-patch-check",
                   "type": "badge"
                 },
-                { "key": "qualificationCategory", "label": { "en": "Qualification category", "fa": "دسته‌ی صلاحیت" } },
-                { "key": "qualificationEffectiveDate", "label": { "en": "Effective", "fa": "شروع اعتبار" }, "type": "date" },
-                { "key": "qualificationExpiryDate", "label": { "en": "Expires", "fa": "انقضا" }, "type": "date" },
-                { "key": "qualificationEvidenceReference", "label": { "en": "Evidence", "fa": "مدرک" }, "wide": true },
-                { "key": "qualificationNotes", "label": { "en": "Notes", "fa": "یادداشت" }, "wide": true }
+                { "key": "qualificationCategory", "wide": null },
+                { "key": "qualificationEffectiveDate", "label": { "en": "Effective", "fa": "شروع اعتبار" } },
+                "qualificationExpiryDate",
+                { "key": "qualificationEvidenceReference", "label": { "en": "Evidence", "fa": "مدرک" } },
+                { "key": "qualificationNotes", "label": { "en": "Notes", "fa": "یادداشت" } }
               ],
               "hero": {
                 "titleKey": "name",

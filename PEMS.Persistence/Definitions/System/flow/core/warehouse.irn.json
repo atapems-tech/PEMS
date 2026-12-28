@@ -31,7 +31,27 @@
           "message": { "fa": "رکورد Disposition این IRN پیدا نشد.", "en": "The disposition record of this IRN was not found." },
           "counts": { "pending": { "recordType": "warehouse.irn-disposition", "match": { "irn": "id" }, "where": { "workflow-outcome": "Pending" } } }
         }
-      ]
+      ],
+      "received-movement": {
+        "model": "warehouse.movement",
+        "values": {
+          "material-item": "line['material-item']",
+          "warehouse": "record.warehouse",
+          "storage-location": "line['storage-location']",
+          "transaction-type": "'Acceptance'",
+          "uom": "line.uom",
+          "reference-type": "'IrnReceipt'",
+          "reference-id": "record.id",
+          "employee": "user.employee",
+          "transaction-date": "now()"
+        }
+      },
+      "closed-line": {
+        "kind": "update-records",
+        "model": "warehouse.irn-disposition",
+        "match": { "irn": "id" },
+        "where": { "workflow-outcome": "Pending", "notExists": { "model": "warehouse.irn-line", "match": { "irn": "irn" } } }
+      }
     },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
@@ -177,33 +197,18 @@
             }
           },
           {
-            "kind": "update-records",
-            "model": "warehouse.irn-disposition",
-            "match": { "irn": "id" },
-            "where": {
-              "workflow-outcome": "Pending",
-              "notExists": { "model": "warehouse.irn-line", "match": { "irn": "irn" }, "expr": "row['accepted-quantity'] != 0 or row['rejected-quantity'] != 0" }
-            },
+            "use": "closed-line",
+            "where": { "notExists": { "expr": "row['accepted-quantity'] != 0 or row['rejected-quantity'] != 0" } },
             "set": { "overall-result": "'Hold'" }
           },
           {
-            "kind": "update-records",
-            "model": "warehouse.irn-disposition",
-            "match": { "irn": "id" },
-            "where": {
-              "workflow-outcome": "Pending",
-              "notExists": { "model": "warehouse.irn-line", "match": { "irn": "irn" }, "expr": "row['accepted-quantity'] != 0 or row['hold-quantity'] != 0" }
-            },
+            "use": "closed-line",
+            "where": { "notExists": { "expr": "row['accepted-quantity'] != 0 or row['hold-quantity'] != 0" } },
             "set": { "overall-result": "'Rejected'" }
           },
           {
-            "kind": "update-records",
-            "model": "warehouse.irn-disposition",
-            "match": { "irn": "id" },
-            "where": {
-              "workflow-outcome": "Pending",
-              "notExists": { "model": "warehouse.irn-line", "match": { "irn": "irn" }, "expr": "row['rejected-quantity'] != 0 or row['hold-quantity'] != 0" }
-            },
+            "use": "closed-line",
+            "where": { "notExists": { "expr": "row['rejected-quantity'] != 0 or row['hold-quantity'] != 0" } },
             "set": { "overall-result": "'Accepted'" }
           },
           { "use": "log-decision" }
@@ -230,20 +235,8 @@
                   "add": { "on-hand-quantity": "line['accepted-quantity']" },
                   "stamp": "last-updated",
                   "ledger": {
-                    "model": "warehouse.movement",
-                    "values": {
-                      "material-item": "line['material-item']",
-                      "warehouse": "record.warehouse",
-                      "storage-location": "line['storage-location']",
-                      "transaction-type": "'Acceptance'",
-                      "quantity": "line['accepted-quantity']",
-                      "uom": "line.uom",
-                      "reference-type": "'IrnReceipt'",
-                      "reference-id": "record.id",
-                      "employee": "user.employee",
-                      "transaction-date": "now()",
-                      "reason": "'IRN ' + record['irn-number'] + ' - disposition accepted'"
-                    }
+                    "use": "received-movement",
+                    "values": { "quantity": "line['accepted-quantity']", "reason": "'IRN ' + record['irn-number'] + ' - disposition accepted'" }
                   }
                 }
               ]
@@ -348,22 +341,7 @@
                       }
                     }
                   ],
-                  "ledger": {
-                    "model": "warehouse.movement",
-                    "values": {
-                      "material-item": "line['material-item']",
-                      "warehouse": "record.warehouse",
-                      "storage-location": "line['storage-location']",
-                      "transaction-type": "'Acceptance'",
-                      "quantity": "delta['on-hand-quantity']",
-                      "uom": "line.uom",
-                      "reference-type": "'IrnReceipt'",
-                      "reference-id": "record.id",
-                      "employee": "user.employee",
-                      "transaction-date": "now()",
-                      "reason": "'IRN ' + record['irn-number'] + ' - hold released'"
-                    }
-                  }
+                  "ledger": { "use": "received-movement", "values": { "quantity": "delta['on-hand-quantity']", "reason": "'IRN ' + record['irn-number'] + ' - hold released'" } }
                 }
               ]
             }

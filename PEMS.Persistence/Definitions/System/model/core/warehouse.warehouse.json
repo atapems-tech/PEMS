@@ -21,7 +21,6 @@
     "list": {
       "warehouses": {
         "title": { "en": "Warehouses", "fa": "انبارها" },
-        "description": { "en": "Warehouses list (page definition)", "fa": "فهرست انبارها (تعریف صفحه)" },
         "columns": { "use": "columns" },
         "buttons": ["edit", "toggle"],
         "buttonsWidth": 280,
@@ -29,7 +28,6 @@
         "args": { "idField": "warehouseId" },
         "rows": {
           "title": { "en": "Warehouses rows", "fa": "ردیف‌های انبارها" },
-          "description": { "en": "The rows of the warehouses grid", "fa": "ردیف‌های جدول انبارها" },
           "as": { "isActive": "is-active", "warehouseId": "id" },
           "search": ["code", "name", "description"]
         }
@@ -41,27 +39,20 @@
         "columns": { "use": "columns" },
         "buttons": [{ "key": "edit", "url": "/f/warehouses/{id}" }, { "key": "toggle", "url": "/a/warehouses-toggle" }],
         "buttonsWidth": 280,
-        "args": { "id": "imd-warehouses", "idField": "warehouseId" }
+        "args": { "id": "imd-warehouses", "idField": "warehouseId" },
+        "actions": { "warehouses-toggle": { "use": "warehouse.toggle", "redirect": "/p/warehouses" } }
       }
     },
     "form": {
       "warehouses": {
         "name": { "en": "Create warehouse", "fa": "ایجاد انبار" },
-        "description": { "en": "Create warehouse / Edit warehouse (one form, create and edit modes)", "fa": "ایجاد انبار / ویرایش انبار (یک فرم، حالت ایجاد و ویرایش)" },
         "warnOnLeave": true,
         "create": {
           "openIn": "dialog",
           "title": { "en": "New warehouse", "fa": "انبار جدید" },
           "submitLabel": { "en": "Create", "fa": "ایجاد" },
           "pageTitle": { "en": "Create warehouse", "fa": "ایجاد انبار" },
-          "save": {
-            "success": { "en": "Warehouse created.", "fa": "انبار ایجاد شد." },
-            "redirect": "/p/warehouses",
-            "handler": "record.create",
-            "gate": "create",
-            "map": ["code", "name", "description"],
-            "required": ["code", "name"]
-          }
+          "save": { "success": { "en": "Warehouse created.", "fa": "انبار ایجاد شد." }, "redirect": "/p/warehouses", "handler": "record.create", "gate": "create" }
         },
         "edit": {
           "title": { "en": "Edit warehouse", "fa": "ویرایش انبار" },
@@ -71,13 +62,12 @@
             "success": { "en": "Warehouse saved.", "fa": "انبار ذخیره شد." },
             "redirect": "/p/warehouses",
             "handler": "record.update",
-            "parameters": { "permission": "InventoryMasterData.Edit", "map": ["name", "description"], "required": ["name"] }
+            "parameters": { "permission": "InventoryMasterData.Edit", "required": ["name"] }
           }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": ["code", { "field": "name", "maxLength": 100 }, { "field": "description", "kind": "textArea", "maxLength": 500 }]
       }
-    },
-    "actions": { "warehouses-toggle": { "use": "warehouse.toggle", "redirect": "/p/warehouses" } }
+    }
   }
 }

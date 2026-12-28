@@ -40,7 +40,7 @@ public static partial class DefinitionSections
                 ("adopt", "storage", "adopt"),   // an adopted EF table (storage.adopt, F1 of the fast waves)
                 ("changed", "storage", "changed"),   // the fields whose type changed after they were published (storage.changed, FieldChange)
                 // the knowledge-base entry of a record
-                ("singleton", "model", "singleton"), ("reminders", "reminders", null), ("search", "search", null), ("index", "index", null),
+                ("singleton", "model", "singleton"), ("options", "model", "options"), ("reminders", "reminders", null), ("search", "search", null), ("index", "index", null),
                 ("everyone", "access", "everyone"), ("accessOf", "access", "of"), ("derivedOff", "access", "derivedOff"), ("derived", "access", "derived"),
                     ("grants", "access", "grants"), ("fixed", "access", "fixed"),
                 ("permissions", "access", "permissions"), ("listPage", "list", "page"),   // the permissions the model names itself, and its list
@@ -81,7 +81,7 @@ public static partial class DefinitionSections
 
     // today's flat model properties (ModelDefinitionKind): a model payload with anything else, or with rules as an object, is sectioned
     private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "changed", "titleField", "workflow",
-        "rules", "search", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "accessOf",
+        "rules", "search", "options", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "accessOf",
         "derivedOff", "derived", "grants", "fixed", "detailPage", "attachments", "gates", "conditions", "follows", "persons", "phaseAccess", "link", "palette",
         "permissions", "listPage" };
 
@@ -199,10 +199,11 @@ public static partial class DefinitionSections
             else if (!used.Add(row)) return true;
             else if (row.Property is not null && payload[row.Section] is not (null or JsonObject)) return NoObject(problems, row, prop);
             else value = row.Property is null ? payload[row.Section] : (payload[row.Section] as JsonObject)?[row.Property];
-            if (value is not null) flat[prop] = value.DeepClone();
+            value = value?.DeepClone();
+            if (prop == "legacy") value = kind == Model ? LegacyShapes.OfModel(value, payload["fields"], key) : LegacyShapes.OfFlow(value, key);
+            if (value is not null) flat[prop] = value;
             if (prop == "fields" && kind == Model) StandardTexts.WriteOut(flat[prop]);
             if (prop == "adopt") AdoptedColumns.WriteOut(flat[prop] as JsonObject, payload["fields"]);
-            if (prop == "legacy" && kind == Model) AdoptedColumns.WriteOldNames(flat[prop] as JsonObject, payload["fields"]);
             return true;
         }
         foreach (var prop in props ?? new List<string>())
@@ -213,9 +214,9 @@ public static partial class DefinitionSections
             foreach (var (prop, _) in head) Take(prop);
         else
             foreach (var (prop, row) in rows)
-                // A flow of a model written without an origin names its statuses "statuses"; "stages" is the word of the old record workflow for the same
-                // section a record workflow's legacy is the converter's stage map
-                if (!(prop == "stages" && props is null && head["model"] is not null)
+                // A flow written without an origin names its statuses "statuses" when it is a flow of a model; "stages" is the word of the old record workflow
+                // for the same section. A record workflow's legacy is the converter's stage map
+                if (!(prop == "stages" && props is null && (head["model"] ?? head["of"]) is not null)
                     && !(row.Section == "legacy" && oldKind == "workflow" && props is not null && !props.Contains("legacy")))
                     Take(prop);
         if (props is null && flat.Count == 0) return null;   // nothing in the sections (the module core: { slug } alone)

@@ -54,18 +54,9 @@
       "pc-admin-add-section-group": {
         "title": { "en": "Add a commodity group to a section", "fa": "افزودن گروه کالا به بخش" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "permission": "PartCatalogue.Admin",
-          "success": { "en": "Saved.", "fa": "ذخیره شد." },
-          "redirect": "/p/pc-admin",
-          "handler": "record.create",
-          "map": ["sectionId", "commodityGroupId"]
-        },
+        "save": { "permission": "PartCatalogue.Admin", "success": { "en": "Saved.", "fa": "ذخیره شد." }, "redirect": "/p/pc-admin", "handler": "record.create" },
         "columns": 1,
-        "fields": [
-          { "field": "section", "kind": "number", "optionsFrom": null },
-          { "field": "commodity-group", "kind": "number", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" }, "optionsFrom": null }
-        ]
+        "fields": [{ "field": "section", "kind": "number" }, { "field": "commodity-group", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" }, "kind": "number" }]
       },
       "pc-admin-remove-section-group": {
         "title": { "en": "Remove a commodity group from a section", "fa": "حذف گروه کالا از بخش" },

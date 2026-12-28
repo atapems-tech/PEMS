@@ -64,7 +64,7 @@
           { "key": "partNumber", "header": { "en": "Part no", "fa": "شماره قطعه" }, "width": 140 },
           { "key": "quantity", "header": { "en": "Qty", "fa": "تعداد" }, "width": 90 },
           { "key": "unit" },
-          { "key": "unitPrice", "header": { "en": "Unit price", "fa": "قیمت واحد" }, "width": 110, "type": "number" },
+          { "key": "unitPrice", "width": 110, "type": "number" },
           { "key": "lineAmount", "header": { "en": "Amount", "fa": "مبلغ" }, "width": 110, "type": "number" },
           { "key": "requiredDate", "header": { "en": "Required", "fa": "تاریخ نیاز" }, "width": 120, "type": "date" },
           { "key": "isStockLine", "header": { "en": "Stock", "fa": "انباری" }, "width": 80, "type": "bool" },

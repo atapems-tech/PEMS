@@ -100,7 +100,6 @@
     },
     "form": {
       "avl-version": {
-        "description": { "en": "New AVL version / Edit AVL version (one form, create and edit modes)", "fa": "ثبت نسخه‌ی جدید AVL / ویرایش نسخه‌ی AVL (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {

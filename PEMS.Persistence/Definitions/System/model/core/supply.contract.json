@@ -12,10 +12,18 @@
     "model": { "module": "supply", "slug": "contract", "titleField": "contract-no", "workflow": "contract" },
     "shared": {
       "contract": { "name": "contractId", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "required": true },
-      "lookups": [
-        { "name": "projectText", "field": "project", "label": "project-name", "labelAccess": "grid" },
-        { "name": "vendorText", "field": "vendor", "label": "name", "labelAccess": "grid" }
-      ]
+      "row": {
+        "version": 2,
+        "permission": "Contracts.View",
+        "fields": ["contractNo", "projectId", "vendorId", "contractValue", "currency", "startDate", "endDate", "state", "requiresInspection", "created-at"],
+        "lookups": [
+          { "name": "projectText", "field": "project", "label": "project-name", "labelAccess": "grid" },
+          { "name": "vendorText", "field": "vendor", "label": "name", "labelAccess": "grid" }
+        ],
+        "counts": [{ "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" }],
+        "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.contract.state" }],
+        "as": { "project": "projectText", "vendor": "vendorText", "createdDate": "created-at", "contractId": "id" }
+      }
     },
     "menu": { "in": "proc.sub.contracts", "order": 10, "key": "proc.contracts", "icon": "bi-file-earmark-ruled", "page": "contracts" },
     "storage": {
@@ -142,7 +150,7 @@
     "list": {
       "contracts": {
         "title": { "en": "Contracts", "fa": "قراردادها" },
-        "description": { "en": "Contracts with their status and value (page definition)", "fa": "قراردادها با وضعیت و مبلغ (تعریف صفحه)" },
+        "description": { "en": "Contracts with their status and value", "fa": "قراردادها با وضعیت و مبلغ" },
         "permission": "Contracts.View",
         "columns": [
           { "key": "contractNo", "header": { "en": "Contract no", "fa": "شماره قرارداد" }, "width": 140 },
@@ -178,18 +186,7 @@
         "buttonsWidth": 120,
         "args": { "idField": "contractId", "pageSize": 25, "height": 520, "newUrl": "/f/contract-create", "newLabel": { "en": "New contract", "fa": "قرارداد جدید" } },
         "parts": { "content": [{ "id": "contracts", "list": "def:entity-list" }] },
-        "rows": {
-          "key": "contract-list",
-          "version": 2,
-          "permission": "Contracts.View",
-          "fields": ["contractNo", "projectId", "vendorId", "contractValue", "currency", "startDate", "endDate", "state", "requiresInspection", "created-at"],
-          "search": ["contract-no"],
-          "sort": ["-created-at"],
-          "lookups": { "use": "lookups" },
-          "counts": [{ "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" }],
-          "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.contract.state" }],
-          "as": { "project": "projectText", "vendor": "vendorText", "createdDate": "created-at", "contractId": "id" }
-        }
+        "rows": { "use": "row", "key": "contract-list", "search": ["contract-no"], "sort": ["-created-at"] }
       }
     },
     "form": {
@@ -210,8 +207,8 @@
               "as": "c",
               "handler": "record.create",
               "writes": ["contract-no", "project", "vendor", "start-date", "end-date", "requires-inspection"],
-              "parameters": { "gate": "create", "map": { "scope": "scope-of-work", "value": "contract-value" } },
-              "values": { "scope": "field:scope", "value": "field:value" }
+              "gate": "create",
+              "map": { "scope": "scope-of-work", "value": "contract-value" }
             },
             {
               "as": "event",
@@ -306,36 +303,34 @@
               "handler": "record.read",
               "recordType": "supply.contract-review",
               "match": { "contract": "contractId", "discipline": "disciplineRole" },
-              "missing": { "en": "The review row of this discipline was not found.", "fa": "ردیف بازبینی این رشته یافت نشد." },
-              "values": { "contractId": "field:contractId", "disciplineRole": "field:disciplineRole" }
+              "missing": { "en": "The review row of this discipline was not found.", "fa": "ردیف بازبینی این رشته یافت نشد." }
             },
             {
               "as": "decision",
               "handler": "record.update",
+              "recordType": "supply.contract-review",
+              "id": "step:review.id",
               "writes": ["decision", "comment"],
-              "parameters": {
-                "recordType": "supply.contract-review",
-                "gate": "decide",
-                "deny": [
-                  {
-                    "when": "values.decision != 'Approved' and values.decision != 'Rejected'",
-                    "message": { "en": "The decision is Approved or Rejected.", "fa": "تصمیم باید تأیید یا رد باشد." }
+              "gate": "decide",
+              "deny": [
+                {
+                  "when": "values.decision != 'Approved' and values.decision != 'Rejected'",
+                  "message": { "en": "The decision is Approved or Rejected.", "fa": "تصمیم باید تأیید یا رد باشد." }
+                },
+                {
+                  "when": "row.decision != 'Pending'",
+                  "message": { "en": "This discipline has already recorded its decision ({row.decision}).", "fa": "این رشته قبلاً تصمیم خود را ثبت کرده است ({row.decision})." }
+                },
+                {
+                  "let": {
+                    "reviewer": "pick(row.discipline, 'Engineering', 'EngineeringManager', 'TechnicalInspection', 'QAManager', 'Procurement', 'ContractManager', 'Legal', 'Legal', 'Finance', 'Finance', 'HSE', 'HSE')"
                   },
-                  {
-                    "when": "row.decision != 'Pending'",
-                    "message": { "en": "This discipline has already recorded its decision ({row.decision}).", "fa": "این رشته قبلاً تصمیم خود را ثبت کرده است ({row.decision})." }
-                  },
-                  {
-                    "let": {
-                      "reviewer": "pick(row.discipline, 'Engineering', 'EngineeringManager', 'TechnicalInspection', 'QAManager', 'Procurement', 'ContractManager', 'Legal', 'Legal', 'Finance', 'Finance', 'HSE', 'HSE')"
-                    },
-                    "when": "not hasRole(let.reviewer)",
-                    "message": { "en": "You are not allowed to record the review of this discipline.", "fa": "شما مجاز به ثبت بازبینی این رشته نیستید." }
-                  }
-                ],
-                "map": { "reviewDate": "review-date", "reviewerId": "reviewer" }
-              },
-              "values": { "id": "step:review.id", "reviewDate": "literal:$now", "reviewerId": "context:employeeId" }
+                  "when": "not hasRole(let.reviewer)",
+                  "message": { "en": "You are not allowed to record the review of this discipline.", "fa": "شما مجاز به ثبت بازبینی این رشته نیستید." }
+                }
+              ],
+              "map": { "reviewDate": "review-date", "reviewerId": "reviewer" },
+              "values": { "reviewDate": "literal:$now", "reviewerId": "context:employeeId" }
             },
             {
               "as": "vote",
@@ -345,7 +340,7 @@
                 "act": "values.decision == 'Approved' ? 'Approve' : 'Reject'",
                 "comment": "trim(coalesce(values.comment, '')) == '' ? values.discipline : values.comment"
               },
-              "values": { "discipline": "field:disciplineRole", "decision": "field:decision", "comment": "field:comment" }
+              "values": { "discipline": "field:disciplineRole" }
             },
             {
               "as": "approval",
@@ -395,7 +390,6 @@
         "save": {
           "title": { "en": "Approve contract", "fa": "تأیید قرارداد" },
           "success": { "en": "The contract was approved.", "fa": "قرارداد تأیید شد." },
-          "redirect": "/p/contract-details?id={contractId}",
           "steps": [
             {
               "as": "access",
@@ -418,12 +412,11 @@
               "flow": "supply.contract-finalization",
               "idle": "skip",
               "unavailable": "skip",
-              "values": { "recordId": "field:contractId", "transition": "literal:approve-final-approval", "comment": "field:comment" }
+              "values": { "recordId": "field:contractId", "transition": "literal:approve-final-approval" }
             }
           ]
         },
-        "fields": [{ "use": "contract" }, { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 2000 }],
-        "columns": 1
+        "fields": [{ "use": "contract" }, { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 2000 }]
       },
       "contract-reject": {
         "title": { "en": "Reject", "fa": "رد" },
@@ -432,31 +425,24 @@
         "save": {
           "title": { "en": "Reject contract", "fa": "رد قرارداد" },
           "success": { "en": "The contract was rejected and returned to Draft.", "fa": "قرارداد رد شد و به پیش‌نویس برگشت." },
-          "redirect": "/p/contract-details?id={contractId}",
           "steps": [
             {
               "handler": "workflow.transition",
               "flow": "supply.contract-finalization",
               "idle": "skip",
-              "values": { "recordId": "field:contractId", "transition": "literal:reject-final-approval,reject-discipline-review", "comment": "field:comment" }
+              "values": { "recordId": "field:contractId", "transition": "literal:reject-final-approval,reject-discipline-review" }
             },
             { "handler": "workflow.cancel", "flow": "supply.contract-finalization", "transition": "cancel", "values": { "recordId": "field:contractId" } }
           ]
         },
-        "fields": [{ "use": "contract" }, { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "required": true, "maxLength": 2000 }],
-        "columns": 1
+        "fields": [{ "use": "contract" }, { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "required": true, "maxLength": 2000 }]
       },
       "contract-sign": {
         "title": { "en": "Sign", "fa": "امضا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "sign", "id": "contractId" },
-        "save": {
-          "title": { "en": "Sign contract", "fa": "امضای قرارداد" },
-          "success": { "en": "The contract was signed.", "fa": "قرارداد امضا شد." },
-          "redirect": "/p/contract-details?id={contractId}"
-        },
-        "fields": [{ "use": "contract" }],
-        "columns": 1
+        "save": { "title": { "en": "Sign contract", "fa": "امضای قرارداد" }, "success": { "en": "The contract was signed.", "fa": "قرارداد امضا شد." } },
+        "fields": [{ "use": "contract" }]
       },
       "contract-mark-effective": {
         "title": { "en": "Mark effective", "fa": "اجراپذیر کردن" },
@@ -464,34 +450,22 @@
         "step": { "take": "mark-effective", "id": "contractId" },
         "save": {
           "title": { "en": "Mark contract effective", "fa": "اثربخش‌کردن قرارداد" },
-          "success": { "en": "The contract is now Effective.", "fa": "قرارداد اکنون اثربخش است." },
-          "redirect": "/p/contract-details?id={contractId}"
+          "success": { "en": "The contract is now Effective.", "fa": "قرارداد اکنون اثربخش است." }
         },
-        "fields": [{ "use": "contract" }],
-        "columns": 1
+        "fields": [{ "use": "contract" }]
       },
       "contract-complete": {
         "title": { "en": "Complete", "fa": "تکمیل" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "complete", "id": "contractId" },
-        "save": {
-          "title": { "en": "Complete contract", "fa": "تکمیل قرارداد" },
-          "success": { "en": "The contract was completed.", "fa": "قرارداد تکمیل شد." },
-          "redirect": "/p/contract-details?id={contractId}"
-        },
-        "fields": [{ "use": "contract" }],
-        "columns": 1
+        "save": { "title": { "en": "Complete contract", "fa": "تکمیل قرارداد" }, "success": { "en": "The contract was completed.", "fa": "قرارداد تکمیل شد." } },
+        "fields": [{ "use": "contract" }]
       },
       "contract-terminate": {
         "title": { "en": "Terminate", "fa": "فسخ" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-        "step": { "take": "terminate", "id": "contractId", "values": { "reason": "field:reason" } },
-        "save": {
-          "title": { "en": "Terminate contract", "fa": "فسخ قرارداد" },
-          "success": { "en": "The contract was terminated.", "fa": "قرارداد فسخ شد." },
-          "redirect": "/p/contract-details?id={contractId}"
-        },
-        "columns": 1,
+        "step": { "take": "terminate", "id": "contractId" },
+        "save": { "title": { "en": "Terminate contract", "fa": "فسخ قرارداد" }, "success": { "en": "The contract was terminated.", "fa": "قرارداد فسخ شد." } },
         "fields": [{ "use": "contract" }, { "name": "reason", "maxLength": 2000 }]
       },
       "contract-approve-revision": {
@@ -507,8 +481,7 @@
               "handler": "record.read",
               "recordType": "supply.contract-revision",
               "match": { "id": "contractRevisionId" },
-              "missing": { "en": "This change was not found.", "fa": "این تغییر یافت نشد." },
-              "values": { "contractRevisionId": "field:contractRevisionId" }
+              "missing": { "en": "This change was not found.", "fa": "این تغییر یافت نشد." }
             },
             {
               "as": "access",
@@ -529,24 +502,25 @@
             {
               "as": "approved",
               "handler": "record.update",
-              "parameters": {
-                "recordType": "supply.contract-revision",
-                "gate": "approve",
-                "map": ["status", "approvedDate", { "approvedById": "approved-by" }],
-                "deny": [
-                  {
-                    "when": "row.status != 'Pending'",
-                    "message": { "en": "This change has already been decided ({row.status}).", "fa": "این تغییر قبلاً تصمیم‌گیری شده است ({row.status})." }
-                  }
-                ]
-              },
-              "values": { "id": "field:contractRevisionId", "status": "literal:Approved", "approvedById": "context:employeeId", "approvedDate": "literal:$now" }
+              "recordType": "supply.contract-revision",
+              "id": "field:contractRevisionId",
+              "gate": "approve",
+              "map": ["status", "approvedDate", { "approvedById": "approved-by" }],
+              "deny": [
+                {
+                  "when": "row.status != 'Pending'",
+                  "message": { "en": "This change has already been decided ({row.status}).", "fa": "این تغییر قبلاً تصمیم‌گیری شده است ({row.status})." }
+                }
+              ],
+              "values": { "status": "literal:Approved", "approvedById": "context:employeeId", "approvedDate": "literal:$now" }
             },
             {
               "as": "value",
               "handler": "record.update",
-              "parameters": { "gate": "approve", "map": ["currentValue"] },
-              "values": { "id": "step:rev.contract", "currentValue": "step:rev.new-value" }
+              "id": "step:rev.contract",
+              "gate": "approve",
+              "map": ["currentValue"],
+              "values": { "currentValue": "step:rev.new-value" }
             }
           ]
         },
@@ -556,15 +530,10 @@
       "contract-schedule-kickoff": {
         "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه Kick-off" },
         "submitLabel": { "en": "Schedule", "fa": "برنامه‌ریزی" },
-        "step": {
-          "take": ["kickoff-signed", "kickoff-effective"],
-          "id": "contractId",
-          "values": { "meetingDate": "field:meetingDate", "location": "field:location", "agenda": "field:agenda" }
-        },
+        "step": { "take": ["kickoff-signed", "kickoff-effective"], "id": "contractId" },
         "save": {
           "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه‌ی Kick-off" },
-          "success": { "en": "The kick-off meeting was scheduled.", "fa": "جلسه‌ی Kick-off برنامه‌ریزی شد." },
-          "redirect": "/p/contract-details?id={contractId}"
+          "success": { "en": "The kick-off meeting was scheduled.", "fa": "جلسه‌ی Kick-off برنامه‌ریزی شد." }
         },
         "fields": [
           { "use": "contract" },
@@ -578,15 +547,14 @@
           },
           { "name": "location", "label": { "en": "Location", "fa": "محل" }, "maxLength": 200 },
           { "name": "agenda", "label": { "en": "Agenda", "fa": "دستور جلسه" }, "maxLength": 2000 }
-        ],
-        "columns": 1
+        ]
       }
     },
     "detail": {
       "contract-details": {
         "description": {
-          "en": "One contract with its reviews, revisions, documents, NTPs and kick-off meetings, and the workflow commands (page definition)",
-          "fa": "یک قرارداد با بررسی‌ها، بازنگری‌ها، اسناد، NTP و جلسه‌ی Kick-off و دستورهای گردش کار (تعریف صفحه)"
+          "en": "One contract with its reviews, revisions, documents, NTPs and kick-off meetings, and the workflow commands",
+          "fa": "یک قرارداد با بررسی‌ها، بازنگری‌ها، اسناد، NTP و جلسه‌ی Kick-off و دستورهای گردش کار"
         },
         "version": 3,
         "permission": "Contracts.View",
@@ -597,7 +565,7 @@
               "record": "/d/contract-head",
               "inputId": "contract-hero",
               "settings": { "variant": "minimal" },
-              "bindings": { "record": { "source": "/d/contract-head", "idField": "contractId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/contract-head", "idField": "contractId" } },
               "fields": [],
               "hero": {
                 "titleKey": "contractNo",
@@ -733,21 +701,20 @@
               "tab": { "key": "summary", "label": { "en": "Overview", "fa": "نمای کلی" }, "icon": "bi-info-circle", "variant": "minimal", "default": true },
               "inputId": "contract-record",
               "settings": { "variant": "minimal" },
-              "bindings": { "record": { "source": "/d/contract-head", "idField": "contractId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/contract-head", "idField": "contractId" } },
               "fields": [
                 {
                   "key": "contractValue",
                   "label": { "en": "Value", "fa": "مبلغ" },
-                  "type": "number",
                   "section": { "en": "Contract information", "fa": "اطلاعات قرارداد" },
                   "sectionIcon": "bi-file-earmark-text"
                 },
                 "currency",
-                { "key": "startDate", "label": { "en": "Start", "fa": "شروع" }, "type": "date" },
-                { "key": "endDate", "label": { "en": "End", "fa": "پایان" }, "type": "date" },
-                { "key": "requiresInspection", "label": { "en": "Requires inspection", "fa": "نیازمند بازرسی" }, "type": "bool" },
+                { "key": "startDate", "type": "date" },
+                { "key": "endDate", "type": "date" },
+                "requiresInspection",
                 { "key": "purchaseOrdersCount", "label": { "en": "Purchase orders", "fa": "سفارش‌های خرید" }, "type": "number" },
-                { "key": "scopeOfWork", "label": { "en": "Scope of work", "fa": "محدوده" }, "wide": true },
+                { "key": "scopeOfWork", "label": { "en": "Scope of work", "fa": "محدوده" } },
                 {
                   "key": "packageNumber",
                   "label": { "en": "Package", "fa": "پکیج" },
@@ -798,37 +765,34 @@
         },
         "reads": {
           "contract-head": {
+            "use": "row",
             "title": { "en": "Contract: Contract", "fa": "قرارداد: Contract" },
-            "version": 2,
-            "permission": "Contracts.View",
-            "fields": ["contractNo", "projectId", "vendorId", "scopeOfWork", "contractValue", "currency", "startDate", "endDate", "state", "requiresInspection", "created-at"],
-            "lookups": { "use": "lookups" },
-            "counts": [
-              { "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" },
-              { "name": "tenderId", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "id" },
-              { "name": "tenderNumber", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "tender-number" },
-              { "name": "packageId", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "package" },
-              {
-                "name": "packageNumber",
-                "recordType": "core.tender",
-                "parent": "contract",
-                "on": "id",
-                "measure": "list",
-                "text": "{package.package-number}",
-                "labelAccess": "grid"
-              }
-            ],
-            "computed": [
-              { "name": "status", "expression": "row.state", "texts": "supply.contract.state" },
-              { "name": "canSubmit", "expression": "row.status == 'Draft' or row.status == 'Rejected'" },
-              { "name": "canDecide", "expression": "row.status == 'UnderReview'" },
-              { "name": "canSign", "expression": "row.status == 'Approved'" },
-              { "name": "canMarkEffective", "expression": "row.status == 'Signed'" },
-              { "name": "canComplete", "expression": "row.status == 'Effective'" },
-              { "name": "canTerminate", "expression": "row.status != 'Completed' and row.status != 'Terminated'" },
-              { "name": "canExecute", "expression": "row.status == 'Signed' or row.status == 'Effective'" }
-            ],
-            "as": { "project": "projectText", "vendor": "vendorText", "createdDate": "created-at", "contractId": "id" }
+            "more": {
+              "fields": ["scopeOfWork"],
+              "counts": [
+                { "name": "tenderId", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "id" },
+                { "name": "tenderNumber", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "tender-number" },
+                { "name": "packageId", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "package" },
+                {
+                  "name": "packageNumber",
+                  "recordType": "core.tender",
+                  "parent": "contract",
+                  "on": "id",
+                  "measure": "list",
+                  "text": "{package.package-number}",
+                  "labelAccess": "grid"
+                }
+              ],
+              "computed": [
+                { "name": "canSubmit", "expression": "row.status == 'Draft' or row.status == 'Rejected'" },
+                { "name": "canDecide", "expression": "row.status == 'UnderReview'" },
+                { "name": "canSign", "expression": "row.status == 'Approved'" },
+                { "name": "canMarkEffective", "expression": "row.status == 'Signed'" },
+                { "name": "canComplete", "expression": "row.status == 'Effective'" },
+                { "name": "canTerminate", "expression": "row.status != 'Completed' and row.status != 'Terminated'" },
+                { "name": "canExecute", "expression": "row.status == 'Signed' or row.status == 'Effective'" }
+              ]
+            }
           }
         }
       }
