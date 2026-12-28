@@ -14,8 +14,8 @@
     "fields": [
       { "slug": "title", "title": { "fa": "عنوان نسخه (انگلیسی)", "en": "Version title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
       { "slug": "title-fa", "title": { "fa": "عنوان نسخه (فارسی)", "en": "Version title (Persian)" }, "maxLength": 200, "required": true },
-      { "slug": "medium-from", "type": "number", "title": { "fa": "متوسط از عدد اولویت", "en": "Medium from RPN" }, "min": 1, "max": 25, "default": 6 },
-      { "slug": "high-from", "type": "number", "title": { "fa": "بالا از عدد اولویت", "en": "High from RPN" }, "min": 1, "max": 25, "default": 10 },
+      { "slug": "medium-from", "type": "number", "title": { "fa": "متوسط از عدد اولویت", "en": "Medium from RPN" }, "min": 1, "max": 25, "default": 6, "required": true },
+      { "slug": "high-from", "type": "number", "title": { "fa": "بالا از عدد اولویت", "en": "High from RPN" }, "min": 1, "max": 25, "default": 10, "required": true },
       { "slug": "approved-on", "type": "date", "title": { "fa": "تاریخ تصویب", "en": "Approved on" } },
       { "slug": "status", "type": "status" }
     ],

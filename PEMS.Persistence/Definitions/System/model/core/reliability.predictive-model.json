@@ -21,8 +21,23 @@
       { "slug": "target-name", "required": true },
       { "slug": "algorithm", "title": { "en": "Algorithm", "fa": "الگوریتم" } },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
-      { "slug": "training-data-status", "title": { "en": "Training data", "fa": "داده‌ی آموزش" } },
-      { "slug": "validation-status", "title": { "en": "Validation", "fa": "اعتبارسنجی" } }
+      {
+        "slug": "training-data-status",
+        "title": { "en": "Training data", "fa": "داده‌ی آموزش" },
+        "choices": [
+          { "slug": "not-ready", "value": "NOT_READY", "title": { "en": "Not ready", "fa": "آماده نیست" } },
+          { "slug": "insufficient-data", "value": "INSUFFICIENT_DATA", "title": { "en": "Insufficient data", "fa": "داده ناکافی" } },
+          { "slug": "ready", "value": "READY", "title": { "en": "Ready", "fa": "آماده" } }
+        ]
+      },
+      {
+        "slug": "validation-status",
+        "title": { "en": "Validation", "fa": "اعتبارسنجی" },
+        "choices": [
+          { "slug": "not-validated", "value": "NOT_VALIDATED", "title": { "en": "Not validated", "fa": "اعتبارسنجی نشده" } },
+          { "slug": "validated", "value": "VALIDATED", "title": { "en": "Validated", "fa": "اعتبارسنجی شده" } }
+        ]
+      }
     ],
     "list": {
       "reliability-predictive": {

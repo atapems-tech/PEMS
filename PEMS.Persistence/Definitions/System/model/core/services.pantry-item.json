@@ -11,18 +11,7 @@
       { "slug": "title", "maxLength": 100, "required": true },
       { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
       { "slug": "display-order", "type": "number" },
-      {
-        "slug": "frequency",
-        "type": "choice",
-        "title": { "fa": "تناوب معمول", "en": "Usual frequency" },
-        "choices": [
-          { "slug": "daily", "title": { "fa": "روزانه", "en": "Daily" } },
-          { "slug": "weekly", "title": { "fa": "هفتگی", "en": "Weekly" } },
-          { "slug": "monthly", "title": { "fa": "ماهانه", "en": "Monthly" } },
-          { "slug": "yearly", "title": { "fa": "سالانه", "en": "Yearly" } },
-          { "slug": "ad-hoc", "title": { "fa": "موردی", "en": "Ad hoc" } }
-        ]
-      }
+      { "slug": "frequency", "type": "choice", "title": { "fa": "تناوب معمول", "en": "Usual frequency" }, "choices": "services.pantry-checklist-line.frequency" }
     ]
   }
 }

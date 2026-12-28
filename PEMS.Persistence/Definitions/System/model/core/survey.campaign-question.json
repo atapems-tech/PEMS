@@ -14,12 +14,7 @@
       { "slug": "group-name-fa", "title": { "fa": "گروه فارسی", "en": "Persian group" }, "maxLength": 100 },
       { "slug": "text", "title": { "fa": "پرسش", "en": "Question" }, "maxLength": 400, "required": true },
       { "slug": "text-fa", "title": { "fa": "پرسش فارسی", "en": "Persian question" }, "maxLength": 400 },
-      {
-        "slug": "kind",
-        "type": "choice",
-        "choices": [{ "slug": "rating", "title": { "fa": "امتیاز روی مقیاس", "en": "Rating on a scale" } }, { "slug": "text", "title": { "fa": "متن آزاد", "en": "Free text" } }],
-        "required": true
-      },
+      { "slug": "kind", "type": "choice", "choices": "survey.question.kind", "required": true },
       { "slug": "scale-max", "type": "number", "title": { "fa": "مقیاس (بیشترین امتیاز)", "en": "Scale (highest score)" }, "default": 5, "min": 2, "max": 10 },
       { "precision": 6, "slug": "weight", "type": "decimal", "default": 1, "min": 0 }
     ],

@@ -668,7 +668,7 @@
             "use": "read-of-the-gate"
           }
         },
-        "fields": [{ "name": "reason", "maxLength": 1000, "required": true }]
+        "fields": [{ "use": "permits.reason", "required": true }]
       },
       "execution-gate-start-work": {
         "title": { "en": "Start work", "fa": "شروع کار" },
@@ -718,7 +718,7 @@
         "warnOnLeave": true,
         "step": { "take": "cancel", "permission": "Permit.Cancel" },
         "success": { "en": "The permit was cancelled.", "fa": "Permit لغو شد." },
-        "fields": [{ "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "use": "permits.reason" }]
       },
       "permit-close": {
         "title": { "en": "Close the permit", "fa": "بستن مجوز" },
@@ -728,7 +728,7 @@
         "success": { "en": "The permit was closed.", "fa": "Permit بسته شد." },
         "stepUp": { "resource": "Permit", "action": "Close" },
         "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "id", "case": "literal:close" } }] },
-        "fields": [{ "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "use": "permits.reason" }]
       },
       "permit-respond-approval": {
         "title": { "en": "Respond to the approval step", "fa": "پاسخ به مرحله‌ی تأیید" },
@@ -807,7 +807,7 @@
         "warnOnLeave": true,
         "step": { "take": "revoke", "permission": "Permit.Revoke" },
         "success": { "en": "The permit was revoked.", "fa": "Permit ابطال شد." },
-        "fields": [{ "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "use": "permits.reason" }]
       },
       "permit-suspend": {
         "title": { "en": "Suspend the permit", "fa": "تعلیق مجوز" },
@@ -815,7 +815,7 @@
         "warnOnLeave": true,
         "step": { "take": "suspend", "permission": "Permit.Suspend" },
         "success": { "en": "The permit was suspended.", "fa": "Permit معلق شد." },
-        "fields": [{ "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "use": "permits.reason" }]
       }
     },
     "detail": {
@@ -1097,7 +1097,7 @@
                 "compute": {
                   "let": { "open-window": "row.ownFrom == null or row.ownTo == null or row.validFrom == null or row.validTo == null" },
                   "matchBasis": "if(row.sameEquipment and row.sameLocation, 'Same Equipment + Same Functional Location', row.sameEquipment, 'Same Equipment', 'Same Functional Location')",
-                  "timeWindow": "if(let.open-window, 'Unknown', row.ownFrom <= row.validTo and row.validFrom <= row.ownTo, 'Overlap confirmed', 'No overlap')",
+                  "timeWindow": "if(let.open-window, 'unknown', row.ownFrom <= row.validTo and row.validFrom <= row.ownTo, 'overlap', 'none')",
                   "hasConflict": "row.conflict != null"
                 }
               },
@@ -1107,9 +1107,9 @@
                   "timeWindowText": {
                     "of": "timeWindow",
                     "texts": {
-                      "Unknown": { "fa": "نامعلوم", "en": "Unknown" },
-                      "Overlap confirmed": { "fa": "هم‌پوشانی دارد", "en": "Overlap confirmed" },
-                      "No overlap": { "fa": "بدون هم‌پوشانی", "en": "No overlap" }
+                      "unknown": { "fa": "نامعلوم", "en": "Unknown" },
+                      "overlap": { "fa": "هم‌پوشانی دارد", "en": "Overlap confirmed" },
+                      "none": { "fa": "بدون هم‌پوشانی", "en": "No overlap" }
                     }
                   }
                 }

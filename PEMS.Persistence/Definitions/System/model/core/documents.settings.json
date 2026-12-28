@@ -101,6 +101,15 @@
         "min": 0,
         "max": 100,
         "default": 10
+      },
+      {
+        "slug": "answer-days",
+        "type": "number",
+        "title": { "fa": "مهلت پاسخ یک ترنسمیتال (روز کاری)", "en": "Answer to a transmittal due within (working days)" },
+        "required": true,
+        "min": 1,
+        "max": 366,
+        "default": 10
       }
     ]
   }

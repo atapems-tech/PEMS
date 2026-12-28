@@ -571,7 +571,7 @@
       { "slug": "letter-date", "type": "datetime", "title": { "fa": "تاریخ نامه", "en": "Letter date" } },
       { "slug": "subject", "maxLength": 500 },
       { "slug": "body", "multiline": true, "sanitize": "rich-text" },
-      { "slug": "status", "maxLength": 50 },
+      { "slug": "status", "maxLength": 50, "choices": "correspondence.letter.state" },
       { "slug": "state", "type": "status", "title": { "fa": "مرحله", "en": "Stage" } },
       {
         "slug": "confidentiality",
@@ -765,21 +765,18 @@
             "permission": "Correspondence.View",
             "where": { "exists": { "model": "correspondence.letter-approval-step", "match": { "letter": "id" }, "userId": "approver" } }
           },
-          {
-            "permission": "Correspondence.View",
-            "where": { "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }, "confidentiality": { "in": ["Public", "Internal"] } }
-          },
+          { "permission": "Correspondence.View", "where": { "status": { "use": "correspondence.already-sent" }, "confidentiality": { "in": ["Public", "Internal"] } } },
           {
             "permission": "Correspondence.View",
             "where": {
-              "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
+              "status": { "use": "correspondence.already-sent" },
               "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "employee": "employee" }
             }
           },
           {
             "permission": "Correspondence.View",
             "where": {
-              "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
+              "status": { "use": "correspondence.already-sent" },
               "exists": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "employee": "employee" }
             }
           }
@@ -2525,34 +2522,19 @@
               "map": ["name", "color"]
             },
             {
-              "as": "a",
-              "handler": "record.save",
-              "when": "steps.chosen.found == 'true'",
-              "recordType": "correspondence.letter-tag",
-              "key": ["letter", "tag"],
-              "onExisting": "keep",
-              "map": { "letterId": "letter", "tagId": "tag" },
-              "values": { "letterId": "field:letterId", "tagId": "step:chosen.id" }
+              "as": "tag",
+              "handler": "values.compute",
+              "compute": { "tagId": "given(values.chosen, values.known, values.made)" },
+              "values": { "chosen": "step:chosen.id", "known": "step:known.id", "made": "step:made.id" }
             },
             {
-              "as": "b",
               "handler": "record.save",
-              "when": "steps.known.found == 'true'",
+              "when": "not isEmpty(steps.tag.tagId)",
               "recordType": "correspondence.letter-tag",
               "key": ["letter", "tag"],
               "onExisting": "keep",
               "map": { "letterId": "letter", "tagId": "tag" },
-              "values": { "letterId": "field:letterId", "tagId": "step:known.id" }
-            },
-            {
-              "as": "c",
-              "handler": "record.save",
-              "when": "not isEmpty(steps.made.id)",
-              "recordType": "correspondence.letter-tag",
-              "key": ["letter", "tag"],
-              "onExisting": "keep",
-              "map": { "letterId": "letter", "tagId": "tag" },
-              "values": { "letterId": "field:letterId", "tagId": "step:made.id" }
+              "values": { "letterId": "field:letterId", "tagId": "step:tag.tagId" }
             }
           ]
         },
@@ -4264,6 +4246,7 @@
               ],
               "compute": {
                 "state": "if(isEmpty(values.ownerId), 'registered', 'referred')",
+                "move": "if(isEmpty(values.ownerId), 'arrive', 'arrive-referred')",
                 "letterDate": "if(values.received == today(), now(), values.received)",
                 "subject": "trim(values.subject)",
                 "body": "if(isEmpty(trim(coalesce(values.summary, ''))), '', replace(replace(fillTokensHtml('<p>{{Text}}</p>', 'Text', replace(trim(values.summary), '\r', '')), '\n', '</p><p>'), '<p></p>', ''))",
@@ -4410,20 +4393,7 @@
               "hash": true,
               "values": { "letterId": "step:l.id" }
             },
-            {
-              "as": "arrived",
-              "handler": "workflow.transition",
-              "when": "steps.v.state == 'registered'",
-              "id": "step:l.id",
-              "values": { "transition": "literal:arrive" }
-            },
-            {
-              "as": "arrivedToOwner",
-              "handler": "workflow.transition",
-              "when": "steps.v.state == 'referred'",
-              "id": "step:l.id",
-              "values": { "transition": "literal:arrive-referred" }
-            }
+            { "as": "arrived", "handler": "workflow.transition", "id": "step:l.id", "values": { "transition": "step:v.move" } }
           ]
         },
         "reads": {
@@ -5823,11 +5793,12 @@
             "description": { "fa": "شمار نامه‌های خواننده برای داشبورد.", "en": "The counts of the reader's letters for the dashboard." },
             "permission": "Correspondence.View",
             "where": { "is-active": true },
+            "let": { "month": "addDays(today(), -30)" },
             "measures": [
               { "name": "totalActive", "fn": "count" },
               { "name": "openLetters", "fn": "count", "where": { "status": { "notIn": ["Closed", "Rejected", "Issued"] } } },
-              { "name": "received30", "fn": "count", "where": { "letter-type": "Incoming", "$expr": "row['letter-date'] >= addDays(today(), -30)" } },
-              { "name": "issued30", "fn": "count", "where": { "status": "Issued", "$expr": "row['issued-date'] >= addDays(today(), -30)" } },
+              { "name": "received30", "fn": "count", "where": { "letter-type": "Incoming", "$expr": "row['letter-date'] >= let.month" } },
+              { "name": "issued30", "fn": "count", "where": { "status": "Issued", "$expr": "row['issued-date'] >= let.month" } },
               { "use": "answer-overdue", "name": "overdueResponses", "fn": "count" },
               { "name": "awaitingApproval", "fn": "count", "where": { "status": "PendingApproval" } },
               { "name": "myDrafts", "fn": "count", "where": { "status": "Draft", "registered-by": "$userId" } },
@@ -5838,11 +5809,12 @@
             "title": { "fa": "عمر نامه‌های باز", "en": "Age of the open letters" },
             "permission": "Correspondence.View",
             "where": { "is-active": true, "status": { "notIn": ["Closed", "Rejected", "Issued"] } },
+            "let": { "week": "addDays(today(), -7)", "month": "addDays(today(), -30)", "quarter": "addDays(today(), -90)" },
             "measures": [
-              { "name": "to7", "fn": "count", "where": { "$expr": "row['letter-date'] >= addDays(today(), -7)" } },
-              { "name": "to30", "fn": "count", "where": { "$expr": "row['letter-date'] < addDays(today(), -7) and row['letter-date'] >= addDays(today(), -30)" } },
-              { "name": "to90", "fn": "count", "where": { "$expr": "row['letter-date'] < addDays(today(), -30) and row['letter-date'] >= addDays(today(), -90)" } },
-              { "name": "older", "fn": "count", "where": { "$expr": "row['letter-date'] < addDays(today(), -90)" } }
+              { "name": "to7", "fn": "count", "where": { "$expr": "row['letter-date'] >= let.week" } },
+              { "name": "to30", "fn": "count", "where": { "$expr": "row['letter-date'] < let.week and row['letter-date'] >= let.month" } },
+              { "name": "to90", "fn": "count", "where": { "$expr": "row['letter-date'] < let.month and row['letter-date'] >= let.quarter" } },
+              { "name": "older", "fn": "count", "where": { "$expr": "row['letter-date'] < let.quarter" } }
             ]
           },
           "letter-attention-referrals": {
@@ -6214,10 +6186,7 @@
       "url": "/p/letter-details?id={id}",
       "project": "project",
       "meaning": "Letter",
-      "order": ["-letter-date"],
-      "texts": {
-        "letter-type": { "Incoming": { "en": "Incoming", "fa": "وارده" }, "Outgoing": { "en": "Outgoing", "fa": "صادره" }, "Internal": { "en": "Internal", "fa": "داخلی" } }
-      }
+      "order": ["-letter-date"]
     },
     "index": { "target": "knowledge-base", "type": "Letter", "text": ["letter-number", "sender-reference", "subject", "body"], "plain": ["body"] },
     "sources": {

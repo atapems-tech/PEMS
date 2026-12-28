@@ -73,7 +73,20 @@
         { "slug": "engineering", "value": "Engineering", "title": { "fa": "مهندسی", "en": "Engineering" } },
         { "slug": "vendor", "value": "Vendor", "title": { "fa": "فروشنده", "en": "Vendor" } }
       ],
-      "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+      "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+      "types": [
+        { "slug": "drawing", "value": "Drawing", "title": { "fa": "نقشه", "en": "Drawing" } },
+        { "slug": "datasheet", "value": "Datasheet", "title": { "fa": "دیتاشیت", "en": "Datasheet" } },
+        { "slug": "calculation", "value": "Calculation", "title": { "fa": "محاسبات", "en": "Calculation" } },
+        { "slug": "specification", "value": "Specification", "title": { "fa": "مشخصات فنی", "en": "Specification" } }
+      ],
+      "answers-of-a-review": [
+        { "slug": "ap", "value": "AP", "title": { "fa": "تأییدشده", "en": "Approved" } },
+        { "slug": "nc", "value": "NC", "title": { "fa": "بدون نظر", "en": "No Comment" } },
+        { "slug": "ac", "value": "AC", "title": { "fa": "تأیید با توضیحات", "en": "Approved with comments" } },
+        { "slug": "co", "value": "CO", "title": { "fa": "نظر / اصلاح و ارسال مجدد", "en": "Comment / Revise & Resubmit" } },
+        { "slug": "re", "value": "RE", "title": { "fa": "ردشده", "en": "Rejected" } }
+      ]
     },
     "access": {
       "open-to-the-members": { "models": ["documents.tag-link", "documents.technical-query"], "everyone": ["read", "create", "edit"], "derived": "none" },

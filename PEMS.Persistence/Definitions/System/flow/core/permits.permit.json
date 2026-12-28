@@ -11,12 +11,7 @@
   "payload": {
     "flow": { "slug": "permit", "model": "permit" },
     "shared": {
-      "in-the-history": {
-        "kind": "create-record",
-        "model": "permits.permit-history",
-        "field": "permit",
-        "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-      },
+      "in-the-history": { "kind": "create-record", "model": "permits.permit-history", "field": "permit", "values": { "use": "permits.the-change" } },
       "gate-decision": {
         "kind": "create-record",
         "model": "permits.gate-decision",

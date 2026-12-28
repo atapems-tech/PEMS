@@ -24,11 +24,7 @@
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } },
       { "slug": "group-name", "maxLength": 100 },
       { "slug": "group-name-fa", "title": { "fa": "گروه فارسی", "en": "Persian group" }, "maxLength": 100 },
-      {
-        "slug": "kind",
-        "type": "choice",
-        "choices": [{ "slug": "rating", "title": { "fa": "امتیاز روی مقیاس", "en": "Rating on a scale" } }, { "slug": "text", "title": { "fa": "متن آزاد", "en": "Free text" } }]
-      },
+      { "slug": "kind", "type": "choice", "choices": "survey.question.kind" },
       { "slug": "scale-max", "type": "number", "title": { "fa": "مقیاس (بیشترین امتیاز)", "en": "Scale (highest score)" } },
       { "precision": 6, "slug": "weight", "type": "decimal" },
       { "slug": "respondent", "type": "user", "title": { "fa": "پاسخ‌دهنده", "en": "Respondent" }, "default": "$user" },

@@ -22,7 +22,7 @@
       { "slug": "file-extension", "title": { "fa": "پسوند", "en": "Extension" }, "maxLength": 200 },
       { "slug": "file-size", "type": "number", "title": { "fa": "اندازه", "en": "Size" } },
       { "slug": "mime-type", "title": { "fa": "نوع فایل", "en": "File type" }, "maxLength": 200 },
-      { "slug": "ai-status", "title": { "fa": "وضعیت هوش مصنوعی", "en": "AI status" }, "maxLength": 200 }
+      { "slug": "ai-status", "title": { "fa": "وضعیت هوش مصنوعی", "en": "AI status" }, "maxLength": 200, "choices": [{ "use": "ai.states-of-a-file" }] }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "delete"],

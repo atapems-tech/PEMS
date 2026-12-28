@@ -42,7 +42,14 @@
         }
       ],
       "by-code": { "value": "code" },
-      "unique-code": { "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }
+      "unique-code": { "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } },
+      "fields-of-a-value": [
+        { "slug": "code", "maxLength": 40, "required": true, "unique": true },
+        { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
+        { "slug": "title-fa", "maxLength": 200, "required": true },
+        { "slug": "display-order", "type": "number" }
+      ],
+      "list-of-values": { "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
     },
     "access": {
       "audits": {
@@ -1219,33 +1226,13 @@
         "title": { "fa": "راهنمای ریسک سازمانی", "en": "Help articles: Enterprise risk" },
         "payload": {
           "list": "erm-help",
-          "owner": "platform",
-          "recordType": "help.article",
-          "keyField": "code",
-          "retire": { "field": "is-published", "value": "false" },
-          "defaults": { "is-published": "true" },
+          "use": "help.articles-of-a-module",
           "ensure": [
             {
               "recordType": "help.category",
               "key": "erm",
               "values": { "name": "Enterprise risk", "name-fa": "ریسک سازمانی", "icon": "bi-shield-exclamation", "display-order": 900 }
             }
-          ],
-          "columns": [
-            "key",
-            "category",
-            "article-type",
-            "display-order",
-            "relevant-roles",
-            "title",
-            "title-fa",
-            "summary",
-            "summary-fa",
-            "content",
-            "content-fa",
-            "keywords",
-            "keywords-fa",
-            "links.related"
           ],
           "rows": [
             [

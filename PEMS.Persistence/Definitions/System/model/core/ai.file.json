@@ -95,13 +95,7 @@
         "title": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" },
         "maxLength": 50,
         "default": "Pending",
-        "choices": [
-          { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
-          { "slug": "processing", "value": "Processing", "title": { "fa": "در حال پردازش", "en": "Processing" } },
-          { "slug": "completed", "value": "Completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } },
-          { "slug": "failed", "value": "Failed", "title": { "fa": "ناموفق", "en": "Failed" } },
-          { "slug": "not-applicable", "value": "NotApplicable", "title": { "fa": "بدون تحلیل", "en": "Not applicable" } }
-        ]
+        "choices": [{ "use": "ai.states-of-a-file" }]
       },
       { "slug": "ai-summary", "title": { "en": "Summary", "fa": "خلاصه" } },
       { "slug": "ai-keywords", "title": { "en": "Keywords", "fa": "کلیدواژه‌ها" } },
@@ -1099,7 +1093,7 @@
                     "instrumentType": "string or null",
                     "service": "string or null",
                     "signalType": "string or null",
-                    "signalClass": "one of [\"AI\", \"AO\", \"DI\", \"DO\", \"Pulse\", \"Communication\", \"Other\"] or null",
+                    "signalClass": "one of choices['ai.table-row.signal-class'] or null",
                     "junctionBox": "string or null",
                     "terminal": "string or null",
                     "cableNo": "string or null",

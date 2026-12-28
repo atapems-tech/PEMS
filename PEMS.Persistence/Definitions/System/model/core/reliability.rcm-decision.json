@@ -377,20 +377,12 @@
             },
             {
               "as": "g",
-              "handler": "record.read",
-              "recordType": "maintenance.strategy-assignment",
-              "match": { "strategy": "strategy", "equipment": "equipment" },
-              "where": { "is-active": true },
-              "optional": true,
-              "permission": "RCMFMEA.Approve",
-              "values": { "strategy": "step:sid.id", "equipment": "field:equipmentId" }
-            },
-            {
-              "as": "ng",
-              "handler": "record.create",
-              "when": "steps.g.found != 'true'",
+              "handler": "record.save",
               "recordType": "maintenance.strategy-assignment",
               "id": "literal:",
+              "key": ["strategy", "equipment"],
+              "keyWhere": { "is-active": true },
+              "onExisting": "keep",
               "gate": "fromDecision",
               "values": { "strategy": "step:sid.id", "equipment": "field:equipmentId" },
               "map": ["strategy", "equipment"]
@@ -409,8 +401,8 @@
               "as": "gid",
               "handler": "values.compute",
               "id": "field:rcmDecisionId",
-              "compute": { "id": "given(values.old, values.new)", "title": "text(values.name) + ' (from RCM Decision #' + text(values.id) + ')'" },
-              "values": { "old": "step:g.id", "new": "step:ng.id", "name": "step:t.name" }
+              "compute": { "title": "text(values.name) + ' (from RCM Decision #' + text(values.id) + ')'" },
+              "values": { "name": "step:t.name" }
             },
             {
               "as": "p",
@@ -421,12 +413,12 @@
               "where": { "is-active": true, "$or": [{ "strategy-assignment": "param:assignment" }, { "strategy": "param:strategy" }] },
               "optional": true,
               "permission": "RCMFMEA.Approve",
-              "values": { "equipment": "field:equipmentId", "assignment": "step:gid.id", "strategy": "step:sid.id" }
+              "values": { "equipment": "field:equipmentId", "assignment": "step:g.id", "strategy": "step:sid.id" }
             },
             {
               "as": "pa",
               "handler": "values.compute",
-              "values": { "now": "step:p.strategy-assignment", "new": "step:gid.id" },
+              "values": { "now": "step:p.strategy-assignment", "new": "step:g.id" },
               "parameters": { "values": { "id": "given(values.now, values.new)" } }
             },
             {
@@ -447,7 +439,7 @@
               "recordType": "work.pm-plan",
               "id": "literal:",
               "gate": "fromDecision",
-              "values": { "use": "plan-of-the-template", "title": "step:gid.title", "equipment": "field:equipmentId", "strategy": "step:sid.id", "assignment": "step:gid.id" },
+              "values": { "use": "plan-of-the-template", "title": "step:gid.title", "equipment": "field:equipmentId", "strategy": "step:sid.id", "assignment": "step:g.id" },
               "map": ["title", "equipment", "strategy", { "use": "plan-fields", "assignment": "strategy-assignment" }]
             }
           ]

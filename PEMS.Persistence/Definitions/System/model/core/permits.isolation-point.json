@@ -173,7 +173,7 @@
         "step": { "take": "cancel", "permission": "LOTO.Cancel" },
         "success": { "en": "The isolation point was cancelled.", "fa": "نقطه‌ی ایزوله‌سازی لغو شد." },
         "record": "permit",
-        "fields": [{ "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "use": "permits.reason" }]
       },
       "isolation-create": {
         "title": { "en": "New isolation point", "fa": "نقطه‌ی ایزوله‌سازی جدید" },
@@ -237,7 +237,7 @@
         "step": { "take": "deisolate", "permission": "LOTO.Deisolate" },
         "success": { "en": "The isolation was removed.", "fa": "ایزوله‌سازی برداشته شد." },
         "record": "permit",
-        "fields": [{ "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "use": "permits.reason" }]
       },
       "isolation-mark-isolated": {
         "use": "permits.step-of-its-permit",
@@ -246,7 +246,7 @@
         "step": { "take": "isolate", "permission": "LOTO.Isolate", "values": { "lock": "field:lockNumber", "tag": "field:tagNumber" } },
         "success": { "en": "The point was isolated.", "fa": "نقطه ایزوله شد." },
         "record": "permit",
-        "fields": [{ "field": "lock-number", "maxLength": 100 }, { "field": "tag-number", "maxLength": 100 }, { "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "field": "lock-number", "maxLength": 100 }, { "field": "tag-number", "maxLength": 100 }, { "use": "permits.reason" }]
       },
       "isolation-verify": {
         "use": "permits.step-of-its-permit",
@@ -257,7 +257,7 @@
         "stepUp": { "resource": "LOTO", "action": "Verify" },
         "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "permitId", "case": "literal:verify" } }] },
         "record": "permit",
-        "fields": [{ "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "use": "permits.reason" }]
       }
     }
   }
