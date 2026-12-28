@@ -17,7 +17,7 @@ internal static class ShippedKinds
         var steps = StepsHandler(others);
         return
         [
-            new FormDefinitionKind(reader), new PageDefinitionKind(registry, catalog), new LayoutDefinitionKind(), new RouteDefinitionKind(), new ComponentDefinitionKind(registry), new PEMS.Application.Definitions.ReferenceDataKind(), new RecordTypeKind(), new PermissionSetKind(), new WorkflowDefinitionKind(), new ModuleDefinitionKind(), new ModelDefinitionKind(), new ScreenDefinitionKind(), new PEMS.Web.Navigation.MenuDefinitionKind(),
+            new FormDefinitionKind(reader), new PageDefinitionKind(registry, catalog), new LayoutDefinitionKind(), new RouteDefinitionKind(), new ComponentDefinitionKind(registry), new PEMS.Application.Definitions.ReferenceDataKind(), new PermissionSetKind(), new WorkflowDefinitionKind(), new ModuleDefinitionKind(), new ModelDefinitionKind(), new ScreenDefinitionKind(), new PEMS.Web.Navigation.MenuDefinitionKind(),
             new DataSourceDefinitionKind(OptionsProviders(cat), GridProviders(cat)),
             new ActionDefinitionKind([.. others, steps])
         ];
@@ -31,7 +31,7 @@ internal static class ShippedKinds
         return new StepsAction(services.BuildServiceProvider(), null!);
     }
 
-    /// <summary>Every action handler Program.cs registers (no scope unless one is given: then their access gates run too), so a shipped action that names one validates (action.steps validates each step against them too: the shipped warehouses-create-with-location uses it).</summary>
+    /// <summary>Every action handler Program.cs registers (no scope unless one is given: then their access gates run too), so a shipped action that names one validates (action.steps validates each step against them too).</summary>
     public static IActionHandler[] ActionHandlers(EntityCatalog? entities = null, IServiceScopeFactory? scopes = null)
     {
         var cat = entities ?? EntityCatalog.Default();

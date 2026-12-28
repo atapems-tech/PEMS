@@ -4,10 +4,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The parameters of a part held against what the catalog declares for it: every name is declared, the required ones are there, and each value has its declared
-/// type or is one of its listed values. It goes as deep as the catalog does. A part checks only what its own rules add.
-/// </summary>
+/// <summary>The parameters of a part held against what the catalog declares for it: every name is declared, the required ones are there, and each value has its
+/// declared type or is one of its listed values.</summary>
 public static class CatalogCheck
 {
     private const int MaxDepth = 12;

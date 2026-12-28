@@ -11,10 +11,8 @@ using PEMS.Web.Services;
 
 namespace PEMS.Web.Configuration;
 
-/// <summary>
-/// The definition platform: the store, what reads and writes it, and the providers and handlers a definition may name.
-/// The order of the lines counts for the contracts with several services (for example <see cref="IDefinitionPublished"/>): they run in it.
-/// </summary>
+/// <summary>The definition platform: the store, what reads and writes it, and the providers and handlers a definition may name. The order of the lines counts
+/// for the contracts with several services (for example <see cref="IDefinitionPublished"/>): they run in it.</summary>
 public static class StartDefinitions
 {
     public static void AddPemsDefinitions(this WebApplicationBuilder builder)
@@ -51,10 +49,8 @@ public static class StartDefinitions
         services.AddScoped<IDefinitionStore>(StoreOf);
     }
 
-    /// <summary>
-    /// Each kind comes from its one owner (files or database), without the modules that are switched off. What is not stored is derived:
-    /// the options of a record type, and the list, detail, form, sources and actions of a model. A stored definition always wins.
-    /// </summary>
+    /// <summary>Each kind comes from its one owner (files or database), without the modules that are switched off. What is not stored is derived: the list,
+    /// detail, form, sources and actions of a model. A stored definition always wins.</summary>
     private static IDefinitionStore StoreOf(IServiceProvider sp)
     {
         var routed = new RoutedDefinitionStore(
@@ -66,7 +62,7 @@ public static class StartDefinitions
             });
         var switched = new ModuleSwitchDefinitionStore(routed, sp.GetRequiredService<ModuleSwitch>());
         return new DerivedModelStore(
-            new DerivedDataSourceStore(switched), ModelTexts.FromLocalizer(sp.GetRequiredService<IStringLocalizer<SharedResource>>()));
+            switched, ModelTexts.FromLocalizer(sp.GetRequiredService<IStringLocalizer<SharedResource>>()));
     }
 
     private static void AddDefinitionPipeline(this IServiceCollection services)
@@ -189,7 +185,6 @@ public static class StartDefinitions
         services.AddScoped<IDefinedReads, DefinedReads>();
     }
 
-    /// <summary>What a saved draft and a publish set in motion, in this order: the definition is stored first, then its table follows it.</summary>
     private static void AddDefinitionPublishing(this IServiceCollection services)
     {
         services.AddScoped<IDefinitionService, DefinitionService>();

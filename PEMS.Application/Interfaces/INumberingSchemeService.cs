@@ -16,7 +16,7 @@ public interface INumberingSchemeService
     /// <summary>One row per document type the modules offer (<c>settings.numberingTypes</c>), its scheme or the first pattern, not active.</summary>
     Task<IReadOnlyList<NumberingSchemeView>> GetAllAsync();
 
-    /// <summary>Resource key of the error, or null when saved. Each save raises Version by one (who and when: BaseEntity stamping and AuditLog).</summary>
+    /// <summary>Resource key of the error, or null when saved.</summary>
     Task<string?> SaveAsync(NumberingSchemeInput input);
 
     /// <summary>Formats an unsaved pattern for the live preview; null text plus an error key when invalid.</summary>

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""SCRUM-1328: writes the old members of a model (`pages`, `forms`, `sources`, `actions`) as its readable sections (model_sections.py), and proves that
-nothing changed.
+"""Writes the old members of a model (`pages`, `forms`, `sources`, `actions`) as its readable sections (model_sections.py) and proves it.
 
     python tools/unify/readable.py --convert corp-strategy erm     # the models of these modules (or one model by its key), with the screens that show one of
     these models only
@@ -294,7 +293,8 @@ def convert_modules(modules: list[str]) -> None:
     used, count = users(docs), Counter()
     for path in sorted(chosen):
         if any(docs[path]["payload"].get(s) for s in MEMBERS):
-            new, stays = convert_model(docs[path], used)
+            stands = json.loads((base / path).read_text(encoding="utf-8-sig"))
+            new, stays = convert_model(shared_pieces.without_given(stands, docs[path]), used)
             count.update({"models": 1, "members that stay": len(stays)})
             order = [s for s in cv.SECTION_ORDER["model"] if s in new["payload"]]
             text = written({**new, "payload": {s: new["payload"][s] for s in order}}) + "\n"
@@ -335,7 +335,8 @@ def given(containers: dict[str, dict]) -> dict[tuple[str, str], object]:
             out[(d["kind"], d["key"])] = d
         for place in places(doc):
             out[("menu link", place.get("key") or next(place[t] for t in cv.MENU_TARGETS if t in place))] = place
-        rest = {k: v for k, v in doc["payload"].items() if k not in MEMBERS and not (k == "menu" and doc["kind"] != "module")}
+        rest = {k: v for k, v in doc["payload"].items() if k not in MEMBERS and not (k == "menu" and doc["kind"] != "module")
+            and not (k == "access" and doc["kind"] == "module")}   # each model it is for has it written out
         if doc["kind"] == "model":
             rest = {k: {n: v for n, v in x.items() if not isinstance(v, dict)} if k in ms.SECTIONS else x for k, x in rest.items()}
         out[("container", path)] = {**doc, "payload": {k: v for k, v in rest.items() if v != {}}}

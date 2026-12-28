@@ -4,23 +4,13 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The arrangement a Screen definition gives a derived screen (design §3.1a: the screen owns only the arrangement): <c>fields</c> (the field slugs shown, in
-/// order; a lookup may be followed, <c>project.code</c> is left to the screen designer), <c>sort</c> (a list's default sort, <c>-slug</c> descending),
-/// <c>sections</c> (<c>[ { "slug", "title": { fa, en }, "fields": [...] } ]</c>, form and detail), <c>columns</c> (the form grid). Unknown names are left out.
-/// A screen with <c>page</c> or <c>form</c> replaces the derived screen whole. The screen's own texts, in fa and en: <c>newLabel</c> (a list's new button),
-/// <c>openLabel</c> (a list's open button in each row), <c>titles</c> (<c>{ "create": { fa, en }, "edit": { fa, en } }</c>, a form's titles), and <c>openIn</c>
-/// (<c>dialog</c> or <c>page</c>, where a form opens); the screen's title is the heading of the derived page. Also <c>afterSave</c> (<c>list</c> or
-/// <c>detail</c>, where the derived save goes, read from the model's form screen) and <c>buttons</c> (the buttons a derived list offers, of <c>new</c>,
-/// <c>export</c>, <c>open</c>, <c>edit</c>, <c>delete</c>). Also <c>modes</c> of a form screen (the modes the derived form and save offer, of <c>create</c> and
-/// <c>edit</c>; <c>[]</c>: the model has no derived form and no derived save; a mode left out is set to <c>false</c> in the form, so its address is not found,
-/// and a screen's own whole form keeps only the modes named too).
-/// </summary>
+/// <summary>The arrangement a Screen definition gives a derived screen. Also <c>modes</c> of a form screen (the modes the derived form and save offer, of
+/// <c>create</c> and <c>edit</c>; <c>[]</c>: the model has no derived form and no derived save; a mode left out is set to <c>false</c> in the form, so its
+/// address is not found, and a screen's own whole form keeps only the modes named too).</summary>
 public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? Sort, JsonArray? Sections, int? Columns, JsonObject? Page, JsonObject? Form)
 {
     public static readonly ScreenArrangement None = new(null, null, null, null, null, null);
 
-    /// <summary>The new button's label of a list; null for the generic one.</summary>
     public JsonObject? NewLabel { get; init; }
 
     /// <summary>The open button's label in each row of a list; null for the generic one.</summary>
@@ -32,10 +22,9 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
     /// <summary>Where a form opens (<c>dialog</c> or <c>page</c>); null for the form's default.</summary>
     public string? OpenIn { get; init; }
 
-    /// <summary>The values <c>openIn</c> takes.</summary>
     public static readonly IReadOnlyList<string> OpenIns = ["dialog", "page"];
 
-    /// <summary>The view of the screen (<c>view</c>: cards, board, calendar, tree, org chart, ...; <see cref="ScreenViews"/>); null for none.</summary>
+    /// <summary>The view of the screen (<c>view</c>: cards, board, calendar, tree, org chart,...; <see cref="ScreenViews"/>); null for none.</summary>
     public JsonObject? View { get; init; }
 
     /// <summary>What the screen changes on the derived columns or fields (<c>lines</c>: the slug of a field and the properties that differ, a header or a
@@ -60,25 +49,21 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
     /// <c>/m/x/{id}</c>); null for detail.</summary>
     public string? AfterSave { get; init; }
 
-    /// <summary>The values <c>afterSave</c> takes.</summary>
     public static readonly IReadOnlyList<string> AfterSaves = ["list", "detail"];
 
     /// <summary>The buttons a derived list offers (<c>buttons</c> of its list screen): <c>new</c> and <c>export</c> above the grid, <c>open</c>, <c>edit</c>
     /// and <c>delete</c> in each row; null for all.</summary>
     public IReadOnlyList<string>? Buttons { get; init; }
 
-    /// <summary>The values <c>buttons</c> takes.</summary>
     // toggle, the active switch, only when named
     public static readonly IReadOnlyList<string> ButtonNames = ["new", "export", "open", "edit", "delete", ModelDefaults.ToggleSuffix];
 
-    /// <summary>True when the derived list offers <paramref name="button"/>. The active switch (<c>toggle</c>) only when the screen names it.</summary>
     public bool Offers(string button) => Buttons is null ? button != ModelDefaults.ToggleSuffix : Buttons.Contains(button, StringComparer.Ordinal);
 
     /// <summary>The modes the derived form offers (<c>modes</c> of the model's form screen): <c>create</c>, <c>edit</c>; null for both, empty for none (no
     /// derived form, no derived save).</summary>
     public IReadOnlyList<string>? Modes { get; init; }
 
-    /// <summary>The values <c>modes</c> takes.</summary>
     public static readonly IReadOnlyList<string> ModeNames = [FormModes.Create, FormModes.Edit];
 
     /// <summary>The modes of <c>create</c> and <c>edit</c> that <c>modes</c> leaves out (none without <c>modes</c>).</summary>
@@ -97,7 +82,7 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
     {
         if (screen is null) return None;
         var fields = screen["fields"] is JsonArray list ? list.Select(Str).OfType<string>().ToList() : null;
-        var columns = screen["columns"] is JsonValue c && c.TryGetValue<int>(out var n) && n is >= 1 and <= 4 ? n : (int?)null;
+        var columns = WholeNumber(screen["columns"]) is { } n and >= 1 and <= 4 ? n : (int?)null;
         return new ScreenArrangement(fields, Str(screen["sort"]), screen["sections"] as JsonArray, columns, screen["page"] as JsonObject,
             screen["form"] as JsonObject)
         {
@@ -119,21 +104,16 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
     }
 }
 
-/// <summary>
-/// what the forms of a model offer its derived save <c>m.x.save</c>: the field slugs each mode writes (<see cref="Create"/> a new row, <see cref="Edit"/> a
-/// saved one; null = no form offers that mode to the save), and where the save goes (<see cref="AfterSave"/>, <c>list</c> or <c>detail</c>; null = detail).
-/// </summary>
+/// <summary>What the forms of a model offer its derived save <c>m.x.save</c>.</summary>
 public sealed record SaveExposure(IReadOnlyList<string>? Create, IReadOnlyList<string>? Edit, string? AfterSave = null);
 
-/// <summary>
-/// the modes the form of a model really offers at its new and edit addresses (<c>/m/x/new</c> and <c>/m/x/{id}/edit</c> open the form <c>m.x</c> as it is
-/// served: a stored form, a screen's whole form or the derived one), so the new and edit buttons of the derived list and detail lead only where a form answers.
-/// </summary>
+/// <summary>The modes the form of a model really offers at its new and edit addresses (<c>/m/x/new</c> and <c>/m/x/{id}/edit</c> open the form <c>m.x</c> as it
+/// is served: a stored form, a screen's whole form or the derived one), so the new and edit buttons of the derived list and detail lead only where a form
+/// answers.</summary>
 public sealed record FormOffer(bool Create, bool Edit)
 {
     public static readonly FormOffer All = new(true, true), None = new(false, false);
 
-    /// <summary>The modes of a form payload (<see cref="FormModes.Offers"/>); none for no form.</summary>
     public static FormOffer Of(string? payloadJson)
     {
         if (string.IsNullOrWhiteSpace(payloadJson)) return None;

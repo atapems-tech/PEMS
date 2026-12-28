@@ -28,11 +28,11 @@ public class DatabaseUpdateService : IDatabaseUpdateService
 
     /// <param name="migrationCommandTimeoutMinutes">Setting Database:MigrationCommandTimeoutMinutes; the host always passes it. The default exists only so
     /// tests can build the service without the settings.</param>
-    /// <param name="backupBeforeUpdate">SCRUM-280, setting Database:BackupBeforeUpdate: an update first takes a COPY_ONLY backup and is not started when
+    /// <param name="backupBeforeUpdate">setting Database:BackupBeforeUpdate: an update first takes a COPY_ONLY backup and is not started when
     /// the backup fails.</param>
     /// <param name="backupDirectory">Setting Database:BackupDirectory: a folder on the SQL Server machine; empty = the instance's default backup
     /// folder.</param>
-    /// <param name="install">SCRUM-1397: what follows the schema, the definitions of this version; null in a test of the schema alone.</param>
+    /// <param name="install">what follows the schema, the definitions of this version; null in a test of the schema alone.</param>
     public DatabaseUpdateService(PEMSDbContext db, ILogger<DatabaseUpdateService> logger, int migrationCommandTimeoutMinutes = 10,
         bool backupBeforeUpdate = false, string? backupDirectory = null, DefinitionInstall? install = null, TimeProvider? clock = null)
     {
@@ -129,8 +129,8 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         return new OperationAnswer(success, DefaultTexts.In(told, "en"), DefaultTexts.In(told, "fa"));
     }
 
-    /// <summary>SCRUM-1397: what this version ships follows the schema, in the same call for the start, the update page and a package. A failure makes the
-    /// result a failure; the next run takes it up.</summary>
+    /// <summary>What this version ships follows the schema, in the same call for the start, the update page and a package. A failure makes the result a
+    /// failure; the next run takes it up.</summary>
     private async Task InstallAsync(DefinitionInstall install, DatabaseUpdateResultDto result, string? performedBy, CancellationToken ct)
     {
         try
@@ -154,7 +154,6 @@ public class DatabaseUpdateService : IDatabaseUpdateService
 
     private async Task<DatabaseUpdateResultDto> MigrateAsync(string trigger, string? performedBy, CancellationToken ct)
     {
-        // one instance at a time takes the backup and migrates
         await using var one = await StartLock.AcquireAsync(_db, new StartLockOptions(TimeSpan.FromMinutes(_migrationCommandTimeoutMinutes)), _logger, ct);
         var status = await GetStatusAsync(ct);
         var result = new DatabaseUpdateResultDto { StateBefore = status.State, StateAfter = status.State };
@@ -177,7 +176,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
             StartedAtUtc = _clock.GetUtcNow().UtcDateTime, Trigger = trigger, Mode = install ? "FirstRun" : "Update", PerformedBy = performedBy,
             FromMigration = status.LastAppliedMigration, ToMigration = status.LastAppliedMigration
         };
-        // SCRUM-280: the rollback point of an update is a backup taken right before it. An install has nothing to lose.
+        // The rollback point of an update is a backup taken right before it. An install has nothing to lose.
         if (_backupBeforeUpdate && !install && await BackupFailureAsync(run, ct) is { } reason)
         {
             result.Message = DatabaseUpdateTexts.NotStarted(reason);
@@ -228,11 +227,8 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         }
     }
 
-    /// <summary>
-    /// Full COPY_ONLY backup of the current database (does not break the customer's own backup chain), with CHECKSUM.
-    /// The folder is on the SQL Server machine: Database:BackupDirectory, or the instance default backup folder.
-    /// Restore: docs/deployment/CODE_FIRST_DATABASE.md "Rollback".
-    /// </summary>
+    /// <summary>Full COPY_ONLY backup of the current database (does not break the customer's own backup chain), with CHECKSUM. The folder is on the SQL
+    /// Server machine: Database:BackupDirectory, or the instance default backup folder. Restore: docs/deployment/CODE_FIRST_DATABASE.md "Rollback".</summary>
     private async Task<string> BackupAsync(CancellationToken ct)
     {
         var connection = _db.Database.GetDbConnection();
@@ -269,10 +265,8 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         }
     }
 
-    /// <summary>
-    /// "&lt;folder&gt;&lt;sep&gt;&lt;database&gt;_preupdate_yyyyMMdd_HHmmss.bak"; the separator follows the folder (a Linux SQL Server
-    /// in a container uses '/'). Characters other than letters, digits, '-' and '_' in the database name become '_'.
-    /// </summary>
+    /// <summary>"&lt;folder&gt;&lt;sep&gt;&lt;database&gt;_preupdate_yyyyMMdd_HHmmss.bak"; the separator follows the folder (a Linux SQL Server in a
+    /// container uses '/'). Characters other than letters, digits, '-' and '_' in the database name become '_'.</summary>
     public static string BackupFilePath(string directory, string database, DateTime utcNow)
     {
         var separator = directory.Contains('/') && !directory.Contains('\\') ? '/' : '\\';

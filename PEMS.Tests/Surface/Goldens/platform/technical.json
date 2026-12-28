@@ -127,7 +127,7 @@
               ],
               "values": {
                 "now": "now()",
-                "participants": "isEmpty(values.discipline) ? '' : 'Discipline:' + values.discipline"
+                "participants": "if(isEmpty(values.discipline), '', 'Discipline:' + values.discipline)"
               }
             },
             "values": {

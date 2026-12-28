@@ -6,7 +6,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 // The version history of a definition, the difference between two versions and the verdict of publishing a retired version again are rows of data sources, so
-// the history page is a stored page over them (no compiled screen). Rights: the data sources name Definitions.View; the providers only shape rows.
+// the history page is a stored page over them (no compiled screen).
 
 /// <summary>One difference between two payloads: a JSON Pointer, what happened (<c>added</c>, <c>removed</c>, <c>changed</c>) and both values as
 /// text.</summary>
@@ -70,13 +70,7 @@ internal static class HistoryRows
     }
 }
 
-/// <summary>
-/// The versions of one definition (filter <c>ref</c> = <c>appKey:kind:key</c>), newest first: <c>versionRef</c> (the row id, <c>ref:number</c>), <c>number</c>,
-/// <c>status</c>, <c>hash</c>, <c>summary</c>, <c>createdAt</c>, <c>publishedAt</c>, <c>publishedBy</c>, <c>retiredAt</c> and <c>verdict</c> with
-/// <c>reason</c>: for a retired or published version whether it can be published again against today's definitions (allowed, warnings or blocked and why), for
-/// an open draft whether it can be published. A definition a stored container holds shows the versions of its container that changed it, with the hash of its
-/// own document; the verdict is of taking only it back.
-/// </summary>
+/// <summary>The versions of one definition (filter <c>ref</c> = <c>appKey:kind:key</c>), newest first.</summary>
 public sealed class DefinitionVersionsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-versions"), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)

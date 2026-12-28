@@ -4,17 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "مورد نظافت هفته", "en": "Cleaning item of the week" },
-  "description": { "en": "Cleaning item of the week.", "fa": "مورد نظافت هفته." },
   "payload": {
     "model": {
       "module": "services",
       "slug": "cleaning-checklist-line",
       "titleField": "remarks",
-      "legacy": {
-        "recordType": "services-cleaning-checklist-line",
-        "columns": { "checklistId": "checklist", "itemId": "item", "doneDays": "done-days", "donePct": "done-pct", "itemOrder": "item-order" },
-        "views": [{ "key": "services-cleaning-checklist-line", "columns": { "itemName": "item" } }]
-      }
+      "legacy": { "recordType": "services-cleaning-checklist-line", "views": [{ "key": "services-cleaning-checklist-line", "columns": { "itemName": "item" } }] }
     },
     "fields": [
       { "slug": "checklist", "type": "lookup", "title": { "fa": "چک‌لیست نظافت", "en": "Cleaning checklist" }, "required": true, "target": "services.cleaning-checklist" },

@@ -86,28 +86,20 @@
           "title": { "en": "Contract: Revisions", "fa": "قرارداد: بازنگری‌ها" },
           "permission": "Contracts.View",
           "fields": [
-            "revision-no",
-            "change-type",
-            "previous-value",
-            "new-value",
+            "revisionNo",
+            "changeType",
+            "previousValue",
+            "newValue",
             "reason",
-            "requested-date",
-            "approved-date",
+            "requestedDate",
+            "approvedDate",
             "status",
             { "name": "requested-by", "hidden": true },
             { "name": "approved-by", "hidden": true }
           ],
           "where": { "contract": "param:id" },
           "sort": ["-revision-no"],
-          "lookups": { "requestedByName": "requested-by.{first-name} {last-name}", "approvedByName": "approved-by.{first-name} {last-name}" },
-          "as": {
-            "revisionNo": "revision-no",
-            "changeType": "change-type",
-            "previousValue": "previous-value",
-            "newValue": "new-value",
-            "requestedDate": "requested-date",
-            "approvedDate": "approved-date"
-          }
+          "lookups": { "requestedByName": "requested-by.{first-name} {last-name}", "approvedByName": "approved-by.{first-name} {last-name}" }
         }
       }
     },
@@ -143,11 +135,7 @@
               "as": "revision",
               "handler": "record.create",
               "writes": ["change-type", "new-value", "reason", "change-description", "contract"],
-              "parameters": {
-                "gate": "request",
-                "defaults": { "requested-date": "$now", "status": "Pending" },
-                "map": { "previousValue": "previous-value", "requestedById": "requested-by" }
-              },
+              "parameters": { "gate": "request", "defaults": { "requested-date": "$now", "status": "Pending" }, "map": ["previousValue", "requestedById"] },
               "values": { "previousValue": "step:c.current-value", "requestedById": "context:employeeId" }
             },
             {

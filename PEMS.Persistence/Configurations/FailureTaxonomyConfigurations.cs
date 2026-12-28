@@ -3,10 +3,7 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>
-/// طبق «PEMS Phase 2 — Equipment Classification + ISO 14224 Failure Taxonomy + PM/Job Plan
-/// Intelligence»: پیکربندی EF Core تاکسونومی خرابی + PMTemplate + پیوندهای افزودنی.
-/// </summary>
+/// <summary>پیکربندی EF Core تاکسونومی خرابی + PMTemplate + پیوندهای افزودنی.</summary>
 public sealed class FailureModeConfiguration() : Mapping<FailureMode>(builder =>
 {
     builder.Length(50, x => x.Code);
@@ -68,7 +65,6 @@ public sealed class FailureCauseMechanismConfiguration() : Mapping<FailureCauseM
     builder.RowOf(x => x.FailureMechanism, x => x.Causes);
 });
 
-// طبق بند ۱۹: ارتباط افزودنی/اختیاری WorkOrder/FailureRecord → تاکسونومی مرجع جدید
 public sealed class WorkOrderFailureTaxonomyLinkConfiguration() : Mapping<WorkOrder>(builder =>
 {
     builder.RestrictBy(x => x.FailureModeRef, x => x.FailureModeId);
@@ -81,7 +77,6 @@ public sealed class FailureRecordFailureTaxonomyLinkConfiguration() : Mapping<Fa
     builder.RestrictBy(x => x.FailureCauseRef, x => x.FailureCauseId);
 });
 
-// طبق بند ۶: سلسله‌مراتب اختیاری EquipmentClass (Self-Reference)
 public sealed class EquipmentClassHierarchyConfiguration() : Mapping<EquipmentClass>(builder =>
 {
     builder.RowOf(x => x.ParentEquipmentClass, x => x.ChildEquipmentClasses);
@@ -99,7 +94,6 @@ public sealed class PMTemplateConfiguration() : Mapping<PMTemplate>(builder =>
     builder.Restrict(x => x.EquipmentClass, x => x.MaintenanceStrategyType, x => x.MaintenanceType, x => x.JobPlan, x => x.StandardReference);
 });
 
-// طبق بند ۲۳: پیوندهای افزودنی/اختیاری JobPlan → Master Data جدید
 public sealed class JobPlanMasterDataLinkConfiguration() : Mapping<JobPlan>(builder =>
 {
     builder.Restrict(x => x.EquipmentClass, x => x.MaintenanceActivity, x => x.StandardReference);

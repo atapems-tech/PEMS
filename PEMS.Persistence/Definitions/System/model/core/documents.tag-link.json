@@ -23,19 +23,9 @@
       { "slug": "document", "type": "number" },
       { "slug": "tag", "type": "lookup", "target": "assets.equipment-tag" },
       { "slug": "ai-proposed", "type": "bool", "title": { "en": "Found by AI", "fa": "یافته‌ی هوش مصنوعی" } },
-      {
-        "slug": "review-status",
-        "title": { "en": "Review status", "fa": "وضعیت بازبینی" },
-        "maxLength": 30,
-        "choices": [
-          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
-          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
-        ]
-      },
+      { "slug": "review-status", "title": { "en": "Review status", "fa": "وضعیت بازبینی" }, "maxLength": 30, "choices": [{ "use": "ai.review-states" }] },
       { "slug": "confidence", "type": "decimal" }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "eng-intel-review-tags": {
         "title": { "en": "Related equipment tags", "fa": "تگ‌های مرتبط" },
@@ -68,10 +58,10 @@
             "computed": [
               {
                 "name": "source",
-                "expression": "row['ai-proposed'] == true ? 'ai' : 'manual'",
+                "expression": "if(row['ai-proposed'] == true, 'ai', 'manual')",
                 "texts": { "ai": { "fa": "پیشنهاد هوش مصنوعی", "en": "AI proposed" }, "manual": { "fa": "دستی", "en": "Manual" } }
               },
-              { "name": "confidenceText", "expression": "isEmpty(row.confidence) ? '' : text(round(number(row.confidence) * 100, 0)) + '%'" },
+              { "name": "confidenceText", "expression": "if(isEmpty(row.confidence), '', text(round(number(row.confidence) * 100, 0)) + '%')" },
               { "name": "canReview", "expression": "row['ai-proposed'] == true and row['review-status'] == 'Draft'" }
             ],
             "as": { "status": "review-status" }

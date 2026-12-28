@@ -47737,7 +47737,7 @@
           },
           "kind": {},
           "level": {
-            "formula": "values.rpn >= coalesce(settings['high-from'], 10) ? 'HIGH' : (values.rpn >= coalesce(settings['medium-from'], 6) ? 'MEDIUM' : 'LOW')",
+            "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', if(values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW'))",
             "formulaSettings": "erm.criteria"
           },
           "probability": {},
@@ -47823,7 +47823,7 @@
           "recommendations": {},
           "reportFile": {},
           "result": {
-            "formula": "values.score >= settings['audit-very-good-from'] ? 'VERY_GOOD' : (values.score >= settings['audit-good-from'] ? 'GOOD' : (values.score >= settings['audit-acceptable-from'] ? 'ACCEPTABLE' : (values.score >= settings['audit-weak-from'] ? 'WEAK' : 'INEFFECTIVE')))",
+            "formula": "if(values.score >= settings['audit-very-good-from'], 'VERY_GOOD', if(values.score >= settings['audit-good-from'], 'GOOD', (if(values.score >= settings['audit-acceptable-from'], 'ACCEPTABLE', if(values.score >= settings['audit-weak-from'], 'WEAK', 'INEFFECTIVE')))))",
             "formulaSettings": "erm.limits"
           },
           "score": {},
@@ -48202,7 +48202,7 @@
           "entryType": {},
           "identifiedOn": {},
           "level": {
-            "formula": "values.rpn >= coalesce(settings['high-from'], 10) ? 'HIGH' : (values.rpn >= coalesce(settings['medium-from'], 6) ? 'MEDIUM' : 'LOW')",
+            "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', if(values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW'))",
             "formulaSettings": "erm.criteria"
           },
           "objectiveId": {},
@@ -48485,7 +48485,7 @@
             ]
           },
           "kriState": {
-            "formula": "(values['last-value']) == null ? 'NO_DATA' : ((values.breach != null and ((values.direction == 'UP_GOOD') ? (values['last-value']) <= values.breach : (values['last-value']) >= values.breach)) ? 'BREACH' : ((values.tolerance != null and ((values.direction == 'UP_GOOD') ? (values['last-value']) <= values.tolerance : (values['last-value']) >= values.tolerance)) ? 'TOLERANCE' : ((values.warning != null and ((values.direction == 'UP_GOOD') ? (values['last-value']) <= values.warning : (values['last-value']) >= values.warning)) ? 'WARNING' : 'NORMAL')))"
+            "formula": "if((values['last-value']) == null, 'NO_DATA', if((values.breach != null and if((values.direction == 'UP_GOOD'), (values['last-value']) <= values.breach, (values['last-value']) >= values.breach)), 'BREACH', if((values.tolerance != null and if((values.direction == 'UP_GOOD'), (values['last-value']) <= values.tolerance, (values['last-value']) >= values.tolerance)), 'TOLERANCE', if((values.warning != null and if((values.direction == 'UP_GOOD'), (values['last-value']) <= values.warning, (values['last-value']) >= values.warning)), 'WARNING', 'NORMAL'))))"
           },
           "lastValue": {
             "rollup": {

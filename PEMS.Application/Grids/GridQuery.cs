@@ -3,27 +3,19 @@ using System.Linq.Expressions;
 
 namespace PEMS.Application.Grids;
 
-// the server side of the data grid. One request shape (page, page size, sort, filters, search) and one safe way to apply it to any IQueryable:
-// only the fields a controller declares can be sorted or filtered, values are parsed by the field's type, and the order is always deterministic so a page never
-// repeats a row.
+// The server side of the data grid. One request shape (page, page size, sort, filters, search) and one safe way to apply it to any IQueryable.
 
 public sealed record GridSort(string Field, bool Descending);
 
-/// <summary>One column filter. <see cref="Op"/> is eq, ne, contains, startsWith, endsWith, gt, gte, lt, lte, in (a comma separated list), range
-/// (<c>from..to</c>: from inclusive, to exclusive; either side may be empty) or empty (blank value). the url form <c>opt:</c> is an optional equality, read by
-/// <see cref="GridRequest.FromQuery"/> only: "eq" when a value is given, no filter at all when it is blank (a filter fed by an empty page parameter); a blank
-/// "eq", "ne" or "in" keeps its meaning (equals empty, not empty, none).</summary>
+/// <summary>One column filter.</summary>
 public sealed record GridFilter(string Field, string Op, string Value);
 
 public sealed record GridRequest(int Page, int PageSize, IReadOnlyList<GridSort> Sort, IReadOnlyList<GridFilter> Filters, string? Search)
 {
     public const int MaxPageSize = 500;
 
-    /// <summary>
-    /// Reads <c>?page=2&amp;pageSize=50&amp;sort=name,-created&amp;q=pump&amp;f.name=contains:abc&amp;f.age=gte:18&amp;f.status=in:Open,Closed</c>. A filter
-    /// without an operator is "eq" for numbers and dates and
-    /// "contains" for text. Nothing here trusts the client: sizes are clamped and unknown fields are rejected later by <see cref="GridFields{T}"/>.
-    /// </summary>
+    /// <summary>Reads
+    /// <c>?page=2&amp;pageSize=50&amp;sort=name,-created&amp;q=pump&amp;f.name=contains:abc&amp;f.age=gte:18&amp;f.status=in:Open,Closed</c>.</summary>
     public static GridRequest FromQuery(IEnumerable<KeyValuePair<string, string?>> query, int defaultPageSize = 50)
     {
         var map = query.GroupBy(p => p.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Last().Value, StringComparer.OrdinalIgnoreCase);
@@ -64,7 +56,7 @@ public sealed record GridRequest(int Page, int PageSize, IReadOnlyList<GridSort>
 
 public sealed class GridQueryException(string message) : Exception(message);
 
-/// <summary>The fields of a row type that a grid may sort, filter and search. Declared once per grid; anything else is refused.</summary>
+/// <summary>The fields of a row type that a grid may sort, filter and search.</summary>
 public sealed class GridFields<T>
 {
     private sealed record Field(LambdaExpression Selector, Type Type, bool Searchable);

@@ -67,8 +67,8 @@ public static partial class RecordReadColumns
             New(c, at);
             CheckComputed(c, at, names, errors);
         }
-        if (parameters["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= MaxLimit))
-            errors.WrongType("/limit", $"limit is a whole number from 1 to {MaxLimit}: the most rows the grid can reach.");
+        errors.Expect(parameters["limit"], n => WholeNumber(n) is >= 1 and <= MaxLimit, "/limit",
+            $"limit is a whole number from 1 to {MaxLimit}: the most rows the grid can reach.");
     }
 
     private static void CheckCount(JsonObject c, string at, HashSet<string> own, List<DefinitionFieldError> errors)
@@ -170,8 +170,8 @@ public static partial class RecordReadColumns
             .SelectMany(k => (parameters?[k] as JsonArray ?? []).OfType<JsonObject>())
             .Select(o => Str(o["name"])).OfType<string>().ToList();
 
-    /// <summary>The start check of the counts of a source over <paramref name="parent"/>: the child exists, its parent field points to this record type, and
-    /// the named fields are its fields.</summary>
+    /// <summary>The start check of the counts of a source over <paramref name="parent"/>: the child exists, its parent field points to this model, and the
+    /// named fields are its fields.</summary>
     public static IEnumerable<string> Problems(string what, JsonObject parameters, RecordType parent, IReadOnlyDictionary<string, RecordType> types)
     {
         foreach (var n in (parameters[RecordNearest.Property] as JsonArray ?? []).OfType<JsonObject>())
@@ -184,7 +184,7 @@ public static partial class RecordReadColumns
                 yield return $"{at}: the record type '{Str(c["recordType"])}' does not exist.";
                 continue;
             }
-            // with "on" the child's parent field may also be a plain number field (a record of any kind named by number, with the kind in "where"); without it,
+            // With "on" the child's parent field may also be a plain number field (a record of any kind named by number, with the kind in "where"); without it,
             // a lookup to this type
             var named = Str(c["parent"]);
             var parentField = ParentField(child, named, types);

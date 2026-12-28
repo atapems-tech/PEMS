@@ -56,7 +56,6 @@ public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> pr
         return errors;
     }
 
-    /// <summary>The provider a data source names is a registered one, and its parameters are right for it.</summary>
     private static void CheckProvider<T>(JsonObject root, IReadOnlyDictionary<string, T> registered, Func<T, IReadOnlyList<DefinitionFieldError>> check,
         string source, string what, List<DefinitionFieldError> errors)
     {
@@ -133,11 +132,6 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];
 
-    /// <summary>
-    /// an override of a conventional action names no handler (the key's verb names it) and no record type (the key names it); its parameters are checked as the
-    /// record handlers check theirs (names, required, defaults, unique, deny, deactivate, field), with no map required. That the key is conventional and its
-    /// record type exists is checked when it runs.
-    /// </summary>
     private void ValidateOverride(JsonObject root, List<DefinitionFieldError> errors)
     {
         if (root.ContainsKey("handler")) errors.Unknown("/handler", "An action of kind convention takes its handler from the verb of its key.");
@@ -153,7 +147,7 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
     }
 
     /// <summary>The shipper may retire a System action that is no longer shipped when the convention of its key says the same (a record action of the key's
-    /// verb and record type).</summary>
+    /// verb and model).</summary>
     public bool SupersededByConvention(string key, string payloadJson)
         => JsonNode.Parse(payloadJson) is JsonObject root && ActionConventions.IsRecordActionOfKey(key, root);
 }

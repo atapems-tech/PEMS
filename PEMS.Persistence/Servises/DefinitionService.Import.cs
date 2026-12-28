@@ -14,7 +14,7 @@ public sealed partial class DefinitionService
         var v = version is { } n ? def.Versions.FirstOrDefault(x => x.VersionNumber == n) : def.PublishedVersion;
         if (v == null) return DefinitionOutcome<DefinitionPackage>.Fail(version != null ? DefinitionFailure.NotFound : DefinitionFailure.Conflict,
             version != null ? "not-found" : "not-published");
-        // SCRUM-1223: a version that is not served leaves with its own title
+        // A version that is not served leaves with its own title
         var (title, description) = v.TitleJson is { } own && v.DefinitionVersionId != def.PublishedVersionId ? (own, v.DescriptionJson)
             : (def.TitleJson, def.DescriptionJson);
         var item = new DefinitionPackageItem(def.Kind, def.Key, def.AppKey, title, description, v.PayloadJson, v.ContentHash, v.VersionNumber);
@@ -90,7 +90,7 @@ public sealed partial class DefinitionService
             if (HasProductTitle(row)) (draft.TitleJson, draft.DescriptionJson) = (product.TitleJson, product.DescriptionJson);
         }
         if (merges.Count > 0 && !await SaveAsync(ct)) return null;
-        // SCRUM-1257: an imported draft of the four kinds joins the importer's open change set, so it goes through the same check and publish
+        // An imported draft of the four kinds joins the importer's open change set, so it goes through the same check and publish
         foreach (var def in written)
             if (OpenDraft(def) is { } draft) await DraftedAsync(def, draft, actor, ct);
         var added = work.Count(w => w.Row == null);
@@ -101,7 +101,7 @@ public sealed partial class DefinitionService
         => new(item.Kind, item.Key, item.AppKey, item.TitleJson, item.DescriptionJson, item.PayloadJson);
 
     /// <summary>
-    /// SCRUM-1273: true when an import of <paramref name="item"/> would bring nothing: the open draft or what is served already is as the item, or (for the
+    /// True when an import of <paramref name="item"/> would bring nothing: the open draft or what is served already is as the item, or (for the
     /// product's own package) the item is the shipped version the customer changed.
     /// </summary>
     private async Task<bool> IsHereAsync(Definition? row, DefinitionPackageItem item, bool shipped, CancellationToken ct)
@@ -123,7 +123,6 @@ public sealed partial class DefinitionService
     private static bool SameTexts(string? title, string? description, string? otherTitle, string? otherDescription)
         => DefinitionMembers.SameJson(title, otherTitle) && DefinitionMembers.SameJson(description, otherDescription);
 
-    /// <summary>The canonical payload of item <paramref name="i"/> of a package; what is wrong with the item goes into <paramref name="errors"/>.</summary>
     private string? ImportedPayload(IReadOnlyList<DefinitionPackageItem> items, int i, List<DefinitionFieldError> errors)
     {
         var item = items[i];

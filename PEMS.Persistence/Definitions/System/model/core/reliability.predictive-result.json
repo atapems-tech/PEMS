@@ -21,7 +21,6 @@
     "fields": [
       { "slug": "model", "type": "lookup", "target": "reliability.predictive-model", "required": true },
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model", "required": true }
-    ],
-    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] } }
+    ]
   }
 }

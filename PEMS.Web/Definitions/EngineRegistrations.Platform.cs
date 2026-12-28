@@ -1,7 +1,6 @@
 namespace PEMS.Web.Definitions;
 
-/// <summary>The registrations of stream C (platform). The staged import actions moved to <c>EngineRegistrations.Imports.cs</c> (stream D), in the same place of
-/// the order.</summary>
+/// <summary>The registrations of stream C (platform).</summary>
 public static partial class EngineRegistrations
 {
     static partial void AddPlatform(IServiceCollection services)

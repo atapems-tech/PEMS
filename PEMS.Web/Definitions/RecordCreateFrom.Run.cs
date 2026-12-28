@@ -32,9 +32,6 @@ public sealed partial class RecordCreateFromAction
         return await RecordTransaction.RunAsync(db, () => CreateAllAsync(services, db, type, p, rows, parentId, invocation, ct), ct);
     }
 
-    /// <summary>
-    /// The template rows: active only, the fixed where, the match on the step's values, in the source's order and with the labels of its lookups.
-    /// </summary>
     private static async Task<(List<Dictionary<string, object?>> Rows, ActionOutcome? Refused)> TemplateRowsAsync(IServiceProvider services, PEMSDbContext db,
         RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
@@ -42,7 +39,7 @@ public sealed partial class RecordCreateFromAction
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, invocation.Roles, invocation.UserName);
-        filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
+        filter.Add(RecordSql.Column(type, "is-active") + " = 1");
         // the where is prepared, so it may hold a value of the step (param:name), exists / notExists and paths
         await filter.WhereAsync(services, source["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
         foreach (var (name, valueName) in source["match"] as JsonObject ?? [])
@@ -56,7 +53,7 @@ public sealed partial class RecordCreateFromAction
         var names = RecordCreateFromValues.Has(p) ? type.Fields.Select(f => f.Name).Prepend("id").ToList()
             : ((JsonObject)p["map"]!).Select(m => m.Key).Distinct(StringComparer.Ordinal).ToList();
         var limit = Limit(p);
-        var id = RecordSql.Sys(type, "id");
+        var id = RecordSql.Column(type, "id");
         var order = Str(source["order"]) is { } o ? RecordSql.Column(type, o) + ", " + id : id;
         var columns = string.Join(", ", names.Select(n => n == "id" ? id : RecordSql.Column(type, n)));
         var sql = $"SELECT TOP ({(limit + 1).ToString(CultureInfo.InvariantCulture)}) {columns} "
@@ -70,7 +67,6 @@ public sealed partial class RecordCreateFromAction
         return (rows, null);
     }
 
-    /// <summary>One child for each template row, by the steps of record.create (no gate: createFrom has no deny); the first refusal stops them all.</summary>
     private static async Task<ActionOutcome> CreateAllAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
         List<Dictionary<string, object?>> rows, object? parentId, ActionInvocation invocation, CancellationToken ct)
     {

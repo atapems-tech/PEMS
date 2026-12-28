@@ -13,7 +13,6 @@
       "workflow": "program",
       "legacy": {
         "recordType": "productivity-program",
-        "columns": { "programTitle": "program-title", "fromDate": "from-date", "toDate": "to-date", "needGoal": "need-goal" },
         "choices": [{ "column": "programType", "field": "program-type", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-programs", "columns": { "programTypeName": "program-type", "programType": "program-type" } }]
       }
@@ -148,7 +147,6 @@
     "sources": {
       "productivity.program.by-status": {
         "title": { "en": "Transformation programs by status", "fa": "برنامه‌های تحول به تفکیک وضعیت" },
-        "description": { "en": "Transformation programs by status (dashboard).", "fa": "برنامه‌های تحول به تفکیک وضعیت (داشبورد)." },
         "permission": "productivity.program.read",
         "groupBy": "status",
         "measures": [{ "name": "programs", "fn": "count" }],

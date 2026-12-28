@@ -13,14 +13,13 @@
         "table": { "name": "SimopsInteractionRules", "key": "SimopsInteractionRuleId" },
         "same": ["permit-type-a", "permit-type-b", "severity"],
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": { "use": "permits.system-columns" }
       }
     },
     "fields": [
       { "slug": "permit-type-a", "title": { "fa": "نوع نخست", "en": "First type" }, "required": true, "choices": "permits.permit.permit-type" },
       { "slug": "permit-type-b", "title": { "fa": "نوع دوم", "en": "Second type" }, "required": true, "choices": "permits.permit.permit-type" },
       { "slug": "severity", "required": true, "choices": "permits.simops-conflict.severity" }
-    ],
-    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] } }
+    ]
   }
 }

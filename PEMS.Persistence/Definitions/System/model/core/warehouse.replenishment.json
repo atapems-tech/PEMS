@@ -128,15 +128,7 @@
       }
     },
     "fields": [
-      {
-        "slug": "material-item",
-        "type": "lookup",
-        "title": { "fa": "متریال", "en": "Material" },
-        "required": true,
-        "target": "supply.material-part",
-        "targetLabel": "{material-code} - {description}",
-        "labelWith": "model"
-      },
+      { "slug": "material-item", "use": "warehouse.material" },
       { "slug": "warehouse", "type": "lookup", "required": true, "target": "warehouse.warehouse", "targetLabel": "code", "labelWith": "model" },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
       { "slug": "revision", "type": "number", "title": { "fa": "بازنگری", "en": "Revision" }, "default": 1 },
@@ -657,7 +649,7 @@
     },
     "views": {
       "replenishment": {
-        "title": { "en": "Replenishment Recommendations", "fa": "توصیه‌های تأمین" },
+        "title": { "en": "Replenishment recommendations", "fa": "توصیه‌های تأمین" },
         "description": {
           "en": "Stock shortages and what to order, read only until you hand one to procurement (page definition)",
           "fa": "کمبودهای موجودی و پیشنهاد سفارش؛ فقط خواندنی تا وقتی یکی را به خرید می‌سپارید (تعریف صفحه)"
@@ -749,12 +741,7 @@
             { "id": "attribution", "component": "def:replenishment-notes-attribution" },
             { "id": "h-notrec", "blocks": [{ "text": { "en": "Not recommended in the last run", "fa": "توصیه‌نشده در آخرین اجرا" }, "level": 3 }] },
             { "id": "not-recommended", "component": "def:replenishment-notes-other" },
-            {
-              "id": "recommendations",
-              "component": "def:replenishment-list",
-              "inputs": { "asked": "?f.q={{params.q|url}}&f.status={{params.status|url}}&f.definitiveOnly={{params.definitiveOnly|url}}" },
-              "filtered": true
-            }
+            { "id": "recommendations", "component": "def:replenishment-list", "inputs": { "asked": "?" }, "filtered": true }
           ]
         },
         "reads": {

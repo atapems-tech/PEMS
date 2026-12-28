@@ -403,20 +403,6 @@ public sealed class DefinitionSectionsTests : IDisposable
     }
 
     [Fact]
-    public async Task A_record_type_container_is_served_as_the_record_type_not_as_a_model()
-    {
-        // the package ships no record type any more; one an administrator made is served as before
-        var type = O("""{"titleField":"name","fields":[{"name":"name","type":"text","maxLength":100,"title":{"en":"Name","fa":"نام"}}]}""");
-        var (kind, key, container) = SpecSections.Pack("record-type", "desk-ticket", type);
-        Write(kind, key, Envelope(kind, key, container));
-        using var store = Store();
-
-        Assert.True(store.Problems.Count == 0, string.Join("; ", store.Problems.Select(p => p.File + p.Pointer + " " + p.Message)));
-        Same(type.ToJsonString(), (await store.GetPublishedAsync("record-type", "desk-ticket"))!.PayloadJson);
-        Assert.Null(await store.GetPublishedAsync("model", key));
-    }
-
-    [Fact]
     public void A_key_in_a_container_and_in_its_own_file_is_a_start_problem()
     {
         var (container, _) = AdminContainer();
@@ -490,17 +476,13 @@ public sealed class DefinitionSectionsTests : IDisposable
     private static PublishedDefinition Def(string kind, string key, string payload) => new(kind, key, "core", 1, payload, "h");
 
     [Fact]
-    public async Task A_record_type_converted_to_a_model_answers_by_its_old_key_and_a_published_record_type_still_wins()
+    public async Task A_model_answers_by_the_key_of_the_record_type_it_was()
     {
         var model = Def("model", "survey.answer", "{\"fields\":[{\"slug\":\"comment\",\"type\":\"text\"}],\"legacy\":{\"recordType\":\"survey-answer\"}}");
         var other = Def("model", "survey.question", "{\"fields\":[{\"slug\":\"text\",\"type\":\"text\"}],\"legacy\":{\"recordType\":\"survey-question\"}}");
 
         var converted = await new RecordTypeRegistry(new MemoryStore(other, model)).GetAsync("survey-answer", CancellationToken.None);
-        Assert.Equal(("survey.answer", true), (converted!.Key, converted.IsModel));
-
-        var kept = await new RecordTypeRegistry(new MemoryStore(model, Def("record-type", "survey-answer", "{\"fields\":[{\"name\":\"Comment\",\"type\":\"text\"}]}"))).GetAsync("survey-answer", CancellationToken.None);
-        Assert.Equal(("survey-answer", false), (kept!.Key, kept.IsModel));
-
+        Assert.Equal("survey.answer", converted!.Key);
         Assert.Null(await new RecordTypeRegistry(new MemoryStore(model)).GetAsync("survey-response", CancellationToken.None));
     }
 

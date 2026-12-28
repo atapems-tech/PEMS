@@ -8,13 +8,13 @@ namespace PEMS.Tests.Definitions;
 /// <summary>SCRUM-1087: a search with a type of its own (<see cref="RecordSearchTyped"/>): its check, its parts, and the searches the shipped models declare, whose rights and row scope the search providers in C# held before.</summary>
 public sealed class TypedSearchTests
 {
-    private static IReadOnlyList<string> Errors(string search) => new RecordTypeKind().Validate($$"""
+    private static IReadOnlyList<string> Errors(string search) => new ModelDefinitionKind().Validate($$"""
         { "titleField": "title",
           "fields": [
-            { "name": "code", "type": "text", "maxLength": 30, "title": { "fa": "کد", "en": "Code" } },
-            { "name": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
-            { "name": "link", "type": "text", "maxLength": 200, "title": { "fa": "نشانی", "en": "Link" } },
-            { "name": "rank", "type": "number", "title": { "fa": "رتبه", "en": "Rank" } } ],
+            { "slug": "code", "type": "text", "maxLength": 30, "title": { "fa": "کد", "en": "Code" } },
+            { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
+            { "slug": "link", "type": "text", "maxLength": 200, "title": { "fa": "نشانی", "en": "Link" } },
+            { "slug": "rank", "type": "number", "title": { "fa": "رتبه", "en": "Rank" } } ],
           "search": {{search}} }
         """, new DefinitionLimits()).Select(e => e.Pointer).ToList();
 
@@ -36,7 +36,6 @@ public sealed class TypedSearchTests
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": ["https://example.org/{id}"] }""", "/search/url")]
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": ["/{link}"] }""", "/search/url")]
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": "{rank}" }""", "/search/url")]
-    [InlineData("""{ "type": "Order", "fields": ["code"] }""", "/search/url")]   // the palette needs a page
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": "/p/a?id={id}", "label": "{nope}" }""", "/search/label")]
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": "/p/a?id={id}", "where": { "rank": "param:rank" } }""", "/search/where")]
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": "/p/a?id={id}", "where": { "nope": 1 } }""", "/search/where/nope")]

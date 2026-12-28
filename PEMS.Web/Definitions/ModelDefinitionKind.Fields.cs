@@ -7,14 +7,12 @@ namespace PEMS.Web.Definitions;
 /// <summary>The checks of one field of a model: its type, its target, its value, its formula and its choices.</summary>
 public sealed partial class ModelDefinitionKind
 {
-    /// <summary>One field: its name and texts, what it points to and how it is shown, then the values it takes. A slug that is taken goes into
-    /// <paramref name="slugs"/>, a long text into <paramref name="unindexable"/>.</summary>
     private static void ValidateField(JsonObject root, JsonArray fields, int i, HashSet<string> slugs, HashSet<string> unindexable,
         List<DefinitionFieldError> errors)
     {
         var at = $"/fields/{i}";
         if (fields[i] is not JsonObject f) { errors.WrongType(at, "A field is an object."); return; }
-        KindChecks.UnknownProperties(f, at, FieldProperties, errors);
+        errors.ExpectOnly(f, FieldProperties, at);
         var slug = Str(f["slug"]);
         if (!Slug.IsValid(slug)) errors.Add(new(at + "/slug", "slug", "Def_Err_Type", SlugRule));
         else if (Slug.IsReserved(SlugKinds.Field, slug!))
@@ -23,9 +21,9 @@ public sealed partial class ModelDefinitionKind
         var type = Str(f["type"]);
         if (type is null || !Types.Contains(type))
             errors.Add(new(at + "/type", "unknown-type", "Def_Err_Type", "type is one of " + string.Join(", ", Types.Order(StringComparer.Ordinal)) + "."));
-        if (!KindChecks.IsText(f["title"])) errors.Required(at + "/title", "title is a text in fa and en.");
-        errors.Expect(f["help"], KindChecks.IsText, at + "/help", "help is a text in fa and en.");
-        errors.Expect(f["shortTitle"], KindChecks.IsText, at + "/shortTitle", "shortTitle is a text in fa and en: the header of the field's list column.");
+        if (!IsInBoth(f["title"])) errors.Required(at + "/title", "title is a text in fa and en.");
+        errors.Expect(f["help"], IsInBoth, at + "/help", "help is a text in fa and en.");
+        errors.Expect(f["shortTitle"], IsInBoth, at + "/shortTitle", "shortTitle is a text in fa and en: the header of the field's list column.");
         var maxLength = WholeNumber(f["maxLength"]);
         if (f["maxLength"] is not null && maxLength is not (>= 1 and <= 4000))
             errors.Add(new(at + "/maxLength", "range", "Def_Err_Type", "maxLength is a whole number from 1 to 4000."));
@@ -39,15 +37,13 @@ public sealed partial class ModelDefinitionKind
         ValidateChoices(root, f, type, slug, at, errors);
     }
 
-    /// <summary>What a field points to and how it is shown: the target of a lookup or a reference, a tree, the format of a text, the label of the target and
-    /// the Persian twin.</summary>
     private static void ValidateTarget(JsonObject f, string? type, string? slug, string at, JsonArray fields, List<DefinitionFieldError> errors)
     {
         var toModel = type == "lookup";
         if (toModel && !IsModelName(f["target"]))
             errors.Required(at + "/target",
                 EngineBoth("model.lookupNamesModelPointsAs"));
-        // the formats of stream E's components: profile and maxFileMb on a file (RecordFiles), format html and images on a text (RecordHtml), rank on a decimal
+        // The formats of stream E's components: profile and maxFileMb on a file (RecordFiles), format html and images on a text (RecordHtml), rank on a decimal
         // (after the loop)
         errors.AddRange(RecordFiles.Check(f, at));
         ModelLabelWith.Validate(f, at, errors);
@@ -80,20 +76,17 @@ public sealed partial class ModelDefinitionKind
             EngineBoth("model.twinSlugAnotherTextField"));
     }
 
-    /// <summary>The first field of the model with this slug that also <paramref name="fits"/>; null when there is none.</summary>
     private static JsonObject? Named(JsonArray fields, string? slug, Func<JsonObject, bool>? fits = null)
         => fields.OfType<JsonObject>().FirstOrDefault(f => Str(f["slug"]) == slug && fits?.Invoke(f) != false);
 
     private static bool IsTextWithoutTwin(JsonObject field) => Str(field["type"]) == "text" && field["twin"] is null;
 
-    /// <summary><c>mustExist</c>, on a lookup: <c>{ "where": { "is-active": true }, "message": { "fa", "en" } }</c> (RecordWrites.MissingAsync).</summary>
     private static bool IsMustExist(JsonNode node)
     {
-        if (node is not JsonObject rule || CatalogInputs.Of("model.field.mustExist").Unknown(rule).Any() || !KindChecks.IsText(rule["message"])) return false;
+        if (node is not JsonObject rule || CatalogInputs.Of("model.field.mustExist").Unknown(rule).Any() || !IsInBoth(rule["message"])) return false;
         return rule["where"] is not { } where || where is JsonObject { Count: > 0 } values && values.All(v => RecordSql.IsName(v.Key) && v.Value is JsonValue);
     }
 
-    /// <summary>The values a field takes: normalized, numbered, worked out by a formula or summed up, and the roles that read or write it.</summary>
     private static void ValidateValue(JsonObject f, string? type, string at, JsonArray fields, List<DefinitionFieldError> errors)
     {
         // P16 normalize and sanitize, P13 clampInsteadOfRefuse and default.next, P15 codec
@@ -105,7 +98,7 @@ public sealed partial class ModelDefinitionKind
         if (f["formula"] is not null && formula is not { Length: > 0 and <= 2000 })
             errors.WrongType(at + "/formula", "formula is a text of at most 2000 characters.");
         else if (formula is not null) ValidateFormula(f, formula, type, at, errors);
-        // the settings a formula reads, the newest active row of a record type or a model (as a record type's computed field)
+        // the settings a formula reads, the newest active row of a model
         if (f["settings"] is { } settings)
         {
             if (f["formula"] is null) errors.WrongType(at + "/settings", "settings is for a field with a formula.");
@@ -113,9 +106,8 @@ public sealed partial class ModelDefinitionKind
         }
         foreach (var access in new[] { "read", "write" }) errors.Expect(f[access], IsRoleNames, at + "/" + access, access + " is a list of role names.");
         if (type is not null) RecordRollups.Validate(f, type, at, errors);   // a total of child rows, as a record type's rollup field
-        // a field that is unique among the rows (true or false), and a numbered text field (not with a formula), as a record type's
-        RecordTypeKind.ValidateUniqueField(f, at, errors);
-        RecordTypeKind.ValidateNumbering(f, type, at, "formula", errors, tokens: true);   // a model's pattern may hold lookup tokens
+        errors.Expect(f["unique"], IsYesNo, $"{at}/unique", EngineBoth("record.uniqueTrueOrFalse"));
+        ValidateNumbering(f, type, at, errors);
     }
 
     private static bool IsRoleNames(JsonNode node) => node is JsonArray { Count: > 0 } roles && roles.All(r => Str(r) is { Length: > 0 and <= 256 });
@@ -134,15 +126,13 @@ public sealed partial class ModelDefinitionKind
             errors.Required(at + "/settings", "The formula reads settings, so it names the settings record type or model (settings).");
     }
 
-    /// <summary>The choices of a field (of a text field offered, not enforced; Of a number too), or the value list it takes them from.</summary>
     private static void ValidateChoices(JsonObject root, JsonObject f, string? type, string? slug, string at, List<DefinitionFieldError> errors)
     {
-        // a choice field may take its choices from a value list whose rows an administrator edits, as a record type's
+        // a choice field may take its choices from a value list whose rows an administrator edits
         errors.Expect(f["list"], list => type == "choice" && f["choices"] is null && Str(list) is { Length: > 0 and <= 80 }, at + "/list",
             EngineBoth("model.listKeyValueListChoice"));
         if (f["choices"] is not { } node) return;
-        // the choices of a text field are offered, not enforced
-        // and those of a number (a level from 1 to 5), each with the number the row holds as its value
+        // The choices of a text field are offered, not enforced and those of a number (a level from 1 to 5), each with the number the row holds as its value
         if (type is not (null or "choice" or "text" or "number" or "decimal"))
             errors.WrongType(at + "/choices", EngineBoth("model.choicesChoiceTextOrNumber"));
         // the choices of another field (BorrowedModelParts)
@@ -152,17 +142,15 @@ public sealed partial class ModelDefinitionKind
         var (slugs, values) = (new HashSet<string>(StringComparer.Ordinal), new HashSet<string>(StringComparer.Ordinal));
         foreach (var (choice, here) in errors.EachObject(choices, $"{at}/choices", "A choice is an object."))
         {
-            KindChecks.UnknownProperties(choice, here, ChoiceProperties, errors);
+            errors.ExpectOnly(choice, ChoiceProperties, here);
             var own = Str(choice["slug"]);
             if (!Slug.IsValid(own)) errors.Add(new(here + "/slug", "slug", "Def_Err_Type", SlugRule));
             else if (!slugs.Add(own!)) errors.Duplicate(here + "/slug", $"Two choices have the slug '{own}'.", "Def_Err_Type");
             ValidateChoiceValue(choice["value"], own, type, mapped, values, here + "/value", errors);
-            if (!KindChecks.IsText(choice["title"])) errors.Required(here + "/title", "title is a text in fa and en.");
+            if (!IsInBoth(choice["title"])) errors.Required(here + "/title", "title is a text in fa and en.");
         }
     }
 
-    /// <summary>The word an old table keeps for a choice, one per choice; not beside the map of an adopted column (<paramref name="mapped"/>), which keeps the
-    /// slug in the model.</summary>
     private static void ValidateChoiceValue(JsonNode? node, string? slug, string? type, bool mapped, HashSet<string> taken, string at,
         List<DefinitionFieldError> errors)
     {

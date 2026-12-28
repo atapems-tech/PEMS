@@ -5,28 +5,17 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// A where part over a tree: a model with a lookup to itself.
-/// <list type="bullet">
-/// <item><c>"class": { "tree": { "of": "param:class?", "side": "up", "orEmpty": true } }</c>: the lookup <c>class</c> holds the node or one of its ancestors in
-/// the tree of the model it points to;</item>
-/// <item><c>"id": { "tree": { "of": "param:id", "side": "all" } }</c>: the row itself stands in the tree, here the whole tree of the node.</item>
-/// </list>
-/// <c>side</c> is <c>up</c> (the node and its ancestors, the default), <c>down</c> (the node and what is under it), <c>all</c>, or <c>loop</c> (without
-/// <c>of</c>: the rows whose chain of parents never ends). <c>model</c> names another tree than the one the field points to, <c>parent</c> the lookup when the
-/// model has more than one to itself. <c>active</c> walks active rows only, <c>orEmpty</c> keeps the rows with an empty field too. <c>of</c> is an id, a
-/// parameter, or the field of a row another where finds:
-/// <c>{ "recordType": "shop.product", "field": "category", "where": { "id": "param:id" }, "optional": true }</c>; without a value an optional <c>of</c> drops
-/// the condition and any other reads no row. The tree is read once per read (<see cref="ResolveAsync"/>), which leaves the ids; an entry that is not resolved
-/// reads no row, so the part never widens a read.
-/// </summary>
+/// <summary>A where part over a tree: a model with a lookup to itself. <list type="bullet"> <item><c>"class": { "tree": { "of": "param:class?", "side": "up",
+/// "orEmpty": true } }</c>: the lookup <c>class</c> holds the node or one of its ancestors in the tree of the model it points to;</item> <item><c>"id": {
+/// "tree": { "of": "param:id", "side": "all" } }</c>: the row itself stands in the tree, here the whole tree of the node.</item> </list> <c>side</c> is
+/// <c>up</c> (the node and its ancestors, the default), <c>down</c> (the node and what is under it), <c>all</c>, or <c>loop</c> (without <c>of</c>: the rows
+/// whose chain of parents never ends).</summary>
 public static class RecordTreeWhere
 {
     public const string Key = "tree";
     private const string Ids = "ids", OrEmpty = "orEmpty", Of = "of", Side = "side", Model = "model", Parent = "parent", Active = "active", Loop = "loop";
     private static readonly CatalogInputs Known = CatalogInputs.Of("where.tree"), RowField = CatalogInputs.Of("where.tree.of");
 
-    /// <summary>The operand of <see cref="Key"/> as a definition writes it.</summary>
     public static bool IsShape(JsonNode? operand)
         => Known.Fit(operand) is { } tree && Str(tree[Side] ?? "up") is "up" or "down" or "all" or Loop
            && (IsLoop(tree) ? tree[Of] is null : tree[Of] is JsonValue || IsRowField(tree[Of]))
@@ -59,7 +48,6 @@ public static class RecordTreeWhere
         return resolved;
     }
 
-    /// <summary>The ids an entry keeps; null when the condition is dropped.</summary>
     private static async Task<IReadOnlyList<int>?> IdsAsync(IServiceProvider services, RecordType type, string name, JsonObject tree,
         Func<string, string?>? parameter, CancellationToken ct)
     {
@@ -100,8 +88,6 @@ public static class RecordTreeWhere
         return (RecordLookups.Id(given), asked.Optional && string.IsNullOrEmpty(given));
     }
 
-    /// <summary>The value of the field of the first row the form names; null when no row holds the where or its field is empty. The value only narrows the list
-    /// and is shown nowhere.</summary>
     private static async Task<int?> HeldAsync(IServiceProvider services, JsonObject of, Func<string, string?>? parameter, CancellationToken ct)
     {
         var field = Str(of["field"])!;
@@ -110,7 +96,7 @@ public static class RecordTreeWhere
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         await filter.WhereAsync(services, (JsonObject)of["where"]!.DeepClone(), parameter, null, ct);
-        var sql = $"SELECT TOP (1) {RecordSql.Column(type, field)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";
+        var sql = $"SELECT TOP (1) {RecordSql.Column(type, field)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Column(type, "id")};";
         var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, ["node"], ct);
         return rows.Count == 0 ? null : RecordLookups.Id(rows[0]["node"]);
     }

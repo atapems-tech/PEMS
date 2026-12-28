@@ -3,16 +3,12 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// a condition or a value of a definition that cannot be worked out (a text compared with a number, a division by zero) is a fault of the definition, never the
-/// answer "no": it is logged with its place, and what depends on it is refused, so the transaction is undone and the user reads why. A run no user waits for (a
-/// reminder, the rules of other people) logs it and goes on with the others.
-/// </summary>
+/// <summary>A condition or a value of a definition that cannot be worked out (a text compared with a number, a division by zero) is a fault of the definition,
+/// never the answer "no".</summary>
 public static class BrokenConditions
 {
     public static TranslatableText Text => EngineText("broken.conditionOrValueStepCould");
 
-    /// <summary>Logs the broken expression of <paramref name="place"/> for the record <paramref name="record"/>.</summary>
     public static void Log(IServiceProvider services, ExpressionException fault, string place, object? record)
         => services.GetService<ILoggerFactory>()?.CreateLogger("PEMS.Web.Definitions.BrokenConditions")
             .LogError(fault, "The expression {Expression} of {Place} could not be worked out for the record {Record}.", fault.Expression, place, record);

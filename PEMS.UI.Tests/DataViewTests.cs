@@ -86,7 +86,7 @@ public sealed class DataViewTests
         Assert.Contains("(d.getUTCDay() - v.cfg.weekStart + 7) % 7", js);                                     // the week starts on the configured day
         Assert.Contains("if (v.cfg.moveUrl) Views.droppable(v, cell", js);                                       // drag to reschedule in every span
         var css = Read("PEMS.UI", "wwwroot", "pems-views.css");
-        Assert.Contains(".pems-view__cal[data-span=\"day\"] .pems-view__cal-grid { grid-template-columns: minmax(0, 1fr); }", css);
+        Assert.Contains(".pems-view__cal[data-span=\"day\"] .pems-view__cal-grid { grid-template-columns: minmax(0, 1fr);", css);
     }
 
     [Fact]

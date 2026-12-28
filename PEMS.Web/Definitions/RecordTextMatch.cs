@@ -3,29 +3,12 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
+using PEMS.Application.Validation;
 
 namespace PEMS.Web.Definitions;
 
-// record-text-match, the rows of a model that a typed free text names. A coded reference list (a class, a category, a commodity) has a code and a standard
-// name; a user types a description that starts with the name or carries the code. The source answers the one row the text names for certain, or the rows it may
-// mean, never a guess.
-//   { "kind": "grid", "provider": "record-text-match", "parameters": {
-//       "recordType": "example.class", "where": { "is-active": true }, "code": "code", "name": "description",
-//       "text": "text", "codePattern": "IR\\d{3,}", "label": "{code} - {name}", "max": 10 } }
-//   "text" names the request parameter that carries the typed text (default "text"); it is cut to MaxText characters. No text, no row.
-//   Rules, in this order (TextRowMatcher):
-//     1. a code: a token that fits "codePattern" anywhere in the text (no letter or digit on either side), or any code of the list written in brackets
-//     "NAME(CODE)". A bare numeric or
-//        mixed code without brackets is never read (it may be a size). One code: that row. Several: all of them, to pick from. A code that disagrees with the
-//        name at the start: both.
-//     2. the longest name that starts the text, ending at a word boundary; a comma and a space are the same. Names that differ only by the separator: the
-//     separator as typed decides,
-//        else all of them. A longer name of the list that the text begins but does not finish ("PIPE BENT ..." against "PIPE,BENT METALLIC"): the row and
-//        those, to pick from.
-//     3. every word of a name of two words or more stands in the text: suggestions only, never the one row.
-//   Rows: id, code, name, label (the template over {code} and {name}), status ("resolved" for the one row, else "candidate") and reason (Code, NamePrefix,
-//   CodeAmbiguous, CodeNameConflict, NameAmbiguous, PartialChild, Keywords). At most "max" rows (1 to 50, default 10). The rows are read under the model's read
-//   right and row access; a field hidden from the reader reads empty, so nothing is matched on it.
+// Record-text-match, the rows of a model that a typed free text names. The source answers the one row the text names for certain, or the rows it may mean,
+// never a guess.
 
 /// <summary>One row of a coded reference list: its id, its code and its standard name.</summary>
 public sealed record TextRow(int Id, string Code, string Name);
@@ -92,10 +75,8 @@ public sealed class TextRowMatcher
         var sb = new StringBuilder(s.Length);
         foreach (var raw in s)
         {
-            var ch = raw;
-            if (ch >= '۰' && ch <= '۹') ch = (char)('0' + (ch - '۰'));
-            else if (ch >= '٠' && ch <= '٩') ch = (char)('0' + (ch - '٠'));
-            else if (ch == '،' || ch == '，') ch = ',';
+            var ch = FieldValidator.Digit(raw);
+            if (ch == '،' || ch == '，') ch = ',';
             else if (ch is '‌' or '‍' or '‎' or '‏' or '­') continue;
             else if (ch == 'ي') ch = 'ی';
             else if (ch == 'ك') ch = 'ک';
@@ -106,7 +87,6 @@ public sealed class TextRowMatcher
         return Regex.Replace(t, @"\s+", " ").Trim();
     }
 
-    /// <summary>A comma and a space are the same (the list writes "ELBOW,GENERIC", the user "ELBOW GENERIC").</summary>
     private static string Flat(string normalized) => Regex.Replace(normalized.Replace(',', ' '), @"\s+", " ").Trim();
 
     public TextMatch Resolve(string? typed)
@@ -146,7 +126,6 @@ public sealed class TextRowMatcher
         return keyword.Count > 0 ? Ambiguous("Keywords", keyword) : None();
     }
 
-    /// <summary>The rows whose code stands in the text, in brackets or in the form of the free codes, in the order of the text.</summary>
     private List<TextRow> CodedRows(string text)
     {
         var coded = BracketCode.Matches(text).Select(x => (x.Index, Code: x.Groups[1].Value));
@@ -161,7 +140,6 @@ public sealed class TextRowMatcher
         return found;
     }
 
-    /// <summary>The name at the start of the text (the longest, at a word boundary): the one entry, or the several that fit it equally well.</summary>
     private (Entry? One, List<Entry> Several) NameAtStart(string text, string flatText)
     {
         var prefixes = _entries.Where(e => StartsWithWord(flatText, e.Flat)).ToList();
@@ -173,11 +151,9 @@ public sealed class TextRowMatcher
         return exact.Count == 1 ? (exact[0], []) : (null, fits);
     }
 
-    /// <summary>The text starts with the name and the next character is no letter or digit.</summary>
     private static bool StartsWithWord(string text, string name)
         => text.StartsWith(name, StringComparison.Ordinal) && (text.Length == name.Length || !char.IsLetterOrDigit(text[name.Length]));
 
-    /// <summary>The longer names "NAME xxx" whose next word is the next word of the text, while the text does not hold the whole of them.</summary>
     private List<TextRow> PartialChildren(string flatText, Entry matched)
     {
         var rest = flatText[matched.Flat.Length..];

@@ -4,17 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "دوره‌های نظرسنجی", "en": "Survey campaigns" },
-  "description": { "en": "Survey campaigns.", "fa": "دوره‌های نظرسنجی." },
   "payload": {
     "model": {
       "module": "survey",
       "slug": "campaign",
       "titleField": "title",
-      "legacy": {
-        "recordType": "survey-campaign",
-        "columns": { "questionnaireId": "questionnaire", "titleFa": "title-fa", "openDate": "open-date", "closeDate": "close-date" },
-        "views": [{ "key": "survey-campaign", "columns": { "questionnaireName": "questionnaire" } }]
-      }
+      "legacy": { "recordType": "survey-campaign", "views": [{ "key": "survey-campaign", "columns": { "questionnaireName": "questionnaire" } }] }
     },
     "menu": { "in": "survey", "order": 20, "key": "survey-campaign", "icon": "bi-calendar-range" },
     "fields": [
@@ -70,16 +65,7 @@
                 "as": "head",
                 "handler": "record.create",
                 "parameters": {
-                  "map": {
-                    "questionnaire": "questionnaire",
-                    "title": "title",
-                    "title-fa": "title-fa",
-                    "period": "period",
-                    "audience": "audience",
-                    "open-date": "open-date",
-                    "close-date": "close-date",
-                    "note": "note"
-                  },
+                  "map": ["questionnaire", "title", "title-fa", "period", "audience", "open-date", "close-date", "note"],
                   "required": ["questionnaire", "title", "period", "open-date", "close-date"]
                 }
               },
@@ -89,17 +75,7 @@
                 "parameters": {
                   "recordType": "survey.campaign-question",
                   "source": { "recordType": "survey.question", "match": { "questionnaire": "questionnaire" }, "order": "item-order" },
-                  "map": {
-                    "questionnaire": "questionnaire",
-                    "text": "text",
-                    "text-fa": "text-fa",
-                    "item-order": "item-order",
-                    "group-name": "group-name",
-                    "group-name-fa": "group-name-fa",
-                    "kind": "kind",
-                    "scale-max": "scale-max",
-                    "weight": "weight"
-                  },
+                  "map": ["questionnaire", "text", "text-fa", "item-order", "group-name", "group-name-fa", "kind", "scale-max", "weight"],
                   "parent": "campaign"
                 },
                 "values": { "parentId": "step:head.id" }

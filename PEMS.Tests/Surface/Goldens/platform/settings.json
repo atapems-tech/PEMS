@@ -12,10 +12,10 @@
         "administration": {
           "component": "content-blocks",
           "links": {
-            "blocks[1].cards[0].links[0].href": "/Admin/Users",
-            "blocks[1].cards[1].links[0].href": "/Employee",
+            "blocks[1].cards[0].links[0].href": "/p/users",
+            "blocks[1].cards[1].links[0].href": "/p/employees",
             "blocks[1].cards[2].links[0].href": "/p/departments",
-            "blocks[1].cards[3].links[0].href": "/Discipline",
+            "blocks[1].cards[3].links[0].href": "/p/discipline-workspaces",
             "blocks[1].cards[4].links[0].href": "/p/permission-matrix",
             "blocks[1].cards[5].links[0].href": "/p/roles",
             "blocks[1].cards[6].links[0].href": "/p/routing-rules",
@@ -28,7 +28,7 @@
         "preferences": {
           "component": "content-blocks",
           "links": {
-            "blocks[1].cards[0].links[0].href": "/DashboardSettings",
+            "blocks[1].cards[0].links[0].href": "/p/dashboard-settings",
             "blocks[1].cards[1].links[0].href": "/Culture/SetCulture?culture=en&returnUrl=/p/settings",
             "blocks[1].cards[1].links[1].href": "/Culture/SetCulture?culture=fa&returnUrl=/p/settings"
           }

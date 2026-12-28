@@ -7,24 +7,6 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the values a NEW record of a staged import takes at the commit from the rows it points to (profile property fill of record.import.stage). A line of a file
-// names a master row by its text (a lookup); what the record must also keep of that master row at the moment it is written (a flag worked out from its limits,
-// the profile it follows and the version of it, the grade of a value on a scale of ranges) is read here, in the commit's transaction, just before the record is
-// written. All of it is data of the profile; no module, model, table, status or field name is known here.
-//   fill: { read: [ { as, entity, id } | { as, entity, where, band } ], set: { field: expression } }
-//     read one row of a catalog entity under the name `as`, in order (a later read may use an earlier one): by its key (`id`, an expression), or the first row
-//     (lowest key) that holds the
-//            `where` values (a Readable property to an expression; a value that is not a text is a literal). No row, an empty key or an empty where value: the
-//            name is an empty object. Only the Readable properties of the entity catalog are read (the rights decision of the staged import: the profile's
-//            permission stands for the entity's own).
-//     band of the where rows, the one whose range holds `value` (an expression): `low` and `high` name the properties of the bounds (an empty bound is open),
-//     `lowInclusive` and
-//            `highInclusive` the yes/no properties that say whether the bound itself is inside (default yes). With `by` and `order`, the row whose `by` text
-//            comes first in `order` wins and a row of another text is left out (the worst grade of overlapping ranges); without them the lowest key.
-//     set a field of the record to an expression (ADR-0015) over `values` (the record about to be written, slugs by index: values['reading-date']) and the read
-//     names; in order, a later
-//            one sees the earlier results. The result is converted as the field's own text would be; one that does not fit refuses the line (it stays pending
-//            with the reason).
 public static class StagedImportFill
 {
     public const string Property = "fill";
@@ -44,11 +26,8 @@ public static class StagedImportFill
         _ => null,
     };
 
-    /// <summary>
-    /// The row a read stands for among <paramref name="rows"/> (in key order). Without <paramref name="band"/>: the first. With it: the rows whose range holds
-    /// <paramref name="value"/>, and of them the one whose <c>by</c> text comes first in <c>order</c> (else the first); null when no row holds the value or the
-    /// value is no number.
-    /// </summary>
+    /// <summary>The row a read stands for among <paramref name="rows"/> (in key order). With it: the rows whose range holds <paramref name="value"/>, and of
+    /// them the one whose <c>by</c> text comes first in <c>order</c> (else the first); null when no row holds the value or the value is no number.</summary>
     public static IReadOnlyDictionary<string, object?>? Pick(JsonObject? band, IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, object? value)
     {
         if (band is null) return rows.Count > 0 ? rows[0] : null;
@@ -87,10 +66,9 @@ public static class StagedImportFill
     public static object? Evaluate(string source, Dictionary<string, object?> roots, DateTime now)
         => ExpressionCompiler.Compile(source, roots.Keys).Evaluate(new ExpressionContext(roots, now));
 
-    /// <summary>
-    /// The <c>set</c> of the fill worked out into <paramref name="row"/> from the rows read (<paramref name="read"/>, by name): each field in order, a later
-    /// one sees the earlier results. Null when done, else why the line cannot be written (an expression that fails, a result that does not fit its field).
-    /// </summary>
+    /// <summary>The <c>set</c> of the fill worked out into <paramref name="row"/> from the rows read (<paramref name="read"/>, by name): each field in order, a
+    /// later one sees the earlier results. Null when done, else why the line cannot be written (an expression that fails, a result that does not fit its
+    /// field).</summary>
     public static TranslatableText? Set(RecordType target, JsonObject spec, Dictionary<string, object?> row,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> read, string? userName, DateTime now)
     {
@@ -231,7 +209,6 @@ public static class StagedImportFill
             errors.Required(at + "/parent", "A lookup with parentCode names the property that holds the parent's key (parent).");
     }
 
-    /// <summary>One read; its name joins <paramref name="names"/>, the ones the expressions after it may use.</summary>
     private static void CheckRead(JsonNode? node, string at, List<string> names, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject step || CatalogInputs.Of("import.profile.fill.read").Unknown(step).Any())

@@ -1,11 +1,5 @@
 ﻿namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// خروجی AI Classification روی یک فایل در AI Intake Queue، طبق سند AI Engineering Intelligence
-/// Redesign. برخلاف نسخه‌ی قبلی، DocumentId اختیاری است چون در لحظه‌ی طبقه‌بندی هنوز هیچ
-/// EngineeringDocument/VDRItem ای ساخته نشده - این خودِ Classification است که تصمیم می‌گیرد
-/// اصلاً باید کدام نوع رکورد ساخته شود (Routing).
-/// </summary>
 public class AIDocumentClassification
 {
     public int AIDocumentClassificationId { get; set; }
@@ -13,7 +7,6 @@ public class AIDocumentClassification
     public int AttachmentId { get; set; }
     public DocumentAttachment? Attachment { get; set; }
 
-    // فقط بعد از Routing واقعی پر می‌شود (قبلش Null است)
     public int? DocumentId { get; set; }
     public Document? Document { get; set; }
 
@@ -42,7 +35,6 @@ public class AIDocumentClassification
     // نتیجه‌ی Intelligent Routing: MDR, VDR, MR, MRQ, Contract, CMMS, Unrouted
     public string? SuggestedTargetModule { get; set; }
 
-    // Draft (تازه پیشنهاد شده) / Approved (اعمال و Route شد) / Rejected
     public string ReviewStatus { get; set; } = "Draft";
 
     public int? ReviewedById { get; set; }

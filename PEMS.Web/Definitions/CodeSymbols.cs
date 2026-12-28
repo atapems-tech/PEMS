@@ -8,10 +8,7 @@ using ZXing.Common;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// draws a text as a machine-readable symbol (a linear barcode or a QR code), on this server only: no text leaves it. It serves the picture source
-/// <c>code-image</c> (<see cref="CodeImageProvider"/>) and the block <c>code</c> of a PDF layout (<see cref="PdfLayoutRenderer"/>).
-/// </summary>
+/// <summary>Draws a text as a machine-readable symbol (a linear barcode or a QR code), on this server only: no text leaves it.</summary>
 public static class CodeSymbols
 {
     public const string Default = "Code128";
@@ -24,7 +21,6 @@ public static class CodeSymbols
     // the licence is also set by Program.cs; a test draws without it
     static CodeSymbols() => QuestPDF.Settings.License = LicenseType.Community;
 
-    /// <summary>The symbologies a definition may name.</summary>
     public static IEnumerable<string> Names => Kinds.Keys;
     public static bool IsKnown(string? symbology) => symbology is not null && Kinds.ContainsKey(symbology);
 
@@ -54,13 +50,7 @@ public static class CodeSymbols
     }
 }
 
-/// <summary>
-/// a stored text as a picture of its symbol, answered by <c>GET /x/{key}</c>:
-/// <c>{ "kind": "provider", "provider": "code-image", "parameters": { "source": "tool-tags", "args": { "id": "param:id" }, "code": "tag", "symbology": "kind",
-/// "format": "svg" } }</c>. The text is the column <c>code</c> of the first row of the grid source, its symbology the column <c>symbology</c>
-/// (<see cref="CodeSymbols.Default"/> when left out); <c>format</c> is svg (when left out) or png. The source is read as the signed-in user, with its own
-/// permission, gate and row access; no row is a 404, a refused source a 403.
-/// </summary>
+/// <summary>A stored text as a picture of its symbol, answered by <c>GET /x/{key}</c>.</summary>
 public sealed class CodeImageProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
 {
     public const string ProviderKey = "code-image";
@@ -83,7 +73,6 @@ public sealed class CodeImageProvider() : DefinitionHandler(ProviderKey), IDataS
         return errors;
     }
 
-    /// <summary>The read of the one row, as the source <c>rows-json</c> reads it.</summary>
     private static JsonObject Rows(JsonObject p)
     {
         var rows = new JsonObject { ["source"] = p["source"]?.DeepClone(), ["first"] = true };

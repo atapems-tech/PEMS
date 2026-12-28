@@ -10,9 +10,9 @@ using PEMS.Persistence.Services;
 
 namespace PEMS.Persistence.Definitions;
 
-// SCRUM-1257 (W2-A of SCRUM-1250, design §3.4a, §3.4c): the change sets live in [admin].[change-set] (name, owner, status open, ready, published or undone,
-// who published and when) and their drafts are the rows of [admin].[definition-version] that name the set in [change-set]. Both tables are made by the
-// general schema applier from the admin module's shipped models. Every name below is a fixed slug; every value is a parameter.
+// The change sets live in [admin].[change-set] (name, owner, status open, ready, published or undone, who published and when) and their drafts are the rows
+// of [admin].[definition-version] that name the set in [change-set]. Both tables are made by the general schema applier from the admin module's shipped
+// models. Every name below is a fixed slug; every value is a parameter.
 
 /// <summary>A change set as the pages show it; <see cref="Items"/> is the number of definition versions it holds.</summary>
 public sealed record ChangeSetRow(int Id, string Name, string? Description, string Owner, string Status, string? PublishedBy, DateTime? PublishedAt,
@@ -39,7 +39,6 @@ public static class ChangeSetTables
     /// <summary>The order in which the kinds of a set are published: a module before its models, a model before its workflow and screens.</summary>
     public static int Order(string kind) => kind switch { SlugKinds.Module => 0, SlugKinds.Model => 1, SlugKinds.Workflow => 2, _ => 3 };
 
-    /// <summary>The condition that finds the version rows of one item (@p0 kind, @p1 module, @p2 model, @p3 slug).</summary>
     private const string SameItem = "[kind] = @p0 AND [module] = @p1 AND (([model] IS NULL AND @p2 IS NULL) OR [model] = @p2) AND [slug] = @p3";
 
     /// <summary>True when the change set and version tables exist (the schema applier made them).</summary>
@@ -76,11 +75,9 @@ public static class ChangeSetTables
             : throw new InvalidOperationException("No change set was found or made.");
     }
 
-    /// <summary>
-    /// The batch that keeps the draft row of one item in step (@p0..@p3 the item, @p4 version, @p5 payload, @p6 hash, @p7 summary, @p8 change set, @p9
-    /// actor, @p10 the status draft): the draft row is updated or inserted,
-    /// and a set that was ready to publish is open again (its content changed, so it is checked again).
-    /// </summary>
+    /// <summary>The batch that keeps the draft row of one item in step (@p0..@p3 the item, @p4 version, @p5 payload, @p6 hash, @p7 summary, @p8 change set,
+    /// @p9 actor, @p10 the status draft): the draft row is updated or inserted, and a set that was ready to publish is open again (its content changed, so it
+    /// is checked again).</summary>
     public const string TrackSql = """
         UPDATE [admin].[definition-version] SET [payload] = @p5, [hash] = @p6, [summary] = @p7, [change-set] = @p8, [updated-at] = SYSUTCDATETIME(),
           [updated-by] = @p9
@@ -94,11 +91,9 @@ public static class ChangeSetTables
         UPDATE [admin].[change-set] SET [status] = N'open', [updated-at] = SYSUTCDATETIME(), [updated-by] = @p9 WHERE [id] = @p8 AND [status] = N'ready';
         """;
 
-    /// <summary>
-    /// Links a saved draft of the four kinds to a change set: the set its draft row already names, else the open set of the author (made when there is
-    /// none). A discarded draft leaves its set. False when the definition is not one of the four kinds with a slug address (an old key stays outside the
-    /// change sets).
-    /// </summary>
+    /// <summary>Links a saved draft of the four kinds to a change set: the set its draft row already names, else the open set of the author (made when there
+    /// is none). A discarded draft leaves its set. False when the definition is not one of the four kinds with a slug address (an old key stays outside the
+    /// change sets).</summary>
     public static async Task<bool> TrackAsync(PEMSDbContext db, DefinitionDraft d, CancellationToken ct)
     {
         if (d.AppKey != "core" || !AdminDefinitionTables.TryAddress(d.Kind, d.Key, d.PayloadJson, out var module, out var model, out var slug)) return false;
@@ -118,7 +113,7 @@ public static class ChangeSetTables
         return true;
     }
 
-    /// <summary>SCRUM-1261: the change set that holds the draft row of one item (its version <paramref name="version"/>), or null when no set holds
+    /// <summary>The change set that holds the draft row of one item (its version <paramref name="version"/>), or null when no set holds
     /// it.</summary>
     public static async Task<int?> SetOfDraftAsync(PEMSDbContext db, string kind, string key, string? payloadJson, int version, CancellationToken ct)
     {
@@ -128,10 +123,8 @@ public static class ChangeSetTables
         return rows.Count > 0 && rows[0][0] is { } set ? (int?)Convert.ToInt32(set, CultureInfo.InvariantCulture) : null;
     }
 
-    /// <summary>
-    /// The batch that gives one draft (@p0 its row) a set of its own (@p1 name, @p2 owner, @p3 the status draft) and answers the id. The set is ready and
-    /// not open, so a draft saved meanwhile never joins it.
-    /// </summary>
+    /// <summary>The batch that gives one draft (@p0 its row) a set of its own (@p1 name, @p2 owner, @p3 the status draft) and answers the id. The set is
+    /// ready and not open, so a draft saved meanwhile never joins it.</summary>
     public const string TakeOutSql = """
         BEGIN TRY BEGIN TRANSACTION;
         DECLARE @id int;
@@ -142,7 +135,7 @@ public static class ChangeSetTables
         END TRY BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; THROW; END CATCH;
         """;
 
-    /// <summary>SCRUM-1420: one draft leaves its set for a set of its own, to be published without the others.</summary>
+    /// <summary>One draft leaves its set for a set of its own, to be published without the others.</summary>
     public static async Task<int> TakeOutAsync(PEMSDbContext db, ChangeSetItem draft, string actor, CancellationToken ct)
         => Convert.ToInt32((await AdminDb.RowsAsync(db, TakeOutSql, [draft.Id, DefaultName(draft.Reference, DateTime.UtcNow), actor, ChangeSetItemStatus.Draft],
             ct))[0][0], CultureInfo.InvariantCulture);
@@ -224,11 +217,8 @@ public static class ChangeSetTables
         return await AdminDb.ExecuteAsync(db, sql, parameters, ct) == 1;
     }
 
-    /// <summary>
-    /// The undo of a definition a change set published first (it had no published version before): it is published no more, in the old tables and in its
-    /// <c>[admin]</c> row; its versions stay
-    /// (the history). The table of a model stays with its data. False when it has no published version.
-    /// </summary>
+    /// <summary>The undo of a definition a change set published first (it had no published version before): it is published no more, in the old tables and in
+    /// its <c>[admin]</c> row; its versions stay (the history). The table of a model stays with its data. False when it has no published version.</summary>
     public static async Task<bool> UnpublishAsync(PEMSDbContext db, DefinitionStore store, string kind, string key, string actor, CancellationToken ct)
     {
         var def = await db.Definitions.Include(d => d.PublishedVersion).FirstOrDefaultAsync(d => d.AppKey == "core" && d.Kind == kind && d.Key == key, ct);
@@ -261,11 +251,9 @@ public static class ChangeSetTables
     private static string? Cut(string? s, int max) => s is null ? null : s.Length <= max ? s : s[..max];
 }
 
-/// <summary>
-/// SCRUM-1257: a saved draft of a module, model, screen or workflow goes into a change set (the one its draft row names, else the author's open set, made
-/// when there is none); a discarded draft leaves it. The drafts an undo makes inside <see cref="DefinitionPublishScope"/> are not put into a set. A
-/// database without the admin tables yet is left alone.
-/// </summary>
+/// <summary>A saved draft of a module, model, screen or workflow goes into a change set (the one its draft row names, else the author's open set, made when
+/// there is none); a discarded draft leaves it. The drafts an undo makes inside <see cref="DefinitionPublishScope"/> are not put into a set. A database
+/// without the admin tables yet is left alone.</summary>
 public sealed class ChangeSetDraftTracker(PEMSDbContext db, ILogger<ChangeSetDraftTracker>? log = null) : IDefinitionDrafted
 {
     public async Task DraftedAsync(DefinitionDraft draft, CancellationToken ct = default)

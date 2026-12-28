@@ -4,46 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پیشنهاد یا انتقاد", "en": "Suggestion or critique" },
-  "description": { "fa": "پیشنهاد یا انتقاد (مدیریت دانش، SCRUM-966).", "en": "Suggestion or critique (knowledge management, SCRUM-966)." },
   "payload": {
-    "model": {
-      "module": "km",
-      "slug": "suggestion",
-      "titleField": "title",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "km-suggestion",
-        "columns": {
-          "kindFa": "kind-fa",
-          "channelFa": "channel-fa",
-          "externalName": "external-name",
-          "unitFa": "unit-fa",
-          "titleFa": "title-fa",
-          "currentSituation": "current-situation",
-          "currentSituationFa": "current-situation-fa",
-          "proposalFa": "proposal-fa",
-          "expectedBenefit": "expected-benefit",
-          "costBefore": "cost-before",
-          "costAfter": "cost-after",
-          "yearlyQuantity": "yearly-quantity",
-          "otherSaving": "other-saving",
-          "runningCost": "running-cost",
-          "grossSaving": "gross-saving",
-          "netSaving": "net-saving",
-          "adjustedSaving": "adjusted-saving",
-          "paybackMonths": "payback-months",
-          "horizonSaving": "horizon-saving",
-          "savingScore": "saving-score",
-          "decisionFa": "decision-fa",
-          "rejectionReasonId": "rejection-reason",
-          "followUpMember": "follow-up-member",
-          "dueDate": "due-date",
-          "realSaving": "real-saving",
-          "sentToHrOn": "sent-to-hr-on",
-          "hrAnswer": "hr-answer"
-        }
-      }
-    },
+    "model": { "module": "km", "slug": "suggestion", "titleField": "title", "workflow": "approval", "legacy": { "recordType": "km-suggestion" } },
     "menu": {
       "links": [
         { "in": "km", "order": 120, "icon": "bi-chat-square-text", "page": "km-my-suggestions" },
@@ -132,7 +94,7 @@
         "slug": "payback-months",
         "type": "decimal",
         "title": { "fa": "دوره‌ی بازگشت (ماه)", "en": "Payback (months)" },
-        "formula": "values['adjusted-saving'] > 0 ? round(coalesce(values.investment, 0) / (values['adjusted-saving'] / 12), 1) : 0"
+        "formula": "if(values['adjusted-saving'] > 0, round(coalesce(values.investment, 0) / (values['adjusted-saving'] / 12), 1), 0)"
       },
       {
         "slug": "horizon-saving",
@@ -145,11 +107,11 @@
         "slug": "saving-score",
         "let": {
           "saving": "values['adjusted-saving']",
-          "lower-bands": "let.saving >= settings['saving-tier2'] ? settings['saving-points2'] : (let.saving >= settings['saving-tier1'] ? settings['saving-points1'] : 0)"
+          "lower-bands": "if(let.saving >= settings['saving-tier2'], settings['saving-points2'], if(let.saving >= settings['saving-tier1'], settings['saving-points1'], 0))"
         },
         "type": "number",
         "title": { "fa": "امتیاز صرفه (SC-1)", "en": "Saving score (SC-1)" },
-        "formula": "let.saving >= settings['saving-tier4'] ? settings['saving-points4'] : (let.saving >= settings['saving-tier3'] ? settings['saving-points3'] : let.lower-bands)",
+        "formula": "if(let.saving >= settings['saving-tier4'], settings['saving-points4'], if(let.saving >= settings['saving-tier3'], settings['saving-points3'], let.lower-bands))",
         "settings": "km.settings"
       },
       {
@@ -172,7 +134,7 @@
       { "slug": "hr-answer", "title": { "fa": "پاسخ منابع انسانی (پاداش)", "en": "HR answer (reward)" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
+    "rules": { "unique": [{ "use": "km.unique-code" }] },
     "access": {
       "permissions": { "read": "Knowledge.SuggestionView", "create": "Knowledge.SuggestionCreate", "edit": "Knowledge.SuggestionReview", "delete": "Knowledge.Admin" },
       "derived": "read"
@@ -192,16 +154,15 @@
         "args": { "newUrl": "/f/km-suggestion", "newLabel": { "fa": "پیشنهاد جدید", "en": "New suggestion" } },
         "rows": {
           "description": { "fa": "پیشنهادهایی که کاربر واردشده ثبت کرده است.", "en": "Suggestions the signed-in user submitted." },
-          "fields": ["code", "kind", "kind-fa", "title", "title-fa", "status", "created-at"],
+          "fields": ["code", "kind", "kindFa", "title", "titleFa", "status", "created-at"],
           "search": ["code", "title"],
           "sort": ["-code"],
           "where": { "created-by": "$user" },
-          "as": { "kindFa": "kind-fa", "titleFa": "title-fa", "createdAtUtc": "created-at" }
+          "as": { "createdAtUtc": "created-at" }
         }
       },
       "km-suggestions": {
         "title": { "fa": "پیشنهادها و انتقادها", "en": "Suggestions and critiques" },
-        "description": { "fa": "پیشنهادها و انتقادها (مدیریت دانش).", "en": "Suggestions and critiques (knowledge management)." },
         "columns": [
           { "key": "code", "width": 150 },
           { "key": "kind", "width": 150 },
@@ -244,62 +205,41 @@
         "rows": {
           "key": "km-suggestion-grid",
           "title": { "fa": "ردیف‌های پیشنهاد یا انتقاد", "en": "Suggestion or critique rows" },
-          "description": { "fa": "ردیف‌های جدول پیشنهاد یا انتقاد.", "en": "Grid rows of suggestion or critique." },
           "fields": [
             "code",
             "kind",
             "channel",
             "anonymous",
-            "external-name",
+            "externalName",
             "unit",
             "title",
             "quantitative",
-            "cost-before",
-            "cost-after",
-            "yearly-quantity",
-            "other-saving",
-            "running-cost",
+            "costBefore",
+            "costAfter",
+            "yearlyQuantity",
+            "otherSaving",
+            "runningCost",
             "investment",
             "confidence",
-            "gross-saving",
-            "net-saving",
-            "adjusted-saving",
-            "payback-months",
-            "horizon-saving",
-            "saving-score",
+            "grossSaving",
+            "netSaving",
+            "adjustedSaving",
+            "paybackMonths",
+            "horizonSaving",
+            "savingScore",
             "decision",
-            "rejection-reason",
+            "rejectionReasonId",
             "implementer",
-            "follow-up-member",
-            "due-date",
-            "real-saving",
-            "sent-to-hr-on",
+            "followUpMember",
+            "dueDate",
+            "realSaving",
+            "sentToHrOn",
             "status",
-            "is-active"
+            "isActive"
           ],
           "search": ["code", "unit", "title"],
           "sort": ["-code"],
-          "lookups": { "rejectionReasonLabel": "rejection-reason.title" },
-          "as": {
-            "externalName": "external-name",
-            "costBefore": "cost-before",
-            "costAfter": "cost-after",
-            "yearlyQuantity": "yearly-quantity",
-            "otherSaving": "other-saving",
-            "runningCost": "running-cost",
-            "grossSaving": "gross-saving",
-            "netSaving": "net-saving",
-            "adjustedSaving": "adjusted-saving",
-            "paybackMonths": "payback-months",
-            "horizonSaving": "horizon-saving",
-            "savingScore": "saving-score",
-            "rejectionReasonId": "rejection-reason",
-            "followUpMember": "follow-up-member",
-            "dueDate": "due-date",
-            "realSaving": "real-saving",
-            "sentToHrOn": "sent-to-hr-on",
-            "isActive": "is-active"
-          }
+          "lookups": { "rejectionReasonLabel": "rejection-reason.title" }
         }
       },
       "km-suggestions-by-status": {
@@ -312,7 +252,6 @@
         ],
         "args": { "idField": "status", "id": "suggestions-status" },
         "rows": {
-          "description": { "fa": "پیشنهادها به تفکیک وضعیت (داشبورد).", "en": "Suggestions by status (dashboard)." },
           "groupBy": "status",
           "measures": [{ "name": "suggestions", "fn": "count" }, { "name": "adjustedSaving", "fn": "sum", "field": "adjusted-saving" }],
           "where": { "is-active": true }
@@ -321,26 +260,13 @@
     },
     "form": {
       "km-suggestion": {
-        "description": {
-          "en": "New suggestion or critique / Edit suggestion or critique (one form, create and edit modes)",
-          "fa": "ثبت پیشنهاد یا انتقاد / ویرایش پیشنهاد یا انتقاد (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت پیشنهاد یا انتقاد", "en": "New suggestion or critique" } },
         "edit": {
           "title": { "fa": "ویرایش پیشنهاد یا انتقاد", "en": "Edit suggestion or critique" },
           "fields": { "code": null },
-          "save": {
-            "title": { "fa": "ویرایش پیشنهاد یا انتقاد", "en": "Edit suggestion or critique" },
-            "description": { "fa": "پیشنهاد یا انتقاد را ذخیره می‌کند.", "en": "Saves a suggestion or critique." },
-            "deny": [
-              {
-                "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
-                "message": { "fa": "رکورد پایان‌یافته را فقط متولی فرآیند می‌تواند تغییر دهد.", "en": "A finished record can be changed only by the process owner." }
-              }
-            ]
-          }
+          "save": { "title": { "fa": "ویرایش پیشنهاد یا انتقاد", "en": "Edit suggestion or critique" }, "deny": [{ "use": "km.finished-record" }] }
         },
         "fields": [
           "code",
@@ -378,7 +304,6 @@
     },
     "detail": {
       "km-suggestion-view": {
-        "description": { "fa": "جزئیات پیشنهاد یا انتقاد همراه با ردیف‌های آن.", "en": "Details of a suggestion or critique with its rows." },
         "parts": {
           "content": [
             {
@@ -438,17 +363,11 @@
           ]
         },
         "reads": {
-          "km-suggestion-workflow": {
-            "title": { "fa": "گردش‌کار پیشنهاد", "en": "Workflow of the suggestion" },
-            "description": { "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک پیشنهاد.", "en": "Stages, waiting actions and history of the workflow of one suggestion." },
-            "provider": "model-workflow",
-            "recordType": "km.suggestion"
-          }
+          "km-suggestion-workflow": { "title": { "fa": "گردش‌کار پیشنهاد", "en": "Workflow of the suggestion" }, "provider": "model-workflow", "recordType": "km.suggestion" }
         },
         "actions": {
           "km-suggestion-workflow-execute": {
             "title": { "fa": "اقدام گردش‌کار پیشنهاد", "en": "Workflow action on the suggestion" },
-            "description": { "fa": "یک اقدام (تأیید، برگشت، رد) را روی گردش‌کار رکورد اجرا می‌کند.", "en": "Runs one action (approve, return, reject) on the workflow of the record." },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
             "recordType": "km.suggestion"
@@ -459,11 +378,10 @@
     "sources": {
       "km-total-suggestions": {
         "title": { "fa": "پیشنهادها", "en": "Suggestions" },
-        "description": { "fa": "پیشنهادها (داشبورد).", "en": "Suggestions (dashboard)." },
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "saving", "fn": "sum", "field": "adjusted-saving" }],
         "where": { "is-active": true },
-        "as": { "isActive": "is-active" }
+        "as": ["isActive"]
       }
     }
   }

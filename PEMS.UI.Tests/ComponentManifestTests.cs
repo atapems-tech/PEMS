@@ -30,7 +30,7 @@ public sealed class ComponentManifestTests : IAsyncLifetime
     private static string SnapshotDir => Path.Combine(Path.GetDirectoryName(Here())!, "Manifests");
 
     public static IEnumerable<object[]> Keys() =>
-        new[] { "matrix", "layered-diagram", "state-bar", "side-panel", "card-list", "step-diagram", "record-view", "button", "badge", "skeleton", "field", "table", "form", "form-section", "alert", "drawer", "tabs", "breadcrumb", "stepper", "workflow-history", "comments-thread", "action-button", "workflow-action-bar", "menu", "side-panel-nav", "card", "kpi-tile", "chart", "date", "button-frame", "dropdown-menu", "nav", "toast", "script-templates", "input", "icon", "row", "col", "data-grid", "data-view", "content-card", "flex", "tab-content", "tab-pane", "tab", "nav-link", "heading", "text", "link", "bullet", "divider", "form-frame" }.Select(k => new object[] { k });
+        new[] { "matrix", "layered-diagram", "state-bar", "side-panel", "card-list", "step-diagram", "record-view", "button", "badge", "skeleton", "field", "table", "form", "form-section", "alert", "drawer", "breadcrumb", "stepper", "workflow-history", "comments-thread", "action-button", "workflow-action-bar", "menu", "side-panel-nav", "card", "kpi-tile", "chart", "date", "button-frame", "dropdown-menu", "nav", "toast", "script-templates", "input", "icon", "row", "col", "data-grid", "data-view", "content-card", "flex", "tab-content", "tab-pane", "tab", "nav-link", "heading", "text", "link", "bullet", "divider", "form-frame" }.Select(k => new object[] { k });
 
     [Fact]
     public void Every_registered_component_has_a_manifest_and_the_expected_keys_exist()

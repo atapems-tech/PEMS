@@ -6,10 +6,7 @@ namespace PEMS.Web.Definitions;
 
 public static partial class EntityFlowCutover
 {
-    /// <summary>
-    /// The keyed check of an EF block against the statuses of the flow it names. A block without <c>entity</c> is not checked here (C2's), unless it has
-    /// <c>businessObjectType</c>, which needs <c>entity</c>. No four ends are demanded: the column is the truth (G12).
-    /// </summary>
+    /// <summary>The keyed check of an EF block against the statuses of the flow it names.</summary>
     public static IReadOnlyList<DefinitionFieldError> Check(JsonNode? legacy, IReadOnlyCollection<string> flowStatuses)
     {
         var errors = new List<DefinitionFieldError>();
@@ -21,8 +18,8 @@ public static partial class EntityFlowCutover
                 errors.Required(Root + "/entity", "legacy.businessObjectType needs legacy.entity, the adopted entity whose status column is cut over.");
             return errors;
         }
-        if (Slug(o["entity"]) is null) errors.Required(Root + "/entity", "legacy.entity is a non-empty entity name.");
-        errors.Expect(o["businessObjectType"], name => Slug(name) is not null, Root + "/businessObjectType",
+        if (Word(o["entity"]) is null) errors.Required(Root + "/entity", "legacy.entity is a non-empty entity name.");
+        errors.Expect(o["businessObjectType"], name => Word(name) is not null, Root + "/businessObjectType",
             "legacy.businessObjectType is a non-empty string.");
         if (!hasType && (o["stages"] is not null || o["workflow"] is not null))
             errors.Required(Root + "/businessObjectType",
@@ -33,7 +30,6 @@ public static partial class EntityFlowCutover
         CheckCases(o["cases"], flow, hasType, errors);
         EntityUnstarted.Check(o["unstarted"], flow, errors);
         CheckStages(o["stages"], flow, errors);
-        CheckHistories(o["histories"], errors);
         return errors;
     }
 
@@ -52,7 +48,7 @@ public static partial class EntityFlowCutover
         foreach (var (stored, node) in values)
         {
             var at = Root + "/values/" + JsonPointer.Escape(stored);
-            if (Slug(node) is not { } slug) { errors.WrongType(at, $"legacy.values '{stored}' maps to a status slug."); continue; }
+            if (Word(node) is not { } slug) { errors.WrongType(at, $"legacy.values '{stored}' maps to a status slug."); continue; }
             covered.Add(slug);
             if (!flow.Contains(slug)) UnknownStatus(errors, at, $"legacy.values '{stored}' maps to '{slug}', which is not a status of the flow.");
         }
@@ -65,25 +61,10 @@ public static partial class EntityFlowCutover
     {
         errors.Expect(node, n => n is JsonObject, Root + "/stages", "legacy.stages is an object: old stage to flow status.");
         foreach (var (stage, status) in node as JsonObject ?? [])
-            if (Slug(status) is not { } slug || !flow.Contains(slug))
+            if (Word(status) is not { } slug || !flow.Contains(slug))
                 UnknownStatus(errors, Root + "/stages/" + JsonPointer.Escape(stage), $"legacy.stages '{stage}' maps to a status that is not in the flow.");
     }
 
-    private static void CheckHistories(JsonNode? node, List<DefinitionFieldError> errors)
-    {
-        errors.Expect(node, n => n is JsonArray, Root + "/histories", "legacy.histories is a list.");
-        foreach (var (entry, at) in Entries(node, Root + "/histories"))
-        {
-            if (entry is not JsonObject history) { errors.WrongType(at, "A legacy.histories entry is an object."); continue; }
-            foreach (var name in new[] { "table", "key", "to", "at" })
-                if (Slug(history[name]) is null) errors.Required(at + "/" + name, $"A legacy.histories entry names its '{name}' column.");
-            foreach (var name in new[] { "from", "by", "comment" })
-                errors.Expect(history[name], n => Slug(n) is not null, at + "/" + name, $"'{name}' is a column name.");
-        }
-    }
-
-    /// <summary>Each case is an object with a flow <c>status</c>, an optional text (or null) <c>value</c> and <c>stage</c>, and an optional list of role texts
-    /// <c>open</c>.</summary>
     private static void CheckCases(JsonNode? node, IReadOnlySet<string> flow, bool hasType, List<DefinitionFieldError> errors)
     {
         errors.Expect(node, n => n is JsonArray, Root + "/cases", "legacy.cases is a list of { value, stage, open, status }.");
@@ -91,9 +72,8 @@ public static partial class EntityFlowCutover
         foreach (var (entry, at) in Entries(node, Root + "/cases"))
         {
             if (entry is not JsonObject c) { errors.WrongType(at, "A case is an object."); continue; }
-            foreach (var (name, _) in c)
-                if (name is not ("value" or "stage" or "open" or "status")) errors.Unknown(at + "/" + name, $"'{name}' is not a property of a case.");
-            if (Slug(c["status"]) is not { } status || !flow.Contains(status))
+            errors.ExpectOnly(c, CatalogInputs.Of("flow.legacy.case"), at, "a property of a case");
+            if (Word(c["status"]) is not { } status || !flow.Contains(status))
                 UnknownStatus(errors, at + "/status", "A case names the flow status the row gets.");
             foreach (var name in new[] { "value", "stage" })
                 errors.Expect(c[name], n => Str(n) is not null, at + "/" + name, $"'{name}' is a text, or null.");
@@ -104,16 +84,12 @@ public static partial class EntityFlowCutover
         }
     }
 
-    /// <summary>The entries of a list, each with its place in the definition.</summary>
     private static IEnumerable<(JsonNode? Entry, string At)> Entries(JsonNode? list, string at)
         => (list as JsonArray ?? []).Select((entry, i) => (entry, at + "/" + i.ToString(CultureInfo.InvariantCulture)));
 }
 
-/// <summary>
-/// the keyed check of a model flow's EF <c>legacy</c> block (one with <c>entity</c>), run on validate and publish with the other checks of kind
-/// <c>workflow</c>. A block without <c>entity</c> is C2's (its four ends), except one with <c>businessObjectType</c>, which needs <c>entity</c> and is refused
-/// here. The flow's own statuses are those of its payload.
-/// </summary>
+/// <summary>The keyed check of a model flow's EF <c>legacy</c> block (one with <c>entity</c>), run on validate and publish with the other checks of kind
+/// <c>workflow</c>.</summary>
 public sealed class EntityFlowCheck : IDefinitionKeyedCheck
 {
     public string Kind => SlugKinds.Workflow;

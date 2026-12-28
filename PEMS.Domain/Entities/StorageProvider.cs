@@ -11,10 +11,8 @@ public class StorageProvider : BaseEntity
 
     public string Name { get; set; } = string.Empty;
 
-    // کد کوتاه یکتا برای ارجاع در Routing - مثلاً "ENG-SFTP"
     public string Code { get; set; } = string.Empty;
 
-    // Local, NetworkShare, Ftp, Sftp - طبق StorageProviderTypes
     public string ProviderType { get; set; } = StorageProviderTypes.Local;
 
     public string? Host { get; set; }
@@ -25,10 +23,8 @@ public class StorageProvider : BaseEntity
     [Secret]
     public string? EncryptedPassword { get; set; }
 
-    // برای Local: مسیر پوشه؛ برای NetworkShare: مسیر UNC؛ برای Ftp/Sftp: مسیر ریشه‌ی سمت سرور
     public string RootPath { get; set; } = string.Empty;
 
-    // فقط برای ارائه‌های آینده که URL عمومی مستقیم دارند (مثلاً S3/Azure Blob) - فعلاً استفاده نمی‌شود
     public string? BaseUrl { get; set; }
 
     public bool UseSsl { get; set; }
@@ -60,8 +56,6 @@ public static class StorageProviderTypes
 
     public static readonly string[] All = { Local, NetworkShare, Ftp, Sftp };
 
-    // طبق بند ۴ سند: امکان افزودن بعدی Minio/S3/AzureBlob بدون تغییر مدل Domain - فقط این لیست
-    // و Factory مربوطه گسترش می‌یابند.
     public static bool RequiresNetworkCredentials(string providerType) =>
         providerType is Ftp or Sftp;
 }

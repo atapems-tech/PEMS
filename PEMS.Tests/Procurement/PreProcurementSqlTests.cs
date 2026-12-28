@@ -1,5 +1,6 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using PEMS.Domain.Entities;
+using PEMS.Persistence.Context;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Procurement;
@@ -12,14 +13,10 @@ public class PreProcurementSqlTests
 {
     private const string DbName = "PEMSDB_PreProcurementSqlTest";
 
-    private static ProcurementDemand Demand(int sourceId, string status = "Open") => new()
-    {
-        SourceType = "WorkOrderDirectPurchase",
-        SourceId = sourceId,
-        Description = "SQL test",
-        Quantity = 1,
-        Status = status
-    };
+    private static Task<int> AddAsync(PEMSDbContext ctx, int sourceId, string status = "Open") => ctx.Database.ExecuteSqlAsync($"""
+        INSERT INTO ProcurementDemands (SourceType, SourceId, Description, Quantity, Status, RaisedAt)
+        VALUES ('WorkOrderDirectPurchase', {sourceId}, 'SQL test', 1, {status}, SYSDATETIME())
+        """);
 
     [Fact]
     public async Task A_second_live_item_for_the_same_source_is_refused_by_the_database_but_a_dismissed_one_is_not()
@@ -27,20 +24,20 @@ public class PreProcurementSqlTests
         var sourceId = Random.Shared.Next(1_000_000, int.MaxValue);
         await using (var ctx = PemsDbContextFactory.CreateIsolatedSqlServerOrThrow(DbName))
         {
-            ctx.ProcurementDemands.Add(Demand(sourceId, "Dismissed"));
-            ctx.ProcurementDemands.Add(Demand(sourceId));
-            await ctx.SaveChangesAsync();                                   // one dismissed + one live: allowed
+            await AddAsync(ctx, sourceId, "Dismissed");
+            await AddAsync(ctx, sourceId);                                   // one dismissed + one live: allowed
         }
 
         await using (var ctx = PemsDbContextFactory.CreateIsolatedSqlServerOrThrow(DbName))
         {
-            ctx.ProcurementDemands.Add(Demand(sourceId, "Converted"));
-            await Assert.ThrowsAsync<DbUpdateException>(() => ctx.SaveChangesAsync());   // a second live one: refused
+            await Assert.ThrowsAsync<SqlException>(() => AddAsync(ctx, sourceId, "Converted"));   // a second live one: refused
         }
 
         await using (var ctx = PemsDbContextFactory.CreateIsolatedSqlServerOrThrow(DbName))
         {
-            Assert.Equal(1, await ctx.ProcurementDemands.CountAsync(d => d.SourceId == sourceId && new[] { "Open", "Converted", "Accepted" }.Contains(d.Status)));
+            Assert.Equal(1, await ctx.Database.SqlQuery<int>($"""
+                SELECT COUNT(*) AS Value FROM ProcurementDemands WHERE SourceId = {sourceId} AND Status IN ('Open', 'Converted', 'Accepted')
+                """).SingleAsync());
         }
     }
 }

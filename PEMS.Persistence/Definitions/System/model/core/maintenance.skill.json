@@ -49,10 +49,10 @@
         "rows": {
           "title": { "en": "Skills rows", "fa": "ردیف‌های مهارت‌ها" },
           "description": { "en": "The rows of the skills grid", "fa": "ردیف‌های جدول مهارت‌ها" },
-          "fields": ["name", "description", "is-active", "discipline"],
-          "as": { "discipline": "disciplineText", "isActive": "is-active", "disciplineId": "discipline", "skillId": "id" },
+          "fields": ["name", "description", "isActive", "disciplineId"],
           "search": ["name", "description"],
-          "lookups": { "disciplineText": "discipline.name" }
+          "lookups": { "disciplineText": "discipline.name" },
+          "as": { "discipline": "disciplineText", "skillId": "id" }
         },
         "actions": {
           "skills-toggle": {
@@ -81,12 +81,12 @@
         "buttonsWidth": 160,
         "args": { "id": "g-skills", "idField": "skillId" },
         "rows": {
-          "fields": ["name", "discipline", "is-active"],
-          "as": { "disciplineId": "discipline", "isActive": "is-active", "skillId": "id" },
+          "fields": ["name", "disciplineId", "isActive"],
           "search": ["name"],
           "sort": ["name"],
           "where": { "is-active": true },
-          "lookups": { "detail": "discipline.name" }
+          "lookups": { "detail": "discipline.name" },
+          "as": { "skillId": "id" }
         }
       }
     },
@@ -104,7 +104,7 @@
             "redirect": "/p/skills",
             "handler": "record.create",
             "gate": "create",
-            "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+            "map": ["name", "disciplineId", "description"],
             "required": ["name"]
           }
         },
@@ -115,15 +115,11 @@
             "success": { "en": "Skill saved.", "fa": "مهارت ذخیره شد." },
             "redirect": "/p/skills",
             "handler": "record.update",
-            "parameters": { "permission": "MaintenanceMasterData.Edit", "map": { "name": "name", "disciplineId": "discipline", "description": "description" }, "required": ["name"] }
+            "parameters": { "permission": "MaintenanceMasterData.Edit", "map": ["name", "disciplineId", "description"], "required": ["name"] }
           }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          { "field": "name", "maxLength": 100 },
-          { "field": "discipline", "optionsFrom": "skills-discipline-id-options" },
-          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 500 }
-        ]
+        "fields": [{ "use": "maintenance.name-and-discipline-form" }]
       },
       "mmd-create-skill": {
         "title": { "en": "Create skill", "fa": "ایجاد مهارت" },
@@ -134,7 +130,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+          "map": ["name", "disciplineId", "description"],
           "required": ["name"]
         },
         "columns": 1,
@@ -145,16 +141,9 @@
         ]
       },
       "mmd-toggle-skill-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate skill", "fa": "فعال یا غیرفعال کردن مهارت" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Skill status updated.", "fa": "وضعیت مهارت به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "Skill status updated.", "fa": "وضعیت مهارت به‌روزرسانی شد." } }
       }
     }
   }

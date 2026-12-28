@@ -8,23 +8,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// what a flow needs when its approval route is worked out from the record and the organisation (all optional, none names a module or a model):
-//
-//   "facts": { "spare-review": { "lookup": "section", "field": "requires-spare-parts-review", "none": true }, "Region": { "field": "region" } }
-//       values the flow reads besides the record's own fields: a field of the row a lookup points to, or a field of the record under another name; none: the
-//       value when there is nothing to read. A responsible status's "when" reads record['spare-review'], and the actor resolution gets the fact under its name.
-//   transition "route": { "otherwise": "block", "states": ["OrganizationResolutionRequired"], "reason": "block-reason", "explain": "Shop.Admin" }
-//       before the move every responsible status of the flow whose "when" holds is resolved. One that no one can take refuses the step and names every such
-//       status (with the resolver's state for who holds the permission explain). When the only failures are the named states, the transition "otherwise" (from
-//       the same status) is taken instead and the reason is written into the field; a transition named by a route is never offered or taken by itself.
-//       Without otherwise such a state refuses the step too, and the refusal names the reason.
-//   transition "comment": "required"
-//   transition "by": "gate"
-//       who passes the transition's gate takes it, also from a status that has a responsible person (the requester who withdraws a request another person is
-//       looking at).
-//   status "enter": [ effects ]
-//       run when a record settles in the status (after its owner was found, not on a status it skips); posted.candidate is the employee id when exactly one
-//       person was selected.
+// What a flow needs when its approval route is worked out from the record and the organisation (all optional, none names a module or a model): "facts". A
+// responsible status's "when" reads record['spare-review'], and the actor resolution gets the fact under its name. transition "route".
 
 /// <summary>A value the flow reads besides the record's own fields.</summary>
 public sealed record FlowFact(string Name, string Field, string? Lookup, JsonNode? None);
@@ -74,7 +59,7 @@ public static class ModelFlowRouting
                 var at = "/facts/" + name;
                 if (!FactName.IsMatch(name)) errors.InvalidName(at, "A fact name has letters, digits and -.");
                 if (node is not JsonObject fact) { errors.WrongType(at, "A fact is { field, lookup, none }."); continue; }
-                KindChecks.UnknownProperties(fact, at, FactProperties, errors);
+                errors.ExpectOnly(fact, FactProperties, at);
                 if (!IsSlug(fact["field"])) errors.Required(at + "/field", "field is the field that holds the value.");
                 if (fact["lookup"] is { } lookup && !IsSlug(lookup)) errors.InvalidName(at + "/lookup", "lookup is a lookup field of the model.");
                 if (fact["none"] is { } none && none is not JsonValue) errors.WrongType(at + "/none", "none is a text, a number, true or false.");
@@ -89,7 +74,7 @@ public static class ModelFlowRouting
                 errors.WrongType(at + "/by", "by is \"gate\", on a transition that names its gate, or \"step\".");
             if (transitions[i]["route"] is not { } route) continue;
             if (route is not JsonObject r) { errors.WrongType(at + "/route", "route is { otherwise, states, reason, explain }."); continue; }
-            KindChecks.UnknownProperties(r, at + "/route", RouteProperties, errors);
+            errors.ExpectOnly(r, RouteProperties, at + "/route");
             var leaves = EntityJson.Names(transitions[i]["from"]);
             if (r["otherwise"] is not null
                 && (transitions.FirstOrDefault(t => Str(t["slug"]) == Str(r["otherwise"])) is not { } other
@@ -123,7 +108,6 @@ public static class ModelFlowRouting
         return values;
     }
 
-    /// <summary>The value of a <c>none</c>.</summary>
     public static object? Plain(JsonNode? node) => node is not JsonValue v ? null : v.TryGetValue<bool>(out var flag) ? flag
         : v.TryGetValue<decimal>(out var number) ? number : v.TryGetValue<string>(out var text) ? text : null;
 
@@ -151,7 +135,6 @@ public static class ModelFlowRouting
         return new FlowRouteAhead(failed, blocked);
     }
 
-    /// <summary>The organisation issue in the details of a resolution, or null.</summary>
     public static string? Issue(string? details)
     {
         if (string.IsNullOrWhiteSpace(details)) return null;
@@ -162,15 +145,13 @@ public static class ModelFlowRouting
     /// <summary>The refusal that names every status no one can take, with the resolver's state when <paramref name="explain"/>.</summary>
     public static TranslatableText Refusal(IReadOnlyList<(FlowStatus Status, string State)> failed, bool explain)
     {
-        string Names(string culture) => string.Join(culture == "fa" ? "، "
-            : ", ", failed.Select(f => f.Status.Title(culture) + (explain ? $" ({f.State})" : "")));
+        string Names(string culture)
+            => string.Join(Say(culture == "fa", "list.comma"), failed.Select(f => f.Status.Title(culture) + (explain ? $" ({f.State})" : "")));
         return EngineText("model.noOneCanTakeThese", Msg(Names("en"), Names("fa")));
     }
 
-    /// <summary>
-    /// The transition a move takes: <paramref name="transition"/> itself, or the route's otherwise with the reason written into the row; a refusal when a
-    /// status has no one. In the move's transaction, before anything is written.
-    /// </summary>
+    /// <summary>The transition a move takes: <paramref name="transition"/> itself, or the route's otherwise with the reason written into the row; a refusal
+    /// when a status has no one.</summary>
     public static async Task<(FlowTransition Transition, ActionOutcome? Refused)> ChooseAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow,
         RecordType type, int id,
         Dictionary<string, object?> row, FlowTransition transition, IFlowEntry entry, ActionInvocation invocation, CancellationToken ct)

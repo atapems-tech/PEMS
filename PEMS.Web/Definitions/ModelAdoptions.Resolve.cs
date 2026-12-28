@@ -9,12 +9,6 @@ namespace PEMS.Web.Definitions;
 /// <summary>Finding the table and the columns of an adopted model.</summary>
 public static partial class ModelAdoptions
 {
-    /// <summary>
-    /// the table of a table-only adoption, read from the definition (no EF entity, no catalog row): the bracketed names of the table, the key and every mapped
-    /// column; a table-per-type store reads the view over the child and the base table like an entity with a <c>base</c>. A name is a plain identifier (checked
-    /// by <see cref="Validate"/>; here again before it is bracketed). The side tables of a child or link field still resolve from the EF model by their entity
-    /// name.
-    /// </summary>
     private static (AdoptedTable? Table, IReadOnlyList<string> Problems) ResolveTable(RecordType type, ModelAdoption adopt, AdoptedStore store, IModel model,
         string where, IReadOnlySet<string>? present)
     {
@@ -48,10 +42,6 @@ public static partial class ModelAdoptions
         }, []);
     }
 
-    /// <summary>
-    /// What <paramref name="adopt"/> reads from one table, by the column <paramref name="columnOf"/> finds for a name (it notes a problem when there is none):
-    /// each field, the constants, the stored values, the references, the side tables and the model's own columns. With a problem the table is not used.
-    /// </summary>
     private static AdoptedTable Mapped(RecordType type, ModelAdoption adopt, IModel model, string where, string tableName, string key,
         Func<string, string?> columnOf, IReadOnlySet<string>? present,
         List<string> problems)
@@ -86,13 +76,8 @@ public static partial class ModelAdoptions
         return new AdoptedTable(tableName, columns) { References = references, Values = values, Constants = constants, Children = children, Links = links };
     }
 
-    /// <summary>
-    /// Resolves the table of the adopted model <paramref name="type"/> from the EF metadata (<paramref name="model"/>) of its catalog entity and records it
-    /// (<see cref="TableOf"/>); the problems (an entity that is not in the catalog or not mapped, a property that is not a mapped column) are reported and the
-    /// model is left unresolved (its reads fail closed).
-    /// </summary>
-    /// <remarks><paramref name="present"/>: the own columns the database has, as <c>[schema].[table].[x-slug]</c>; null when it was not asked (every one counts
-    /// as there).</remarks>
+    /// <summary>Resolves the table of the adopted model <paramref name="type"/> from the EF metadata (<paramref name="model"/>) of its catalog entity and
+    /// records it (<see cref="TableOf"/>).</summary>
     public static IReadOnlyList<string> Register(RecordType type, EntityCatalog catalog, IModel model, IReadOnlySet<string>? present = null)
     {
         var (table, problems) = Resolve(type, catalog, model, present);
@@ -151,8 +136,6 @@ public static partial class ModelAdoptions
         return (table, adopt.Write ? Unfilled(where, adopt, baseType, baseStore!.Value, baseColumns, Bracket(baseKeyName)) : []);
     }
 
-    /// <summary>A base column that takes no null, has no default and is not mapped makes every insert fail: said at start (the model still reads); One a field
-    /// left got a default</summary>
     private static List<string> Unfilled(string where, ModelAdoption adopt, IEntityType baseType, StoreObjectIdentifier store, HashSet<string> baseColumns,
         string key)
     {

@@ -77,9 +77,7 @@
                 ],
                 "newUrl": "/f/navigation-menu-create",
                 "newLabel": { "en": "Add a custom link", "fa": "افزودن پیوند سفارشی" },
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact"
+                "fit": "viewport"
               },
               "tab": { "key": "items", "label": { "en": "Items", "fa": "آیتم‌ها" }, "icon": "bi-list-ul" }
             },

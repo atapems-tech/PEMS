@@ -8,17 +8,6 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// optional inputs of a model's field that change what a write stores. A field without them is written as before.
-//   "normalize": ["trim", "upper", { "cut": 50 }] P16: the steps a posted text goes through, in order, before its size is checked (trim, upper, lower,
-//   collapse, emptyNull, alphanumeric = letters and digits only, { cut: n }, { replace: [from, to] }, { list: "," })
-//   "sanitize": "rich-text"                         P16: the text is cleaned by the rich-text sanitizer on every write, whatever the form
-//   "codec": "node-edge-lines"                      P15: the user edits a text, a named codec stores another form of it (FieldCodecs)
-//   "clampInsteadOfRefuse": true                    P13: a number outside min and max is stored as the nearest limit
-//   "defaultInsteadOfRefuse": true a posted value that does not fit (no choice of the field, outside min and max) is stored as the field's default
-//   "default": { "next": { "scope": ["parent"] } }  P13: the next order number among the rows with the same scope values (1 when there is none)
-//   "numberingScope": ["vdr-item"] the {seq:N} of the field's "numbering" counts only among the rows with the same values in these fields (up to 4): C-001 for
-//   each document
-
 /// <summary>One step of a field's <c>normalize</c>: its kind and, for <c>cut</c>, the number of characters kept.</summary>
 public sealed record NormalizeStep(string Kind, int Length = 0, string? From = null, string? To = null);
 
@@ -39,7 +28,7 @@ public static class FieldNormalize
         foreach (var item in list)
         {
             if (Str(item) is { } kind && Kinds.Contains(kind, StringComparer.Ordinal)) steps.Add(new NormalizeStep(kind));
-            else if (item is JsonObject o && o.Count == 1 && o["cut"] is JsonValue v && v.TryGetValue<int>(out var n) && n is >= 1 and <= MaxCut)
+            else if (item is JsonObject o && o.Count == 1 && WholeNumber(o["cut"]) is { } n and >= 1 and <= MaxCut)
                 steps.Add(new NormalizeStep("cut", n));
             else if (item is JsonObject r && r.Count == 1 && r["replace"] is JsonArray { Count: 2 } pair && Str(pair[0]) is { Length: >= 1 and <= 20 } find
                 && pair[1] is JsonValue && Str(pair[1]) is { Length: <= 20 } put)
@@ -51,7 +40,6 @@ public static class FieldNormalize
         return steps;
     }
 
-    /// <summary>The cases of <c>numberingWhen</c>; null when the node is not such a list.</summary>
     public static IReadOnlyList<(IReadOnlyDictionary<string, string> When, string Numbering)>? NumberingCases(JsonNode? node)
     {
         if (node is not JsonArray { Count: >= 1 and <= 5 } list) return null;
@@ -75,13 +63,13 @@ public static class FieldNormalize
                 + $"[from, to] }} or {{ \"list\": \",\" }}.");
         if (f["sanitize"] is { } sanitize && (type != "text" || Str(sanitize) != RichText))
             errors.WrongType(at + "/sanitize", $"sanitize is \"{RichText}\", on a text field.");
-        if (f["derived"] is { } derived && !IsYesNo(derived))
-            errors.WrongType(at + "/derived", "derived is true or false: false leaves the field out of the model's derived pages, forms and exports.");
+        errors.Expect(f["derived"], IsYesNo, at + "/derived",
+            "derived is true or false: false leaves the field out of the model's derived pages, forms and exports.");
         if (f["clampInsteadOfRefuse"] is { } clamp
-            && (type is not ("number" or "decimal") || clamp is not JsonValue cv || !cv.TryGetValue<bool>(out _) || f["min"] is null && f["max"] is null))
+            && (type is not ("number" or "decimal") || !IsYesNo(clamp) || f["min"] is null && f["max"] is null))
             errors.WrongType(at + "/clampInsteadOfRefuse", "clampInsteadOfRefuse is true or false, on a number or decimal field with min or max.");
         if (f["defaultInsteadOfRefuse"] is { } fallback
-            && (fallback is not JsonValue fv || !fv.TryGetValue<bool>(out _) || f["default"] is not JsonValue || f["clampInsteadOfRefuse"] is not null))
+            && (!IsYesNo(fallback) || f["default"] is not JsonValue || f["clampInsteadOfRefuse"] is not null))
             errors.WrongType(at + "/defaultInsteadOfRefuse",
                 "defaultInsteadOfRefuse is true or false, on a field with a default and without clampInsteadOfRefuse.");
         if (f["numberingWhen"] is { } cases
@@ -165,8 +153,7 @@ public static class FieldNormalize
         return clamped == n ? value : Convert.ChangeType(clamped, value.GetType(), CultureInfo.InvariantCulture);
     }
 
-    /// <summary>The fields of <paramref name="row"/> that are cleaned as rich text on every write (<c>sanitize</c>), in place. Only a text value is
-    /// cleaned.</summary>
+    /// <summary>The fields of <paramref name="row"/> that are cleaned as rich text on every write (<c>sanitize</c>), in place.</summary>
     public static void Sanitize(IRichTextSanitizerService sanitizer, RecordType type, IDictionary<string, object?> row)
     {
         foreach (var field in type.Fields.Where(f => f.Sanitize == RichText))
@@ -198,11 +185,7 @@ public static class FieldNormalize
     }
 }
 
-/// <summary>
-/// a named part that stores another form of a text than the one the user edits. <see cref="Encode"/> gives the stored form, or a refusal in fa and en;
-/// <see cref="Decode"/> gives the edited text of a stored value (empty for an empty one). Registered in <c>EngineRegistrations.Model.cs</c>; a field names it
-/// with <c>codec</c>.
-/// </summary>
+/// <summary>A named part that stores another form of a text than the one the user edits.</summary>
 public interface IFieldCodec
 {
     string Key { get; }
@@ -249,12 +232,7 @@ public static class FieldCodecs
         => field?.Codec is { } key && services.GetServices<IFieldCodec>().FirstOrDefault(c => c.Key == key) is { } codec ? codec.Decode(stored) : stored;
 }
 
-/// <summary>
-/// a small graph as text lines. A line is <c>NODE|id|labelEn|labelFa[|icon]</c> or <c>EDGE|from|toOrEmpty|labelEn|labelFa|kind</c>; the stored form is the JSON
-/// <c>{ "Nodes": [ { Id, LabelEn, LabelFa, IconCssClass, ChildNodeIds } ], "Edges": [ { FromNodeId, ToNodeId, LabelEn, LabelFa, Kind } ] }</c>, with the names
-/// and the order the stored rows have. Lines are trimmed; blank and unknown lines are skipped; a graph needs one node; an edge names nodes that exist (case
-/// ignored; its end may be empty).
-/// </summary>
+/// <summary>A small graph as text lines.</summary>
 public sealed class NodeEdgeLinesCodec : IFieldCodec
 {
     public const string CodecKey = "node-edge-lines";
@@ -300,7 +278,7 @@ public sealed class NodeEdgeLinesCodec : IFieldCodec
         try { root = JsonNode.Parse(stored) as JsonObject; }
         catch (System.Text.Json.JsonException) { return ""; }
         if (root is null) return "";
-        static string S(JsonNode? o, string name) => o is JsonObject obj && obj[name] is JsonValue v && v.TryGetValue<string>(out var s) ? s : "";
+        static string S(JsonNode? o, string name) => Str((o as JsonObject)?[name]) ?? "";
         var lines = new List<string>();
         foreach (var n in root["Nodes"] as JsonArray ?? []) lines.Add($"NODE|{S(n, "Id")}|{S(n, "LabelEn")}|{S(n, "LabelFa")}|{S(n, "IconCssClass")}");
         foreach (var e in root["Edges"] as JsonArray ?? [])

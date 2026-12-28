@@ -4,24 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "گام انتقال", "en": "Transfer step" },
-  "description": { "fa": "گام انتقال (مدیریت دانش، SCRUM-959).", "en": "Transfer step (knowledge management, SCRUM-959)." },
   "payload": {
-    "model": {
-      "module": "km",
-      "slug": "transfer-step",
-      "titleField": "topic",
-      "legacy": {
-        "recordType": "km-transfer-step",
-        "columns": {
-          "planId": "plan",
-          "methodFa": "method-fa",
-          "dueDate": "due-date",
-          "learningCheck": "learning-check",
-          "learningCheckFa": "learning-check-fa",
-          "evidenceNote": "evidence-note"
-        }
-      }
-    },
+    "model": { "module": "km", "slug": "transfer-step", "titleField": "topic", "legacy": { "recordType": "km-transfer-step" } },
     "fields": [
       { "slug": "plan", "type": "lookup", "title": { "fa": "برنامه‌ی انتقال", "en": "Transfer plan" }, "required": true, "target": "km.transfer-plan" },
       { "slug": "topic", "title": { "fa": "موضوع دانش", "en": "Knowledge topic" }, "maxLength": 200, "required": true },
@@ -61,11 +45,9 @@
       { "slug": "progress", "type": "number", "title": { "fa": "پیشرفت (درصد)", "en": "Progress (%)" }, "default": 0, "min": 0, "max": 100 },
       { "slug": "evidence-note", "title": { "fa": "شواهد", "en": "Evidence" }, "maxLength": 300 }
     ],
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" }, "derived": "read" },
     "list": { "page": "/p/km-transfer-plans" },
     "form": {
       "km-transfer-step": {
-        "description": { "en": "New transfer step / Edit transfer step (one form, create and edit modes)", "fa": "ثبت گام انتقال / ویرایش گام انتقال (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت گام انتقال", "en": "New transfer step" } },
@@ -76,12 +58,10 @@
     "sources": {
       "km-transfer-step-grid": {
         "title": { "fa": "ردیف‌های گام انتقال", "en": "Transfer step rows" },
-        "description": { "fa": "ردیف‌های جدول گام انتقال.", "en": "Grid rows of transfer step." },
-        "fields": ["plan", "topic", "method", "due-date", "learning-check", "progress", "evidence-note", "is-active"],
+        "fields": ["planId", "topic", "method", "dueDate", "learningCheck", "progress", "evidenceNote", "isActive"],
         "search": ["topic"],
         "sort": ["plan"],
-        "lookups": { "planLabel": "plan.code" },
-        "as": { "planId": "plan", "dueDate": "due-date", "learningCheck": "learning-check", "evidenceNote": "evidence-note", "isActive": "is-active" }
+        "lookups": { "planLabel": "plan.code" }
       }
     },
     "components": {

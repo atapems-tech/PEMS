@@ -7,15 +7,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the audit history of one record as a grid source:
-/// <c>{ "kind": "grid", "provider": "record-audit", "parameters": { "recordType": "help.article", "also": ["HelpArticleTranslation"], "limit": 100, "roles":
-/// ["SystemAdmin"] } }</c>, asked as <c>/d/{key}?f.id={id}</c>. The rows of the audit log whose entity is the record type's
-/// (<see cref="RecordAudit.EntityOf"/>) or one of <c>also</c> and whose key is the id, newest first (then the highest log id): <c>timestamp</c>,
-/// <c>entityName</c>, <c>action</c>, <c>changes</c> (the summary as it was written: a masked value stays <c>[changed]</c>), <c>userName</c>, <c>id</c>.
-/// <c>limit</c> is 1 to 500 (100 when left out). The reader needs the read right of the record type, the record must exist and pass row access (a record the
-/// reader may not see has no history), and <c>roles</c>, when given, names who may read the history. Read only: the log feeds no decision.
-/// </summary>
+/// <summary>The audit history of one record as a grid source: <c>{ "kind": "grid", "provider": "record-audit", "parameters": { "recordType": "help.article",
+/// "also": ["HelpArticleTranslation"], "limit": 100, "roles": ["SystemAdmin"] } }</c>, asked as <c>/d/{key}?f.id={id}</c>.</summary>
 public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-audit"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public const int DefaultLimit = 100, MaxLimit = 500, MaxAlso = 5;
@@ -30,8 +23,8 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
             && (also is not JsonArray names || names.Count is 0 or > MaxAlso || names.Any(n => !EntityName.IsMatch(Str(n) ?? ""))))
             errors.WrongType("/also", $"also is a list of 1 to {MaxAlso} entity names whose audit rows carry the same key (for example the rows of a side "
                 + "table).");
-        if (parameters?["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxLimit))
-            errors.WrongType("/limit", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out).");
+        errors.Expect(parameters?["limit"], n => WholeNumber(n) is >= 1 and <= MaxLimit, "/limit",
+            $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out).");
         // "fields": only the changes of these columns (a row without one of them is left out); "gate": a named row gate of the model the reader must pass, else
         // there is no history
         if (parameters?["fields"] is { } only
@@ -53,7 +46,7 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
         return node is JsonArray named && named.Select(Str).OfType<string>().Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
     }
 
-    /// <summary>The entity names the history reads: the record type's own, then <c>also</c>.</summary>
+    /// <summary>The entity names the history reads: the model's own, then <c>also</c>.</summary>
     public static IReadOnlyList<string> Entities(RecordType type, string? alsoJson)
     {
         JsonNode? node;
@@ -63,7 +56,7 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
             .Distinct(StringComparer.Ordinal).ToList();
     }
 
-    /// <summary>The parts of a change summary ("Name: old -> new | ...") that are of <paramref name="fields"/>; null when it has none. Pure.</summary>
+    /// <summary>The parts of a change summary ("Name: old -> new |...") that are of <paramref name="fields"/>; null when it has none. Pure.</summary>
     public static string? Only(string? summary, IReadOnlyCollection<string> fields)
     {
         var parts = (summary ?? "").Split(" | ").Where(p => fields.Any(f => p.StartsWith(f + ": ", StringComparison.OrdinalIgnoreCase))).ToList();
@@ -83,7 +76,7 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
             + $"({names}) AND [EntityKeyValue] = {Param(id.ToString(CultureInfo.InvariantCulture))} ORDER BY [Timestamp] DESC, [AuditLogId] DESC;";
     }
 
-    /// <summary>The read of the record type and the named roles, as the run asks them first.</summary>
+    /// <summary>The read of the model and the named roles, as the run asks them first.</summary>
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
         => await RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct)
             && RoleAllows(request.Parameters.GetValueOrDefault("roles"), request.Roles);
@@ -94,7 +87,7 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
         if (RecordLookups.Id(asked) is not { } id || id <= 0) return ([], 0);
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        // the gate, in order: the read right of the record type, the record (it exists and the reader may see it), then the named roles
+        // the gate, in order: the read right of the model, the record (it exists and the reader may see it), then the named roles
         var type = (await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct)).Readable();
         var db = services.GetRequiredService<PEMSDbContext>();
         if (await RecordFields.RowAsync(db, type, id, ct) is null || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct))

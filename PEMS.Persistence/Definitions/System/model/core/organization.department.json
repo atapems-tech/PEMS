@@ -7,12 +7,6 @@
   "description": { "en": "The departments of the organization, on the Departments table.", "fa": "واحدهای سازمان، روی جدول Departments." },
   "payload": {
     "model": { "module": "organization", "slug": "department", "titleField": "name" },
-    "shared": {
-      "unique": [
-        { "fields": ["name"], "message": { "en": "A department with this name already exists.", "fa": "دپارتمانی با همین نام از قبل وجود دارد." } },
-        { "fields": ["code"], "message": { "en": "A department with this code already exists.", "fa": "دپارتمانی با همین کد از قبل وجود دارد." }, "ignoreEmpty": true }
-      ]
-    },
     "menu": { "in": "admin.sub.org", "order": 10, "key": "admin.departments", "icon": "bi-building" },
     "storage": {
       "adopt": {
@@ -24,6 +18,23 @@
       }
     },
     "fields": [{ "slug": "code", "maxLength": 30 }, { "slug": "name", "maxLength": 150, "required": true }, { "slug": "description", "multiline": true }],
+    "rules": {
+      "unique": [
+        {
+          "set": "form",
+          "fields": ["name"],
+          "whenChanged": true,
+          "message": { "en": "A department with this name already exists.", "fa": "دپارتمانی با همین نام از قبل وجود دارد." }
+        },
+        {
+          "set": "form",
+          "fields": ["code"],
+          "ignoreEmpty": true,
+          "whenChanged": true,
+          "message": { "en": "A department with this code already exists.", "fa": "دپارتمانی با همین کد از قبل وجود دارد." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -112,7 +123,7 @@
             "gate": "create",
             "map": ["code", "name", "description"],
             "required": ["name"],
-            "unique": { "use": "unique" }
+            "rules": "form"
           }
         },
         "edit": {
@@ -125,7 +136,7 @@
             "gate": "edit",
             "map": ["code", "name", "description"],
             "required": ["name"],
-            "unique": { "use": "unique" }
+            "rules": "form"
           }
         },
         "fields": [

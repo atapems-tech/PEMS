@@ -131,16 +131,4 @@ public sealed class ModelNumberingTests
         var info = ModelInfo.From(new PublishedDefinition("model", "desk.request", "core", 1, payload, "h2", """{ "fa": "درخواست", "en": "Request" }"""))!;
         Assert.Equal("The system gives the number.", (string?)ModelDefaults.FormField(info.Field("request-no")!)!["helpText"]!["en"]);
     }
-
-    [Fact]
-    public void A_record_type_keeps_its_numbering()
-    {
-        const string risk = """
-            { "fields": [ { "name": "code", "type": "text", "maxLength": 30, "numbering": "RSK-{jyyyy}-{seq:4}", "required": true, "title": { "fa": "شماره", "en": "Number" } } ] }
-            """;
-        Assert.Empty(new RecordTypeKind().Validate(risk, new DefinitionLimits()));
-        Assert.Equal("RSK-{jyyyy}-{seq:4}", RecordTypeKind.Parse("desk-risk", risk).Field("code")!.Numbering);
-        Assert.Contains(new RecordTypeKind().Validate(risk.Replace("RSK-{jyyyy}-{seq:4}", "RSK-{yy}", StringComparison.Ordinal), new DefinitionLimits()), e => e.Pointer == "/fields/0/numbering" && e.Code == "invalid-pattern");
-        Assert.Contains(new RecordTypeKind().Validate(risk.Replace("\"required\": true", "\"required\": true, \"compute\": \"'x'\"", StringComparison.Ordinal), new DefinitionLimits()), e => e.Pointer == "/fields/0/numbering" && e.Code == "overlap");
-    }
 }

@@ -161,7 +161,7 @@
                     "fa": "تحلیل مجدد"
                   },
                   "method": "post",
-                  "showWhen": "row.aiStatus == 'Failed' || row.aiStatus == 'Completed'",
+                  "showWhen": "row.aiStatus == 'Failed' or row.aiStatus == 'Completed'",
                   "tone": "secondary",
                   "url": "/a/ocr-retry",
                   "values": {}

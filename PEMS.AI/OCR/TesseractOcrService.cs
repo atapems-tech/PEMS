@@ -55,9 +55,7 @@ public class TesseractOcrService : IOcrService, IDisposable
         });
     }
 
-    // IOcrService به‌صورت Scoped ثبت شده (یک نمونه در طول هر درخواست/پردازش یک سند) - Engine یک‌بار
-    // برای کل آن Scope ساخته و در همه‌ی صفحات/تصاویر همان سند reuse می‌شود، نه per-image. ساخت
-    // TesseractEngine یعنی لود trained-data از دیسک که تکرارش به‌ازای هر تصویر کاملاً غیرضروری بود.
+    // one engine for all pages of a document, because making it loads the trained data from disk
     private TesseractEngine GetOrCreateEngine()
     {
         if (_engine != null)

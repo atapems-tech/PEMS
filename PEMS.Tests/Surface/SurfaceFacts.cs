@@ -30,14 +30,11 @@ internal static class SurfaceFacts
 
     // ------------------------------------------------------------------ the section
 
-    /// <summary>The facts of the group: its record types and models, its platform workflows and model flows.</summary>
+    /// <summary>The facts of the group: its models and their flows.</summary>
     public static async Task<JsonObject> ExtractAsync(SurfaceWorld world, Func<string?, bool> mine, CancellationToken ct)
     {
-        var registry = world.Services.GetRequiredService<RecordTypeRegistry>();
         var lists = await ListCodesAsync(world, ct);
         var records = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
-        foreach (var type in (await registry.AllAsync(ct)).Where(t => mine(t.Key)))
-            Put(records, Record(type, null, lists, AfterSave(type, null)));
         foreach (var definition in (await world.Store.ListPublishedAsync(SlugKinds.Model, SurfaceWorld.AppKey, ct)).Where(d => mine(d.Key)))
         {
             if (!RecordSql.IsModelKey(definition.Key, out var m, out var x) || Parse(definition.PayloadJson) is not { } root) continue;
@@ -54,7 +51,7 @@ internal static class SurfaceFacts
         return new JsonObject { ["records"] = Obj(records), ["flows"] = Obj(flows) };
     }
 
-    /// <summary>One entry by its legacy key; a second entry with the same key (an old record type and its converted model both shipped) gets <c>#2</c>.</summary>
+    /// <summary>One entry by its legacy key; a second entry with the same key gets <c>#2</c>.</summary>
     private static void Put(SortedDictionary<string, JsonNode?> into, (string Key, JsonObject Facts) entry)
     {
         var name = entry.Key;
@@ -76,10 +73,9 @@ internal static class SurfaceFacts
 
     // ------------------------------------------------------------------ record facts
 
-    /// <summary>Where a save goes: a record type's save goes to its list page (<see cref="ActionConventions"/>); a model's to its list when its save action leads there, else to the record.</summary>
+    /// <summary>Where a save goes: to the list of the model when its save action leads there, else to the record.</summary>
     public static string? AfterSave(RecordType type, JsonObject? modelSave)
     {
-        if (!type.IsModel) return "list";
         if (modelSave is null) return null;
         RecordSql.IsModelKey(type.Key, out var m, out var x);
         return SurfaceExtractor.Str(modelSave["redirect"]) == ModelRecords.Address(m, x) ? "list" : "detail";
@@ -89,9 +85,9 @@ internal static class SurfaceFacts
     /// The record facts of a record type (<paramref name="modelRoot"/> null) or a model (its payload, for <c>legacy</c>), keyed by the legacy key. <paramref name="lists"/> holds the codes of
     /// the value lists by their record type.
     /// </summary>
-    public static (string Key, JsonObject Facts) Record(RecordType type, JsonObject? modelRoot, IReadOnlyDictionary<string, IReadOnlyList<string>> lists, string? afterSave)
+    public static (string Key, JsonObject Facts) Record(RecordType type, JsonObject modelRoot, IReadOnlyDictionary<string, IReadOnlyList<string>> lists, string? afterSave)
     {
-        var legacy = modelRoot is null ? null : ModelLegacy.Parse(modelRoot["legacy"]);
+        var legacy = ModelLegacy.Parse(modelRoot["legacy"]);
         // a model field by its old name: legacy.columns read back, and a choice filled from a value list by its old column
         var old = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (name, slug) in legacy?.Columns ?? new Dictionary<string, string>()) old.TryAdd(slug, name);
@@ -102,8 +98,7 @@ internal static class SurfaceFacts
         foreach (var f in type.Fields)
         {
             var codes = Codes(f, lists);
-            var fallback = type.Defaults?[f.Name];   // a record type's defaults fill what the create leaves empty before the field default
-            var value = fallback ?? f.Default;
+            var value = f.Default;
             var facts = new JsonObject
             {
                 ["unique"] = f.Unique ? true : null,

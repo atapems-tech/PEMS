@@ -6,20 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// two answers of GET /x/{key} (FileHostController) that need no operation.
-//
-// rows-json: the rows of a grid data source as JSON, for the scripts of a page.
-//   { "kind": "provider", "provider": "rows-json", "parameters": {
-//       "source": "orders-newest", "args": { "state": "param:state?" }, "maxRows": 15, args as in rows-pipeline; at most MaxRows rows (50 when left out), the
-//       first ones of the source
-//       "first": true,                                                                       the first row as one object instead of a list (404 without a row)
-//       "texts": { "openUrl": "/p/order?id={id}" } } } more columns: a text with {column} in it, each value escaped for an address
-//   The source is read as the signed-in user, with its own permission, gate and row access; a refused source is a 403.
-//
-// link-to: leads the browser on to the page of something, a path of this site only.
-//   { "kind": "provider", "provider": "link-to", "parameters": { "target": "notification", "id": "param:id", "else": "/p/notifications" } }
-//   target: the key of a registered ILinkTarget, which finds the page of the thing with that id for the signed-in user.
-//   else: where to go when there is no such page (404 when left out). The page it leads to asks its own rights.
+// Two answers of GET /x/{key} (FileHostController) that need no operation. rows-json: the rows of a grid data source as JSON, for the scripts of a page.
 public sealed class RowsJsonProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
 {
     public const string ProviderKey = "rows-json";
@@ -41,8 +28,8 @@ public sealed class RowsJsonProvider() : DefinitionHandler(ProviderKey), IDataSo
             || map.Any(a => Str(a.Value) is not { } text || !text.StartsWith("param:", StringComparison.Ordinal)
             && !text.StartsWith("literal:", StringComparison.Ordinal))))
             errors.WrongType("/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
-        if (p["maxRows"] is { } max && WholeNumber(max) is not (>= 1 and <= MaxRows))
-            errors.WrongType("/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");
+        errors.Expect(p["maxRows"], n => WholeNumber(n) is >= 1 and <= MaxRows, "/maxRows",
+            $"maxRows is a whole number from 1 to {MaxRows}.");
         errors.Expect(p["first"], IsYesNo, "/first", "first is true or false.");
         if (p["texts"] is { } texts && (texts is not JsonObject named
             || named.Any(t => !Name.IsMatch(t.Key) || Str(t.Value) is not { Length: > 0 and <= 300 })))

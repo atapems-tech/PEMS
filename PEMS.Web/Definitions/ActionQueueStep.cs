@@ -7,15 +7,8 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // action.queue (a step): runs another action of the store in the background, after the calling action is committed, so slow work (an analysis of a file) does
-// not hold the user:
-//   { "handler": "action.queue", "parameters": { "action": "scan-read", "pass": ["id"] }, "values": { "id": "step:file.id" } }
-// pass names the values of the step the other action is given (nothing else of the form goes along). The action runs as the user who queued it, with the roles
-// they had then, in a transaction of its own; whether the user may run it is asked now, so a queued action is never one its user could not run, and asked again
-// by the run. A rolled-back caller queues nothing. An action that asks for a security key cannot be queued.
-// "failed": "scan-failed" names the action that is run when the queued one is refused or breaks: it is given the same values and reason, so the record shows
-// what happened. Without it the reason is in the log only.
-// "tries": 3 (1 to 5, 1 when left out) runs an action that broke again, after 5 and 10 minutes, before failed is run: a database that was locked for a moment
-// needs no person. Each run starts clean (what a broken run wrote is undone). A refusal is an answer: it is never tried again.
+// not hold the user. The action runs as the user who queued it, with the roles they had then, in a transaction of its own; whether the user may run it is asked
+// now, so a queued action is never one its user could not run, and asked again by the run.
 
 public sealed class ActionQueueStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:action.queue")), IActionHandler,
     IAccessGate<ActionInvocation>
@@ -34,9 +27,7 @@ public sealed class ActionQueueStep(IServiceScopeFactory scopes) : DefinitionHan
             errors.Required("/pass", "pass is the list of 1 to 20 values the action is given.");
     }
 
-    /// <summary>How often a run that broke is started; 1 when left out, 0 for a value that is not a number.</summary>
-    private static int Tries(JsonObject parameters) => parameters["tries"] is not { } node ? 1 : node is JsonValue v && v.TryGetValue<int>(out var tries)
-        ? tries : 0;
+    private static int Tries(JsonObject parameters) => parameters["tries"] is not { } node ? 1 : WholeNumber(node) ?? 0;
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
@@ -65,8 +56,7 @@ public sealed class ActionQueueStep(IServiceScopeFactory scopes) : DefinitionHan
     }
 }
 
-/// <summary>The one background job of every queued action (see the head of the file). It is not tried again by itself: the step says how often
-/// (<c>tries</c>).</summary>
+/// <summary>The one background job of every queued action (see the head of the file).</summary>
 [AutomaticRetry(Attempts = 0)]
 public sealed class QueuedActionJob(ActionExecutor actions, IBackgroundJobClient jobs, ILogger<QueuedActionJob> log)
 {

@@ -37,7 +37,7 @@
                     "en": "Only checked documents can be approved (current status: {row.status})",
                     "fa": "فقط مدرک بررسی‌شده قابل تأیید است (وضعیت فعلی: {row.status})."
                   },
-                  "when": "!(coalesce(row.status, 'Draft') in ['Checked'])"
+                  "when": "not (coalesce(row.status, 'Draft') in ['Checked'])"
                 }
               ],
               "recordType": "documents.item"
@@ -84,7 +84,7 @@
                     "en": "Only submitted documents can be checked (current status: {row.status})",
                     "fa": "فقط مدرک ارسال‌شده قابل بررسی است (وضعیت فعلی: {row.status})."
                   },
-                  "when": "!(coalesce(row.status, 'Draft') in ['Submitted'])"
+                  "when": "not (coalesce(row.status, 'Draft') in ['Submitted'])"
                 }
               ],
               "recordType": "documents.item"
@@ -283,7 +283,7 @@
                     "en": "Only submitted or checked documents can be rejected (current status: {row.status})",
                     "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده قابل رد است (وضعیت فعلی: {row.status})."
                   },
-                  "when": "!(coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])"
+                  "when": "not (coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])"
                 }
               ],
               "recordType": "documents.item"
@@ -549,7 +549,7 @@
             }
           },
           {
-            "expression": "isEmpty(trim(row.byName)) ? null : row.byName",
+            "expression": "if(isEmpty(trim(row.byName)), null, row.byName)",
             "name": "person"
           },
           {
@@ -621,7 +621,7 @@
             "name": "when"
           },
           {
-            "expression": "row.transition != null ? row.transition : row.legacy == true or row.action != null ? row.action : 'created'",
+            "expression": "if(row.transition != null, row.transition, if(row.legacy == true or row.action != null, row.action, 'created'))",
             "name": "title",
             "texts": {
               "Approve": {
@@ -725,11 +725,11 @@
             "texts": "documents.item.state"
           },
           {
-            "expression": "isEmpty(trim(row.employeeName)) ? row['created-by'] : row.employeeName",
+            "expression": "if(isEmpty(trim(row.employeeName)), row['created-by'], row.employeeName)",
             "name": "by"
           },
           {
-            "expression": "row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject' ? 'danger' : row['to-status'] in ['approved', 'issued', 'client-approved'] ? 'success' : 'info'",
+            "expression": "if(row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject', 'danger', if(row['to-status'] in ['approved', 'issued', 'client-approved'], 'success', 'info'))",
             "name": "tone"
           }
         ],
@@ -982,7 +982,7 @@
           {
             "compute": {
               "name": "coalesce(row.disciplineName, 'none')",
-              "value": "isEmpty(row.discipline) ? 'none' : text(row.discipline)"
+              "value": "if(isEmpty(row.discipline), 'none', text(row.discipline))"
             }
           },
           {
@@ -1047,7 +1047,7 @@
             }
           },
           {
-            "expression": "diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1 ? diffDays(coalesce(row['actual-date'], now()), row['planned-date']) : null",
+            "expression": "if(diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1, diffDays(coalesce(row['actual-date'], now()), row['planned-date']), null)",
             "name": "delayDays"
           },
           {
@@ -2864,7 +2864,7 @@
                     "fa": "رد"
                   },
                   "method": "post",
-                  "showWhen": "row.status == 'Submitted' || row.status == 'Checked'",
+                  "showWhen": "row.status == 'Submitted' or row.status == 'Checked'",
                   "tone": "danger",
                   "url": "/a/document-reject",
                   "values": {}

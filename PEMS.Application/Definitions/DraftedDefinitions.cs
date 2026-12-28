@@ -5,11 +5,9 @@ namespace PEMS.Application.Definitions;
 public sealed record DraftedRow(string Kind, string Key, string AppKey, int Version, string? TitleJson, string? CurrentJson, string DraftJson,
     string DraftHash = "");
 
-/// <summary>
-/// the definitions as they will be once some drafts are published together: what the drafts give (a container's every member and head, by old kind and key) and
-/// what they no longer give. The impact check asks "is it there" through this, so a new form and the page that uses it pass in one draft (or in two drafts of
-/// one change set), and a member the draft removed counts as missing. Pure.
-/// </summary>
+/// <summary>The definitions as they will be once some drafts are published together: what the drafts give (a container's every member and head, by old kind and
+/// key) and what they no longer give. The impact check asks "is it there" through this, so a new form and the page that uses it pass in one draft (or in two
+/// drafts of one change set), and a member the draft removed counts as missing.</summary>
 public sealed class DraftedDefinitions
 {
     public static DraftedDefinitions None { get; } = new([]);
@@ -36,19 +34,15 @@ public sealed class DraftedDefinitions
         _removed.ExceptWith(_byKey.Keys);   // another draft gives it: it moved, it is not gone
     }
 
-    /// <summary>The definitions the drafts give.</summary>
     public IReadOnlyCollection<PublishedDefinition> All => _given.Values;
 
-    /// <summary>The definition a draft gives for (kind, key), or null.</summary>
     public PublishedDefinition? Find(string kind, string key) => _byKey.GetValueOrDefault((kind, key));
 
-    /// <summary>The definition a draft gives for (appKey, kind, key), or null.</summary>
     public PublishedDefinition? Find(string kind, string key, string appKey) => _given.GetValueOrDefault((appKey, kind, key));
 
     /// <summary>True when a draft no longer gives (kind, key), which its row is served with now, and no other draft gives it.</summary>
     public bool Removes(string kind, string key) => _removed.Contains((kind, key));
 
-    /// <summary>True when the row itself is one of the drafts.</summary>
     public bool IsRow(string kind, string key, string appKey = "core") => _rows.Contains((appKey, kind, key));
 
     /// <summary>What the payload gives, hashed as the section index hashes it, so an unchanged draft is the same definition as the published one.</summary>
@@ -69,7 +63,6 @@ public sealed class DraftedDefinitionStore(IDefinitionStore inner, DraftedDefini
         return drafts.Find(kind, key, appKey) is { } given ? Of(given, stored?.Module) : stored;
     }
 
-    /// <summary>A draft alone does not know which module lists its container: the published definition does.</summary>
     private static PublishedDefinition Of(PublishedDefinition given, string? module) => module is null ? given : given with { Module = module };
 
     public async Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
@@ -82,11 +75,9 @@ public sealed class DraftedDefinitionStore(IDefinitionStore inner, DraftedDefini
     }
 }
 
-/// <summary>
-/// the definitions the engines derive at run time and nothing stores (the pages, forms, data sources and actions of a model, the conventional actions of a
-/// record type or a model). The impact check asks it before it calls a reference missing; the engines that derive them implement it, so the check knows what
-/// run time knows. A module that is switched off is still there.
-/// </summary>
+/// <summary>The definitions the engines derive at run time and nothing stores (the pages, forms, data sources and actions of a model, the conventional actions
+/// of a model). The impact check asks it before it calls a reference missing; the engines that derive them implement it, so the check knows what run time
+/// knows.</summary>
 public interface IDerivedDefinitions
 {
     /// <summary>True when (kind, key) is derived from the published definitions with <paramref name="drafts"/> over them (a key derived only while a form or

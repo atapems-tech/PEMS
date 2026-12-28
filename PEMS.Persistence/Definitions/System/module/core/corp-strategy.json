@@ -31,17 +31,6 @@
           "permission": "CorpStrategy.Approve"
         }
       ],
-      "access-of-a-unit": {
-        "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
-        "rowAccess": {
-          "default": "all",
-          "rules": [
-            { "roles": ["CorpStrategy.Office", "CorpStrategy.Council", "CorpStrategy.Committee", "CorpStrategy.Viewer", "Admin"] },
-            { "roles": ["CorpStrategy.UnitManager", "CorpStrategy.UnitRep"], "where": { "unit": "$userDepartment" } }
-          ]
-        },
-        "derived": "read"
-      },
       "committee-then-council": [
         {
           "slug": "approve-committee-review",
@@ -62,7 +51,9 @@
           "permission": "CorpStrategy.Approve"
         },
         { "use": "corp-strategy.decision-of-the-council" }
-      ]
+      ],
+      "choices-in-their-order": { "kind": "provider", "provider": "record-options", "label": "title", "order": "display-order" },
+      "unique-code": { "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }
     },
     "contents": {
       "models": [
@@ -115,6 +106,72 @@
       "flows": ["corp-strategy.corrective-action", "corp-strategy.macro-strategy", "corp-strategy.objective", "corp-strategy.unit-strategy"],
       "screens": ["corp-strategy.dashboard", "corp-strategy.map", "corp-strategy.value-lists"]
     },
+    "access": {
+      "strategy": {
+        "models": [
+          "corp-strategy.body-meeting",
+          "corp-strategy.body-member",
+          "corp-strategy.cycle",
+          "corp-strategy.factor",
+          "corp-strategy.macro-goal",
+          "corp-strategy.macro-strategy",
+          "corp-strategy.macro-strategy-goal",
+          "corp-strategy.map-link",
+          "corp-strategy.objective",
+          "corp-strategy.objective-goal",
+          "corp-strategy.objective-strategy",
+          "corp-strategy.objective-target",
+          "corp-strategy.risk-notice",
+          "corp-strategy.settings",
+          "corp-strategy.stakeholder",
+          "corp-strategy.stakeholder-item",
+          "corp-strategy.stakeholder-review",
+          "corp-strategy.statement",
+          "corp-strategy.survey-response"
+        ],
+        "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
+        "derived": "read"
+      },
+      "actions-of-a-unit": {
+        "models": ["corp-strategy.action", "corp-strategy.action-component", "corp-strategy.action-cost", "corp-strategy.action-step", "corp-strategy.micro-objective"],
+        "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
+        "derived": "read"
+      },
+      "value-lists": {
+        "models": [
+          "corp-strategy.ca-level",
+          "corp-strategy.change-status",
+          "corp-strategy.component-type",
+          "corp-strategy.cost-type",
+          "corp-strategy.direction",
+          "corp-strategy.factor-side",
+          "corp-strategy.governance-body",
+          "corp-strategy.horizon",
+          "corp-strategy.period",
+          "corp-strategy.perspective",
+          "corp-strategy.respondent-group",
+          "corp-strategy.stakeholder-group",
+          "corp-strategy.stakeholder-item-type",
+          "corp-strategy.strategy-type",
+          "corp-strategy.swot-type",
+          "corp-strategy.trend"
+        ],
+        "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
+        "derived": ["read", "create", "edit", "toggle"]
+      },
+      "units": {
+        "models": ["corp-strategy.corrective-action", "corp-strategy.measurement", "corp-strategy.unit-importance", "corp-strategy.unit-strategy"],
+        "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
+        "rowAccess": {
+          "default": "all",
+          "rules": [
+            { "roles": ["CorpStrategy.Office", "CorpStrategy.Council", "CorpStrategy.Committee", "CorpStrategy.Viewer", "Admin"] },
+            { "roles": ["CorpStrategy.UnitManager", "CorpStrategy.UnitRep"], "where": { "unit": "$userDepartment" } }
+          ]
+        },
+        "derived": "read"
+      }
+    },
     "menu": {
       "title": { "en": "Strategic management", "fa": "مدیریت استراتژیک" },
       "icon": "bi-compass",
@@ -156,7 +213,6 @@
       "corp-strategy-access": {
         "version": 1,
         "title": { "fa": "دسترسی‌های مدیریت استراتژیک", "en": "Strategic management access" },
-        "description": { "fa": "مجوزها، نقش‌ها و واگذاری‌های پیش‌فرض ماژول", "en": "Permissions, roles and default grants of the module" },
         "payload": {
           "module": "CorpStrategy",
           "permissions": [
@@ -197,10 +253,6 @@
       "corp-strategy-reference-data": {
         "version": 1,
         "title": { "fa": "داده‌های مرجع راهبرد سازمانی", "en": "Corporate strategy reference data" },
-        "description": {
-          "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
-          "en": "The value lists and sample rows of this module; each list keeps its own key"
-        },
         "payload": {
           "lists": [
             {

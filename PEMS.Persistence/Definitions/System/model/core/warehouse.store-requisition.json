@@ -11,46 +11,11 @@
   "payload": {
     "model": { "module": "warehouse", "slug": "store-requisition", "titleField": "requisition-number", "workflow": "store-requisition" },
     "shared": {
-      "sets-of-intake": {
-        "orders": { "model": "work.work-order", "fields": { "id": "id", "number": "work-order-number", "status": "status" }, "where": { "id": "param:id", "is-active": true } },
-        "needs": {
-          "model": "work.work-order-material",
-          "fields": { "id": "id", "order": "work-order", "item": "material-item", "uom": "uom", "supply": "supply-code", "quantity": "required-quantity" },
-          "by": { "field": "work-order", "set": "orders", "column": "id" },
-          "sort": ["id"]
-        },
-        "materials": {
-          "model": "warehouse.material-item",
-          "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
-          "by": { "field": "id", "set": "needs", "column": "item" }
-        },
-        "units": { "model": "warehouse.unit", "fields": { "id": "id", "name": "name" } },
-        "linked": {
-          "model": "warehouse.store-requisition-line",
-          "fields": { "id": "id", "requisition": "store-requisition", "need": "work-order-material", "requested": "requested-quantity", "approved": "approved-quantity" },
-          "where": { "is-active": true },
-          "by": { "field": "work-order-material", "set": "needs", "column": "id" }
-        },
-        "requisitions": {
-          "model": "warehouse.store-requisition",
-          "fields": { "id": "id", "number": "requisition-number", "state": "state", "warehouse": "warehouse" },
-          "where": { "is-active": true, "state": { "notIn": ["rejected", "cancelled"] } },
-          "by": { "field": "id", "set": "linked", "column": "requisition" }
-        },
-        "sites": { "model": "warehouse.warehouse", "fields": { "id": "id", "code": "code" } },
-        "supplies": { "use": "warehouse.supplies-of-intake" },
-        "intake": {
-          "model": "admin.workflow-task",
-          "fields": { "id": "id", "status": "status" },
-          "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:id", "status": { "notIn": ["completed", "cancelled"] }, "closed-at": { "null": true } },
-          "limit": 1
-        }
-      },
       "intake": {
         "as": "raise",
         "handler": "record.merge",
         "sets": {
-          "use": "sets-of-intake",
+          "use": "warehouse.intake-of-an-order",
           "orders": { "where": { "id": "param:workOrderId" } },
           "intake": { "where": { "record": "param:workOrderId" } },
           "lines": { "use": "warehouse.lines-of-intake" },
@@ -317,7 +282,7 @@
         ],
         "buttons": [{ "key": "open", "url": "/p/store-requisition-details?id={id}" }],
         "buttonsWidth": 120,
-        "args": { "url": "/d/store-requisitions-grid?f.status={{params.status|url}}" },
+        "args": { "url": "/d/store-requisitions-grid", "filtered": true },
         "parts": {
           "content": [
             {
@@ -340,7 +305,7 @@
                 { "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
               ]
             },
-            { "id": "requisitions", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
+            { "id": "requisitions", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded" } }
           ]
         },
         "rows": {
@@ -348,8 +313,8 @@
           "permission": "StoreRequisition.View",
           "fields": [
             "id",
-            "requisition-number",
-            "requested-date",
+            "requisitionNumber",
+            "requestedDate",
             "purpose",
             { "name": "state", "hidden": true },
             { "name": "warehouse", "hidden": true },
@@ -358,8 +323,7 @@
           "where": { "is-active": true, "state": "param:status?" },
           "sort": ["-requested-date", "-id"],
           "lookups": { "warehouseCode": "warehouse.code", "requestedBy": "requested-by.{first-name} {last-name}" },
-          "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.store-requisition.state" }],
-          "as": { "requisitionNumber": "requisition-number", "requestedDate": "requested-date" }
+          "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.store-requisition.state" }]
         }
       },
       "warehouse-intake-lines": {
@@ -481,7 +445,7 @@
           "success": { "fa": "درخواست کالا ایجاد شد.", "en": "The store requisition was created." },
           "redirect": "/p/store-requisitions",
           "handler": "record.create",
-          "map": { "warehouseId": "warehouse", "workOrderId": "work-order", "purpose": "purpose" }
+          "map": ["warehouseId", "workOrderId", "purpose"]
         },
         "reads": {
           "store-requisition-warehouses": {
@@ -642,8 +606,8 @@
             "permission": "StoreRequisition.View",
             "fields": [
               "id",
-              "requisition-number",
-              "requested-date",
+              "requisitionNumber",
+              "requestedDate",
               "purpose",
               { "name": "state", "hidden": true },
               { "name": "warehouse", "hidden": true },
@@ -664,8 +628,7 @@
                 "name": "nextStatus",
                 "expression": "pick(row.state, 'draft', 'Submitted', 'submitted', 'Approved', 'approved', 'Reserved', 'reserved', 'Issued', 'partially-issued', 'Issued', 'issued', 'Closed', '')"
               }
-            ],
-            "as": { "requisitionNumber": "requisition-number", "requestedDate": "requested-date" }
+            ]
           }
         }
       }
@@ -755,7 +718,7 @@
             "permission": "StoreRequisition.View",
             "provider": "record-sets",
             "sets": {
-              "use": "sets-of-intake",
+              "use": "warehouse.intake-of-an-order",
               "runs": {
                 "model": "admin.workflow-history",
                 "fields": { "id": "id", "started": "created-at" },
@@ -801,7 +764,7 @@
             "title": { "fa": "اقلام دریافت انبار", "en": "Warehouse intake lines" },
             "permission": "StoreRequisition.View",
             "provider": "record-sets",
-            "sets": { "use": "sets-of-intake", "lines": { "use": "warehouse.lines-of-intake" } },
+            "sets": { "use": "warehouse.intake-of-an-order", "lines": { "use": "warehouse.lines-of-intake" } },
             "rows": "lines",
             "columns": ["workOrderMaterialId", "material", "supply", "required", "sourced", "unsourced", "requisitions"]
           }

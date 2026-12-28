@@ -17,7 +17,7 @@
               "inputs": {
                 "id": "organization-issues-links",
                 "blocks": [
-                  { "href": "/p/organization-positions", "text": { "en": "Organization Structure", "fa": "ساختار سازمانی" } },
+                  { "href": "/p/organization-positions", "text": { "en": "Organization structure", "fa": "ساختار سازمانی" } },
                   { "href": "/p/organization-chart", "text": { "en": "Organization Chart", "fa": "نمودار سازمانی" } },
                   { "href": "/p/organization-import", "text": { "en": "Organization Import", "fa": "ورود ساختار سازمانی" } }
                 ]
@@ -89,9 +89,7 @@
                 "url": "/d/organization-issues-rows",
                 "idField": "code",
                 "columns": [{ "field": "severity", "width": 90 }, { "key": "code", "width": 240 }, { "field": "subject", "width": 240 }, { "field": "message", "width": 480 }],
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact"
+                "fit": "viewport"
               }
             },
             { "id": "blocked", "component": "def:organization-blocked-rows" },

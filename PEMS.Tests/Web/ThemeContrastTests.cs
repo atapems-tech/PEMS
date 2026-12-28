@@ -19,17 +19,9 @@ public class ThemeContrastTests
     private static string Here([CallerFilePath] string p = "") => p;
     private static string Root() => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, "..", ".."));
     private static string Web(params string[] parts) => File.ReadAllText(Path.Combine(new[] { Root(), "PEMS.Web" }.Concat(parts).ToArray()));
-    private static string Css(string file) => StripComments(file == "tokens.css"
-        ? File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "tokens.css"))   // Light/Dark tokens live in PEMS.UI (SCRUM-29)
-        : StyleSheets.WithColours(file));   // the sheet with its parts, palette tokens as colours (SCRUM-1473)
-
-    private static string StripComments(string css) => Regex.Replace(css, @"/\*.*?\*/", "", RegexOptions.Singleline);
+    private static string Css() => StyleSheets.WithColours(StyleSheets.Main);
 
     // ------------------------------------------------------------------ cascade simulation
-
-    /// <summary>ترتیب واقعی بارگذاری در _Layout.cshtml (فایل‌های RTL آخر).</summary>
-    private static readonly string[] LayoutOrder =
-        { "tokens.css", "site.css", "pems-data-grid.css", "admin.css", "pems-workspace.css", "pems-glass.css", "admin.rtl.css" };
 
     private static readonly Regex Rule = new(@"(?<sel>[^{}]+)\{(?<body>[^{}]*)\}", RegexOptions.Compiled);
     private static readonly Regex Decl = new(@"(?<n>--[\w-]+)\s*:\s*(?<v>[^;]+?)\s*(;|$)", RegexOptions.Compiled);
@@ -58,23 +50,22 @@ public class ThemeContrastTests
     {
         var winners = new Dictionary<string, ((int a, int b, int c) spec, int order, string value)>();
         var order = 0;
-        foreach (var file in LayoutOrder)
-            foreach (Match rule in Rule.Matches(Css(file)))
+        foreach (Match rule in Rule.Matches(Css()))
+        {
+            order++;
+            foreach (var sel in rule.Groups["sel"].Value.Split(','))
             {
-                order++;
-                foreach (var sel in rule.Groups["sel"].Value.Split(','))
+                var spec = TokenSelectorSpecificity(sel, theme);
+                if (spec == null) continue;
+                foreach (Match d in Decl.Matches(rule.Groups["body"].Value))
                 {
-                    var spec = TokenSelectorSpecificity(sel, theme);
-                    if (spec == null) continue;
-                    foreach (Match d in Decl.Matches(rule.Groups["body"].Value))
-                    {
-                        var name = d.Groups["n"].Value;
-                        var candidate = (spec.Value, order, d.Groups["v"].Value.Trim());
-                        if (!winners.TryGetValue(name, out var cur) || Compare(candidate.Item1, cur.spec) > 0 || (Compare(candidate.Item1, cur.spec) == 0 && order >= cur.order))
-                            winners[name] = candidate;
-                    }
+                    var name = d.Groups["n"].Value;
+                    var candidate = (spec.Value, order, d.Groups["v"].Value.Trim());
+                    if (!winners.TryGetValue(name, out var cur) || Compare(candidate.Item1, cur.spec) > 0 || (Compare(candidate.Item1, cur.spec) == 0 && order >= cur.order))
+                        winners[name] = candidate;
                 }
             }
+        }
 
         var raw = winners.ToDictionary(kv => kv.Key, kv => kv.Value.value);
         string Resolve(string v, int depth = 0)
@@ -153,16 +144,8 @@ public class ThemeContrastTests
     }
 
     [Fact]
-    public void Turquoise_BlockWinsBySpecificity_NotByFileOrder()
-    {
-        // اگر کسی دوباره :root را در فایل دیرتر اضافه کند، بلوک :root[data-theme] همچنان برنده است
-        Assert.Contains(":root[data-theme=\"turquoise\"] {", Css("tokens.css"));   // moved from site.css (SCRUM-476)
-        var adminRoot = Rule.Matches(Css("admin.css")).Cast<Match>().First(m => m.Groups["sel"].Value.Trim() == ":root");
-        Assert.Contains("--pems-bg", adminRoot.Groups["body"].Value);   // the conflicting light block really exists
-
-        var winner = EffectiveTokens("turquoise")["--pems-bg"];
-        Assert.NotEqual("#f3f5f8", winner);
-    }
+    public void TheBaseColoursOfAThemeAreDeclaredOnce_InTheTokenSheet()
+        => Assert.All(StyleSheets.Rules(Css()).Where(r => r.Body.Contains("--pems-bg:")).GroupBy(r => r.Selector), g => Assert.Single(g));
 
     // ------------------------------------------------------------------ 2) WCAG pairs
 
@@ -234,7 +217,7 @@ public class ThemeContrastTests
     [Fact]
     public void Turquoise_BadgeAndPillTones_AreAA()
     {
-        var css = Css("pems-glass.css");
+        var css = Css();
         var pairs = Regex.Matches(css, @"\[data-theme=""turquoise""\][^{}]*\.(?:badge\.(?:bg|text-bg)-\w+|vs-pill--\w+)[^{}]*\{[^{}]*background:\s*(?<bg>#[0-9a-fA-F]{6})\s*(?:!important)?;\s*color:\s*(?<fg>#[0-9a-fA-F]{6})", RegexOptions.Singleline)
             .Select(m => (bg: m.Groups["bg"].Value, fg: m.Groups["fg"].Value)).Distinct().ToList();
 
@@ -246,16 +229,13 @@ public class ThemeContrastTests
 
     // ------------------------------------------------------------------ 3) structural layout contracts
 
-    private static List<(string Selector, string Body)> Rules(string file)
-        => Rule.Matches(Css(file)).Cast<Match>()
-            .SelectMany(m => m.Groups["sel"].Value.Split(',').Select(s => (s.Trim(), m.Groups["body"].Value)))
-            .ToList();
+    private static List<(string Selector, string Body)> Rules() => StyleSheets.Rules(Css()).ToList();
 
     [Fact]
     public void Turquoise_NeverAppliesBackdropFilter_ToAnElementThatCanContainADropdown()
     {
         // backdrop-filter یک Containing Block برای فرزندان fixed می‌سازد؛ pems-ui.js همه‌ی Dropdown ها را strategy=fixed باز می‌کند
-        var offenders = Rules("pems-glass.css")
+        var offenders = Rules()
             .Where(r => r.Selector.Contains("[data-theme=\"turquoise\"]") && Regex.IsMatch(r.Selector, @"\.(content-card|kpi-card|vs-panel|pems-topbar|pems-sidebar)$"))
             .Where(r => r.Body.Contains("backdrop-filter"))
             .Select(r => r.Selector).ToList();
@@ -266,7 +246,7 @@ public class ThemeContrastTests
     [Fact]
     public void Turquoise_TopbarBlur_LivesOnAPseudoElement_NotOnTheTopbarItself()
     {
-        var blur = Rules("pems-glass.css").Where(r => r.Selector == "[data-theme=\"turquoise\"] .pems-topbar::before" && r.Body.Contains("backdrop-filter")).ToList();
+        var blur = Rules().Where(r => r.Selector == "[data-theme=\"turquoise\"] .pems-topbar::before" && r.Body.Contains("backdrop-filter")).ToList();
 
         Assert.NotEmpty(blur);
     }
@@ -275,7 +255,7 @@ public class ThemeContrastTests
     public void Turquoise_SidebarKeepsItsFixedPositionFromTheResponsiveRules()
     {
         // [data-theme] .pems-sidebar { position: relative } (مشخصیت بالاتر) قاعده‌ی fixed موبایل را خنثی می‌کرد
-        var offenders = Rules("pems-glass.css")
+        var offenders = Rules()
             .Where(r => Regex.IsMatch(r.Selector, @"\[data-theme=""turquoise""\]\s+\.pems-sidebar$") && Regex.IsMatch(r.Body, @"(^|;|\s)position\s*:"))
             .ToList();
 
@@ -286,9 +266,7 @@ public class ThemeContrastTests
     public void NoStylesheet_UsesADescendantThemeSelectorAfterAnHtmlRtlSelector()
     {
         // data-theme روی خودِ <html> است؛ «html[dir="rtl"] [data-theme=...]» هرگز منطبق نمی‌شود (باگ لبه‌ی منوی فعال در فارسی)
-        var offenders = Directory.EnumerateFiles(Path.Combine(Root(), "PEMS.Web", "wwwroot", "css"), "*.css")
-            .Where(f => Regex.IsMatch(StripComments(File.ReadAllText(f)), @"\[dir=""rtl""\]\s+\[data-theme"))
-            .Select(Path.GetFileName).ToList();
+        var offenders = StyleSheets.Rules(StyleSheets.Main + StyleSheets.SignIn).Where(r => Regex.IsMatch(r.Selector, @"\[dir=""rtl""\]\s+\[data-theme"));
 
         Assert.Empty(offenders);
     }
@@ -296,21 +274,19 @@ public class ThemeContrastTests
     [Fact]
     public void Turquoise_ActiveSidebarItem_PutsTheMarkerOnTheStartEdge_InBothDirections()
     {
-        var rules = Rules("pems-glass.css");
-        var ltr = rules.Single(r => r.Selector == "[data-theme=\"turquoise\"] .pems-sidebar .nav-link.active");
-        var rtl = rules.Single(r => r.Selector == "html[dir=\"rtl\"][data-theme=\"turquoise\"] .pems-sidebar .nav-link.active");
+        var rules = Rules();
+        var active = string.Join(' ', rules.Where(r => r.Selector.EndsWith("[data-theme=\"turquoise\"] .pems-sidebar .nav-link.active", StringComparison.Ordinal)).Select(r => r.Body));
 
-        // SCRUM-541: the marker is the logical start edge (left in LTR, right in RTL) with no physical left/right swap.
-        Assert.Contains("border-inline-start-color: var(--pems-turquoise)", ltr.Body);
-        Assert.DoesNotMatch(@"border-(left|right)", ltr.Body);
-        Assert.DoesNotMatch(@"border-(left|right)", rtl.Body);
-        Assert.DoesNotContain("background: var(--pems-turquoise)", ltr.Body);   // a thin edge, never a solid block
+        // the marker is the logical start edge (left in LTR, right in RTL) with no physical left/right swap.
+        Assert.Contains("border-inline-start-color: var(--pems-turquoise)", active);
+        Assert.DoesNotMatch(@"border-(left|right)", active);
+        Assert.DoesNotContain("background: var(--pems-turquoise)", active);   // a thin edge, never a solid block
     }
 
     [Fact]
     public void EveryPrimaryButtonFamily_GetsTheSameGoldLookWithDarkText_InTurquoise()
     {
-        var rules = Rules("pems-glass.css");
+        var rules = Rules();
         foreach (var selector in new[]
         {
             "[data-theme=\"turquoise\"] .btn-pems-solid", "[data-theme=\"turquoise\"] .btn-pems",
@@ -322,8 +298,8 @@ public class ThemeContrastTests
             Assert.Contains("var(--pems-on-gold)", rule.Body);
             Assert.DoesNotContain("color: #fff", rule.Body);
         }
-        var auth = Rules("auth.css").First(r => r.Selector == "[data-theme=\"turquoise\"] .btn-pems" && r.Body.Contains("linear-gradient"));
-        Assert.Contains("var(--pems-on-gold)", auth.Body);
+        var auth = StyleSheets.Rule(StyleSheets.SignIn, "[data-theme=\"turquoise\"] .btn-pems");
+        Assert.Contains("var(--pems-on-gold)", auth);
     }
 
     [Fact]
@@ -420,35 +396,24 @@ public class ThemeContrastTests
     [Fact]
     public void LightAndDark_PrimaryButtonRules_NeverUseWhiteTextOnAmber()
     {
-        var css = Css("pems-themes.css");
+        var css = Css();
         var cta = Regex.Match(css, @":is\(\[data-theme=""light""\], \[data-theme=""dark""\]\) :is\(\.btn-pems-solid[^{]*\{(?<body>[^}]*)\}");
-        Assert.True(cta.Success, "primary-action rule not found in pems-themes.css");
+        Assert.True(cta.Success, "primary-action rule not found");
         Assert.Contains("color: var(--pems-on-accent)", cta.Groups["body"].Value);
         Assert.DoesNotContain("color: #fff", cta.Groups["body"].Value);
 
-        var auth = Rules("auth.css").First(r => r.Selector == ".btn-pems");
-        Assert.Contains("color: var(--pems-on-accent)", auth.Body);
-        Assert.DoesNotContain("color: #fff", auth.Body);
+        var auth = StyleSheets.Rule(StyleSheets.SignIn, ".btn-pems");
+        Assert.Contains("color: var(--pems-on-accent)", auth);
+        Assert.DoesNotContain("color: #fff", auth);
     }
 
     [Fact]
     public void ThemeButtonRules_DoNotOutrankTheQuietTableRowActionRule()
     {
-        // pems-workspace.css: «.pems-content td .btn-primary» دکمه‌ی ردیف جدول را آرام می‌کند؛ قاعده‌ی تم با «.pems-content .btn-primary»
+        // «.pems-content td .btn-primary» دکمه‌ی ردیف جدول را آرام می‌کند؛ قاعده‌ی تم با «.pems-content .btn-primary»
         // مشخصیت بالاتر می‌گرفت و اقدام‌های ردیف را توپر (طلایی/کهربایی) می‌کرد
-        Assert.Contains(".pems-content td .btn-primary", Web("wwwroot", "css", "pems-workspace.css"));
-        Assert.DoesNotContain(".pems-content .btn-primary", Css("pems-themes.css"));
-        Assert.DoesNotContain(".pems-content .btn-primary", Css("pems-glass.css"));
-    }
-
-    [Fact]
-    public void ThemesStylesheet_LoadsAfterTheGlassLayer_InTheMainLayout()
-    {
-        var layout = Web("Views", "Shared", "_Layout.cshtml");
-        var glass = layout.IndexOf("~/css/pems-glass.css", StringComparison.Ordinal);
-        var themes = layout.IndexOf("~/css/pems-themes.css", StringComparison.Ordinal);
-
-        Assert.True(glass >= 0 && themes > glass, "pems-themes.css must load after pems-glass.css");
+        Assert.Contains(".pems-content td .btn-primary", Css());
+        Assert.DoesNotContain(Rules(), r => r.Selector.Contains("data-theme") && r.Selector.EndsWith(".pems-content .btn-primary", StringComparison.Ordinal));
     }
 
     [Fact]

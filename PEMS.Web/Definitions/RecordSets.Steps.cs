@@ -62,7 +62,7 @@ public sealed partial class RecordSets
 
         var result = set["group"] is JsonObject group ? Grouped(group, kept, roots) : kept.Select(k => k.Row).ToList();
         if (EntityJson.Names(set["sort"]) is { Count: > 0 } sort) result = Sorted(result, sort);
-        if (set["limit"] is JsonValue limit && limit.TryGetValue<int>(out var most)) result = result.Take(most).ToList();
+        if (WholeNumber(set["limit"]) is { } most) result = result.Take(most).ToList();
         if (Str(set["number"]) is { } number) for (var i = 0; i < result.Count; i++) result[i][number] = i + 1;
         return result;
     }

@@ -9,13 +9,13 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>The definition workbench (SCRUM-449): resolves a definition by app, kind and key, takes the latest revisions and runs the definition service;
+/// <summary>The definition workbench: resolves a definition by app, kind and key, takes the latest revisions and runs the definition service;
 /// see <see cref="IDefinitionWorkbench"/>.</summary>
 /// <remarks>
-/// SCRUM-1259, SCRUM-1262: the keyed checks of the kind (<see cref="IDefinitionKeyedCheck"/>, the fields of a screen against its model) run inside
+/// The keyed checks of the kind (<see cref="IDefinitionKeyedCheck"/>, the fields of a screen against its model) run inside
 /// <c>IDefinitionService.ValidateAsync</c> and <c>PublishAsync</c>, so validate and publish here refuse what the REST API and the change sets refuse.
-/// SCRUM-1261: with <paramref name="sets"/>, a module, model, screen or workflow is published through the change set that holds its draft
-/// (<see cref="IDefinitionSetPublisher"/>), never on its own. SCRUM-767: a reference is found by <see cref="ServedDefinitions"/>, the lookup the editor and
+/// With <paramref name="sets"/>, a module, model, screen or workflow is published through the change set that holds its draft
+/// (<see cref="IDefinitionSetPublisher"/>), never on its own. A reference is found by <see cref="ServedDefinitions"/>, the lookup the editor and
 /// the designers use, so a form or a page inside a container is worked on by its own key.
 /// </remarks>
 public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinitionImpact impact,
@@ -35,7 +35,7 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
     {
         var app = string.IsNullOrWhiteSpace(appKey) ? "core" : appKey.Trim();
         if (await ServedDefinitions.FindAsync(definitions, app, kind, key) is not { } served) return (false, NotFound(kind, key));
-        // SCRUM-767: a definition inside a container is put back at its place there; only a whole container given for its own row is saved as it is
+        // A definition inside a container is put back at its place there; only a whole container given for its own row is saved as it is
         if (served.Held is not null && (served.IsMember || !DefinitionSections.IsStoredContainer(kind, payloadJson)))
         {
             JsonObject? document;
@@ -78,11 +78,10 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         var id = served.Row.Id;
         var draft = await definitions.GetDraftAsync(id);
         if (!draft.Success) return (false, T("پیش‌نویسی برای انتشار نیست.", "There is no draft to publish."));
-        // SCRUM-808: a protected definition is published by a second person, as in the REST API; SCRUM-767: also one that a container holds
+        // A protected definition is published by a second person, as in the REST API; also one that a container holds
         if (await TwoPersonPublish.WaitsForAsync(definitions, configuration?["Definitions:ProtectedDefinitions"], id, actor) is not null)
             return (false, TwoPersonPublish.Message);
-        // SCRUM-450, 457: a draft whose references are missing or unpublished, or that would drop stored data, is stopped with the report; changes that
-        // only warn go on
+        // A draft whose references are missing or unpublished, or that would drop stored data, is stopped with the report; changes that only warn go on
         var report = await impact.PrecheckPublishAsync(id);
         if (report.Blocked) return Refused(report);
         // publishing a draft that was not validated validates it first: one step for the designer, the same checks as the REST API
@@ -90,7 +89,7 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         if (!validated.Success) return Answer(validated);
         // before it is published: what differs from the published version
         var done = await DoneAsync("workbench.published", served.Row, draft.Value.PayloadJson);
-        // SCRUM-1261: the four kinds are published through their change set (one transaction with the schema and the ledger, undone as a set)
+        // The four kinds are published through their change set (one transaction with the schema and the ledger, undone as a set)
         if (sets is not null && await sets.PublishDefinitionAsync(id, actor) is { } viaSet) return viaSet.Ok ? done : new(false, viaSet.En, viaSet.Fa);
         var published = await definitions.PublishAsync(id, validated.Value!.Info.Revision, actor);
         return published.Success ? done : Answer(published);
@@ -105,7 +104,7 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
             var held = await impact.PrecheckHeldRollbackAsync(served.Held!, toVersion);
             return held.Blocked ? Refused(held) : Answer(await definitions.RollbackHeldAsync(served.Held!, toVersion, served.Row.Revision, actor));
         }
-        // SCRUM-459: a retired version is published again only if it passes the same check against today's definitions and data shape
+        // A retired version is published again only if it passes the same check against today's definitions and data shape
         var report = await impact.PrecheckRollbackAsync(served.Row.Id, toVersion);
         if (report.Blocked) return Refused(report);
         return Answer(await definitions.RollbackAsync(served.Row.Id, toVersion, served.Row.Revision, actor));
@@ -118,7 +117,7 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         var draft = await definitions.GetDraftAsync(row.Id);
         if (!draft.Success) return (false, T("پیش‌نویسی برای کنار گذاشتن نیست.", "There is no draft to discard."));
         var revision = draft.Value!.Info.Revision;
-        // SCRUM-767: only this definition goes back to what is published; the container's draft stays while it changes anything else
+        // Only this definition goes back to what is published; the container's draft stays while it changes anything else
         if (served.IsMember && await ServedDefinitions.PublishedAsync(definitions, row) is { } published)
         {
             var changed = DefinitionMembers.Changed(row.Kind, row.Key, published.PayloadJson, draft.Value.PayloadJson);
@@ -132,8 +131,6 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         }
         return Answer(await definitions.DiscardDraftAsync(row.Id, revision, actor));
     }
-
-    // ---- SCRUM-1201: the generic definition editor
 
     public async Task<List<DefinitionDraftRow>> DraftAsync(string reference)
     {
@@ -163,11 +160,10 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         catch (JsonException) { return payloadJson; }
     }
 
-    /// <summary>How many changed definitions an answer names.</summary>
     private const int Named = 5;
 
-    /// <summary>SCRUM-767: a success that names what the draft of a container changes (it may hold changes of other definitions than the one it was asked
-    /// for); without a text for a row of its own.</summary>
+    /// <summary>A success that names what the draft of a container changes (it may hold changes of other definitions than the one it was asked for); without
+    /// a text for a row of its own.</summary>
     private async Task<OperationAnswer> DoneAsync(string text, DefinitionSummary row, string draftJson)
     {
         if (!DefinitionSections.IsStoredContainer(row.Kind, draftJson)) return new(true);

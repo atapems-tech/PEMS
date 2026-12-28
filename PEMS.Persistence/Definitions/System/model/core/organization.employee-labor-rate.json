@@ -20,15 +20,7 @@
       }
     },
     "fields": [
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
-        "required": true,
-        "mustExist": { "message": { "fa": "کارمند یافت نشد.", "en": "Employee not found." } }
-      },
+      { "slug": "employee", "use": "organization.employee" },
       {
         "slug": "rate-type",
         "type": "choice",
@@ -45,7 +37,6 @@
       { "slug": "effective-from", "type": "date", "title": { "fa": "از تاریخ", "en": "Effective from" }, "required": true },
       { "slug": "effective-to", "type": "date", "title": { "fa": "تا تاریخ", "en": "Effective to" } }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] } },
     "list": {
       "employee-labor-rates": {
         "title": { "en": "Employee labor rates", "fa": "نرخ دستمزد کارمند" },
@@ -61,14 +52,13 @@
         "width": 120,
         "args": { "id": "rates", "idField": "effectiveFrom" },
         "rows": {
-          "fields": ["rate-type", "rate", "currency", "effective-from", "effective-to"],
+          "fields": ["rateType", "rate", "currency", "effective-from", "effective-to"],
           "where": { "employee": "param:id" },
           "sort": ["-effective-from"],
           "computed": [
             { "name": "effectiveFrom", "expression": "row['effective-from'] == null ? '' : left(text(row['effective-from']), 10)" },
             { "name": "effectiveTo", "expression": "row['effective-to'] == null ? '' : left(text(row['effective-to']), 10)" }
-          ],
-          "as": { "rateType": "rate-type" }
+          ]
         }
       }
     },

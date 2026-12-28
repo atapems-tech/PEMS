@@ -4,27 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "اقدام", "en": "Action" },
-  "description": { "fa": "جدول اقدام", "en": "Table of action records" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "action",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "corp-strategy-action",
-        "columns": {
-          "microObjectiveId": "micro-objective",
-          "titleFa": "title-fa",
-          "aimFa": "aim-fa",
-          "startDate": "start-date",
-          "endDate": "end-date",
-          "actionOwner": "action-owner",
-          "coWorker": "co-worker",
-          "stepWeight": "step-weight",
-          "costTotal": "cost-total"
-        }
-      }
-    },
+    "model": { "module": "corp-strategy", "slug": "action", "titleField": "title", "legacy": { "recordType": "corp-strategy-action" } },
     "menu": {
       "links": [
         { "in": "corp-strategy", "order": 43, "key": "corp-strategy-action-link", "page": "corp-strategy-action" },
@@ -79,14 +60,9 @@
         "rollup": { "recordType": "corp-strategy.action-cost", "parent": "action", "measure": "sum", "field": "amount", "where": { "is-active": true } }
       }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
-    "access": {
-      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
-      "derived": "read"
-    },
+    "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-action": {
-        "description": { "fa": "فهرست اقدام (تعریف صفحه)", "en": "Action list (page definition)" },
         "columns": [
           { "key": "code" },
           "microObjectiveName",
@@ -103,22 +79,10 @@
         "new": { "fa": "اقدام جدید", "en": "New action" },
         "rows": {
           "title": { "fa": "ردیف‌های اقدام", "en": "Action rows" },
-          "description": { "fa": "خواندن جدول اقدام", "en": "Reads the action table" },
           "search": ["code", "title", "title-fa"],
           "sort": ["code"],
           "lookups": { "microObjectiveName": "micro-objective.code" },
-          "as": {
-            "microObjectiveId": "micro-objective",
-            "titleFa": "title-fa",
-            "aimFa": "aim-fa",
-            "startDate": "start-date",
-            "endDate": "end-date",
-            "actionOwner": "action-owner",
-            "coWorker": "co-worker",
-            "stepWeight": "step-weight",
-            "costTotal": "cost-total",
-            "isActive": "is-active"
-          }
+          "as": ["microObjectiveId", "titleFa", "aimFa", "startDate", "endDate", "actionOwner", "coWorker", "stepWeight", "costTotal", "isActive"]
         }
       },
       "corp-strategy-action-grid": {
@@ -139,7 +103,6 @@
     },
     "form": {
       "corp-strategy-action": {
-        "description": { "en": "New action / Edit: Action (one form, create and edit modes)", "fa": "اقدام جدید / ویرایش: اقدام (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "اقدام جدید", "en": "New action" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: اقدام", "en": "Edit: Action" }, "actionKey": "corp-strategy-action-update", "warnOnLeave": true },
@@ -164,7 +127,6 @@
     "detail": {
       "corp-strategy-action-details": {
         "title": { "fa": "جزئیات اقدام", "en": "Action: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {

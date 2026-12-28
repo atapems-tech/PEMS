@@ -3,12 +3,6 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// the user's filter and sort of a record grid by a lookup column, by its name:
-//   "lookups": [ { "name": "categoryName", "field": "category", "label": "title" } ] a facet or a column filter categoryName = "Pumps", a sort by categoryName
-// The value compared is the one the column shows: one label (not a template, a path or a set of columns) of the row the lookup points to. It is refused, as
-// before, for a label the reader may not
-// see: a target model whose read right, field right or row access keeps something from the reader, unless the model labels the lookup itself (labelWith:
-// model).
 public static class RecordLabelColumns
 {
     /// <summary>The lookup column of <paramref name="lookups"/> a filter or sort names, when it shows one plain label of a looked-up row.</summary>
@@ -26,7 +20,7 @@ public static class RecordLabelColumns
         if (Of(lookups, name, culture) is not { } column || !readable.Contains(column.Field)
             || type.Field(column.Field) is not { Type: "lookup", Target: { } targetKey } lookup)
             return null;
-        // the target is read under the permission the lookup names, when it names one; Or by a grant of the target that covers the label, as the column shows
+        // The target is read under the permission the lookup names, when it names one; Or by a grant of the target that covers the label, as the column shows
         // it
         var part = lookups!.OfType<JsonObject>().First(l => string.Equals(Str(l["name"]), name, StringComparison.OrdinalIgnoreCase));
         if (!RecordSql.IsModel(targetKey) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is not { } model
@@ -35,7 +29,6 @@ public static class RecordLabelColumns
         return RecordGridProvider.LabelOrderSql(type, column.Field, target, column.Label, culture);
     }
 
-    /// <summary>The condition of a filter on the text value <paramref name="sql"/>, with the text operators of a grid filter.</summary>
     public static string Condition(string sql, GridFilter f, Func<object?, string> param)
     {
         var text = f.Value.Trim();

@@ -1,10 +1,5 @@
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق PEMS_CMMS_ARCHITECTURE.md بخش ۸ و ۲۷: هر تغییر وضعیت WorkOrder باید چه‌کسی/چه‌زمانی/
-/// از‌چه‌به‌چه/چرا را ثبت کند. Append-only - هیچ Update/Delete روی رکورد قبلی نداریم، به همین
-/// خاطر IsActive هم عمداً ندارد.
-/// </summary>
 public class WorkOrderStatusHistory
 {
     public int WorkOrderStatusHistoryId { get; set; }

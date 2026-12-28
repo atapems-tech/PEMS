@@ -2,12 +2,6 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-/// <summary>
-/// How a component looks and behaves in the page. <see cref="Bootstrap"/> (the default) renders the Bootstrap markup the pages use today, so replacing a
-/// hand-written block changes nothing visible; <see cref="Pems"/> renders the library's own <c>pems-*</c> classes and native dialog.
-/// </summary>
-public enum ComponentSkin { Bootstrap, Pems }
-
 public enum AlertTone { Info, Success, Warning, Danger, Primary, Secondary, Light, None }
 
 public enum DrawerSide { End, Start }
@@ -18,10 +12,9 @@ public enum DrawerSide { End, Start }
 /// </summary>
 public sealed record AlertOptions
 {
-    public ComponentSkin Skin { get; init; } = ComponentSkin.Bootstrap;
     public TranslatableText? Title { get; init; }
     public TranslatableText? Message { get; init; }
-    /// <summary>Extra Bootstrap utility classes added after the tone class in the Bootstrap skin, as today's pages write them (<c>py-2 px-3
+    /// <summary>Extra Bootstrap utility classes added after the tone class, as today's pages write them (<c>py-2 px-3
     /// small</c>).</summary>
     public string? Css { get; init; }
     public AlertTone Tone { get; init; } = AlertTone.Info;
@@ -29,7 +22,7 @@ public sealed record AlertOptions
     public TranslatableText? TraceLabel { get; init; }
     public TranslatableText? CopyLabel { get; init; }
     public TranslatableText? DismissLabel { get; init; }
-    /// <summary>Bootstrap skin only: the other attributes of the element (id, role, hidden, aria-*, data-*), written after the role so a page can set its
+    /// <summary>The other attributes of the element (id, role, hidden, aria-*, data-*), written after the role so a page can set its
     /// own role.</summary>
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
@@ -37,35 +30,17 @@ public sealed record AlertOptions
 /// <summary>Inputs of <see cref="PemsDrawer"/>: a side panel dialog. Same opening rule as the modal.</summary>
 public sealed record DrawerOptions
 {
-    public ComponentSkin Skin { get; init; } = ComponentSkin.Bootstrap;
     public required string Id { get; init; }
     public required TranslatableText Title { get; init; }
     public required TranslatableText CloseLabel { get; init; }
     public TranslatableText? Body { get; init; }
     public DrawerSide Side { get; init; } = DrawerSide.End;
-    /// <summary>Bootstrap skin only: write just the <c>offcanvas</c> element around the page's own header and body markup.</summary>
+    /// <summary>Write just the <c>offcanvas</c> element around the page's own header and body markup.</summary>
     public bool Frame { get; init; }
     /// <summary>Frame only: extra classes on the panel.</summary>
     public string? Css { get; init; }
     /// <summary>Frame only: the other attributes of the element (tabindex, aria-*, data-*), written after the class.</summary>
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
-}
-
-public sealed record TabItem
-{
-    public required string Key { get; init; }
-    public required TranslatableText Label { get; init; }
-    public TranslatableText? Content { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsTabs"/>: panels in the page, switched without a request; arrow keys move between tabs.</summary>
-public sealed record TabsOptions
-{
-    public ComponentSkin Skin { get; init; } = ComponentSkin.Bootstrap;
-    public required string Id { get; init; }
-    public required TranslatableText Label { get; init; }
-    public required IReadOnlyList<TabItem> Items { get; init; }
-    public string? Active { get; init; }
 }
 
 public sealed record Crumb
@@ -77,7 +52,6 @@ public sealed record Crumb
 /// <summary>Inputs of <see cref="PemsBreadcrumb"/>: the last item is the current page and is not a link.</summary>
 public sealed record BreadcrumbOptions
 {
-    public ComponentSkin Skin { get; init; } = ComponentSkin.Bootstrap;
     public required TranslatableText Label { get; init; }
     public required IReadOnlyList<Crumb> Items { get; init; }
 }

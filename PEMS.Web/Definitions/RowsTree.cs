@@ -7,17 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the rows of grid data sources as nested JSON for a script of a page (a chart, a picker). A data source of kind provider, served by GET /x/{key}:
-//   { "kind": "provider", "provider": "rows-tree", "permission": "X.View", "parameters": {
-//       "source": "chart-groups", "pass": ["disciplineId"],               the rows of this grid source; request parameters handed on to it
-//       "id": "id", "parent": "parentId", "children": "children", a tree in the rows themselves: a row is put into the children of the row its parent column
-//       names
-//       "lists": { "teams": { "source": "chart-teams", "on": "groupId", the rows of another source, put into each row whose id their "on" column holds; a list
-//       has the same inputs again
-//                  "id": "id", "parent": "parentId", "lists": { ... } } } } }
-// With "source" alone the answer is the flat list. Every source is read as the signed-in user (its own permission, roles, gate and row access): a refused first
-// source refuses the answer, a refused list is empty. A row whose parent is not among the rows is a root; the rows of a loop are left out. The columns are
-// those of the sources ("as", computed).
+// The rows of grid data sources as nested JSON for a script of a page (a chart, a picker).
 public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
 {
     public const string ProviderKey = "rows-tree";
@@ -84,7 +74,6 @@ public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSo
     public static JsonArray Build(JsonObject parameters, Func<string, IReadOnlyList<JsonObject>> rowsOf)
         => new([.. Level(parameters, "", rowsOf)[""]]);
 
-    /// <summary>The finished rows of a level by the value of its <c>on</c> column (<c>""</c> for the first level).</summary>
     private static ILookup<string, JsonNode?> Level(JsonObject level, string at, Func<string, IReadOnlyList<JsonObject>> rowsOf)
     {
         string? id = Str(level["id"]), parent = Str(level["parent"]), on = at.Length == 0 ? null : Str(level["on"]);

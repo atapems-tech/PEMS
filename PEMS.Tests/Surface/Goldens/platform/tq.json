@@ -17,7 +17,7 @@
                     "en": "The type is TQ, TSR or RFI.",
                     "fa": "نوع نامعتبر است (باید TQ/TSR/RFI باشد)."
                   },
-                  "when": "!(upper(trim(coalesce(values.type, ''))) in choices['documents.technical-query.query-type'])"
+                  "when": "not (upper(trim(coalesce(values.type, ''))) in choices['documents.technical-query.query-type'])"
                 },
                 {
                   "message": {
@@ -194,7 +194,7 @@
           },
           {
             "compute": {
-              "workflowStage": "row.run == 'Running' ? row.stage : ''"
+              "workflowStage": "if(row.run == 'Running', row.stage, '')"
             }
           }
         ]
@@ -216,7 +216,7 @@
         },
         "computed": [
           {
-            "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()",
+            "expression": "(row.status == 'Open' or row.status == 'Reopened') and not isEmpty(row['required-response-date']) and row['required-response-date'] < now()",
             "name": "isOverdue"
           },
           {
@@ -305,7 +305,7 @@
         },
         "computed": [
           {
-            "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()",
+            "expression": "(row.status == 'Open' or row.status == 'Reopened') and not isEmpty(row['required-response-date']) and row['required-response-date'] < now()",
             "name": "isOverdue"
           },
           {

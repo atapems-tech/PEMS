@@ -4,17 +4,7 @@ using PEMS.Application.AI.Parser;
 
 namespace PEMS.Web.Definitions;
 
-// a table of a PDF read without AI (PdfTableReader finds the lines and cells), by the words of the definition:
-//   "table": { "list": "items",                                                     the list of the input answer its lines are rows of
-//     "heading": { "words": ["code", "note"], "least": 2, "counting": ["no"] }, how the heading is known; counting: headings of a column that only counts the
-//     lines
-//     "columns": { "code": "code|number", "note": "note" }, the field of a column: the first whose pattern its heading holds; any other cell goes to rest of
-//     the list
-//     "anchor": "code",                                                             a line without it belongs to the nearest line that has it
-//     "flags": { "spare": "SPARE" },                                                true when a cell holds the word
-//     "moves": [ { "from": ["note"], "pattern": "\\d+ kg", "to": "weight" } ],      parts that stand in the wrong column
-//     "overlap": { "code": "note" },                                                words at the end of the first that begin the second are taken off the first
-//     "about": { "number": ["Doc. No.:"] } }                                        a field about the file: the word after one of these marks on a page
+// A table of a PDF read without AI (PdfTableReader finds the lines and cells), by the words of the definition: "table".
 public static class FileTable
 {
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(1);
@@ -38,7 +28,6 @@ public static class FileTable
         };
     }
 
-    /// <summary>The lines of one page as rows of the list. Pure.</summary>
     public static List<Dictionary<string, object?>> Rows(IReadOnlyList<PdfTableLine> lines, JsonObject table, FileList list)
     {
         var anchor = Str(table["anchor"]);
@@ -118,7 +107,6 @@ public static class FileTable
         return about;
     }
 
-    /// <summary>The word after a mark in a text.</summary>
     private static string? After(string text, string mark)
     {
         var at = text.IndexOf(mark, StringComparison.OrdinalIgnoreCase);

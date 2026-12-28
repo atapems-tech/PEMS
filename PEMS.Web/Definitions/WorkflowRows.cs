@@ -6,18 +6,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// workflow-rows, the flow of the records of a model as plain rows, for a pipeline or a page grid (model-workflow gives the parts of the workflow components
-// instead):
-//   { "kind": "grid", "provider": "workflow-rows", "permission": "Module.View",
-//     "parameters": { "recordType": "shop.order", "flow": "shop.order-approval", "rows": "instance" } }
-// flow is a flow beside the record (FlowPlace); the flow of its status when left out. The names of the statuses are the English ones. rows:
-//   instance the flow of the record of the filter id: id and recordId (the record), stage (empty at the end), status (Running, or the final status), owner (who
-//   is asked now: the roles of the steps, or
-//             the participants who have not voted, joined " / "), started, completed, mine (one of them is mine); no row for a record whose flow was never
-//             started
-//   history   what happened since its last start, the oldest first: id (1..), actionDate, actionType, fromStage, toStage, decision, role, comment
-//   tasks     what waits for the reader, over all records: id (the record), stage, since; the oldest first
-// The rows of a record need the read right of the model (or permission) and the row access of the record; tasks are the reader's own.
+// Workflow-rows, the flow of the records of a model as plain rows, for a pipeline or a page grid (model-workflow gives the parts of the workflow components
+// instead). The names of the statuses are the English ones. rows: instance the flow of the record of the filter id.
 public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider, IAccessGate<GridDataRequest>,
     IReadsUnderPermission
 {
@@ -100,7 +90,6 @@ public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : Definiti
 
     private const string StartAct = "Start";
 
-    /// <summary>The rows of <paramref name="history"/> (the oldest first). Pure.</summary>
     public static IEnumerable<Dictionary<string, object?>> HistoryRows(ModelFlow flow, IReadOnlyList<Dictionary<string, object?>> history)
         => history.Select((h, i) =>
     {

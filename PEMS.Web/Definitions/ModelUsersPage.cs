@@ -5,11 +5,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the page on which the users see the records of a model, for the link after a publish: the one its list names, its list in the menu or its first one, the
-/// page under its own key, or the page of the menu whose first list reads the model (of several the one named after the model). Null when there is none: a
-/// wrong address is worse than no link.
-/// </summary>
+/// <summary>The page on which the users see the records of a model, for the link after a publish. Null when there is none: a wrong address is worse than no
+/// link.</summary>
 public static partial class ModelUsersPage
 {
     [GeneratedRegex(@"""url""\s*:\s*""/d/([a-z0-9.-]+)|""def:([a-z0-9.-]+)""")]
@@ -33,12 +30,10 @@ public static partial class ModelUsersPage
         return null;
     }
 
-    /// <summary>The source of the first list of a page, written in it or in a table of a model it shows (<c>def:&lt;key&gt;</c>).</summary>
     private static string? FirstList(string payload, Dictionary<string, string?>? tables)
         => Lists().Matches(payload).Select(m => m.Groups[1].Success ? m.Groups[1].Value : tables?.GetValueOrDefault(m.Groups[2].Value))
             .FirstOrDefault(s => s is not null);
 
-    /// <summary>The page the list of the model names, or its main list; null for a model without a list of its own.</summary>
     public static string? OwnList(JsonObject model)
         => model["list"] is not JsonObject lists ? null : Str(lists["page"])
             ?? (Main(model, lists.Where(l => l.Value is JsonObject && !ModelSections.IsTable(l.Value)).Select(l => l.Key)) is { } main ? "/p/" + main : null);

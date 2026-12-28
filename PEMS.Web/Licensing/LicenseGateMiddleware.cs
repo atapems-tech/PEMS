@@ -2,11 +2,9 @@ using PEMS.Licensing.Evaluation;
 
 namespace PEMS.Web.Licensing;
 
-/// <summary>
-/// Verification point V2 (design 7.1): decides from the cached state, with no I/O. When enforcement is off it is not even
-/// added to the pipeline. In Restricted and ActivationRequired states writes are refused and, for browsers, reads are sent
-/// to the licence page; the allowlist surfaces always pass.
-/// </summary>
+/// <summary>Verification point V2 (design 7.1): decides from the cached state, with no I/O. When enforcement is off it is not even added to the pipeline. In
+/// Restricted and ActivationRequired states writes are refused and, for browsers, reads are sent to the licence page; the allowlist surfaces always
+/// pass.</summary>
 public sealed class LicenseGateMiddleware
 {
     private readonly RequestDelegate _next;

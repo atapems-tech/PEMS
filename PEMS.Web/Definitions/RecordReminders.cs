@@ -11,27 +11,12 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// a record type declares the reminders of its rows, so a module made of definitions reminds people of an overdue action,
-// an expiring report or an open finding without a background service of its own:
-//   "reminders": [ { "name": "overdue", "when": "values.dueOn != null and diffDays(today(), values.dueOn) > 0 and values.state != 'DONE'", "to": ["doer",
-//   "followUpOwner"],
-//                    "title": { "fa": "...", "en": "Overdue action" }, "message": { "fa": "...", "en": "{code} was due on {dueOn}." }, "url":
-//                    "/p/x-details?id={entryId}", "where": { "isActive": true } } ]
-// a reminder with "at" is sent once, when the time of that date-time field has come, and "stamp" is the date-time field that keeps when it was sent (only rows
-// without a stamp are read):
-//   { "name": "due", "at": "remind-at", "stamp": "notified-at", "where": { "is-done": false }, "to": ["owner"], "title": {...}, "message": { "fa": "...", "en":
-//   "{letter.subject}" }, "url": "/p/x?id={letter}" }
-// These run every RecordReminders:TimedIntervalMinutes (5; 0 = off). "to" of any reminder may also name a number field that holds a user id, "when" is optional
-// with "at", and a placeholder {lookup.field} reads the row a lookup of the model points to (the reminder is the system's own text to a person the record
-// names, so the reader's rights are not asked).
-// "to" may name a lookup to a user or an employee (every active user of that employee) and a field of the row a lookup points to ("letter.registered-by");
-// "where" is the whole record where (operators, exists, $or); "when" is optional with a where; "daily" is false (only the action reminders.run sends it) or the
-// name of an app setting that turns the daily run of it on. Once a day ("time": "07:30" of the reminder, else RecordReminders:RunAtLocalTime, on unless
-// RecordReminders:Enabled is false) every active row of the type (after the fixed where) is checked with when (ADR-0015, root values, today() = the run day);
-// the people of the user fields in to get an in-app notification (INotificationService), one active per row, reminder and person: the run resolves yesterday's
-// before it adds today's, and a row that no longer matches gets none. {field} in the title, message and url is the row's value (the Persian twin in Persian).
+// A model declares the reminders of its rows, so a module made of definitions reminds people of an overdue action, an expiring report or an open finding
+// without a background service of its own: "reminders". "to" of any reminder may also name a number field that holds a user id, "when" is optional with "at",
+// and a placeholder {lookup.field} reads the row a lookup of the model points to (the reminder is the system's own text to a person the record names, so the
+// reader's rights are not asked).
 
-/// <summary>One reminder of a record type: when it is due (an expression over the row), who gets it (user fields), what it says and where it leads.</summary>
+/// <summary>One reminder of a model: when it is due (an expression over the row), who gets it (user fields), what it says and where it leads.</summary>
 public sealed record RecordReminder(string Name, string When, IReadOnlyList<string> To, TranslatableText Title, TranslatableText Message, string Url,
     JsonObject? Where)
 {
@@ -50,7 +35,6 @@ public sealed record RecordReminder(string Name, string When, IReadOnlyList<stri
     /// <summary>The time of day of its daily run ("time": "07:30"); null = the time of the setting.</summary>
     public TimeSpan? Time { get; init; }
 
-    /// <summary>The named values of its texts (<see cref="MessageValues"/>).</summary>
     public IReadOnlyDictionary<string, string> Show { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 }
 
@@ -61,8 +45,7 @@ public static partial class RecordReminders
     public static readonly IReadOnlyCollection<string> Roots = ["values"];
     private static readonly CatalogInputs Properties = CatalogInputs.Of("reminder");
 
-    /// <summary>The reminders of a valid payload; null when the record type declares none. <paramref name="defaultUrl"/> is where a reminder leads when
-    /// <c>url</c> is left out (a model's detail).</summary>
+    /// <summary>The reminders of a valid payload; null when the model declares none.</summary>
     public static IReadOnlyList<RecordReminder>? Parse(JsonNode? node, string? defaultUrl = null)
     {
         if (node is not JsonArray a) return null;
@@ -88,7 +71,7 @@ public static partial class RecordReminders
 
     private static TranslatableText? Text(JsonNode? n) => n is JsonObject t && Str(t["en"]) is { } en ? Msg(en, Str(t["fa"]) ?? en) : null;
 
-    /// <summary>The definition check of <c>reminders</c>; <paramref name="type"/> is the record type parsed from the same payload.</summary>
+    /// <summary>The definition check of <c>reminders</c>; <paramref name="type"/> is the model parsed from the same payload.</summary>
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
@@ -103,14 +86,14 @@ public static partial class RecordReminders
             if (Str(o["name"]) is not { } name || !RecordSql.IsName(name))
                 errors.InvalidName($"{at}/name", "A reminder name starts with a small letter and has letters and digits only (or is a slug).");
             else if (!names.Add(name)) errors.Duplicate($"{at}/name", $"The reminder '{name}' is declared twice.");
-            // at and stamp come together, two date-time fields of the record type
+            // at and stamp come together, two date-time fields of the model
             if (o["at"] is not null || o["stamp"] is not null)
                 foreach (var k in new[] { "at", "stamp" })
                     if (type.Field(Str(o[k])) is not { Type: "datetime" })
                         errors.UnknownField($"{at}/{k}",
                             "at (the time to remind) and stamp (when it was sent) are date-time fields of the record type and come together.");
-            if (o["daily"] is { } daily && !(daily is JsonValue dv && (dv.TryGetValue<bool>(out _) || Str(dv) is { Length: > 0 and <= 100 } setting
-                    && setting.All(c => char.IsAsciiLetterOrDigit(c) || c is ':' or '_')))) errors.WrongType($"{at}/daily",
+            if (o["daily"] is { } daily && !IsYesNo(daily) && !(Str(daily) is { Length: > 0 and <= 100 } setting
+                    && setting.All(c => char.IsAsciiLetterOrDigit(c) || c is ':' or '_'))) errors.WrongType($"{at}/daily",
                         "daily is true, false or the name of an app setting.");
             if (o["time"] is { } time && (ReminderSchedule.Time(Str(time)) is null || o["at"] is not null))
                 errors.WrongType($"{at}/time", "time is the time of day of a daily reminder, for example \"07:30\".");
@@ -128,14 +111,13 @@ public static partial class RecordReminders
             foreach (var k in new[] { "title", "message" })
                 if (o[k] is null) errors.Required($"{at}/{k}", $"A reminder has a {k} in fa and en.");
                 else DataSourceDefinitionKind.CheckLabel(o[k], $"{at}/{k}", errors);
-            // a model's reminder leads to /m/x/{id} by default
-            if ((o["url"] is not null || !type.IsModel)
+            if (o["url"] is not null   // without one it leads to the record
                 && (Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\')
                 || url.Length > 300))
                 errors.Required($"{at}/url", "url is a local address; {field} is the row's value, for example /p/x-details?id={id}.");
             MessageValues.Validate(o[MessageValues.Property], at, Roots, errors);
             foreach (var k in new[] { "title", "message", "url" })
-                foreach (var n in Placeholders(o[k], type.IsModel).Where(x => k == "url" || (o[MessageValues.Property] as JsonObject)?.ContainsKey(x) != true))
+                foreach (var n in Placeholders(o[k]).Where(x => k == "url" || (o[MessageValues.Property] as JsonObject)?.ContainsKey(x) != true))
                     if (!(n.Split('.') is [var lookup, _] ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModel(l.Target) : type.Readable(n)))
                         errors.UnknownField($"{at}/{k}", $"'{{{n}}}' is not a field of the record type.");
             if (o["where"] is null) continue;
@@ -146,8 +128,6 @@ public static partial class RecordReminders
         }
     }
 
-    /// <summary>Whether <paramref name="name"/> names somebody a reminder can go to: a user or number field, a lookup to a user or an employee, or a field of
-    /// the row a lookup to a model points to.</summary>
     private static bool IsPerson(RecordType type, string name) => name.Split('.') is [var lookup, var there]
         ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModel(l.Target) && RecordSql.IsName(there)
         : type.Field(name) is { } f && (f.Type is "user" or "number" || f.Type == "lookup"
@@ -155,22 +135,18 @@ public static partial class RecordReminders
 
     private const string EmployeeEntity = "Employee";
 
-    /// <summary>The {field} names of a text or of the fa and en of a label; A model's names are slugs ({due-date}).</summary>
-    private static IEnumerable<string> Placeholders(JsonNode? node, bool slugs = false)
+    private static IEnumerable<string> Placeholders(JsonNode? node)
     {
         IEnumerable<string?> texts = node is JsonObject o ? o.Select(p => Str(p.Value)).ToList() : new List<string?> { Str(node) };
         foreach (var text in texts.OfType<string>())
-            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, slugs ? Name
-                : @"\{([a-zA-Z][a-zA-Z0-9]{0,63})\}"))
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, Name))
                 yield return m.Groups[1].Value;
     }
 
-    /// <summary>A {field} of a text: a record field name or a slug .</summary>
     private const string Name = @"\{([a-zA-Z][a-zA-Z0-9]{0,63}(?:-[a-z0-9]+)*(?:\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)?)\}";   // or lookup.field
 
-    /// <summary>The rows <paramref name="reminder"/> is due for and the person of each (a user name, or # and a user id), on <paramref name="now"/>. A row
-    /// whose when cannot be worked out is given to
-    /// <paramref name="broken"/> and the others go on; without it the fault is thrown. Pure.</summary>
+    /// <summary>The rows <paramref name="reminder"/> is due for and the person of each (a user name, or # and a user id), on <paramref name="now"/>.
+    /// Pure.</summary>
     public static IReadOnlyList<(int Id, string User)> Due(RecordReminder reminder, IEnumerable<IReadOnlyDictionary<string, object?>> rows, DateTime now,
         Action<ExpressionException, object?>? broken = null)
     {
@@ -189,7 +165,6 @@ public static partial class RecordReminders
         return result;
     }
 
-    /// <summary>The people a value names: a user name, or a user id (or several) as # and the id.</summary>
     private static IEnumerable<string> People(object? value) => value switch
     {
         string name => [name],
@@ -220,14 +195,14 @@ public static partial class RecordReminders
         return shown;
     }
 
-    /// <summary>{field} in <paramref name="text"/> replaced by the row's value (a date as yyyy-MM-dd; the Persian twin for a Persian reader);
-    /// <paramref name="escape"/> for an address. Pure.</summary>
+    /// <summary>{field} in <paramref name="text"/> replaced by the row's value (a date as yyyy-MM-dd); <paramref name="escape"/> for an address.
+    /// Pure.</summary>
     public static string Fill(string text, IReadOnlyDictionary<string, object?> row, CultureInfo culture, bool escape = false)
         => System.Text.RegularExpressions.Regex.Replace(text, Name, m =>
         {
             var name = m.Groups[1].Value;
             if (!row.ContainsKey(name)) return m.Value;
-            var value = culture.TwoLetterISOLanguageName == "fa" && row.GetValueOrDefault(name + "Fa") is string fa && fa.Trim().Length > 0 ? fa : row[name];
+            var value = culture.TwoLetterISOLanguageName == "fa" && row.GetValueOrDefault(name + "-fa") is string fa && fa.Trim().Length > 0 ? fa : row[name];
             var shown = value is DateTime d ? d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : value is DBNull ? "" : EntityJson.Show(value);
             return escape ? Uri.EscapeDataString(shown) : shown;
         });
@@ -239,7 +214,7 @@ public static partial class RecordReminders
     public static async Task<IReadOnlyList<TimeSpan>> TimesAsync(IServiceProvider services, TimeSpan setting, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        var types = (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct));
+        var types = await registry.ModelsAsync(ct);
         return [.. types.SelectMany(t => t.Reminders ?? []).Select(r => r.Time).OfType<TimeSpan>().Append(setting).Distinct()];
     }
 
@@ -259,13 +234,13 @@ public static partial class RecordReminders
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         var sent = 0;
         // the models [m].[x] that declare reminders too
-        foreach (var type in (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)))
+        foreach (var type in await registry.ModelsAsync(ct))
             foreach (var reminder in (type.Reminders ?? []).Where(r => r.At is not null == timed && wanted(type, r)))
             {
                 try { await foreach (var count in SendAsync(services, type, reminder, now, culture, ct)) sent += count; }
                 catch (Exception ex) when (ex is GridQueryException or System.Data.Common.DbException or ExpressionException)
                 {
-                    // a record type whose table is not set up yet, or a when that does not compile, sends nothing; the start-up check names it
+                    // a model whose table is not set up yet, or a when that does not compile, sends nothing; the start-up check names it
                     ScheduledRuns.Logger(services)?.LogWarning(ex, "The rows of the reminder {Reminder} of {Type} could not be read.", reminder.Name, type.Key);
                 }
             }
@@ -279,14 +254,14 @@ public static partial class RecordReminders
     {
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
-        filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
+        filter.Add(RecordSql.Column(type, "is-active") + " = 1");
         await filter.WhereAsync(services, reminder.Where, null, null, ct);
         if (reminder.At is { } at)
         {
             filter.Add($"{RecordSql.Column(type, at)} <= {filter.Param(now)}");
             filter.Add($"{RecordSql.Column(type, reminder.Stamp!)} IS NULL");
         }
-        var id = RecordSql.Sys(type, "id");
+        var id = RecordSql.Column(type, "id");
         filter.Add($"{id} > {filter.Param(0)}");   // the last parameter: the last id of the batch before
         var names = type.Fields.Select(f => f.Name).Prepend("id").ToList();
         var sql = $"SELECT TOP ({ScheduledRuns.Batch}) {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM "
@@ -302,8 +277,8 @@ public static partial class RecordReminders
         while (rows.Count == ScheduledRuns.Batch);
     }
 
-    /// <summary>The notifications of the due rows of one batch. A row is told to all its people and, with a time of its own, stamped in one transaction, so a
-    /// run that stops sends none of them twice.</summary>
+    /// <summary>A row is told to all its people and, with a time of its own, stamped in one transaction, so a run that stops sends none of them
+    /// twice.</summary>
     private static async Task<int> SendAsync(IServiceProvider services, RecordType type, RecordReminder reminder, List<Dictionary<string, object?>> rows,
         DateTime now, CultureInfo culture, CancellationToken ct)
     {
@@ -329,7 +304,7 @@ public static partial class RecordReminders
                 Fill(reminder.Message.Resolve(culture), row, culture),
                 Fill(reminder.Url, row, culture, escape: true), related, id);
             if (reminder.Stamp is { } stamp && reminder.At is not null)
-                await RecordAudit.UpdateAsync(db, type, $"{RecordSql.Column(type, stamp)} = @p0", $"{RecordSql.Sys(type, "id")} = @p1", [now, id],
+                await RecordAudit.UpdateAsync(db, type, $"{RecordSql.Column(type, stamp)} = @p0", $"{RecordSql.Column(type, "id")} = @p1", [now, id],
                     new Dictionary<string, object?>(StringComparer.Ordinal) { [stamp] = now }, null, ct);
             return told.Count;
         }, _ => true, ct), ct);

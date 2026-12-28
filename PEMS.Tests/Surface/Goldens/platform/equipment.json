@@ -3041,11 +3041,11 @@
         },
         "computed": [
           {
-            "expression": "(isEmpty(row['measurement-value']) or (isEmpty(row['lower-limit']) and isEmpty(row['upper-limit']))) ? 'Unknown' : (((not isEmpty(row['lower-limit'])) and row['measurement-value'] < row['lower-limit']) or ((not isEmpty(row['upper-limit'])) and row['measurement-value'] > row['upper-limit']) ? 'Alert' : 'Normal')",
+            "expression": "if(isEmpty(row['measurement-value']), \"Unknown\", if((isEmpty(row['lower-limit']) and isEmpty(row['upper-limit'])), \"Unknown\", if((row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']), \"Alert\", \"Normal\")))",
             "name": "conditionStatus"
           },
           {
-            "expression": "isEmpty(row['next-inspection-date']) ? 'Unknown' : ((diffDays(today(), row['next-inspection-date']) > 0) ? 'Overdue' : ((diffDays(addDays(today(), settings['assets.settings']['inspection-soon-days'] + 1), row['next-inspection-date']) > 0) ? 'DueSoon' : 'OK'))",
+            "expression": "if(isEmpty(row['next-inspection-date']), \"Unknown\", if((diffDays(today(), row['next-inspection-date']) > 0), \"Overdue\", if((diffDays(addDays(today(), settings['assets.settings']['inspection-soon-days'] + 1), row['next-inspection-date']) > 0), \"DueSoon\", \"OK\")))",
             "name": "dueStatus"
           }
         ],
@@ -3840,7 +3840,7 @@
             "name": "subLabel"
           },
           {
-            "expression": "row['risk-level'] == 'high' ? 'Urgent' : null",
+            "expression": "if(row['risk-level'] == 'high', 'Urgent', null)",
             "name": "priority"
           },
           {
@@ -4943,7 +4943,7 @@
             "name": "subLabel"
           },
           {
-            "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now() ? 'Urgent' : null",
+            "expression": "if((row.status == 'Open' or row.status == 'Reopened') and not isEmpty(row['required-response-date']) and row['required-response-date'] < now(), 'Urgent', null)",
             "name": "priority"
           },
           {
@@ -4990,7 +4990,7 @@
         },
         "computed": [
           {
-            "expression": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row.submissionCount == 0 && row['planned-first-issue-date'] < now()",
+            "expression": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row.submissionCount == 0 and row['planned-first-issue-date'] < now()",
             "name": "isOverdue"
           }
         ],

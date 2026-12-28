@@ -23,14 +23,7 @@
       { "slug": "work-order", "type": "lookup", "target": "work.work-order" },
       { "slug": "from-status", "choices": "work.work-order.status" },
       { "slug": "to-status", "choices": "work.work-order.status" },
-      {
-        "slug": "changed-by",
-        "type": "lookup",
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
-        "default": "$employee"
-      },
+      { "slug": "changed-by", "use": "work.changed-by" },
       { "slug": "changed-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" }, "default": "$now" },
       { "slug": "reason" }
     ],

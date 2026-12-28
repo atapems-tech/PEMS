@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCRUM-1429: writes the containers short, and proves that nothing changed (readable.py --compare).
+"""Writes the containers short, and proves that nothing changed (readable.py --compare).
 
     python tools/unify/shorten.py assets production core     # the containers of these modules: `contents` of the module, or the first part of the key
     python tools/unify/shorten.py --check                    # answers 1 when a container of a module that was shortened could be shorter or stands in another
@@ -7,7 +7,7 @@
 
 A page, form, source or action of a member section is written as an entry of `list`, `form`, `reads` and `actions` is; a form line names the field of the
 model it fills, a step the fields it
-writes. SCRUM-1443: a label is written only where it differs from the one the model or the standard texts give. Each is kept only when it gives back the same
+writes. a label is written only where it differs from the one the model or the standard texts give. Each is kept only when it gives back the same
 document. Standard library only.
 """
 from __future__ import annotations
@@ -24,6 +24,7 @@ import filtered_parts
 import form_steps
 import grant_shapes
 import model_sections as ms
+import name_lists
 import part_shapes
 import readable as rd
 import shared_pieces
@@ -305,7 +306,7 @@ def shorten(doc: dict, used: dict) -> dict:
 def same_documents(doc: dict, new: dict) -> bool:
     """True when both ways to write a container give the same documents."""
     before, after = (sorted(ms.norm(rd_member(d)) for d in cv.unpack(x)) for x in (doc, new))
-    return before == after and ms.same(ar.expand(doc), ar.expand(new))
+    return before == after and ms.same(*(ar.expand(cv.written_out(x)) for x in (doc, new)))
 
 
 def rd_member(d: dict) -> dict:
@@ -338,7 +339,7 @@ def without_provider(doc: dict) -> dict:
 def shapes(doc: dict) -> dict:
     """The container with its steps, forms, parts, sources, grants and derived parts in their short shapes."""
     parts = part_shapes.short(filtered_parts.short(step_shapes.short(doc)))
-    return derived_words.short(grant_shapes.short(without_provider(form_steps.short(parts))))
+    return name_lists.short(derived_words.short(grant_shapes.short(without_provider(form_steps.short(parts)))))
 
 
 def shape_files(short, what: str, about: str) -> int:
@@ -377,9 +378,10 @@ def main() -> int:
     chosen, before, after, wrong = done if a.check else set(a.modules), 0, 0, []
     for path in sorted(p for p, m in of.items() if m in chosen and p in docs):
         text = (base / path).read_text(encoding="utf-8-sig")
-        if shared_pieces.uses_pieces(json.loads(text)["payload"]):
+        stands = json.loads(text)
+        if shared_pieces.uses_pieces(stands["payload"]):
             continue   # written from the whole container it would lose the names of its pieces
-        new = rd.written(shapes(shorten(docs[path], used))) + "\n"
+        new = rd.written(shapes(shorten(shared_pieces.without_given(stands, docs[path]), used))) + "\n"
         if len(new) >= len(text):   # another order of the same members is not shorter
             new = text
         before, after = before + text.count("\n"), after + new.count("\n")

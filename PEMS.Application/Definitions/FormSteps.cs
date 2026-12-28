@@ -3,33 +3,34 @@ using Lines = PEMS.Application.Definitions.ModelFieldLines;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// A form that takes a step of the flow of its model says so in <c>step</c>, and its save writes no transition:
-/// <list type="bullet">
-/// <item><c>"step": "reject"</c>: the save takes this step on the posted record (<c>field:id</c>); a list names the steps of which the first that is offered is
-/// taken;</item>
-/// <item>the field of the form called <c>comment</c> is the reason of the step;</item>
-/// <item>an object says it in <c>take</c>, with what differs: <c>id</c> and <c>comment</c> name other fields of the form, anything else (<c>deny</c>,
-/// <c>when</c>) belongs to the step.</item>
-/// </list>
-/// Steps written in the save run before it. An action without a handler takes a step the same way, after its own steps; it has no fields, so the reason is
-/// named in <c>comment</c>. tools/unify/form_steps.py holds the same rules.
-/// </summary>
+/// <summary>A form that takes a step of the flow of its model says so in <c>step</c>, and its save writes no transition. An action without a handler takes a
+/// step the same way, after its own steps; it has no fields, so the reason is named in <c>comment</c>. tools/unify/form_steps.py holds the same
+/// rules.</summary>
 public static class FormSteps
 {
     public const string Step = "step";
-    private const string Take = "take", Comment = "comment", Id = "id", Save = "save", Steps = "steps", Values = "values", Transition = "transition";
+    private const string Take = "take", Comment = "comment", Id = "id", Save = "save", Steps = "steps", Values = "values", Transition = "transition",
+        Button = "submitLabel";
+
+    private static readonly CatalogInputs After = CatalogInputs.Of("action.after");
 
     /// <summary>The form with the step in its save; the form itself when it names none.</summary>
     public static JsonObject Whole(JsonObject form, string? model)
     {
-        if (form[Step] is not { } written) return form;
-        var whole = Lines.Over([], form.Where(p => p.Key != Step));
-        var save = whole[Save] as JsonObject ?? [];
+        if (form[Step] is not { } written)
+            return form.FirstOrDefault(p => After.Contains(p.Key)).Key is not { } alone ? form
+                : throw new FormatException($"{alone} stands beside step, or in save.");
+        var whole = Lines.Over([], form.Where(p => p.Key != Step && !After.Contains(p.Key)));
+        var save = Lines.Over(Lines.Over([], form.Where(p => After.Contains(p.Key))), whole[Save] as JsonObject ?? []);
+        if (!save.ContainsKey(Steps) && !whole.ContainsKey(Button) && whole["title"] is { } title) whole[Button] = title.DeepClone();
         Append(save, Move(written, FieldNames(form), model));
-        if (save.Parent is null) whole[Save] = save;
+        whole[Save] = save;
         return whole;
     }
+
+    /// <summary>The field of the form that names the record its step works on; null when it takes no step, or on a record it finds itself.</summary>
+    public static string? RecordOf(JsonObject form)
+        => form[Step] is { } written && (written as JsonObject)?[Values]?[Id] is null ? Word((written as JsonObject)?[Id]) ?? Id : null;
 
     /// <summary>The action with the step it names after its steps; the action itself when it names none.</summary>
     public static JsonObject WholeAction(JsonObject action, string? model)

@@ -15,7 +15,6 @@ public sealed class DefinitionKindHarnessTests
     private static readonly Dictionary<string, Type> KindsWithTestSamples = new(StringComparer.Ordinal)
     {
         ["menu"] = typeof(MenuDefinitionsTests),
-        ["record-type"] = typeof(RecordTypeTests),
         ["permission-set"] = typeof(PermissionSetTests),
         ["workflow"] = typeof(WorkflowDefinitionKindTests),
         ["model"] = typeof(ModelSchemaTests),    // SCRUM-1252; the admin module ships models too
@@ -42,7 +41,6 @@ public sealed class DefinitionKindHarnessTests
         nameof(ComponentDefinitionKind) => "component",
         "MenuDefinitionKind" => "menu",
         nameof(ReferenceDataKind) => "reference-data",
-        nameof(RecordTypeKind) => "record-type",
         nameof(PermissionSetKind) => "permission-set",
         nameof(WorkflowDefinitionKind) => "workflow",
         nameof(ModuleDefinitionKind) => "module",   // SCRUM-1030; shipped in module/core (SCRUM-1037)

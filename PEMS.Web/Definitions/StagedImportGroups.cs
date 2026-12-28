@@ -4,10 +4,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// repeated column blocks of a staged import. A wide workbook repeats one block of columns for each revision, round or
-// period (REV 0, REV 1, ...); the profile's `groups` names the block (where it starts), the columns inside it (by header words) and the record type the blocks
-// become. Pure: no database, no record type, no module name. The reader (StagedImportReader) calls Blocks and Extract per sheet and per row; the classifier
-// converts the values by the group's record type; the commit (StagedImportGroupWrites) writes them as child rows of the row they came from.
+// Repeated column blocks of a staged import.
 
 /// <summary>The profile's <c>groups</c>: the blocks of repeated columns of a sheet and the child rows they become.</summary>
 public static class StagedImportGroups
@@ -99,7 +96,7 @@ public static class StagedImportGroups
             if (hit) starts.Add(c);
         }
         starts = starts.Skip(spec.Skip).ToList();
-        // bounds midpoint: the column that names a block (its revision) sits anywhere in it; the block runs to the middle between two such columns, the first
+        // Bounds midpoint: the column that names a block (its revision) sits anywhere in it; the block runs to the middle between two such columns, the first
         // from column 1, the last to the end
         if (spec.Bounds == "midpoint")
             return starts.Select((s, i) => new Block(i == 0 ? 1 : (starts[i - 1] + s) / 2 + 1, i + 1 < starts.Count ? (s + starts[i + 1]) / 2 : lastCol, s))
@@ -107,13 +104,8 @@ public static class StagedImportGroups
         return starts.Select((s, i) => new Block(s, i + 1 < starts.Count ? starts[i + 1] - 1 : lastCol, s)).ToList();
     }
 
-    /// <summary>
-    /// The child rows of one data row: for each block, each filled cell goes to the first field (in the profile's order) that is still empty and whose header
-    /// rule it meets, so a header that two rules fit feeds the first one that is free. A block with none of <see cref="Spec.EmptyWhen"/> filled is no row; the
-    /// field <see cref="Spec.IndexField"/> takes the block's position when empty; <see cref="Spec.Fallback"/> fills an empty field from another; blocks with
-    /// the same <see cref="Spec.UniqueField"/> merge into the one with most <see cref="Spec.Prefer"/> fields.
-    /// <paramref name="text"/> is the cell text of a column, <paramref name="date"/> its date as ISO text, or null when it is not a date.
-    /// </summary>
+    /// <summary>The child rows of one data row: for each block, each filled cell goes to the first field (in the profile's order) that is still empty and whose
+    /// header rule it meets, so a header that two rules fit feeds the first one that is free.</summary>
     public static IReadOnlyList<IReadOnlyDictionary<string, string>> Extract(Spec spec, IReadOnlyList<Block> blocks, IReadOnlyList<string> headers,
         Func<int, string> text, Func<int, string?> date)
     {

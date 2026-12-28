@@ -13,11 +13,7 @@
       "module": "productivity",
       "slug": "readiness",
       "titleField": "code",
-      "legacy": {
-        "recordType": "productivity-readiness",
-        "columns": { "programId": "program", "assessDate": "assess-date", "affectedUnits": "affected-units", "mainGap": "main-gap" },
-        "views": [{ "key": "productivity-readiness", "columns": { "programIdName": "program" } }]
-      }
+      "legacy": { "recordType": "productivity-readiness", "views": [{ "key": "productivity-readiness", "columns": { "programIdName": "program" } }] }
     },
     "menu": { "in": "productivity", "order": 13, "key": "productivity-readiness", "title": { "en": "Readiness assessments", "fa": "ارزیابی‌های آمادگی" } },
     "fields": [
@@ -127,7 +123,6 @@
     "sources": {
       "productivity.readiness.by-gap": {
         "title": { "en": "Readiness assessments by main ADKAR gap", "fa": "ارزیابی‌های آمادگی به تفکیک شکاف اصلی ADKAR" },
-        "description": { "en": "Readiness assessments by main ADKAR gap (dashboard).", "fa": "ارزیابی‌های آمادگی به تفکیک شکاف اصلی ADKAR (داشبورد)." },
         "permission": "productivity.readiness.read",
         "groupBy": "main-gap",
         "measures": [{ "name": "assessments", "fn": "count" }],

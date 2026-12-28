@@ -3,10 +3,8 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>
-/// پیکربندی RCM کلاس‌محور: الگوی استراتژی (کلاس/حالت خرابی/نسخه) + تخصیص به تگ + تاریخچه.
-/// همه‌ی FK ها Restrict (قرارداد کل کدبیس) و رکوردهای تاریخچه هرگز حذف نمی‌شوند.
-/// </summary>
+/// <summary>پیکربندی RCM کلاس‌محور: الگوی استراتژی (کلاس/حالت خرابی/نسخه) + تخصیص به تگ + تاریخچه. همه‌ی FK ها Restrict (قرارداد کل کدبیس) و رکوردهای تاریخچه
+/// هرگز حذف نمی‌شوند.</summary>
 public sealed class MaintenanceStrategyRcmConfiguration() : Mapping<MaintenanceStrategy>(builder =>
 {
     builder.Property(x => x.Status).HasMaxLength(20).HasDefaultValue("Draft");

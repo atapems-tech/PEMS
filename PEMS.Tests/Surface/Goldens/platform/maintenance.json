@@ -19,26 +19,7 @@
           "name",
           "discipline"
         ],
-        "unique": [
-          {
-            "fields": [
-              "name"
-            ],
-            "message": {
-              "en": "A maintenance group with this name already exists.",
-              "fa": "گروه تعمیراتی با همین نام از قبل وجود دارد."
-            }
-          },
-          {
-            "fields": [
-              "code"
-            ],
-            "message": {
-              "en": "A maintenance group with this code already exists.",
-              "fa": "گروه تعمیراتی با همین کد از قبل وجود دارد."
-            }
-          }
-        ]
+        "rules": "form"
       },
       "redirect": "/p/maintenance-groups",
       "success": {
@@ -63,26 +44,7 @@
           "name",
           "discipline"
         ],
-        "unique": [
-          {
-            "fields": [
-              "name"
-            ],
-            "message": {
-              "en": "A maintenance group with this name already exists.",
-              "fa": "گروه تعمیراتی با همین نام از قبل وجود دارد."
-            }
-          },
-          {
-            "fields": [
-              "code"
-            ],
-            "message": {
-              "en": "A maintenance group with this code already exists.",
-              "fa": "گروه تعمیراتی با همین کد از قبل وجود دارد."
-            }
-          }
-        ]
+        "rules": "form"
       },
       "redirect": "/p/maintenance-groups",
       "success": {
@@ -328,21 +290,7 @@
               "required": [
                 "title"
               ],
-              "unique": [
-                {
-                  "fields": [
-                    "equipment",
-                    "title"
-                  ],
-                  "message": {
-                    "en": "A plan with this title already exists for this equipment.",
-                    "fa": "برنامه‌ای با این عنوان برای این تجهیز از قبل وجود دارد."
-                  },
-                  "where": {
-                    "is-active": true
-                  }
-                }
-              ]
+              "rules": "form"
             },
             "values": {
               "assignment": "step:a.id",
@@ -12549,6 +12497,18 @@
             "roles": []
           }
         ],
+        "unique": [
+          {
+            "fields": [
+              "condition"
+            ],
+            "message": {
+              "en": "A mapping for this condition already exists.",
+              "fa": "نگاشتی برای این وضعیت از قبل وجود دارد."
+            },
+            "whenChanged": true
+          }
+        ],
         "write": {
           "delete": "maintenance.condition-priority.delete"
         }
@@ -12961,7 +12921,6 @@
             "default": false
           },
           "organization": {},
-          "published-date": {},
           "standard-number": {},
           "status": {
             "choices": [
@@ -13589,6 +13548,28 @@
             "set": "content",
             "show": {},
             "when": "counts.same > 0"
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "family-id"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "A draft or in-review version of this strategy already exists.",
+              "fa": "نسخه‌ی پیش‌نویس یا در حال بازبینی این استراتژی از قبل وجود دارد."
+            },
+            "whenChanged": true,
+            "where": {
+              "is-active": true,
+              "status": {
+                "in": [
+                  "Draft",
+                  "InReview"
+                ]
+              }
+            }
           }
         ],
         "write": {

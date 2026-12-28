@@ -776,7 +776,7 @@
             "parameters": {
               "values": {
                 "consequenceCategory": "if(isEmpty(values.consequenceCategory), '', trim(values.consequenceCategory))",
-                "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), pick(values.frequency, 'Daily', (text(settings['maintenance.settings']['daily-days'])), 'Weekly', (text(settings['maintenance.settings']['weekly-days'])), 'Monthly', (text(settings['maintenance.settings']['monthly-days'])), 'Quarterly', (text(settings['maintenance.settings']['quarterly-days'])), 'SemiAnnual', (text(settings['maintenance.settings']['semi-annual-days'])), 'Yearly', (text(settings['maintenance.settings']['yearly-days'])), ''), values.defaultIntervalDays)",
+                "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), (pick(values.frequency, 'Daily', (text(settings['maintenance.settings']['daily-days'])), 'Weekly', (text(settings['maintenance.settings']['weekly-days'])), 'Monthly', (text(settings['maintenance.settings']['monthly-days'])), 'Quarterly', (text(settings['maintenance.settings']['quarterly-days'])), 'SemiAnnual', (text(settings['maintenance.settings']['semi-annual-days'])), 'Yearly', (text(settings['maintenance.settings']['yearly-days'])), '')), values.defaultIntervalDays)",
                 "description": "if(isEmpty(values.description), '', trim(values.description))",
                 "isHiddenFailure": "if(lower(coalesce(values.isHiddenFailure, '')) in ['true', 'on', '1'] or values.consequenceCategory == 'Hidden', 'true', 'false')",
                 "justification": "if(isEmpty(values.justification), '', trim(values.justification))",
@@ -2220,7 +2220,7 @@
               ],
               "values": {
                 "consequenceCategory": "if(isEmpty(values.consequenceCategory), '', trim(values.consequenceCategory))",
-                "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), pick(values.frequency, 'Daily', (text(settings['maintenance.settings']['daily-days'])), 'Weekly', (text(settings['maintenance.settings']['weekly-days'])), 'Monthly', (text(settings['maintenance.settings']['monthly-days'])), 'Quarterly', (text(settings['maintenance.settings']['quarterly-days'])), 'SemiAnnual', (text(settings['maintenance.settings']['semi-annual-days'])), 'Yearly', (text(settings['maintenance.settings']['yearly-days'])), ''), values.defaultIntervalDays)",
+                "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), (pick(values.frequency, 'Daily', (text(settings['maintenance.settings']['daily-days'])), 'Weekly', (text(settings['maintenance.settings']['weekly-days'])), 'Monthly', (text(settings['maintenance.settings']['monthly-days'])), 'Quarterly', (text(settings['maintenance.settings']['quarterly-days'])), 'SemiAnnual', (text(settings['maintenance.settings']['semi-annual-days'])), 'Yearly', (text(settings['maintenance.settings']['yearly-days'])), '')), values.defaultIntervalDays)",
                 "description": "if(isEmpty(values.description), '', trim(values.description))",
                 "equipmentClassId": "if(isEmpty(values.equipmentClassId), values.heldclass, values.equipmentClassId)",
                 "isHiddenFailure": "if(lower(coalesce(values.isHiddenFailure, '')) in ['true', 'on', '1'] or values.consequenceCategory == 'Hidden', 'true', 'false')",
@@ -2488,27 +2488,7 @@
                 "versionNumber": "version-number"
               },
               "recordType": "maintenance.strategy",
-              "rules": "content",
-              "unique": [
-                {
-                  "fields": [
-                    "family-id"
-                  ],
-                  "message": {
-                    "en": "A draft or in-review version of this strategy already exists.",
-                    "fa": "نسخه‌ی پیش‌نویس یا در حال بازبینی این استراتژی از قبل وجود دارد."
-                  },
-                  "where": {
-                    "is-active": true,
-                    "status": {
-                      "in": [
-                        "Draft",
-                        "InReview"
-                      ]
-                    }
-                  }
-                }
-              ]
+              "rules": "content"
             },
             "values": {
               "consequenceCategory": "step:c.consequenceCategory",

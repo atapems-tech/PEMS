@@ -2,12 +2,8 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// what the fields of a model already say about a line of its sections (<see cref="ModelSections"/>): a column of a list, a field of a detail page or of a
-/// form, a button, a column of an export. A line is the name alone, or an object with what differs from the default of that name; a property written as null
-/// takes the default away. A name that is no field of the model has the standard text of its name (<see cref="StandardTexts"/>). tools/unify/model_sections.py
-/// holds the same rules.
-/// </summary>
+/// <summary>What the fields of a model already say about a line of its sections (<see cref="ModelSections"/>): a column of a list, a field of a detail page or
+/// of a form, a button, a column of an export.</summary>
 public sealed class ModelFieldLines
 {
     public const string DetailsSuffix = PageDetails.Suffix;
@@ -33,38 +29,31 @@ public sealed class ModelFieldLines
     /// <summary>The input a form gives a field of this type.</summary>
     public static string InputType(string? type) => InputOf.GetValueOrDefault(type ?? "", "text");
 
-    /// <summary>What a list asks before it switches a row on or off.</summary>
-    public static JsonObject ToggleQuestion() => Text("وضعیت تغییر کند؟", "Change the status?");
-
-    /// <summary>The words of the way back from a record.</summary>
-    public static JsonObject BackToList() => Text("بازگشت به فهرست", "Back to the list");
-
-    /// <summary>The columns every table has that a page may show, by the name of a record type and of a model.</summary>
+    /// <summary>The columns every table has that a page may show, by the name of a model.</summary>
     public static readonly IReadOnlyDictionary<string, (string Fa, string En, string Type)> SystemColumns =
         new Dictionary<string, (string, string, string)>(StringComparer.Ordinal)
     {
-        ["isActive"] = ("فعال", "Active", "bool"), ["is-active"] = ("فعال", "Active", "bool"),
-        ["createdAt"] = ("تاریخ ثبت", "Created on", "datetime"), ["created-at"] = ("تاریخ ثبت", "Created on", "datetime"),
-        ["updatedAt"] = ("تاریخ ویرایش", "Updated on", "datetime"), ["updated-at"] = ("تاریخ ویرایش", "Updated on", "datetime"),
+        ["isActive"] = OfTable("isActive", "bool"), ["is-active"] = OfTable("isActive", "bool"),
+        ["createdAt"] = OfTable("createdAt", "datetime"), ["created-at"] = OfTable("createdAt", "datetime"),
+        ["updatedAt"] = OfTable("updatedAt", "datetime"), ["updated-at"] = OfTable("updatedAt", "datetime"),
     };
 
+    private static (string Fa, string En, string Type) OfTable(string name, string type)
+        => Shipped("page." + name) is var text ? (Str(text["fa"])!, Str(text["en"])!, type) : default;
+
     private readonly Dictionary<string, JsonObject> _fields = new(StringComparer.Ordinal);
-    private readonly bool _slugs;
     private readonly string _record;
 
     public ModelFieldLines(JsonObject payload)
     {
         var head = payload[DefinitionSections.Model] as JsonObject;
-        var origin = head?["origin"] as JsonObject;
-        _slugs = Word(origin?["kind"]) != "record-type";
-        _record = !_slugs && Word(origin?["key"]) is { } old ? old : Word(head?["module"]) is { } module && Word(head?["slug"]) is { } slug
+        _record = Word(head?["module"]) is { } module && Word(head?["slug"]) is { } slug
             ? module + "." + slug : "";
         foreach (var field in (payload["fields"] as JsonArray ?? []).OfType<JsonObject>())
             if ((Word(field["slug"]) ?? Word(field["name"])) is { } name) _fields[name] = field;
     }
 
     public static JsonObject Text(string fa, string en) => new() { ["fa"] = fa, ["en"] = en };
-
 
     /// <summary>What is written wins over the default, property by property; null takes a default away.</summary>
     public static JsonObject Over(JsonObject defaults, IEnumerable<KeyValuePair<string, JsonNode?>> written)
@@ -88,8 +77,6 @@ public sealed class ModelFieldLines
 
     private static readonly HashSet<string> Choosing = new(["select", "radio", "multiSelect"], StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>A line that says where its choices come from, or that offers none (a number, a file), leaves out the list its field of the model gives; a
-    /// multiSelect that searches keeps it, for the names of what is chosen.</summary>
     private static JsonObject OwnChoices(JsonObject line, JsonObject written)
     {
         var kind = Word(line["kind"]) ?? "";
@@ -99,18 +86,15 @@ public sealed class ModelFieldLines
         return line;
     }
 
-    /// <summary>
-    /// a line of a form: a name, an object with what differs from its default, or an object that says in <c>field</c> which field of the model it fills under a
-    /// name of its own (<see cref="Filled"/>). With <paramref name="requiredText"/> (<c>requiredText</c> of the form) a required field without messages of its
-    /// own says it, with its label in place of <c>{label}</c>.
-    /// </summary>
+    /// <summary>A line of a form: a name, an object with what differs from its default, or an object that says in <c>field</c> which field of the model it
+    /// fills under a name of its own (<see cref="Filled"/>).</summary>
     public JsonObject FormLine(JsonNode? written, JsonObject? requiredText)
     {
-        if (Word(written) == Record && !_fields.ContainsKey(Record)) return RecordLine();
+        if (Word(written) == Record && !_fields.ContainsKey(Record)) return RecordLine(Record);
         var line = written is JsonObject o && Word(o[Fills]) is { } slug
             ? OwnChoices(Over(FormField(slug), o.Where(p => p.Key != Fills).Prepend(KeyValuePair.Create("name", (JsonNode?)Filled(slug)))), o)
             : Line(written, FormField, "name");
-        if (requiredText is not null && IsTrue(line["required"]) && line["messages"] is null && line["label"] is JsonObject label)
+        if (requiredText is not null && On(line["required"]) && line["messages"] is null && line["label"] is JsonObject label)
             line["messages"] = new JsonObject
             {
                 ["required"] = new JsonObject(requiredText.Select(t => KeyValuePair.Create(t.Key,
@@ -121,8 +105,8 @@ public sealed class ModelFieldLines
     }
 
     /// <summary>The line <c>id</c> alone: the record the form works on. It comes with the address of the form, so nobody sees it or fills it in.</summary>
-    private static JsonObject RecordLine()
-        => new() { ["name"] = Record, ["label"] = new JsonObject { ["en"] = "Record", ["fa"] = "رکورد" }, ["kind"] = "number", ["required"] = true,
+    public static JsonObject RecordLine(string name)
+        => new() { ["name"] = name, ["label"] = Shipped("page.record"), ["kind"] = "number", ["required"] = true,
         ["hidden"] = true };
 
     /// <summary>The name of the form field that fills a field of the model: <c>issueDate</c> of <c>issue-date</c>; a lookup is filled by an id
@@ -130,6 +114,66 @@ public sealed class ModelFieldLines
     public string Filled(string slug)
         => string.Concat(slug.Split('-').Select((word, at) => at == 0 ? word : Capital(word)))
             + (Word(_fields.GetValueOrDefault(slug)?["type"]) == "lookup" ? "Id" : "");
+
+    private string SlugOf(string name, string? record)
+    {
+        var own = record == _record;
+        if (!name.Any(char.IsUpper) || record?.Contains('.', StringComparison.Ordinal) != true) return name;
+        var slug = string.Concat(name.Select(c => char.IsUpper(c) ? "-" + char.ToLowerInvariant(c) : c.ToString()));
+        return own && !_fields.ContainsKey(slug) && slug.EndsWith("-id", StringComparison.Ordinal)
+            && Word(_fields.GetValueOrDefault(slug[..^3])?["type"]) == "lookup" ? slug[..^3] : slug;
+    }
+
+    public void WriteMap(JsonObject? write)
+    {
+        if (write?["map"] is JsonArray names && NameList(names, n => SlugOf(n, Word(write["recordType"]) ?? _record)) is { } map) write["map"] = map;
+    }
+
+    /// <summary>The same for every write of an entry as it is stored, for the designer that adds a field to it or takes one away.</summary>
+    public void WriteMaps(JsonNode? entry)
+    {
+        WriteMap(entry as JsonObject);
+        foreach (var part in entry is JsonObject parts ? parts.Select(p => p.Value) : entry as JsonArray ?? []) WriteMaps(part);
+    }
+
+    /// <summary>Writes out what a source reads: a name in camel case in <c>fields</c> reads its field under that name (<c>as</c>), and <c>as</c> itself and the
+    /// <c>columns</c> of a join or a union may be a list of names.</summary>
+    public void WriteNames(JsonObject asked, string? provider)
+    {
+        if (asked["as"] is JsonArray names && NameList(names, n => SlugOf(n, Word(asked["recordType"]))) is { } seconds) asked["as"] = seconds;
+        if (provider == "record" && asked["fields"] is JsonArray fields)
+        {
+            var read = new JsonArray();
+            var places = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var line in fields.Select(f => f?.DeepClone()))
+            {
+                if ((Word(line) ?? Word((line as JsonObject)?["name"])) is not { } name) { read.Add(line); continue; }
+                var slug = SlugOf(name, Word(asked["recordType"]));
+                if (slug != name && (asked["as"] ??= new JsonObject()) is JsonObject second) second[name] ??= slug;
+                JsonNode field = line is JsonObject said ? Over([], said.Append(KeyValuePair.Create("name", (JsonNode?)slug))) : slug;
+                if (places.TryAdd(slug, read.Count)) read.Add(field);
+                else if (field is not JsonObject) read[places[slug]] = field;   // read twice: a plain name wins over one that says it is hidden
+            }
+            asked["fields"] = read;
+        }
+        foreach (var stage in (asked["stages"] as JsonArray ?? []).OfType<JsonObject>())
+            if ((stage["join"] ?? stage["union"]) is JsonObject other && other["columns"] is JsonArray taken && NameList(taken, n => n) is { } columns)
+                other["columns"] = columns;
+    }
+
+    // A list in place of an object of names: each name with what it stands for, and an object among them for those that say something else; null when it is no
+    // such list
+    private static JsonObject? NameList(JsonArray written, Func<string, string> standsFor)
+    {
+        var all = new JsonObject();
+        foreach (var item in written)
+        {
+            if (item is JsonObject others) foreach (var (name, value) in others) all[name] = value?.DeepClone();
+            else if (Word(item) is { } alone) all[alone] = standsFor(alone);
+            else return null;
+        }
+        return all;
+    }
 
     internal static string Capital(string word) => word.Length == 0 ? word : char.ToUpperInvariant(word[0]) + word[1..];
 
@@ -139,7 +183,7 @@ public sealed class ModelFieldLines
         var asked = new JsonObject();
         if (_record.Length == 0 || provider != "record" && provider?.StartsWith("record-", StringComparison.Ordinal) != true) return asked;
         asked["recordType"] = _record;
-        if (provider == "record") asked["fields"] = new JsonArray(_fields.Keys.Append(_slugs ? "is-active" : "isActive").Select(n => (JsonNode?)n).ToArray());
+        if (provider == "record") asked["fields"] = new JsonArray(_fields.Keys.Append("is-active").Select(n => (JsonNode?)n).ToArray());
         return asked;
     }
 
@@ -169,18 +213,16 @@ public sealed class ModelFieldLines
         var second = names.GetValueOrDefault(name);
         var slug = second is null || _fields.ContainsKey(name) ? name : second;
         if (_fields.GetValueOrDefault(slug) is { } field)
-            return (TitleOf(slug, field), ShownType(Word(field["type"])), IsTrue(field["multiline"]));
+            return (TitleOf(slug, field), ShownType(Word(field["type"])), On(field["multiline"]));
         return SystemColumns.TryGetValue(second ?? name, out var s) ? (Text(s.Fa, s.En), s.Type, false) : default;
     }
 
     /// <summary>The title of a field: its own, else the standard text of its name.</summary>
     public static JsonNode? TitleOf(string slug, JsonObject field) => field.ContainsKey("title") ? field["title"]?.DeepClone() : StandardTexts.Of(slug);
 
-    /// <summary>
-    /// a column of a table that stands among other parts of a page. Written as a name, or as an object that names it in <c>field</c>, it takes the title and
-    /// the type of the field when the rows are the model's (<paramref name="names"/>, <see cref="NamesOfOwn"/>), else the standard text of the name; an object
-    /// with its <c>key</c> is a column as it is. One with <c>actions</c> and no <c>key</c> is the column of the buttons of a row.
-    /// </summary>
+    /// <summary>A column of a table that stands among other parts of a page. Written as a name, or as an object that names it in <c>field</c>, it takes the
+    /// title and the type of the field when the rows are the model's (<paramref name="names"/>, <see cref="NamesOfOwn"/>), else the standard text of the
+    /// name.</summary>
     public JsonNode? PartColumn(JsonNode? written, IReadOnlyDictionary<string, string>? names)
     {
         var line = written as JsonObject;
@@ -200,7 +242,6 @@ public sealed class ModelFieldLines
     public JsonObject Labelled(string? name, IReadOnlyDictionary<string, string> names)
         => new() { ["key"] = name, ["label"] = Shown(name, names).Title ?? StandardTexts.Of(name) };
 
-    /// <summary>A filter of a page, with the standard text of its name.</summary>
     public static JsonObject Filter(string? name) => new() { ["name"] = name, ["label"] = StandardTexts.Of(name) };
 
     /// <summary>A column of a list; the grid heads a system column itself.</summary>
@@ -226,14 +267,14 @@ public sealed class ModelFieldLines
             return new() { ["name"] = name, ["label"] = StandardTexts.Of(name), ["kind"] = "text" };
         var type = Word(f["type"]) ?? "text";
         var listed = f["choices"] is JsonArray { Count: > 0 } or JsonValue;   // a field with choices offers them (m.x.f.options)
-        var wide = type == "text" && !listed && IsTrue(f["multiline"]);
+        var wide = type == "text" && !listed && On(f["multiline"]);
         var choices = listed ? $"{_record}.{name}" : type switch { "lookup" => Word(f["target"]), "choice" => Word(f["list"]), _ => null };
         if (ModelTargets.IsPlatform(choices)) choices = null;
         return new()
         {
             ["name"] = name, ["label"] = TitleOf(name, f), ["kind"] = listed ? "select" : wide ? "textarea" : InputType(type), ["span"] = wide ? 2 : null,
             ["optionsFrom"] = choices is null ? null
-                : choices + (choices.Contains('.', StringComparison.Ordinal) ? ".options" : "-options"), ["required"] = IsTrue(f["required"]) ? true : null,
+                : choices + (choices.Contains('.', StringComparison.Ordinal) ? ".options" : "-options"), ["required"] = On(f["required"]) ? true : null,
             ["maxLength"] = f["maxLength"]?.DeepClone(), ["min"] = f["min"]?.DeepClone(), ["max"] = f["max"]?.DeepClone(),
         };
     }
@@ -243,10 +284,9 @@ public sealed class ModelFieldLines
     {
         "open" => new() { ["key"] = name, ["url"] = $"/p/{list}{DetailsSuffix}?id={{id}}", ["method"] = "get" },
         "edit" => new() { ["key"] = name, ["url"] = $"/f/{list}/{{id}}", ["method"] = "get" },
-        "toggle" => new() { ["key"] = name, ["url"] = $"/a/{list}-toggle", ["method"] = "post", ["confirm"] = ToggleQuestion() },
+        "toggle" => new() { ["key"] = name, ["url"] = $"/a/{list}-toggle", ["method"] = "post", ["confirm"] = Shipped("page.toggleQuestion") },
         "delete" => new() { ["key"] = name, ["url"] = $"/a/{list}-delete", ["method"] = "post", ["tone"] = "danger" },
         _ => new() { ["key"] = name, ["method"] = "get" },
     };
 
-    private static bool IsTrue(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
 }

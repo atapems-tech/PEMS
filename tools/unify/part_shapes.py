@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCRUM-1446: the short way to write a table, a grid, a record or the filters among the parts of a page, the same rules as
+"""The short way to write a table, a grid, a record or the filters among the parts of a page, the same rules as
 PEMS.Application/Definitions/PartShapes.cs.
 
     python tools/unify/part_shapes.py --write [module ...]    # writes the parts of the containers short (of every module when none is named)
@@ -87,7 +87,8 @@ def whole_regions(regions):
 
 
 def whole(doc: dict) -> dict:
-    """The container with the parts of its components and of the page of its screen written out."""
+    """The container with the parts of its components and of the page of its screen written out, and the lists that follow the filters of their page."""
+    doc = {**doc, "payload": filtered_parts.whole_lists(doc["payload"])}
     return in_sections(doc, whole_part, whole_regions)
 
 

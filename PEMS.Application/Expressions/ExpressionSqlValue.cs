@@ -9,13 +9,8 @@ public enum SqlKind { Nothing, Text, Number, Whole, YesNo }
 
 public sealed partial class CompiledExpression
 {
-    /// <summary>
-    /// the expression as a T-SQL value with what <see cref="Evaluate"/> gives over the same row, so a list can be filtered and ordered by it in the database.
-    /// <paramref name="column"/> gives the SQL and the kind of a name of <c>row</c>, or null when there is none; every part that does not read the row is
-    /// worked out with <paramref name="context"/> and stands as a constant. Values of two kinds are never mixed. A part without such a form throws
-    /// <see cref="ExpressionException"/> with the code <c>not-translatable</c>; the caller then works the column out row by row. The one
-    /// difference: a division by zero is nothing here, also inside a coalesce.
-    /// </summary>
+    /// <summary>The expression as a T-SQL value with what <see cref="Evaluate"/> gives over the same row, so a list can be filtered and ordered by it in the
+    /// database. Values of two kinds are never mixed.</summary>
     public (string Sql, SqlKind Kind) ToSqlValue(Func<string, (string Sql, SqlKind Kind)?> column, ExpressionContext context)
     {
         var part = new ExpressionCompiler.SqlValue(column, new ExpressionCompiler.Eval.Run(context, _limits)).Of(_root);

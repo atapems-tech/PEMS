@@ -7,23 +7,10 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// two small grid sources of the record engine.
-//
-// record-pairs: every ordered pair of two different rows of a model, with whether a row of a pair model joins them: the cells of a matrix (which status may
-// follow which).
-//   { "kind": "grid", "provider": "record-pairs", "parameters": {
-//       "recordType": "example.status", "where": { "work-space": "param:id", "is-active": true }, "sort": ["sort-order"], "label": "name",
-//       "pair": { "recordType": "example.transition", "from": "from-status", "to": "to-status", "where": { "work-space": "param:id" } },
-//       "id": "id" } }
-//   Rows: from, fromLabel, to, toLabel, allowed ("true" | "false") and id (the request parameter named by "id", so a cell's action knows what the matrix
-//   belongs to). The rows and the pair rows are read under their read right and row access; at most MaxRows rows (so MaxRows * (MaxRows - 1) cells).
-//
-// user-row: one row about the reader, for a page part that shows or offers something by who reads it.
-//   { "kind": "grid", "provider": "user-row", "parameters": { "computed": [ { "name": "isAdmin", "expression": "hasRole('SystemAdmin')" },
-//       { "name": "notice", "expression": "user.employee == null", "texts": { "true": { "fa": "...", "en": "..." } } } ] } }
-//   The row has id 1 and the computed columns (RecordReadColumns: an expression over user, with texts). It reads no table.
-//   "employee": { "fullName": "{FirstName} {LastName}", "photoUrl": "{PhotoPath}" } adds texts made of the reader's own employee record (EmployeeFields), empty
-//   when the account has none. Nobody else's record is ever read, so no permission is asked. computed may be left out then.
+// Two small grid sources of the record engine. record-pairs: every ordered pair of two different rows of a model, with whether a row of a pair model joins
+// them: the cells of a matrix (which status may follow which). { "kind": "grid", "provider": "record-pairs", "parameters": { "recordType": "example.status",
+// "where": { "work-space": "param:id", "is-active": true }, "sort": ["sort-order"], "label": "name", "pair": { "recordType": "example.transition", "from":
+// "from-status", "to": "to-status", "where": { "work-space": "param:id" } }, "id": "id" } } Rows.
 
 /// <summary>The cells of a matrix of pairs (see the head of the file).</summary>
 public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-pairs"), IGridDataProvider, IAccessGate<GridDataRequest>
@@ -77,7 +64,7 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : Definitio
         await filter.WhereAsync(services, Json("where"), request.Asked, request.UserName, ct);
         var sort = request.Parameters.Json("sort") as JsonArray;
         var shown = type.HiddenFrom(request.Roles).Contains(label) ? "NULL" : RecordFields.Shown(type, label, request.Culture);
-        var sql = $"SELECT TOP ({MaxRows.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {shown} FROM "
+        var sql = $"SELECT TOP ({MaxRows.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Column(type, "id")}, {shown} FROM "
             + $"{RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordObjectProvider.OrderSql(type, sort, filter, request.Culture)};";
         var rows = (await RecordDb.RowsAsync(db, sql, parameters, ["id", "label"], ct))
             .Select(r => (Id: RecordLookups.Id(r["id"]), Label: EntityJson.Show(RecordValues.Shown(r["label"])))).Where(r => r.Id is not null)

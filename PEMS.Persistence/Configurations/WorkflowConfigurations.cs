@@ -8,7 +8,6 @@ public sealed class WorkflowDefinitionConfiguration() : Mapping<WorkflowDefiniti
     builder.Length(200, x => x.Name, x => x.NameFa);
     builder.Length(100, x => x.Category, x => x.Module);
 
-    // یک ماژول نمی‌تواند دو تعریف گردش‌کار هم‌نام در یک دسته داشته باشد
     builder.HasIndex(x => new { x.Module, x.Category, x.Name }).IsUnique();
 
     builder.HasMany(x => x.Versions)
@@ -50,12 +49,8 @@ public sealed class WorkflowTransitionConfiguration() : Mapping<WorkflowTransiti
 {
     builder.Length(50, x => x.ActionType);
 
-    // ==============================================================================
-    // WorkflowTransition دو FK جداگانه به همان جدول WorkflowStage دارد (FromStage و
-    // ToStage). SQL Server اجازه‌ی چند مسیر Cascade Delete به یک جدول را نمی‌دهد - باید
-    // صریحاً Restrict تنظیم شود، وگرنه Migration با خطای "may cause cycles or multiple
-    // cascade paths" رد می‌شود.
-    // ==============================================================================
+    // WorkflowTransition دو FK جداگانه به همان جدول WorkflowStage دارد (FromStage و ToStage). SQL Server اجازه‌ی چند مسیر Cascade Delete به یک جدول را
+    // نمی‌دهد - باید صریحاً Restrict تنظیم شود، وگرنه Migration با خطای "may cause cycles or multiple cascade paths" رد می‌شود.
     builder.RowOf(x => x.FromStage, x => x.OutgoingTransitions);
 
     builder.RowOf(x => x.ToStage, x => x.IncomingTransitions);
@@ -66,15 +61,13 @@ public sealed class WorkflowInstanceConfiguration() : Mapping<WorkflowInstance>(
     builder.Length(100, x => x.Module, x => x.BusinessObjectType);
     builder.Length(30, x => x.Status);
 
-    // پرکاربردترین کوئری موتور: «Instance فعال این رکورد کسب‌وکاری کدام است؟»
     builder.HasIndex(x => new { x.Module, x.BusinessObjectType, x.BusinessObjectId, x.Status });
     builder.Length(250, x => x.EntityKey);
     builder.HasIndex(x => x.EntityKey);
 
-    // Concurrency Gate: «حداکثر یک Instance در حال اجرا برای هر موجودیت» برای Instance هایی که با Binding صریح شروع شده‌اند
-    // (همان قاعده‌ای که Runtime در سطح برنامه دارد) به‌صورت فیزیکی در دیتابیس تضمین می‌شود، نه فقط با زمان‌بندی/RowVersion موجودیت.
-    // Instance های Legacy (بدون Binding یا بدون EntityKey) و Instance های پایان‌یافته در این Index نیستند؛ رفتار ماژول‌های
-    // مهاجرت‌نشده تغییری نمی‌کند.
+    // Concurrency Gate: «حداکثر یک Instance در حال اجرا برای هر موجودیت» برای Instance هایی که با Binding صریح شروع شده‌اند (همان قاعده‌ای که Runtime در سطح
+    // برنامه دارد) به‌صورت فیزیکی در دیتابیس تضمین می‌شود، نه فقط با زمان‌بندی/RowVersion موجودیت. Instance های Legacy (بدون Binding یا بدون EntityKey) و
+    // Instance های پایان‌یافته در این Index نیستند؛ رفتار ماژول‌های مهاجرت‌نشده تغییری نمی‌کند.
     builder.HasIndex(x => x.EntityKey, "UX_WorkflowInstances_Binding_EntityKey_Running")
         .IsUnique()
         .HasFilter("[EntityKey] IS NOT NULL AND [WorkflowBindingId] IS NOT NULL AND [Status] = N'Running'");
@@ -115,10 +108,7 @@ public sealed class WorkflowHistoryConfiguration() : Mapping<WorkflowHistory>(bu
 {
     builder.Length(50, x => x.ActionType);
 
-    // طبق سند Baseline: "Nothing may ever be deleted." - این جدول Append-only است.
-    // اجرای واقعی این محدودیت (منع UPDATE/DELETE) در لایه‌ی سرویس (WorkflowRuntimeService)
-    // تضمین می‌شود، نه در این پیکربندی؛ محدودیت سطح دیتابیس (مثلاً Trigger) در فاز بعدی
-    // قابل افزودن است اگر لازم شود.
+    // rows are only added, never changed or deleted; WorkflowRuntimeService holds to it, the database does not
 });
 
 public sealed class WorkflowBindingConfiguration() : Mapping<WorkflowBinding>(builder =>
@@ -136,7 +126,6 @@ public sealed class WorkflowInstanceStageCandidateConfiguration() : Mapping<Work
 {
     builder.Length(500, x => x.Reason);
 
-    // «کارهای در انتظار من» و بررسی مجوز اقدام
     builder.HasIndex(x => new { x.EmployeeId, x.IsSelected });
     builder.HasIndex(x => new { x.WorkflowInstanceStageId, x.EmployeeId }).IsUnique();
 });

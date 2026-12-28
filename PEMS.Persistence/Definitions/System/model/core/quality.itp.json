@@ -51,7 +51,7 @@
       {
         "slug": "package",
         "type": "lookup",
-        "title": { "fa": "بسته خرید", "en": "Procurement package" },
+        "title": { "en": "Procurement package", "fa": "پکیج" },
         "target": "core.procurement-package",
         "targetLabel": "package-number",
         "labelWith": "model"
@@ -63,7 +63,7 @@
       { "slug": "status", "type": "status" },
       { "slug": "approved-date", "type": "datetime", "title": { "fa": "تاریخ تأیید", "en": "Approved" } },
       { "slug": "approved-by", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model" },
-      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 2000, "multiline": true }
+      { "slug": "description", "title": { "en": "Description", "fa": "توضیحات" }, "maxLength": 2000, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
@@ -109,9 +109,8 @@
           "title": { "en": "Contract: Linked ITPs", "fa": "قرارداد: Linked ITPs" },
           "version": 2,
           "permission": "Contracts.View",
-          "fields": ["itp-number", "status"],
-          "where": { "contract": "param:id" },
-          "as": { "itpNumber": "itp-number" }
+          "fields": ["itpNumber", "status"],
+          "where": { "contract": "param:id" }
         }
       },
       "qc-active-itp-count": {
@@ -165,17 +164,15 @@
               "handler": "record.create",
               "id": "literal:",
               "parameters": {
-                "map": {
-                  "itpNumber": "itp-number",
-                  "projectId": "project",
-                  "qcDisciplineId": "discipline",
-                  "title": "title",
-                  "equipmentId": "equipment",
-                  "referenceCodeStandard": "reference-standard",
-                  "description": "description",
-                  "procurementPackageId": "package",
-                  "contractId": "contract"
-                }
+                "map": [
+                  "itpNumber",
+                  "projectId",
+                  "title",
+                  "equipmentId",
+                  "description",
+                  "contractId",
+                  { "qcDisciplineId": "discipline", "referenceCodeStandard": "reference-standard", "procurementPackageId": "package" }
+                ]
               }
             }
           ]
@@ -225,7 +222,7 @@
           { "field": "contract", "optionsFrom": "qc-contract-options", "searched": true },
           "title",
           { "field": "reference-standard", "name": "referenceCodeStandard" },
-          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "span": null }
+          { "field": "description", "kind": "textArea", "span": null }
         ]
       },
       "qc-itp-approve": {
@@ -239,7 +236,7 @@
           "success": { "fa": "ITP تایید و فعال شد.", "en": "ITP approved and activated." },
           "redirect": "/p/qc-itp-details?id={id}"
         },
-        "fields": [{ "name": "id", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }],
+        "fields": [{ "use": "quality.record-id" }],
         "columns": 1
       }
     },
@@ -260,11 +257,11 @@
                 { "key": "revision", "type": null },
                 "discipline",
                 "equipment",
-                { "key": "package", "label": { "en": "Procurement package", "fa": "پکیج" }, "hrefTemplate": "/p/procurement-package-details?id={{packageId}}" },
+                { "key": "package", "hrefTemplate": "/p/procurement-package-details?id={{packageId}}" },
                 { "key": "contract", "hrefTemplate": "/p/contract-details?id={{contractId}}" },
                 { "key": "referenceCodeStandard", "label": { "en": "Reference code / standard", "fa": "کد / استاندارد مرجع" } },
                 { "key": "approvedDate", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },
-                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" } }
+                { "key": "description" }
               ]
             },
             {
@@ -291,7 +288,7 @@
               "en": "One plan with the names of its discipline, equipment, procurement package and contract."
             },
             "permission": "Inspection.View",
-            "fields": ["itp-number", "title", "status", "revision", "discipline", "equipment", "package", "contract", "reference-standard", "description", "approved-date"],
+            "fields": ["itpNumber", "title", "status", "revision", "discipline", "equipment", "packageId", "contractId", "reference-standard", "description", "approvedDate"],
             "lookups": [
               { "name": "disciplineName", "field": "discipline", "label": "name" },
               { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
@@ -299,19 +296,15 @@
               { "name": "packageName", "field": "package", "label": "package-number" },
               { "name": "contractName", "field": "contract", "label": "contract-no" }
             ],
+            "computed": [{ "name": "canApprove", "gate": "approve" }],
             "as": {
-              "itpNumber": "itp-number",
               "status": "statusName",
               "discipline": "disciplineName",
               "equipment": "equipmentName",
-              "packageId": "package",
-              "contractId": "contract",
               "package": "packageName",
               "contract": "contractName",
-              "referenceCodeStandard": "reference-standard",
-              "approvedDate": "approved-date"
-            },
-            "computed": [{ "name": "canApprove", "gate": "approve" }]
+              "referenceCodeStandard": "reference-standard"
+            }
           }
         }
       }

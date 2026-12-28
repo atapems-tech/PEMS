@@ -104,14 +104,14 @@
                     "en": "The status \"{status}\" does not allow an emergency override either: it must be Issued or Suspended.",
                     "fa": "وضعیت «{status}» برای Emergency Override هم مناسب نیست - باید Issued یا Suspended باشد."
                   },
-                  "when": "!(values.state in ['issued', 'suspended'])"
+                  "when": "not (values.state in ['issued', 'suspended'])"
                 },
                 {
                   "message": {
                     "en": "The permit has expired: an emergency override cannot pass over that.",
                     "fa": "Permit منقضی شده - Emergency Override نمی‌تواند انقضای Permit را نادیده بگیرد."
                   },
-                  "when": "!isEmpty(values.validto) && values.validto < now()"
+                  "when": "not isEmpty(values.validto) and values.validto < now()"
                 }
               ],
               "values": {
@@ -167,7 +167,7 @@
                 }
               ],
               "values": {
-                "reasons": "values.failed == '0' ? values.none : values.text"
+                "reasons": "if(values.failed == '0', values.none, values.text)"
               }
             },
             "values": {

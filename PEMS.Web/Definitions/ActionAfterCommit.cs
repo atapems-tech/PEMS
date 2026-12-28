@@ -3,11 +3,9 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// work of a write that must wait for the commit of its transaction: a background job that reads the written rows, a message to another process. Without a
+// Work of a write that must wait for the commit of its transaction: a background job that reads the written rows, a message to another process. Without a
 // transaction it runs at once; inside one (an action.steps, a record transaction) it is held on the context and run after the commit, in the order it was
 // given, and dropped on a rollback, so a rolled-back action never leaves a job behind and a job never starts before its rows can be read.
-//   ActionAfterCommit.Run(db, () => jobs.Enqueue(...));
-// A piece of work that throws after the commit does not undo the commit and does not stop the pieces after it.
 public static class ActionAfterCommit
 {
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PEMSDbContext, List<Action>> Held = new();
@@ -19,7 +17,6 @@ public static class ActionAfterCommit
         Hold(db, work);
     }
 
-    /// <summary>Keeps <paramref name="work"/> for the commit of the transaction of <paramref name="db"/>.</summary>
     public static void Hold(PEMSDbContext db, Action work)
     {
         var list = Held.GetOrCreateValue(db);

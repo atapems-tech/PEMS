@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "برنامه و گزارش فعالیت ورزشی", "en": "Sport activity plan and log" },
-  "description": { "en": "Sport activity plan and log.", "fa": "برنامه و گزارش فعالیت ورزشی." },
   "payload": {
     "model": {
       "module": "services",
@@ -13,7 +12,6 @@
       "workflow": "approval",
       "legacy": {
         "recordType": "services-sport-activity-plan",
-        "columns": { "activityDate": "activity-date", "plannedParticipants": "planned-participants", "plannedCost": "planned-cost" },
         "choices": [
           { "column": "activityId", "field": "activity", "recordType": "services-sport-activity", "value": "code" },
           { "column": "disciplineId", "field": "discipline", "recordType": "services-sport-discipline", "value": "code" },
@@ -115,16 +113,7 @@
                 "as": "row",
                 "handler": "record.create",
                 "parameters": {
-                  "map": {
-                    "activity-date": "activity-date",
-                    "activity": "activity",
-                    "discipline": "discipline",
-                    "venue": "venue",
-                    "occasion": "occasion",
-                    "planned-participants": "planned-participants",
-                    "planned-cost": "planned-cost",
-                    "note": "note"
-                  },
+                  "map": ["activity-date", "activity", "discipline", "venue", "occasion", "planned-participants", "planned-cost", "note"],
                   "required": ["activity-date", "activity"],
                   "defaults": { "officer": "$user" }
                 }

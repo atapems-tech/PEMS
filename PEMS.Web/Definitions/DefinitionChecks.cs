@@ -1,3 +1,4 @@
+global using static PEMS.Application.Definitions.EngineWords;
 global using static PEMS.Application.Definitions.JsonText;
 global using static PEMS.Web.Definitions.DefinitionChecks;
 global using Clock = PEMS.Application.Common.Clock;
@@ -16,10 +17,14 @@ internal static class DefinitionChecks
 {
     public static TranslatableText Msg(string? en, string? fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
-    /// <summary>The engine text of a key of <c>default-texts.json</c> in both languages, or as an administrator changed it; its places {0}, {1}, ... take the
+    /// <summary>The engine text of a key of <c>default-texts.json</c> in both languages, or as an administrator changed it; its places {0}, {1},... take the
     /// values, written as the reader's culture writes them.</summary>
     public static TranslatableText EngineText(string key, params object?[] values)
         => values.Length == 0 ? DefaultTexts.Text(key) : DefaultTexts.Format(CultureInfo.CurrentCulture, key, values);
+
+    /// <summary>The text a definition writes; a language it leaves out has the engine text of <paramref name="key"/>.</summary>
+    public static TranslatableText Worded(JsonNode? text, string key)
+        => InBoth(key) is var (en, fa) ? Msg(Str((text as JsonObject)?["en"]) ?? en, Str((text as JsonObject)?["fa"]) ?? fa) : "";
 
     /// <summary><see cref="EngineText"/> as the JSON map a definition writes.</summary>
     public static JsonObject EngineJson(string key, params object?[] values) => DefaultTexts.Json(EngineText(key, values));
@@ -46,17 +51,11 @@ internal static class DefinitionChecks
         }
     }
 
-    /// <summary>The value is a slug (the name of a field, a status, a step).</summary>
     public static bool IsSlug(JsonNode? node) => Slug.IsValid(Str(node));
 
-    /// <summary>The value names a model: <c>module.model</c>.</summary>
     public static bool IsModelName(JsonNode? node) => RecordSql.IsModel(Str(node));
 
-    public static int? WholeNumber(JsonNode? node) => node is JsonValue v && v.TryGetValue<int>(out var number) ? number : null;
-
     public static decimal? Number(JsonNode? node) => node is JsonValue v && v.TryGetValue<decimal>(out var number) ? number : null;
-
-    public static bool IsYesNo(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out _);
 
     public static bool IsTextList(JsonNode? node) => node is JsonArray a && a.All(x => !string.IsNullOrWhiteSpace(Str(x)));
 
@@ -79,7 +78,6 @@ internal static class DefinitionChecks
     public static bool IsAddress(JsonNode? node) => Str(node) is { Length: > 0 and <= 300 } url && url.StartsWith('/')
         && !url.StartsWith("//", StringComparison.Ordinal);
 
-    /// <summary>The name of a bootstrap icon.</summary>
     public static bool IsIcon(JsonNode? node) => Regex.IsMatch(Str(node) ?? "", "^bi-[a-z0-9-]{1,40}$");
 
     /// <summary>A text with both languages filled and nothing else.</summary>
@@ -120,7 +118,8 @@ internal static class DefinitionChecks
 
     /// <summary>Refuses every property of <paramref name="node"/> that the catalog does not declare; <paramref name="what"/> names what it is not ("a property
     /// of a page").</summary>
-    public static void ExpectOnly(this List<DefinitionFieldError> errors, JsonObject? node, CatalogInputs declared, string at, string what)
+    public static void ExpectOnly(this List<DefinitionFieldError> errors, JsonObject? node, CatalogInputs declared, string at,
+        string what = "a property here")
     {
         foreach (var name in declared.Unknown(node ?? [])) errors.Unknown($"{at}/{name}", $"'{name}' is not {what}.");
     }
@@ -158,7 +157,6 @@ internal static class DefinitionChecks
     public static void ExpectWhere(this List<DefinitionFieldError> errors, JsonNode? node, string at)
         => errors.Expect(node, n => RecordFilter.IsWhere(n), at, RecordFilter.WhereShape);
 
-    /// <summary>Whether a true or false value is on; refuses a given value that is neither.</summary>
     public static bool ExpectFlag(this List<DefinitionFieldError> errors, JsonNode? node, string at, string message)
     {
         errors.Expect(node, IsYesNo, at, message);
@@ -181,27 +179,23 @@ internal static class DefinitionChecks
         if (node is not null && !(WholeNumber(node) is { } number && number >= min && number <= max)) errors.OutOfRange(at, message);
     }
 
-    /// <summary>The value is the name of one field.</summary>
     public static void ExpectField(this List<DefinitionFieldError> errors, JsonNode? node, string at)
     {
         if (Str(node) is { } name) RecordFields.CheckNames([name], at, errors);
         else errors.WrongType(at, "This is a field name.");
     }
 
-    /// <summary>The value is a list of field names.</summary>
     public static void ExpectFields(this List<DefinitionFieldError> errors, JsonNode? node, string at)
     {
         if (node is JsonArray) RecordFields.CheckNames(EntityJson.Names(node), at, errors);
         else errors.WrongType(at, "This is a list of field names.");
     }
 
-    /// <summary>The name of one field, when it is given.</summary>
     public static void ExpectOptionalField(this List<DefinitionFieldError> errors, JsonNode? node, string at)
     {
         if (node is not null) errors.ExpectField(node, at);
     }
 
-    /// <summary>A list of field names, when it is given.</summary>
     public static void ExpectOptionalFields(this List<DefinitionFieldError> errors, JsonNode? node, string at)
     {
         if (node is not null) errors.ExpectFields(node, at);

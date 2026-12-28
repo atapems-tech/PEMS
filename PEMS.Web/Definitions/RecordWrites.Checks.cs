@@ -9,7 +9,6 @@ namespace PEMS.Web.Definitions;
 /// <summary>What a row must meet before it is written: its links, its required fields, its rules, its unique values.</summary>
 public static partial class RecordWrites
 {
-    /// <summary>The status a workflow drives changes only through its transitions (posting the same value back is fine).</summary>
     private static async Task<ActionOutcome?> StatusGuardAsync(IServiceProvider services, RecordType type, IReadOnlyDictionary<string, object?> current,
         Dictionary<string, object?> changes, CancellationToken ct)
     {
@@ -21,12 +20,9 @@ public static partial class RecordWrites
         return moved || rowMoved ? ActionOutcome.Refused(EngineText("record.statusChangesOnlyThroughSteps")) : null;
     }
 
-    /// <summary>
-    /// what is wrong with the value <paramref name="newValue"/> of the lookup <paramref name="field"/>, whose stored value is
-    /// <paramref name="oldValue"/> (null on create), when <paramref name="targetRow"/> is the row it points to (null when there is none): a field without
-    /// <c>requireActive</c>, an empty value (required's) and an unchanged one (a parent deactivated later is kept) have nothing wrong; a new value needs a row
-    /// that exists and is active. Pure, so it is tested without a database.
-    /// </summary>
+    /// <summary>What is wrong with the value <paramref name="newValue"/> of the lookup <paramref name="field"/>, whose stored value is
+    /// <paramref name="oldValue"/> (null on create), when <paramref name="targetRow"/> is the row it points to (null when there is none). Pure, so it is tested
+    /// without a database.</summary>
     public static TranslatableText? LookupProblem(RecordField field, object? newValue, object? oldValue, IReadOnlyDictionary<string, object?>? targetRow)
     {
         if (!field.RequireActive || newValue is null or "" || RecordWriteAction.Same(newValue, oldValue)) return null;
@@ -38,11 +34,8 @@ public static partial class RecordWrites
     private static TranslatableText NoSuchRow(RecordField field)
         => EngineText("record.rowChosenDoesNotExist", field.Name);
 
-    /// <summary>
-    /// The <see cref="LookupsExist"/> step: each lookup of <paramref name="row"/> that requires an active row and changed from <paramref name="current"/> (null
-    /// on create) is read from its target (<see cref="RecordFields.RowAsync"/>, as the rules' lookups); refused on the form field that carries it, else for the
-    /// form.
-    /// </summary>
+    /// <summary>The <see cref="LookupsExist"/> step: each lookup of <paramref name="row"/> that requires an active row and changed from
+    /// <paramref name="current"/> (null on create) is read from its target (<see cref="RecordFields.RowAsync"/>, as the rules' lookups).</summary>
     private static async Task<ActionOutcome?> LookupsExistAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters,
         IReadOnlyDictionary<string, object?> row,
         IReadOnlyDictionary<string, object?>? current, CancellationToken ct)
@@ -82,11 +75,8 @@ public static partial class RecordWrites
         => row is not null && (mustExist["where"] as JsonObject ?? [])
             .All(w => w.Value is JsonValue value && row.TryGetValue(w.Key, out var stored) && RecordWriteAction.Same(stored, ModelFlowRouting.Plain(value)));
 
-    /// <summary>
-    /// The required fields (of the record type and of the action) that have no value; refused on the form field that carries it, else for the form. A numbered
-    /// field (filled at insert) and a rollup (the engine's) are not required of the post. <paramref name="onlyMapped"/>: only the fields the row carries (an
-    /// update checks what it changes).
-    /// </summary>
+    /// <summary>The required fields (of the model and of the action) that have no value; refused on the form field that carries it, else for the
+    /// form.</summary>
     public static ActionOutcome? CheckRequired(RecordType type, JsonObject? parameters, IReadOnlyDictionary<string, object?> row, bool onlyMapped)
     {
         // a numbered field is filled by the engine at insert, so it is not required of the form (this comment once cut the statement off)
@@ -99,7 +89,7 @@ public static partial class RecordWrites
             if (row.GetValueOrDefault(f.Name) is not (null or "" or false)) missing.Add((FormField(parameters, f.Name), NoColumnYet));
         foreach (var name in required.Where(n => !ModelAdoptions.Waits(type, n)))
         {
-            // an update checks the record's required fields only when it changes them, but a field the action itself names in "required" must be given, sent or
+            // An update checks the record's required fields only when it changes them, but a field the action itself names in "required" must be given, sent or
             // not
             if (onlyMapped && !row.ContainsKey(name) && !named.Contains(name)) continue;
             if (row.GetValueOrDefault(name) is not (null or "")) continue;
@@ -123,7 +113,6 @@ public static partial class RecordWrites
             : null;
     }
 
-    /// <summary>Every broken save rule, each refused on the form field that carries the rule's field when the action maps it.</summary>
     private static async Task<ActionOutcome?> RulesAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters,
         IReadOnlyDictionary<string, object?> row, int? id, string? userName, CancellationToken ct,
         IReadOnlyDictionary<string, object?>? stored = null)
@@ -135,7 +124,6 @@ public static partial class RecordWrites
     public static ActionOutcome? Refusal(JsonObject? parameters, IReadOnlyList<RecordRule> broken)
         => ActionOutcome.RefusedAll(broken.Select(rule => (rule.Field is null ? null : FormField(parameters, rule.Field), RecordRules.MessageOf(rule))));
 
-    /// <summary>The form field an action maps to a field of the record; null when it maps none.</summary>
     private static string? FormField(JsonObject? parameters, string field)
         => (parameters?["map"] as JsonObject ?? []).FirstOrDefault(m => Str(m.Value) == field).Key;
 
@@ -166,12 +154,12 @@ public static partial class RecordWrites
             });
         }
         filter.Fixed(where, userName);
-        if (self is { } id) filter.Add($"{RecordSql.Sys(type, "id")} <> {filter.Param(id)}");
+        if (self is { } id) filter.Add($"{RecordSql.Column(type, "id")} <> {filter.Param(id)}");
         return ($"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(type.Key)}{filter.Sql}) THEN 1 ELSE 0 END;", parameterValues);
     }
 
-    /// <summary>The unique fields of the record type, its unique rules and the action's: no other row may have the same values (text compared trimmed and
-    /// without case).</summary>
+    /// <summary>The unique fields of the model, its unique rules and the action's: no other row may have the same values (text compared trimmed and without
+    /// case).</summary>
     internal static async Task<ActionOutcome?> CheckUniqueAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters,
         IReadOnlyDictionary<string, object?> row,
         int? self, string? userName, CancellationToken ct, IReadOnlyDictionary<string, object?>? before = null)
@@ -179,8 +167,10 @@ public static partial class RecordWrites
         var map = parameters?["map"] as JsonObject ?? [];
         var rules = type.Fields.Where(f => f.Unique).Select(f => (Fields: (IReadOnlyList<string>)new[] { f.Name }, Rule: (JsonObject?)null)).ToList();
         var actionRules = (parameters?["unique"] as JsonArray ?? []).OfType<JsonObject>();
-        // the record type's rules, then the action's
-        rules.AddRange((type.UniqueRules ?? []).Concat(actionRules).Select(u => (EntityJson.Names(u["fields"]), (JsonObject?)u)));
+        // the model's rules, those of a set only when the write names it, then the action's
+        var set = Str(parameters?[RecordRules.SetParameter]);
+        rules.AddRange((type.UniqueRules ?? []).Where(u => u[RecordRules.SetProperty] is not { } of || Str(of) == set).Concat(actionRules)
+            .Select(u => (EntityJson.Names(u["fields"]), (JsonObject?)u)));
         var taken = new List<(string? Field, TranslatableText Text)>();   // every one of them
         foreach (var (fields, rule) in rules)
         {

@@ -6,12 +6,7 @@
   "title": { "fa": "فهرست گزارش‌های ریسک", "en": "Risk report register" },
   "description": { "fa": "گزارش‌های ریسک و بحران با وضعیت اعتبار.", "en": "Risk and crisis reports with validity status." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "report",
-      "titleField": "title",
-      "legacy": { "recordType": "erm-report", "columns": { "titleFa": "title-fa", "reportDate": "report-date", "lineCount": "line-count", "highCount": "high-count" } }
-    },
+    "model": { "module": "erm", "slug": "report", "titleField": "title", "legacy": { "recordType": "erm-report" } },
     "menu": { "in": "erm", "order": 16, "key": "erm-report-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "numbering": "RPT-{jyyyy}-{seq:3}" },
@@ -37,7 +32,6 @@
       }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-report": {
         "columns": [{ "key": "code" }, { "key": "title", "width": 280 }, "reportDate", "validity", "lineCount", "highCount"],
@@ -45,27 +39,20 @@
         "new": { "fa": "جدید: فهرست گزارش‌های ریسک", "en": "New: Risk report register" },
         "rows": {
           "title": { "fa": "فهرست فهرست گزارش‌های ریسک", "en": "Risk report register list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
-          "fields": ["code", "title", "title-fa", "report-date", "author", "framework", "validity", "remark", "line-count", "high-count", "is-active"],
+          "fields": ["code", "title", "titleFa", "reportDate", "author", "framework", "validity", "remark", "lineCount", "highCount", "isActive"],
           "search": ["code", "title", "framework", "title-fa"],
-          "sort": ["code"],
-          "as": { "titleFa": "title-fa", "reportDate": "report-date", "lineCount": "line-count", "highCount": "high-count", "isActive": "is-active" }
+          "sort": ["code"]
         }
       }
     },
     "form": {
       "erm-report": {
-        "description": {
-          "en": "New: Risk report register / Edit: Risk report register (one form, create and edit modes)",
-          "fa": "جدید: فهرست گزارش‌های ریسک / ویرایش: فهرست گزارش‌های ریسک (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "جدید: فهرست گزارش‌های ریسک", "en": "New: Risk report register" },
           "save": {
             "title": { "fa": "ثبت: فهرست گزارش‌های ریسک", "en": "Create: Risk report register" },
-            "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-report",
             "steps": [
@@ -76,17 +63,7 @@
                 "parameters": {
                   "required": ["title", "title-fa"],
                   "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }],
-                  "map": {
-                    "code": "code",
-                    "title": "title",
-                    "title-fa": "title-fa",
-                    "report-date": "report-date",
-                    "author": "author",
-                    "framework": "framework",
-                    "validity": "validity",
-                    "remark": "remark",
-                    "fileKey": "file"
-                  }
+                  "map": ["code", "title", "title-fa", "report-date", "author", "framework", "validity", "remark", { "fileKey": "file" }]
                 },
                 "values": { "fileKey": "step:file.key" }
               },
@@ -97,17 +74,7 @@
                 "parameters": {
                   "recordType": "erm.report-line",
                   "source": { "recordType": "erm.entry", "where": { "is-active": true }, "order": "code" },
-                  "map": {
-                    "code": "code",
-                    "unit": "unit",
-                    "entry-type": "entry-type",
-                    "description": "description",
-                    "description-fa": "description-fa",
-                    "rpn": "rpn",
-                    "level": "level",
-                    "strategy": "strategy",
-                    "status": "entry-status"
-                  },
+                  "map": ["code", "unit", "entry-type", "description", "description-fa", "rpn", "level", "strategy", { "status": "entry-status" }],
                   "parent": "report",
                   "limit": 500
                 }
@@ -132,7 +99,6 @@
     "detail": {
       "erm-report-details": {
         "title": { "fa": "جزئیات فهرست گزارش‌های ریسک", "en": "Risk report register: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {

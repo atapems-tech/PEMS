@@ -9,21 +9,6 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // answer.ask, a question answered by a named part of the AI engine from the text of one record.
-//   { "kind": "handler", "handler": "answer.ask", "parameters": {
-//       "part": "grounded-answer",                                   the named part (PEMS.AI, IAiPart)
-//       "question": "question", "maxQuestion": 1000,                 the posted value with the question and its longest length
-//       "context": { "recordType": "help.article", "match": { "code": "articleCode" }, "where": { "is-published": true },
-//                    "text": "Article: {code}\nTitle: {title}\nContent: {content}", the content the answer is limited to ({field}; tags of a text are stripped)
-//                    "missing": "No matching article was found for the given context.", "none": "No specific article is open right now; ..." },
-//       "prompt": "You are ... Answer in {language} ...\n\nCONTENT:\n{context}\n\nQUESTION:\n{question}", the prompt wording, with {context}, {question} and
-//       {language}
-//       "temperature": 0.2, "maxTokens": 300,
-//       "empty": { fa, en },                                         the refusal of a blank question
-//       "noAnswer": { fa, en }, "failure": { fa, en },               the answer when the part gives none, or cannot reach the engine ({detail})
-//       "answer": { "title": { fa, en }, "label": { fa, en }, "note": { fa, en }, "backLabel": { fa, en }, "back": "/p/help-article-view?code={articleCode}",
-//       "backNone": "/p/help" } } }
-// The context row is read under the model's read right and row access (a row the reader may not see is "missing"); without a posted match value the context is
-// "none". The answer is shown once on the result page of an action (as a revealed value), with the way back.
 
 public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
@@ -127,11 +112,8 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
         var fa = culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         if (result.Answer is { } answer) return answer;
         return result.Unreachable
-            ? (Text(p["failure"], culture)
-                ?? (fa ? "در حال حاضر امکان ارتباط با موتور هوش مصنوعی وجود ندارد. جزئیات فنی: {detail}" : "The AI engine is "
-                    + "currently unreachable. Technical detail: {detail}")).Replace("{detail}", result.FailureDetail, StringComparison.Ordinal)
-            : Text(p["noAnswer"], culture)
-                ?? (fa ? "پاسخی از موتور هوش مصنوعی دریافت نشد. لطفاً دوباره تلاش کنید." : "No response was received from the AI engine. Please try again.");
+            ? (Text(p["failure"], culture) ?? Say(fa, "operation.aiUnreachable")).Replace("{detail}", result.FailureDetail, StringComparison.Ordinal)
+            : Text(p["noAnswer"], culture) ?? Say(fa, "operation.aiNoAnswer");
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)

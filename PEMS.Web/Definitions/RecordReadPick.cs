@@ -8,19 +8,13 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// two inputs of a record.read with a match, for a row that must be chosen and never guessed:
-//   "orderExpr": "row['on-hand'] - row['reserved']" the rows are ordered by what the expression over the row gives ("desc": the largest first); rows that give
-//   the same are taken by id, the lowest first
-//   "agree": { "fields": ["store", "bin"], "message": { "fa": "...", "en": "..." } } every row of the match holds the same values in these fields (an empty
-//   value is a value), else the step refuses
-//                                                        with the message ({name} shows a value of the step)
+// Two inputs of a record.read with a match, for a row that must be chosen and never guessed: "orderExpr": "row['on-hand'] - row['reserved']" the rows are
+// ordered by what the expression over the row gives ("desc": the largest first).
 public static class RecordReadPick
 {
     public const string OrderExpr = "orderExpr", Agree = "agree";
     public const int MaxFields = 5;
     private static readonly IReadOnlyCollection<string> Roots = ["row"];
-    /// <summary>What the text of <c>agree</c> may show: the values of the step, and <c>{rows.field}</c>, the different values of a field in the rows of the
-    /// match.</summary>
     private static readonly IReadOnlyCollection<string> AgreeRoots = ["values", "rows"];
 
     /// <summary>The load-time check of the two inputs.</summary>
@@ -47,15 +41,14 @@ public static class RecordReadPick
         else RefusalTexts.Check(agree["message"], $"/{Agree}/message", AgreeRoots, errors);
     }
 
-    /// <summary>The ORDER BY of <c>orderExpr</c>; null when the step has none. An expression that names no field of the type throws, as an unknown field of a
-    /// where does.</summary>
+    /// <summary>The ORDER BY of <c>orderExpr</c>; null when the step has none.</summary>
     public static string? Order(RecordType type, JsonObject p, bool desc)
     {
         if (Str(p[OrderExpr]) is not { } source) return null;
         var (sql, _) = ExpressionCompiler.Compile(source, Roots).ToSql(
             n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool")
                 : throw new GridQueryException($"'{n}' is not a field of {type.Key}."), Clock.Now);
-        return $"{sql}{(desc ? " DESC" : "")}, {RecordSql.Sys(type, "id")}";
+        return $"{sql}{(desc ? " DESC" : "")}, {RecordSql.Column(type, "id")}";
     }
 
     /// <summary>The question "does a row of the match hold other values than the picked row in the fields of agree": the number of such rows. Null when a field
@@ -78,7 +71,6 @@ public static class RecordReadPick
         return ($"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters);
     }
 
-    /// <summary>The rows of the match the user sees; null when a field is unknown or a value does not fit.</summary>
     private static RecordFilter? Matched(RecordType type, JsonObject p, JsonObject? where, IReadOnlyDictionary<string, string?> values,
         IReadOnlyCollection<string> roles, string? userName, List<object?> parameters)
     {

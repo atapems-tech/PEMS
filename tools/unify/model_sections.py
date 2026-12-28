@@ -1,4 +1,4 @@
-"""SCRUM-1328: the readable sections of a model, `list`, `form`, `detail` and `views` (docs/guidelines/14-four-kinds-structure.md, section 2a). SCRUM-1429: a
+"""The readable sections of a model, `list`, `form`, `detail` and `views` (docs/guidelines/14-four-kinds-structure.md, section 2a). a
 page, form, source or action
 in the member section of any container may be written the same short way (`HELD`): an entry without a `payload`.
 
@@ -12,13 +12,14 @@ from functools import cached_property
 from pathlib import Path
 # noqa: F401
 from section_words import (
-    BLOCKS, DETAILS, FILTERED, FILTERS, FORM, INPUTS, LIST, LIST_PAGE, LOOK, PART, STANDARD, TABLE, TILES, TITLED, as_value, details_of, inputs, line, names_of,
+    BLOCKS, DETAILS, FILTERED, FILTERS, FORM, INPUTS, LIST, LIST_PAGE, LOOK, PART, STANDARD, TABLE, TILES, TITLED, WORDS, as_value,
+    details_of, inputs, line, names_of,
     norm, over, parts_of, provider_of, same, size, standard, unsaid, whole_field, with_options,
 )
 from section_parts import filter_line, list_args, list_part, shown_parts, whole_parts, with_list
 from adopted_columns import SAME, column_of, whole, whole_storage   # noqa: F401
 from section_sources import (  # noqa: F401
-    ACTION, ACTION_OWN, BUTTONS_COLUMN, EXPORT, FIELD, Model, ON_ROWS, PAGES, SECTIONS, SOURCE, SOURCE_OWN, TEXTS,
+    ACTION, ACTION_OWN, BUTTONS_COLUMN, EXPORT, FIELD, Model, ON_ROWS, PAGES, RECORD_LINE, SECTIONS, SOURCE, SOURCE_OWN, TEXTS,
     action, rows_key, source, step, written_sources)
 
 HELD = ("pages", "forms", "sources", "actions")   # the member sections whose entries may be short
@@ -118,7 +119,7 @@ def with_lines(m: Model, regions):
 def form(m: Model, key: str, e: dict) -> list[tuple[str, str, dict]]:
     """The form and the actions its `save` lines hold: one form, or the two modes `create` and `edit`. `title` is the heading of the form, `name` the title of
     the definition when it differs."""
-    e = form_steps.whole_form(e, m.record)
+    chosen, e = form_steps.record_of(e), form_steps.whole_form(e, m.record)
     out = over({"id": key, "columns": 2}, {k: v for k, v in e.items() if k not in FORM_OWN})
     saves = []
 
@@ -132,8 +133,11 @@ def form(m: Model, key: str, e: dict) -> list[tuple[str, str, dict]]:
         out["modes"] = {mode: save(e[mode], f"{key}-{mode}") if isinstance(e[mode], dict) else e[mode] for mode in MODES if mode in e}
     else:
         out |= save({k: e[k] for k in ("save", "actionKey") if k in e}, key)
-    out["fields"] = [m.form_line(f, e.get("requiredText")) for f in e["fields"]]
-    filled = {f["field"]: d["name"] for f, d in zip(e["fields"], out["fields"]) if isinstance(f, dict) and "field" in f}
+    lines = e.get("fields", []) if chosen else e["fields"]
+    out["fields"] = [m.form_line(f, e.get("requiredText")) for f in lines]
+    filled = {f["field"]: d["name"] for f, d in zip(lines, out["fields"]) if isinstance(f, dict) and "field" in f}
+    if chosen and all(f["name"] != chosen for f in out["fields"]):
+        out["fields"].insert(0, {**RECORD_LINE, "name": chosen})
     title = e.get("name") or form_title(out)
     return [("forms", key, member({**e, "title": title}, out, title)),
         *(("actions", k, member(a, action(m, a, m.names(key, e.get("rows")), filled), title)) for k, a in saves), *attached(m, key, e, title)]
@@ -159,7 +163,7 @@ def held(m: Model, doc: dict) -> list[tuple[str, str, dict, str]]:
 
 
 def gives_screen(payload: dict, section: str, key: str) -> bool:
-    """SCRUM-1424: an entry under the key of its own model gives a screen (arrangements.py), no page, table or form."""
+    """An entry under the key of its own model gives a screen (arrangements.py), no page, table or form."""
     head = payload.get("model") or {}
     return section != "views" and key.startswith(f"{head.get('module')}.{head.get('slug')}.")
 

@@ -52,12 +52,12 @@
                     "en": "At least one gas reading is required.",
                     "fa": "حداقل یک قرائت گاز الزامی است."
                   },
-                  "when": "isEmpty(values.o2) && isEmpty(values.lel) && isEmpty(values.h2s) && isEmpty(values.co) && isEmpty(values.other)"
+                  "when": "isEmpty(values.o2) and isEmpty(values.lel) and isEmpty(values.h2s) and isEmpty(values.co) and isEmpty(values.other)"
                 }
               ],
               "values": {
                 "location": "trim(values.location)",
-                "missing": "after((isEmpty(values.o2) ? ', O2' : '') + (isEmpty(values.lel) ? ', LEL' : '') + (isEmpty(values.h2s) ? ', H2S' : '') + (isEmpty(values.co) ? ', CO' : ''), ', ')"
+                "missing": "after(if(isEmpty(values.o2), ', O2', '') + if(isEmpty(values.lel), ', LEL', '') + if(isEmpty(values.h2s), ', H2S', '') + if(isEmpty(values.co), ', CO', ''), ', ')"
               }
             },
             "values": {
@@ -110,7 +110,7 @@
                     "en": "Required parameters are missing: {missing}.",
                     "fa": "پارامترهای الزامی ثبت نشده‌اند: {missing}."
                   },
-                  "when": "!isEmpty(values.missing)"
+                  "when": "not isEmpty(values.missing)"
                 },
                 {
                   "message": {
@@ -237,7 +237,7 @@
               "type": "step:permit.permit-type",
               "value": "field:otherValue"
             },
-            "when": "!isEmpty(values.otherValue) && !isEmpty(values.otherUnit)"
+            "when": "not isEmpty(values.otherValue) and not isEmpty(values.otherUnit)"
           },
           {
             "as": "made",
@@ -391,7 +391,7 @@
               "unit": "field:otherUnit",
               "value": "field:otherValue"
             },
-            "when": "!isEmpty(values.otherValue) && !isEmpty(values.otherUnit)"
+            "when": "not isEmpty(values.otherValue) and not isEmpty(values.otherUnit)"
           },
           {
             "as": "outcome",
@@ -575,7 +575,7 @@
         "stages": [
           {
             "compute": {
-              "result": "number(param.value) != null && (row.min == null || number(param.value) >= row.min) && (row.max == null || number(param.value) <= row.max) ? 'Pass' : 'Fail'"
+              "result": "if(number(param.value) != null and (row.min == null or number(param.value) >= row.min) and (row.max == null or number(param.value) <= row.max), 'Pass', 'Fail')"
             }
           },
           {

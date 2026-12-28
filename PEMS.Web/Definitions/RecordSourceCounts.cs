@@ -4,15 +4,9 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// the "sourceCounts" of a record grid: how many rows of another grid data source name the row (the open findings of a record, when the findings are a source of
-// their own, for example a rows-union of several checks):
-//   "sourceCounts": [ { "name": "openChecks", "source": "shop-checks", "column": "orderId", "where": "row.severity != 'info'" } ]
-// column: the column of the counted rows that holds the id of the row ("on": a field of the row instead of its id, a number or a text). where: an expression
-// over row, a counted row. The source is read once for the page, as the signed-in user, with its own permission, roles and row access; a source the reader may
-// not read counts 0. A source read for a count gives no source counts of its own, so two sources that count each other do not call each other for ever.
-// "match" instead of column, for a page of one record whose lists each take its id: the source is read for each row with these request parameters (parameter:
-// field of the row) and all its rows are counted, so the number is the length of the list the page shows:
-//   "sourceCounts": [ { "name": "ordersCount", "source": "customer-orders", "match": { "id": "id" } } ]        at most MaxAsked rows
+// The "sourceCounts" of a record grid: how many rows of another grid data source name the row (the open findings of a record, when the findings are a source of
+// their own, for example a rows-union of several checks): "sourceCounts". A source read for a count gives no source counts of its own, so two sources that
+// count each other do not call each other for ever.
 public static class RecordSourceCounts
 {
     public const string Property = "sourceCounts";
@@ -52,10 +46,8 @@ public static class RecordSourceCounts
         return tally;
     }
 
-    /// <summary>A value as it is matched: an id the same whatever its number type, any other as its text.</summary>
     private static string Key(object? value) => EntityJson.Show(RecordLookups.Id(value) ?? value);
 
-    /// <summary>Writes the counts into the rows of the page.</summary>
     internal static async Task FillAsync(IServiceProvider services, IReadOnlyList<Dictionary<string, object?>> rows, JsonArray? counts,
         IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {

@@ -3987,7 +3987,7 @@
             "name": "rating"
           },
           {
-            "expr": "measures.weight == null or measures.rating == null ? null : round(measures.weight * measures.rating, 4)",
+            "expr": "if(measures.weight == null or measures.rating == null, null, round(measures.weight * measures.rating, 4))",
             "fn": "expr",
             "name": "score"
           }
@@ -4168,7 +4168,7 @@
             "name": "rating"
           },
           {
-            "expr": "measures.weight == null or measures.rating == null ? null : round(measures.weight * measures.rating, 4)",
+            "expr": "if(measures.weight == null or measures.rating == null, null, round(measures.weight * measures.rating, 4))",
             "fn": "expr",
             "name": "score"
           }
@@ -4826,7 +4826,7 @@
             "name": "approved"
           },
           {
-            "expr": "settings['swot-alpha'] == null ? null : round((settings['swot-alpha'] / 100 * coalesce(measures.swotShare, 0) + (1 - settings['swot-alpha'] / 100) * coalesce(measures.unitShare, 0)) * 100, 2)",
+            "expr": "if(settings['swot-alpha'] == null, null, round((settings['swot-alpha'] / 100 * coalesce(measures.swotShare, 0) + (1 - settings['swot-alpha'] / 100) * coalesce(measures.unitShare, 0)) * 100, 2))",
             "fn": "expr",
             "name": "computed",
             "settings": "corp-strategy.settings"
@@ -61239,7 +61239,7 @@
       },
       "corp-strategy-body-meeting": {
         "fields": {
-          "body": {
+          "bodyId": {
             "choices": [
               "committee",
               "council"
@@ -61262,7 +61262,7 @@
         "fields": {
           "basis": {},
           "basisFa": {},
-          "body": {
+          "bodyId": {
             "choices": [
               "committee",
               "council"
@@ -61382,7 +61382,7 @@
           "deviation": {},
           "deviationFa": {},
           "dueDate": {},
-          "level": {
+          "levelId": {
             "choices": [
               "organisation",
               "unit"
@@ -61497,7 +61497,7 @@
             "unique": true
           },
           "efe": {
-            "formula": "coalesce(values['external-confirmations'], 0) > 0 ? round(values['external-score'] / values['external-confirmations'], 2) : null"
+            "formula": "if(coalesce(values['external-confirmations'], 0) > 0, round(values['external-score'] / values['external-confirmations'], 2), null)"
           },
           "endYear": {},
           "externalConfirmations": {
@@ -61525,18 +61525,18 @@
             }
           },
           "ieCell": {
-            "formula": "values['ie-row'] == null or values['ie-column'] == null ? null : (values['ie-row'] - 1) * 3 + values['ie-column']"
+            "formula": "if(values['ie-row'] == null or values['ie-column'] == null, null, (values['ie-row'] - 1) * 3 + values['ie-column'])"
           },
           "ieColumn": {
-            "formula": "values.ife == null ? null : (values.ife >= settings['matrix-strong-from'] ? 1 : (values.ife >= settings['matrix-average-from'] ? 2 : 3))",
+            "formula": "if(values.ife == null, null, if(values.ife >= settings['matrix-strong-from'], 1, if(values.ife >= settings['matrix-average-from'], 2, 3)))",
             "formulaSettings": "corp-strategy.limits"
           },
           "ieRow": {
-            "formula": "values.efe == null ? null : (values.efe >= settings['matrix-strong-from'] ? 1 : (values.efe >= settings['matrix-average-from'] ? 2 : 3))",
+            "formula": "if(values.efe == null, null, if(values.efe >= settings['matrix-strong-from'], 1, if(values.efe >= settings['matrix-average-from'], 2, 3)))",
             "formulaSettings": "corp-strategy.limits"
           },
           "ife": {
-            "formula": "coalesce(values['internal-confirmations'], 0) > 0 ? round(values['internal-score'] / values['internal-confirmations'], 2) : null"
+            "formula": "if(coalesce(values['internal-confirmations'], 0) > 0, round(values['internal-score'] / values['internal-confirmations'], 2), null)"
           },
           "internalConfirmations": {
             "rollup": {
@@ -61638,7 +61638,7 @@
           "evidenceFa": {},
           "factorGroup": {},
           "factorGroupFa": {},
-          "perspective": {
+          "perspectiveId": {
             "choices": [
               "financial",
               "internal",
@@ -61647,7 +61647,7 @@
             ]
           },
           "rating": {},
-          "side": {
+          "sideId": {
             "choices": [
               "external",
               "internal"
@@ -61697,7 +61697,7 @@
           "title": {},
           "titleFa": {},
           "weightedBase": {
-            "formula": "values.confirmations == null or values.rating == null ? null : values.confirmations * values.rating"
+            "formula": "if(values.confirmations == null or values.rating == null, null, values.confirmations * values.rating)"
           }
         },
         "read": {
@@ -61718,7 +61718,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "((lookups.type['record-key'] == 'S' || lookups.type['record-key'] == 'W') && lookups.side['record-key'] != 'INTERNAL') || ((lookups.type['record-key'] == 'O' || lookups.type['record-key'] == 'T') && lookups.side['record-key'] != 'EXTERNAL')"
+            "when": "((lookups.type['record-key'] == 'S' or lookups.type['record-key'] == 'W') and lookups.side['record-key'] != 'INTERNAL') or ((lookups.type['record-key'] == 'O' or lookups.type['record-key'] == 'T') and lookups.side['record-key'] != 'EXTERNAL')"
           }
         ],
         "unique": [
@@ -61834,7 +61834,7 @@
             "unique": true
           },
           "endYear": {},
-          "perspective": {
+          "perspectiveId": {
             "choices": [
               "financial",
               "internal",
@@ -61911,7 +61911,7 @@
               "mo4"
             ]
           },
-          "perspective": {
+          "perspectiveId": {
             "choices": [
               "financial",
               "internal",
@@ -62012,7 +62012,7 @@
       "corp-strategy-measurement": {
         "fields": {
           "achievement": {
-            "formula": "(values.actual == null or values.target == null or values.actual == 0 or values.target == 0) ? null : min(settings['achievement-up-to'], (values.decreasing == true ? values.target / values.actual : values.actual / values.target) * 100)",
+            "formula": "if((values.actual == null or values.target == null or values.actual == 0 or values.target == 0), null, min(settings['achievement-up-to'], (if(values.decreasing == true, values.target / values.actual, values.actual / values.target)) * 100))",
             "formulaSettings": "corp-strategy.limits"
           },
           "actual": {},
@@ -62065,7 +62065,7 @@
               "near-target",
               "needs-corrective-action"
             ],
-            "formula": "values.achievement == null ? null : (values.achievement >= settings['achieved-threshold'] ? 'Achieved' : (values.achievement >= settings['near-threshold'] ? 'Near target' : 'Needs corrective action'))",
+            "formula": "if(values.achievement == null, null, if(values.achievement >= settings['achieved-threshold'], 'Achieved', (if(values.achievement >= settings['near-threshold'], 'Near target', 'Needs corrective action'))))",
             "formulaSettings": "corp-strategy.settings"
           },
           "resultFa": {
@@ -62075,7 +62075,7 @@
           "unitId": {},
           "weight": {},
           "weightedScore": {
-            "formula": "values.achievement == null or values.weight == null ? null : round(values.achievement * values.weight / 100, 2)"
+            "formula": "if(values.achievement == null or values.weight == null, null, round(values.achievement * values.weight / 100, 2))"
           }
         },
         "read": {
@@ -62114,7 +62114,7 @@
           "code": {
             "unique": true
           },
-          "direction": {
+          "directionId": {
             "choices": [
               "down",
               "up"
@@ -62132,7 +62132,7 @@
               "erm-07"
             ]
           },
-          "period": {
+          "periodId": {
             "choices": [
               "half-yearly",
               "monthly",
@@ -62179,7 +62179,7 @@
           "code": {
             "unique": true
           },
-          "direction": {
+          "directionId": {
             "choices": [
               "down",
               "up"
@@ -62205,7 +62205,7 @@
               "wt1"
             ]
           },
-          "perspective": {
+          "perspectiveId": {
             "choices": [
               "financial",
               "internal",
@@ -62619,7 +62619,7 @@
               "sh02"
             ]
           },
-          "trend": {
+          "trendId": {
             "choices": [
               "declining",
               "improving",
@@ -62853,7 +62853,7 @@
               "w2"
             ]
           },
-          "horizon": {
+          "horizonId": {
             "choices": [
               "long",
               "mid",
@@ -62880,7 +62880,7 @@
               "wt1"
             ]
           },
-          "perspective": {
+          "perspectiveId": {
             "choices": [
               "financial",
               "internal",

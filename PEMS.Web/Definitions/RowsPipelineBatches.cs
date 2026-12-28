@@ -3,9 +3,8 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// a rows-pipeline reads its base source page by page, so it works over a source of any size. The first stages that take each row by itself run on every page;
-// what stays in memory is what they leave: a row a where drops is never held, a group after them is folded page by page, a limit after them ends the read.
-// maxRows is the most rows held, and more is refused, never cut.
+// A rows-pipeline reads its base source page by page, so it works over a source of any size. The first stages that take each row by itself run on every page;
+// what stays in memory is what they leave.
 public static class RowsPipelineBatches
 {
     private static readonly HashSet<string> Each = new(StringComparer.Ordinal) { "where", "compute", "select", "texts", "split", "unpivot", "join" };
@@ -34,10 +33,6 @@ public static class RowsPipelineBatches
         return new JsonObject { ["by"] = group["by"]?.DeepClone(), ["measures"] = measures };
     }
 
-    /// <summary>
-    /// The rows after <paramref name="stages"/>. <paramref name="page"/> gives the rows of page 1, 2, ... of the source and whether more follow;
-    /// <paramref name="run"/> runs stages over rows (<see cref="RowsPipelineEach.RunAsync"/>).
-    /// </summary>
     public static async Task<List<Dictionary<string, object?>>> RunAsync(JsonArray stages, int maxRows,
         Func<int, Task<(List<Dictionary<string, object?>> Rows, bool More)>> page,
         Func<JsonArray, List<Dictionary<string, object?>>, Task<List<Dictionary<string, object?>>>> run)

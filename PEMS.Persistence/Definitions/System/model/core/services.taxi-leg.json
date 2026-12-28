@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "مسیر آژانس", "en": "Taxi route leg" },
-  "description": { "en": "Taxi route leg.", "fa": "مسیر آژانس." },
   "payload": {
     "model": {
       "module": "services",
@@ -12,7 +11,6 @@
       "titleField": "destination",
       "legacy": {
         "recordType": "services-taxi-leg",
-        "columns": { "taxiRequestId": "taxi-request", "timeFrom": "time-from", "timeTo": "time-to" },
         "choices": [{ "column": "legId", "field": "leg", "recordType": "services-route-leg", "value": "code" }],
         "views": [{ "key": "services-taxi-leg", "columns": { "legName": "leg" } }]
       }

@@ -2,11 +2,8 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// A part that says <c>"filtered": true</c> shows what the filters of its page ask: every address of rows (<c>/d/key</c>) in it asks <c>f.{name}</c> for each
-/// filter, with the value of the page. A list names the filters it follows; a filter the address asks already stays as it is written.
-/// tools/unify/filtered_parts.py holds the same rule.
-/// </summary>
+/// <summary>A part that says <c>"filtered": true</c> shows what the filters of its page ask: every address of rows (<c>/d/key</c>) in it asks <c>f.{name}</c>
+/// for each filter, with the value of the page.</summary>
 public static class FilteredParts
 {
     public const string Filtered = "filtered";
@@ -17,20 +14,37 @@ public static class FilteredParts
     {
         if (!Parts(regions).Any(p => p.ContainsKey(Filtered))) return regions;
         var whole = regions.DeepClone();
-        var every = Parts(whole).SelectMany(Fields).Select(f => f is JsonObject o ? Word(o["name"]) : Word(f)).OfType<string>().Distinct().ToList();
-        foreach (var part in Parts(whole).Where(p => p.ContainsKey(Filtered)))
-        {
-            var names = part[Filtered] switch
-            {
-                JsonArray some => some.Select(Word).OfType<string>().ToList(),
-                JsonValue said when said.TryGetValue<bool>(out var follows) => follows ? every : [],
-                _ => throw new FormatException("filtered is true, or a list of filters of the page."),
-            };
-            part.Remove(Filtered);
-            Ask(part, names);
-        }
+        var every = Names(whole);
+        foreach (var part in Parts(whole).Where(p => p.ContainsKey(Filtered)).ToList())
+            Follow(part, every);
         return whole;
     }
+
+    /// <summary>The sections with the filters in the addresses of the list pages that follow them (<c>args</c> beside <c>parts</c>).</summary>
+    public static JsonObject WholeLists(JsonObject payload)
+    {
+        if (!Lists(payload).Any()) return payload;
+        var whole = (JsonObject)payload.DeepClone();
+        foreach (var list in Lists(whole).ToList()) Follow((JsonObject)list["args"]!, Names(list["parts"]));
+        return whole;
+    }
+
+    private static IEnumerable<JsonObject> Lists(JsonNode? node)
+        => node is JsonObject o ? o.SelectMany(p => Lists(p.Value)).Concat(IsSaid((o["args"] as JsonObject)?[Filtered]) ? [o] : [])
+            : node is JsonArray list ? list.SelectMany(Lists) : [];
+
+    private static List<string> Names(JsonNode? regions)
+        => Parts(regions).SelectMany(Fields).Select(f => f is JsonObject o ? Word(o["name"]) : Word(f)).OfType<string>().Distinct().ToList();
+
+    private static void Follow(JsonObject part, List<string> every)
+    {
+        if (!IsSaid(part[Filtered])) throw new FormatException("filtered is true, or a list of filters of the page.");
+        var names = part[Filtered] is JsonArray some ? some.Select(Word).OfType<string>().ToList() : (bool)part[Filtered]! ? every : [];
+        part.Remove(Filtered);
+        Ask(part, names);
+    }
+
+    private static bool IsSaid(JsonNode? node) => node is JsonArray || IsYesNo(node);
 
     private static IEnumerable<JsonObject> Parts(JsonNode? regions)
         => (regions as JsonObject ?? new JsonObject()).Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>();
@@ -42,7 +56,7 @@ public static class FilteredParts
     {
         if (node is JsonObject o)
             foreach (var (key, value) in o.ToList())
-                if (Address(value) is { } address) o[key] = With(address, names);
+                if (Address(value, key) is { } address) o[key] = With(address, names);
                 else Ask(value, names);
         else if (node is JsonArray list)
             for (var i = 0; i < list.Count; i++)
@@ -50,13 +64,14 @@ public static class FilteredParts
                 else Ask(list[i], names);
     }
 
-    private static string? Address(JsonNode? node) => Word(node) is { } text && text.StartsWith(Rows, StringComparison.Ordinal) ? text : null;
+    private static string? Address(JsonNode? node, string? key = null)
+        => Word(node) is { } text && (text.StartsWith(Rows, StringComparison.Ordinal) || key is "exportUrl" or "asked") ? text : null;
 
     private static string With(string address, List<string> names)
     {
         foreach (var name in names.Where(n => !address.Contains($"?f.{n}=", StringComparison.Ordinal)
             && !address.Contains($"&f.{n}=", StringComparison.Ordinal)))
-            address += $"{(address.Contains('?', StringComparison.Ordinal) ? '&' : '?')}f.{name}={{{{params.{name}|url}}}}";
+            address += $"{(address.EndsWith('?') ? "" : address.Contains('?', StringComparison.Ordinal) ? "&" : "?")}f.{name}={{{{params.{name}|url}}}}";
         return address;
     }
 }

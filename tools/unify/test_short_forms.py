@@ -29,10 +29,24 @@ class ShortForms(unittest.TestCase):
 
     def test_the_steps_of_the_save_run_first(self):
         first = {"as": "a", "handler": "record.update"}
-        form = {"step": "close", "save": {"redirect": "/p/orders", "steps": [first]}, "fields": ["id"]}
+        form = {"step": "close", "redirect": "/p/orders", "save": {"steps": [first]}, "fields": ["id"]}
         whole = fs.whole_form(form, OWN)
         self.assertEqual({"redirect": "/p/orders", "steps": [first, move(id="field:id", transition="literal:close")]}, whole["save"])
         self.assertEqual(form, fs.short_form(whole, OWN))
+
+    def test_a_form_that_only_takes_a_step_says_no_save_no_button_and_no_record(self):
+        form = {"title": {"en": "Close"}, "step": {"take": "close", "id": "orderId"}, "success": {"en": "Closed."}, "redirect": "/p/orders"}
+        whole = fs.whole_form(form, OWN)
+        self.assertEqual({"title": {"en": "Close"}, "submitLabel": {"en": "Close"}, "save": {"success": {"en": "Closed."}, "redirect": "/p/orders",
+            "steps": [move(id="field:orderId", transition="literal:close")]}}, whole)
+        self.assertEqual(form, fs.short_form(whole, OWN))
+        with self.assertRaises(ValueError):
+            fs.whole_form({"title": {"en": "Close"}, "redirect": "/p/orders"}, OWN)
+        for lines in (None, [{"name": "note", "label": {"en": "Note"}}]):
+            entry = form if lines is None else {**form, "fields": lines}
+            made = ms.form(ms.Model(OWN, {"payload": {"fields": []}}), "order-close", entry)[0][2]["payload"]["fields"]
+            self.assertEqual(["orderId", *(f["name"] for f in lines or [])], [f["name"] for f in made])
+            self.assertTrue(made[0]["hidden"] and made[0]["required"])
 
     def test_an_action_that_names_a_step_takes_it_after_its_steps_and_back(self):
         first = {"as": "a", "handler": "record.update"}
@@ -77,6 +91,14 @@ class ShortForms(unittest.TestCase):
             with self.subTest(part=part):
                 self.assertEqual({"content": [find, expected]}, fp.whole_regions({"content": [find, part]}))
                 self.assertEqual({"payload": {"parts": {"content": [find, part]}}}, fp.short({"payload": {"parts": {"content": [find, expected]}}}))
+
+    def test_a_list_page_and_what_a_table_is_asked_follow_the_filters_too(self):
+        find, asks = {"id": "find", "filters": [{"name": "state"}, {"name": "site"}]}, "f.state={{params.state|url}}&f.site={{params.site|url}}"
+        entry = {"args": {"url": "/d/orders", "exportUrl": "/a/orders-export?f.kind=a", "filtered": True}, "parts": {"filters": [find]}}
+        whole = {**entry, "args": {"url": "/d/orders?" + asks, "exportUrl": "/a/orders-export?f.kind=a&" + asks}}
+        self.assertEqual(whole, fp.whole_lists(entry))
+        self.assertEqual({"payload": entry}, fp.short({"payload": whole}))
+        self.assertEqual({"inputs": {"asked": "?" + asks}}, fp.follow({"inputs": {"asked": "?"}, "filtered": True}, ["state", "site"]))
 
     def test_one_word_says_what_a_model_derives_and_back(self):
         for word, off in [("none", dw.VERBS), ("read", dw.VERBS[1:]), (["read", "create", "edit"], ["delete", "export", "toggle", "transition"])]:

@@ -1,4 +1,14 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
-PEMS.Web/Configuration/PemsConfigurationExtensions.cs | clean | 4e0a121265 |  | 
-PEMS.Web/Configuration/UploadLimits.cs | clean | 4eccb2a992 |  | 
-PEMS.Web/Configuration/ValidationMessageKeys.cs | clean | 8f7ac1be24 |  | 
+PEMS.Web/Configuration/PemsConfigurationExtensions.cs | clean | 3efc98d455 |  | 
+PEMS.Web/Configuration/PublicFiles.cs | clean | dd12a5d228 |  | 
+PEMS.Web/Configuration/StartAi.cs | clean | 3493f5ba3f |  | 
+PEMS.Web/Configuration/StartDatabase.cs | clean | 339a242a12 |  | 
+PEMS.Web/Configuration/StartDefinitions.cs | clean | 306a0fdcdc |  | 
+PEMS.Web/Configuration/StartFiles.cs | clean | 9ae1d4de19 |  | 
+PEMS.Web/Configuration/StartLogging.cs | clean | 2791578205 |  | 
+PEMS.Web/Configuration/StartMvc.cs | clean | 745dc2d82d |  | 
+PEMS.Web/Configuration/StartPipeline.cs | clean | 6417aeb42b |  | 
+PEMS.Web/Configuration/StartServices.cs | clean | d4185febe3 |  | 
+PEMS.Web/Configuration/StartSignIn.cs | clean | 81136adb70 |  | 
+PEMS.Web/Configuration/UploadLimits.cs | clean | ccc433ad5f |  | 
+PEMS.Web/Configuration/ValidationMessageKeys.cs | clean | aa28094a14 |  | 

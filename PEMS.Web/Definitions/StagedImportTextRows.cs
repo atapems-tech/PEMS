@@ -5,12 +5,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// a staged import whose file is a PDF instead of a workbook. The profile property <c>textRows</c> <c>{ field, pattern, upper, include }</c> says how its text
-/// becomes rows: every different text that matches the regular expression <c>pattern</c> is one row with that text in <c>field</c>, in alphabetical order
-/// (<c>upper</c>: in capitals). <c>include: false</c> stages the rows not chosen yet, so the reviewer picks the ones to commit (a scan guesses). The rest of
-/// the profile (lookups, existing rows, values of a new row, permissions) works as for a workbook.
-/// </summary>
+/// <summary>A staged import whose file is a PDF instead of a workbook. <c>include: false</c> stages the rows not chosen yet, so the reviewer picks the ones to
+/// commit (a scan guesses).</summary>
 public static class StagedImportTextRows
 {
     public const string Extension = ".pdf";
@@ -29,7 +25,7 @@ public static class StagedImportTextRows
     {
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType("/textRows", "textRows is { field, pattern, upper }."); return; }
-        foreach (var x in o) if (!Allowed.Contains(x.Key)) errors.Unknown("/textRows/" + x.Key, $"'{x.Key}' is not a property of textRows.");
+        errors.ExpectOnly(o, Allowed, "/textRows", "a property of textRows");
         if (Str(o["field"]) is not { } field) errors.Required("/textRows/field", "textRows names the field a found text fills.");
         else RecordFields.CheckNames([field], "/textRows/field", errors);
         if (Str(o["pattern"]) is not { Length: > 0 and <= 300 } pattern || !Compiles(pattern))

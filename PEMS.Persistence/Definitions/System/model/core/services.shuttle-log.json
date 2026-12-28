@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "گزارش سرویس", "en": "Shuttle log" },
-  "description": { "en": "Shuttle log.", "fa": "گزارش سرویس." },
   "payload": {
     "model": {
       "module": "services",
@@ -12,7 +11,6 @@
       "titleField": "route",
       "legacy": {
         "recordType": "services-shuttle-log",
-        "columns": { "logDate": "log-date", "plannedTime": "planned-time", "departureTime": "departure-time", "delayMinutes": "delay-minutes" },
         "choices": [{ "column": "shiftId", "field": "shift", "recordType": "services-shift", "value": "code" }],
         "views": [{ "key": "services-shuttle-log", "columns": { "shiftName": "shift" } }]
       }

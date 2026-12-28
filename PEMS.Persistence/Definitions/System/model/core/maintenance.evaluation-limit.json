@@ -33,12 +33,6 @@
       { "slug": "low-inclusive", "type": "bool", "title": { "en": "Low value included", "fa": "شامل مقدار پایین" }, "default": false },
       { "slug": "high-inclusive", "type": "bool", "title": { "en": "High value included", "fa": "شامل مقدار بالا" }, "default": false }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
-    },
     "list": {
       "mmd-evaluation-limits": {
         "title": { "en": "Evaluation limits", "fa": "حدود ارزیابی" },
@@ -66,15 +60,7 @@
         "buttonsWidth": 160,
         "args": { "id": "g-evaluation-limits", "idField": "evaluationLimitId" },
         "rows": {
-          "as": {
-            "evaluationProfileId": "evaluation-profile",
-            "lowValue": "low-value",
-            "highValue": "high-value",
-            "lowInclusive": "low-inclusive",
-            "highInclusive": "high-inclusive",
-            "isActive": "is-active",
-            "evaluationLimitId": "id"
-          },
+          "as": ["evaluationProfileId", "lowValue", "highValue", "lowInclusive", "highInclusive", "isActive", { "evaluationLimitId": "id" }],
           "search": ["status"],
           "sort": ["evaluation-profile", "id"],
           "lookups": { "evaluationProfile": "evaluation-profile.code" }
@@ -91,14 +77,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": {
-            "evaluationProfileId": "evaluation-profile",
-            "status": "status",
-            "lowValue": "low-value",
-            "highValue": "high-value",
-            "lowInclusive": "low-inclusive",
-            "highInclusive": "high-inclusive"
-          },
+          "map": ["evaluationProfileId", "status", "lowValue", "highValue", "lowInclusive", "highInclusive"],
           "required": ["evaluation-profile"],
           "deny": [
             { "when": "isEmpty(trim(values.status))", "message": { "en": "The status is required.", "fa": "وضعیت الزامی است." } },
@@ -119,29 +98,22 @@
           { "field": "high-value" },
           { "field": "low-inclusive" },
           { "field": "high-inclusive" }
-        ]
+        ],
+        "reads": {
+          "mmd-profiles-choices": {
+            "title": { "en": "Profiles", "fa": "پروفایل‌های ارزیابی" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "maintenance.evaluation-profile",
+            "label": "code",
+            "activeOnly": false
+          }
+        }
       },
       "mmd-toggle-evaluation-limit-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate evaluation limit", "fa": "فعال یا غیرفعال کردن آستانه‌ی ارزیابی" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Evaluation limit status updated.", "fa": "وضعیت آستانه‌ی ارزیابی به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
-      }
-    },
-    "sources": {
-      "mmd-profiles-choices": {
-        "title": { "en": "Profiles", "fa": "پروفایل‌های ارزیابی" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "maintenance.evaluation-profile",
-        "label": "code",
-        "activeOnly": false
+        "save": { "success": { "en": "Evaluation limit status updated.", "fa": "وضعیت آستانه‌ی ارزیابی به‌روزرسانی شد." } }
       }
     }
   }

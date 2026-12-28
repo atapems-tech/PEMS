@@ -37,12 +37,12 @@ public sealed class StagedImportReadGateTests
 
     private const string DeskTicket = """
         { "permissions": { "create": "Desk.Create" },
-          "fields": [ { "name": "tag", "type": "text", "maxLength": 80, "title": { "fa": "برچسب", "en": "Tag" } } ] }
+          "fields": [ { "slug": "tag", "type": "text", "maxLength": 80, "title": { "fa": "برچسب", "en": "Tag" } } ] }
         """;
 
     private const string DeskStage = """
         { "kind": "handler", "handler": "record.import.stage",
-          "parameters": { "profile": "desk-ticket-stage", "recordType": "desk-ticket", "mappingVersion": "desk-v1", "columns": { "Tag": "tag" },
+          "parameters": { "profile": "desk-ticket-stage", "recordType": "desk.ticket", "mappingVersion": "desk-v1", "columns": { "Tag": "tag" },
                           "permissions": { "stage": "Desk.Import", "read": "Desk.Audit" } } }
         """;
 
@@ -66,8 +66,8 @@ public sealed class StagedImportReadGateTests
             .AddSingleton<IRowGrantSource, StagedImportReadGrant>()
             .BuildServiceProvider();
 
-    private static ServiceProvider Desk() => Services(DeskRights, Published("record-type", "desk-ticket", DeskTicket), Published("action", "desk-ticket-stage", DeskStage),
-        Published("action", "desk-ticket-commit", """{ "kind": "handler", "handler": "record.import.commit", "parameters": { "recordType": "desk-ticket", "profile": "desk-ticket-stage" } }"""));
+    private static ServiceProvider Desk() => Services(DeskRights, Published("model", "desk.ticket", DeskTicket), Published("action", "desk-ticket-stage", DeskStage),
+        Published("action", "desk-ticket-commit", """{ "kind": "handler", "handler": "record.import.commit", "parameters": { "recordType": "desk.ticket", "profile": "desk-ticket-stage" } }"""));
 
     /// <summary>The row access condition the reads of <paramref name="roles"/> get (bound to them as the read gate binds it) and its values.</summary>
     private static async Task<(string? Sql, List<object?> Values)> ConditionAsync(ServiceProvider services, string typeKey, string[] roles, bool bind = true)
@@ -108,21 +108,21 @@ public sealed class StagedImportReadGateTests
     {
         var payload = $$"""
             { "fields": [
-                { "name": "title", "type": "text", "maxLength": 100, "title": { "fa": "عنوان", "en": "Title" } },
-                { "name": "parent", "type": "lookup", "target": "desk-ticket", "title": { "fa": "والد", "en": "Parent" } } ],
+                { "slug": "title", "type": "text", "maxLength": 100, "title": { "fa": "عنوان", "en": "Title" } },
+                { "slug": "parent", "type": "lookup", "target": "desk.ticket", "title": { "fa": "والد", "en": "Parent" } } ],
               "rowAccess": { "rules": [ { "roles": ["SystemAdmin"] } ], "grant": {{grant}} } }
             """;
-        Assert.Contains(new RecordTypeKind().Validate(payload, new DefinitionLimits()), e => e.Pointer == pointer);
+        Assert.Contains(new ModelDefinitionKind().Validate(payload, new DefinitionLimits()), e => e.Pointer == pointer);
     }
 
     [Fact]
     public void A_grant_through_a_lookup_validates()
     {
         var payload = """
-            { "fields": [ { "name": "parent", "type": "lookup", "target": "desk-ticket", "title": { "fa": "والد", "en": "Parent" } } ],
+            { "fields": [ { "slug": "parent", "type": "lookup", "target": "desk.ticket", "title": { "fa": "والد", "en": "Parent" } } ],
               "rowAccess": { "rules": [ { "roles": ["SystemAdmin"] } ], "grant": { "field": "parent", "through": "tag", "source": "desk.read" } } }
             """;
-        Assert.Empty(new RecordTypeKind().Validate(payload, new DefinitionLimits()));
+        Assert.Empty(new ModelDefinitionKind().Validate(payload, new DefinitionLimits()));
     }
 
     [Fact]
@@ -192,8 +192,8 @@ public sealed class StagedImportReadGateTests
     [Fact]
     public async Task An_unknown_grant_source_grants_nothing()
     {
-        var type = RecordTypeKind.Parse("desk-note", """
-            { "fields": [ { "name": "code", "type": "text", "maxLength": 20, "title": { "fa": "کد", "en": "Code" } } ],
+        var type = ModelRecords.Parse("desk", "note", """
+            { "fields": [ { "slug": "code", "type": "text", "maxLength": 20, "title": { "fa": "کد", "en": "Code" } } ],
               "rowAccess": { "rules": [ { "roles": ["SystemAdmin"] } ], "grant": { "field": "code", "source": "desk.nothing" } } }
             """);
         using var services = Desk();

@@ -32,7 +32,6 @@
       { "slug": "expiry-date", "type": "date", "title": { "fa": "تاریخ انقضا", "en": "Expiry date" } },
       { "slug": "evidence-document-path", "title": { "fa": "سند مدرک", "en": "Evidence document" } }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] } },
     "list": {
       "employee-qualifications": {
         "title": { "en": "Employee qualifications", "fa": "صلاحیت‌های کارمند" },
@@ -92,16 +91,16 @@
           { "field": "issuer", "maxLength": 200 },
           { "field": "issue-date" },
           { "field": "expiry-date" }
-        ]
-      }
-    },
-    "sources": {
-      "employee-qualification-choices": {
-        "title": { "en": "Qualifications", "fa": "صلاحیت‌ها" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "maintenance.qualification",
-        "label": "name"
+        ],
+        "reads": {
+          "employee-qualification-choices": {
+            "title": { "en": "Qualifications", "fa": "صلاحیت‌ها" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "maintenance.qualification",
+            "label": "name"
+          }
+        }
       }
     }
   }

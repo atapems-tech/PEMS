@@ -32,8 +32,8 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         // a changed owner the user may edit
         if (await RecordFormInputs.CheckOwnersAsync(services, db, type, p, changes, current, invocation.Roles, invocation.UserName, ct) is { } foreignOwner)
             return foreignOwner;
-        // the steps of the write in RecordWrites (the status guard, required for the changed fields, compute, rules, unique, the update, rollups)
-        // "version": the posted name of the row version the page was built on
+        // The steps of the write in RecordWrites (the status guard, required for the changed fields, compute, rules, unique, the update, rollups) "version":
+        // the posted name of the row version the page was built on
         var expected = Str(p["version"]) is { Length: > 0 } versionName && !string.IsNullOrWhiteSpace(invocation.Values.GetValueOrDefault(versionName))
             ? invocation.Values.GetValueOrDefault(versionName) : null;
         if (await RecordWrites.UpdateAsync(services, db, type, id, current, changes, invocation.UserName, ct, p, expected) is { } refused) return refused;
@@ -50,18 +50,13 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
     }
 }
 
-/// <summary>
-/// <c>record.save</c>, the one save of a derived model form: with a posted <c>id</c> it is <c>record.update</c> of that row, without one <c>record.create</c>.
-/// Same parameters, same checks and rights as the two (create needs the create permission, update the edit permission; for a model both are <c>m.x.write</c>).
-/// Creating stays apart from changing: <c>"create"</c> and <c>"update"</c> may each be <c>false</c> (that mode is refused: no form offers it) or <c>{ "map":
-/// {...} }</c> (that mode writes only these fields, in place of <c>map</c>).
-/// </summary>
+/// <summary><c>record.save</c>, the one save of a derived model form: with a posted <c>id</c> it is <c>record.update</c> of that row, without one
+/// <c>record.create</c>.</summary>
 public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHandler("record.save"), IActionHandler
 {
     private readonly RecordCreateAction _create = new(scopes);
     private readonly RecordUpdateAction _update = new(scopes);
 
-    /// <summary>The parameters that set one mode apart.</summary>
     public static readonly IReadOnlyList<string> Modes = ["create", "update"];
 
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
@@ -114,9 +109,8 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHa
                 update = true;
             }
         }
-        // without an id and without "key", a save on a singleton model is the save of its one active row (none yet: a create).
-        // Not where the action turns the create off ("create": false): that save needs the id it is posted, and is refused below before anything is read.
-        else if (!update && !(invocation.Parameters?["create"] is JsonValue off && off.TryGetValue<bool>(out var creates) && !creates)
+        // Without an id and without "key", a save on a singleton model is the save of its one active row (none yet: a create).
+        else if (!update && !Off(invocation.Parameters?["create"])
             && Str(invocation.Parameters?["recordType"]) is { } singleton)
         {
             using var scope = ActionScope.Open(_scopes);
@@ -134,7 +128,7 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHa
     {
         var p = invocation.Parameters;
         var own = p?[update ? "update" : "create"];
-        if (own is JsonValue v && v.TryGetValue<bool>(out var offered) && !offered)
+        if (Off(own))
             return Task.FromResult(ActionOutcome.Refused(update
                 ? EngineText("record.recordCannotChangedHere")
                 : EngineText("record.recordCannotAddedHere")));
@@ -159,8 +153,7 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = base.ValidateParameters(parameters).ToList();
-        if (parameters?["deactivate"] is { } d && !(d is JsonValue v && v.TryGetValue<bool>(out _)))
-            errors.WrongType("/deactivate", "deactivate is true or false.");
+        errors.Expect(parameters?["deactivate"], IsYesNo, "/deactivate", "deactivate is true or false.");
         RecordCascade.Check(parameters, errors);
         return errors;
     }
@@ -178,18 +171,17 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
         // the rules "on": "delete" (a count of the rows that still use the record, a state in which it stays)
         if (RecordWrites.Refusal(null, await RecordRules.CheckAsync(services, db, type, current, id, invocation.UserName, ct, current,
             deleting: true)) is { } kept) return kept;
-        if (p["deactivate"] is JsonValue dv && dv.TryGetValue<bool>(out var deactivate) && deactivate)
+        if (On(p["deactivate"]))
         {
             if (ModelAdoptions.LacksActive(type)) return ActionOutcome.Refused(ModelAdoptions.NoActive);
-            await RecordAudit.UpdateAsync(db, type, $"{RecordSql.Sys(type, "isActive")} = 0{ModelAdoptions.Stamp(type, "@p0")}",
-                $"{RecordSql.Sys(type, "id")} = @p1", [PEMS.Application.Common.ActorName.Resolve(invocation.UserName), id],
-                new Dictionary<string, object?>(StringComparer.Ordinal) { [RecordSql.SystemName(type, "isActive")] = false }, invocation.UserName, ct);
+            await RecordAudit.UpdateAsync(db, type, $"{RecordSql.Column(type, "is-active")} = 0{ModelAdoptions.Stamp(type, "@p0")}",
+                $"{RecordSql.Column(type, "id")} = @p1", [PEMS.Application.Common.ActorName.Resolve(invocation.UserName), id],
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["is-active"] = false }, invocation.UserName, ct);
             await RecordAuditNote.WriteAsync(db, type, p, id, invocation, ct);   // why, as one more audit row
             await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);
             return ActionOutcome.Done();
         }
-        // a row another record type points to (a lookup) is in use: there are no foreign keys between record tables, so the engine checks (a model's lookups
-        // too)
+        // A row another model points to (a lookup) is in use: there are no foreign keys between record tables, so the engine checks
         var inUse = InUse();
         var cascade = RecordCascade.Of(p);   // the lookups the cascade empties itself are not "in use"
         if (cascade.Count == 0) return await RemoveAsync(services, db, type, id, current, invocation.UserName, ct) ?? ActionOutcome.Done();
@@ -212,7 +204,7 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
     private static ActionOutcome InUse() => ActionOutcome.Refused(RefusalTexts.InUse);
 
     /// <summary>Removes one row without parts of its own, with its log of changes and the roll-ups; the refusal when another record still points to it, else
-    /// null. The rights are the caller's.</summary>
+    /// null.</summary>
     internal static async Task<ActionOutcome?> RemoveAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id,
         IReadOnlyDictionary<string, object?> current, string? userName, CancellationToken ct)
     {
@@ -240,9 +232,9 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
         ActionInvocation invocation, CancellationToken ct)
     {
-        var name = Str(p["field"]) ?? RecordSql.SystemName(type, "isActive");
+        var name = Str(p["field"]) ?? "is-active";
         if (RecordFields.Of(type, name)?.Type != "bool") return ActionOutcome.NotSetUp;
-        if (ModelAdoptions.LacksActive(type) && name == RecordSql.SystemName(type, "isActive")) return ActionOutcome.Refused(ModelAdoptions.NoActive);
+        if (ModelAdoptions.LacksActive(type) && name == "is-active") return ActionOutcome.Refused(ModelAdoptions.NoActive);
         if (type.Field(name) is { } toggled && !toggled.CanWrite(invocation.Roles)) return ActionOutcome.NotPermitted;
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;   // a read-only adoption
         if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return type.NotFound();
@@ -251,7 +243,7 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
         if (await RefusalTexts.DeniedAsync(services, db, type, p["deny"], current, invocation, ct) is { } denied) return ActionOutcome.Refused(denied);
         var column = RecordSql.Column(type, name);
         await RecordAudit.UpdateAsync(db, type, $"{column} = CASE WHEN {column} = 1 THEN 0 ELSE 1 END{ModelAdoptions.Stamp(type, "@p0")}",
-            $"{RecordSql.Sys(type, "id")} = @p1", [PEMS.Application.Common.ActorName.Resolve(invocation.UserName), id],
+            $"{RecordSql.Column(type, "id")} = @p1", [PEMS.Application.Common.ActorName.Resolve(invocation.UserName), id],
             new Dictionary<string, object?>(StringComparer.Ordinal) { [name] = RecordAudit.AsStored }, invocation.UserName, ct);
         await RecordAuditNote.WriteAsync(db, type, p, id, invocation, ct);   // why, as one more audit row
         await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // a where on the toggled field changes the total
@@ -259,7 +251,7 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
     }
 }
 
-/// <summary>The current values of one record for an edit form: the form's action names the record type and maps form fields to record fields .</summary>
+/// <summary>The current values of one record for an edit form: the form's action names the model and maps form fields to record fields.</summary>
 public sealed class RecordFormLoader(IServiceScopeFactory scopes, IHttpContextAccessor? http = null)
 {
     /// <summary>The fields of a form whose record field had another name before its model was converted (<see cref="RecordType.OldNames"/>), each with that

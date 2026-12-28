@@ -4,12 +4,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the period of a report in a where: <c>"letter-date": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } }</c>. Both days count.
-/// Without <c>to</c> (or with a text that is no date) the period ends today; without <c>from</c> it is <c>days</c> long (90 when left out); two days in the
-/// wrong order are read the other way round; a longer period than <c>max</c> days keeps its end. So every source of one report page reads the same period. Top
-/// level of a where only; the name may be a path through a lookup.
-/// </summary>
+/// <summary>The period of a report in a where: <c>"letter-date": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } }</c>.</summary>
 public static class RecordDateRange
 {
     public const string Key = "range";
@@ -17,12 +12,11 @@ public static class RecordDateRange
 
     public static bool IsShape(JsonNode? operand)
         => operand is JsonObject o && o.All(p => CatalogInputs.Of("where.range").Contains(p.Key)) && Param(o["from"]) is not null && Param(o["to"]) is not null
-            && new[] { "days", "max" }.All(k => o[k] is null || o[k] is JsonValue v && v.TryGetValue<int>(out var n) && n is >= 1 and <= 3660);
+            && new[] { "days", "max" }.All(k => o[k] is null || WholeNumber(o[k]) is >= 1 and <= 3660);
 
     private static string? Param(JsonNode? node) => Str(node) is { } text && text.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal)
         ? text[WhereWords.ParamPrefix.Length..].TrimEnd('?') : null;
 
-    /// <summary>The first and the last day of the period. Pure.</summary>
     public static (DateTime From, DateTime To) Period(string? from, string? to, int days, int? max, DateTime today)
     {
         static DateTime? Day(string? text) => DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d.Date : null;

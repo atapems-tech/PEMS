@@ -64,11 +64,11 @@
         "rows": {
           "title": { "fa": "ثبت‌های Disposition", "en": "Disposition records" },
           "permission": "IRN.View",
-          "fields": ["id", "dispositioned-date", "overall-result", "notes", "workflow-outcome", { "name": "dispositioned-by", "hidden": true }],
+          "fields": ["id", "dispositioned-date", "overall-result", "notes", "workflowOutcome", { "name": "dispositioned-by", "hidden": true }],
           "where": { "irn": "param:id" },
           "sort": ["-dispositioned-date"],
           "lookups": [{ "name": "by", "field": "dispositioned-by", "label": "{first-name} {last-name}" }],
-          "as": { "date": "dispositioned-date", "result": "overall-result", "workflowOutcome": "workflow-outcome" }
+          "as": { "date": "dispositioned-date", "result": "overall-result" }
         }
       }
     }

@@ -2,35 +2,21 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// «مسئولیت» کسب‌وکاری یک مرحله‌ی گردش‌کار (مثلاً MaintenanceSupervisor, CommodityGroupReview). این Identity Role نیست:
-/// Role = مجوز؛ Position = جایگاه سازمانی؛ Scope = محدوده‌ی سازمانی؛ Commodity Group = طبقه‌بندی کالا. هر مرحله‌ی گردش‌کار با
-/// <c>WorkflowStage.ResponsibilityKey</c> به یکی از این ردیف‌ها اشاره می‌کند و Enterprise Actor Resolver افراد واجد شرایط
-/// را (هنگام ورود به مرحله) از روی همین پیکربندی و داده‌ی سازمانی حل می‌کند. هیچ UserId ثابتی در تعریف گردش‌کار نیست.
-/// </summary>
 public class WorkflowActorResponsibility : BaseEntity
 {
     public int WorkflowActorResponsibilityId { get; set; }
 
-    /// <summary>کلید یکتا؛ برابر WorkflowStage.ResponsibilityKey.</summary>
     public string ResponsibilityKey { get; set; } = string.Empty;
 
     public string DisplayName { get; set; } = string.Empty;
     public string? DisplayNameFa { get; set; }
     public string? Description { get; set; }
 
-    /// <summary>
-    /// منبع کاندیدها: PositionScope (Position + نقش اختیاری)،
-    /// RequesterManager (زنجیره‌ی مدیر درخواست‌دهنده؛ سطح در ManagerLevel)، RecordField (کاربر یک فیلد رکورد)،
-    /// یا نوعی که یک مدل خود را منبع اشخاص آن معرفی می‌کند (storage.persons).
-    /// </summary>
     public string Kind { get; set; } = ActorResponsibilityKinds.PositionScope;
 
-    /// <summary>مجوز لازم برای بازیگر (ماژول.عمل) - مثلاً PartCatalogue.Review. خالی = بررسی مجوز انجام نمی‌شود.</summary>
     public string? RequiredModule { get; set; }
     public string? RequiredAction { get; set; }
 
-    /// <summary>نقش Identity اختیاری که کارمند (از طریق حساب کاربری) باید داشته باشد؛ AND با Position.</summary>
     public string? RoleName { get; set; }
 
     /// <summary>محدوده‌ی سازمانی: None | Department | Discipline، یا محدوده‌ای که یک مدل منبع آن است (storage.persons). ScopeValue فهرست Idها با
@@ -38,10 +24,8 @@ public class WorkflowActorResponsibility : BaseEntity
     public string ScopeType { get; set; } = ActorResponsibilityScopes.None;
     public string? ScopeValue { get; set; }
 
-    /// <summary>فقط برای RequesterManager: ۱ = مدیر مستقیم، ۲ = مدیر مافوق.</summary>
     public int? ManagerLevel { get; set; }
 
-    /// <summary>Queue = همه‌ی واجدین می‌توانند اقدام کنند. SingleActor = یک نفر به‌صورت قطعی انتخاب می‌شود.</summary>
     public string SelectionStrategy { get; set; } = ActorSelectionStrategies.Queue;
 
     public bool IsActive { get; set; } = true;
@@ -49,7 +33,6 @@ public class WorkflowActorResponsibility : BaseEntity
     public ICollection<WorkflowActorResponsibilityPosition> Positions { get; set; } = new List<WorkflowActorResponsibilityPosition>();
 }
 
-/// <summary>Position های مجاز یک مسئولیت (چند سمت می‌توانند یک مسئولیت را داشته باشند). Priority کوچک‌تر = اولویت بالاتر در SingleActor.</summary>
 public class WorkflowActorResponsibilityPosition
 {
     public int WorkflowActorResponsibilityPositionId { get; set; }
@@ -60,24 +43,19 @@ public class WorkflowActorResponsibilityPosition
     public int Priority { get; set; }
 }
 
-/// <summary>The kinds the resolver knows itself; every other kind belongs to a model that is a source of persons (storage.persons).</summary>
 public static class ActorResponsibilityKinds
 {
     public const string PositionScope = "PositionScope";
     public const string RequesterManager = "RequesterManager";
-    /// <summary>SCRUM-1019: the user named in a user field of the record behind the workflow; the field is the part of the key after "record-field." (fact
-    /// record.{field}).</summary>
     public const string RecordField = "RecordField";
 }
 
-/// <summary>The scopes an employee carries themself; every other scope belongs to a model that is a source of persons (storage.persons).</summary>
 public static class ActorResponsibilityScopes
 {
     public const string None = "None";
     public const string Department = "Department";
     public const string Discipline = "Discipline";
 
-    // Warehouse عمداً نیست: در PEMS ارتباطی بین Employee و Warehouse مدل نشده (ممیزی)؛ بدون داده‌ی واقعی Scope جعلی ساخته نمی‌شود.
 }
 
 public static class ActorSelectionStrategies

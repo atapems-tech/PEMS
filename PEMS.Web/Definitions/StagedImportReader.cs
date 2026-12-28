@@ -6,14 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the staged import reader v2. Pure: it turns an XLSX or CSV stream and the
-/// reader part of a <c>record.import.stage</c> profile into rows of field texts, with no database and no record type. It carries the reading rules
-/// of the old per-pipeline importers as data: the sheet choice (all, first, named, most rows, skip words), the header row (fixed, or detected
-/// by key words with the best score), header aliases after normalising, columns by position, a skip-row-when-blank field, typed and text dates,
-/// unrecognised columns per sheet and the sheet name as a field value. Not wired yet: IA3 maps its <see cref="Row"/> to the classifier's input.
-/// It reuses <see cref="StagedImportParser.ParseCsvRows"/> for CSV and keeps the old reading of the AVL stage unchanged.
-/// </summary>
+/// <summary>The staged import reader v2.</summary>
 public static partial class StagedImportReader
 {
     public const string RefusedSheetNotFound = "sheet-not-found";
@@ -56,18 +49,11 @@ public static partial class StagedImportReader
         public string? SkipRowWhenBlank { get; init; }
         /// <summary><c>skipRowWhen: { "allBlank": [fields] }</c>: a row whose listed fields are all blank is skipped without a word.</summary>
         public IReadOnlyList<string> SkipRowWhenAllBlank { get; init; } = [];
-        /// <summary>A field that takes the sheet name.</summary>
-        /// <summary>Fields read as dates: a typed date cell, else a text date parsed invariant first, then in the current culture.</summary>
         public IReadOnlyCollection<string> DateFields { get; init; } = [];
         public int MaxRows { get; init; } = StagedImportStageAction.DefaultMaxRows;
 
         public bool SkipMissingSheet => Missing is { } m ? m == "skip-sheet" : SheetMode == "all";
 
-        /// <summary>
-        /// Reads the options from the stage action's parameters: <c>sheets</c>, <c>header</c> (<c>row</c>, <c>detect</c>, <c>missing</c>, <c>required</c>),
-        /// <c>columns</c> (the old form source to field, or field to aliases or to a 1-based number), <c>skipRowWhen</c>,
-        /// <c>skipRows</c> and <c>maxRows</c>. The date fields come from the target record type (IA3 passes them). Validation is the stage action's.
-        /// </summary>
         public static Options From(JsonObject? parameters, IEnumerable<string>? dateFields = null)
         {
             var p = parameters ?? [];
@@ -137,8 +123,6 @@ public static partial class StagedImportReader
         IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? Groups = null);
 
     /// <summary>A sheet that was read: its header row (0 when none) and its header texts that no column of the profile names.</summary>
-    /// <param name="Headers">the header text of each column as written (index 0 is column 1), for the cells a profile keeps
-    /// (<see cref="StagedImportUse.Cells"/>).</param>
     public sealed record Sheet(string Name, int HeaderRow, IReadOnlyList<string> UnrecognisedColumns, IReadOnlyList<string>? Headers = null);
 
     /// <summary>The rows and sheets read, the sheets skipped, or a refusal of the whole file (fa and en).</summary>
@@ -162,7 +146,6 @@ public static partial class StagedImportReader
         return sb.ToString();
     }
 
-    /// <summary>Reads an XLSX (or XLSM) or a CSV stream with the given options.</summary>
     public static Result Read(Stream stream, string extension, Options options)
     {
         try
@@ -182,11 +165,8 @@ public static partial class StagedImportReader
         }
     }
 
-    /// <summary>
-    /// The lines of the first sheet as texts per column, with their row number, for a list whose columns have a fixed order: <paramref name="skipRows"/> rows,
-    /// a heading that starts with one of the words of <paramref name="heading"/> and the empty lines are left out. Null when there are more than
-    /// <paramref name="maxRows"/>.
-    /// </summary>
+    /// <summary>The lines of the first sheet as texts per column, with their row number, for a list whose columns have a fixed order. Null when there are more
+    /// than <paramref name="maxRows"/>.</summary>
     public static List<(int Row, string[] Cells)>? Lines(Stream workbookStream, int columns, int skipRows, IReadOnlyList<string> heading, int maxRows)
     {
         using var workbook = new XLWorkbook(workbookStream);
@@ -250,8 +230,6 @@ public static partial class StagedImportReader
         return new Result(rows, sheets, skipped, null, null);
     }
 
-    /// <summary>The sheets the profile reads, null when its named sheet is not there. A named sheet is taken even when its name holds a skip word; the other
-    /// modes leave such sheets out first.</summary>
     private static List<IGrid>? Chosen(IReadOnlyList<IGrid> all, Options o)
     {
         static bool Holds(IGrid grid, IReadOnlyList<string> words) => words.Any(w => w.Length > 0 && grid.Name.Contains(w, StringComparison.OrdinalIgnoreCase));
@@ -298,7 +276,6 @@ public static partial class StagedImportReader
             : EngineText("stagedImport.sheetMissingColumns", grid.Name, missing);
     }
 
-    /// <summary>One line of a sheet; null for a blank line and one the profile leaves out (<c>skipRowWhen</c>).</summary>
     private static Row? ReadRow(IGrid grid, int r, Layout layout, Options o)
     {
         var cells = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -313,7 +290,7 @@ public static partial class StagedImportReader
         if (!any) return null;
 
         string Text(string field, int c) => o.DateFields.Contains(field) ? DateText(grid, r, c) : grid.Text(r, c);
-        // the first source with a value wins (Equipment GetByHeader)
+        // the first source with a value wins
         var values = layout.Columns.ToDictionary(x => x.Key, x => x.Value.Select(c => Text(x.Key, c)).FirstOrDefault(v => v.Length > 0)
             ?? "", StringComparer.Ordinal);
         // a group's lead column is the one just before its first block (the plan date that sits in front of the first revision), read as a field of the row
@@ -329,7 +306,6 @@ public static partial class StagedImportReader
         return new Row(grid.Name, grid.RowNumber(r), values, cells, groups);
     }
 
-    /// <summary>The columns of a profile column: each alias by its normalised header, else, when it is all digits, by column number.</summary>
     private static List<int> Resolve(Column column, Dictionary<string, List<int>> headerMap, int lastCol, bool repeatedLast)
     {
         var result = new List<int>();
@@ -341,8 +317,6 @@ public static partial class StagedImportReader
         return result;
     }
 
-    /// <summary>The best-scoring row of the first <paramref name="scan"/> rows; the earlier row wins a tie (strict greater), 0 when no cell scores (Equipment
-    /// FindHeaderRow).</summary>
     private static int DetectHeader(IGrid grid, HeaderDetect detect, int scan, int lastCol)
     {
         int bestRow = 0, bestScore = 0;

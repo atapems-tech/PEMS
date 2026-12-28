@@ -4,24 +4,13 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "استراتژی کلان", "en": "Macro strategy" },
-  "description": { "fa": "جدول استراتژی کلان", "en": "Table of macro strategy records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
       "slug": "macro-strategy",
       "titleField": "title",
       "workflow": "approval",
-      "legacy": {
-        "recordType": "corp-strategy-macro-strategy",
-        "columns": {
-          "strategyType": "strategy-type",
-          "internalFactorId": "internal-factor",
-          "externalFactorId": "external-factor",
-          "macroGoalId": "macro-goal",
-          "changeStatus": "change-status",
-          "titleFa": "title-fa"
-        }
-      }
+      "legacy": { "recordType": "corp-strategy-macro-strategy", "columns": { "strategyType": "strategy-type", "changeStatus": "change-status" } }
     },
     "shared": {
       "strategy-columns": [
@@ -47,18 +36,15 @@
       { "slug": "title-fa", "maxLength": 400, "required": true },
       { "slug": "status", "type": "status", "title": { "fa": "وضعیت تصویب", "en": "Approval status" } }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
+    "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-macro-strategy": {
-        "description": { "fa": "فهرست استراتژی کلان (تعریف صفحه)", "en": "Macro strategy list (page definition)" },
         "columns": [{ "key": "code" }, "strategyTypeName", "perspectiveName", "title", { "key": "titleFa" }, "changeStatusName", "status", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "استراتژی کلان جدید", "en": "New macro strategy" },
         "rows": {
           "title": { "fa": "ردیف‌های استراتژی کلان", "en": "Macro strategy rows" },
-          "description": { "fa": "خواندن جدول استراتژی کلان", "en": "Reads the macro strategy table" },
           "search": ["code", "title", "title-fa"],
           "sort": ["code"],
           "lookups": {
@@ -69,15 +55,7 @@
             "macroGoalName": "macro-goal.title",
             "changeStatusName": "change-status.title"
           },
-          "as": {
-            "strategyType": "strategy-type",
-            "internalFactorId": "internal-factor",
-            "externalFactorId": "external-factor",
-            "macroGoalId": "macro-goal",
-            "changeStatus": "change-status",
-            "titleFa": "title-fa",
-            "isActive": "is-active"
-          }
+          "as": ["strategyType", "internalFactorId", "externalFactorId", "macroGoalId", "changeStatus", "titleFa", "isActive"]
         }
       },
       "corp-strategy-macro-strategy-grid": {
@@ -104,19 +82,11 @@
     },
     "form": {
       "corp-strategy-macro-strategy": {
-        "description": {
-          "en": "New macro strategy / Edit: Macro strategy (one form, create and edit modes)",
-          "fa": "استراتژی کلان جدید / ویرایش: استراتژی کلان (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": {
           "title": { "fa": "استراتژی کلان جدید", "en": "New macro strategy" },
           "submitLabel": { "fa": "ثبت", "en": "Save" },
-          "save": {
-            "title": { "fa": "ثبت استراتژی کلان", "en": "Add macro strategy" },
-            "description": { "fa": "ذخیره‌ی استراتژی کلان جدید", "en": "Saves a new macro strategy" },
-            "redirect": "/p/corp-strategy-macro-strategy"
-          }
+          "save": { "title": { "fa": "ثبت استراتژی کلان", "en": "Add macro strategy" }, "redirect": "/p/corp-strategy-macro-strategy" }
         },
         "edit": { "title": { "fa": "ویرایش: استراتژی کلان", "en": "Edit: Macro strategy" }, "actionKey": "corp-strategy-macro-strategy-update", "warnOnLeave": true },
         "fields": [
@@ -135,7 +105,6 @@
     "detail": {
       "corp-strategy-macro-strategy-details": {
         "title": { "fa": "جزئیات استراتژی کلان", "en": "Macro strategy: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {
@@ -213,17 +182,11 @@
           ]
         },
         "reads": {
-          "corp-strategy-macro-strategy-workflow": {
-            "title": { "fa": "گردش کار استراتژی کلان", "en": "Macro strategy workflow" },
-            "description": { "fa": "مراحل، اقدام‌ها و تاریخچه‌ی گردش کار یک رکورد", "en": "A record's workflow stages, actions and history" },
-            "provider": "model-workflow",
-            "recordType": "corp-strategy.macro-strategy"
-          }
+          "corp-strategy-macro-strategy-workflow": { "title": { "fa": "گردش کار استراتژی کلان", "en": "Macro strategy workflow" }, "provider": "model-workflow", "recordType": "corp-strategy.macro-strategy" }
         },
         "actions": {
           "corp-strategy-macro-strategy-workflow-execute": {
             "title": { "fa": "اقدام گردش کار: استراتژی کلان", "en": "Workflow action: Macro strategy" },
-            "description": { "fa": "تأیید یا رد در گردش کار رکورد", "en": "Approve or reject in the record's workflow" },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
             "recordType": "corp-strategy.macro-strategy"

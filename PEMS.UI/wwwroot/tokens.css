@@ -1,19 +1,17 @@
-/* PEMS design tokens (Light + Dark), single source for the --pems-* colour, layout and Bootstrap bridge tokens.
-   Moved verbatim from PEMS.Web site.css (SCRUM-29 step 2 / SCRUM-19): same selectors, same order, loaded right before site.css,
-   so every computed value is unchanged. Turquoise and the other themes still live in site.css, pems-glass.css and admin.css. */
+/* The names of the design: colours, sizes and what Bootstrap reads, for light, dark and turquoise. */
 
 :root {
-    /* Brand Colors */
+    /* brand */
     --pems-navy: #142033;
     --pems-navy-2: #1b2a44;
     --pems-navy-dark: #0c1524;
     --pems-accent: #d98c2b;
     --pems-accent-dark: #b8721e;
     --pems-steel: #5c6f85;
-    /* Layout */
+    /* layout */
     --sidebar-width: 260px;
     --topbar-height: 60px;
-    /* Semantic Colors (Light Mode Default) */
+    /* surfaces and text */
     --pems-bg: #f3f5f8;
     --pems-surface: #ffffff;
     --pems-surface-border: #edf0f4;
@@ -24,16 +22,7 @@
     --pems-table-header-bg: #f5f7fa;
     --pems-row-hover: rgba(31, 78, 120, 0.04);
 
-    /* =========================================
-       PEMS Global Three-Theme System - semantic token layer
-       طبق «PEMS Global Three-Theme Design System»: توکن‌های معنایی تازه که کنار توکن‌های
-       برند/سطح موجود اضافه می‌شوند - نه جایگزین آن‌ها. هدف اصلی --pems-primary: چند جای
-       موجود (`.pems-topbar .brand`, `.pems-page-title`, `.kpi-value`, ...) مستقیماً از
-       var(--pems-navy) به‌عنوان رنگ متن استفاده می‌کردند؛ چون --pems-navy در هیچ تمی override
-       نمی‌شد، آن متن‌ها در تم Dark/Midnight تقریباً نامرئی بودند (navy تیره روی پس‌زمینه‌ی تیره).
-       --pems-primary اکنون آن نقش را برعهده می‌گیرد و به‌ازای هر تم override می‌شود؛
-       --pems-navy/--pems-navy-dark دست‌نخورده می‌مانند چون هنوز به‌عنوان رنگ پس‌زمینه‌ی ثابت
-       (آواتار، سایدبار) درست کار می‌کنند - جایی که مشکل کنتراست وجود نداشت. */
+    /* what a colour is for; the brand names stay beside them */
     --pems-primary: var(--pems-navy);
     --pems-primary-hover: var(--pems-navy-2);
     --pems-primary-active: var(--pems-navy-dark);
@@ -42,9 +31,7 @@
     --pems-selection: rgba(217, 140, 43, 0.25);
     --pems-shadow: rgba(20, 32, 51, 0.08);
 
-    /* Chart tokens - همان مقادیری که پیش از این در ۶ صفحه‌ی گزارش/داشبورد hard-code شده
-       بودند؛ این‌جا فقط به توکن تبدیل می‌شوند - مقدار پیش‌فرض دقیقاً همان است، پس تم روشن
-       هیچ تغییر بصری نمی‌کند. */
+    /* charts: bars, fills and graphics */
     --pems-chart-primary: #3b82f6;
     --pems-chart-secondary: #a855f7;
     --pems-chart-tertiary: #14b8a6;
@@ -62,10 +49,7 @@
     --pems-chart-info-text: #1d4ed8;
     --pems-chart-caution-text: #c2410c;
 
-    /* ممیزی رنگ (Light/Dark): توکن‌های تازه‌ی معنایی. همه‌ی جفت‌رنگ‌ها با فرمول WCAG در ThemeContrastTests نگهداری می‌شوند.
-       - text-faint: placeholder و راهنمای کم‌اهمیت (≥۴.۵:۱)   - border-strong: مرز کنترل‌های فرم (≥۳:۱، WCAG 1.4.11)
-       - link/primary: «آبی مهندسی» برند؛ Bootstrap پیش‌فرض #0d6efd را (که با navy برند و کهربایی دو آبی/دو لهجه‌ی رقیب می‌ساخت)
-         جایگزین می‌کند - on-accent: متن تیره روی دکمه‌ی کهربایی (متن سفید روی کهربایی فقط ۳.۸:۱ بود) */
+    /* links, main action and field borders; every pair of text and ground is held to WCAG AA by ThemeContrastTests */
     --pems-text-faint: #5f6f83;
     --pems-border-strong: #7a8ba0;
     --pems-input-bg: #ffffff;
@@ -83,9 +67,7 @@
     --bs-primary-rgb: 29, 78, 216;
 }
 
-/* =========================================
-   Theme Engine (Multi-Theme Support)
-   ========================================= */
+/* dark */
 
 [data-theme="dark"] {
     --pems-bg: #10161f;
@@ -98,7 +80,7 @@
     --pems-table-header-bg: #212b3a;
     --pems-row-hover: rgba(217, 140, 43, 0.08);
 
-    /* Primary: engineering blue (طبق سند طراحی، بند ۹) */
+    /* the engineering blue */
     --pems-primary: #3b82f6;
     --pems-primary-hover: #60a5fa;
     --pems-primary-active: #1d4ed8;
@@ -116,14 +98,11 @@
     --pems-shadow: rgba(0, 0, 0, 0.45);
 }
 
-/* Dark - ممیزی رنگ: متن کم‌رنگ/برچسب KPI/نقش کاربر قبلاً با --pems-steel (#5c6f85 روی #1a2230 فقط ۳.۱:۱) و .text-muted
-   بوت‌استرپ (≈۱:۱، تیره روی تیره) نوشته می‌شد و تقریباً نامرئی بود؛ پیوندها آبی پیش‌فرض (۳.۵:۱)، هشدار/تب/لیست/منوی کشویی روشن
-   (پاستلی روی تیره). _Layout اکنون data-bs-theme="dark" می‌گذارد و این بلوک Bootstrap را به توکن‌ها وصل می‌کند.
-   :root[data-theme] (نه فقط [data-theme]) تا admin.css (که یک :root روشن دارد) آن را بازنویسی نکند. */
+/* dark: Bootstrap reads the same names (the layout writes data-bs-theme="dark") */
 :root[data-theme="dark"] {
     color-scheme: dark;
 
-    --pems-primary: #5b9cf8;           /* برند/عنوان/عدد KPI: ≥۴.۵:۱ روی همه‌ی سطح‌ها (قبلاً #3b82f6 → ۴.۳) */
+    --pems-primary: #5b9cf8;           /* 4.5:1 or more on every surface */
     --pems-primary-hover: #8bbbff;
     --pems-text-muted: #a3b1c4;
     --pems-steel: var(--pems-text-muted);
@@ -158,23 +137,20 @@
     --bs-focus-ring-color: rgba(125, 179, 255, 0.30);
     --bs-form-invalid-color: #ff8f84;
     --bs-form-invalid-border-color: #ff8f84;
+
+    /* the sign-in card */
+    --auth-card-bg: #1a2230;
+    --auth-card-text: #e4e9f0;
+    --auth-card-text-muted: #93a2b8;
+    --auth-card-label: #cbd6e4;
+    --auth-card-border: #2a3444;
 }
 
-/* ---- Other themes (moved verbatim from site.css, SCRUM-476) ---- */
+/* turquoise */
 
-/* مهم (علت اصلی ظاهر خراب تم): admin.css بعد از site.css بارگذاری می‌شود و یک بلوک :root با مقادیر «روشن»
-   (--pems-bg / surface / text / topbar-bg ...) دارد و برای dark/ocean/warm/midnight بلوک اختصاصی خودش را دوباره
-   اعلام می‌کند، ولی برای turquoise هیچ بلوکی نداشت. :root و [data-theme] هم‌مشخصیت‌اند و بلوک دیرتر برنده می‌شود، پس
-   توکن‌های پایه‌ی این تم (پس‌زمینه/سطح/متن/نوار بالا) با مقادیر روشن بازنویسی می‌شدند و شیشه‌ی تیره روی صفحه‌ی سفید
-   با متن تیره می‌نشست. انتخابگر :root[data-theme] مشخصیت بالاتر دارد و مستقل از ترتیب بارگذاری فایل‌ها برنده است. */
+/* turquoise: :root[data-theme] wins whatever the order of the sheets */
 :root[data-theme="turquoise"] {
-    /* =========================================
-       PEMS Persian Turquoise v3 - «کاشی‌کاری فیروزه‌ای»
-       هویت: سه رنگ کاشی ایرانی - فیروزه‌ی نیشابور (رنگ اصلی/فعال/پیوند)، لاجورد (رنگ ثانویه/اطلاعات)، و زر/طلایی
-       (فقط اقدام اصلی و جزئیات تزیینی). پایه‌ی تیره‌ی «جوهری-فیروزه‌ای» است (نه خاکستری خنثی): همه‌ی سطح‌ها کمی به
-       سمت فیروزه‌ای می‌روند تا فیروزه یک رنگ «بومی» تم باشد، نه یک لکه‌ی روی خاکستری. v2 مس را برای دکمه‌ی اصلی
-       انتخاب کرده بود (قهوه‌ای کدر)؛ طلایی روشن با متن تیره هم هویت ایرانی‌تری دارد و کنتراست بالاتری (۶.۵ تا ۱۱.۹).
-       تمام جفت‌رنگ‌های متن/زمینه با فرمول WCAG محاسبه و در تست (ThemeContrastTests) نگهداری می‌شوند. */
+    /* three tile colours: turquoise for the brand and the active state, lapis for grounds with white text, gold for the main action only */
     color-scheme: dark;
 
     --pems-turquoise: #1bc5b3;
@@ -188,10 +164,9 @@
     --pems-gold-hi: #f3cb6f;
     --pems-gold-lo: #c98f2a;
     --pems-on-gold: #1a1305;
-    --pems-copper: var(--pems-gold-lo);   /* نام قدیمی (auth.css و ...) - اکنون طلایی تیره */
+    --pems-copper: var(--pems-gold-lo);   /* an older name of the dark gold */
 
-    /* Elevation scale (ui-ux-pro-max `elevation-consistent`): ۰ پایه، ۱ کارت/جدول، ۲ لایه‌ی بالاتر (هدر جدول، تب فعال)،
-       ۳ شناور (منو/مودال). همه جوهری-فیروزه‌ای، با اختلاف روشنایی کافی برای تشخیص لایه‌ها. */
+    /* 0 ground, 1 card and table, 2 table head and open tab, 3 menu and dialog */
     --pems-bg: #061219;
     --pems-elev-0: #061219;
     --pems-elev-1: #0b1b24;
@@ -201,19 +176,17 @@
 
     --pems-surface: var(--pems-elev-1);
     --pems-surface-border: #1f3d4b;
-    --pems-border-strong: #4a7a8c;           /* مرز کنترل‌های فرم: ≥۳:۱ (WCAG 1.4.11) */
+    --pems-border-strong: #4a7a8c;           /* border of a field, 3:1 or more */
     --pems-text: #e8f3f1;
     --pems-text-muted: #97b2b6;
-    --pems-text-faint: #7a999f;              /* placeholder و راهنمای کم‌اهمیت: هنوز ≥۴.۵:۱ */
-    --pems-steel: var(--pems-text-muted);    /* برخی استایل‌های قدیمی متن را با steel می‌نویسند */
+    --pems-text-faint: #7a999f;              /* placeholder and hints, 4.5:1 or more */
+    --pems-steel: var(--pems-text-muted);    /* rules that write text in steel */
     --pems-topbar-bg: rgba(8, 22, 30, 0.86);
     --pems-topbar-border: rgba(27, 197, 179, 0.22);
     --pems-table-header-bg: #0e2530;
     --pems-row-hover: rgba(27, 197, 179, 0.07);
 
-    /* Glass فقط برای لایه‌های «بالای صفحه» (هدر چسبان، مودال/منو). کارت‌ها عمداً کدر شدند: Blur روی پس‌زمینه‌ی یکدست
-       هیچ چیزی را نشان نمی‌داد و backdrop-filter روی یک عنصر آن را «Containing Block» فرزندان fixed می‌کند؛ چون pems-ui.js
-       همه‌ی منوهای کشویی را با Popper strategy=fixed باز می‌کند، منوهای داخل کارت با فاصله‌ی غلط رندر می‌شدند. */
+    /* glass only above the page (top bar, dialog, menu): a blur on a card would hold the fixed menus inside it */
     --pems-glass-bg: rgba(16, 36, 47, 0.72);
     --pems-glass-bg-strong: rgba(11, 27, 36, 0.92);
     --pems-glass-border: rgba(255, 255, 255, 0.08);
@@ -226,7 +199,7 @@
     --pems-primary-hover: var(--pems-turquoise-bright);
     --pems-primary-active: var(--pems-turquoise-dark);
     --pems-accent: var(--pems-gold);
-    --pems-accent-dark: var(--pems-gold-lo);   /* هم متن (≥۴.۵ روی تیره) هم انتهای گرادیان دکمه با متن تیره */
+    --pems-accent-dark: var(--pems-gold-lo);   /* text on dark and the end of the button gradient */
     --pems-accent-hover: var(--pems-gold-hi);
     --pems-focus: var(--pems-turquoise-bright);
     --pems-selection: rgba(27, 197, 179, 0.22);
@@ -235,7 +208,7 @@
     --pems-accent-glow: 0 0 0 1px rgba(95, 224, 210, 0.32), 0 0 16px rgba(27, 197, 179, 0.14);
     --pems-accent-edge: 2px solid var(--pems-turquoise);
 
-    /* آواتار/نشان برند و پس‌زمینه‌های توپر با متن سفید: لاجورد (سفید روی آن ۶.۱:۱) */
+    /* avatar, brand mark and full grounds with white text: 6.1:1 */
     --pems-navy: var(--pems-lapis);
     --pems-navy-2: #3a72d6;
     --pems-navy-dark: #061219;
@@ -257,8 +230,7 @@
     --pems-chart-info-text: #8db6ff;
     --pems-chart-caution-text: #ffa561;
 
-    /* Bootstrap 5.3 را به توکن‌های PEMS وصل می‌کند (همراه data-bs-theme="dark" در _Layout): هشدار، تب، لیست، صفحه‌بندی،
-       منوی کشویی و متن کم‌رنگ دیگر رنگ‌های روشن/آبی پیش‌فرض Bootstrap را نمی‌آورند. */
+    /* Bootstrap reads the names of the program */
     --bs-body-bg: var(--pems-bg);
     --bs-body-bg-rgb: 6, 18, 25;
     --bs-body-color: var(--pems-text);
@@ -282,4 +254,11 @@
     --bs-highlight-bg: rgba(229, 176, 74, 0.25);
     --bs-form-invalid-color: #ff8f84;
     --bs-form-invalid-border-color: #ff8f84;
+
+    /* the sign-in card */
+    --auth-card-bg: #0f2530;
+    --auth-card-text: #e8f3f1;
+    --auth-card-text-muted: #97b2b6;
+    --auth-card-label: #cfe4e3;
+    --auth-card-border: #4a7a8c;
 }

@@ -5,13 +5,7 @@ using PEMS.Persistence.Services;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>definition-lines</c>: the columns of a list or the fields of a form of a model, as cards with the labels its users see. Filters: <c>ref</c> (the stored
-/// model, <c>...@stored</c>), <c>section</c> (<c>list</c> or <c>form</c>), <c>view</c> (which one of them; the first one when it is empty) and <c>show</c>:
-/// <c>lines</c> (as they stand), <c>rest</c> (the fields of the model that are not shown), <c>views</c> (the lists or forms themselves, the tables of other
-/// pages last) or <c>page</c> (the page on which the users see the chosen list; none for a table that stands in other pages). Parameters: <c>url</c> (template
-/// with <c>{pointer}</c>, <c>{row}</c>, <c>{view}</c>) and <c>buttons</c> (their values also with <c>{lines}</c>, the pointer of the list, and <c>{field}</c>).
-/// </summary>
+/// <summary><c>definition-lines</c>: the columns of a list or the fields of a form of a model, as cards with the labels its users see.</summary>
 public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes) : StudioProvider(scopes, "definition-lines")
 {
     protected override Task<IReadOnlyList<JsonObject>> RowsAsync(IServiceProvider services, StudioView view, GridDataRequest request, CancellationToken ct)
@@ -59,7 +53,6 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
         };
     }
 
-    /// <summary>The fields of the model nobody sees here yet.</summary>
     private static List<JsonObject> Rest(StudioView view, Dictionary<string, JsonObject> fields, JsonArray lines, string pointer, JsonNode? buttons)
     {
         var shown = lines.Select(l => FieldOf(fields, l)).OfType<JsonObject>().ToHashSet();
@@ -70,8 +63,6 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
         }).ToList();
     }
 
-    /// <summary>The field a line shows: the one it says it fills (<c>field</c>), by its slug, or by the name a list or form gives its value (<c>vendorId</c>
-    /// and <c>vendorIdName</c> show <c>vendor</c>).</summary>
     private static JsonObject? FieldOf(Dictionary<string, JsonObject> fields, JsonNode? line)
     {
         var name = Str((line as JsonObject)?[ModelFieldLines.Fills]) ?? DefinitionStudio.NameOf(line) ?? "";
@@ -81,7 +72,6 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
             .Select(end => fields.GetValueOrDefault(slug[..^end.Length])).FirstOrDefault(f => f is not null);
     }
 
-    /// <summary>The text a line of a form has by its name when it names no field of the model.</summary>
     private static string? Standard(StudioView view, Dictionary<string, JsonObject> fields, JsonNode? line, string pointer)
         => JsonPointer.Segments(pointer)[0] == "form" && (line as JsonObject)?[ModelFieldLines.Fills] is null && DefinitionStudio.NameOf(line) is { } name
             && !fields.ContainsKey(name)

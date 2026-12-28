@@ -5,11 +5,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The values of the request that a stored page may put into its options: <c>{{params.id}}</c> (the id of the route or query string), <c>{{params.id|url}}</c>
-/// (the same, escaped for a url). Replaced at render time in every text of an instance's options; an unknown name becomes empty. Never evaluated as an
-/// expression.
-/// </summary>
+/// <summary>The values of the request that a stored page may put into its options: <c>{{params.id}}</c> (the id of the route or query string),
+/// <c>{{params.id|url}}</c> (the same, escaped for a url). Never evaluated as an expression.</summary>
 public static class RuntimeValues
 {
     private static readonly Regex Placeholder = new(@"\{\{params\.([A-Za-z0-9_]{1,64})(\|url)?\}\}", RegexOptions.Compiled);

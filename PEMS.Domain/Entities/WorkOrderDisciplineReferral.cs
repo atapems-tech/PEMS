@@ -1,11 +1,5 @@
 ﻿namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق درخواست: یک WorkOrder ممکن است نیاز به ثبت نظر چند دیسیپلین تعمیراتی مختلف داشته
-/// باشد (مثلاً یک تعمیر اساسی کمپرسور که مکانیک + برق + ابزاردقیق هر کدوم باید یافته‌ی خودشون
-/// رو ثبت کنن) - طبق رویه‌ی استاندارد هماهنگی چند-تخصصی (Multi-Craft Coordination، EN 13460).
-/// همون الگوی DocumentIdcReferral، این‌بار برای WorkOrder.
-/// </summary>
 public class WorkOrderDisciplineReferral
 {
     public int WorkOrderDisciplineReferralId { get; set; }

@@ -2,14 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// the platform table a reference list writes to (<c>table</c> of the list), so a new list needs no code: <c>entity</c> (the table's entity), <c>key</c> (the
-/// property that holds the row key) or <c>matchBy</c> (the values that find a row where the table has no key), <c>addOnly</c> (a missing row is added; a stored
-/// one is never changed, retired or remembered), <c>whenNone</c> (with addOnly: a row is added only while the table has no row with its value of this
-/// property), <c>onlyEmpty</c>, <c>fillEmpty</c>, <c>name</c> and <c>aliases</c> (with addOnly as well: the catalogue says what each does), <c>defaults</c>
-/// (values of a new row only), <c>lookups</c> (the values that name a row of another table by its code) and <c>links</c> (the collections a row's <c>links</c>
-/// fill, by the codes of their targets).
-/// </summary>
+/// <summary>The platform table a reference list writes to (<c>table</c> of the list), so a new list needs no code.</summary>
 public sealed record ReferenceTable(string Entity, string? Key, IReadOnlyList<string>? MatchBy, bool AddOnly, string? WhenNone,
     IReadOnlyDictionary<string, string> Defaults, IReadOnlyDictionary<string, ReferenceTarget> Lookups, IReadOnlyDictionary<string, ReferenceTarget> Links)
 {
@@ -32,11 +25,11 @@ public sealed record ReferenceTable(string Entity, string? Key, IReadOnlyList<st
     /// <summary>The table of a valid single-list payload; null when it names none.</summary>
     public static ReferenceTable? Of(string payloadJson)
         => JsonNode.Parse(payloadJson) is not JsonObject root || root["table"] is not JsonObject table ? null : new ReferenceTable(
-            Str(table["entity"]) ?? "", Str(table["key"]), (table["matchBy"] as JsonArray)?.Select(Str).OfType<string>().ToList(), Flag(table["addOnly"]),
+            Str(table["entity"]) ?? "", Str(table["key"]), (table["matchBy"] as JsonArray)?.Select(Str).OfType<string>().ToList(), On(table["addOnly"]),
                 Str(table["whenNone"]),
             (table["defaults"] as JsonObject ?? []).ToDictionary(d => d.Key, d => AsText(d.Value)!), Targets(table["lookups"]), Targets(table["links"]))
         {
-            OnlyEmpty = Flag(table["onlyEmpty"]), FillEmpty = (table["fillEmpty"] as JsonArray)?.Select(Str).OfType<string>().ToList()
+            OnlyEmpty = On(table["onlyEmpty"]), FillEmpty = (table["fillEmpty"] as JsonArray)?.Select(Str).OfType<string>().ToList()
                 ?? [], Name = Str(table["name"]), Aliases = Str(table["aliases"]),
         };
 
@@ -50,7 +43,7 @@ public sealed record ReferenceTable(string Entity, string? Key, IReadOnlyList<st
         if ((table["key"] is null) == (table["matchBy"] is null))
             yield return ("/table", "table names its key property or the values it is matched by (matchBy), not both or neither.");
         foreach (var input in new[] { "whenNone", "onlyEmpty", "fillEmpty", "name", "aliases" })
-            if (table[input] is not null && !Flag(table["addOnly"])) yield return ("/table/" + input, input + " is for a list with addOnly.");
+            if (table[input] is not null && !On(table["addOnly"])) yield return ("/table/" + input, input + " is for a list with addOnly.");
         foreach (var part in new[] { "lookups", "links" })
             foreach (var (name, target) in table[part] as JsonObject ?? [])
                 if (target is not JsonObject t || Str(t["entity"]) is null || t.Any(p => !TargetInputs.Contains(p.Key)))
@@ -68,9 +61,8 @@ public sealed record ReferenceTable(string Entity, string? Key, IReadOnlyList<st
     private static Dictionary<string, ReferenceTarget> Targets(JsonNode? node)
         => (node as JsonObject ?? []).ToDictionary(t => t.Key,
             t => new ReferenceTarget(Str(t.Value!["entity"])!, Str(t.Value["code"])
-            ?? "Code", Str(t.Value["aliases"]), Flag(t.Value["active"]), Flag(t.Value["optional"])));
+            ?? "Code", Str(t.Value["aliases"]), On(t.Value["active"]), On(t.Value["optional"])));
 
-    private static bool Flag(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
 }
 
 /// <summary>The row of another table a code names: <paramref name="Code"/> its property (Code), <paramref name="Aliases"/> a property with more codes (comma

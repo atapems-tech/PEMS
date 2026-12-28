@@ -96,11 +96,7 @@
         "slug": "criticality-class",
         "title": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" },
         "maxLength": 10,
-        "choices": [
-          { "slug": "a", "value": "A", "title": { "en": "A - critical", "fa": "A - بحرانی" } },
-          { "slug": "b", "value": "B", "title": { "en": "B - important", "fa": "B - مهم" } },
-          { "slug": "c", "value": "C", "title": { "en": "C - normal", "fa": "C - عادی" } }
-        ]
+        "choices": [{ "use": "assets.criticality-classes" }]
       },
       { "slug": "requires-inspection", "type": "bool", "title": { "en": "Requires inspection", "fa": "نیازمند بازرسی" }, "default": false },
       { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed", "fa": "تاریخ تکمیل" } },
@@ -186,25 +182,13 @@
           "key": "contract-list",
           "version": 2,
           "permission": "Contracts.View",
-          "fields": ["contract-no", "project", "vendor", "contract-value", "currency", "start-date", "end-date", "state", "requires-inspection", "created-at"],
-          "as": {
-            "project": "projectText",
-            "vendor": "vendorText",
-            "contractNo": "contract-no",
-            "projectId": "project",
-            "vendorId": "vendor",
-            "contractValue": "contract-value",
-            "startDate": "start-date",
-            "endDate": "end-date",
-            "requiresInspection": "requires-inspection",
-            "createdDate": "created-at",
-            "contractId": "id"
-          },
+          "fields": ["contractNo", "projectId", "vendorId", "contractValue", "currency", "startDate", "endDate", "state", "requiresInspection", "created-at"],
           "search": ["contract-no"],
           "sort": ["-created-at"],
           "lookups": { "use": "lookups" },
           "counts": [{ "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" }],
-          "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.contract.state" }]
+          "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.contract.state" }],
+          "as": { "project": "projectText", "vendor": "vendorText", "createdDate": "created-at", "contractId": "id" }
         }
       }
     },
@@ -548,7 +532,7 @@
               "parameters": {
                 "recordType": "supply.contract-revision",
                 "gate": "approve",
-                "map": { "status": "status", "approvedById": "approved-by", "approvedDate": "approved-date" },
+                "map": ["status", "approvedDate", { "approvedById": "approved-by" }],
                 "deny": [
                   {
                     "when": "row.status != 'Pending'",
@@ -561,7 +545,7 @@
             {
               "as": "value",
               "handler": "record.update",
-              "parameters": { "gate": "approve", "map": { "currentValue": "current-value" } },
+              "parameters": { "gate": "approve", "map": ["currentValue"] },
               "values": { "id": "step:rev.contract", "currentValue": "step:rev.new-value" }
             }
           ]
@@ -751,7 +735,13 @@
               "settings": { "variant": "minimal" },
               "bindings": { "record": { "source": "/d/contract-head", "idField": "contractId", "id": "{{params.id}}" } },
               "fields": [
-                { "key": "contractValue", "label": { "en": "Value", "fa": "مبلغ" }, "type": "number", "section": { "en": "Contract information", "fa": "اطلاعات قرارداد" }, "sectionIcon": "bi-file-earmark-text" },
+                {
+                  "key": "contractValue",
+                  "label": { "en": "Value", "fa": "مبلغ" },
+                  "type": "number",
+                  "section": { "en": "Contract information", "fa": "اطلاعات قرارداد" },
+                  "sectionIcon": "bi-file-earmark-text"
+                },
                 "currency",
                 { "key": "startDate", "label": { "en": "Start", "fa": "شروع" }, "type": "date" },
                 { "key": "endDate", "label": { "en": "End", "fa": "پایان" }, "type": "date" },
@@ -768,12 +758,42 @@
                 { "key": "tenderNumber", "label": { "en": "Originating tender", "fa": "مناقصه‌ی مبدأ" }, "hrefTemplate": "/p/tender-details?id={{tenderId}}" }
               ]
             },
-            { "id": "reviews", "tab": { "key": "reviews", "label": { "en": "Discipline reviews", "fa": "بررسی دیسیپلین‌ها" }, "icon": "bi-ui-checks", "showCount": true }, "component": "def:contract-reviews", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "revisions", "tab": { "key": "revisions", "label": { "en": "Revisions", "fa": "بازنگری‌ها" }, "icon": "bi-clock-history", "showCount": true }, "component": "def:contract-revisions", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "documents", "tab": { "key": "documents", "label": { "en": "Documents", "fa": "اسناد" }, "icon": "bi-paperclip", "showCount": true }, "component": "def:contract-documents", "inputs": { "asked": "?f.contractId=eq:{{params.id|url}}" } },
-            { "id": "ntps", "tab": { "key": "ntps", "label": { "en": "NTPs", "fa": "NTPها" }, "icon": "bi-megaphone", "showCount": true }, "component": "def:contract-ntps", "inputs": { "asked": "?f.contractId=eq:{{params.id|url}}" } },
-            { "id": "kickoffs", "tab": { "key": "kickoffs", "label": { "en": "Kick-off meetings", "fa": "جلسات Kick-off" }, "icon": "bi-calendar-event", "showCount": true }, "component": "def:contract-kickoffs", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "itps", "tab": { "key": "itps", "label": { "en": "Related ITPs", "fa": "ITPهای مرتبط" }, "icon": "bi-clipboard-check", "showCount": true }, "component": "def:contract-itps", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            {
+              "id": "reviews",
+              "tab": { "key": "reviews", "label": { "en": "Discipline reviews", "fa": "بررسی دیسیپلین‌ها" }, "icon": "bi-ui-checks", "showCount": true },
+              "component": "def:contract-reviews",
+              "inputs": { "asked": "?f.id={{params.id|url}}" }
+            },
+            {
+              "id": "revisions",
+              "tab": { "key": "revisions", "label": { "en": "Revisions", "fa": "بازنگری‌ها" }, "icon": "bi-clock-history", "showCount": true },
+              "component": "def:contract-revisions",
+              "inputs": { "asked": "?f.id={{params.id|url}}" }
+            },
+            {
+              "id": "documents",
+              "tab": { "key": "documents", "label": { "en": "Documents", "fa": "اسناد" }, "icon": "bi-paperclip", "showCount": true },
+              "component": "def:contract-documents",
+              "inputs": { "asked": "?f.contractId=eq:{{params.id|url}}" }
+            },
+            {
+              "id": "ntps",
+              "tab": { "key": "ntps", "label": { "en": "NTPs", "fa": "NTPها" }, "icon": "bi-megaphone", "showCount": true },
+              "component": "def:contract-ntps",
+              "inputs": { "asked": "?f.contractId=eq:{{params.id|url}}" }
+            },
+            {
+              "id": "kickoffs",
+              "tab": { "key": "kickoffs", "label": { "en": "Kick-off meetings", "fa": "جلسات Kick-off" }, "icon": "bi-calendar-event", "showCount": true },
+              "component": "def:contract-kickoffs",
+              "inputs": { "asked": "?f.id={{params.id|url}}" }
+            },
+            {
+              "id": "itps",
+              "tab": { "key": "itps", "label": { "en": "Related ITPs", "fa": "ITPهای مرتبط" }, "icon": "bi-clipboard-check", "showCount": true },
+              "component": "def:contract-itps",
+              "inputs": { "asked": "?f.id={{params.id|url}}" }
+            }
           ]
         },
         "reads": {
@@ -781,21 +801,7 @@
             "title": { "en": "Contract: Contract", "fa": "قرارداد: Contract" },
             "version": 2,
             "permission": "Contracts.View",
-            "fields": ["contract-no", "project", "vendor", "scope-of-work", "contract-value", "currency", "start-date", "end-date", "state", "requires-inspection", "created-at"],
-            "as": {
-              "project": "projectText",
-              "vendor": "vendorText",
-              "contractNo": "contract-no",
-              "projectId": "project",
-              "vendorId": "vendor",
-              "scopeOfWork": "scope-of-work",
-              "contractValue": "contract-value",
-              "startDate": "start-date",
-              "endDate": "end-date",
-              "requiresInspection": "requires-inspection",
-              "createdDate": "created-at",
-              "contractId": "id"
-            },
+            "fields": ["contractNo", "projectId", "vendorId", "scopeOfWork", "contractValue", "currency", "startDate", "endDate", "state", "requiresInspection", "created-at"],
             "lookups": { "use": "lookups" },
             "counts": [
               { "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" },
@@ -821,7 +827,8 @@
               { "name": "canComplete", "expression": "row.status == 'Effective'" },
               { "name": "canTerminate", "expression": "row.status != 'Completed' and row.status != 'Terminated'" },
               { "name": "canExecute", "expression": "row.status == 'Signed' or row.status == 'Effective'" }
-            ]
+            ],
+            "as": { "project": "projectText", "vendor": "vendorText", "createdDate": "created-at", "contractId": "id" }
           }
         }
       }

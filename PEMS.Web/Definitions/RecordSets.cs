@@ -7,34 +7,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// row sets, a calculation over several models as data. "sets" is an object; each entry is a named list of rows that another one may read:
-//   "sets": {
-//     "stock": { "model": "shop.stock", "fields": { "item": "material", "qty": "on-hand" }, "where": { "is-active": true }, "by": { "field": "material", "set":
-//     "lines", "column": "item" } },
-//     "orders": { "entity": "Order", "fields": { "id": "OrderId", "state": "Status" }, "where": { "Status": { "in": ["Open"] } } }, a table that has no model
-//     yet (column to property)
-//     "codes":  { "model": "shop.item", ..., "by": { "field": "code", "set": "lines", "column": "code", "text": true } },     by a text instead of an id
-//     "period": { "rows": [ { "days": 30 } ], "add": { "start": "coalesce(posted.start, addDays(today, 1 - row.days))" } }, fixed rows; [ {} ] is one row for
-//     values worked out once
-//     "recent": { "model": "shop.order", ..., "where": { "ordered": { "gte": "expr:sets.period.first.start" } } }, a where value worked out over posted, user
-//     and sets
-//     "lines":  { "from": "orders",                       the rows of another set, or of several ([ "a", "b" ])
-//                 "split": { "field": "notes", "by": ";", "as": "note" },                      one row per part of a text or a list
-//                 "join": { "item": { "set": "stock", "on": { "item": "row.itemId" } } }, the first row of that set whose columns hold these values; its alias
-//                 is a root (null: no row); "on": "row.itemId" matches the column id
-//                 "add":   { "total": "row.qty * 2" },      columns, each may read the others (row.total)
-//                 "codes": { "issues": [ { "code": "NoStock", "when": "isEmpty(item)" } ] }, the codes whose condition holds, a list in alphabetical order ({
-//                 "list": "stock.issues" }: the codes of another list)
-//                 "digest": { "print": [ "id", "total" ] }, a SHA-256 text of these columns
-//                 "when":  "row.total > 0",                 only the rows that keep it
-//                 "group": { "by": [ "itemId" ], "measures": { "total": { "fn": "sum", "expr": "row.total", "when": "..." } } },
-//                 "sort":  [ "-total", "id" ], "limit": 100, "number": "index" } }
-// The steps run in this order. The order of the KEYS never counts, because the store sorts the keys of an object: the sets, the joins and the columns of a step
-// are worked out in the order in which they read each other, and a circle is refused. A column that reads its own name reads the value the row came with.
-// Expressions read row, the join aliases, posted, user and sets (sets.<name>.size and sets.<name>.first of the other ones). A value
-// "param:<name>" in a where is the posted value ("param:<name>?" leaves the entry out when there is none; a required one without a value gives an empty set).
-// The reads are the engine's own (no user access): whoever offers the rows (record-sets, record.merge) checks the right. Every number is a decimal, a date is
-// its ISO text.
+// Row sets, a calculation over several models as data. The order of the KEYS never counts, because the store sorts the keys of an object: the sets, the joins
+// and the columns of a step are worked out in the order in which they read each other, and a circle is refused.
 public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext db, IReadOnlyDictionary<string, object?> posted,
     IReadOnlyDictionary<string, object?> user, DateTime now,
     IReadOnlyCollection<string>? permissions = null)
@@ -104,7 +78,6 @@ public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext 
         return Named(fields, await ReadAsync(set, fields, where, field, ids, ct));
     }
 
-    /// <summary>The rows of the model or the entity of a set.</summary>
     private Task<List<Dictionary<string, object?>>> ReadAsync(JsonObject set, Dictionary<string, string> fields, JsonObject where, string? by,
         IReadOnlyList<int>? ids, CancellationToken ct)
     {
@@ -114,18 +87,15 @@ public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext 
             : EntityRowsAsync(Str(set["entity"])!, names, where, by, ids, ct);
     }
 
-    /// <summary>The rows under the column names of the set.</summary>
     private static List<Dictionary<string, object?>> Named(Dictionary<string, string> fields, IEnumerable<Dictionary<string, object?>> raw)
         => raw.Select(r => fields.ToDictionary(f => f.Key, f => RecordValues.Shown(r.GetValueOrDefault(f.Value)), StringComparer.Ordinal)).ToList();
 
-    /// <summary>The value of a where entry <c>expr:...</c>, over the sets worked out so far.</summary>
     private object? Work(string expression)
     {
         var roots = new Dictionary<string, object?>(StringComparer.Ordinal) { ["posted"] = posted, ["user"] = user, ["sets"] = Root() };
         return Value(ExpressionCompiler.Compile(expression, WhereRoots).Evaluate(Context(roots)));
     }
 
-    /// <summary>The rows whose field holds one of the texts of a column of another set, read in parts.</summary>
     private async Task<List<Dictionary<string, object?>>> TextRowsAsync(JsonObject set, JsonObject by, Dictionary<string, string> fields, JsonObject where,
         string column, CancellationToken ct)
     {
@@ -243,7 +213,6 @@ public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext 
         return held;
     }
 
-    /// <summary>Every text inside a JSON value.</summary>
     public static IEnumerable<string> Texts(JsonNode? node) => node switch
     {
         JsonObject o => o.SelectMany(p => Texts(p.Value)),

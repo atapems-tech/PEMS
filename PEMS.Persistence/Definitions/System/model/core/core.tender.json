@@ -176,11 +176,12 @@
         "buttons": [{ "key": "open", "url": "/p/tender-details?id={id}" }],
         "buttonsWidth": 120,
         "args": {
-          "url": "/d/tender-list?f.procurementPackageId={{params.procurementPackageId|url}}",
+          "url": "/d/tender-list",
           "pageSize": 25,
           "height": 520,
           "newUrl": "/f/tender-create?procurementPackageId={{params.procurementPackageId}}",
-          "newLabel": { "en": "New tender", "fa": "مناقصه جدید" }
+          "newLabel": { "en": "New tender", "fa": "مناقصه جدید" },
+          "filtered": true
         },
         "parts": {
           "content": [
@@ -197,12 +198,12 @@
         "rows": {
           "key": "tender-list",
           "permission": "Tender.View",
-          "fields": ["id", "tender-number", "title", "tender-status", "issue-date", "response-deadline", "contract", "package"],
+          "fields": ["id", "tenderNumber", "title", "tender-status", "issueDate", "responseDeadline", "contract", "package"],
           "where": { "package": "param:procurementPackageId?" },
           "sort": ["-id"],
           "lookups": [{ "name": "packageNumber", "field": "package", "label": "package-number", "permission": "Tender.View" }],
           "counts": [{ "name": "bidCount", "recordType": "core.bid", "parent": "tender" }],
-          "as": { "tenderNumber": "tender-number", "status": "tender-status", "issueDate": "issue-date", "responseDeadline": "response-deadline", "contractId": "contract" }
+          "as": { "status": "tender-status", "contractId": "contract" }
         }
       },
       "procurement-package-tenders": {
@@ -248,8 +249,8 @@
             "permission": "ProcurementPackage.View",
             "fields": [
               "id",
-              "tender-number",
-              "tender-status",
+              "tenderNumber",
+              "tenderStatus",
               { "name": "package", "hidden": true },
               { "name": "awarded-bid", "hidden": true },
               { "name": "contract", "hidden": true }
@@ -372,8 +373,7 @@
             "computed": [
               { "name": "contractStatus", "expression": "row.contractState", "texts": "supply.contract.state" },
               { "name": "contractValue", "expression": "coalesce(row.currentValue, row.signedValue)" }
-            ],
-            "as": { "tenderNumber": "tender-number", "tenderStatus": "tender-status" }
+            ]
           }
         }
       }
@@ -392,17 +392,17 @@
               "handler": "record.create",
               "parameters": {
                 "gate": "create",
-                "map": {
-                  "procurementPackageId": "package",
-                  "title": "title",
-                  "issueDate": "issue-date",
-                  "responseDeadline": "response-deadline",
-                  "requiresVendorQualification": "requires-vendor-qualification",
-                  "technicalRequirements": "technical-requirements",
-                  "commercialRequirements": "commercial-requirements",
-                  "inspectionRequirements": "inspection-requirements",
-                  "contractualRequirements": "contractual-requirements"
-                }
+                "map": [
+                  "title",
+                  "issueDate",
+                  "responseDeadline",
+                  "requiresVendorQualification",
+                  "technicalRequirements",
+                  "commercialRequirements",
+                  "inspectionRequirements",
+                  "contractualRequirements",
+                  { "procurementPackageId": "package" }
+                ]
               }
             }
           ]
@@ -504,13 +504,7 @@
               "parameters": {
                 "recordType": "supply.contract",
                 "gate": "create",
-                "map": {
-                  "projectId": "project",
-                  "vendorId": "vendor",
-                  "value": "contract-value",
-                  "requiresInspection": "requires-inspection",
-                  "criticalityClass": "criticality-class"
-                }
+                "map": ["requiresInspection", "criticalityClass", { "projectId": "project", "vendorId": "vendor", "value": "contract-value" }]
               },
               "values": {
                 "projectId": "step:package.project",
@@ -520,11 +514,7 @@
                 "criticalityClass": "step:package.criticality-class"
               }
             },
-            {
-              "handler": "record.update",
-              "parameters": { "gate": "approve", "map": { "contract": "contract" } },
-              "values": { "id": "field:tenderId", "contract": "step:c.id" }
-            },
+            { "handler": "record.update", "parameters": { "gate": "approve", "map": ["contract"] }, "values": { "id": "field:tenderId", "contract": "step:c.id" } },
             {
               "as": "event",
               "handler": "access.record",
@@ -597,7 +587,7 @@
               "parameters": {
                 "recordType": "core.procurement-communication",
                 "gate": "clarify",
-                "map": { "packageId": "package", "type": "type", "subject": "subject", "body": "body", "vendorId": "vendor", "tenderId": "tender" }
+                "map": ["type", "subject", "body", { "packageId": "package", "vendorId": "vendor", "tenderId": "tender" }]
               },
               "values": { "packageId": "step:tender.package" }
             },
@@ -730,7 +720,7 @@
         "reads": {
           "tender-head": {
             "permission": "Tender.View",
-            "fields": ["id", "tender-number", "title", "tender-status", "response-deadline", "requires-vendor-qualification", "contract", "package", "awarded-bid"],
+            "fields": ["id", "tenderNumber", "title", "tender-status", "responseDeadline", "requiresVendorQualification", "contract", "package", "awarded-bid"],
             "where": { "id": "param:id" },
             "lookups": [
               { "name": "packageNumber", "field": "package", "label": "package-number", "permission": "Tender.View" },
@@ -760,14 +750,7 @@
                 "expression": "isEmpty(row['awarded-bid']) ? '' : trim(coalesce(row.awardedVendor, '') + ' — ' + coalesce(grouped(number(row.awardedValue)), '') + ' ' + coalesce(row.awardedCurrency, ''))"
               }
             ],
-            "as": {
-              "tenderNumber": "tender-number",
-              "status": "tender-status",
-              "responseDeadline": "response-deadline",
-              "requiresVendorQualification": "requires-vendor-qualification",
-              "contractId": "contract",
-              "procurementPackageId": "package"
-            }
+            "as": { "status": "tender-status", "contractId": "contract", "procurementPackageId": "package" }
           }
         }
       }
@@ -833,14 +816,7 @@
             "handler": "record.create",
             "recordType": "core.bid-evaluation",
             "gate": "edit",
-            "map": {
-              "bidId": "bid",
-              "evaluationType": "evaluation-type",
-              "evaluator": "evaluator",
-              "disciplineRole": "discipline-role",
-              "decision": "decision",
-              "comment": "comment"
-            },
+            "map": ["evaluationType", "evaluator", "disciplineRole", "decision", "comment", { "bidId": "bid" }],
             "values": { "evaluator": "context:employeeId" }
           },
           {
@@ -877,18 +853,16 @@
             "handler": "record.create",
             "recordType": "core.bid-negotiation",
             "gate": "edit",
-            "map": {
-              "bidId": "bid",
-              "round": "round-no",
-              "previous": "previous-value",
-              "negotiatedValue": "negotiated-value",
-              "participants": "participants",
-              "commercialChanges": "commercial-changes",
-              "technicalChanges": "technical-changes",
-              "contractualChanges": "contractual-changes",
-              "justification": "justification",
-              "supportingDocumentReference": "supporting-document-reference"
-            },
+            "map": [
+              "negotiatedValue",
+              "participants",
+              "commercialChanges",
+              "technicalChanges",
+              "contractualChanges",
+              "justification",
+              "supportingDocumentReference",
+              { "bidId": "bid", "round": "round-no", "previous": "previous-value" }
+            ],
             "values": { "round": "step:v.round", "previous": "step:v.previous" }
           },
           {
@@ -931,7 +905,7 @@
             "recordType": "core.bid-negotiation",
             "id": "step:negotiation.id",
             "gate": "approve",
-            "map": { "status": "negotiation-status", "approvedBy": "approved-by", "approvedDate": "approved-date" },
+            "map": ["approvedBy", "approvedDate", { "status": "negotiation-status" }],
             "deny": [
               {
                 "when": "row['negotiation-status'] != 'Proposed'",
@@ -1112,7 +1086,7 @@
             "recordType": "core.procurement-communication",
             "id": "field:communicationId",
             "gate": "clarify",
-            "map": { "responseText": "response-text", "respondedBy": "responded-by-name", "responseDate": "response-date", "actionStatus": "action-status" },
+            "map": ["responseText", "responseDate", "actionStatus", { "respondedBy": "responded-by-name" }],
             "permission": "Tender.Edit",
             "values": { "respondedBy": "step:response.responded-by-name", "responseDate": "literal:$now", "actionStatus": "literal:Answered" }
           }

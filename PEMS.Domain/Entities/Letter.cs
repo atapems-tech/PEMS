@@ -3,11 +3,6 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// ماژول مکاتبات رسمی (Official Correspondence). یک Entity واحد برای هر سه نوع (Incoming،
-/// Outgoing، Internal Memo) با فیلد LetterType - به‌جای سه جدول تقریباً یکسان، طبق همان اصل
-/// یکپارچه‌سازی که در ProcurementPackage/Document Core استفاده شد.
-/// </summary>
 public class Letter : BaseEntity
 {
     public int LetterId { get; set; }
@@ -19,12 +14,10 @@ public class Letter : BaseEntity
 
     public DateTime LetterDate { get; set; } = DateTime.Now;
 
-    // برای Incoming: فرستنده‌ی بیرونی؛ برای Outgoing: گیرنده‌ی بیرونی؛ برای Internal هردو آزاد است
     public string? Sender { get; set; }
 
     public string? Receiver { get; set; }
 
-    // برای مکاتبات داخلی، ارتباط مستقیم با گیرنده‌ی داخلی (اختیاری)
     public int? ReceiverDepartmentId { get; set; }
     public Department? ReceiverDepartment { get; set; }
 
@@ -47,17 +40,13 @@ public class Letter : BaseEntity
     public int? DisciplineId { get; set; }
     public Discipline? Discipline { get; set; }
 
-    // پیوند مستقیم دوطرفه با یک مدرک مهندسی/Vendor مشخص (نه فقط پروژه/دیسیپلین مشترک)
     public int? RelatedDocumentId { get; set; }
     public Document? RelatedDocument { get; set; }
 
-    // پیوند مستقیم دوطرفه با یک Material Requisition مشخص
     public int? RelatedMRId { get; set; }
     public MaterialRequisition? RelatedMR { get; set; }
 
-    // Incoming: Registered, UnderReview, Referred, Closed
-    // Outgoing: Draft, PendingApproval, Approved, Rejected, Issued
-    // Internal: Sent, Acknowledged, Closed
+    // Incoming: Registered, UnderReview, Referred, Closed Outgoing: Draft, PendingApproval, Approved, Rejected, Issued Internal: Sent, Acknowledged, Closed
     public string Status { get; set; } = "Registered";
 
     public int? RegisteredById { get; set; }
@@ -65,7 +54,6 @@ public class Letter : BaseEntity
     public DateTime? ApprovedDate { get; set; }
     public int? ApprovedById { get; set; }
 
-    // پیوند به نامه‌ی والد در یک زنجیره‌ی پاسخ (Thread View) - طبق نمونه‌ی کارتابل مرجع
     public int? ParentLetterId { get; set; }
     public Letter? ParentLetter { get; set; }
 
@@ -73,13 +61,9 @@ public class Letter : BaseEntity
 
     public DateTime? ClosedDate { get; set; }
 
-    // تایید الکترونیکی سبک (نام تایپ‌شده + مهر زمانی) - نه امضای PKI واقعی
     public string? SignedByName { get; set; }
     public DateTime? SignedDate { get; set; }
 
-    // Returned for revision is a state of its own, not a rejection: the author (RegisteredById) edits the letter and sends it again.
-    // These three fields hold only the last return; the whole history is in LetterReview. The user id is that of an ApplicationUser, without a navigation,
-    // as RegisteredById and ApprovedById.
     public int? ReturnedByUserId { get; set; }
     public DateTime? ReturnedDate { get; set; }
     public string? ReturnReason { get; set; }
@@ -88,13 +72,8 @@ public class Letter : BaseEntity
     public DateTime? RejectedDate { get; set; }
     public string? RejectReason { get; set; }
 
-    // هر بار نویسنده‌ی اصلی بعد از برگشت، اصلاح و دوباره ارسال کند، یکی افزایش می‌یابد - برای
-    // نمایش «رویژن N» به کاربر، بدون نیاز به شمارش دستی ردیف‌های LetterReview
     public int RevisionCount { get; set; }
 
-    // پاسخ‌خواهی (Phase 2): آیا این نامه نیاز به پاسخ دارد و تا چه تاریخی. «پاسخ‌داده‌شده» ذخیره نمی‌شود، از وجود نامه‌ی
-    // فرزند صادرشده (ParentLetterId = این نامه) محاسبه می‌شود تا هیچ پرچم دستی با واقعیت ناسازگار نشود؛
-    // «معوق» هم محاسبه‌شده است (ResponseRequired && ResponseDueDate گذشته && هنوز بی‌پاسخ && نامه بسته نشده).
     public bool ResponseRequired { get; set; }
 
     public DateTime? ResponseDueDate { get; set; }
@@ -105,12 +84,10 @@ public class Letter : BaseEntity
     [MaxLength(30)]
     public string? Category { get; set; }
 
-    // شماره‌ی مرجع نامه‌ی مرتبط (اختیاری)
     [MaxLength(100)]
     public string? ReferenceNumber { get; set; }
 
-    // بلوک فرستنده به‌صورت «عکس لحظه‌ای» (Snapshot) در زمان نوشتن: ارتقای بعدیِ سمت/انتقال دپارتمان فرستنده نباید متن
-    // نامه‌ی قبلاً صادرشده را عوض کند.
+    // بلوک فرستنده به‌صورت «عکس لحظه‌ای» (Snapshot) در زمان نوشتن: ارتقای بعدیِ سمت/انتقال دپارتمان فرستنده نباید متن نامه‌ی قبلاً صادرشده را عوض کند.
     public int? SenderEmployeeId { get; set; }
 
     [MaxLength(150)]
@@ -120,23 +97,17 @@ public class Letter : BaseEntity
 
     public int? RelatedDepartmentId { get; set; }
 
-    // آیا قبل از ارسال، زنجیره‌ی تایید لازم است (برای Outgoing همیشه true؛ برای Internal انتخابی). مراحل در LetterApprovalStep.
     public bool ApprovalRequired { get; set; }
 
-    // وضعیت Archived با این تاریخ (آرشیو دستی بعد از ارسال، یا خودکار پس از بی‌فعالیتیِ طولانی). حذف فیزیکی ندارد.
     public DateTime? ArchivedDate { get; set; }
 
-    // ---- ثبت مکاتبه‌ی وارده (DCC) ----
-    // شماره‌ی نامه‌ی فرستنده (مرجع خودِ طرف مقابل) - کلید تشخیص ثبت تکراری همراه با طرف مکاتبه
     [MaxLength(100)]
     public string? SenderReference { get; set; }
 
-    // تاریخ روی نامه (DocumentDate) و تاریخ دریافت در DCC (ReceivedDate) دو چیز جدا هستند؛ LetterDate برای Incoming همان تاریخ دریافت است
     public DateTime? DocumentDate { get; set; }
 
     public DateTime? ReceivedDate { get; set; }
 
-    // OfficialLetter, Email, Portal, Hand - قبلاً به‌صورت «[منبع: …]» در ابتدای متن نامه ثبت می‌شد
     [MaxLength(30)]
     public string? ReceiptChannel { get; set; }
 
@@ -146,13 +117,6 @@ public class Letter : BaseEntity
     public int? ContractId { get; set; }
     public Contract? Contract { get; set; }
 
-    public ICollection<LetterReview> Reviews { get; set; } = new List<LetterReview>();
-
-    /// <summary>
-    /// این نامه یک «ارجاع» است: نامه‌ی داخلی تازه‌ای که ParentLetterId آن نامه‌ی ارجاع‌شده است، موضوعش همان موضوع نامه‌ی اصلی است و فقط برچسب «ارجاع» می‌گیرد.
-    /// هنگام ارسال برای هر گیرنده‌ی «To» یک LetterReferral روی نامه‌ی اصلی ثبت می‌شود (پیگیری مهلت/معوق‌ها همان قبلی می‌ماند) که با
-    /// LetterReferral.ReferralLetterId به همین نامه وصل است؛ ارجاع و پاسخ هر دو در یک رشته‌ی مکاتبه دیده می‌شوند.
-    /// </summary>
     public bool IsReferral { get; set; }
 
     public bool IsActive { get; set; } = true;
@@ -162,9 +126,6 @@ public class Letter : BaseEntity
     public ICollection<DocumentAttachment> Attachments { get; set; } = new List<DocumentAttachment>();
 
     public ICollection<LetterReferral> Referrals { get; set; } = new List<LetterReferral>();
-
-    public ICollection<LetterRecipient> Recipients { get; set; } = new List<LetterRecipient>();
-
 
     public ICollection<LetterLink> Links { get; set; } = new List<LetterLink>();
 }

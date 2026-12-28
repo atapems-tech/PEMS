@@ -4,7 +4,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Definitions;
 
-/// <summary>SCRUM-591: the grants of a definition from the database (a small indexed table, read once per opened definition).</summary>
+/// <summary>The grants of a definition from the database (a small indexed table, read once per opened definition).</summary>
 public sealed class EfDefinitionGrantStore(PEMSDbContext db) : IDefinitionGrantStore
 {
     public async Task<IReadOnlyList<DefinitionGrantRecord>> ForAsync(string kind, string key, CancellationToken ct = default)

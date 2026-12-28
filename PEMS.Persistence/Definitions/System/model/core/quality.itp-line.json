@@ -104,7 +104,7 @@
           "title": { "fa": "ردیف‌های ITP", "en": "ITP line items" },
           "description": { "fa": "ردیف‌های یک ITP به ترتیب شماره‌ی ردیف.", "en": "The line items of one ITP in the order of their sequence number." },
           "permission": "Inspection.View",
-          "fields": ["sequence-no", "activity", "discipline", "inspection-category", "acceptance-criteria", "reference-standard", "responsible-party", "status", "notified-date"],
+          "fields": ["sequenceNo", "activity", "discipline", "inspection-category", "acceptanceCriteria", "reference-standard", "responsibleParty", "status", "notifiedDate"],
           "where": { "itp": "param:id" },
           "sort": ["sequence-no"],
           "lookups": [
@@ -112,16 +112,7 @@
             { "name": "categoryName", "field": "inspection-category" },
             { "name": "statusName", "field": "status" }
           ],
-          "as": {
-            "sequenceNo": "sequence-no",
-            "discipline": "disciplineName",
-            "inspectionCategory": "categoryName",
-            "acceptanceCriteria": "acceptance-criteria",
-            "referenceCodeStandard": "reference-standard",
-            "responsibleParty": "responsible-party",
-            "status": "statusName",
-            "notifiedDate": "notified-date"
-          }
+          "as": { "discipline": "disciplineName", "inspectionCategory": "categoryName", "referenceCodeStandard": "reference-standard", "status": "statusName" }
         },
         "actions": {
           "qc-itp-notify-hold-point": {
@@ -136,7 +127,7 @@
                 "as": "notice",
                 "handler": "record.update",
                 "id": "field:lineItemId",
-                "map": { "notifiedDate": "notified-date", "notifiedBy": "notified-by" },
+                "map": ["notifiedDate", "notifiedBy"],
                 "values": { "notifiedDate": "literal:$now", "notifiedBy": "context:employeeId" }
               }
             ],
@@ -161,15 +152,14 @@
               "handler": "record.create",
               "id": "literal:",
               "parameters": {
-                "map": {
-                  "itpId": "itp",
-                  "activity": "activity",
-                  "qcDisciplineId": "discipline",
-                  "inspectionCategory": "inspection-category",
-                  "acceptanceCriteria": "acceptance-criteria",
-                  "referenceCodeStandard": "reference-standard",
-                  "responsibleParty": "responsible-party"
-                }
+                "map": [
+                  "itpId",
+                  "activity",
+                  "inspectionCategory",
+                  "acceptanceCriteria",
+                  "responsibleParty",
+                  { "qcDisciplineId": "discipline", "referenceCodeStandard": "reference-standard" }
+                ]
               }
             }
           ]

@@ -9,16 +9,12 @@ using PEMS.Persistence.Seed;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the entities a source, lookup or action may use, from the <c>entities</c> of the shipped permission sets (section <c>permissions</c> of a module): the key,
-/// the permissions and roles, each field as <c>read</c>, <c>write</c> or <c>read-write</c>, and narrow read <c>grants</c>. Read from the package of the
-/// application and never from a stored definition, so a change in the studio opens no data. A wrong row stops the start, as a wrong registration in code does.
-/// </summary>
+/// <summary>The entities a source, lookup or action may use, from the <c>entities</c> of the shipped permission sets (section <c>permissions</c> of a module).
+/// Read from the package of the application and never from a stored definition, so a change in the studio opens no data.</summary>
 internal static class EntityCatalogDefaults
 {
     private const string Section = "entities";
 
-    /// <summary>The tables of the database context by entity name (<c>IdentityUserRole</c> without its type arguments).</summary>
     private static readonly IReadOnlyDictionary<string, Type> Types = typeof(PEMSDbContext).GetProperties()
         .Where(p => p.PropertyType.IsGenericType && p.PropertyType.GetGenericTypeDefinition() == typeof(DbSet<>))
         .Select(p => p.PropertyType.GetGenericArguments()[0]).ToDictionary(t => t.Name.Split('`')[0], StringComparer.Ordinal);

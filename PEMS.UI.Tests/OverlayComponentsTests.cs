@@ -34,22 +34,13 @@ public sealed class OverlayComponentsTests : IAsyncLifetime
     [Fact]
     public async Task Alert_danger_is_an_alert_with_trace_id_and_a_copy_button_and_info_is_a_status()
     {
-        var o = new AlertOptions { Skin = ComponentSkin.Pems, Title = T("ذخیره نشد", "Could not save"), Message = T("دوباره تلاش کنید", "Try again"), Tone = AlertTone.Danger, TraceId = "00-abc123", TraceLabel = T("شناسه", "Trace"), CopyLabel = T("کپی", "Copy"), DismissLabel = T("بستن", "Dismiss") };
+        var o = new AlertOptions { Title = T("ذخیره نشد", "Could not save"), Message = T("دوباره تلاش کنید", "Try again"), Tone = AlertTone.Danger, TraceId = "00-abc123", TraceLabel = T("شناسه", "Trace"), CopyLabel = T("کپی", "Copy"), DismissLabel = T("بستن", "Dismiss") };
         var en = await Render("alert", o, "en");
-        Has("role=\"alert\"", en); Has("pems-alert--danger", en); Has(">Could not save<", en); Has("<code dir=\"ltr\">00-abc123</code>", en);
+        Has("role=\"alert\"", en); Has("alert-danger", en); Has(">Could not save<", en); Has("<code dir=\"ltr\">00-abc123</code>", en);
         Has("data-pems-copy=\"00-abc123\"", en); Has(">Copy</button>", en); Has("aria-label=\"Dismiss\"", en);
         Has(">ذخیره نشد<", await Render("alert", o, "fa"));
-        var info = await Render("alert", new AlertOptions { Skin = ComponentSkin.Pems, Title = T("ثبت شد", "Saved") }, "en");
-        Has("role=\"status\"", info); HasNot("pems-alert__trace", info); HasNot("data-pems-dismiss", info);
-    }
-
-    [Fact]
-    public async Task Drawer_sits_on_the_requested_side_and_is_a_dialog_too()
-    {
-        var o = new DrawerOptions { Skin = ComponentSkin.Pems, Id = "d1", Title = T("فیلترها", "Filters"), CloseLabel = T("بستن", "Close"), Side = DrawerSide.Start };
-        var html = await Render("drawer", o, "en");
-        Has("<dialog id=\"d1\"", html); Has("pems-drawer--start", html); Has("aria-labelledby=\"d1-title\"", html);
-        Has("pems-drawer--end", await Render("drawer", o with { Side = DrawerSide.End }, "en"));
+        var info = await Render("alert", new AlertOptions { Title = T("ثبت شد", "Saved") }, "en");
+        Has("role=\"status\"", info); HasNot("<code", info); HasNot("btn-close", info);
     }
 
     [Fact]
@@ -62,34 +53,6 @@ public sealed class OverlayComponentsTests : IAsyncLifetime
     }
 
     // ---- navigation
-    [Fact]
-    public async Task Tabs_follow_the_aria_pattern_with_only_the_active_panel_visible()
-    {
-        var o = new TabsOptions
-        {
-            Skin = ComponentSkin.Pems,
-            Id = "t1", Label = T("بخش‌ها", "Sections"), Active = "b",
-            Items = [new TabItem { Key = "a", Label = T("عمومی", "General"), Content = T("اول", "First") }, new TabItem { Key = "b", Label = T("یادداشت", "Notes"), Content = T("دوم", "Second") }]
-        };
-        var html = await Render("tabs", o, "en");
-        Has("role=\"tablist\"", html); Has("aria-label=\"Sections\"", html);
-        Has("id=\"t1-tab-b\"", html); Has("aria-selected=\"true\"", html); Has("tabindex=\"0\"", html); Has("tabindex=\"-1\"", html);
-        Assert.Equal(1, Regex.Matches(html, "hidden").Count);                       // only panel a is hidden
-        Assert.Matches(new Regex("id=\"t1-panel-a\"[^>]*hidden"), html);
-        Has("aria-controls=\"t1-panel-a\"", html);
-        var unknown = await Render("tabs", o with { Active = "zzz" }, "en");         // an unknown active key falls back to the first tab
-        Assert.Matches(new Regex("id=\"t1-panel-b\"[^>]*hidden"), unknown);
-    }
-
-    [Fact]
-    public async Task Breadcrumb_marks_the_current_page_and_links_the_rest()
-    {
-        var o = new BreadcrumbOptions { Skin = ComponentSkin.Pems, Label = T("مسیر", "Path"), Items = [new Crumb { Label = T("خانه", "Home"), Href = "/" }, new Crumb { Label = T("سفارش‌ها", "Orders"), Href = "/o" }, new Crumb { Label = T("سفارش ۱", "Order 1"), Href = "/o/1" }] };
-        var html = await Render("breadcrumb", o, "en");
-        Has("<nav class=\"pems-breadcrumb\" aria-label=\"Path\"", html); Has("<a href=\"/\">Home</a>", html);
-        Has("aria-current=\"page\">Order 1</span>", html); HasNot("href=\"/o/1\"", html);
-    }
-
     [Fact]
     public async Task Stepper_marks_done_current_and_upcoming_steps()
     {
@@ -115,9 +78,9 @@ public sealed class OverlayComponentsTests : IAsyncLifetime
         Has("۱٬۲۵۰", await Render("side-panel-nav", o, "fa"));
     }
 
-    // ---- the as-is skin (SCRUM-480): the default renders the Bootstrap markup the pages write today
+    // ---- the Bootstrap markup of the pages
     [Fact]
-    public async Task Default_skin_is_bootstrap_for_alert_and_dismiss_uses_the_bootstrap_close_button()
+    public async Task An_alert_is_bootstrap_markup_and_dismiss_uses_the_bootstrap_close_button()
     {
         var html = await Render("alert", new AlertOptions { Title = T("ثبت شد", "Saved"), Tone = AlertTone.Success, DismissLabel = T("بستن", "Close") }, "en");
         Has("class=\"alert alert-success alert-dismissible fade show\"", html); Has("data-bs-dismiss=\"alert\"", html); HasNot("pems-", html);
@@ -125,27 +88,18 @@ public sealed class OverlayComponentsTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Default_skin_tabs_are_bootstrap_nav_tabs_with_the_first_tab_active()
-    {
-        var o = new TabsOptions { Id = "t", Label = T("بخش‌ها", "Sections"), Items = [new TabItem { Key = "a", Label = T("الف", "Alpha") }, new TabItem { Key = "b", Label = T("ب", "Beta") }], Active = "b" };
-        var html = await Render("tabs", o, "en");
-        Has("class=\"nav nav-tabs mb-3\"", html); Has("data-bs-toggle=\"tab\"", html); Has("data-bs-target=\"#t-panel-b\"", html);
-        Has("class=\"nav-link active\"", html); Has("class=\"tab-pane fade show active\"", html); Has("class=\"tab-content\"", html); HasNot("pems-", html);
-    }
-
-    [Fact]
-    public async Task Default_skin_breadcrumb_marks_the_last_item_active()
+    public async Task A_breadcrumb_links_all_but_the_last_item_which_is_the_current_page()
     {
         var o = new BreadcrumbOptions { Label = T("مسیر", "Path"), Items = [new Crumb { Label = T("خانه", "Home"), Href = "/" }, new Crumb { Label = T("اکنون", "Now") }] };
         var html = await Render("breadcrumb", o, "en");
-        Has("<ol class=\"breadcrumb mb-0 small\">", html); Has("class=\"breadcrumb-item active\"", html); Has("<a href=\"/\">Home</a>", html); HasNot("pems-", html);
+        Has("<ol class=\"breadcrumb mb-0 small\">", html); Has("class=\"breadcrumb-item active\"", html); Has("<a href=\"/\">Home</a>", html); Has("aria-current=\"page\"", html); HasNot("pems-", html);
     }
 
     [Fact]
-    public async Task The_default_drawer_is_bootstrap_markup()
+    public async Task The_drawer_sits_on_the_requested_side()
     {
         var drawer = await Render("drawer", new DrawerOptions { Id = "d", Title = T("فیلتر", "Filters"), CloseLabel = T("بستن", "Close"), Side = DrawerSide.Start }, "en");
-        Has("class=\"offcanvas offcanvas-start\"", drawer); Has("data-bs-dismiss=\"offcanvas\"", drawer); HasNot("<dialog", drawer);
+        Has("class=\"offcanvas offcanvas-start\"", drawer); Has("data-bs-dismiss=\"offcanvas\"", drawer); HasNot("<dialog", drawer); Has("aria-labelledby=\"d-title\"", drawer);
     }
 
 
@@ -155,7 +109,7 @@ public sealed class OverlayComponentsTests : IAsyncLifetime
         var js = File.ReadAllText(Find("PEMS.UI/wwwroot/pems-dialog.js"));
         Assert.DoesNotContain("http", js); Assert.DoesNotContain("onclick", js); Assert.DoesNotContain("alert(", js);
         Assert.Contains("dataset.pemsInit", js);
-        var css = StyleSheets.Text("pems-ui.css");
+        var css = UiScripts.Sheets("pems-ui");
         Assert.DoesNotContain("z-index: 9", css);
     }
 

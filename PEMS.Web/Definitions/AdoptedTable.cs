@@ -4,10 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the table of a table-only adoption, as the definition names it: <see cref="Schema"/> (default dbo), <see cref="Name"/>, <see cref="Key"/>, and for a
-/// table-per-type table its <see cref="Base"/> (the base table, its key and the columns it owns).
-/// </summary>
+/// <summary>The table of a table-only adoption, as the definition names it.</summary>
 public sealed record AdoptedStore(string Schema, string Name, string Key, AdoptedBaseStore? Base)
 {
     /// <summary>A safe SQL identifier: a letter first, then letters, digits and underscore (never free text).</summary>
@@ -29,11 +26,7 @@ public sealed record AdoptedStore(string Schema, string Name, string Key, Adopte
 /// <summary>The base table of a table-per-type store: its schema, name, key and the columns (names) it owns.</summary>
 public sealed record AdoptedBaseStore(string Schema, string Name, string Key, IReadOnlySet<string> Columns);
 
-/// <summary>
-/// the two columns of a reference field on an adopted table: <see cref="Id"/> the key, <see cref="Type"/> the type (or module) column (null: the field has one
-/// target and the entity no such column), and <see cref="Types"/> the value the type column holds for each target. In <see cref="ModelAdoption"/> they are
-/// property names, in <see cref="AdoptedTable"/> bracketed columns.
-/// </summary>
+/// <summary>The two columns of a reference field on an adopted table.</summary>
 public sealed record AdoptedReference(string Id, string? Type, IReadOnlyDictionary<string, string> Types)
 {
     /// <summary>The map of a reference column entry <c>{ id, type, types }</c>; null when it is not one (a plain column name).</summary>
@@ -44,11 +37,8 @@ public sealed record AdoptedReference(string Id, string? Type, IReadOnlyDictiona
             : null;
 }
 
-/// <summary>
-/// a field on one column of the entity whose stored values differ from the model's (an EF status column the services and readers keep reading):
-/// <see cref="Column"/> the property (in <see cref="ModelAdoption"/>) or the bracketed column (in <see cref="AdoptedTable"/>), <see cref="Values"/> each slug
-/// to the value the column stores for it.
-/// </summary>
+/// <summary>A field on one column of the entity whose stored values differ from the model's (an EF status column the services and readers keep
+/// reading).</summary>
 public sealed record AdoptedValues(string Column, IReadOnlyDictionary<string, string> Values)
 {
     /// <summary>What the column stores for no value, for a text column that takes no NULL (<c>"empty": ""</c>, the empty text its old writers stored); null
@@ -60,7 +50,7 @@ public sealed record AdoptedValues(string Column, IReadOnlyDictionary<string, st
         => node is JsonObject o && Str(o["column"]) is { } column && o["child"] is null   // { child, ... column } is a side row, not a value map
             ? new AdoptedValues(column, (o["values"] as JsonObject ?? []).Where(p => Str(p.Value) is not null)
                 .ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal))
-                { Empty = o["empty"] is JsonValue none && none.TryGetValue<string>(out var text) ? text : null }
+                { Empty = Str(o["empty"]) }
             : null;
 
     /// <summary>The value stored for <paramref name="value"/>: the listed stored value of a slug, <see cref="Empty"/> for none, anything else as
@@ -69,19 +59,15 @@ public sealed record AdoptedValues(string Column, IReadOnlyDictionary<string, st
         ? stored : value;
 }
 
-/// <summary>
-/// a field stored in one row of a side table: <see cref="Child"/> the entity (in <see cref="ModelAdoption"/>) or its bracketed table (in
+/// <summary>A field stored in one row of a side table: <see cref="Child"/> the entity (in <see cref="ModelAdoption"/>) or its bracketed table (in
 /// <see cref="AdoptedTable"/>), <see cref="Key"/> its property (column) holding the record's id, <see cref="Where"/> the fixed values that pick the one row,
-/// <see cref="Column"/> the property (column) read and written. Resolved, <see cref="Entity"/> is the entity's name (the audit rows) and <see cref="RowKey"/>
-/// the side row's own key column (null without a single one).
-/// </summary>
+/// <see cref="Column"/> the property (column) read and written.</summary>
 public sealed record AdoptedChild(string Child, string Key, IReadOnlyDictionary<string, string> Where, string Column)
 {
     public string Entity { get; init; } = "";
     public string? RowKey { get; init; }
 
-    /// <summary>The plain table the side row lives in (no EF entity); null: <see cref="Child"/> is a mapped entity. With it <see cref="Key"/>,
-    /// <see cref="Where"/> and <see cref="Column"/> are plain column names.</summary>
+    /// <summary>The plain table the side row lives in (no EF entity); null: <see cref="Child"/> is a mapped entity.</summary>
     public string? Table { get; init; }
 
     /// <summary>With <see cref="Table"/>, the column that is the side row's own key (read back for the audit row).</summary>
@@ -110,15 +96,10 @@ public sealed record AdoptedChild(string Child, string Key, IReadOnlyDictionary<
     public string Row => Child + "|" + Key + "|" + string.Join("|", Where.OrderBy(w => w.Key, StringComparer.Ordinal).Select(w => w.Key + "=" + w.Value));
 }
 
-/// <summary>
-/// a field that lists the ids a join table links the record to: <see cref="Links"/> the entity (its bracketed table once resolved), <see cref="Key"/> the
-/// property (column) with the record's id, <see cref="Value"/> the one with the linked id, <see cref="ExceptSelf"/> drops the record's own id,
-/// <see cref="Set"/> the fixed values of other columns of a new row.
-/// </summary>
+/// <summary>A field that lists the ids a join table links the record to.</summary>
 public sealed record AdoptedLinks(string Links, string Key, string Value, bool ExceptSelf, IReadOnlyDictionary<string, string> Set)
 {
-    /// <summary>The plain join table (no EF entity); null: <see cref="Links"/> is a mapped entity. With it <see cref="Key"/>, <see cref="Value"/> and
-    /// <see cref="Set"/> are plain column names.</summary>
+    /// <summary>The plain join table (no EF entity); null: <see cref="Links"/> is a mapped entity.</summary>
     public string? Table { get; init; }
 
     /// <summary>The property (column) that keeps the place of a linked id in the list, 1 for the first: the list is then read and written in its own order.
@@ -147,10 +128,8 @@ public sealed record AdoptedLinks(string Links, string Key, string Value, bool E
     /// <summary>The name of the line a list always has (first when it was not posted), and the text it takes when it is blank.</summary>
     public (string Name, string Text)? Always { get; init; }
 
-    /// <summary>
-    /// the lines of a posted text: name and text, split at the separator's sign, trimmed, each name once (any case), in the posted order; the
-    /// <see cref="Always"/> line has single spaces and its own text when blank. Pure.
-    /// </summary>
+    /// <summary>The lines of a posted text: name and text, split at the separator's sign, trimmed, each name once (any case), in the posted order; the
+    /// <see cref="Always"/> line has single spaces and its own text when blank. Pure.</summary>
     public IReadOnlyList<(string Name, string? Text)> Lines(object? posted)
     {
         var lines = new List<(string Name, string? Text)>();
@@ -194,10 +173,8 @@ public sealed record AdoptedLinks(string Links, string Key, string Value, bool E
                     Target = Str(o["target"]), TargetLabel = Str(o["targetLabel"]), Max = WholeNumber(o["max"]) }
             : null;
 
-    /// <summary>
-    /// The ids a posted list holds: split on commas, trimmed, whole numbers above zero, each once, in ascending order (in the posted order when the list keeps
-    /// one, <see cref="Order"/>), without <paramref name="self"/> when <see cref="ExceptSelf"/>. Anything else in the text is left out. Pure.
-    /// </summary>
+    /// <summary>The ids a posted list holds: split on commas, trimmed, whole numbers above zero, each once, in ascending order (in the posted order when the
+    /// list keeps one, <see cref="Order"/>), without <paramref name="self"/> when <see cref="ExceptSelf"/>. Pure.</summary>
     public IReadOnlyList<int> Ids(object? posted, int self)
     {
         var ids = (Convert.ToString(posted, CultureInfo.InvariantCulture) ?? "")

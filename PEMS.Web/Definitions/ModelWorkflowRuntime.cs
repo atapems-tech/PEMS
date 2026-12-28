@@ -8,17 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the runtime of the redesign workflow (SlugWorkflowShape: { slug, model, statuses, transitions }), the status lifecycle of ONE model m.x.
-// The workflow drives the model's status field (its field of type status; the one with the slug "status" when there are several) in [m].[x]:
-// - a new record starts in the initial status (record.create, record.createFrom and the create-record effect), and the start is written to the history;
-// - a transition moves the record when its from names the current status, its target is a live status, the user holds one of its roles (when it names roles)
-// and the permission m.x.<transition>,
-//   and its condition (over record and user) holds; the status change and the effects (set-field, create-record, notify), in their order, run in one
-//   transaction with the history row; any refusal undoes all of it;
-// - a retired status or transition is never offered or taken again; the status changes only through the transitions (record.update refuses a write of the
-// status field). History is one row per move in [admin].[workflow-history] (a model of the admin module, made by the general schema applier like the ledger),
-// the same facts RecordWorkflow keeps in the WorkflowPlatform history: the transition (the action), from, to, comment, the role it was taken in, who and when.
-// Today's record types keep RecordWorkflow (workflow.start/execute) as they are.
+// The runtime of the redesign workflow (SlugWorkflowShape: { slug, model, statuses, transitions }), the status lifecycle of ONE model m.x.
 
 /// <summary>A record in the transaction of a step: its type, id and row (changed as the step goes on), the field of its status, and who takes the
 /// step.</summary>
@@ -79,8 +69,7 @@ public static partial class ModelFlows
         return ModelFlow.Parse(type.FlowKey, payload);
     }
 
-    /// <summary>One history row; With the employee of the user who wrote it (as the old WorkflowHistory.UserId holds it); And the act the step was
-    /// (<see cref="FlowTransition.Action"/>).</summary>
+    /// <summary>One history row, with the employee of the user who wrote it and the act the step was (<see cref="FlowTransition.Action"/>).</summary>
     internal static Task WriteHistoryAsync(PEMSDbContext db, RecordType type, int id, string? transition, string? from, string to, string? comment,
         string? role, string? userName, int? employee,
         CancellationToken ct, string? action = null)
@@ -89,20 +78,17 @@ public static partial class ModelFlows
         return RecordDb.ExecuteAsync(db, HistoryInsert, [module, model, id, transition, from, to, comment, role, userName, employee, action], ct);
     }
 
-    /// <summary>
-    /// the part of <see cref="CheckAsync"/> that depends on the user's rights only, no row read: one of the transition's roles (when it names roles), then the
-    /// permission <c>m.x.{transition}</c> with the model's write roles. Null when they may; else why not. <see cref="CheckAsync"/> asks it first, and so does
-    /// whoever lists who may take a step.
-    /// </summary>
+    /// <summary>The part of <see cref="CheckAsync"/> that depends on the user's rights only, no row read: one of the transition's roles (when it names roles),
+    /// then the permission <c>m.x.{transition}</c> with the model's write roles. Null when they may; else why not. <see cref="CheckAsync"/> asks it first, and
+    /// so does whoever lists who may take a step.</summary>
     public static async Task<TranslatableText?> RefusalAsync(IServiceProvider services, RecordType type, FlowTransition transition,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (!transition.Holds(roles))
             return EngineText("model.yourRoleMayNotTake");
-        // on a responsible status only its candidates act (CheckAsync); the permission is checked there only when the step asks for it (the old
-        // RequiredPermission)
+        // On a responsible status only its candidates act (CheckAsync); the permission is checked there only when the step asks for it
         if (transition.FromResponsible && !transition.RequirePermission) return null;
-        // a record type and a flow beside a record have no right for each step: the roles above decide, and the right the step names
+        // a model and a flow beside a record have no right for each step: the roles above decide, and the right the step names
         if (type.StepsByRole)
             return transition.Permission is not { } named || await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(named, roles, ct) ? null
                 : EngineText("model.permissionRequired", named);
@@ -112,23 +98,16 @@ public static partial class ModelFlows
         return null;
     }
 
-    /// <summary>
-    /// Whether the user may take <paramref name="transition"/> on <paramref name="row"/>: one of its roles (when it names roles) and the permission
-    /// <c>m.x.{transition}</c> (else it is not offered), then Separation of duties (<see cref="ModelFlowActors.Refusal"/>), then its condition over record and
-    /// user (else it is offered but not allowed, with the reason).
-    /// <paramref name="parties"/> are the actor's and the initiator's employees; when not given and the step needs them, they are read for the record
-    /// <c>row["id"]</c>.
-    /// </summary>
+    /// <summary>Whether the user may take <paramref name="transition"/> on <paramref name="row"/>.</summary>
     public static async Task<FlowCheck> CheckAsync(IServiceProvider services, RecordType type, FlowTransition transition,
         IReadOnlyDictionary<string, object?> row, IReadOnlyCollection<string> roles,
         string? userName, CancellationToken ct, FlowParties? parties = null)
     {
         PEMSDbContext Db() => services.GetRequiredService<PEMSDbContext>();
         var recordId = ModelFlowActors.Employee(row.GetValueOrDefault("id"));
-        // a step of the other lifecycle of the record is not offered at all (as the old service refused it before any other check)
         if (transition.Lifecycle is not null && await OtherLifecycleAsync(services, type, transition, row, ct) is { } other) return other;
         if (transition.ByRoute) return new(false, false, RefusalTexts.NotAvailable);
-        // a vote's approve or reject is offered to its participants only (no role, no permission; as the old parallel stage's participants), and cast as their
+        // A vote's approve or reject is offered to its participants only (no role, no permission; as the old parallel stage's participants), and cast as their
         // vote
         if (transition.ByVote) return await VoteCheckAsync(services, type, transition, row, ModelFlowActors.VoteRoles(roles, parties?.VoteAs), userName, ct);
         // who lacks only the named right sees why
@@ -152,7 +131,7 @@ public static partial class ModelFlows
                 if (recordId is not { } id || await ForAsync(services, type, ct) is not { } flow) return NotSetUpCheck();
                 parties = await ModelFlowActors.PartiesAsync(Db(), flow, type, id, userName, ct, transition.FromResponsible);
             }
-            // on a responsible status, the no-employee rule, the initiator and the candidates first (the old order, WorkflowRuntimeService.cs:359-366)
+            // on a responsible status, the no-employee rule, the initiator and the candidates first
             if (transition.FromResponsible && ModelFlowActors.MayAct(transition, parties.Task, parties.Actor, parties.Initiator) is { } candidate)
                 return candidate;
             if (ModelFlowActors.Refusal(transition, parties) is { } sod) return sod;
@@ -164,7 +143,7 @@ public static partial class ModelFlows
                 : FlowUser.Of(userName, roles);
             if (Unmet(condition, row, user) is { } unmet) return unmet;
         }
-        // the guards, record rules over the record with the guards as its rules (RecordRules.CheckAsync); those that hold refuse the step with their messages
+        // The guards, record rules over the record with the guards as its rules (RecordRules.CheckAsync); those that hold refuse the step with their messages
         // (all of them)
         if (transition.Guards.Count > 0
             && await RecordRules.CheckAsync(services, Db(), type with { Rules = transition.Guards }, row, recordId, userName, ct) is { Count: > 0 } broken)
@@ -179,10 +158,8 @@ public static partial class ModelFlows
         return FlowCheck.Yes;
     }
 
-    /// <summary>
-    /// null when the record is of the step's lifecycle (<see cref="FlowTransition.Lifecycle"/>: <c>flow</c> has a start row, <c>legacy</c> has none); else the
-    /// step is not offered. A record with no id or a flow that is not published is not set up (fail closed).
-    /// </summary>
+    /// <summary>Null when the record is of the step's lifecycle (<see cref="FlowTransition.Lifecycle"/>: <c>flow</c> has a start row, <c>legacy</c> has none);
+    /// else the step is not offered.</summary>
     private static async Task<FlowCheck?> OtherLifecycleAsync(IServiceProvider services, RecordType type, FlowTransition transition,
         IReadOnlyDictionary<string, object?> row, CancellationToken ct)
     {
@@ -194,7 +171,6 @@ public static partial class ModelFlows
             : new(false, false, EngineText("model.stepBelongsOtherLifecycleRecord"));
     }
 
-    /// <summary>The refusal of a transition's condition over record and user, or null when it holds.</summary>
     private static FlowCheck? Unmet(string condition, IReadOnlyDictionary<string, object?> row, FlowUser user)
     {
         try
@@ -211,13 +187,10 @@ public static partial class ModelFlows
         catch (ExpressionException) { return new(false, true, EngineText("model.conditionStepCouldNotWorked")); }
     }
 
-    /// <summary>
-    /// Takes the transition <paramref name="transitionSlug"/> on the record <paramref name="id"/>: the checks, then in one transaction (the running one, else
-    /// its own) the status move, the effects in their order and the history row. Returns the new status as <c>status</c> and the record as <c>id</c>.
-    /// <paramref name="transitionSlug"/> may be a list (<c>a,b,c</c>, at most <see cref="MaxListed"/>): the first that leaves the current status and that the
-    /// user may take now (the same <see cref="CheckAsync"/>) is taken; when none may, the reason of the first one offered (its condition, guard or check), else
-    /// the old engine's refusal (<see cref="ModelFlowActors.NotACandidate"/>). <paramref name="ask"/> is what the action asks besides the step.
-    /// </summary>
+    /// <summary>Takes the transition <paramref name="transitionSlug"/> on the record <paramref name="id"/>: the checks, then in one transaction (the running
+    /// one, else its own) the status move, the effects in their order and the history row. <paramref name="transitionSlug"/> may be a list (<c>a,b,c</c>, at
+    /// most <see cref="MaxListed"/>): the first that leaves the current status and that the user may take now (the same <see cref="CheckAsync"/>) is
+    /// taken.</summary>
     public static async Task<ActionOutcome> MoveAsync(IServiceProvider services, RecordType type, int id, string? transitionSlug, string? comment,
         ActionInvocation invocation, CancellationToken ct,
         FlowAsk? ask = null)
@@ -226,9 +199,8 @@ public static partial class ModelFlows
         var field = ModelFlow.StatusField(type);
         if (flow is null || field is null) return NotSetUp();
         var db = services.GetRequiredService<PEMSDbContext>();
-        // ruling 3: a selected candidate of the record's open task passes row access, as the old workflow.execute applied none to the stage's candidates
-        // under the permission the step names, the holder finds every record; the step's own roles, gate and guards still decide
-        // a row access rule that reads the user's grant or another model's row access (from) needs the type bound to the user
+        // Ruling 3: a selected candidate of the record's open task passes row access, as the old workflow.execute applied none to the stage's candidates under
+        // the permission the step names, the holder finds every record.
         if (await RecordAccess.RowsForAsync(services, type, ask?.Permission, invocation.Roles, ct) is not { } seeing) return ActionOutcome.NotPermitted;
         if (await FlowPlace.RowAsync(db, type, id, ct) is not { } row) return type.NotFound();
         if (!type.StepsByRole && !await RecordRowAccess.CanSeeAsync(db, seeing, id, invocation.Roles, invocation.UserName, ct)
@@ -254,8 +226,8 @@ public static partial class ModelFlows
             return ActionOutcome.Refused("comment", TranslatableText.Literal(reason));
         if (transition.CommentRequired && comment is null) return ActionOutcome.Refused("comment", ModelFlowRouting.CommentNeeded);
 
-        // a refusal is not committed: the whole step is undone
-        // a deny rule a role of the user passes, read before the move changes the row; logged with the move
+        // A refusal is not committed: the whole step is undone a deny rule a role of the user passes, read before the move changes the row; logged with the
+        // move
         var overridden = transition.Deny is { } rules
             ? transition.Overridden(row, await FlowUser.ForStepAsync(db, type, id, invocation.UserName, invocation.Roles, FlowUser.Whens(rules).ToList(), ct))
                 : null;
@@ -272,8 +244,6 @@ public static partial class ModelFlows
     /// <summary>The step of <paramref name="listed"/> the user takes now, with the actor's and the initiator's employees; without one, why.</summary>
     private sealed record Choice(FlowTransition? Transition, int? Actor, int? Initiator, TranslatableText? Reason = null);
 
-    /// <summary>The first of <paramref name="listed"/> that leaves <paramref name="current"/> and that the user may take (<see cref="CheckAsync"/>); none: the
-    /// reason of the first one offered.</summary>
     private static async Task<Choice> ChooseAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, int id,
         Dictionary<string, object?> row, string? current,
         IReadOnlyList<string> listed, ActionInvocation invocation, CancellationToken ct)
@@ -285,7 +255,7 @@ public static partial class ModelFlows
         TranslatableText? offered = null;
         foreach (var candidate in named)
         {
-            // the initiator is read too when the flow has a responsible status (a requester-manager resolves from it), and the open task for a step that leaves
+            // The initiator is read too when the flow has a responsible status (a requester-manager resolves from it), and the open task for a step that leaves
             // one
             var initiator = ModelFlowActors.Needs(candidate) || flow.Statuses.Any(s => s.Responsible)
                 ? await ModelFlowActors.InitiatorAsync(db, flow, type, id, ct) : null;
@@ -301,10 +271,8 @@ public static partial class ModelFlows
         return new(null, actor, null, offered ?? ModelFlowActors.NotACandidate);
     }
 
-    /// <summary>The message of a write whose step of the flow was left out (<see cref="FlowAsk.SkipUnavailable"/>).</summary>
     private static TranslatableText StaysOpen => EngineText("model.savedWorkflowTaskStaysOpen");
 
-    /// <summary>The outcome of a step: the record and the status it is in now.</summary>
     private static ActionOutcome DoneAt(int id, string? status)
         => ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["id"] = id.ToString(CultureInfo.InvariantCulture), ["status"] = status });
 

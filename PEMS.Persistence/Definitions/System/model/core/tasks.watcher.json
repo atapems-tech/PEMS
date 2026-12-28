@@ -21,7 +21,7 @@
     },
     "fields": [
       { "slug": "item", "type": "lookup", "title": { "fa": "وظیفه", "en": "Task" }, "target": "tasks.item", "required": true },
-      { "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model", "slug": "employee", "required": true }
+      { "type": "lookup", "use": "tasks.person", "slug": "employee", "required": true }
     ],
     "access": {
       "everyone": ["read", "create", "delete"],
@@ -48,7 +48,7 @@
                 "key": ["item", "employee"],
                 "onExisting": "keep",
                 "remove": "values.watch == 'false'",
-                "map": { "itemId": "item", "employeeId": "employee" },
+                "map": ["itemId", "employeeId"],
                 "deny": [{ "when": "isEmpty(values.employeeId)", "message": { "fa": "حساب شما به کارمندی متصل نیست.", "en": "Your account is not linked to an employee." } }]
               },
               "values": { "itemId": "field:id", "watch": "field:watch", "employeeId": "context:employeeId" }

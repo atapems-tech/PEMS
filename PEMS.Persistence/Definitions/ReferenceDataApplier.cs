@@ -8,20 +8,20 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Definitions;
 
-// SCRUM-803: the applier of shipped reference data. It writes the rows of a reference-data definition into the lookup table of its list, by the rule of
-// ReferenceDataSync.Plan (SCRUM-516): the product's rows are inserted and, while nobody edited them, updated; a row the customer owns or edited is never
-// written (a difference is reported); a row the product stopped shipping is retired (inactive), never deleted. What the product wrote is remembered per row
-// in ReferenceDataRowStates (stable key and the fingerprint of the values), so "edited" is a fact and not a guess. A lookup row that already exists with
-// exactly the shipped values (an install made by the old C# seeder) is adopted: from then on it is the product's row.
+// The applier of shipped reference data. It writes the rows of a reference-data definition into the lookup table of its list, by the rule of
+// ReferenceDataSync.Plan: the product's rows are inserted and, while nobody edited them, updated; a row the customer owns or edited is never written (a
+// difference is reported); a row the product stopped shipping is retired (inactive), never deleted. What the product wrote is remembered per row in
+// ReferenceDataRowStates (stable key and the fingerprint of the values), so "edited" is a fact and not a guess. A lookup row that already exists with exactly
+// the shipped values (an install made by the old C# seeder) is adopted: from then on it is the product's row.
 
 public sealed record ReferenceDataApplyResult(int Inserted, int Updated, int Adopted, int Retired, IReadOnlyList<string> UpstreamChanged)
 {
     public int Unchanged { get; init; }
 
-    /// <summary>SCRUM-1192: the rows skipped because a code they name is not in its table ("row: value 'code'").</summary>
+    /// <summary>The rows skipped because a code they name is not in its table ("row: value 'code'").</summary>
     public IReadOnlyList<string> Unresolved { get; init; } = [];
 
-    /// <summary>SCRUM-1420: the list only offers rows to what the customer has; one it cannot offer is a note, not an open part of the install.</summary>
+    /// <summary>The list only offers rows to what the customer has; one it cannot offer is a note, not an open part of the install.</summary>
     public bool AddOnly { get; init; }
 }
 
@@ -56,18 +56,15 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
             .ToDictionary(s => s.RowKey, StringComparer.Ordinal);
 
         var entities = await EntitiesByRowAsync(shipped, table, ct);
-        // SCRUM-1147: a row the product wrote or adopted whose table row is gone or renamed is the customer's decision: it is neither inserted again nor
-        // planned
+        // A row the product wrote or adopted whose table row is gone or renamed is the customer's decision: it is neither inserted again nor planned
         if (!table.HasKey) shipped = shipped.Where(r => entities.ContainsKey(r.Key) || !states.ContainsKey(r.Key)).ToList();
 
-        // an unresolved row is left as it is, not retired
         var plan = ReferenceDataSync.Plan(shipped, Stored(entities, names, table, states)).Where(s => !skipped.Contains(s.Key));
         var result = CarryOut(plan, shipped.ToDictionary(r => r.Key, StringComparer.Ordinal), entities, table, states);
         if (db.ChangeTracker.HasChanges()) await db.SaveChangesAsync(ct);
         return result with { Unresolved = unresolved };
     }
 
-    /// <summary>Carries the plan out on the tracked rows; the caller saves.</summary>
     private ReferenceDataApplyResult CarryOut<T>(IEnumerable<RowPlan> plan, Dictionary<string, ShippedRow> shipped, Dictionary<string, T> entities,
         ListTable<T> table,
         Dictionary<string, ReferenceDataRowState> states) where T : class, new()
@@ -138,8 +135,8 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         return entities;
     }
 
-    /// <summary>SCRUM-1192: a value that names another table's row by its code becomes that row's key; a row naming a code that is not there is skipped and
-    /// reported, never written with a null key.</summary>
+    /// <summary>A value that names another table's row by its code becomes that row's key; a row naming a code that is not there is skipped and reported,
+    /// never written with a null key.</summary>
     private async Task<(IReadOnlyList<ShippedRow> Rows, List<string> Unresolved, HashSet<string> Skipped)> ResolveAsync(
         IReadOnlyList<ShippedRow> rows, List<string> names, string list, IReadOnlyList<ReferenceLookup> lookups, CancellationToken ct)
     {
@@ -165,7 +162,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         return (resolved, unresolved, skipped);
     }
 
-    /// <summary>SCRUM-1348: adds the rows the table does not have; nothing stored is touched or remembered. Returns the number added.</summary>
+    /// <summary>Adds the rows the table does not have; nothing stored is touched or remembered. Returns the number added.</summary>
     private async Task<int> AddMissingAsync<T>(IReadOnlyList<ShippedRow> rows, ListTable<T> table, CancellationToken ct) where T : class, new()
     {
         var stored = await db.Set<T>().AsNoTracking().ToListAsync(ct);
@@ -188,8 +185,8 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         return added;
     }
 
-    /// <summary>SCRUM-766: gives a stored row the values of the list for the properties of <c>FillEmpty</c> that are empty; a value somebody set stays.
-    /// Returns the number of rows filled.</summary>
+    /// <summary>Gives a stored row the values of the list for the properties of <c>FillEmpty</c> that are empty; a value somebody set stays. Returns the
+    /// number of rows filled.</summary>
     private async Task<int> FillEmptyAsync<T>(IReadOnlyList<ShippedRow> rows, ListTable<T> table, CancellationToken ct) where T : class, new()
     {
         var stored = await db.Set<T>().ToListAsync(ct);
@@ -209,7 +206,6 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         return filled;
     }
 
-    /// <summary>The table of a list: how a row is made, and by what a stored row is recognized.</summary>
     private sealed class ListTable<T>(ReferenceListBinding<T> binding, Dictionary<string, PropertyInfo> props, PropertyInfo? keyProp,
         IReadOnlyList<string> matchBy) where T : class, new()
     {
@@ -258,12 +254,9 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
 
         public bool IsCalled(T e, HashSet<string> called) => called.Contains(Identity(e)) || called.Contains(Name(e));
 
-        /// <summary>The name by its letters and digits, so "Fire &amp; Gas" is "Fire/Gas".</summary>
         private string Name(T e) => new((Format(_name?.GetValue(e)) ?? "").Where(char.IsLetterOrDigit).ToArray());
     }
 
-    /// <summary>Adds one link row per known code to the collection <paramref name="link"/> names; the link row's foreign key to the target comes from the
-    /// EF model.</summary>
     private void Link(object entity, ReferenceLookup link, IReadOnlyList<string> codes, Dictionary<string, string> keys)
     {
         var collection = entity.GetType().GetProperty(link.Value, Flags)
@@ -284,7 +277,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         => (Task<Dictionary<string, string>>)typeof(ReferenceDataApplier)
             .GetMethod(nameof(CodesAsync), BindingFlags.NonPublic | BindingFlags.Instance)!.MakeGenericMethod(lookup.Entity).Invoke(this, [lookup, ct])!;
 
-    /// <summary>SCRUM-1192: the key of each row of <typeparamref name="TTarget"/> by its code (codes compared without case; the first row of a code wins),
+    /// <summary>The key of each row of <typeparamref name="TTarget"/> by its code (codes compared without case; the first row of a code wins),
     /// then by its aliases.</summary>
     private async Task<Dictionary<string, string>> CodesAsync<TTarget>(ReferenceLookup lookup, CancellationToken ct) where TTarget : class
     {
@@ -303,10 +296,9 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     private static PropertyInfo PropertyOf<T>(string name) => typeof(T).GetProperty(name, Flags)
         ?? throw new InvalidOperationException($"{name} is not a property of {typeof(T).Name}.");
 
-    /// <summary>The codes of a text that holds several, separated by commas.</summary>
     private static string[] Codes(object? text) => (text as string ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-    /// <summary>SCRUM-1147: the natural key of a row as one text (the values in order, null as empty).</summary>
+    /// <summary>The natural key of a row as one text (the values in order, null as empty).</summary>
     private static string NaturalKey(IEnumerable<string?> values) => string.Join("\u001f", values.Select(v => v ?? ""));
 
     /// <summary>Remembers what the product wrote for a row of <paramref name="list"/>. A row that was deleted in its table and is written again is still
@@ -333,7 +325,6 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         return Convert.ChangeType(text, underlying, CultureInfo.InvariantCulture);
     }
 
-    /// <summary>A value as the text the comparison uses: booleans in lower case, numbers and dates in the invariant culture.</summary>
     internal static string? Format(object? value) => value switch
     {
         null => null,

@@ -45,13 +45,9 @@
       { "slug": "run", "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run", "required": true },
       {
         "slug": "material",
-        "type": "lookup",
+        "use": "production.material",
         "title": { "fa": "متریال / محصول", "en": "Material" },
-        "target": "supply.material-part",
-        "targetLabel": "material-code",
-        "labelWith": "model",
-        "required": true,
-        "mustExist": { "message": { "fa": "متریال/محصول انتخاب‌شده معتبر نیست.", "en": "The selected material is not valid." }, "where": { "is-active": true } }
+        "mustExist": { "message": { "fa": "متریال/محصول انتخاب‌شده معتبر نیست.", "en": "The selected material is not valid." } }
       },
       { "slug": "batch", "type": "lookup", "title": { "fa": "بچ", "en": "Batch" }, "target": "production.batch", "required": true },
       { "slug": "quantity", "type": "decimal", "required": true },
@@ -66,14 +62,7 @@
       },
       { "slug": "inventory-transaction", "type": "number", "title": { "fa": "تراکنش موجودی", "en": "Stock transaction" } },
       { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "title": { "fa": "ثبت‌کننده", "en": "Recorded by" },
-        "target": "organization.employee",
-        "targetLabel": "last-name",
-        "labelWith": "model"
-      },
+      { "slug": "employee", "use": "production.recorded-by" },
       { "slug": "transaction-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" },
       { "slug": "notes", "maxLength": 1000, "multiline": true }
     ],
@@ -118,7 +107,6 @@
         }
       ]
     },
-    "access": { "use": "production.access" },
     "list": {
       "production-run-outputs": {
         "title": { "en": "Outputs", "fa": "خروجی‌ها" },
@@ -145,21 +133,7 @@
         "rows": {
           "title": { "en": "Production: Run outputs", "fa": "تولید: Run outputs" },
           "parameters": {
-            "fields": ["run", "material", "batch", "quantity", "uom", "classification", "inventory-transaction", "employee", "transaction-date", "notes"],
-            "as": {
-              "material": "materialText",
-              "uom": "uomText",
-              "employee": "employeeText",
-              "productionRunId": "run",
-              "materialItemId": "material",
-              "productionBatchId": "batch",
-              "uomId": "uom",
-              "outputClassification": "classification",
-              "inventoryTransactionId": "inventory-transaction",
-              "employeeId": "employee",
-              "transactionDate": "transaction-date",
-              "productionOutputId": "id"
-            },
+            "fields": ["run", "material", "batch", "quantity", "uomId", "classification", "inventory-transaction", "employeeId", "transactionDate", "notes"],
             "sort": ["-id"],
             "lookups": [
               { "name": "materialText", "field": "material", "label": "material-code" },
@@ -168,7 +142,18 @@
               { "name": "employeeText", "field": "employee", "label": "{first-name} {last-name}" }
             ],
             "computed": [{ "name": "postedToInventory", "expression": "row['inventory-transaction'] != null" }],
-            "permission": "Production.View"
+            "permission": "Production.View",
+            "as": {
+              "material": "materialText",
+              "uom": "uomText",
+              "employee": "employeeText",
+              "productionRunId": "run",
+              "materialItemId": "material",
+              "productionBatchId": "batch",
+              "outputClassification": "classification",
+              "inventoryTransactionId": "inventory-transaction",
+              "productionOutputId": "id"
+            }
           }
         }
       }
@@ -215,27 +200,12 @@
               "parameters": { "use": "output" },
               "values": { "id": "literal:", "employeeId": "context:employeeId", "batchId": "step:made.id" }
             },
-            {
-              "as": "log",
-              "handler": "record.create",
-              "parameters": {
-                "recordType": "production.event",
-                "map": { "employeeId": "employee", "eventType": "event-type", "orderId": "order", "runId": "run", "details": "details" }
-              },
-              "values": {
-                "id": "literal:",
-                "employeeId": "context:employeeId",
-                "orderId": "step:run.order",
-                "runId": "field:productionRunId",
-                "eventType": "literal:OutputRecorded",
-                "details": "text:{quantity} به بچ {given.batch-number}{made.batch-number}"
-              }
-            }
+            { "use": "production.logged", "with": { "event": "OutputRecorded", "details": "text:{quantity} به بچ {given.batch-number}{made.batch-number}" } }
           ]
         },
         "columns": 1,
         "fields": [
-          { "name": "productionRunId", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
+          { "use": "production.run-id" },
           { "use": "production.material-choice" },
           { "name": "productionBatchId", "kind": "number", "label": { "en": "Existing batch id (empty = new batch)", "fa": "شناسه‌ی بچ موجود (خالی = بچ جدید)" } },
           "quantity",
@@ -285,25 +255,12 @@
               "legs": [
                 {
                   "balance": "warehouse.stock",
-                  "key": { "material-item": "record.material", "warehouse": "number(posted.warehouseId)", "storage-location": "posted.storageLocationId" },
+                  "key": { "use": "production.place-in-stock" },
                   "add": { "on-hand-quantity": "record.quantity" },
                   "stamp": "last-updated",
                   "ledger": {
-                    "model": "warehouse.movement",
-                    "values": {
-                      "material-item": "record.material",
-                      "warehouse": "number(posted.warehouseId)",
-                      "storage-location": "posted.storageLocationId",
-                      "transaction-type": "'Receipt'",
-                      "quantity": "delta['on-hand-quantity']",
-                      "uom": "record.uom",
-                      "reference-type": "'ProductionOutput'",
-                      "reference-id": "record.id",
-                      "employee": "user.employee",
-                      "transaction-date": "now()",
-                      "reason": "'دریافت تولید - بچ ' + coalesce(posted.batchNumber, '')",
-                      "production-batch": "record.batch"
-                    }
+                    "use": "production.stock-movement",
+                    "with": { "type": "Receipt", "reference": "ProductionOutput", "reason": "'دریافت تولید - بچ ' + coalesce(posted.batchNumber, '')", "batch": "record.batch" }
                   },
                   "create": true
                 }
@@ -321,9 +278,7 @@
         "columns": 1,
         "fields": [
           { "name": "productionOutputId", "kind": "number", "label": { "en": "Line id", "fa": "شناسه‌ی ردیف" }, "required": true },
-          { "name": "productionRunId", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
-          { "name": "warehouseId", "kind": "select", "required": true, "optionsFrom": "production-warehouses" },
-          { "name": "storageLocationId", "kind": "number", "label": { "en": "Storage location id", "fa": "شناسه‌ی محل نگهداری" } }
+          { "use": "production.run-and-place" }
         ]
       }
     }

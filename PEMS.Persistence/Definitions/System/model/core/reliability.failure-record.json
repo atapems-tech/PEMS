@@ -226,21 +226,9 @@
                 },
                 { "join": { "source": "class-failure-totals", "match": { "id": "equipmentClassId" }, "columns": { "use": "class-failure-columns" } } },
                 {
-                  "join": {
-                    "source": "rcm-fmea-readiness",
-                    "match": { "id": "equipmentClassId" },
-                    "columns": { "fmeaReadiness": "fmeaReadiness", "rcmReadiness": "rcmReadiness" },
-                    "default": "NOT_APPLICABLE"
-                  }
+                  "join": { "source": "rcm-fmea-readiness", "match": { "id": "equipmentClassId" }, "columns": ["fmeaReadiness", "rcmReadiness"], "default": "NOT_APPLICABLE" }
                 },
-                {
-                  "join": {
-                    "source": "rcm-fmea-readiness",
-                    "match": { "id": "equipmentClassId" },
-                    "columns": { "approvedFMEACount": "approvedFMEACount", "approvedRCMCount": "approvedRCMCount" },
-                    "default": 0
-                  }
-                },
+                { "join": { "source": "rcm-fmea-readiness", "match": { "id": "equipmentClassId" }, "columns": ["approvedFMEACount", "approvedRCMCount"], "default": 0 } },
                 { "join": { "source": "class-repeat-totals", "match": { "id": "equipmentClassId" }, "columns": { "repeatFailureGroupCount": "repeats" }, "default": 0 } },
                 { "join": { "source": "class-bad-totals", "match": { "id": "equipmentClassId" }, "columns": { "badActorCount": "bad" }, "default": 0 } },
                 { "compute": { "failureCount": "coalesce(row.failureCount, 0)", "mtbfSampleSize": "coalesce(row.mtbfSampleSize, 0)" } }
@@ -416,7 +404,7 @@
                   "join": {
                     "source": "equipment-plan-figures",
                     "match": { "equipmentId": "equipmentId" },
-                    "columns": { "activeMaintenancePlanCount": "plans", "permits": "permits", "lotos": "lotos" },
+                    "columns": ["permits", "lotos", { "activeMaintenancePlanCount": "plans" }],
                     "args": { "equipmentId": "param:id" },
                     "default": 0
                   }
@@ -425,12 +413,7 @@
                   "join": {
                     "source": "equipment-work-totals",
                     "match": { "equipmentId": "equipmentId" },
-                    "columns": {
-                      "preventiveWorkOrderCount": "preventiveWorkOrderCount",
-                      "correctiveWorkOrderCount": "correctiveWorkOrderCount",
-                      "emergencyWorkOrderCount": "emergencyWorkOrderCount",
-                      "openBacklogWorkOrderCount": "openBacklogWorkOrderCount"
-                    },
+                    "columns": ["preventiveWorkOrderCount", "correctiveWorkOrderCount", "emergencyWorkOrderCount", "openBacklogWorkOrderCount"],
                     "default": 0
                   }
                 },
@@ -438,11 +421,11 @@
                   "join": {
                     "source": "rcm-fmea-readiness",
                     "match": { "equipmentClassId": "equipmentClassId" },
-                    "columns": { "fmeaReadiness": "fmeaReadiness", "rcmReadiness": "rcmReadiness" },
+                    "columns": ["fmeaReadiness", "rcmReadiness"],
                     "default": "NOT_APPLICABLE"
                   }
                 },
-                { "join": { "source": "weibull-fit", "columns": { "failures": "failures", "intervals": "intervals" }, "args": { "equipmentId": "param:id" } } },
+                { "join": { "source": "weibull-fit", "columns": ["failures", "intervals"], "args": { "equipmentId": "param:id" } } },
                 { "join": { "source": "rel-predictive-readiness", "columns": { "predictiveStatus": "productionModelStatus" } } },
                 {
                   "join": { "source": "condition-equipment-readings", "match": { "equipmentId": "equipmentId" }, "columns": { "conditionReadings": "readings" }, "default": 0 }
@@ -473,7 +456,7 @@
           },
           "equipment-tags": {
             "title": { "en": "Tags of the equipment", "fa": "تگ تجهیزها" },
-            "parameters": { "recordType": "assets.equipment", "permission": "Reliability.View", "fields": ["tag-number"], "as": { "tagNumber": "tag-number", "equipmentId": "id" } }
+            "parameters": { "recordType": "assets.equipment", "permission": "Reliability.View", "fields": ["tagNumber"], "as": { "equipmentId": "id" } }
           },
           "condition-equipment-readings": {
             "title": { "en": "Readings per equipment", "fa": "قرائت‌های هر تجهیز" },
@@ -518,10 +501,10 @@
           "equipment-latest-assessment": {
             "title": { "en": "Newest criticality assessment of an equipment", "fa": "تازه‌ترین ارزیابی بحرانیت یک تجهیز" },
             "recordType": "reliability.criticality-assessment",
-            "fields": ["id", "framework-version", "state", { "name": "equipment", "hidden": true }, { "name": "created-at", "hidden": true }],
+            "fields": ["id", "frameworkVersion", "state", { "name": "equipment", "hidden": true }, { "name": "created-at", "hidden": true }],
             "sort": ["-created-at"],
             "counts": [{ "name": "evidenceCount", "recordType": "reliability.criticality-evidence", "parent": "assessment", "everyRow": true }],
-            "as": { "equipmentId": "equipment", "frameworkVersion": "framework-version" }
+            "as": { "equipmentId": "equipment" }
           },
           "weibull-fit": {
             "title": { "en": "Median rank regression of the times between the failures", "fa": "رگرسیون رتبه‌ی میانه روی فاصله‌ی خرابی‌ها" },
@@ -707,13 +690,8 @@
               "component": "kpi-tile",
               "settings": { "format": "percent" },
               "inputs": { "label": { "en": "PM Compliance", "fa": "انطباق PM" }, "icon": "bi-calendar-check", "emptyText": { "en": "N/A", "fa": "نامشخص" } },
-              "bindings": {
-                "record": {
-                  "source": "/d/rel-pm-compliance?f.from={{params.from|url}}&f.to={{params.to|url}}&f.equipmentClassId={{params.equipmentClassId|url}}",
-                  "first": true,
-                  "map": { "value": "compliancePercent", "sub": "dataStatus" }
-                }
-              }
+              "bindings": { "record": { "source": "/d/rel-pm-compliance", "first": true, "map": { "value": "compliancePercent", "sub": "dataStatus" } } },
+              "filtered": true
             },
             {
               "source": "/d/rel-effectiveness",
@@ -729,7 +707,7 @@
               ]
             },
             {
-              "source": "/d/rel-emergency-work?f.from={{params.from|url}}&f.to={{params.to|url}}",
+              "source": "/d/rel-emergency-work",
               "settings": { "format": "percent" },
               "tiles": [
                 {
@@ -739,7 +717,8 @@
                   "icon": "bi-lightning",
                   "emptyText": { "en": "N/A", "fa": "نامشخص" }
                 }
-              ]
+              ],
+              "filtered": ["from", "to"]
             },
             {
               "source": "/d/rel-effectiveness",
@@ -755,7 +734,7 @@
             },
             {
               "id": "pm",
-              "grid": "/d/rel-pm-compliance?f.from={{params.from|url}}&f.to={{params.to|url}}&f.equipmentClassId={{params.equipmentClassId|url}}",
+              "grid": "/d/rel-pm-compliance",
               "tab": { "key": "pm", "label": { "en": "PM Compliance", "fa": "انطباق PM" }, "icon": "bi-calendar-check", "default": true },
               "settings": { "pageSize": 5, "height": 130 },
               "idField": "totalQualifyingWorkOrders",
@@ -770,19 +749,21 @@
                 { "key": "compliancePercent", "header": { "en": "Compliance (%)", "fa": "انطباق (٪)" }, "width": 120, "type": "number" },
                 { "field": "dataStatus", "width": 120 },
                 { "key": "dataStatusReason", "header": { "en": "Reason", "fa": "دلیل" }, "width": 260 }
-              ]
+              ],
+              "filtered": true
             },
             {
               "id": "types",
-              "grid": "/d/rel-maintenance-types?f.from={{params.from|url}}&f.to={{params.to|url}}",
+              "grid": "/d/rel-maintenance-types",
               "tab": { "key": "type", "label": { "en": "Maintenance Type", "fa": "نوع نگهداری" }, "icon": "bi-tags" },
               "settings": { "pageSize": 10, "height": 220 },
               "idField": "typeName",
-              "columns": [{ "use": "reliability.columns-maintenance-types" }]
+              "columns": [{ "use": "reliability.columns-maintenance-types" }],
+              "filtered": ["from", "to"]
             },
             {
               "id": "emergency",
-              "grid": "/d/rel-emergency-work?f.from={{params.from|url}}&f.to={{params.to|url}}",
+              "grid": "/d/rel-emergency-work",
               "tab": { "key": "type" },
               "settings": { "pageSize": 5, "height": 130 },
               "idField": "totalWorkOrdersInPeriod",
@@ -791,15 +772,17 @@
                 { "key": "emergencyWorkRatioPercent", "header": { "en": "Emergency ratio (%)", "fa": "نسبت اضطراری (٪)" }, "width": 150, "type": "number" },
                 { "key": "emergencyWorkOrderCount", "header": { "en": "Emergency work orders", "fa": "دستور کار اضطراری" }, "width": 160, "type": "number" },
                 { "field": "dataStatus", "width": 120 }
-              ]
+              ],
+              "filtered": ["from", "to"]
             },
             {
               "id": "repeat",
-              "grid": "/d/rel-repeat-failures?f.from={{params.from|url}}&f.to={{params.to|url}}",
+              "grid": "/d/rel-repeat-failures",
               "tab": { "key": "repeat", "label": { "en": "Repeat Failures", "fa": "خرابی‌های تکراری" }, "icon": "bi-arrow-repeat" },
               "settings": { "pageSize": 20, "height": 300 },
               "idField": "tagNumber",
-              "columns": [{ "use": "reliability.columns-repeat-failures" }]
+              "columns": [{ "use": "reliability.columns-repeat-failures" }],
+              "filtered": ["from", "to"]
             },
             {
               "id": "effectiveness",
@@ -867,14 +850,9 @@
                   }
                 }
               },
-              { "join": { "source": "recent-repeat-total", "columns": { "repeatFailureGroupCount": "repeatFailureGroupCount" }, "default": 0 } },
-              { "join": { "source": "recent-pm-total", "columns": { "pmCompliancePercent": "pmCompliancePercent" } } },
-              {
-                "join": {
-                  "source": "recent-kind-total",
-                  "columns": { "correctiveWorkloadPercent": "correctiveWorkloadPercent", "emergencyWorkloadPercent": "emergencyWorkloadPercent" }
-                }
-              },
+              { "join": { "source": "recent-repeat-total", "columns": ["repeatFailureGroupCount"], "default": 0 } },
+              { "join": { "source": "recent-pm-total", "columns": ["pmCompliancePercent"] } },
+              { "join": { "source": "recent-kind-total", "columns": ["correctiveWorkloadPercent", "emergencyWorkloadPercent"] } },
               {
                 "compute": {
                   "let": {
@@ -1015,21 +993,23 @@
             {
               "use": "pareto-table",
               "id": "modes",
-              "grid": "/d/rel-failure-mode-pareto?f.from={{params.from|url}}&f.to={{params.to|url}}",
-              "tab": { "key": "pareto", "label": { "en": "Failure Pareto", "fa": "پارتوی خرابی" }, "icon": "bi-bar-chart-steps" }
+              "grid": "/d/rel-failure-mode-pareto",
+              "tab": { "key": "pareto", "label": { "en": "Failure Pareto", "fa": "پارتوی خرابی" }, "icon": "bi-bar-chart-steps" },
+              "filtered": true
             },
-            { "use": "pareto-table", "id": "causes", "grid": "/d/rel-failure-cause-pareto?f.from={{params.from|url}}&f.to={{params.to|url}}", "tab": { "key": "pareto" } },
+            { "use": "pareto-table", "id": "causes", "grid": "/d/rel-failure-cause-pareto", "tab": { "key": "pareto" }, "filtered": true },
             {
               "id": "bad-actors",
-              "grid": "/d/rel-bad-actors?f.from={{params.from|url}}&f.to={{params.to|url}}",
+              "grid": "/d/rel-bad-actors",
               "tab": { "key": "bad-actors", "label": { "en": "Bad Actors", "fa": "تجهیزات مشکل‌ساز" }, "icon": "bi-exclamation-octagon" },
               "settings": { "pageSize": 20, "height": 320 },
               "idField": "equipmentId",
-              "columns": [{ "use": "reliability.columns-bad-actors" }]
+              "columns": [{ "use": "reliability.columns-bad-actors" }],
+              "filtered": true
             },
             {
               "id": "trend",
-              "grid": "/d/rel-monthly-trend?f.from={{params.from|url}}&f.to={{params.to|url}}",
+              "grid": "/d/rel-monthly-trend",
               "tab": { "key": "trend", "label": { "en": "Trend", "fa": "روند" }, "icon": "bi-graph-up" },
               "settings": { "pageSize": 24, "height": 320 },
               "idField": "periodLabel",
@@ -1038,7 +1018,8 @@
                 { "key": "periodStart", "header": { "en": "Start", "fa": "شروع" }, "width": 120, "type": "date" },
                 { "key": "failureCount", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
                 { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" }
-              ]
+              ],
+              "filtered": true
             }
           ]
         },
@@ -1162,7 +1143,7 @@
               {
                 "join": {
                   "source": "weibull-fit",
-                  "columns": { "failures": "failures", "intervals": "intervals", "fitBeta": "beta", "fitEta": "eta", "fitRSquared": "rSquared" },
+                  "columns": ["failures", "intervals", { "fitBeta": "beta", "fitEta": "eta", "fitRSquared": "rSquared" }],
                   "args": { "equipmentId": "param:id" }
                 }
               },
@@ -1240,7 +1221,7 @@
             },
             {
               "id": "simulation",
-              "grid": "/d/rel-simulation?f.id={{params.id|url}}&f.iterations={{params.iterations|url}}&f.horizonHours={{params.horizonHours|url}}",
+              "grid": "/d/rel-simulation",
               "settings": { "pageSize": 5, "height": 150 },
               "idField": "equipmentId",
               "columns": [
@@ -1259,7 +1240,8 @@
                 { "key": "inputMTTRHours", "header": { "en": "MTTR (h)", "fa": "MTTR" }, "width": 90, "type": "number" },
                 { "key": "provenance", "header": { "en": "Provenance", "fa": "منبع" }, "width": 200 },
                 { "key": "methodologyNote", "header": { "en": "Method", "fa": "روش" }, "width": 260 }
-              ]
+              ],
+              "filtered": true
             }
           ]
         },
@@ -1353,16 +1335,16 @@
         "fields": [
           "effect",
           "description",
-          { "name": "equipment", "hidden": true },
+          { "name": "equipmentId", "hidden": true },
           { "name": "mode", "hidden": true },
           { "name": "cause", "hidden": true },
-          { "name": "work-order", "hidden": true },
-          { "name": "failure-date", "hidden": true },
+          { "name": "workOrderId", "hidden": true },
+          { "name": "failureDate", "hidden": true },
           { "name": "mode-text", "hidden": true },
           { "name": "cause-text", "hidden": true },
-          { "name": "root-cause", "hidden": true },
-          { "name": "corrective-action", "hidden": true },
-          { "name": "downtime-hours", "hidden": true }
+          { "name": "rootCause", "hidden": true },
+          { "name": "correctiveAction", "hidden": true },
+          { "name": "downtimeHours", "hidden": true }
         ],
         "where": { "is-active": true },
         "sort": ["failure-date"],
@@ -1374,17 +1356,11 @@
         ],
         "as": {
           "failureRecordId": "id",
-          "equipmentId": "equipment",
-          "workOrderId": "work-order",
           "failureModeId": "mode",
           "failureCauseId": "cause",
-          "failureDate": "failure-date",
           "failureMode": "mode-text",
           "failureCause": "cause-text",
-          "failureEffect": "effect",
-          "rootCause": "root-cause",
-          "correctiveAction": "corrective-action",
-          "downtimeHours": "downtime-hours"
+          "failureEffect": "effect"
         }
       },
       "equipment-figures-base": { "title": { "en": "Equipment with its class", "fa": "تجهیزها با کلاس" }, "parameters": { "use": "equipment-with-class", "where": { "is-active": true } } },
@@ -1500,7 +1476,7 @@
           "source": "class-failure-totals",
           "maxRows": 50000,
           "stages": [
-            { "join": { "source": "class-rows", "match": { "equipmentClassId": "id" }, "columns": { "code": "code", "name": "name" } } },
+            { "join": { "source": "class-rows", "match": { "equipmentClassId": "id" }, "columns": ["code", "name"] } },
             { "where": "not isEmpty(row.code)" },
             {
               "join": { "source": "rcm-class-equipment", "match": { "equipmentClassId": "equipmentClassId" }, "columns": { "equipmentPopulation": "count" }, "default": 0 }
@@ -1558,10 +1534,10 @@
       "equipment-published-criticality": {
         "title": { "en": "Published criticality per equipment", "fa": "بحرانیت منتشرشده‌ی هر تجهیز" },
         "recordType": "assets.equipment-criticality",
-        "fields": ["id", { "name": "equipment", "hidden": true }, { "name": "criticality-class", "hidden": true }, { "name": "risk-level", "hidden": true }],
+        "fields": ["id", { "name": "equipment", "hidden": true }, { "name": "criticalityClass", "hidden": true }, { "name": "riskLevel", "hidden": true }],
         "where": { "is-active": true },
         "sort": ["id"],
-        "as": { "equipmentId": "equipment", "criticalityClass": "criticality-class", "riskLevel": "risk-level" }
+        "as": { "equipmentId": "equipment" }
       },
       "rel-bad-actors": {
         "title": { "en": "Equipment that fails most", "fa": "پرخرابی‌ترین تجهیزها" },
@@ -1574,7 +1550,7 @@
               "join": {
                 "source": "failures-in-dates",
                 "match": { "equipmentId": "equipmentId" },
-                "columns": { "inDates": "inDates", "downtimeInDates": "downtimeInDates" },
+                "columns": ["inDates", "downtimeInDates"],
                 "args": { "from": "param:from?", "to": "param:to?" }
               }
             },
@@ -1582,11 +1558,9 @@
             { "window": { "order": ["-inDates", "-downtimeInDates"], "columns": { "place": { "calc": "rank" } } } },
             { "where": "row.place <= if(isEmpty(param.top), settings['reliability.settings']['bad-actors-top'], number(param.top))" },
             { "join": { "source": "class-all-rows", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClassName": "name" } } },
-            { "join": { "source": "equipment-published-criticality", "match": { "equipmentId": "equipmentId" }, "columns": { "criticalityClass": "criticalityClass" } } },
+            { "join": { "source": "equipment-published-criticality", "match": { "equipmentId": "equipmentId" }, "columns": ["criticalityClass"] } },
             { "join": { "source": "equipment-maintenance-totals", "match": { "equipmentId": "equipment" }, "columns": { "maintenanceCount": "count" }, "default": 0 } },
-            {
-              "join": { "source": "equipment-repeat-modes", "match": { "equipmentId": "equipmentId" }, "columns": { "repeatFailureCount": "repeatFailureCount" }, "default": 0 }
-            },
+            { "join": { "source": "equipment-repeat-modes", "match": { "equipmentId": "equipmentId" }, "columns": ["repeatFailureCount"], "default": 0 } },
             { "join": { "source": "equipment-main-mode", "match": { "equipmentId": "equipmentId" }, "columns": { "primaryFailureMode": "failureMode" } } },
             { "join": { "source": "equipment-main-cause", "match": { "equipmentId": "equipmentId" }, "columns": { "primaryFailureCause": "failureCause" } } },
             { "compute": { "failureCount": "row.inDates", "rankScore": "row.inDates", "totalDowntimeHours": "row.downtimeInDates" } },
@@ -1701,22 +1675,12 @@
                 }
               }
             },
-            { "join": { "source": "equipment-total", "columns": { "totalActiveEquipment": "totalActiveEquipment" }, "default": 0 } },
-            {
-              "join": {
-                "source": "work-order-quality",
-                "columns": {
-                  "totalWorkOrders": "totalWorkOrders",
-                  "completedOrClosedWorkOrders": "completedOrClosedWorkOrders",
-                  "workOrdersMissingCompletionDate": "workOrdersMissingCompletionDate"
-                },
-                "default": 0
-              }
-            },
-            { "join": { "source": "work-orders-typed", "columns": { "typed": "typed" }, "default": 0 } },
-            { "join": { "source": "equipment-criticality-total", "columns": { "equipmentWithCriticality": "equipmentWithCriticality" }, "default": 0 } },
-            { "join": { "source": "equipment-strategy-total", "columns": { "equipmentWithMaintenanceStrategy": "equipmentWithMaintenanceStrategy" }, "default": 0 } },
-            { "join": { "source": "equipment-plan-total", "columns": { "equipmentWithMaintenancePlan": "equipmentWithMaintenancePlan" }, "default": 0 } },
+            { "join": { "source": "equipment-total", "columns": ["totalActiveEquipment"], "default": 0 } },
+            { "join": { "source": "work-order-quality", "columns": ["totalWorkOrders", "completedOrClosedWorkOrders", "workOrdersMissingCompletionDate"], "default": 0 } },
+            { "join": { "source": "work-orders-typed", "columns": ["typed"], "default": 0 } },
+            { "join": { "source": "equipment-criticality-total", "columns": ["equipmentWithCriticality"], "default": 0 } },
+            { "join": { "source": "equipment-strategy-total", "columns": ["equipmentWithMaintenanceStrategy"], "default": 0 } },
+            { "join": { "source": "equipment-plan-total", "columns": ["equipmentWithMaintenancePlan"], "default": 0 } },
             {
               "compute": {
                 "workOrdersMissingWorkOrderType": "row.totalWorkOrders - row.typed",
@@ -1738,11 +1702,11 @@
         "title": { "en": "Work orders a maintenance plan made", "fa": "دستورکارهای ساخته‌ی برنامه‌ی نگهداری" },
         "parameters": {
           "recordType": "work.work-order",
-          "fields": ["equipment", "status", "due-date", "completion-date"],
+          "fields": ["equipment", "status", "dueDate", "completionDate"],
           "permission": "Reliability.View",
-          "as": { "equipmentId": "equipment", "dueDate": "due-date", "completionDate": "completion-date", "workOrderId": "id" },
           "where": { "maintenance-plan": { "null": false } },
-          "lookups": [{ "name": "equipmentClassId", "field": "equipment", "label": "equipment-class", "labelAccess": "grid" }]
+          "lookups": [{ "name": "equipmentClassId", "field": "equipment", "label": "equipment-class", "labelAccess": "grid" }],
+          "as": { "equipmentId": "equipment", "workOrderId": "id" }
         }
       },
       "pm-work-states": {
@@ -1817,19 +1781,19 @@
         "title": { "en": "Work orders with their type and downtime", "fa": "دستورکارها با نوع و توقف" },
         "parameters": {
           "recordType": "work.work-order",
-          "fields": ["work-order-type", "created-at", "downtime-hours"],
+          "fields": ["workOrderType", "created-at", "downtimeHours"],
           "permission": "Reliability.View",
-          "as": { "workOrderType": "work-order-type", "createdDate": "created-at", "downtimeHours": "downtime-hours", "workOrderId": "id" }
+          "as": { "createdDate": "created-at", "workOrderId": "id" }
         }
       },
       "work-labour-rows": {
         "title": { "en": "Labour of the work orders", "fa": "نفرساعت دستورکارها" },
         "parameters": {
           "recordType": "work.work-order-labor",
-          "fields": ["work-order", "regular-hours", "overtime-hours", "labor-cost"],
+          "fields": ["work-order", "regularHours", "overtimeHours", "laborCost"],
           "permission": "Reliability.View",
-          "as": { "workOrderId": "work-order", "regularHours": "regular-hours", "overtimeHours": "overtime-hours", "laborCost": "labor-cost", "workOrderLaborId": "id" },
-          "where": { "is-active": true }
+          "where": { "is-active": true },
+          "as": { "workOrderId": "work-order", "workOrderLaborId": "id" }
         }
       },
       "work-labour-totals": {
@@ -1935,12 +1899,7 @@
         "stages": [
           { "compute": { "equipmentId": "row.id" } },
           {
-            "join": {
-              "source": "equipment-published-criticality",
-              "match": { "equipmentId": "equipmentId" },
-              "columns": { "criticalityClass": "criticalityClass" },
-              "default": "Unclassified"
-            }
+            "join": { "source": "equipment-published-criticality", "match": { "equipmentId": "equipmentId" }, "columns": ["criticalityClass"], "default": "Unclassified" }
           },
           {
             "join": {
@@ -1950,16 +1909,16 @@
               "default": 0
             }
           },
-          { "join": { "source": "equipment-repeat-flags", "match": { "equipmentId": "equipmentId" }, "columns": { "repeats": "repeats" }, "default": 0 } },
+          { "join": { "source": "equipment-repeat-flags", "match": { "equipmentId": "equipmentId" }, "columns": ["repeats"], "default": 0 } },
           {
             "join": {
               "source": "equipment-pm-totals",
               "match": { "equipmentId": "equipmentId" },
-              "columns": { "compliantCount": "compliantCount", "completedLateCount": "completedLateCount", "overdueCount": "overdueCount" },
+              "columns": ["compliantCount", "completedLateCount", "overdueCount"],
               "default": 0
             }
           },
-          { "join": { "source": "equipment-strategy-counts", "match": { "equipmentId": "equipmentId" }, "columns": { "strategies": "strategies" }, "default": 0 } },
+          { "join": { "source": "equipment-strategy-counts", "match": { "equipmentId": "equipmentId" }, "columns": ["strategies"], "default": 0 } },
           { "join": { "source": "rcm-class-rcm-counts", "match": { "equipmentClassId": "equipment-class" }, "columns": { "approvedRcm": "approved" }, "default": 0 } }
         ]
       },
@@ -2024,9 +1983,9 @@
           "permission": "Reliability.View",
           "maxRows": 50000,
           "stages": [
-            { "join": { "source": "equipment-published-criticality", "match": { "id": "equipmentId" }, "columns": { "criticalityClass": "criticalityClass" } } },
+            { "join": { "source": "equipment-published-criticality", "match": { "id": "equipmentId" }, "columns": ["criticalityClass"] } },
             { "where": "row.criticalityClass == 'A'" },
-            { "join": { "source": "equipment-strategy-counts", "match": { "id": "equipmentId" }, "columns": { "strategies": "strategies" }, "default": 0 } },
+            { "join": { "source": "equipment-strategy-counts", "match": { "id": "equipmentId" }, "columns": ["strategies"], "default": 0 } },
             {
               "group": { "by": ["criticalityClass"], "measures": { "equipmentCount": { "calc": "count" }, "uncoveredCount": { "calc": "count", "when": "row.strategies == 0" } } }
             }
@@ -2039,7 +1998,7 @@
           "recordType": "work.work-order",
           "permission": "Reliability.View",
           "groupBy": "work-order-type",
-          "as": { "workOrderType": "work-order-type" },
+          "as": ["workOrderType"],
           "where": { "is-active": true },
           "measures": [{ "name": "count", "fn": "count" }]
         }

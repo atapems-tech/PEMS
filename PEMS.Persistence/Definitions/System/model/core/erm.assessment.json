@@ -6,12 +6,7 @@
   "title": { "fa": "ارزیابی‌ها", "en": "Assessments" },
   "description": { "fa": "امتیازهای ذاتی و باقیمانده‌ی تاریخ‌دار یک ردیف.", "en": "Dated inherent and residual scores of a register row." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "assessment",
-      "titleField": "kind",
-      "legacy": { "recordType": "erm-assessment", "columns": { "entryId": "entry", "assessedOn": "assessed-on" } }
-    },
+    "model": { "module": "erm", "slug": "assessment", "titleField": "kind", "legacy": { "recordType": "erm-assessment" } },
     "menu": { "in": "erm", "order": 7, "key": "erm-assessment-link" },
     "fields": [
       { "slug": "entry", "type": "lookup", "target": "erm.entry", "title": { "fa": "ریسک", "en": "Risk" }, "required": true },
@@ -29,12 +24,11 @@
         "slug": "level",
         "type": "choice",
         "list": "erm-level",
-        "formula": "values.rpn >= coalesce(settings['high-from'], 10) ? 'HIGH' : (values.rpn >= coalesce(settings['medium-from'], 6) ? 'MEDIUM' : 'LOW')",
+        "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', if(values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW'))",
         "settings": "erm.criteria"
       },
       { "slug": "assessor", "type": "user", "title": { "fa": "ارزیاب", "en": "Assessor" } }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-assessment": {
         "columns": ["entryCode", "assessedOn", "kind", "severity", "probability", "rpn", "level"],
@@ -42,11 +36,10 @@
         "new": { "fa": "جدید: ارزیابی‌ها", "en": "New: Assessments" },
         "rows": {
           "title": { "fa": "فهرست ارزیابی‌ها", "en": "Assessments list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": [],
           "sort": ["entry"],
           "lookups": { "entryCode": "entry.code" },
-          "as": { "entryId": "entry", "assessedOn": "assessed-on", "isActive": "is-active" }
+          "as": ["entryId", "assessedOn", "isActive"]
         }
       },
       "erm-assessment-grid": {
@@ -58,7 +51,6 @@
     },
     "form": {
       "erm-assessment": {
-        "description": { "en": "New: Assessments / Edit: Assessments (one form, create and edit modes)", "fa": "جدید: ارزیابی‌ها / ویرایش: ارزیابی‌ها (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: ارزیابی‌ها", "en": "New: Assessments" } },

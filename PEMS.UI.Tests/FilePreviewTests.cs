@@ -61,8 +61,8 @@ public sealed class FilePreviewTests
     [Fact]
     public void Styles_use_the_theme_tokens()
     {
-        var css = StyleSheets.Text("pems-ui.css");
-        Assert.Contains(".pems-file-preview { border: 1px solid var(--pems-surface-border);", css);
-        Assert.Contains(".pems-file-preview__frame {", css);
+        var css = UiScripts.Sheets();
+        Assert.Contains("\n.pems-file-preview { border: 1px solid var(--pems-surface-border);", css);
+        Assert.Contains("\n.pems-file-preview__frame {", css);
     }
 }

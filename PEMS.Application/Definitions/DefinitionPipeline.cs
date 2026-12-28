@@ -5,14 +5,13 @@ namespace PEMS.Application.Definitions;
 
 // who owns a definition kind, and the run-time pipeline every page and form goes through.
 
-/// <summary>Where a kind of definition lives. Exactly one owner per kind; there is no second copy anywhere.</summary>
+/// <summary>Where a kind of definition lives.</summary>
 public enum DefinitionOwner
 {
     /// <summary>Not owned: nothing is stored or served for the kind.</summary>
     None,
     /// <summary>JSON files in the data layer (Sprint 2; the UI kinds are born here).</summary>
     Files,
-    /// <summary>The definition tables (ADR-0010).</summary>
     Database,
     /// <summary>Produced at start-up from code (for example the entity definitions from the EF model); read-only.</summary>
     Generated,
@@ -20,25 +19,20 @@ public enum DefinitionOwner
     Native
 }
 
-/// <summary>
-/// The ownership list, one owner per kind. The defaults are the owner's list of 2026-11-16; <c>Definitions:Ownership:{kind}</c> may change one value
-/// (the cutover of a kind in Sprint 3 changes <c>files</c> to <c>database</c>), and a kind can only ever have the one value it is given.
-/// </summary>
+/// <summary>The ownership list, one owner per kind.</summary>
 public sealed class DefinitionOwnership
 {
     private readonly Dictionary<string, DefinitionOwner> _owners;
 
     public static readonly IReadOnlyDictionary<string, DefinitionOwner> Defaults = new Dictionary<string, DefinitionOwner>(StringComparer.Ordinal)
     {
-        // every UI kind is read from the definition tables; the product's own definitions are installed there by SystemDefinitionSeeder. A kind can still be
+        // Every UI kind is read from the definition tables; the product's own definitions are installed there by SystemDefinitionSeeder. A kind can still be
         // set to files for development (Definitions:Ownership:{kind}=files, hot reload of a folder); one owner per kind, never both.
         ["layout"] = DefinitionOwner.Database, ["page"] = DefinitionOwner.Database, ["form"] = DefinitionOwner.Database, ["view"] = DefinitionOwner.Database,
         ["dashboard"] = DefinitionOwner.Database, ["action"] = DefinitionOwner.Database, ["data-source"] = DefinitionOwner.Database,
         ["option-set"] = DefinitionOwner.Database, ["menu"] = DefinitionOwner.Database, ["route"] = DefinitionOwner.Database,
             ["component"] = DefinitionOwner.Database,
-        // the kinds of module-as-data (ADR-0017) and the theme are shipped into the definition tables like the UI kinds, so the database serves them too;
-        // without an owner the runtime store gave nothing for them (no record type, workflow, permission set, reference data or help article reached the
-        // engines)
+        // The kinds of module-as-data and the theme are shipped into the definition tables like the UI kinds, so the database serves them too.
         ["record-type"] = DefinitionOwner.Database, ["reference-data"] = DefinitionOwner.Database, ["permission-set"] = DefinitionOwner.Database,
         ["workflow"] = DefinitionOwner.Database, ["theme"] = DefinitionOwner.Database,
         ["module"] = DefinitionOwner.Database,   // the switch of a module is data
@@ -61,21 +55,14 @@ public sealed class DefinitionOwnership
     public DefinitionOwner OwnerOf(string kind) => _owners.TryGetValue(kind, out var o) ? o : DefinitionOwner.None;
     public IReadOnlyDictionary<string, DefinitionOwner> All => _owners;
 
-    /// <summary>
-    /// reading a kind from the files is the development hot reload only; every other environment reads the database.
-    /// Outside Development a kind owned by <c>files</c> stops the start with the kinds and the setting named, in English and Persian.
-    /// </summary>
+    /// <summary>Reading a kind from the files is the development hot reload only; every other environment reads the database.</summary>
     public void EnsureAllowedIn(bool isDevelopment)
     {
         if (isDevelopment) return;
         var kinds = _owners.Where(p => p.Value == DefinitionOwner.Files).Select(p => p.Key).OrderBy(k => k, StringComparer.Ordinal).ToList();
         if (kinds.Count == 0) return;
-        var list = string.Join(", ", kinds);
-        throw new InvalidOperationException(
-            $"Definitions:Ownership sets {list} to files: reading definitions from files is for Development only; this environment reads them from the "
-                + $"database. Remove Definitions__Ownership__{{kind}}=files. "
-           
-            + $"| خواندن تعریف‌ها ({list}) از فایل فقط در محیط توسعه مجاز است. تنظیم Definitions__Ownership__{{kind}}=files را حذف کنید.");
+        var (en, fa) = InBoth("definition.filesOnlyInDevelopment", string.Join(", ", kinds));
+        throw new InvalidOperationException($"{en} | {fa}");
     }
 }
 
@@ -107,17 +94,15 @@ public enum PipelineStatus { Ok, NotFound, Forbidden }
 public sealed record PipelineRequest(string Kind, string Key, string AppKey, string Culture, IReadOnlyCollection<string> Roles, string? UserName = null,
     IReadOnlyDictionary<string, string>? Parameters = null);
 
-/// <summary>
-/// The definition for this request: a private copy of the published payload that the hydrators may fill (<see cref="Hydrated"/>); the cached published
-/// definition is never touched, so it can be shared by every user.
-/// </summary>
+/// <summary>The definition for this request: a private copy of the published payload that the hydrators may fill (<see cref="Hydrated"/>); the cached published
+/// definition is never touched, so it can be shared by every user.</summary>
 public sealed class ResolvedDefinition(PublishedDefinition source, JsonNode payload)
 {
     public PublishedDefinition Source { get; } = source;
     public JsonNode Payload { get; } = payload;
     /// <summary>What the hydrators resolved for this request (option lists, lookups, current values), by the id of the thing they belong to.</summary>
     public IDictionary<string, object?> Hydrated { get; } = new Dictionary<string, object?>(StringComparer.Ordinal);
-    /// <summary>What the hydrators loaded for this request (option lists, options, rows ...), reported next to the stage timings .</summary>
+    /// <summary>What the hydrators loaded for this request (option lists, options, rows...), reported next to the stage timings.</summary>
     public IDictionary<string, int> Counts { get; } = new Dictionary<string, int>(StringComparer.Ordinal);
 }
 
@@ -128,14 +113,14 @@ public sealed record PipelineResult(PipelineStatus Status, ResolvedDefinition? R
     public bool Ok => Status == PipelineStatus.Ok;
 }
 
-/// <summary>Stage 2: may this user open the page or form? Asked before any data is read.</summary>
+/// <summary>Stage 2: may this user open the page or form?</summary>
 public interface IDefinitionAccess
 {
     /// <param name="permission">The definition's <c>permission</c> ("Module.Action"), null when the definition names none.</param>
     Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default);
 
     /// <summary>The same question for a known definition, so the grants kept in the database for its key and roles can add to or take from the permission's
-    /// answer. The default ignores the grants.</summary>
+    /// answer.</summary>
     Task<bool> CanOpenAsync(string kind, string key, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
         => CanOpenAsync(permission, roles, ct);
 
@@ -151,10 +136,8 @@ public interface IDefinitionAccess
         => CanOpenAsync(own.Kind, own.Key, permission, roles, ct);
 }
 
-/// <summary>
-/// a further check of stage 2 that a definition names in its payload (a page's <c>grant</c>), asked after its permission and grants allowed it. Every caller of
-/// the pipeline (the page host, the surface) decides through it, so there is one gate. A gate answers true for a definition that names nothing it checks.
-/// </summary>
+/// <summary>A further check of stage 2 that a definition names in its payload (a page's <c>grant</c>), asked after its permission and grants allowed it. Every
+/// caller of the pipeline (the page host, the surface) decides through it, so there is one gate.</summary>
 public interface IDefinitionOpenGate
 {
     Task<bool> MayOpenAsync(string kind, string key, JsonNode payload, IReadOnlyCollection<string> roles, CancellationToken ct = default);
@@ -168,10 +151,7 @@ public interface IDefinitionHydrator
     Task HydrateAsync(ResolvedDefinition definition, PipelineRequest request, CancellationToken ct = default);
 }
 
-/// <summary>
-/// Resolve, authorize, hydrate (evaluate and render follow with the expression engine and the page host). The published definition comes from its single owner
-/// through <see cref="IDefinitionStore"/>; the time of every stage is returned so the engine can be measured.
-/// </summary>
+/// <summary>Resolve, authorize, hydrate (evaluate and render follow with the expression engine and the page host).</summary>
 public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IDefinitionHydrator> hydrators,
     RenderPlanCache? plans = null,
     IEnumerable<IDefinitionOpenGate>? gates = null)
@@ -180,7 +160,6 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
 
     private readonly IReadOnlyList<IDefinitionHydrator> _hydrators = hydrators.OrderBy(h => h.Order).ToList();
 
-    /// <summary>Every <see cref="IDefinitionOpenGate"/> allows the definition (true when none is registered).</summary>
     private async Task<bool> GatesAllowAsync(string kind, string key, JsonNode payload, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         foreach (var gate in _gates)
@@ -188,28 +167,23 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
         return true;
     }
 
-    /// <summary>
-    /// whether these roles may open the definition at its address: it is published and offered in the asked mode, its permission with its grants and every
-    /// <see cref="IDefinitionOpenGate"/> let them in. The one check of the address and of the side menu.
-    /// </summary>
+    /// <summary>Whether these roles may open the definition at its address: it is published and offered in the asked mode, its permission with its grants and
+    /// every <see cref="IDefinitionOpenGate"/> let them in.</summary>
     public async Task<bool> MayOpenAsync(PipelineRequest request, CancellationToken ct = default)
         => (await OpenAsync(request, null, ct)).Status == PipelineStatus.Ok;
 
-    /// <summary>The keys whose grants a definition answers to: its own, and in a mode the old key of that mode (<c>{key}-create</c>, <c>{key}-edit</c>) while
-    /// no other definition has it.</summary>
     private async Task<IReadOnlyList<string>> GrantedKeysAsync(PublishedDefinition published, string? mode, CancellationToken ct)
         => mode is not null && $"{published.Key}-{mode}" is var old && await store.GetPublishedAsync(published.Kind, old, published.AppKey, ct) is null
             ? [published.Key, old] : [published.Key];
 
     private sealed record Opened(PipelineStatus Status, PublishedDefinition? Published = null, JsonNode? Payload = null, string? Mode = null);
 
-    /// <summary>Resolve and authorize, with the time of both when <paramref name="timings"/> is given.</summary>
     private async Task<Opened> OpenAsync(PipelineRequest request, Dictionary<string, TimeSpan>? timings, CancellationToken ct)
     {
         var clock = Stopwatch.StartNew();
         var published = await store.GetPublishedAsync(request.Kind, request.Key, request.AppKey, ct);
         string? forcedMode = null;
-        // an old {base}-create / {base}-edit form key that is no longer stored opens the merged form {base} in that mode (links, bookmarks, customer
+        // An old {base}-create / {base}-edit form key that is no longer stored opens the merged form {base} in that mode (links, bookmarks, customer
         // definitions)
         if (published is null && request.Kind == "form" && FormModes.TryOldKey(request.Key, out var mergedKey, out var oldMode)
             && await store.GetPublishedAsync(request.Kind, mergedKey, request.AppKey, ct) is { } merged
@@ -229,7 +203,7 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
             payload = FormModes.Apply(payload, mode);   // the form as it is in this mode, before authorize and hydrate
         }
         clock.Restart();
-        var permission = payload is JsonObject o && o["permission"] is JsonValue pv && pv.TryGetValue<string>(out var p) ? p : null;
+        var permission = payload is JsonObject o ? Str(o["permission"]) : null;
         // the grants of the definition found (the merged form for an old key)
         var allowed = await access.CanOpenAsync(request.Kind, await GrantedKeysAsync(published, mode, ct), permission, request.Roles, ct);
         if (allowed) allowed = await GatesAllowAsync(request.Kind, published.Key, payload, request.Roles, ct);

@@ -33,7 +33,6 @@
       { "slug": "expiry-date", "type": "date", "title": { "fa": "تاریخ انقضا", "en": "Expiry date" } },
       { "slug": "evidence-document-path", "title": { "fa": "سند مدرک", "en": "Evidence document" } }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] } },
     "list": {
       "employee-certifications": {
         "title": { "en": "Employee certifications", "fa": "گواهینامه‌های کارمند" },
@@ -52,12 +51,12 @@
         "buttonsWidth": 110,
         "args": { "id": "certifications" },
         "rows": {
-          "fields": ["certification", "certificate-number", "issuer", "issue-date", "expiry-date"],
+          "fields": ["certification", "certificateNumber", "issuer", "issue-date", "expiry-date"],
           "where": { "employee": "param:id", "is-active": true },
           "sort": ["-issue-date"],
           "lookups": { "certificationName": "certification.name" },
           "computed": { "use": "organization.expiry-values" },
-          "as": { "certification": "certificationName", "certificateNumber": "certificate-number" }
+          "as": { "certification": "certificationName" }
         },
         "actions": {
           "employee-certification-remove": {
@@ -95,16 +94,16 @@
           { "field": "issuer", "maxLength": 200 },
           { "field": "issue-date" },
           { "field": "expiry-date" }
-        ]
-      }
-    },
-    "sources": {
-      "employee-certification-choices": {
-        "title": { "en": "Certifications", "fa": "گواهینامه‌ها" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "maintenance.certification",
-        "label": "name"
+        ],
+        "reads": {
+          "employee-certification-choices": {
+            "title": { "en": "Certifications", "fa": "گواهینامه‌ها" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "maintenance.certification",
+            "label": "name"
+          }
+        }
       }
     }
   }

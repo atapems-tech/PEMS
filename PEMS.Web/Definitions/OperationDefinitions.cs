@@ -12,13 +12,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>operation.invoke</c>: runs a registered service operation. Parameters: <c>model</c> and <c>action</c> (the pair the service method is marked with) and
-/// <c>args</c> (parameter name to source: <c>field:name</c> a value of the form or button, <c>literal:text</c>, or
-/// <c>context:employeeId|roles|userName|culture|ip|userAgent|userId|disciplineId</c>; a parameter without an entry reads the field of the same name). A
-/// parameter that is a record (an "actor") is built from the context by the names of its constructor parameters. The method's answer <c>(bool Success, string?
-/// Error)</c>, <c>bool</c> or none is turned into the outcome of the action; a refusal shows the service's own message.
-/// </summary>
+/// <summary><c>operation.invoke</c>: runs a registered service operation.</summary>
 public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, OperationCatalog catalog) : DefinitionHandler("operation.invoke"),
     IActionHandler, IAccessGate<ActionInvocation>
 {
@@ -32,18 +26,16 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         return await OperationReader.MayRunAsync(scope.ServiceProvider, op, invocation.Roles, ct);
     }
 
-    /// <summary>The upload profiles an operation file argument may name (the checks of the upload guard: allow-list, size, content, malware hook).</summary>
-    internal static readonly IReadOnlyDictionary<string, UploadProfile> UploadProfiles = new Dictionary<string, UploadProfile>(StringComparer.Ordinal)
-    {
-        ["attachment"] = UploadProfile.Attachment, ["image"] = UploadProfile.Image, ["spreadsheet"] = UploadProfile.Spreadsheet, ["csv"] = UploadProfile.Csv,
-        ["pdf"] = UploadProfile.Pdf, ["licenceFile"] = UploadProfile.LicenceFile, ["migrationPackage"] = UploadProfile.MigrationPackage
-    };
+    /// <summary>The upload profiles an operation file argument may name: those of <c>file.upload</c> and two of the administration.</summary>
+    internal static readonly IReadOnlyDictionary<string, UploadProfile> UploadProfiles
+        = new Dictionary<string, UploadProfile>(FileUploadAction.Profiles, StringComparer.Ordinal)
+        {
+            ["licenceFile"] = UploadProfile.LicenceFile, ["migrationPackage"] = UploadProfile.MigrationPackage
+        };
 
     private static readonly HashSet<string> ContextNames = new(StringComparer.OrdinalIgnoreCase) { "employeeId", "roles", "userName", "culture", "ip",
         "userAgent", "userId", "disciplineId" };
 
-    /// <summary>A record whose constructor takes only simple values (a positional "input" record): built from the sources the definition lists for each
-    /// constructor parameter (default: the form field of the same name).</summary>
     private static bool IsInput(Type t)
     {
         if (!t.IsClass || t == typeof(string) || t == typeof(OperationFile) || IsFileList(t) || IsTextList(t) || IsIdList(t) || t.GetConstructors().Length == 0)
@@ -52,8 +44,6 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         return taken.Length > 0 && taken.All(p => OperationReader.IsSimple(p.ParameterType)) && !taken.All(p => ContextNames.Contains(p.Name!));
     }
 
-    /// <summary>A plain options object (settable simple properties, no constructor arguments), such as a completion-data record: its properties are bound from
-    /// the form values of the same name (first letter lower-case), or from the sources the definition lists for them.</summary>
     private static bool IsBag(Type t) => t.IsClass && t != typeof(string) && t.GetConstructor(Type.EmptyTypes) is not null && Settable(t).Any();
 
     private static IEnumerable<PropertyInfo> Settable(Type t) => t.GetProperties().Where(p => p.CanWrite && OperationReader.IsSimple(p.PropertyType));
@@ -77,17 +67,13 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         && (s.StartsWith("field:") && s.Length > 6 || s.StartsWith("fields:") && s.Length > 7 || s.StartsWith("file:") && s.Length > 5
             || s.StartsWith("literal:") || s.StartsWith("context:") && ContextNames.Contains(s[8..]));
 
-    /// <summary>A list of numbers (List&lt;int&gt;, IReadOnlyList&lt;int&gt;, int[]) is bound from the repeated form field of the source field:name (the values
-    /// arrive as one comma separated text; a checkbox group).</summary>
     private static bool IsIdList(Type t) => t == typeof(int[]) || IsListOf(t, typeof(int), typeof(List<int>));
 
     private static bool IsFileList(Type t) => IsListOf(t, typeof(OperationFile), typeof(List<OperationFile>));
 
-    /// <summary>A generic type of <paramref name="item"/> that takes the list the engine builds (<paramref name="list"/>).</summary>
     private static bool IsListOf(Type t, Type item, Type list) => t.IsGenericType && t.GetGenericArguments() is [var one] && one == item
         && t.IsAssignableFrom(list);
 
-    /// <summary>A parameter that gets uploaded files: the bytes of one, one with its name, or a list of them.</summary>
     private static bool IsFile(Type t) => t == typeof(byte[]) || t == typeof(OperationFile) || IsFileList(t);
 
     private const int MaxTextListItems = 500;
@@ -95,8 +81,6 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
 
     private static bool IsTextList(Type t) => t != typeof(string) && typeof(IEnumerable<string>).IsAssignableFrom(t);
 
-    /// <summary>A list of text named "...Roles" is the roles of the user (context:roles); any other optional list of text is not settable from a definition and
-    /// is passed as null.</summary>
     private static bool IsRoles(ParameterInfo p) => p.Name!.EndsWith("Roles", StringComparison.OrdinalIgnoreCase);
 
     private const string SourceRule = "A source is field:name, literal:text or context:employeeId|roles|userName|culture.";
@@ -119,7 +103,7 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         }
         var errors = new List<DefinitionFieldError>();
         errors.ExpectOnly(parameters, Known, "", "a parameter of operation.invoke");
-        // require = { field: message } must be true before the operation runs; precondition = another operation ({ model, action, args }) that must succeed
+        // Require = { field: message } must be true before the operation runs; precondition = another operation ({ model, action, args }) that must succeed
         // first
         if (parameters!["require"] is not null and not JsonObject)
             errors.Add(new("/require", "wrong-require", "Def_Err_Type", "require is an object: { fieldName: { en, fa } }."));
@@ -133,7 +117,6 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         return errors;
     }
 
-    /// <summary>One entry of <c>args</c>: a source for a value, or an object of sources for a record or an options object.</summary>
     private static void CheckArgument(OperationRegistration op, string name, JsonNode? source, List<DefinitionFieldError> errors)
     {
         var at = "/args/" + name;
@@ -152,7 +135,6 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         }
     }
 
-    /// <summary>One parameter of the operation: a value that is not simple needs the source its type asks for.</summary>
     private static void CheckParameter(OperationRegistration op, ParameterInfo p, JsonObject args, JsonObject? upload, List<DefinitionFieldError> errors)
     {
         var (type, at, source) = (p.ParameterType, "/args/" + p.Name, Str(args[p.Name!]) ?? "");
@@ -184,11 +166,8 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
                 + "(employeeId, roles, userName, culture)."));
     }
 
-    /// <summary>A named value of an operation's answer; null when the answer has no such property.</summary>
     private static object? Read(object answer, string name) => answer.GetType().GetProperty(name)?.GetValue(answer);
 
-    /// <summary>A result object with SecretValue (and SecretLabel, SecretTitle, SecretNote, BackUrl, BackLabel as resource keys) is a value to show once; a
-    /// result with Success false is a refusal.</summary>
     private static ActionSecret? SecretOf(IServiceProvider services, object answer)
     {
         if (Read(answer, "SecretValue") is not string { Length: > 0 } value || Read(answer, "Success") is false) return null;
@@ -199,20 +178,15 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
             [new SecretItem(Text(Key("SecretLabel"), "Secret"), value)], Key("BackUrl"), Text(Key("BackLabel"), "Back"));
     }
 
-    /// <summary>A result object with Bytes (and FileName, ContentType) is a file for the user to download; a result with Success false is a refusal, not a file
-    /// .</summary>
     private static FileResult? FileOf(object answer)
     {
         if (Read(answer, "Bytes") is not byte[] bytes || Read(answer, "Success") is false) return null;
         return new FileResult(bytes, Read(answer, "FileName") as string ?? "download", Read(answer, "ContentType") as string ?? "application/octet-stream");
     }
 
-    /// <summary>A result object with a NewId (the id of the row a command created) gives {result} to the redirect, as a plain int answer does.</summary>
     private static IReadOnlyDictionary<string, string?>? ReturnedOf(object answer)
         => Read(answer, "NewId") is { } id ? new Dictionary<string, string?> { ["result"] = Convert.ToString(id, CultureInfo.InvariantCulture) } : null;
 
-    /// <summary>A result object of the shape { Success, Error, Args } (the Po result of procurement and its kind): the refusal text is the Error, a resource
-    /// key when the shared resources know it (filled with Args), in both languages.</summary>
     private static (bool Success, string? Error, object?[] Args)? ResultOf(object answer)
     {
         if (Read(answer, "Success") is not bool ok)
@@ -229,11 +203,9 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         return (ok, error, args);
     }
 
-    /// <summary>The text of an <see cref="OperationAnswer"/> in both languages; null when it has none.</summary>
     private static TranslatableText? AnswerText(OperationAnswer answer)
         => answer.Message is not { } en ? null : answer.MessageFa is { } fa ? Msg(en, fa) : TranslatableText.Literal(en);
 
-    /// <summary>A result object with <c>MessageFa</c> (the migrator center's answers) carries the Persian text of its message itself.</summary>
     private static TranslatableText WithFa(TranslatableText text, object answer) =>
         Read(answer, "MessageFa") is string { Length: > 0 } fa ? text.With("fa", fa) : text;
 
@@ -307,18 +279,16 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         return OutcomeOf(scope.ServiceProvider, answer);
     }
 
-    /// <summary>A refusal the service threw is shown, a business rule thrown as a plain Exception (MOC) too; a crash is not.</summary>
     private static bool IsBusinessRule(Exception? ex)
         => ex is InvalidOperationException or UnauthorizedAccessException or DbUpdateConcurrencyException || ex?.GetType() == typeof(Exception);
 
-    /// <summary>The refusal of the first field of <c>require</c> that is not ticked; null when all are.</summary>
     private static ActionOutcome? Unconfirmed(ActionInvocation invocation)
     {
         foreach (var (field, message) in invocation.Parameters?["require"] as JsonObject ?? [])
         {
             if (invocation.Values.GetValueOrDefault(field) is "true" or "on" or "1" or "True") continue;
             return ActionOutcome.Refused(message is JsonObject texts
-                ? Msg(Str(texts["en"]) ?? "Confirm first.", Str(texts["fa"]) ?? "ابتدا تأیید کنید.")
+                ? Worded(texts, "operation.confirmFirst")
                 : TranslatableText.Literal(Str(message) ?? "Confirm first."));
         }
         return null;
@@ -328,7 +298,6 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
 
     private static ActionOutcome Missing(string? name) => ActionOutcome.Refused(EngineText("engine.required", name));
 
-    /// <summary>What the operation answered: (bool Success, string? Error), an <see cref="OperationAnswer"/> or a bool; anything else is a success.</summary>
     private static ActionOutcome OutcomeOf(IServiceProvider services, object? answer) => answer switch
     {
         OperationAnswer told => told.Success ? ActionOutcome.Done(AnswerText(told))

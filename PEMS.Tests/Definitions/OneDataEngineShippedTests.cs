@@ -36,7 +36,7 @@ public sealed class OneDataEngineShippedTests
     [InlineData("disciplines-create", "organization.discipline", "code,name", "code|name|import-aliases")]
     [InlineData("discipline-task-add", "workspace.discipline-task", "discipline,title", "")]
     [InlineData("maintenance-groups-create", "organization.maintenance-group", "code,name,discipline", "name|code")]
-    [InlineData("mmd-create-sub-group", "organization.maintenance-group", "discipline,parent-group", "name|code")]
+    [InlineData("mmd-create-sub-group", "organization.maintenance-group", "discipline,parent-group", "code|name")]
     [InlineData("mmd-create-maintenance-type", "maintenance.type", "code,name", "code")]
     [InlineData("mmd-create-equipment-class", "assets.equipment-class", "code,name", "code")]
     [InlineData("mmd-create-standard-reference", "maintenance.standard-reference", "code,organization,standard-number,title", "code|organization,standard-number")]
@@ -53,7 +53,7 @@ public sealed class OneDataEngineShippedTests
         Assert.Empty(new RecordCreateAction(null!).ValidateParameters(p));
         Assert.Equal((model, "create"), ((string?)p["recordType"], (string?)p["gate"]));
         Assert.Equal(required, string.Join(",", EntityJson.Names(p["required"])));
-        var rules = (ShippedDefinitions.Payload("model", model)["unique"] as JsonArray ?? []).Concat(p["unique"] as JsonArray ?? []).ToList();   // the model's rules, then the action's
+        var rules = (ShippedDefinitions.Payload("model", model)["unique"] as JsonArray ?? []).Where(r => r!["set"] is not { } set || (string?)set == (string?)p["rules"]).Concat(p["unique"] as JsonArray ?? []).ToList();   // the model's rules, then the action's
         Assert.Equal(unique, string.Join("|", rules.Select(u => string.Join(",", EntityJson.Names(u!["fields"])))));
         Assert.All(rules.Concat(p["deny"] as JsonArray ?? []), rule => Assert.False(string.IsNullOrEmpty((string?)rule!["message"]!["fa"]) || string.IsNullOrEmpty((string?)rule["message"]!["en"])));
     }

@@ -1,8 +1,7 @@
 namespace PEMS.Application.Migration;
 
-// the dry run of a data feed. Pure: rows from the package, the rows that exist (by key) and the entity's own validation go in; a plan per row comes out. The
-// apply step runs the plan through the entity write actions (same writable fields, permissions and audit as the screens), so no entity has feed code of its
-// own, and running the same feed twice changes nothing (idempotent).
+// The dry run of a data feed. The apply step runs the plan through the entity write actions (same writable fields, permissions and audit as the screens), so no
+// entity has feed code of its own, and running the same feed twice changes nothing (idempotent).
 
 public enum FeedRowAction { Add, Skip, Change, Refuse }
 
@@ -15,11 +14,8 @@ public sealed record FeedPlan(string Entity, string Mode, IReadOnlyList<FeedRowP
 
 public static class FeedPlanner
 {
-    /// <summary>
-    /// Modes: <c>append</c> adds rows whose key is new and skips the rest; <c>overwrite</c> replaces the values of a row with the same key (a row that already
-    /// equals the package is skipped); <c>merge</c> fills only the fields that are empty in the database. Refused rows: no key, a key twice in the file, a
-    /// failed validation. <paramref name="validate"/> returns the error text or null.
-    /// </summary>
+    /// <summary>Modes: <c>append</c> adds rows whose key is new and skips the rest; <c>overwrite</c> replaces the values of a row with the same key (a row that
+    /// already equals the package is skipped).</summary>
     public static FeedPlan Plan(string entity, string mode, IReadOnlyList<IReadOnlyDictionary<string, string?>> rows, IReadOnlyList<string> keyFields,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, string?>> existing, Func<IReadOnlyDictionary<string, string?>, string?>? validate = null)
     {

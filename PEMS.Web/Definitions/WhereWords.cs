@@ -5,14 +5,9 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The words of a fixed <c>where</c> every record source shares: an operator object (<c>"status": { "notIn": ["closed", "completed"] }</c>), <c>"$now"</c>, an
-/// OR group (<see cref="OrKey"/>) and a value the request gives (<c>"document": "param:documentId"</c>), bound on the server by <see cref="BindParams"/> before
-/// anything is read.
-/// </summary>
+/// <summary>The words of a fixed <c>where</c> every record source shares.</summary>
 public static class WhereWords
 {
-    /// <summary>The operator of an empty field: <c>{ "null": true }</c>, or <c>false</c> for one with a value.</summary>
     public const string IsNull = "null";
 
     /// <summary>A list of conditions of which one must hold: <c>"$or": [ { … }, { … } ]</c>.</summary>
@@ -41,8 +36,7 @@ public static class WhereWords
     /// name.</summary>
     public static (string Name, bool Optional)? ParamOf(JsonNode? node)
     {
-        if (node is not JsonValue v || v.GetValueKind() != JsonValueKind.String || (string)v! is not { } s
-            || !s.StartsWith(ParamPrefix, StringComparison.Ordinal)) return null;
+        if (Str(node) is not { } s || !s.StartsWith(ParamPrefix, StringComparison.Ordinal)) return null;
         var name = s[ParamPrefix.Length..];
         var optional = name.EndsWith(OptionalParamSuffix, StringComparison.Ordinal);
         if (optional) name = name[..^OptionalParamSuffix.Length];
@@ -59,12 +53,8 @@ public static class WhereWords
 
     private static readonly HashSet<string> Narrowing = ["eq", "in", RecordWhere.LinkedFrom, RecordWhere.LinkedTo, RecordTreeWhere.Key];
 
-    /// <summary>
-    /// true when the where keeps no row without a value the request must give (<c>"param:id"</c>; the optional <c>"param:id?"</c> is dropped when it is
-    /// missing) or a value of the signed-in
-    /// user: a field equal to it, an existence under it, or each branch of an OR group. A comparison (<c>ne</c>, <c>gte</c>) binds nothing: a request can make
-    /// it hold for every row.
-    /// </summary>
+    /// <summary>True when the where keeps no row without a value the request must give (<c>"param:id"</c>; the optional <c>"param:id?"</c> is dropped when it
+    /// is missing) or a value of the signed-in user.</summary>
     public static bool IsBound(JsonNode? where) => where is JsonObject entries && entries.Any(e => e.Key.Split('.')[^1] switch
     {
         OrKey => e.Value is JsonArray { Count: > 0 } ways && ways.All(IsBound),
@@ -82,14 +72,9 @@ public static class WhereWords
         _ => ParamOf(value) is { } param ? !param.Optional : Str(value)?.StartsWith(RecordRowAccess.User, StringComparison.Ordinal) == true,
     };
 
-    /// <summary>
-    /// <paramref name="where"/> with every parameter value replaced by the request's value (<paramref name="value"/> gives it by name). A plain value of an
-    /// entry becomes <c>{ "eq": value }</c>, so it goes through this grammar and the text conversion of the grid filters; a value inside an operator or a list
-    /// is replaced where it stands. The same object when it names no parameter; null when a parameter it names is missing or blank, and the caller then reads
-    /// no row (fail closed). a missing or blank OPTIONAL parameter (<c>"param:projectId?"</c>) drops only the smallest condition that holds it: the entry of a
-    /// plain value, the operator it is the value of, or the whole list of an <c>in</c> / <c>notIn</c>; an operator object left empty drops in turn. The rest of
-    /// the where stays.
-    /// </summary>
+    /// <summary><paramref name="where"/> with every parameter value replaced by the request's value (<paramref name="value"/> gives it by name). A plain value
+    /// of an entry becomes <c>{ "eq": value }</c>, so it goes through this grammar and the text conversion of the grid filters; a value inside an operator or a
+    /// list is replaced where it stands.</summary>
     public static JsonObject? BindParams(JsonObject? where, Func<string, string?> value)
     {
         if (where is null || !HasParam(where)) return where;

@@ -1,4 +1,4 @@
-"""SCRUM-1446: the short parts (the same cases as PEMS.Tests/Definitions/PartShapesTests.cs)."""
+"""The short parts (the same cases as PEMS.Tests/Definitions/PartShapesTests.cs)."""
 import unittest
 
 import model_sections as ms

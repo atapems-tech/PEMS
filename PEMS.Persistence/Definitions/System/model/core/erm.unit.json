@@ -6,12 +6,7 @@
   "title": { "fa": "واحدهای ثبت‌کننده", "en": "Registering units" },
   "description": { "fa": "واحدهایی که ریسک را ثبت و مالکیت می‌کنند، با دسته‌ی تخصصی.", "en": "Units that own and register risks, with their specialist category." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "unit",
-      "titleField": "title",
-      "legacy": { "recordType": "erm-unit", "columns": { "titleFa": "title-fa", "categoryFa": "category-fa", "specialistOwner": "specialist-owner", "departmentId": "department" } }
-    },
+    "model": { "module": "erm", "slug": "unit", "titleField": "title", "legacy": { "recordType": "erm-unit" } },
     "menu": { "in": "erm", "order": 1, "key": "erm-unit-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "required": true },
@@ -29,7 +24,6 @@
       }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" }, "derived": "read" },
     "list": {
       "erm-unit": {
         "columns": [{ "key": "code" }, { "key": "title", "width": 280 }, "category", "departmentName", "specialistOwner", "isActive"],
@@ -37,20 +31,15 @@
         "new": { "fa": "جدید: واحدهای ثبت‌کننده", "en": "New: Registering units" },
         "rows": {
           "title": { "fa": "فهرست واحدهای ثبت‌کننده", "en": "Registering units list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["code", "title", "category", "title-fa"],
           "sort": ["code"],
           "lookups": { "departmentName": "department.name" },
-          "as": { "titleFa": "title-fa", "categoryFa": "category-fa", "specialistOwner": "specialist-owner", "departmentId": "department", "isActive": "is-active" }
+          "as": ["titleFa", "categoryFa", "specialistOwner", "departmentId", "isActive"]
         }
       }
     },
     "form": {
       "erm-unit": {
-        "description": {
-          "en": "New: Registering units / Edit: Registering units (one form, create and edit modes)",
-          "fa": "جدید: واحدهای ثبت‌کننده / ویرایش: واحدهای ثبت‌کننده (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: واحدهای ثبت‌کننده", "en": "New: Registering units" } },

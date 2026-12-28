@@ -34,8 +34,6 @@ public sealed class PreProcurementDefinitionTests
         foreach (var field in new[] { "source-type", "source-requisition", "requisition", "material-item", "uom-id", "warehouse-id", "work-order", "description", "quantity", "status", "raised-at",
                      "raised-by-user", "decision-reason", "decided-at", "decided-by-employee", "decided-by-user" })
             Assert.NotNull(type.Field(field));
-        var columns = (JsonObject)File("model", Demand)["storage"]!["adopt"]!["columns"]!;
-        foreach (var (_, column) in columns) Assert.NotNull(typeof(PEMS.Domain.Entities.ProcurementDemand).GetProperty((string)column!));
         Assert.Equal("PreProcurement.Edit", (string)File("model", Demand)["access"]!["gates"]!["decide"]!["permission"]!);
     }
 

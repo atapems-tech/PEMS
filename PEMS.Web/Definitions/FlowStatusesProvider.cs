@@ -3,12 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the live statuses of a model's published flow, in the order the flow lists them, as grid data for an administration page:
-/// <c>{ "kind": "grid", "provider": "flow-statuses", "permission": "Shop.Admin", "parameters": { "recordType": "shop.order", "responsible": true } }</c>. Rows:
-/// slug, order (1..n), title, responsibilityKey (the responsibilities that own the status, the first that applies wins), condition (when each applies).
-/// <c>responsible</c>: only the statuses a responsibility owns. No row while the model has no published flow.
-/// </summary>
+/// <summary>The live statuses of a model's published flow, in the order the flow lists them, as grid data for an administration page.</summary>
 public sealed class FlowStatusesProvider(IServiceScopeFactory scopes) : DefinitionHandler("flow-statuses", CatalogInputs.Of("source:flow-statuses")),
     IGridDataProvider
 {
@@ -19,7 +14,6 @@ public sealed class FlowStatusesProvider(IServiceScopeFactory scopes) : Definiti
         errors.Expect(parameters?["responsible"], IsYesNo, "/responsible", "responsible is true or false.");
     }
 
-    /// <summary>The rows of a flow in <paramref name="culture"/>. Pure.</summary>
     public static IReadOnlyList<Dictionary<string, object?>> Rows(ModelFlow flow, bool responsibleOnly, string? culture)
         => flow.Statuses.Where(s => !s.Retired && (!responsibleOnly || s.Responsible)).Select((s, i) => new Dictionary<string, object?>(StringComparer.Ordinal)
         {

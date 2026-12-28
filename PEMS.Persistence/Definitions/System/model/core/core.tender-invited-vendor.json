@@ -26,12 +26,6 @@
       { "slug": "qualification-confirmed", "type": "bool", "title": { "fa": "صلاحیت تأییدشده", "en": "Qualification confirmed" }, "default": false }
     ],
     "rules": { "unique": [{ "fields": ["tender", "vendor"], "message": { "fa": "این فروشنده قبلاً دعوت شده است.", "en": "This vendor has already been invited." } }] },
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
-      "gates": { "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } } }
-    },
     "list": {
       "tender-vendors": {
         "title": { "en": "Invited vendors", "fa": "فروشندگان دعوت‌شده" },
@@ -45,11 +39,11 @@
           "version": 2,
           "permission": "Tender.View",
           "parameters": {
-            "fields": ["tender", "vendor", "qualification-confirmed"],
-            "as": { "vendor": "vendorText", "tenderId": "tender", "vendorId": "vendor", "qualificationConfirmed": "qualification-confirmed", "tenderInvitedVendorId": "id" },
+            "fields": ["tenderId", "vendorId", "qualificationConfirmed"],
             "where": { "is-active": true },
             "lookups": { "vendorText": "vendor.name" },
-            "permission": "Tender.View"
+            "permission": "Tender.View",
+            "as": { "vendor": "vendorText", "tenderInvitedVendorId": "id" }
           }
         }
       }
@@ -111,7 +105,7 @@
             {
               "as": "invitation",
               "handler": "record.create",
-              "parameters": { "gate": "edit", "map": { "tenderId": "tender", "vendorId": "vendor", "confirmed": "qualification-confirmed" } },
+              "parameters": { "gate": "edit", "map": ["tenderId", "vendorId", { "confirmed": "qualification-confirmed" }] },
               "values": { "confirmed": "step:v.confirmed" }
             }
           ]

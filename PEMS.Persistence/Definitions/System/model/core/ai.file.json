@@ -84,15 +84,7 @@
       { "slug": "file-path", "title": { "en": "Path", "fa": "مسیر" } },
       { "slug": "file-size", "type": "number", "title": { "en": "Size", "fa": "اندازه" } },
       { "slug": "mime-type", "title": { "en": "File type", "fa": "نوع فایل" }, "maxLength": 200 },
-      {
-        "slug": "uploaded-by",
-        "type": "lookup",
-        "title": { "en": "Uploaded by", "fa": "بارگذارنده" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
-        "default": "$employee"
-      },
+      { "slug": "uploaded-by", "type": "lookup", "title": { "en": "Uploaded by", "fa": "بارگذارنده" }, "use": "tasks.person", "default": "$employee" },
       {
         "slug": "intake-stage",
         "title": { "en": "Intake stage", "fa": "مرحله‌ی دریافت" },
@@ -190,7 +182,7 @@
           "title": { "en": "Uploaded files", "fa": "فایل‌های بارگذاری‌شده" },
           "permission": "TableExtraction.View",
           "parameters": {
-            "fields": ["id", "file-name", "file-extension", "created-at", "ai-status"],
+            "fields": ["id", "fileName", "fileExtension", "created-at", "aiStatus"],
             "permission": "TableExtraction.View",
             "search": ["file-name", "file-extension", "ai-status"],
             "where": { "is-active": true },
@@ -199,7 +191,7 @@
               { "name": "canNoAi", "expression": "lower(row['file-extension']) == '.pdf'" },
               { "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" }
             ],
-            "as": { "attachmentId": "id", "fileName": "file-name", "fileExtension": "file-extension", "uploadDate": "created-at", "aiStatus": "ai-status" }
+            "as": { "attachmentId": "id", "uploadDate": "created-at" }
           }
         }
       },
@@ -244,9 +236,9 @@
           "parameters": {
             "fields": [
               "id",
-              "file-name",
+              "fileName",
               "file-role",
-              "ai-status",
+              "aiStatus",
               "created-at",
               { "name": "revision", "hidden": true },
               { "name": "official", "hidden": true },
@@ -258,22 +250,19 @@
             "sort": ["id"],
             "lookups": { "revisionNo": "revision.revision-no" },
             "computed": [
-              { "name": "officialText", "expression": "row.official ? 'Official' : ''", "texts": { "Official": { "en": "Official", "fa": "رسمی" } } },
+              { "name": "officialText", "expression": "if(row.official, 'Official', '')", "texts": { "Official": { "en": "Official", "fa": "رسمی" } } },
               { "name": "size", "expression": "before(text(coalesce(row['file-size'], 0) / 1024), '.') + ' KB'" },
               { "name": "aiDone", "expression": "row['ai-status'] == 'Completed'" },
-              { "name": "verified", "expression": "isEmpty(row['file-hash']) ? '' : 'SHA-256 ' + left(row['file-hash'], 8)" },
+              { "name": "verified", "expression": "if(isEmpty(row['file-hash']), '', 'SHA-256 ' + left(row['file-hash'], 8))" },
               { "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" }
             ],
-            "as": { "fileName": "file-name", "role": "file-role", "aiStatus": "ai-status", "uploaded": "created-at" }
+            "as": { "role": "file-role", "uploaded": "created-at" }
           }
         }
       },
       "ai-extraction": {
         "title": { "en": "AI Extraction", "fa": "استخراج هوش مصنوعی" },
-        "description": {
-          "en": "Files analysed by AI: review the extracted tags and specifications (page definition)",
-          "fa": "فایل‌های تحلیل‌شده: بازبینی تگ‌ها و مشخصات استخراج‌شده (تعریف صفحه)"
-        },
+        "description": { "en": "Files analysed by AI: review the extracted tags and specifications", "fa": "فایل‌های تحلیل‌شده: بازبینی تگ‌ها و مشخصات استخراج‌شده" },
         "layout": "detail-page",
         "permission": "AIExtraction.View",
         "columns": [
@@ -287,7 +276,7 @@
         "buttons": [{ "key": "review", "url": "/p/ai-extraction-review?id={id}", "method": null }],
         "buttonsWidth": 110,
         "args": { "id": "ai-files", "idField": "attachmentId" },
-        "parts": { "content": [{ "id": "files", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 25, "height": 560 } }] },
+        "parts": { "content": [{ "id": "files", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 25, "height": 560 } }] },
         "rows": {
           "key": "ai-extraction-files",
           "title": { "en": "AI analysed files", "fa": "فایل‌های تحلیل‌شده با هوش مصنوعی" },
@@ -300,7 +289,7 @@
             "title": { "en": "AI analysed files (read)", "fa": "فایل‌های تحلیل‌شده با هوش مصنوعی (خواندن)" },
             "permission": "AIExtraction.View",
             "parameters": {
-              "fields": ["id", "file-name", "document", "ai-summary", "ai-confidence", "ai-processed-at"],
+              "fields": ["id", "fileName", "document", "ai-summary", "ai-confidence", "ai-processed-at"],
               "permission": "AIExtraction.View",
               "where": { "ai-status": "Completed" },
               "sort": ["-ai-processed-at"],
@@ -309,8 +298,8 @@
                 { "name": "pendingTags", "recordType": "ai.extracted-tag", "parent": "file", "permission": "AIExtraction.View", "where": { "review-status": "Draft" } },
                 { "name": "pendingSpecs", "recordType": "ai.extracted-spec", "parent": "file", "permission": "AIExtraction.View", "where": { "review-status": "Draft" } }
               ],
-              "computed": [{ "name": "confidence", "expression": "isEmpty(row['ai-confidence']) ? '-' : text(round(row['ai-confidence'] * 100, 0)) + ' %'" }],
-              "as": { "attachmentId": "id", "fileName": "file-name", "summary": "ai-summary" }
+              "computed": [{ "name": "confidence", "expression": "if(isEmpty(row['ai-confidence']), '-', text(round(row['ai-confidence'] * 100, 0)) + ' %')" }],
+              "as": { "attachmentId": "id", "summary": "ai-summary" }
             }
           }
         }
@@ -318,8 +307,8 @@
       "intake": {
         "title": { "en": "AI Intake Queue", "fa": "صف دریافت هوشمند" },
         "description": {
-          "en": "Uploaded files that are not classified or routed yet, or wait for a human decision (page definition)",
-          "fa": "فایل‌های بارگذاری‌شده‌ای که هنوز طبقه‌بندی یا مسیریابی نشده‌اند یا منتظر تأیید انسانی‌اند (تعریف صفحه)"
+          "en": "Uploaded files that are not classified or routed yet, or wait for a human decision",
+          "fa": "فایل‌های بارگذاری‌شده‌ای که هنوز طبقه‌بندی یا مسیریابی نشده‌اند یا منتظر تأیید انسانی‌اند"
         },
         "layout": "detail-page",
         "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
@@ -337,7 +326,7 @@
         "width": 150,
         "buttons": [{ "key": "review", "label": { "en": "Review", "fa": "بررسی" }, "url": "/p/intake-review?id={id}", "method": null }],
         "buttonsWidth": 120,
-        "args": { "url": "/d/intake-queue?f.stage={{params.stage|url}}", "idField": "attachmentId" },
+        "args": { "url": "/d/intake-queue", "idField": "attachmentId", "filtered": true },
         "parts": {
           "content": [
             {
@@ -346,7 +335,7 @@
               "inputId": "intake-filters",
               "resetUrl": "/p/intake"
             },
-            { "id": "queue", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 25, "height": 560 } }
+            { "id": "queue", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 25, "height": 560 } }
           ]
         },
         "rows": {
@@ -359,7 +348,7 @@
         "reads": {
           "intake-queue-read": {
             "title": { "en": "AI intake queue (read)", "fa": "صف دریافت هوشمند (خواندن)" },
-            "fields": ["id", "file-name", "project", "ai-status", "intake-stage", "routed-module", "ai-confidence", "created-at"],
+            "fields": ["id", "fileName", "project", "aiStatus", "intake-stage", "routedModule", "ai-confidence", "created-at"],
             "where": { "intake-stage": "param:stage?", "$all": [{ "intake-stage": { "null": false } }] },
             "sort": ["-created-at"],
             "lookups": [{ "name": "projectName", "field": "project", "label": "project-name", "labelAccess": "grid" }],
@@ -368,30 +357,19 @@
               { "name": "suggestedModule", "recordType": "ai.classification", "parent": "file", "measure": "latest", "field": "target-module", "everyRow": true }
             ],
             "computed": [
-              { "name": "confidence", "expression": "isEmpty(row['ai-confidence']) ? '' : text(round(row['ai-confidence'] * 100, 0)) + ' %'" },
+              { "name": "confidence", "expression": "if(isEmpty(row['ai-confidence']), '', text(round(row['ai-confidence'] * 100, 0)) + ' %')" },
               { "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" },
               { "name": "stageText", "expression": "row['intake-stage']", "texts": "ai.file.intake-stage" },
               { "name": "routedModuleText", "expression": "row['routed-module']", "texts": "ai.routing-rule.target-module" },
               { "name": "suggestedModuleText", "expression": "row.suggestedModule", "texts": "ai.routing-rule.target-module" }
             ],
-            "as": {
-              "attachmentId": "id",
-              "fileName": "file-name",
-              "project": "projectName",
-              "aiStatus": "ai-status",
-              "stage": "intake-stage",
-              "routedModule": "routed-module",
-              "uploadDate": "created-at"
-            }
+            "as": { "attachmentId": "id", "project": "projectName", "stage": "intake-stage", "uploadDate": "created-at" }
           }
         }
       },
       "ocr-processing": {
         "title": { "en": "OCR Processing", "fa": "پردازش OCR" },
-        "description": {
-          "en": "The OCR and AI queue of the attachments with the retry of a failed one (page definition)",
-          "fa": "صف OCR و AI پیوست‌ها با امکان تحلیل مجدد (تعریف صفحه)"
-        },
+        "description": { "en": "The OCR and AI queue of the attachments with the retry of a failed one", "fa": "صف OCR و AI پیوست‌ها با امکان تحلیل مجدد" },
         "layout": "detail-page",
         "permission": "OCRProcessing.View",
         "columns": [
@@ -409,12 +387,12 @@
             "key": "retry",
             "label": { "en": "Analyse again", "fa": "تحلیل مجدد" },
             "url": "/a/ocr-retry",
-            "showWhen": "row.aiStatus == 'Failed' || row.aiStatus == 'Completed'",
+            "showWhen": "row.aiStatus == 'Failed' or row.aiStatus == 'Completed'",
             "method": "post"
           }
         ],
         "buttonsWidth": 140,
-        "args": { "url": "/d/ocr-queue?f.status={{params.status|url}}", "idField": "attachmentId" },
+        "args": { "url": "/d/ocr-queue", "idField": "attachmentId", "filtered": true },
         "parts": {
           "content": [
             {
@@ -444,7 +422,7 @@
               "inputId": "ocr-filters",
               "resetUrl": "/p/ocr-processing"
             },
-            { "id": "attachments", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 25, "height": 520 } }
+            { "id": "attachments", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {
@@ -452,22 +430,13 @@
           "title": { "en": "OCR and AI queue", "fa": "صف OCR و AI" },
           "permission": "OCRProcessing.View",
           "parameters": {
-            "fields": ["id", "file-name", "file-extension", "file-size", "ai-status", "ai-summary", "ai-error", "created-at", { "name": "document", "hidden": true }],
+            "fields": ["id", "fileName", "fileExtension", "fileSize", "aiStatus", "aiSummary", "aiError", "created-at", { "name": "document", "hidden": true }],
             "permission": "OCRProcessing.View",
             "where": { "ai-status": "param:status?" },
             "sort": ["-created-at", "-id"],
             "lookups": [{ "name": "documentNo", "field": "document", "label": "document-no", "labelAccess": "grid" }],
-            "as": {
-              "attachmentId": "id",
-              "fileName": "file-name",
-              "fileExtension": "file-extension",
-              "fileSize": "file-size",
-              "aiStatus": "ai-status",
-              "aiSummary": "ai-summary",
-              "aiError": "ai-error",
-              "uploadDate": "created-at"
-            },
-            "computed": [{ "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" }]
+            "computed": [{ "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" }],
+            "as": { "attachmentId": "id", "uploadDate": "created-at" }
           }
         },
         "reads": {
@@ -655,7 +624,7 @@
                     "message": { "en": "Nothing was recognised in the file.", "fa": "چیزی در فایل تشخیص داده نشد." }
                   }
                 ],
-                "compute": { "category": "isEmpty(values.read) ? 'Other' : values.read" },
+                "compute": { "category": "if(isEmpty(values.read), 'Other', values.read)" },
                 "values": { "success": "step:h.success", "described": "step:h.described", "error": "step:h.error", "read": "step:h.category" }
               },
               {
@@ -681,9 +650,9 @@
                 "as": "v",
                 "handler": "values.compute",
                 "compute": {
-                  "level": "number(values.high) > 0 ? 'High' : (number(values.medium) > 0 ? 'Medium' : 'Low')",
-                  "target": "isEmpty(values.routed) ? 'Unrouted' : values.routed",
-                  "stage": "number(values.high) == 0 and number(values.medium) > 0 ? 'PendingEngineeringReview' : 'PendingManualClassification'"
+                  "level": "if(number(values.high) > 0, 'High', if(number(values.medium) > 0, 'Medium', 'Low'))",
+                  "target": "if(isEmpty(values.routed), 'Unrouted', values.routed)",
+                  "stage": "if(number(values.high) == 0 and number(values.medium) > 0, 'PendingEngineeringReview', 'PendingManualClassification')"
                 },
                 "values": { "high": "step:m.high", "medium": "step:m.medium", "routed": "step:r.target-module" }
               },
@@ -744,17 +713,7 @@
                 "handler": "action.queue",
                 "when": "steps.v.level == 'High' and lower(steps.r['auto-route']) == 'true' and steps.v.target in ['MDR', 'VDR'] and not isEmpty(steps.h.documentNo)",
                 "action": "intake-route",
-                "pass": [
-                  "attachmentId",
-                  "targetModule",
-                  "documentType",
-                  "disciplineCode",
-                  "projectId",
-                  "area",
-                  "revisionNo",
-                  "issuePurpose",
-                  "vendorName"
-                ],
+                "pass": ["attachmentId", "targetModule", "documentType", "disciplineCode", "projectId", "area", "revisionNo", "issuePurpose", "vendorName"],
                 "values": {
                   "attachmentId": "field:id",
                   "targetModule": "step:v.target",
@@ -853,15 +812,9 @@
             },
             {
               "id": "head",
-              "record": "/d/table-extraction-analysis?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
+              "record": "/d/table-extraction-analysis",
               "inputId": "table-extraction-head",
-              "bindings": {
-                "record": {
-                  "source": "/d/table-extraction-analysis?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
-                  "idField": "id",
-                  "id": "{{params.attachmentId}}"
-                }
-              },
+              "bindings": { "record": { "source": "/d/table-extraction-analysis", "idField": "id", "id": "{{params.attachmentId}}" } },
               "fields": [
                 "file",
                 { "key": "error", "label": { "en": "Error", "fa": "خطا" }, "wide": true },
@@ -878,11 +831,12 @@
                 "vendor",
                 { "key": "areaUnit", "label": { "en": "Area / Unit", "fa": "ناحیه / واحد" } },
                 "system"
-              ]
+              ],
+              "filtered": true
             },
             {
               "id": "stage",
-              "grid": "/d/table-extraction-analysis?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
+              "grid": "/d/table-extraction-analysis",
               "inputId": "table-extraction-stage",
               "settings": { "pageSize": 1, "height": 90 },
               "columns": [
@@ -899,18 +853,20 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "filtered": true
             },
             { "id": "h-warnings", "blocks": [{ "level": 6, "text": { "en": "Warnings reported by the model", "fa": "هشدارهای گزارش‌شده توسط مدل" } }] },
             {
               "id": "warnings",
-              "table": "/d/table-extraction-warnings?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
-              "columns": [{ "key": "warning", "width": 600, "header": { "en": "Warning", "fa": "هشدار" } }]
+              "table": "/d/table-extraction-warnings",
+              "columns": [{ "key": "warning", "width": 600, "header": { "en": "Warning", "fa": "هشدار" } }],
+              "filtered": true
             },
             { "id": "h-rows", "blocks": [{ "level": 6, "text": { "en": "Rows", "fa": "ردیف‌ها" } }] },
             {
               "id": "rows",
-              "table": "/d/table-extraction-rows?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
+              "table": "/d/table-extraction-rows",
               "columns": [
                 "tag",
                 { "key": "description", "width": 240, "header": { "en": "Description", "fa": "شرح" } },
@@ -924,7 +880,8 @@
                 { "key": "spare", "width": 80, "header": { "en": "Spare", "fa": "قطعه‌ی یدکی" } },
                 { "field": "remarks", "width": 200 },
                 { "key": "rawExtra", "width": 240, "header": { "en": "Raw Extra", "fa": "داده‌ی خام اضافی" } }
-              ]
+              ],
+              "filtered": true
             }
           ]
         },
@@ -941,8 +898,8 @@
                 {
                   "compute": {
                     "shown": "text(round(coalesce(row.confidence, 0) * 100, 0)) + ' %'",
-                    "ocr": "row.usedOcr ? 'Yes' : 'No'",
-                    "place": "row.described ? (isEmpty(row.area) ? 'N/A' : row.area) + ' / ' + (isEmpty(row.unit) ? 'N/A' : row.unit) : ''",
+                    "ocr": "if(row.usedOcr, 'Yes', 'No')",
+                    "place": "if(row.described, if(isEmpty(row.area), 'N/A', row.area) + ' / ' + if(isEmpty(row.unit), 'N/A', row.unit), '')",
                     "canStage": "row.success and row.rowsCount > 0"
                   }
                 },
@@ -982,18 +939,18 @@
               "stages": [
                 {
                   "compute": {
-                    "tag": "(isEmpty(row.tagNumber) ? '-' : row.tagNumber)",
-                    "about": "isEmpty(row.description) ? (isEmpty(row.service) ? '-' : row.service) : row.description",
-                    "signal": "trim((isEmpty(row.signalType) ? '-' : row.signalType) + (isEmpty(row.signalClass) ? '' : ' (' + row.signalClass + ')'))",
-                    "box": "(isEmpty(row.junctionBox) ? '-' : row.junctionBox) + ' / ' + (isEmpty(row.terminal) ? '-' : row.terminal)",
-                    "cable": "(isEmpty(row.cableNo) ? '-' : row.cableNo)",
-                    "cabinet": "(isEmpty(row.marshallingCabinet) ? '-' : row.marshallingCabinet) + ' / ' + (isEmpty(row.marshallingTerminal) ? '-' : row.marshallingTerminal)",
-                    "card": "(isEmpty(row.ioCard) ? '-' : row.ioCard) + ' / ' + (isEmpty(row.ioChannel) ? '-' : row.ioChannel)",
-                    "loop": "(isEmpty(row.loopNo) ? '-' : row.loopNo)",
-                    "sys": "(isEmpty(row.system) ? '-' : row.system)",
-                    "spare": "row.spareOrHotSpare == true ? 'Yes' : '-'",
-                    "note": "(isEmpty(row.remarks) ? '-' : row.remarks)",
-                    "extra": "(isEmpty(row.rawExtraText) ? '-' : row.rawExtraText)"
+                    "tag": "if(isEmpty(row.tagNumber), '-', row.tagNumber)",
+                    "about": "if(isEmpty(row.description), if(isEmpty(row.service), '-', row.service), row.description)",
+                    "signal": "trim(if(isEmpty(row.signalType), '-', row.signalType) + if(isEmpty(row.signalClass), '', ' (' + row.signalClass + ')'))",
+                    "box": "if(isEmpty(row.junctionBox), '-', row.junctionBox) + ' / ' + if(isEmpty(row.terminal), '-', row.terminal)",
+                    "cable": "if(isEmpty(row.cableNo), '-', row.cableNo)",
+                    "cabinet": "if(isEmpty(row.marshallingCabinet), '-', row.marshallingCabinet) + ' / ' + if(isEmpty(row.marshallingTerminal), '-', row.marshallingTerminal)",
+                    "card": "if(isEmpty(row.ioCard), '-', row.ioCard) + ' / ' + if(isEmpty(row.ioChannel), '-', row.ioChannel)",
+                    "loop": "if(isEmpty(row.loopNo), '-', row.loopNo)",
+                    "sys": "if(isEmpty(row.system), '-', row.system)",
+                    "spare": "if(row.spareOrHotSpare == true, 'Yes', '-')",
+                    "note": "if(isEmpty(row.remarks), '-', row.remarks)",
+                    "extra": "if(isEmpty(row.rawExtraText), '-', row.rawExtraText)"
                   }
                 },
                 { "texts": { "spareText": { "of": "spare", "texts": { "Yes": { "fa": "بله", "en": "Yes" } } } } },
@@ -1044,7 +1001,7 @@
               "stages": [
                 { "compute": { "key": "upper(alphanumeric(coalesce(row['tagNumber'], '')))" } },
                 { "join": { "source": "table-extraction-equipment-keys", "match": { "key": "key" }, "columns": { "equipment": "id", "instruments": "instruments" } } },
-                { "compute": { "status": "isEmpty(row.equipment) ? 'Unmatched' : (row.instruments > 0 ? 'MatchedHasInstrument' : 'MatchedNoInstrument')" } }
+                { "compute": { "status": "if(isEmpty(row.equipment), 'Unmatched', if(row.instruments > 0, 'MatchedHasInstrument', 'MatchedNoInstrument'))" } }
               ]
             }
           },
@@ -1190,15 +1147,15 @@
               "head": {
                 "let": {
                   "base": "settings['ai.settings']['confidence-base']",
-                  "rowsFound": "row.rowsCount > 0 ? settings['ai.settings']['confidence-rows'] : 0",
-                  "readAsText": "row.usedOcr ? 0 : settings['ai.settings']['confidence-text']",
-                  "noWarnings": "row.warningCount == 0 ? settings['ai.settings']['confidence-no-warnings'] : 0"
+                  "rowsFound": "if(row.rowsCount > 0, settings['ai.settings']['confidence-rows'], 0)",
+                  "readAsText": "if(row.usedOcr, 0, settings['ai.settings']['confidence-text'])",
+                  "noWarnings": "if(row.warningCount == 0, settings['ai.settings']['confidence-no-warnings'], 0)"
                 },
                 "summary": {
                   "en": "(isEmpty(row.title) ? '' : row.title + ' - ') + text(row.rowsCount) + ' rows read from ' + text(row.understood) + ' of ' + text(row.pieces) + (row.read == 'table' ? ' pages, without AI' : ' parts')",
                   "fa": "(isEmpty(row.title) ? '' : row.title + ' - ') + text(row.rowsCount) + ' ردیف از ' + text(row.understood) + ' تا از ' + text(row.pieces) + (row.read == 'table' ? ' صفحه، بدون هوش مصنوعی' : ' بخش سند')"
                 },
-                "confidence": "row.read == 'table' ? 1 : round(let.base + let.rowsFound + let.readAsText + let.noWarnings, 1)"
+                "confidence": "if(row.read == 'table', 1, round(let.base + let.rowsFound + let.readAsText + let.noWarnings, 1))"
               },
               "part": "head"
             }
@@ -1294,10 +1251,7 @@
       },
       "ai-extraction-review": {
         "title": { "en": "Review AI extracted data", "fa": "بازبینی داده‌های استخراج‌شده" },
-        "description": {
-          "en": "Approve or reject the tags and specifications AI extracted from one file (page definition)",
-          "fa": "تأیید یا رد تگ‌ها و مشخصات استخراج‌شده از یک فایل (تعریف صفحه)"
-        },
+        "description": { "en": "Approve or reject the tags and specifications AI extracted from one file", "fa": "تأیید یا رد تگ‌ها و مشخصات استخراج‌شده از یک فایل" },
         "permission": "AIExtraction.View",
         "parts": {
           "content": [
@@ -1333,11 +1287,11 @@
             "title": { "en": "AI extraction review header", "fa": "سرتیتر بازبینی استخراج هوش مصنوعی" },
             "permission": "AIExtraction.View",
             "parameters": {
-              "fields": ["id", "file-name", "document", "ai-summary", "ai-confidence"],
+              "fields": ["id", "fileName", "documentId", "ai-summary", "ai-confidence"],
               "permission": "AIExtraction.View",
               "where": { "id": "param:id" },
-              "computed": [{ "name": "confidence", "expression": "isEmpty(row['ai-confidence']) ? '-' : text(round(row['ai-confidence'] * 100, 0)) + ' %'" }],
-              "as": { "fileName": "file-name", "summary": "ai-summary", "documentId": "document" }
+              "computed": [{ "name": "confidence", "expression": "if(isEmpty(row['ai-confidence']), '-', text(round(row['ai-confidence'] * 100, 0)) + ' %')" }],
+              "as": { "summary": "ai-summary" }
             }
           }
         }
@@ -1345,8 +1299,8 @@
       "intake-review": {
         "title": { "en": "Review an intake file", "fa": "بررسی فایل دریافتی" },
         "description": {
-          "en": "What the AI suggests for one file; confirm or correct it and route it, or reject it (page definition)",
-          "fa": "پیشنهاد هوش مصنوعی برای یک فایل؛ تأیید یا اصلاح و مسیریابی، یا رد (تعریف صفحه)"
+          "en": "What the AI suggests for one file; confirm or correct it and route it, or reject it",
+          "fa": "پیشنهاد هوش مصنوعی برای یک فایل؛ تأیید یا اصلاح و مسیریابی، یا رد"
         },
         "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
         "parts": {
@@ -1403,25 +1357,27 @@
                   "source": "intake-classification",
                   "args": { "id": "row:id" },
                   "match": { "id": "file" },
-                  "columns": {
-                    "category": "category",
-                    "documentType": "document-type",
-                    "discipline": "discipline-code",
-                    "projectHint": "project-hint",
-                    "area": "area",
-                    "unit": "unit",
-                    "system": "system",
-                    "subsystem": "subsystem",
-                    "revision": "revision-no",
-                    "issuePurpose": "issue-purpose",
-                    "vendor": "vendor-name",
-                    "mrNumber": "mr-number",
-                    "equipmentTag": "equipment-tag",
-                    "score": "confidence",
-                    "level": "confidence-level",
-                    "suggestedModule": "target-module",
-                    "review": "review-status"
-                  }
+                  "columns": [
+                    "category",
+                    "area",
+                    "unit",
+                    "system",
+                    "subsystem",
+                    {
+                      "documentType": "document-type",
+                      "discipline": "discipline-code",
+                      "projectHint": "project-hint",
+                      "revision": "revision-no",
+                      "issuePurpose": "issue-purpose",
+                      "vendor": "vendor-name",
+                      "mrNumber": "mr-number",
+                      "equipmentTag": "equipment-tag",
+                      "score": "confidence",
+                      "level": "confidence-level",
+                      "suggestedModule": "target-module",
+                      "review": "review-status"
+                    }
+                  ]
                 }
               },
               {

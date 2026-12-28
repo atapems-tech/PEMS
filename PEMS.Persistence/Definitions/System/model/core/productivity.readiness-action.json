@@ -12,7 +12,6 @@
       "titleField": "action",
       "legacy": {
         "recordType": "productivity-readiness-action",
-        "columns": { "readinessId": "readiness", "dueDate": "due-date" },
         "choices": [
           { "column": "component", "field": "component-choice", "recordType": "productivity-option", "value": "code" },
           { "column": "stepStatus", "field": "step-status", "recordType": "productivity-option", "value": "code" }

@@ -4,12 +4,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the grid provider <c>record-sets</c>: the rows of one row set (<see cref="RecordSets"/>) as a data source.
-/// { "kind": "grid", "provider": "record-sets", "permission": "...", "parameters": { "recordType": "shop.order", "sets": { ... }, "rows": "lines", "columns": [
-/// "id", "total" ] } }. recordType is the model whose read right opens the source; only the listed columns leave the server. A filter or query value of the
-/// request is posted.&lt;name&gt; (and param:&lt;name&gt; in a where); a grid filter on a listed column narrows the rows, unless a set reads that name itself.
-/// </summary>
+/// <summary>The grid provider <c>record-sets</c>: the rows of one row set (<see cref="RecordSets"/>) as a data source.</summary>
 public sealed class RecordSetsProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public const string ProviderKey = "record-sets";

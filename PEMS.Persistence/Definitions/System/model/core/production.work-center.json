@@ -29,12 +29,6 @@
       { "slug": "description", "title": { "en": "Description & capacity notes", "fa": "توضیحات و مشخصات ظرفیت" }, "multiline": true }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A work center with this code already exists.", "fa": "مرکز کاری با این کد از قبل وجود دارد." } }] },
-    "access": {
-      "everyone": ["read", "create"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
-      "gates": { "create": { "permission": "Production.Create" } }
-    },
     "list": {
       "production-work-centers": {
         "title": { "en": "Production Work Centers", "fa": "مراکز کار تولید (Work Centers)" },
@@ -63,28 +57,21 @@
                 { "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
               ]
             },
-            { "id": "work-centers", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "embedded", "density": "compact" } }
+            { "id": "work-centers", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "embedded" } }
           ]
         },
         "rows": {
           "key": "production-work-centers-list",
           "title": { "en": "Production work centers", "fa": "مراکز کار تولید" },
           "description": { "en": "List of production work centers (lines / process units)", "fa": "فهرست مراکز کار تولید (خطوط تولید / واحدهای فرآیندی)" },
-          "fields": ["code", "name", "functional-location", "equipment", "description", "is-active", "created-at"],
-          "as": {
-            "equipment": "equipmentText",
-            "functionalLocationId": "functional-location",
-            "equipmentId": "equipment",
-            "isActive": "is-active",
-            "createdDate": "created-at",
-            "productionWorkCenterId": "id"
-          },
+          "fields": ["code", "name", "functionalLocationId", "equipmentId", "description", "isActive", "created-at"],
           "search": ["code", "name", "description"],
           "sort": ["code"],
           "lookups": [
             { "name": "functionalLocation", "field": "functional-location", "label": "{code} - {name}", "byGrant": true },
             { "name": "equipmentText", "field": "equipment", "label": "{tag-number} - {name}", "byGrant": true }
-          ]
+          ],
+          "as": { "equipment": "equipmentText", "createdDate": "created-at", "productionWorkCenterId": "id" }
         }
       }
     },
@@ -103,7 +90,7 @@
           "redirect": "/p/production-work-centers",
           "handler": "record.create",
           "gate": "create",
-          "map": { "code": "code", "name": "name", "functionalLocationId": "functional-location", "equipmentId": "equipment", "description": "description" },
+          "map": ["code", "name", "functionalLocationId", "equipmentId", "description"],
           "required": ["code", "name", "functional-location"]
         },
         "reads": {

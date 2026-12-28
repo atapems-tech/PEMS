@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "ارزیابی ماهانه‌ی نیروی خدماتی", "en": "Service-staff monthly evaluation" },
-  "description": { "en": "Service-staff monthly evaluation.", "fa": "ارزیابی ماهانه‌ی نیروی خدماتی." },
   "payload": {
     "model": {
       "module": "services",
@@ -13,7 +12,6 @@
       "workflow": "approval",
       "legacy": {
         "recordType": "services-staff-evaluation",
-        "columns": { "staffName": "staff-name" },
         "choices": [{ "column": "positionId", "field": "position", "recordType": "services-staff-position", "value": "code" }],
         "views": [{ "key": "services-staff-evaluation" }]
       }
@@ -65,11 +63,7 @@
               {
                 "as": "row",
                 "handler": "record.create",
-                "parameters": {
-                  "map": { "period": "period", "staff-name": "staff-name", "position": "position", "note": "note" },
-                  "required": ["period", "staff-name", "position"],
-                  "defaults": { "evaluator": "$user" }
-                }
+                "parameters": { "map": ["period", "staff-name", "position", "note"], "required": ["period", "staff-name", "position"], "defaults": { "evaluator": "$user" } }
               },
               {
                 "handler": "record.createFrom",

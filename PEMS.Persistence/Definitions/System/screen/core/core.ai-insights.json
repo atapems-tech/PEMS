@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Engineering Copilot", "fa": "همیار مهندسی" },
-  "description": { "en": "Recurring NCR patterns and the root cause of document delays (page definition)", "fa": "الگوهای تکراری NCR و تحلیل ریشه‌ای تاخیر مدارک (تعریف صفحه)" },
+  "description": { "en": "Recurring NCR patterns and the root cause of document delays", "fa": "الگوهای تکراری NCR و تحلیل ریشه‌ای تاخیر مدارک" },
   "payload": {
     "screen": { "module": "core", "slug": "ai-insights" },
     "shared": {
@@ -132,7 +132,7 @@
           {
             "as": "n",
             "handler": "values.compute",
-            "compute": { "told": "values.answered == 'true' ? values.text : ''" },
+            "compute": { "told": "if(values.answered == 'true', values.text, '')" },
             "values": { "answered": "step:ai.answered", "text": "step:ai.text" }
           }
         ],
@@ -159,7 +159,7 @@
         "maxRows": 50000,
         "stages": [
           { "where": "row.kind == 'vendor'" },
-          { "compute": { "vendorName": "isEmpty(row.vendorName) ? 'none' : row.vendorName" } },
+          { "compute": { "vendorName": "if(isEmpty(row.vendorName), 'none', row.vendorName)" } },
           { "texts": { "vendorName": { "of": "vendorName", "texts": { "none": { "en": "Unknown", "fa": "نامشخص" } } } } },
           { "use": "longest-delays-by-group", "with": { "column": "vendorName" } }
         ]
@@ -178,7 +178,7 @@
           { "where": "row.ncrCount >= settings['ai.settings']['ncr-pattern-from']" },
           { "join": { "source": "ai-insights-ncr-disciplines", "match": { "equipment": "equipment" }, "columns": { "dominantQcDiscipline": "qc" } } },
           { "join": { "source": "ai-insights-open-mocs", "match": { "equipment": "related-equipment" }, "columns": { "moc": "id" } } },
-          { "compute": { "hasOpenMoc": "not isEmpty(row.moc)", "advice": "isEmpty(row.moc) ? 'propose' : 'open'" } },
+          { "compute": { "hasOpenMoc": "not isEmpty(row.moc)", "advice": "if(isEmpty(row.moc), 'propose', 'open')" } },
           {
             "texts": {
               "suggestion": {
@@ -220,10 +220,7 @@
           {
             "when": "not isEmpty(figures.from)",
             "columns": {
-              "text": {
-                "en": "Equipment that received at least {from} NCRs in the last 180 days.",
-                "fa": "تجهیزاتی که در ۱۸۰ روز اخیر حداقل {from} بار NCR گرفته‌اند."
-              }
+              "text": { "en": "Equipment that received at least {from} NCRs in the last 180 days.", "fa": "تجهیزاتی که در ۱۸۰ روز اخیر حداقل {from} بار NCR گرفته‌اند." }
             }
           }
         ]
@@ -281,24 +278,12 @@
         "maxRows": 50000,
         "stages": [
           { "compute": { "kind": "'document'" } },
-          {
-            "union": {
-              "source": "ai-insights-planned-vendor-documents",
-              "columns": {
-                "id": "id",
-                "status": "status",
-                "planned-date": "planned-date",
-                "actual-date": "actual-date",
-                "disciplineName": "disciplineName",
-                "vendorName": "vendorName"
-              }
-            }
-          },
+          { "union": { "source": "ai-insights-planned-vendor-documents", "columns": ["id", "status", "planned-date", "actual-date", "disciplineName", "vendorName"] } },
           {
             "compute": {
               "kind": "coalesce(row.kind, 'vendor')",
-              "days": "diffDays(isEmpty(row['actual-date']) ? now() : row['actual-date'], row['planned-date'])",
-              "disciplineName": "isEmpty(row.disciplineName) ? 'none' : row.disciplineName"
+              "days": "diffDays(if(isEmpty(row['actual-date']), now(), row['actual-date']), row['planned-date'])",
+              "disciplineName": "if(isEmpty(row.disciplineName), 'none', row.disciplineName)"
             }
           },
           { "texts": { "disciplineName": { "of": "disciplineName", "texts": { "none": { "en": "Unknown", "fa": "نامشخص" } } } } },

@@ -7,7 +7,7 @@ namespace PEMS.Persistence.Definitions;
 /// them: any one is enough); none named means no extra right is needed.</summary>
 public sealed class PermissionDefinitionAccess(IPermissionService permissions, IDefinitionGrantStore? grants = null) : IDefinitionAccess
 {
-    /// <summary>SCRUM-591: the permission's answer, then the grants of the definition for the user's roles (a deny wins, an allow adds).</summary>
+    /// <summary>The permission's answer, then the grants of the definition for the user's roles (a deny wins, an allow adds).</summary>
     public Task<bool> CanOpenAsync(string kind, string key, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
         => CanOpenAsync(kind, [key], permission, roles, ct);
 
@@ -16,7 +16,6 @@ public sealed class PermissionDefinitionAccess(IPermissionService permissions, I
         CancellationToken ct = default)
     {
         var byPermission = await CanOpenAsync(permission, roles, ct);
-        // SCRUM-1387
         if (RoleRights.For(roles) is { } read) return DefinitionGrantRules.Decide(byPermission, roles, keys.SelectMany(key => read.GrantsOf(kind, key)));
         if (grants is null) return byPermission;
         var given = new List<DefinitionGrantRecord>();
@@ -34,7 +33,7 @@ public sealed class PermissionDefinitionAccess(IPermissionService permissions, I
     public async Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(permission)) return true;
-        // SCRUM-1069: "A.View|A.Review" opens for a user who holds any of the rights, as a menu rule does; a malformed part opens nothing
+        // "A.View|A.Review" opens for a user who holds any of the rights, as a menu rule does; a malformed part opens nothing
         if (permission.Contains('|'))
         {
             foreach (var one in permission.Split('|', StringSplitOptions.TrimEntries))

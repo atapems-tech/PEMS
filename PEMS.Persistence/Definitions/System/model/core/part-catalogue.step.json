@@ -44,7 +44,7 @@
         ]
       },
       { "slug": "condition-key", "title": { "fa": "شرط", "en": "Condition" }, "maxLength": 40 },
-      { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
+      { "slug": "needs-confirmation", "type": "bool", "title": { "en": "Needs confirmation", "fa": "نیازمند تأیید" }, "default": false }
     ],
     "access": { "everyone": ["read", "edit"], "derived": "none" },
     "list": {
@@ -61,7 +61,7 @@
           { "key": "approverSource", "header": { "en": "Source", "fa": "منبع" }, "width": 140 },
           "conditionKey",
           { "key": "isActive", "width": 90 },
-          { "key": "needsConfirmation", "header": { "en": "Needs confirmation", "fa": "نیازمند تأیید" }, "width": 140 }
+          { "key": "needsConfirmation", "width": 140 }
         ],
         "width": 160,
         "buttons": [
@@ -72,19 +72,9 @@
         "args": { "id": "steps", "idField": "workflowStepId" },
         "rows": {
           "permission": "PartCatalogue.Admin",
-          "fields": ["step-order", "step-key", "name-en", "name-fa", "kind", "approver-source", "condition-key", "is-active", "needs-confirmation"],
+          "fields": ["stepOrder", "stepKey", "nameEn", "nameFa", "kind", "approverSource", "conditionKey", "isActive", "needsConfirmation"],
           "sort": ["step-order"],
-          "as": {
-            "workflowStepId": "id",
-            "stepOrder": "step-order",
-            "stepKey": "step-key",
-            "nameEn": "name-en",
-            "nameFa": "name-fa",
-            "approverSource": "approver-source",
-            "conditionKey": "condition-key",
-            "isActive": "is-active",
-            "needsConfirmation": "needs-confirmation"
-          }
+          "as": { "workflowStepId": "id" }
         }
       }
     },
@@ -118,12 +108,7 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Step id", "fa": "شناسه‌ی گام" }, "required": true, "hidden": true },
-          { "field": "step-order", "name": "order" },
-          { "name": "isActive", "kind": "checkbox" },
-          { "field": "condition-key", "maxLength": 100 }
-        ]
+        "fields": ["id", { "field": "step-order", "name": "order" }, { "name": "isActive", "kind": "checkbox" }, { "field": "condition-key", "maxLength": 100 }]
       }
     }
   }

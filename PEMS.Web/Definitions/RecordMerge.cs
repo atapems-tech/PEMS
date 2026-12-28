@@ -8,28 +8,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the action handler <c>record.merge</c>: brings the rows of a model in line with a row set (<see cref="RecordSets"/>), in one transaction under one
-/// application lock. <code>
-/// { "recordType": "shop.reorder",                       the model that is written
-///   "sets": { ... }, "rows": "result",                  the row sets, and the one whose rows are merged (read inside the lock)
-///   "lock": "'reorder'",                                the name of the lock, an expression over posted and user
-///   "refuse": [ { "when": "sets.result.size == 0", "message": {...} } ],
-///   "match": { "item": "itemId" }, a field of the model to a column of the rows: the stored row a row belongs to (left out: every row is a new one)
-///   "current": { "state": { "in": [ "open" ] } },       which stored rows take part
-///   "cases": [ { "when": "isEmpty(current)", "write": "create", "count": "created", "note": "...", "set": { "quantity": "row.quantity" }, "step": "close",
-///                "children": [ { "model": "shop.reorder-line", "link": "reorder", "from": "parts", "match": { "itemId": "row.itemId" }, "values": {
-///                "quantity": "child.quantity" } } ] } ],
-///   "missing": [ ... ],                                 the cases for a stored row that no row of the set names (row is empty)
-///   "log": { "model": "shop.run", "key": { "request-key": "posted.requestKey" }, "start": {...}, "done": {...}, "failed": {...}, "replayed": "log.status ==
-///   'Completed'", "refused": {...} },
-///   "returns": { "left": "sets.open.size" } }
-/// </code>
-/// The first case that holds is taken; a row no case takes is left. <c>write</c> is create, update or none; <c>step</c> takes a transition of the model's flow
-/// as the system after the write. A child row is written per matching row of <c>from</c> (one row without it). The log row is committed before the merge, so a
-/// failed run leaves its trace; a second call with its key answers with the first. Expressions read row, current, posted, user, sets, counts, notes, run, and
-/// in a child saved and child. Every write goes through the model's own write steps.
-/// </summary>
+/// <summary>The action handler <c>record.merge</c>: brings the rows of a model in line with a row set (<see cref="RecordSets"/>), in one transaction under one
+/// application lock. The log row is committed before the merge, so a failed run leaves its trace; a second call with its key answers with the first.</summary>
 public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.merge";
@@ -136,7 +116,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (invocation.Parameters is not { } spec || await registry.GetAsync(Str(spec["recordType"]), ct) is not { IsModel: true } type)
+        if (invocation.Parameters is not { } spec || await registry.GetAsync(Str(spec["recordType"]), ct) is not { } type)
             return ActionOutcome.NotSetUp;
         if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return ActionOutcome.NotPermitted;
         var db = services.GetRequiredService<PEMSDbContext>();
@@ -147,7 +127,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
         var run = new Run(services, db, type, spec, invocation, head, permissions, ct);
 
         if (spec["log"] is not JsonObject log) return await run.MergeAsync(null);
-        if (await registry.GetAsync(Str(log["model"]), ct) is not { IsModel: true } logType) return ActionOutcome.NotSetUp;
+        if (await registry.GetAsync(Str(log["model"]), ct) is not { } logType) return ActionOutcome.NotSetUp;
         return await run.LoggedAsync(log, logType, Attempts);
     }
 
@@ -163,8 +143,6 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
         private object? Evaluate(JsonNode? expression, IReadOnlyCollection<string> allowed, ExpressionContext context)
             => RecordSets.Value(ExpressionCompiler.Compile(Str(expression)!, allowed.ToList()).Evaluate(context));
 
-        /// <summary>The fields of <paramref name="target"/> worked out from <paramref name="values"/>; the refusal when one is unknown or does not
-        /// fit.</summary>
         private ActionOutcome? Fill(JsonNode? values, RecordType target, IReadOnlyDictionary<string, object?> roots, Dictionary<string, object?> into,
             bool cut = true)
         {
@@ -296,7 +274,6 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
             return ActionOutcome.Done(null, null, returned);
         }, ct);
 
-        /// <summary>The stored rows that take part, by the values of their match fields, oldest first.</summary>
         private async Task<Dictionary<string, Dictionary<string, object?>>> StoredAsync()
         {
             var result = new Dictionary<string, Dictionary<string, object?>>(StringComparer.Ordinal);
@@ -365,7 +342,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
 
         private async Task<ActionOutcome?> ChildAsync(JsonObject child, Dictionary<string, object?> roots, Dictionary<string, object?>? saved, RecordSets sets)
         {
-            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(child["model"]), ct) is not { IsModel: true } target
+            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(child["model"]), ct) is not { } target
                 || saved?.GetValueOrDefault("id") is not { } parent)
                 return ActionOutcome.NotSetUp;
             IEnumerable<Dictionary<string, object?>?> rows = [null];

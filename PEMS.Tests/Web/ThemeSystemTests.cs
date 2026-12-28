@@ -8,7 +8,7 @@ namespace PEMS.Tests.Web;
 /// طبق «PEMS Global Three-Theme Design System»: محصول اکنون دقیقاً سه تم قابل‌انتخاب دارد -
 /// Light/Dark/Persian Turquoise. این تست‌ها تضمین می‌کنند: (۱) ThemeController دقیقاً همین سه
 /// مقدار را می‌پذیرد و هر مقدار نامعتبر/قدیمی (ocean/warm/midnight یا هر رشته‌ی دیگر) بی‌صدا
-/// به Light برمی‌گردد - نه خطا می‌دهد و نه چیزی می‌شکند؛ (۲) توکن‌های تم در site.css برای هر سه
+/// به Light برمی‌گردد - نه خطا می‌دهد و نه چیزی می‌شکند؛ (۲) توکن‌های تم در tokens.css برای هر سه
 /// تم تعریف شده‌اند؛ (۳) کلید محلی‌سازی تم تازه در هر دو زبان وجود دارد.
 /// </summary>
 public class ThemeSystemTests
@@ -37,33 +37,27 @@ public class ThemeSystemTests
         Assert.Equal(expected, ThemeController.Normalize(input));
     }
 
-    // Light/Dark token blocks moved from site.css to PEMS.UI/wwwroot/tokens.css (SCRUM-29)
     private static string Tokens() => SourceTree.Text(Path.Combine(Root(), "PEMS.UI", "wwwroot", "tokens.css"));
 
-    [Theory]
-    [InlineData("pems-workspace.css")]
-    [InlineData("pems-themes.css")]
-    [InlineData("site.css")]
-    [InlineData("admin.css")]
-    [InlineData("auth.css")]
-    [InlineData("pems-glass.css")]
-    public void TheShared_stylesheets_hold_no_literal_hex_colours_in_a_rule_only_named_ones(string file)
+    [Fact]
+    public void The_sheets_hold_no_literal_hex_colours_in_a_rule_only_named_ones()
     {
-        // SCRUM-476, SCRUM-1473: a rule names its colours by their use; the value stands only where the name is declared. Comments and url(...) are not colours
-        var css = System.Text.RegularExpressions.Regex.Replace(StyleSheets.Text(file), @"/\*.*?\*/|url\([^)]*\)|--(?:pems|auth)-[\w-]+:\s*#[0-9a-fA-F]+;", "", System.Text.RegularExpressions.RegexOptions.Singleline);
-        var hits = System.Text.RegularExpressions.Regex.Matches(css, @"(?<![\w&%#-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])[^{;}]*[;}]").Select(m => m.Value.Trim()).ToList();
-        Assert.True(hits.Count == 0, file + " has literal hex colours: " + string.Join(" | ", hits.Take(5)));
-        Assert.DoesNotContain("--pems-color-", css);
+        // a rule names its colours by their use; the value stands only where the name is declared. url(...) is not a colour
+        const string Named = @"url\([^)]*\)|--[\w-]+:[^;]+;";
+        foreach (var sheets in new[] { StyleSheets.Main, StyleSheets.SignIn })
+        {
+            var css = System.Text.RegularExpressions.Regex.Replace(sheets, Named, "");
+            Assert.Empty(System.Text.RegularExpressions.Regex.Matches(css, @"(?<![\w&%#-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])[^{;}]*[;}]").Select(m => m.Value.Trim()));
+            Assert.DoesNotContain("--pems-color-", css);
+        }
     }
 
     [Fact]
-    public void The_views_hold_no_inline_style_and_link_the_generated_classes()
+    public void The_views_hold_no_inline_style()
     {
-        // SCRUM-347 (strict Content-Security-Policy): a style goes in a component or a stylesheet; the static ones became generated classes (pems-inline-styles.css).
+        // SCRUM-347 (strict Content-Security-Policy): a style goes in a component or a stylesheet.
         var root = Path.Combine(Root(), "PEMS.Web");
         Assert.Empty(SourceTree.Files(Path.Combine(root, "Views"), "*.cshtml").Where(f => System.Text.RegularExpressions.Regex.IsMatch(SourceTree.Text(f), "\\sstyle=\"")));
-        foreach (var layout in new[] { "_Layout.cshtml", "_AuthLayout.cshtml" })
-            Assert.Contains("~/css/pems-inline-styles.css", SourceTree.Text(Path.Combine(root, "Views", "Shared", layout)));
     }
 
     [Fact]
@@ -79,9 +73,9 @@ public class ThemeSystemTests
     }
 
     [Fact]
-    public void SiteCss_DefinesTokensForAllThreeThemes()
+    public void Tokens_DefinesTokensForAllThreeThemes()
     {
-        var css = Tokens() + StyleSheets.Text("site.css");
+        var css = Tokens();
 
         Assert.Contains(":root {", css);
         Assert.Contains("[data-theme=\"dark\"]", css);
@@ -93,9 +87,9 @@ public class ThemeSystemTests
     }
 
     [Fact]
-    public void SiteCss_ChartTokens_ExistForRootAndTurquoise()
+    public void Tokens_ChartTokens_ExistForRootAndTurquoise()
     {
-        var css = Tokens() + StyleSheets.Text("site.css");
+        var css = Tokens();
         Assert.Contains("--pems-chart-primary:", css);
         Assert.Contains("--pems-chart-positive:", css);
         Assert.Contains("--pems-chart-negative:", css);

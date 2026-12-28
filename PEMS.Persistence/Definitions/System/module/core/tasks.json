@@ -20,24 +20,6 @@
           "activeEmployee": true
         }
       },
-      "access-of-the-people-of-a-space": {
-        "everyone": ["read"],
-        "derived": "read",
-        "rowAccess": {
-          "default": "none",
-          "rules": [
-            { "roles": ["SystemAdmin"] },
-            {
-              "permission": "Task.View",
-              "where": {
-                "work-space.is-active": true,
-                "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true }
-              }
-            },
-            { "permission": "Task.View", "where": { "work-space.is-active": true, "work-space.owner-department": "$userDepartment", "activeEmployee": true } }
-          ]
-        }
-      },
       "several-tasks-changed": {
         "title": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
         "success": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
@@ -56,7 +38,15 @@
             "values": { "ids": "field:ids", "bulkAction": "literal:{change}", "value": "field:value" }
           }
         ]
-      }
+      },
+      "priorities": [
+        { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
+        { "slug": "normal", "value": "Normal", "title": { "fa": "عادی", "en": "Normal" } },
+        { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
+        { "slug": "urgent", "value": "Urgent", "title": { "fa": "فوری", "en": "Urgent" } }
+      ],
+      "person": { "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
+      "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
     },
     "contents": {
       "models": [
@@ -75,6 +65,28 @@
       ],
       "flows": ["tasks.item", "tasks.sprint"],
       "screens": []
+    },
+    "access": {
+      "meetings": { "models": ["tasks.attendee", "tasks.meeting"], "everyone": ["read", "create", "edit"], "derived": "none" },
+      "people-of-a-space": {
+        "models": ["tasks.member", "tasks.transition"],
+        "everyone": ["read"],
+        "derived": "read",
+        "rowAccess": {
+          "default": "none",
+          "rules": [
+            { "roles": ["SystemAdmin"] },
+            {
+              "permission": "Task.View",
+              "where": {
+                "work-space.is-active": true,
+                "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true }
+              }
+            },
+            { "permission": "Task.View", "where": { "work-space.is-active": true, "work-space.owner-department": "$userDepartment", "activeEmployee": true } }
+          ]
+        }
+      }
     },
     "menu": { "title": { "en": "Tasks", "fa": "کارها" }, "icon": "bi-check2-square", "order": 610, "hidden": true },
     "permissions": {

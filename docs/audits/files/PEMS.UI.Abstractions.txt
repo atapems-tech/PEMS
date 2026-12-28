@@ -1,14 +1,15 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
-PEMS.UI.Abstractions/BkChartSpec.cs | clean | 25c0b5c0c6 |  | 
-PEMS.UI.Abstractions/ColumnDescriptor.cs | clean | 34fa14e2c1 |  | 
-PEMS.UI.Abstractions/ComponentSettings.cs | clean | c1c5c7612f |  | 
-PEMS.UI.Abstractions/DefaultTexts.cs | clean | fa8c828044 |  | 
-PEMS.UI.Abstractions/FieldDescriptor.cs | clean | 1299a8cc57 |  | 
-PEMS.UI.Abstractions/FieldMask.cs | clean | ed3067efa8 |  | 
-PEMS.UI.Abstractions/FormDefinition.cs | clean | d4e61fbd7f |  | 
-PEMS.UI.Abstractions/IPemsLocale.cs | clean | 07d442c074 |  | 
+PEMS.UI.Abstractions/BkChartSpec.cs | clean | a2da7e90e0 |  | 
+PEMS.UI.Abstractions/ColumnDescriptor.cs | clean | fa6f0dc685 |  | 
+PEMS.UI.Abstractions/ComponentSettings.cs | clean | 5cc534516c |  | 
+PEMS.UI.Abstractions/DefaultTexts.cs | clean | 8c15d27a33 |  | 
+PEMS.UI.Abstractions/FieldDescriptor.cs | clean | c147c1cd7b |  | 
+PEMS.UI.Abstractions/FieldMask.cs | clean | d77e8806c8 |  | 
+PEMS.UI.Abstractions/FormDefinition.cs | clean | 03240f9f8f |  | 
+PEMS.UI.Abstractions/IPemsLocale.cs | clean | ea5c0de160 |  | 
 PEMS.UI.Abstractions/PemsJson.cs | clean | 5ce5190ed9 |  | 
-PEMS.UI.Abstractions/TranslatableText.cs | clean | 13175f223f |  | 
-PEMS.UI.Abstractions/TranslatableTextJsonConverter.cs | clean | 690746d9a0 |  | 
-PEMS.UI.Abstractions/ValueKind.cs | clean | 875869ea09 |  | 
-PEMS.UI.Abstractions/ViewDescriptor.cs | clean | bc92542cff |  | 
+PEMS.UI.Abstractions/TranslatableText.cs | clean | dee07750a3 |  | 
+PEMS.UI.Abstractions/TranslatableTextJsonConverter.cs | clean | de7d9bdb8c |  | 
+PEMS.UI.Abstractions/ValueAsText.cs | clean | b2df00add4 |  | 
+PEMS.UI.Abstractions/ValueKind.cs | clean | 935a827a45 |  | 
+PEMS.UI.Abstractions/ViewDescriptor.cs | clean | 8854469fca |  | 

@@ -10,11 +10,7 @@
       "module": "maturity",
       "slug": "row",
       "titleField": "sub-process",
-      "legacy": {
-        "recordType": "maturity-row",
-        "columns": { "assessmentId": "assessment", "subProcess": "sub-process", "currentLevel": "current-level", "targetLevel": "target-level" },
-        "views": [{ "key": "maturity-rows", "columns": { "assessmentIdName": "assessment" } }]
-      }
+      "legacy": { "recordType": "maturity-row", "views": [{ "key": "maturity-rows", "columns": { "assessmentIdName": "assessment" } }] }
     },
     "fields": [
       { "slug": "assessment", "type": "lookup", "title": { "en": "Assessment", "fa": "ارزیابی" }, "required": true, "target": "maturity.assessment" },

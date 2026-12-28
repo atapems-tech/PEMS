@@ -5,12 +5,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// A layout is the frame of a page, defined as data (ADR-0011 point 3): a tree of containers with named regions in it. A page names its layout and fills
-/// the regions with component instances; the page host writes the containers around them. Only plain containers are allowed (no script, no inline style, no
-/// event handlers). <code>{ "root": { "tag": "div", "css": "lp-page", "children": [ { "region": "header" }, { "tag": "section", "children": [ { "region":
-/// "content", "required": true } ] } ] } }</code>
-/// </summary>
+/// <summary>A layout is the frame of a page, defined as data: a tree of containers with named regions in it.</summary>
 public sealed class LayoutDefinitionKind : IDefinitionKind
 {
     private const int MaxDepth = 8;
@@ -27,7 +22,7 @@ public sealed class LayoutDefinitionKind : IDefinitionKind
         var errors = new List<DefinitionFieldError>();
         var root = JsonNode.Parse(payloadJson) as JsonObject;
         if (root is null) return [new("", "invalid-layout", "Def_Err_Layout", "A layout is an object.")];
-        foreach (var p in root) if (p.Key != "root") errors.Unknown("/" + p.Key, $"\"{p.Key}\" is not a property of a layout.");
+        errors.ExpectOnly(root, CatalogInputs.Of("layout"), "", "a property of a layout");
         if (root["root"] is not JsonObject tree) { errors.Required("/root", "A layout needs a root container."); return errors; }
         var regions = new HashSet<string>(StringComparer.Ordinal);
         Walk(tree, "/root", 1, regions, errors);
@@ -41,22 +36,21 @@ public sealed class LayoutDefinitionKind : IDefinitionKind
 
         if (node.ContainsKey("region"))
         {
-            foreach (var p in node) if (!RegionProperties.Contains(p.Key)) errors.Unknown(at + "/" + p.Key, $"\"{p.Key}\" is not a property of a region.");
-            var name = node["region"] is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
+            errors.ExpectOnly(node, RegionProperties, at, "a property of a region");
+            var name = Str(node["region"]);
             if (name is null || !RegionName.IsMatch(name))
                 errors.Add(new(at + "/region", "invalid-name", "Def_Err_RegionName", "A region name is lower-case letters, digits and hyphens."));
             else if (!regions.Add(name)) errors.Duplicate(at + "/region", $"The region \"{name}\" is used twice.");
-            if (node["required"] is { } req && !(req is JsonValue rv && rv.GetValueKind() is JsonValueKind.True or JsonValueKind.False))
-                errors.WrongType(at + "/required", "required is true or false.");
+            errors.Expect(node["required"], IsYesNo, at + "/required", "required is true or false.");
             return;
         }
 
-        foreach (var p in node) if (!NodeProperties.Contains(p.Key)) errors.Unknown(at + "/" + p.Key, $"\"{p.Key}\" is not a property of a container.");
-        var tag = node["tag"] is JsonValue tv && tv.GetValueKind() == JsonValueKind.String ? (string?)tv : "div";
-        if (!Tags.Contains(tag!))
+        errors.ExpectOnly(node, NodeProperties, at, "a property of a container");
+        var tag = Str(node["tag"]) ?? "div";
+        if (!Tags.Contains(tag))
             errors.Add(new(at + "/tag", "invalid-tag", "Def_Err_LayoutTag",
                 $"\"{tag}\" is not an allowed container (div, section, header, main, aside, footer, nav, article)."));
-        if (node["css"] is { } css && !(css is JsonValue cv && cv.GetValueKind() == JsonValueKind.String && CssClasses.IsMatch((string)cv!)))
+        if (node["css"] is { } css && (Str(css) is not { } classes || !CssClasses.IsMatch(classes)))
             errors.Add(new(at + "/css", "invalid-css", "Def_Err_LayoutCss", "css is a list of class names."));
         if (node["children"] is not JsonArray children) { errors.Required(at + "/children", "A container needs children."); return; }
         for (var i = 0; i < children.Count; i++)

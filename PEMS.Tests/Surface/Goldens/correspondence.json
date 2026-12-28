@@ -8443,7 +8443,7 @@
               "owner"
             ],
             "url": "/p/letter-details?id={letter}",
-            "when": "!isEmpty(values.note)",
+            "when": "not isEmpty(values.note)",
             "where": {
               "is-done": false
             }
@@ -8698,7 +8698,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "!isEmpty(values['letter-type']) and !(values['letter-type'] in ['Incoming', 'Outgoing', 'Internal'])"
+            "when": "not isEmpty(values['letter-type']) and not (values['letter-type'] in ['Incoming', 'Outgoing', 'Internal'])"
           },
           {
             "counts": [],
@@ -8711,7 +8711,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "!(values.priority in ['Low', 'Normal', 'High', 'Urgent'])"
+            "when": "not (values.priority in ['Low', 'Normal', 'High', 'Urgent'])"
           },
           {
             "counts": [],
@@ -8724,7 +8724,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "!(values.confidentiality in ['Public', 'Internal', 'Confidential', 'Restricted', 'HighlyConfidential'])"
+            "when": "not (values.confidentiality in ['Public', 'Internal', 'Confidential', 'Restricted', 'HighlyConfidential'])"
           },
           {
             "counts": [],
@@ -8738,7 +8738,7 @@
             "show": {
               "found": "(except(tokens(lower(values.subject), lower(values.body)), (['date', 'username', 'lettertype', 'sendername', 'sendertitle', 'senderdepartment', 'parentnumber', 'parentsubject', 'parentdate', 'counterparty', 'parentproject'])))"
             },
-            "when": "!isEmpty((except(tokens(lower(values.subject), lower(values.body)), (['date', 'username', 'lettertype', 'sendername', 'sendertitle', 'senderdepartment', 'parentnumber', 'parentsubject', 'parentdate', 'counterparty', 'parentproject']))))"
+            "when": "not isEmpty((except(tokens(lower(values.subject), lower(values.body)), (['date', 'username', 'lettertype', 'sendername', 'sendertitle', 'senderdepartment', 'parentnumber', 'parentsubject', 'parentdate', 'counterparty', 'parentproject']))))"
           }
         ],
         "unique": [
@@ -9047,7 +9047,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "!isEmpty(values['refer-to']) and counts.below == 0 and (row.active == null or row.active == values.active or row['refer-to'] != values['refer-to'])"
+            "when": "not isEmpty(values['refer-to']) and counts.below == 0 and (row.active == null or row.active == values.active or row['refer-to'] != values['refer-to'])"
           },
           {
             "counts": [

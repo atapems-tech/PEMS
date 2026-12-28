@@ -2,10 +2,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Application.Migration;
 
-// one migrator service builds and reads the packages of definitions. The change-set export, the export of one version, the definition import form,
-// the vendor's package panel and the migrator center all use it. The package is the migrator package (MigrationPackage): a zip with manifest.json and
-// definitions/*.json; the older pems.definitions/1 JSON file is still read. An import never publishes: the definitions become drafts, and a draft of a module,
-// model, screen or workflow joins the importer's open change set, so it goes through the same check and admin publish as an edit made on this site.
+// One migrator service builds and reads the packages of definitions. An import never publishes: the definitions become drafts, and a draft of a module, model,
+// screen or workflow joins the importer's open change set, so it goes through the same check and admin publish as an edit made on this site.
 
 /// <summary>A text of the packages in both languages.</summary>
 public sealed record PackageText(string En, string Fa);
@@ -25,10 +23,8 @@ public sealed record DefinitionPackageDownload(byte[]? Bytes, string FileName, P
     public bool Ok => Problem is null && Bytes is not null;
 }
 
-/// <summary>
-/// What a package file holds after it was read and verified: the manifest, its hash and its files for a migrator package (any kind; null and empty for the
-/// older JSON file), and its definitions. <see cref="Problem"/> says why the file was refused.
-/// </summary>
+/// <summary>What a package file holds after it was read and verified: the manifest, its hash and its files for a migrator package (any kind; null and empty for
+/// the older JSON file), and its definitions.</summary>
 public sealed record DefinitionPackageFile(PackageManifest? Manifest, string? PackageHash, IReadOnlyDictionary<string, byte[]> Files,
     IReadOnlyList<DefinitionPackageItem> Definitions, PackageText? Problem)
 {
@@ -59,17 +55,11 @@ public interface IDefinitionPackages
     /// <paramref name="fileStem"/><c>.pems-definitions.zip</c>.</summary>
     Task<DefinitionPackageDownload> ExportAsync(IReadOnlyList<DefinitionVersionRef> versions, string fileStem, CancellationToken ct = default);
 
-    /// <summary>
-    /// Reads and verifies a package file: a migrator package of any kind (signature against <c>Migrator:TrustedKeys</c>, unless it is an unsigned definitions
-    /// package, and the checksum of every file), or a <c>pems.definitions/1</c> JSON file. The definitions are the items of its <c>definitions/*.json</c> (or
-    /// of the JSON file) in order.
-    /// </summary>
+    /// <summary>Reads and verifies a package file: a migrator package of any kind (signature against <c>Migrator:TrustedKeys</c>, unless it is an unsigned
+    /// definitions package, and the checksum of every file), or a <c>pems.definitions/1</c> JSON file.</summary>
     DefinitionPackageFile Read(byte[] package);
 
-    /// <summary>
-    /// Imports the definitions of <paramref name="package"/> as drafts for <paramref name="actor"/> (kind, key, payload and content hash checked; nothing is
-    /// published). A draft of a module, model, screen or workflow joins the actor's open change set. The definitions of a vendor's package stay the product's
-    /// when they are published.
-    /// </summary>
+    /// <summary>Imports the definitions of <paramref name="package"/> as drafts for <paramref name="actor"/> (kind, key, payload and content hash checked;
+    /// nothing is published).</summary>
     Task<DefinitionPackageImport> ImportAsync(DefinitionPackageFile package, string actor, CancellationToken ct = default);
 }

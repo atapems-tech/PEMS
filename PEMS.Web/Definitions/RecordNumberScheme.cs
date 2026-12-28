@@ -4,14 +4,9 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Web.Definitions;
 
-// the number of a text field from an admin numbering scheme of a NAMED document type, with the project and the discipline of the row:
-//   { "slug": "order-no", "type": "text", "required": true, "numberingScheme": { "type": "Order", "project": "project", "discipline": "discipline" } }
-// On create the field's value is what INumberingService.ResolveNumberAsync answers for the typed value: without an active scheme of that type the typed number
-// stays (an empty one is then refused by `required`), with a scheme that allows manual entry a typed number stays, otherwise the next number of the scheme (its
-// project and discipline tokens read from the two lookup fields). It runs right after the defaults, before required, so a number the scheme gives satisfies
-// `required`.
-// with `numbering` (a pattern of the model) next to it the scheme goes first and the pattern numbers what it leaves empty: "the administrator's scheme, else
-// WO-2026-0001".
+// The number of a text field from an admin numbering scheme of a NAMED document type, with the project and the discipline of the row. It runs right after the
+// defaults, before required, so a number the scheme gives satisfies `required`. with `numbering` (a pattern of the model) next to it the scheme goes first and
+// the pattern numbers what it leaves empty.
 
 /// <summary>The <c>numberingScheme</c> of a field: the document type of the scheme and the lookup fields that give its project and discipline.</summary>
 public sealed record NumberScheme(string Type, string? Project, string? Discipline);
@@ -51,11 +46,9 @@ public static class RecordNumberScheme
 
     public static bool Any(RecordType type) => type.Fields.Any(f => f.Scheme is not null);
 
-    /// <summary>
-    /// Sets every field with a scheme to the number the numbering service answers for the row: the typed one, or the next of the scheme that no record has
-    /// (<paramref name="taken"/>: field and number). Never refuses: an empty answer is left to <c>required</c>, a typed number that is taken to the unique
-    /// rule.
-    /// </summary>
+    /// <summary>Sets every field with a scheme to the number the numbering service answers for the row: the typed one, or the next of the scheme that no record
+    /// has (<paramref name="taken"/>: field and number). Never refuses: an empty answer is left to <c>required</c>, a typed number that is taken to the unique
+    /// rule.</summary>
     public static async Task<ActionOutcome?> ApplyAsync(IServiceProvider services, RecordType type, Dictionary<string, object?> row,
         Func<string, string, Task<bool>> taken)
     {

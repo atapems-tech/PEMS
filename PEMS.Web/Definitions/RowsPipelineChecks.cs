@@ -147,7 +147,6 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
         }
     }
 
-    /// <summary>The source a pipeline or a stage reads and the filters handed to it; a stage may also hand on a value of its rows.</summary>
     private void Source(JsonObject node, string at, bool stage)
     {
         if (!IsSlug(node["source"])) errors.Required(at + "/source", "source is the key of a grid data source.");
@@ -186,7 +185,6 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
             errors.WrongType(at, "A list of column names is expected" + (descending ? " (a leading - is descending)." : "."));
     }
 
-    /// <summary>An object of new columns, each with the column it takes.</summary>
     private void Renames(JsonNode? node, string at)
     {
         foreach (var (name, from) in Named(node, at)) ColumnAt(from, $"{at}/{name}");

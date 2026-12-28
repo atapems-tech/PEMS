@@ -6,11 +6,7 @@ using PEMS.UI.Manifest;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the fields of the form that edits one part of a definition (address values <c>ref</c>, <c>pointer</c>, <c>add</c>): the inputs of the part
-/// (<see cref="DefinitionParts"/>) from the definition catalog and the published definitions, so a new engine input shows here with no edit. A line of the
-/// catalog that names what its value comes from (<c>of</c>) takes its options from the data source the form gives for that name.
-/// </summary>
+/// <summary>The fields of the form that edits one part of a definition (address values <c>ref</c>, <c>pointer</c>, <c>add</c>).</summary>
 public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentManifestCatalog? catalog = null) : IFormFieldsSource
 {
     public string Key => "definition-part";
@@ -35,7 +31,6 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
         return fields;
     }
 
-    /// <summary>The fields of a read-only part are shown with the reason and not filled in.</summary>
     private static IEnumerable<FieldDescriptor> Fixed(IEnumerable<FieldDescriptor> fields, ReadOnlyPart? part)
         => part is null ? fields : fields.Select(f => f with { ReadOnly = true, HelpText = Msg(part.Reason(persian: false), part.Reason(persian: true)) });
 
@@ -69,7 +64,7 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
         foreach (var ((name, text), i) in DefinitionParts.Shown(input.Type, input.Name, input.Value).Select((s, i) => (s, i)))
         {
             var label = input.Name.Length == 0 ? OwnValue : input.Type == DefinitionValueTypes.Texts
-                ? Msg($"{input.Name} ({(i == 0 ? "English" : "Persian")})", $"{input.Name} ({(i == 0 ? "انگلیسی" : "فارسی")})")
+                ? EngineText(i == 0 ? "part.inEnglish" : "part.inPersian", input.Name)
                 : TranslatableText.Literal(input.Name);
             var field = new FieldDescriptor { Name = name, Label = label, HelpText = i == 0 ? help
                 : null, Required = false, Default = text, Kind = KindOf(input, text), Dir = DirOf(input.Type, i) };
@@ -106,7 +101,7 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
         var parts = new List<string>();
         if (input.Property.Description is { Length: > 0 } described) parts.Add(described);
         if (input.Type == DefinitionParts.Lines)
-            return Msg(string.Join(" ", parts.Append("One in each line.")), string.Join(" ", parts.Append("هر کدام در یک خط.")));
+            return parts.Count == 0 ? EngineText("part.onePerLine") : EngineText("part.describedOnePerLine", parts[0]);
         if (parts.Count == 0 && input.Property.Examples.Count > 0)
             return EngineText("definition.example", string.Join(" | ", input.Property.Examples));
         return parts.Count == 0 ? null : TranslatableText.Literal(parts[0]);

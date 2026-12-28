@@ -3,22 +3,19 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>A place of a definition that is read-only: a pointer into the container, where <c>*</c> is every entry of a list (by its slug) or of an object
-/// (by its name).</summary>
-/// <param name="Platform">True: only in a model of the platform (<c>access.fixed</c>, or the admin module), false: in every definition once it is
-/// published.</param>
+/// <summary>A place of a definition that is read-only: a pointer into the container, where <c>*</c> is every entry of a list (by its slug) or of an object (by
+/// its name).</summary>
 public sealed record ReadOnlyPart(string Kind, string At, bool Platform, string En, string Fa)
 {
     /// <summary>What a change of the part is refused with, and what the editor shows beside it.</summary>
     public string Reason(bool? persian = null)
-        => persian ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? $"این بخش تغییر نمی‌کند: {Fa}" : $"This part cannot be changed: {En}";
+    {
+        var fa = persian ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
+        return Say(fa, "definition.readOnly", fa ? Fa : En);
+    }
 }
 
-/// <summary>
-/// The basics the engines rely on, declared once in <c>readOnly</c> of the definition catalog with the reason in both languages. They are the
-/// same in every version of a definition: a draft that changes one is refused with the reason (<see cref="Changed"/>), and a platform model is served with
-/// them as the product gives them (<see cref="Over"/>). Everything else is edited and served as stored.
-/// </summary>
+/// <summary>The basics the engines rely on, declared once in <c>readOnly</c> of the definition catalog with the reason in both languages.</summary>
 public static class ReadOnlyParts
 {
     private const string Every = "*", Slug = "slug";
@@ -38,8 +35,11 @@ public static class ReadOnlyParts
     }
 
     /// <summary>What <paramref name="draft"/> says otherwise than <paramref name="given"/> in a read-only place: the published version for a part of every
-    /// definition, the product's for one of a platform model.</summary>
+    /// definition, the product's for one of a platform model. A shared piece and what it means are the same.</summary>
     public static IEnumerable<DefinitionFieldError> Changed(string kind, JsonObject given, JsonObject draft, bool platform)
+        => Differ(kind, SharedPieces.Whole(given, []), SharedPieces.Whole(draft, []), platform);
+
+    private static IEnumerable<DefinitionFieldError> Differ(string kind, JsonObject given, JsonObject draft, bool platform)
         => from part in All
            where part.Kind == kind && part.Platform == platform
            from at in Places(part, given)
@@ -47,11 +47,8 @@ public static class ReadOnlyParts
            where !JsonNode.DeepEquals(At(given, place), At(draft, place))
            select new DefinitionFieldError(Pointer(draft, place), "read-only", "Def_Err_Type", part.Reason(persian: false), part.Reason(persian: true));
 
-    /// <summary>
-    /// Where the read-only parts stand in <paramref name="document"/> (pointers as the editor has them), also those it leaves out.
-    /// <paramref name="sectioned"/>: it has the container's sections, otherwise it is the old document of the head. <paramref name="platform"/> is the
-    /// product's document of a platform model, null for any other definition: a field that was added stays free.
-    /// </summary>
+    /// <summary>Where the read-only parts stand in <paramref name="document"/> (pointers as the editor has them), also those it leaves out.
+    /// <paramref name="sectioned"/>: it has the container's sections, otherwise it is the old document of the head.</summary>
     public static IEnumerable<(string Pointer, ReadOnlyPart Part)> In(string kind, JsonObject document, bool sectioned, JsonObject? platform)
         => from part in All
            where part.Kind == kind && (platform is not null || !part.Platform)
@@ -69,8 +66,6 @@ public static class ReadOnlyParts
         return served;
     }
 
-    /// <summary>The place in the shape the document has: the container's own, or for the old flat document of its head the properties the mapping table
-    /// keeps there.</summary>
     private static IEnumerable<string[]> Places(ReadOnlyPart part, JsonObject document) => Places(part, DefinitionSections.IsSectioned(part.Kind, document));
 
     private static IEnumerable<string[]> Places(ReadOnlyPart part, bool sectioned)
@@ -82,7 +77,6 @@ public static class ReadOnlyParts
             .Select(r => (string[])[r.Key, .. names.Skip(r.Value.Property is null ? 1 : 2)]);
     }
 
-    /// <summary>The place once for every entry <paramref name="given"/> has where the place says <c>*</c>.</summary>
     private static IEnumerable<string[]> Entries(JsonObject given, string[] at)
     {
         var star = Array.IndexOf(at, Every);
@@ -98,7 +92,6 @@ public static class ReadOnlyParts
 
     private static JsonNode? At(JsonNode? node, IEnumerable<string> place) => place.Aggregate(node, Step);
 
-    /// <summary>One step of a place: a property, or the entry of a list with that slug.</summary>
     private static JsonNode? Step(JsonNode? node, string name) => node switch
     {
         JsonObject o => o[name],
@@ -106,8 +99,6 @@ public static class ReadOnlyParts
         _ => null,
     };
 
-    /// <summary>Writes the given value of a place into <paramref name="served"/>; what is not there on the way is taken whole from
-    /// <paramref name="given"/>, and what it does not have is removed.</summary>
     private static void Put(JsonObject served, JsonObject given, string[] place)
     {
         JsonNode node = served;
@@ -123,7 +114,6 @@ public static class ReadOnlyParts
         }
     }
 
-    /// <summary>The pointer of a place as the editor finds it: an entry of a list by its number. An entry that is gone is told at its list.</summary>
     private static string Pointer(JsonObject draft, string[] place)
     {
         JsonNode? node = draft;

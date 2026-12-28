@@ -4,18 +4,13 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "درخواست نیروی روزمزد", "en": "Day-labour request" },
-  "description": { "en": "Day-labour request.", "fa": "درخواست نیروی روزمزد." },
   "payload": {
     "model": {
       "module": "services",
       "slug": "day-labour-request",
       "titleField": "number",
       "workflow": "approval",
-      "legacy": {
-        "recordType": "services-day-labour-request",
-        "columns": { "requestDate": "request-date", "workerCount": "worker-count", "fromDate": "from-date", "toDate": "to-date", "workTimeId": "work-time" },
-        "views": [{ "key": "services-day-labour-request" }]
-      }
+      "legacy": { "recordType": "services-day-labour-request", "views": [{ "key": "services-day-labour-request" }] }
     },
     "menu": { "in": "services", "order": 53, "key": "services-day-labour-request" },
     "fields": [
@@ -70,14 +65,7 @@
                 "as": "row",
                 "handler": "record.create",
                 "parameters": {
-                  "map": {
-                    "unit": "unit",
-                    "worker-count": "worker-count",
-                    "from-date": "from-date",
-                    "to-date": "to-date",
-                    "work-time": "work-time",
-                    "description": "description"
-                  },
+                  "map": ["unit", "worker-count", "from-date", "to-date", "work-time", "description"],
                   "required": ["unit", "worker-count", "from-date", "to-date", "work-time", "description"],
                   "defaults": { "request-date": "$now", "requester": "$user" }
                 }

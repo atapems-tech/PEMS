@@ -9,10 +9,8 @@ using PEMS.UI.Manifest;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// One part of a definition as the editor knows it: its value now (<paramref name="Node"/>, null when it is not there yet), its value type (from the value,
-/// else as its parent declares or uses it) and the properties it can have (of the items, for a list).
-/// </summary>
+/// <summary>One part of a definition as the editor knows it: its value now (<paramref name="Node"/>, null when it is not there yet), its value type (from the
+/// value, else as its parent declares or uses it) and the properties it can have (of the items, for a list).</summary>
 public sealed record PartSchema(JsonNode? Node, string Type, IReadOnlyList<SchemaProperty> Properties)
 {
     /// <summary>The property a plain text stands for in this list, or in the list that holds this part.</summary>
@@ -28,11 +26,9 @@ public sealed record PartSchema(JsonNode? Node, string Type, IReadOnlyList<Schem
     /// <summary>What nobody changes in the definition of this part.</summary>
     public ReadOnlyPlaces Fixed { get; init; } = ReadOnlyPlaces.None;
 
-    /// <summary>
-    /// Reads the part at <paramref name="pointer"/> of <paramref name="reference"/> (appKey:kind:key, its open draft or published version); null when there is
-    /// no such definition. The schema is the kind's declared one (<see cref="IDefinitionKindSchema"/>, else the catalog) merged with one inferred from the
-    /// kind's published definitions; under the settings or inputs of a component instance it is the manifest of that component.
-    /// </summary>
+    /// <summary>Reads the part at <paramref name="pointer"/> of <paramref name="reference"/> (appKey:kind:key, its open draft or published version); null when
+    /// there is no such definition. The schema is the kind's declared one (<see cref="IDefinitionKindSchema"/>, else the catalog) merged with one inferred from
+    /// the kind's published definitions.</summary>
     public static async Task<PartSchema?> ReadAsync(IServiceProvider services, ComponentManifestCatalog? catalog, string reference, string pointer,
         string culture, CancellationToken ct)
         => await PartSchemaReader.OpenAsync(services, catalog, reference, culture, ct) is { } reader ? reader.At(pointer) : null;
@@ -65,7 +61,7 @@ public sealed class PartSchemaReader
         var (kind, payload) = (served.Summary.Kind, version is (_, _, var held, _) ? held : null);
         var current = DefinitionEditorPayload.Parse(payload);
         var db = services.GetRequiredService<PEMSDbContext>();
-        // a container is compared with the other containers of its kind; any other definition with the definitions of its kind as they are served, the ones the
+        // A container is compared with the other containers of its kind; any other definition with the definitions of its kind as they are served, the ones the
         // stored containers give included (their own rows are archived)
         var examples = payload is not null && DefinitionSections.IsStoredContainer(kind, payload)
             ? await db.Definitions.AsNoTracking()
@@ -76,16 +72,13 @@ public sealed class PartSchemaReader
                 .ToListAsync(ct)
             : (await PEMS.Persistence.Services.DefinitionStore.PublishedOfKindsAsync(db, await WorkbenchRows.SectionsAsync(services, db, ct), [kind], ct))
                 .Take(MaxExamples).Select(d => d.PayloadJson).ToList();
-        // a kind's own schema first; else the catalog (the sections of a stored container, or the old document its head gives back). The catalog also tells the
-        // keyed places (every entry is an example) and the names by which the examples are narrowed to the parts like the edited one (the same handler,
-        // provider, type).
+        // A kind's own schema first; else the catalog (the sections of a stored container, or the old document its head gives back).
         var declared = services.GetServices<IDefinitionKind>().OfType<IDefinitionKindSchema>().FirstOrDefault(k => k.Key == kind)?.Schema;
         return new PartSchemaReader(catalog, kind, current, examples.Select(DefinitionEditorPayload.Parse).Append(current).ToList(), declared
             ?? DefinitionCatalog.Root,
             declared ?? DefinitionCatalog.SchemaFor(kind, current as JsonObject), culture, ReadOnlyPlaces.Of(served, version));
     }
 
-    /// <summary>The part at <paramref name="pointer"/>.</summary>
     public PartSchema At(string pointer)
     {
         var node = JsonPointer.Resolve(_current, pointer);
@@ -137,11 +130,8 @@ public sealed class PartSchemaReader
             : own;
     }
 
-    /// <summary>
-    /// When the pointer is at or under what a component is given (the <c>settings</c> or <c>inputs</c> of an instance, or an input that stands on a short
-    /// part), the manifest's properties at the rest of the pointer, the value they describe, and the rest of the pointer. A component definition (<c>def:</c>)
-    /// or an unknown key has no manifest here (null: the kind's schema is used).
-    /// </summary>
+    /// <summary>When the pointer is at or under what a component is given (the <c>settings</c> or <c>inputs</c> of an instance, or an input that stands on a
+    /// short part), the manifest's properties at the rest of the pointer, the value they describe, and the rest of the pointer.</summary>
     public static (IReadOnlyList<SchemaProperty> Declared, JsonNode? Value, string Under)? ComponentOptions(ComponentManifestCatalog? catalog,
         JsonNode? payload, string pointer)
     {

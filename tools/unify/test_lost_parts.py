@@ -1,4 +1,4 @@
-"""SCRUM-1467: the fields of a form that no step reads (the same cases as PEMS.Tests/Definitions/LostPartsTests.cs)."""
+"""The fields of a form that no step reads (the same cases as PEMS.Tests/Definitions/LostPartsTests.cs)."""
 import unittest
 
 import lost_parts

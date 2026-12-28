@@ -99,7 +99,7 @@
         "width": 120,
         "buttons": [{ "key": "open", "url": "/p/shift-handover-details?id={id}" }],
         "buttonsWidth": 120,
-        "args": { "url": "/d/shift-handover-list?f.status={{params.status|url}}", "idField": "shiftHandoverId" },
+        "args": { "url": "/d/shift-handover-list", "idField": "shiftHandoverId", "filtered": true },
         "parts": {
           "content": [
             {
@@ -109,18 +109,18 @@
               "resetUrl": "/p/shift-handovers"
             },
             { "id": "new", "blocks": [{ "href": "/f/shift-handover-create", "text": { "en": "New shift handover", "fa": "تحویل شیفت جدید" } }] },
-            { "id": "handovers", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" } }
+            { "id": "handovers", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded" } }
           ]
         },
         "rows": {
           "key": "shift-handover-list",
           "title": { "en": "Shift handovers", "fa": "تحویل شیفت" },
           "fields": ["outgoing-employee", "incoming-employee", "shift-label", "handover-date", "status", "prepared-date", "acknowledged-date", "completed-date"],
-          "as": { "use": "names" },
           "sort": ["-handover-date"],
           "where": { "is-active": true },
           "lookups": { "outgoing": "outgoing-employee.{first-name} {last-name}", "incoming": "incoming-employee.{first-name} {last-name}" },
-          "counts": [{ "name": "itemCount", "recordType": "work.shift-handover-item", "parent": "handover" }]
+          "counts": [{ "name": "itemCount", "recordType": "work.shift-handover-item", "parent": "handover" }],
+          "as": { "use": "names" }
         }
       },
       "permit-handovers": {
@@ -157,13 +157,7 @@
                     "message": { "fa": "کارمند خروجی و ورودی باید متفاوت باشند.", "en": "The outgoing and the incoming employee must differ." }
                   }
                 ],
-                "map": {
-                  "outgoingEmployeeId": "outgoing-employee",
-                  "incomingEmployeeId": "incoming-employee",
-                  "shiftLabel": "shift-label",
-                  "handoverDate": "handover-date",
-                  "notes": "notes"
-                }
+                "map": ["outgoingEmployeeId", "incomingEmployeeId", "shiftLabel", "handoverDate", "notes"]
               }
             },
             {
@@ -463,8 +457,8 @@
           "shift-handover-head": {
             "title": { "en": "Shift handover", "fa": "تحویل شیفت" },
             "fields": ["outgoing-employee", "incoming-employee", "shift-label", "handover-date", "status", "notes", "prepared-date", "acknowledged-date", "completed-date"],
-            "as": { "use": "names" },
-            "lookups": { "outgoing": "outgoing-employee.{first-name} {last-name}", "incoming": "incoming-employee.{first-name} {last-name}" }
+            "lookups": { "outgoing": "outgoing-employee.{first-name} {last-name}", "incoming": "incoming-employee.{first-name} {last-name}" },
+            "as": { "use": "names" }
           }
         }
       }

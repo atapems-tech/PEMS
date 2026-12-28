@@ -7,10 +7,8 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Persistence.Context;
 
-/// <summary>
-/// SCRUM-1398: the columns no definition reads or writes. A property is secret by its mark: <see cref="SecretAttribute"/> on a property of ours,
-/// <see cref="IsSecret{T}(PropertyBuilder{T})"/> in the configuration of an entity of the framework, whose class cannot carry the attribute.
-/// </summary>
+/// <summary>The columns no definition reads or writes. A property is secret by its mark: <see cref="SecretAttribute"/> on a property of ours, <see
+/// cref="IsSecret{T}(PropertyBuilder{T})"/> in the configuration of an entity of the framework, whose class cannot carry the attribute.</summary>
 public static class SecretColumns
 {
     private const string Mark = "Pems:Secret";

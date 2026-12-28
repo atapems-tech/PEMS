@@ -2,11 +2,6 @@
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// ارجاع یک نامه به یک کاربر یا دپارتمان، با دستورالعمل/توضیح، مهلت پیگیری، و ردیابی
-/// خوانده/نخوانده. هر ارجاع جدید یک رکورد مستقل است، پس "تاریخچه‌ی ارجاع" خودکار از همین
-/// جدول به‌دست می‌آید (نیازی به جدول History جدا نیست).
-/// </summary>
 public class LetterReferral : BaseEntity
 {
     public int LetterReferralId { get; set; }
@@ -24,8 +19,7 @@ public class LetterReferral : BaseEntity
 
     public DateTime? DueDate { get; set; }
 
-    // Pending, InProgress, Completed
-    // (Overdue محاسبه‌شده است: Pending/InProgress + DueDate گذشته)
+    // Pending, InProgress, Completed (Overdue محاسبه‌شده است: Pending/InProgress + DueDate گذشته)
     public string Status { get; set; } = "Pending";
 
     public bool IsRead { get; set; }
@@ -40,6 +34,5 @@ public class LetterReferral : BaseEntity
 
     public DateTime? CompletedDate { get; set; }
 
-    /// <summary>نامه‌ی ارجاعی (Letter.IsReferral) که این ارجاع با آن صادر شد؛ null برای ارجاع‌های قدیمیِ فرم ساده.</summary>
     public int? ReferralLetterId { get; set; }
 }

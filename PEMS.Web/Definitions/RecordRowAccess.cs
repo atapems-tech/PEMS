@@ -23,13 +23,12 @@ public static partial class RecordRowAccess
     public const int MaxMatch = 3;
     public const int MaxGrantValues = 500;
 
-    /// <summary>The rules of the array form, or the "rules" of the object form.</summary>
     private static JsonNode? RulesNode(JsonNode? node) => node is JsonObject o ? o["rules"] : node;
 
     /// <summary>Whether a role that no rule names sees every row (object form with "default": "all").</summary>
     public static bool DefaultAll(JsonNode? node) => node is JsonObject o && Str(o["default"]) is "all";
 
-    /// <summary>The rules of a valid <c>rowAccess</c> node; null when the record type declares none.</summary>
+    /// <summary>The rules of a valid <c>rowAccess</c> node; null when the model declares none.</summary>
     public static IReadOnlyList<RowAccessRule>? Parse(JsonNode? node)
         => RulesNode(node) is JsonArray rules
             ? rules.OfType<JsonObject>().Select(r => new RowAccessRule(EntityJson.Names(r["roles"]).ToList(), WhereOf(r))
@@ -40,7 +39,6 @@ public static partial class RecordRowAccess
             }).ToList()
             : null;
 
-    /// <summary>The where of a rule; a rule's own <c>activeEmployee</c> is one more entry of it.</summary>
     private static JsonObject? WhereOf(JsonObject rule)
     {
         var where = rule["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null;
@@ -62,15 +60,13 @@ public static partial class RecordRowAccess
         => userName is null || !RecordSql.IsModelKey(type.FlowKey, out var module, out var model) ? "1 = 0"
             : $"EXISTS (SELECT 1 FROM [admin].[workflow-task] c_t INNER JOIN [admin].[workflow-candidate] c_c ON c_c.[task] = c_t.[id] INNER JOIN "
                 + $"[AspNetUsers] c_u ON c_u.[EmployeeId] = c_c.[employee] WHERE c_t.[module] = {param(module)} AND c_t.[model] = {param(model)} AND "
-                + $"c_t.[record] = {RecordSql.Sys(type, "id")} AND c_t.[closed-at] IS NULL AND c_c.[selected] = 1 AND c_u.[UserName] = {param(userName)})";
+                + $"c_t.[record] = {RecordSql.Column(type, "id")} AND c_t.[closed-at] IS NULL AND c_c.[selected] = 1 AND c_u.[UserName] = {param(userName)})";
 
-    /// <summary>The condition "the user's employee is active" (no user or no employee: false).</summary>
     public static string ActiveEmployeeCondition(string? userName, Func<object?, string> param)
         => userName is null ? "1 = 0"
             : $"EXISTS (SELECT 1 FROM [AspNetUsers] a_au INNER JOIN [Employees] a_ae ON a_ae.[EmployeeId] = a_au.[EmployeeId] WHERE a_au.[UserName] = "
                 + $"{param(userName)} AND a_ae.[IsActive] = 1)";
 
-    /// <summary>The condition "the user's account belongs to no employee" (no user: false).</summary>
     public static string NoEmployeeCondition(string? userName, Func<object?, string> param)
         => userName is null ? "1 = 0" : $"EXISTS (SELECT 1 FROM [AspNetUsers] n_u WHERE n_u.[UserName] = {param(userName)} AND n_u.[EmployeeId] IS NULL)";
 
@@ -78,10 +74,8 @@ public static partial class RecordRowAccess
     public static RecordType With(RecordType type, JsonObject access)
         => type with { RowAccess = Parse(access), RowAccessDefaultAll = DefaultAll(access), RowGrant = ParseGrant(access), RowGranted = null, RowBound = null };
 
-    /// <summary>
-    /// the SQL of one where on the rows of <paramref name="type"/>, with the grammar and the code of the row access rules (<see cref="Condition"/>): the where
-    /// is read as the one rule of every user. An empty where holds for every row.
-    /// </summary>
+    /// <summary>The SQL of one where on the rows of <paramref name="type"/>, with the grammar and the code of the row access rules (<see cref="Condition"/>):
+    /// the where is read as the one rule of every user.</summary>
     public static string WhereCondition(RecordType type, JsonObject? where, string? userName, Func<object?, string> param)
     {
         if (where is null || where.Count == 0) return "1 = 1";
@@ -89,7 +83,6 @@ public static partial class RecordRowAccess
         return Condition(type with { RowAccess = [everyone], RowAccessDefaultAll = false, RowGrant = null }, [], userName, param) ?? "1 = 1";
     }
 
-    /// <summary>One of the branches of a <c>$or</c> holds; no valid branch lets no row through.</summary>
     private static string OrCondition(RecordType type, JsonNode? value, string? userName, Func<object?, string> param)
         => value is JsonArray { Count: > 0 } branches && branches.All(b => b is JsonObject { Count: > 0 })
             ? "(" + string.Join(" OR ", branches.Select(b => WhereCondition(type, (JsonObject)b!, userName, param))) + ")"
@@ -102,11 +95,9 @@ public static partial class RecordRowAccess
         if (parts.Length is < 2 or > RecordPathHops.MaxParts || BoundTarget(type, parts[0]) is not { } target) return "1 = 0";
         // lookup.lookup.field asks the next model the same way
         var inner = WhereCondition(target, new JsonObject { [string.Join('.', parts[1..])] = value?.DeepClone() }, userName, param);
-        return $"{RecordSql.Column(type, parts[0])} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {inner})";
+        return $"{RecordSql.Column(type, parts[0])} IN (SELECT {RecordSql.Column(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {inner})";
     }
 
-    /// <summary>The other type a lookup points to, as it was bound to the reader with this one; null when the field is no lookup, or its target is not bound or
-    /// is the type itself.</summary>
     private static RecordType? BoundTarget(RecordType type, string lookup)
         => type.Field(lookup) is { Type: "lookup", Target: { } key } && key != type.Key ? type.RowBound?.Targets.GetValueOrDefault(key) : null;
 
@@ -120,11 +111,7 @@ public static partial class RecordRowAccess
             ? new RowAccessGrant(field, source, Str(g["through"]))
             : null;
 
-    /// <summary>
-    /// the SQL condition of an <c>exists</c> membership on rows of <paramref name="type"/> read from its own table (no
-    /// alias): a row of the member model matches the row, names <paramref name="userName"/> in its user field and holds the <c>where</c> values. "1 = 0"
-    /// without a user or for a membership that does not check (fail closed).
-    /// </summary>
+    /// <summary>The SQL condition of an <c>exists</c> membership on rows of <paramref name="type"/> read from its own table (no alias).</summary>
     public static string ExistsCondition(RecordType type, JsonObject? exists, string? userName, Func<object?, string> param, Func<string, string?>? own = null)
     {
         // a member row of nobody in particular would open the rows to everybody: the membership names the reader by a user field or by a word of its where
@@ -137,10 +124,8 @@ public static partial class RecordRowAccess
     private static List<JsonNode?> Values(JsonNode? value)
         => value is not JsonObject o ? [value] : (o["in"] ?? o["notIn"]) is JsonArray list ? list.ToList() : [];
 
-    /// <summary>Whether a where value is <c>{ "notIn": [...] }</c>.</summary>
     private static bool IsNotIn(JsonNode? value) => value is JsonObject o && o["notIn"] is JsonArray;
 
-    /// <summary>The value of <c>{ "null": true | false }</c>, the field is empty or not; null for any other where value.</summary>
     private static bool? IsEmptyTest(JsonNode? value) => value is JsonObject { Count: 1 } o && IsYesNo(o["null"]) ? On(o["null"]) : null;
 
     /// <summary>The condition of <see cref="Condition"/> to add to a WHERE that exists, its values added to <paramref name="parameters"/>; empty when the user
@@ -148,10 +133,7 @@ public static partial class RecordRowAccess
     public static string AndCondition(RecordType type, IReadOnlyCollection<string> roles, string? userName, List<object?> parameters)
         => Condition(type, roles, userName, v => RecordDb.Param(parameters, v)) is { } condition ? " AND " + condition : "";
 
-    /// <summary>
-    /// The SQL condition of the rows the user may see, or null when the user may see every row (no rowAccess, or a rule without where). "1 = 0" when no rule is
-    /// for the user's roles or a value does not fit its field (fail closed). <paramref name="param"/> adds a parameter and gives its name.
-    /// </summary>
+    /// <summary>The SQL condition of the rows the user may see, or null when the user may see every row (no rowAccess, or a rule without where).</summary>
     public static string? Condition(RecordType type, IReadOnlyCollection<string> roles, string? userName, Func<object?, string> param)
     {
         if (type.RowAccess is not { } rules) return null;
@@ -171,7 +153,6 @@ public static partial class RecordRowAccess
         return "(" + string.Join(" OR ", any) + ")";
     }
 
-    /// <summary>The condition of one entry of a where; "1 = 0" for an entry that does not check and for a value the user does not have (fail closed).</summary>
     private static string EntryCondition(RecordType type, string name, JsonNode? value, string? userName, Func<object?, string> param)
     {
         switch (name)
@@ -204,14 +185,10 @@ public static partial class RecordRowAccess
     {
         if (BoundTarget(type, from) is not { } target) return "1 = 0";
         var inner = Condition(target, roles, userName, param);
-        return $"{RecordSql.Column(type, from)} IN (SELECT {RecordSql.Sys(target, "id")} FROM "
+        return $"{RecordSql.Column(type, from)} IN (SELECT {RecordSql.Column(target, "id")} FROM "
             + $"{RecordSql.Quoted(target.Key)}{(inner is null ? "" : " WHERE " + inner)})";
     }
 
-    /// <summary>
-    /// the condition of the rows the grant of <paramref name="type"/> lets the bound user see, or null when the type names no grant. "1 = 0" when the type is
-    /// not bound to the user (<see cref="BindAsync"/>), nothing is granted, or a field or the lookup's target is missing (fail closed).
-    /// </summary>
     private static string? GrantCondition(RecordType type, Func<object?, string> param)
     {
         if (type.RowGrant is not { } grant) return null;
@@ -230,15 +207,12 @@ public static partial class RecordRowAccess
         var column = RecordSql.Column(type, grant.Field);
         return ReferenceEquals(on, type)
             ? $"({column} IN ({inList}))"
-            : $"({column} IN (SELECT g_t.{RecordSql.Sys(on, "id")} FROM {RecordSql.Quoted(on.Key)} g_t WHERE g_t.{RecordSql.Column(on, grant.Through!)} IN "
+            : $"({column} IN (SELECT g_t.{RecordSql.Column(on, "id")} FROM {RecordSql.Quoted(on.Key)} g_t WHERE g_t.{RecordSql.Column(on, grant.Through!)} IN "
                 + $"({inList})))";
     }
 
-    /// <summary>
-    /// <paramref name="type"/> bound to the user: when its row access names a grant, the values its source grants <paramref name="roles"/> (at most
-    /// <see cref="MaxGrantValues"/>) and the target of a grant through a lookup. A type without a grant, or one already bound, comes back as it is. An unknown
-    /// source grants nothing (no row).
-    /// </summary>
+    /// <summary><paramref name="type"/> bound to the user: when its row access names a grant, the values its source grants <paramref name="roles"/> (at most
+    /// <see cref="MaxGrantValues"/>) and the target of a grant through a lookup.</summary>
     public static async Task<RecordType> BindAsync(IServiceProvider services, RecordType type, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         type = await BindRulesAsync(services, type, roles, ct);
@@ -252,22 +226,16 @@ public static partial class RecordRowAccess
         return type with { RowGranted = new RowAccessGranted(values, through) };
     }
 
-    /// <summary>
-    /// whether the row access can show the user any row: false only for a bound type with a grant when no rule is for the user's roles, the type does not open
-    /// every row, and nothing is granted. The read gate refuses then, so a data source over the type is closed, not empty.
-    /// </summary>
+    /// <summary>Whether the row access can show the user any row: false only for a bound type with a grant when no rule is for the user's roles, the type does
+    /// not open every row, and nothing is granted. The read gate refuses then, so a data source over the type is closed, not empty.</summary>
     public static bool Reaches(RecordType type, IReadOnlyCollection<string> roles) => type.RowGrant is null || Opens(type, roles);
 
-    /// <summary>Whether the row access of a bound type has anything for these roles: no rule at all, every row, a granted value, or a rule that is for them.
-    /// Without it a list is always empty for them.</summary>
+    /// <summary>Whether the row access of a bound type has anything for these roles: no rule at all, every row, a granted value, or a rule that is for
+    /// them.</summary>
     public static bool Opens(RecordType type, IReadOnlyCollection<string> roles)
         => type is { RowAccess: null, RowGrant: null } || type.RowAccessDefaultAll || type.RowGranted is { Values.Count: > 0 }
             || (type.RowAccess ?? []).Any(r => IsFor(type, r, roles));
 
-    /// <summary>
-    /// whether <paramref name="rule"/> is for a user with <paramref name="roles"/>: one of its roles, every signed-in user, or a holder of its permission as
-    /// bound (<see cref="BindRulesAsync"/>; a type that is not bound holds none, so the rule is for nobody: fail closed).
-    /// </summary>
     public static bool IsFor(RecordType type, RowAccessRule rule, IReadOnlyCollection<string> roles)
     {
         if (rule.Everyone) return true;
@@ -277,11 +245,9 @@ public static partial class RecordRowAccess
 
     private static readonly AsyncLocal<bool> Binding = new();
 
-    /// <summary>
-    /// <paramref name="type"/> bound to the reader for its permission rules (each asked with the read gate's check,
+    /// <summary><paramref name="type"/> bound to the reader for its permission rules (each asked with the read gate's check,
     /// <see cref="IDefinitionAccess.CanOpenAsync(string?, IReadOnlyCollection{string}, CancellationToken)"/>) and its entity memberships (the entity's table
-    /// and columns from the database model; an entity that is not mapped gives no row). A type without either, or already bound, comes back as it is.
-    /// </summary>
+    /// and columns from the database model; an entity that is not mapped gives no row).</summary>
     public static async Task<RecordType> BindRulesAsync(IServiceProvider services, RecordType type, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (type.RowBound is not null || (type.RowAccess is null && type.Gates is null)) return type;
@@ -325,10 +291,8 @@ public static partial class RecordRowAccess
         return type with { RowBound = new RowAccessBound(held, entities) { Targets = targets, Roles = roles } };
     }
 
-    /// <summary>
-    /// the table of the mapped entity whose class is named <paramref name="name"/>, with the bracketed column of each of its mapped properties; null when no
-    /// entity of the model has that name or it has no table. A secret property is left out, so no condition, label or step can name it.
-    /// </summary>
+    /// <summary>The table of the mapped entity whose class is named <paramref name="name"/>, with the bracketed column of each of its mapped properties; null
+    /// when no entity of the model has that name or it has no table. A secret property is left out, so no condition, label or step can name it.</summary>
     public static AdoptedTable? EntityTable(Microsoft.EntityFrameworkCore.Metadata.IModel model, string name)
     {
         var efType = model.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == name && t.GetTableName() is not null);
@@ -366,7 +330,8 @@ public static partial class RecordRowAccess
         string Param(object? v) => RecordDb.Param(parameters, v);
         var condition = Condition(type, roles, userName, Param);
         if (condition is null) return true;
-        var sql = $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0 AND {condition}) THEN 1 ELSE 0 "
+        var sql = $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(type.Key)} "
+            + $"WHERE {RecordSql.Column(type, "id")} = @p0 AND {condition}) THEN 1 ELSE 0 "
             + "END;";
         return await RecordDb.CountAsync(db, sql, parameters, ct) == 1;
     }

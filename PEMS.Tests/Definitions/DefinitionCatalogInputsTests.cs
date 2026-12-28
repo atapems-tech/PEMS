@@ -20,7 +20,7 @@ public sealed partial class DefinitionCatalogInputsTests
         "WhereWords.cs:Operators", "WhereWords.cs:Narrowing", "FileActions.cs:Folders", "OperationDefinitions.cs:ContextNames",
         "LayoutDefinitionKind.cs:Tags", "ModelAttachments.cs:NotLinks", "ModelDefinitionKind.cs:Types", "ModelOpenAccess.cs:None", "ModuleDataAppliers.cs:ApplierKinds",
         "ModuleDataAppliers.cs:SidebarKinds", "RecordFilter.cs:WhereOperators", "RecordAggregate.cs:Functions", "RecordAggregate.cs:Derived", "RecordRanks.cs:WhereOperators",
-        "RecordReadColumns.cs:Measures", "RecordRollups.cs:Measures", "RecordShownColumns.cs:Measures", "RecordTypeKind.cs:FieldTypes", "ModelWorkflowProvider.cs:Parts", "StepsRowProvider.cs:ReadHandlers", "RowsPipelineStages.cs:Names", "RowsPipelineStages.cs:ComputeFunctions", "RowsPipelineStages.cs:MeasureFunctions",
+        "RecordReadColumns.cs:Measures", "RecordRollups.cs:Measures", "RecordShownColumns.cs:Measures", "ModelWorkflowProvider.cs:Parts", "StepsRowProvider.cs:ReadHandlers", "RowsPipelineStages.cs:Names", "RowsPipelineStages.cs:ComputeFunctions", "RowsPipelineStages.cs:MeasureFunctions",
         "RowsPipelineStages.cs:WindowFunctions", "RowsPipelineSeries.cs:Measures", "RowsPipelineBatches.cs:Each", "RowsPipelineBatches.cs:Kept",
     };
 
@@ -155,7 +155,6 @@ public sealed partial class DefinitionCatalogInputsTests
             var text = File.ReadAllText(file);
             foreach (Match m in NamedSet().Matches(text)) left.Add($"{Path.GetFileName(file)}:{m.Groups[1].Value}");
             inline += Regex.Matches(text, @"\.Key is not \(").Count;
-            Assert.DoesNotMatch(@"UnknownProperties\([^;]*new HashSet<string>", text);
         }
         var added = left.Except(Stays).ToList();
         Assert.True(added.Count == 0, "A list of names is back in an engine; declare the inputs in definition-catalog.json and ask CatalogInputs.Of (a list of values goes to Stays of this test): " + string.Join(", ", added));

@@ -6,11 +6,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// the audit log of the record engine. The EF context writes one audit row for each entity it saves (PEMSDbContext.PrepareAuditEntries); the engine writes its
-// tables by SQL, so it writes the same rows here: entity, key, action (Insert, Update, Delete), "Prop: old -> new | ..." for an update, user and local time, in
-// the transaction of the write. An adopted table keeps the names of its entity and properties, so its old and new history read as one; a model or record type
-// is named by its key and field names. The old and new values come from the UPDATE itself (OUTPUT), so no extra read is made. Never written: the technical and
-// secret properties the EF audit leaves out, and the value of a field with read roles of its own ("[changed]"): the log's readers may not be among them.
+// The audit log of the record engine. The EF context writes one audit row for each entity it saves (PEMSDbContext.PrepareAuditEntries); the engine writes its
+// tables by SQL, so it writes the same rows here: entity, key, action (Insert, Update, Delete), "Prop.
 
 /// <summary>One column an audited statement sets: the bracketed column, its name in the log, the value given (<see cref="RecordAudit.AsStored"/>: as the
 /// statement stored it) and whether its value stays out of the log.</summary>
@@ -27,13 +24,10 @@ public static class RecordAudit
     /// <summary>The audit rows one INSERT carries at most (SQL Server takes 2100 parameters).</summary>
     public const int MaxRows = 200;
 
-    /// <summary>The entity name of the log: the EF entity of an adopted table, else the key of the model or record type.</summary>
+    /// <summary>The entity name of the log: the EF entity of an adopted table, else the key of the model.</summary>
     public static string EntityOf(RecordType type) => type.Adopt?.Entity ?? type.Key;
 
-    /// <summary>
-    /// The columns the log compares for a write of <paramref name="changes"/> (field or system column to its new value). An adopted table's change stamps are
-    /// among them, as the EF audit names them; the engine's own stamps are not (the audit row says who and when).
-    /// </summary>
+    /// <summary>The columns the log compares for a write of <paramref name="changes"/> (field or system column to its new value).</summary>
     public static IReadOnlyList<RecordAuditColumn> Columns(RecordType type, IReadOnlyDictionary<string, object?> changes)
     {
         var columns = new List<RecordAuditColumn>();
@@ -50,8 +44,8 @@ public static class RecordAudit
             for (var i = 0; i < written.Count; i++) Add(written[i].Column, names[i], written[i].Value, type.Field(field)?.ReadRoles is not null);
         }
         if (type.Adopt is { } adopt)
-            foreach (var (system, slug) in new[] { ("updatedAtUtc", "updated-at"), ("updatedBy", "updated-by") })
-                if (ModelAdoptions.HasSystem(type, system)) Add(RecordSql.Sys(type, system), adopt.System.GetValueOrDefault(slug) ?? slug, AsStored, false);
+            foreach (var slug in new[] { "updated-at", "updated-by" })
+                if (ModelAdoptions.HasSystem(type, slug)) Add(RecordSql.Column(type, slug), adopt.System.GetValueOrDefault(slug) ?? slug, AsStored, false);
         return columns;
     }
 
@@ -65,7 +59,6 @@ public static class RecordAudit
         return [adopt.Columns.GetValueOrDefault(field) ?? adopt.System.GetValueOrDefault(field) ?? field];
     }
 
-    /// <summary>Whether <paramref name="name"/> is one of the property names, also as a slug or in camel case (payload-json, payloadJson).</summary>
     private static bool Among(IReadOnlySet<string> names, string name)
     {
         var plain = name.Replace("-", "", StringComparison.Ordinal);
@@ -74,12 +67,10 @@ public static class RecordAudit
 
     /// <summary>The OUTPUT clause of an audited UPDATE: the id, then the old and the new value of each column.</summary>
     public static string Output(RecordType type, IReadOnlyList<RecordAuditColumn> columns)
-        => $" OUTPUT INSERTED.{RecordSql.Sys(type, "id")}{string.Concat(columns.Select(c => $", DELETED.{c.Column}, INSERTED.{c.Column}"))}";
+        => $" OUTPUT INSERTED.{RecordSql.Column(type, "id")}{string.Concat(columns.Select(c => $", DELETED.{c.Column}, INSERTED.{c.Column}"))}";
 
-    /// <summary>
-    /// The changed fields of one row as the EF audit writes them (<c>Prop: old -> new | Prop: old -> new</c>, "null" for no value); null when nothing changed,
-    /// which writes no audit row. The new value is shown as it was given, as EF shows it (13, not the 13.0000 of the column).
-    /// </summary>
+    /// <summary>The changed fields of one row as the EF audit writes them (<c>Prop: old -> new | Prop: old -> new</c>, "null" for no value); null when nothing
+    /// changed, which writes no audit row.</summary>
     public static string? Summary(IReadOnlyList<RecordAuditColumn> columns, IReadOnlyList<(object? Old, object? New)> values)
     {
         var changes = new List<string>();
@@ -131,8 +122,7 @@ public static class RecordAudit
     private static Task<T> TogetherAsync<T>(PEMSDbContext db, Func<Task<T>> body, CancellationToken ct)
         => db.Database.IsSqlServer() ? RecordTransaction.RunAsync(db, body, _ => true, ct) : body();   // another provider is refused by RecordDb
 
-    /// <summary>Runs an INSERT of one row whose OUTPUT gives <paramref name="names"/> (the first is <c>id</c>), and writes its audit row. Returns the
-    /// output.</summary>
+    /// <summary>Runs an INSERT of one row whose OUTPUT gives <paramref name="names"/> (the first is <c>id</c>), and writes its audit row.</summary>
     internal static Task<Dictionary<string, object?>> InsertAsync(PEMSDbContext db, RecordType type, string sql, IReadOnlyList<object?> parameters,
         IReadOnlyList<string> names, string? userName, CancellationToken ct)
         => TogetherAsync(db, async () =>
@@ -142,11 +132,7 @@ public static class RecordAudit
             return inserted;
         }, ct);
 
-    /// <summary>
-    /// Runs <c>UPDATE table SET set WHERE where</c> and writes an audit row for each row it changed. <paramref name="changes"/> names what
-    /// <paramref name="set"/> sets, with the new values (<see cref="AsStored"/> for one the statement works out). Returns the number of rows the statement met,
-    /// as a plain UPDATE does.
-    /// </summary>
+    /// <summary>Runs <c>UPDATE table SET set WHERE where</c> and writes an audit row for each row it changed.</summary>
     internal static Task<int> UpdateAsync(PEMSDbContext db, RecordType type, string set, string where, IReadOnlyList<object?> parameters,
         IReadOnlyDictionary<string, object?> changes, string? userName, CancellationToken ct)
     {
@@ -160,11 +146,8 @@ public static class RecordAudit
     /// columns its OUTPUT carries.</summary>
     public sealed record SplitUpdate(string Table, string Sql, IReadOnlyList<int> Columns);
 
-    /// <summary>
-    /// the UPDATEs of a SET list over the two real tables of a table-per-type adoption: the items (<see cref="RecordSql.SplitSet"/>) grouped by the table that
-    /// owns their column, the child first; each statement outputs its key and the old and new value of its own audit columns and ends with <c>WHERE key IN
-    /// (</c>, where the ids follow. Pure.
-    /// </summary>
+    /// <summary>The UPDATEs of a SET list over the two real tables of a table-per-type adoption: the items (<see cref="RecordSql.SplitSet"/>) grouped by the
+    /// table that owns their column, the child first.</summary>
     public static IReadOnlyList<SplitUpdate> SplitPlan(AdoptedTable table, string set, IReadOnlyList<RecordAuditColumn> columns)
     {
         var parts = table.Parts ?? throw new ArgumentException("The table is not a table-per-type adoption.", nameof(table));
@@ -182,17 +165,12 @@ public static class RecordAudit
         return plan;
     }
 
-    /// <summary>
-    /// an audited UPDATE of a table-per-type adoption. The rows the WHERE meets are read from the view under an update lock, then each real table is updated
-    /// for those ids (<see cref="SplitPlan"/>); the old and new values of the two statements make ONE audit row per record, under the adopted entity's name.
-    /// Returns the number of rows met.
-    /// </summary>
     private static Task<int> UpdateSplitAsync(PEMSDbContext db, RecordType type, AdoptedTable table, string set, string where,
         IReadOnlyList<object?> parameters, IReadOnlyList<RecordAuditColumn> columns,
         string? userName, CancellationToken ct)
         => TogetherAsync(db, async () =>
         {
-            var met = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK) WHERE {where};",
+            var met = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Column(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK) WHERE {where};",
                 parameters, ["id"], ct);
             var ids = met.Select(r => RecordDb.IdOf(r)).ToList();
             if (ids.Count == 0) return 0;
@@ -219,11 +197,8 @@ public static class RecordAudit
     /// <c>IdParam</c>; <c>NumberFrom</c> says which OUTPUT carries the number.</summary>
     public sealed record SplitInsert(string BaseSql, string ChildSql, string? NumberFrom);
 
-    /// <summary>
-    /// the INSERT of a new row split over the two real tables: <paramref name="columns"/> and <paramref name="values"/> (pairwise) go to the table that owns
-    /// each column; the base row is inserted first and gives the key, which the child row takes from the parameter <paramref name="idParam"/>.
-    /// <paramref name="numberColumn"/>: the column of a numbered field, whose value the owning statement outputs after the key. Pure.
-    /// </summary>
+    /// <summary>The INSERT of a new row split over the two real tables: <paramref name="columns"/> and <paramref name="values"/> (pairwise) go to the table
+    /// that owns each column. Pure.</summary>
     public static SplitInsert SplitInsertPlan(AdoptedTable table, IReadOnlyList<string> columns, IReadOnlyList<string> values, string idParam,
         string? numberColumn = null)
     {
@@ -287,7 +262,7 @@ public static class RecordAudit
                 deleted = await RecordDb.ExecuteAsync(db, $"DELETE FROM {parts.Child} WHERE {parts.Key} = @p0;", [id], ct);
                 if (deleted > 0) await RecordDb.ExecuteAsync(db, $"DELETE FROM {parts.Base} WHERE {parts.BaseKey} = @p0;", [id], ct);
             }
-            else deleted = await RecordDb.ExecuteAsync(db, $"DELETE FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0;", [id], ct);
+            else deleted = await RecordDb.ExecuteAsync(db, $"DELETE FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = @p0;", [id], ct);
             if (deleted > 0) await WriteAsync(db, [new RecordAuditRow(EntityOf(type), Text(id), "Delete", null)], userName, ct);
             return deleted;
         }, ct);

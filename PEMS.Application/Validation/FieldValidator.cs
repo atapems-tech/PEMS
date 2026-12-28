@@ -3,12 +3,11 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Application.Validation;
 
-// one type-dispatched validator for every write path. The server is the authority; the browser only repeats it for feedback. The constraint codes are the
-// stable contract of a form, the REST API and an import report the same code, the same JSON Pointer and the same parameters.
+// One type-dispatched validator for every write path.
 
 public enum FieldType { Text, TextArea, RichText, Password, Number, Money, Date, Time, Select, Radio, Checkbox, Switch, Tags, File, DateTime, MultiSelect }
 
-/// <summary>What a field accepts, independent of how it is shown. Built from a form field, an entity column or an import column.</summary>
+/// <summary>What a field accepts, independent of how it is shown.</summary>
 public sealed record FieldConstraints
 {
     public required string Name { get; init; }
@@ -35,8 +34,7 @@ public sealed record FieldConstraints
 /// <summary>One broken constraint: a JSON Pointer to the field, a stable code, the message key and the parameters the message needs.</summary>
 public sealed record Violation(string Pointer, string Code, string MessageKey, IReadOnlyDictionary<string, object?> Params);
 
-/// <summary>The stable constraint codes. A new constraint is a new code here, a new case in the dispatch and a row in the catalog document (a test checks that
-/// all three agree).</summary>
+/// <summary>The stable constraint codes.</summary>
 public static class ConstraintCodes
 {
     public const string Required = "required";
@@ -73,19 +71,12 @@ public static class FieldValidator
 {
     private static readonly TimeSpan PatternTimeout = TimeSpan.FromMilliseconds(250);
 
+    /// <summary>The ASCII digit of a Persian or Arabic-Indic one; any other character as it is.</summary>
+    public static char Digit(char c) => c is >= '۰' and <= '۹' ? (char)('0' + (c - '۰')) : c is >= '٠' and <= '٩' ? (char)('0' + (c - '٠')) : c;
+
     /// <summary>Persian and Arabic-Indic digits become ASCII digits, so a number typed either way is the same number.</summary>
     public static string NormalizeDigits(string s)
-    {
-        var chars = s.ToCharArray();
-        for (var i = 0; i < chars.Length; i++)
-        {
-            var c = chars[i];
-            if (c is >= '۰' and <= '۹') chars[i] = (char)('0' + (c - '۰'));
-            else if (c is >= '٠' and <= '٩') chars[i] = (char)('0' + (c - '٠'));
-            else if (c == '٫') chars[i] = '.';
-        }
-        return new string(chars);
-    }
+        => string.Concat(s.Select(c => c == '٫' ? '.' : Digit(c)));
 
     public static bool TryNumber(string? raw, out decimal number)
     {

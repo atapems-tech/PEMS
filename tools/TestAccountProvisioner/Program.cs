@@ -212,9 +212,12 @@ foreach (var pe in people)
     // Pool مسئولیت (فقط افزودن ردیف جدید برای کارمند تست)
     if (pe.PoolKey != null && emp != null)
     {
-        var inPool = await db.PartCatalogueApproverAssignments.AnyAsync(a => a.StepKey == pe.PoolKey && a.EmployeeId == emp.EmployeeId && a.IsActive);
-        if (!inPool) { Say(apply ? "POOL" : "WOULD", $"add to approver pool '{pe.PoolKey}'"); if (apply) { db.PartCatalogueApproverAssignments.Add(new PartCatalogueApproverAssignment { StepKey = pe.PoolKey, EmployeeId = emp.EmployeeId, IsActive = true }); await db.SaveChangesAsync(); } }
-        else Say("REUSE", $"pool '{pe.PoolKey}' membership");
+        var inPool = await db.Database.SqlQuery<int>(
+            $"SELECT 1 AS Value FROM PartCatalogueApproverAssignments WHERE StepKey = {pe.PoolKey} AND EmployeeId = {emp.EmployeeId} AND IsActive = 1").AnyAsync();
+        Say(inPool ? "REUSE" : apply ? "POOL" : "WOULD", inPool ? $"pool '{pe.PoolKey}' membership" : $"add to approver pool '{pe.PoolKey}'");
+        if (!inPool && apply)
+            await db.Database.ExecuteSqlAsync(
+                $"INSERT INTO PartCatalogueApproverAssignments (StepKey, EmployeeId, IsActive) VALUES ({pe.PoolKey}, {emp.EmployeeId}, 1)");
     }
     register.Add($"{pe.First} {pe.Last}|{pe.Code}|{emp?.EmployeeId}|{pe.User}|{user?.Id}|{pe.Title}|{string.Join(",", pe.Roles)}|{pe.PoolKey ?? "(role-based)"}|{(empCreated ? "created" : "reused/dry")}{(pwdNote != null ? "; " + pwdNote : "")}");
 }

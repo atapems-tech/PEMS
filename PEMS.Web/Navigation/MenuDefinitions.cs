@@ -10,18 +10,15 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Navigation;
 
-// SCRUM-590, SCRUM-1387: the menu is made of definitions: a module writes its submenus, a model or a screen its place (MenuSection serves both as menu
-// definitions). A new page appears in the side menu with its own definition only. The kind checks them when they load; MenuDefinitions turns them into the
-// records NavigationMenuService.SyncDefaultsAsync knows, so the ownership rule stays: what the product ships is updated, what an administrator changed
-// (order, parent, icon, title, visibility switch) is never touched. Who sees an entry is worked out by MenuVisibility.
+// The menu is made of definitions: a module writes its submenus, a model or a screen its place (MenuSection serves both as menu definitions). A new page
+// appears in the side menu with its own definition only. The kind checks them when they load; MenuDefinitions turns them into the records
+// NavigationMenuService.SyncDefaultsAsync knows, so the ownership rule stays: what the product ships is updated, what an administrator changed (order,
+// parent, icon, title, visibility switch) is never touched. Who sees an entry is worked out by MenuVisibility.
 
-/// <summary>
-/// The <c>menu</c> definition: <c>{ "items": [ { "key": "stock.list", "parent": "warehouse", "kind": "link", "order": 120, "title": { "en": "Stock", "fa":
-/// "موجودی" }, "icon": "bi-box",
-/// "page": "stock.list" } ] }</c>. A link points at exactly one of <c>page</c> (/p/key), <c>form</c> (/f/key), <c>model</c> or <c>screen</c> (its slug
-/// address) or <c>url</c> (a path of this site); a section or subheading has no target. <c>permission</c> or <c>roles</c> is an own condition, only for
-/// what the page cannot know.
-/// </summary>
+/// <summary>The <c>menu</c> definition: <c>{ "items": [ { "key": "stock.list", "parent": "warehouse", "kind": "link", "order": 120, "title": { "en": "Stock",
+/// "fa": "موجودی" }, "icon": "bi-box", "page": "stock.list" } ] }</c>. A link points at exactly one of <c>page</c> (/p/key), <c>form</c> (/f/key),
+/// <c>model</c> or <c>screen</c> (its slug address) or <c>url</c> (a path of this site); a section or subheading has no target. <c>permission</c> or
+/// <c>roles</c> is an own condition, only for what the page cannot know.</summary>
 public sealed class MenuDefinitionKind : IDefinitionKind
 {
     public const int MaxItems = 200;
@@ -84,7 +81,7 @@ public sealed class MenuDefinitionKind : IDefinitionKind
 
     private static void CheckLook(JsonObject item, string at, List<DefinitionFieldError> errors)
     {
-        // SCRUM-1250: a link may leave its title out: it shows the title of what it opens (MenuDefinitions.WithTitlesAsync)
+        // A link may leave its title out: it shows the title of what it opens (MenuDefinitions.WithTitlesAsync)
         if (item["title"] is not null) DataSourceDefinitionKind.CheckLabel(item["title"], $"{at}/title", errors);
         else if (item["titleKey"] is null && MenuSection.Targets.All(t => t == "url" || item[t] is null))
             errors.Required($"{at}/title", "An item has a title in both languages.");
@@ -124,7 +121,6 @@ public static class MenuDefinitions
     internal static (string Kind, string Key)? TargetOf(JsonObject item)
         => MenuSection.Targets.FirstOrDefault(t => item[t] is not null) is { } target && Str(item[target]) is { } key ? (target, key) : null;
 
-    /// <summary>The address a target opens.</summary>
     private static string Address((string Kind, string Key) target) => target.Kind switch
     {
         "page" => "/p/" + target.Key,
@@ -134,14 +130,14 @@ public static class MenuDefinitions
     };
 
     /// <summary>The own condition of an item as the sidebar row keeps it: <c>Role:A|Role:B</c>, <c>Perm:A.View|Perm:B.View</c>, the rule of a menu written
-    /// before SCRUM-1387, or <c>Always</c>.</summary>
+    /// before or <c>Always</c>.</summary>
     internal static string Condition(JsonObject item)
         => item["roles"] is JsonArray roles ? string.Join('|', roles.Select(r => "Role:" + Str(r)))
             : Str(item["permission"]) is { } permission ? string.Join('|', permission.Split('|').Select(p => "Perm:" + p))
             : Str(item["rule"]) ?? NavigationVisibilityRules.Always;
 
     /// <summary>
-    /// SCRUM-1250: the menu with every link that names no title given the title of what it opens (<paramref name="titleOf"/>: the published title JSON of a
+    /// The menu with every link that names no title given the title of what it opens (<paramref name="titleOf"/>: the published title JSON of a
     /// page, form, model or screen, null when it is not published, for example its module is switched off). Such a link is left out then, as the side menu
     /// would hide it anyway.
     /// </summary>
@@ -163,11 +159,9 @@ public static class MenuDefinitions
         return menu with { PayloadJson = root.ToJsonString() };
     }
 
-    /// <summary>
-    /// The menu items of the published <c>menu</c> definitions, as the records the sidebar sync takes. Of two items with one key the first wins: a menu a
-    /// module or an administrator writes before the place of a model or a screen; it takes the own condition of that place, which says what the page cannot
-    /// know.
-    /// </summary>
+    /// <summary>The menu items of the published <c>menu</c> definitions, as the records the sidebar sync takes. Of two items with one key the first wins: a
+    /// menu a module or an administrator writes before the place of a model or a screen; it takes the own condition of that place, which says what the page
+    /// cannot know.</summary>
     public static IReadOnlyList<NavigationMenuItemDefinition> From(IEnumerable<PublishedDefinition> published)
         => published.OrderBy(d => d.Key.Contains('.')).ThenBy(d => d.AppKey, StringComparer.Ordinal).ThenBy(d => d.Key, StringComparer.Ordinal)
             .SelectMany(d => (JsonNode.Parse(d.PayloadJson) as JsonObject)?["items"] is JsonArray items ? items.OfType<JsonObject>().Select(Item) : [])
@@ -194,11 +188,9 @@ public static class MenuDefinitions
     private static bool Is(JsonNode? flag) => flag is JsonValue v && v.TryGetValue<bool>(out var on) && on;
 }
 
-/// <summary>
-/// SCRUM-767: writes the items of every published <c>menu</c> definition into the sidebar (the ownership rule of
-/// <c>INavigationMenuService.SyncDefaultsAsync</c> is unchanged). The application runs it at start; SCRUM-1272: the publish of a definition the menu is
-/// made of runs it (<see cref="ModuleDataOnPublish"/>), so a menu entry shows without a restart.
-/// </summary>
+/// <summary>Writes the items of every published <c>menu</c> definition into the sidebar (the ownership rule of
+/// <c>INavigationMenuService.SyncDefaultsAsync</c> is unchanged). The application runs it at start; the publish of a definition the menu is made of runs it
+/// (<see cref="ModuleDataOnPublish"/>), so a menu entry shows without a restart.</summary>
 public static class SidebarMenuSync
 {
     /// <summary><paramref name="changed"/>: what a publish changed; its edits of the menu win over an older change of an administrator.</summary>

@@ -1,15 +1,12 @@
 ﻿namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// تعریف کلی یک نوع گردش‌کار (مثلاً «تایید مدرک مهندسی»)، مستقل از هر رکورد کسب‌وکاری خاص.
-/// طبق سند Baseline: هیچ منطق مدرک/نامه/VDR اینجا نباید باشد - فقط فراداده‌ی گردش‌کار.
-/// </summary>
+/// <summary>تعریف کلی یک نوع گردش‌کار (مثلاً «تایید مدرک مهندسی»)، مستقل از هر رکورد کسب‌وکاری خاص. طبق سند Baseline: هیچ منطق مدرک/نامه/VDR اینجا نباید باشد
+/// - فقط فراداده‌ی گردش‌کار.</summary>
 public class WorkflowDefinition
 {
     public int WorkflowDefinitionId { get; set; }
 
     public string Name { get; set; } = "";
-    // Phase 4 (additive): نام فارسی نمایشی؛ خالی = «Name» (بازگشت صریح در UI)
     [System.ComponentModel.DataAnnotations.MaxLength(200)]
     public string? NameFa { get; set; }
 

@@ -52,12 +52,11 @@
         "args": { "id": "viewed", "title": null },
         "rows": {
           "permission": "Correspondence.View",
-          "fields": ["id", "letter", "user", "user-name", "first-viewed", "last-viewed", "view-count"],
+          "fields": ["id", "letter", "user", "user-name", "firstViewed", "lastViewed", "viewCount"],
           "where": { "letter": "param:id" },
           "sort": ["-last-viewed"],
           "lookups": { "fullName": "user.{full-name}" },
-          "computed": [{ "name": "userName", "expression": "if(isEmpty(row.fullName), row['user-name'], row.fullName)" }],
-          "as": { "firstViewed": "first-viewed", "lastViewed": "last-viewed", "viewCount": "view-count" }
+          "computed": [{ "name": "userName", "expression": "if(isEmpty(row.fullName), row['user-name'], row.fullName)" }]
         }
       }
     }

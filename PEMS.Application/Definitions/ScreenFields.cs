@@ -2,11 +2,8 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// A check of one definition that needs its key and other definitions, which <see cref="IDefinitionKind.Validate"/> does not get (the fields a screen names
-/// against its model). The designers, the definition editor's problems and the workbench's validate and publish run the checks of the definition's kind after
-/// the kind's own validation.
-/// </summary>
+/// <summary>A check of one definition that needs its key and other definitions, which <see cref="IDefinitionKind.Validate"/> does not get (the fields a screen
+/// names against its model).</summary>
 public interface IDefinitionKeyedCheck
 {
     string Kind { get; }
@@ -14,13 +11,7 @@ public interface IDefinitionKeyedCheck
     Task<IReadOnlyList<DefinitionFieldError>> CheckAsync(string appKey, string key, string payloadJson, CancellationToken ct = default);
 }
 
-/// <summary>
-/// no overlap between a screen and its model. The model owns every fact about the data (type, size, label, help, required, default, rules,
-/// choices, lookups, formulas, roles); the screen owns only the arrangement (which fields, their order, sections, tabs, columns, width, sort, filters,
-/// component). A screen names a field by its slug and may follow lookups (<c>project.code</c>). <see cref="Validate"/> is the rule without the model (paths are
-/// slugs, no model property); <see cref="UnknownAsync"/> checks every path against the model of the screen. A screen that holds a whole <c>page</c> or
-/// <c>form</c> replaces the derived screen; what is inside them is not read here.
-/// </summary>
+/// <summary>No overlap between a screen and its model.</summary>
 public static partial class ScreenFields
 {
     /// <summary>The properties that belong to the model; a screen that sets one on itself, a section, a tab or a field is refused.</summary>
@@ -31,7 +22,6 @@ public static partial class ScreenFields
         "maxLength", "precision", "scale", "min", "max", "formula", "read", "write",
     ];
 
-    /// <summary>A field object of a screen may not have a title of its own either: its label is the model's.</summary>
     private static readonly string[] FieldOwned = ["title"];
 
     /// <summary>At most this many lookups are followed in one path (<c>a.b.c.d</c>).</summary>
@@ -45,17 +35,14 @@ public static partial class ScreenFields
             if (!IsPath(path))
                 errors.Add(new(pointer, "field-path", "Def_Err_Type",
                     $"'{path}' is not a field: a screen names a field of its model by slug, or follows lookups with dots (project.code)."));
-        if (screen["columns"] is { } columns && !(columns is JsonValue c && c.TryGetValue<int>(out var n) && n is >= 1 and <= 4))
+        if (screen["columns"] is { } columns && WholeNumber(columns) is not (>= 1 and <= 4))
             errors.Add(new("/columns", "wrong-type", "Def_Err_Type", "columns is a whole number from 1 to 4."));
         if (screen["view"] is { } view) ViewShape(view, errors);
         return errors;
     }
 
-    /// <summary>
-    /// The paths that are not fields of the model <paramref name="modelKey"/> (<c>m.x</c>): each step a field of the model reached so far (a system column ends
-    /// a path), every step but the last a lookup whose <c>target</c> is followed. <paramref name="modelOf"/> gives a model's payload by key (null: it does not
-    /// exist).
-    /// </summary>
+    /// <summary>The paths that are not fields of the model <paramref name="modelKey"/> (<c>m.x</c>): each step a field of the model reached so far (a system
+    /// column ends a path), every step but the last a lookup whose <c>target</c> is followed.</summary>
     public static async Task<IReadOnlyList<DefinitionFieldError>> UnknownAsync(JsonObject screen, string modelKey, Func<string, Task<JsonObject?>> modelOf)
     {
         var errors = new List<DefinitionFieldError>();
@@ -87,7 +74,7 @@ public static partial class ScreenFields
                 if (field is null)
                     { errors.Add(new(pointer, "unknown-field", "Def_Err_UnknownField",
                         $"'{steps[i]}' is not a field of the model {at}" + (i > 0 ? $" (in '{path}')." : "."))); break; }
-                if (field["retired"] is JsonValue r && r.TryGetValue<bool>(out var retired) && retired)
+                if (On(field["retired"]))
                 {
                     errors.Add(new(pointer, "retired-field", "Def_Err_UnknownField",
                         $"The field '{steps[i]}' of the model {at} is retired; a screen no longer shows it."));
@@ -106,11 +93,8 @@ public static partial class ScreenFields
         return errors;
     }
 
-    /// <summary>
-    /// a field of a screen's whole form that names a choice field of the model (<paramref name="model"/>, its payload) lists no options of
-    /// its own, in the form or in a mode: the engine gives it the model's choices, so a choice added to the model is offered at once and the screen never
-    /// repeats them.
-    /// </summary>
+    /// <summary>A field of a screen's whole form that names a choice field of the model (<paramref name="model"/>, its payload) lists no options of its own, in
+    /// the form or in a mode.</summary>
     public static IReadOnlyList<DefinitionFieldError> RepeatedChoices(JsonObject screen, JsonObject model)
     {
         var errors = new List<DefinitionFieldError>();
@@ -137,11 +121,8 @@ public static partial class ScreenFields
     /// <summary>The properties of a screen that arrange the fields of its model; a module screen, which has no model, has none of them.</summary>
     public static readonly IReadOnlyList<string> ArrangementKeys = ["fields", "filters", "sort", "sections", "tabs", "columns"];
 
-    /// <summary>
-    /// a module screen (<c>m.s</c>, a dashboard or a custom page at <c>/m/s</c>) has no model, so it does not name fields, not even as <c>model.field</c>: the
-    /// runtime shows only its whole <c>page</c> or <c>form</c> (whose parts name their own data sources, such as the grid <c>m.x</c>), and an arrangement would
-    /// be ignored without a word. So it holds a page or a form and no arrangement. Pure; the slug against the models of the module is checked with the key.
-    /// </summary>
+    /// <summary>A module screen (<c>m.s</c>, a dashboard or a custom page at <c>/m/s</c>) has no model, so it does not name fields, not even as
+    /// <c>model.field</c>. Pure; the slug against the models of the module is checked with the key.</summary>
     public static IReadOnlyList<DefinitionFieldError> ModuleScreen(JsonObject screen)
     {
         var errors = new List<DefinitionFieldError>();
@@ -168,11 +149,8 @@ public static partial class ScreenFields
         return steps.Length <= MaxHops + 1 && steps.All(Slug.IsValid);
     }
 
-    /// <summary>
-    /// Every field a screen names, with its pointer: the entries of <c>fields</c> and <c>filters</c> (a slug path, or an object whose <c>field</c> is one), the
-    /// <c>sort</c> (a leading <c>-</c> sorts down), and the same inside <c>sections</c> and <c>tabs</c> (a tab may hold sections). Shape problems go to
-    /// <paramref name="errors"/> when it is given.
-    /// </summary>
+    /// <summary>Every field a screen names, with its pointer: the entries of <c>fields</c> and <c>filters</c> (a slug path, or an object whose <c>field</c> is
+    /// one), the <c>sort</c> (a leading <c>-</c> sorts down), and the same inside <c>sections</c> and <c>tabs</c> (a tab may hold sections).</summary>
     public static IEnumerable<(string Pointer, string Path)> References(JsonObject screen, List<DefinitionFieldError>? errors)
     {
         var found = new List<(string, string)>();

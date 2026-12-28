@@ -107,7 +107,7 @@
             { "name": "stateLabel", "expression": "row.stateCode", "texts": "tasks.sprint.status" },
             {
               "name": "period",
-              "expression": "trim(coalesce(left(text(row['start-date']), 10), '') + (row['start-date'] != null or row['end-date'] != null ? ' - ' : '') + coalesce(left(text(row['end-date']), 10), ''))"
+              "expression": "trim(coalesce(left(text(row['start-date']), 10), '') + if(row['start-date'] != null or row['end-date'] != null, ' - ', '') + coalesce(left(text(row['end-date']), 10), ''))"
             },
             { "name": "counts", "expression": "'' + text(row.toDoCount) + ' / ' + text(row.inProgressCount) + ' / ' + text(row.doneCount)" },
             { "name": "canStart", "gate": "start" },
@@ -129,7 +129,7 @@
           "redirectBack": true,
           "handler": "record.create",
           "gate": "create",
-          "map": { "workSpaceId": "work-space", "name": "name", "goal": "goal", "startDate": "start-date", "endDate": "end-date" }
+          "map": ["workSpaceId", "name", "goal", "startDate", "endDate"]
         },
         "fields": [
           { "field": "work-space", "kind": "number", "label": { "fa": "شناسه فضا", "en": "Space id" }, "optionsFrom": null },
@@ -163,10 +163,10 @@
           "task-sprint-head": {
             "title": { "fa": "اسپرینت", "en": "Sprint" },
             "permission": "Task.View",
-            "fields": ["work-space", "name", "goal", "start-date", "end-date"],
+            "fields": ["work-space", "name", "goal", "startDate", "endDate"],
             "where": { "id": "param:id" },
             "asStored": true,
-            "as": { "key": "work-space", "startDate": "start-date", "endDate": "end-date" }
+            "as": { "key": "work-space" }
           }
         },
         "fields": [
@@ -180,14 +180,10 @@
       },
       "tm-start-sprint": {
         "title": { "fa": "شروع اسپرینت", "en": "Start the sprint" },
-        "submitLabel": { "fa": "شروع اسپرینت", "en": "Start the sprint" },
         "step": { "take": "start", "id": "sprintId" },
-        "save": {
-          "title": { "fa": "اسپرینت شروع شد.", "en": "The sprint was started." },
-          "success": { "fa": "اسپرینت شروع شد.", "en": "The sprint was started." },
-          "redirect": "/p/task-backlog?key={key}",
-          "redirectBack": true
-        },
+        "success": { "fa": "اسپرینت شروع شد.", "en": "The sprint was started." },
+        "redirect": "/p/task-backlog?key={key}",
+        "redirectBack": true,
         "fields": [
           { "name": "sprintId", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "kind": "number", "required": true },
           { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true }
@@ -195,14 +191,10 @@
       },
       "tm-complete-sprint": {
         "title": { "fa": "اتمام اسپرینت", "en": "Complete the sprint" },
-        "submitLabel": { "fa": "اتمام اسپرینت", "en": "Complete the sprint" },
         "step": { "take": "complete", "id": "sprintId", "values": { "moveTo": "field:moveTo" } },
-        "save": {
-          "title": { "fa": "اسپرینت پایان یافت.", "en": "The sprint was completed." },
-          "success": { "fa": "اسپرینت پایان یافت.", "en": "The sprint was completed." },
-          "redirect": "/p/task-backlog?key={key}",
-          "redirectBack": true
-        },
+        "success": { "fa": "اسپرینت پایان یافت.", "en": "The sprint was completed." },
+        "redirect": "/p/task-backlog?key={key}",
+        "redirectBack": true,
         "fields": [
           { "name": "sprintId", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "kind": "number", "required": true },
           { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },

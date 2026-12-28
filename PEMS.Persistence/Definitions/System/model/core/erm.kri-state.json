@@ -4,25 +4,15 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "وضعیت شاخص", "en": "KRI states" },
-  "description": { "fa": "فهرست مقادیر: وضعیت شاخص.", "en": "Value list: KRI states." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "kri-state",
-      "titleField": "title",
-      "legacy": { "recordType": "erm-kri-state", "columns": { "titleFa": "title-fa", "displayOrder": "display-order" } }
-    },
+    "model": { "module": "erm", "slug": "kri-state", "titleField": "title", "legacy": { "recordType": "erm-kri-state" } },
     "fields": [
       { "slug": "code", "maxLength": 40, "required": true, "unique": true },
       { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
       { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "display-order", "type": "number" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
-    "access": {
-      "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" },
-      "derived": ["read", "create", "edit", "toggle"]
-    },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm.kri-state.list": {
         "title": { "fa": "وضعیت شاخص", "en": "KRI states" },

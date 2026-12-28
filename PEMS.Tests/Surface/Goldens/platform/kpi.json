@@ -44,8 +44,8 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "target": "matches(values.target, '[+]?([0-9]+[.]?[0-9]*|[.][0-9]+)') ? '0' + replace(values.target, '+', '') + (contains(values.target, '.') ? '0' : '') : values.target",
-                "warn": "matches(values.warn, '[+]?([0-9]+[.]?[0-9]*|[.][0-9]+)') ? '0' + replace(values.warn, '+', '') + (contains(values.warn, '.') ? '0' : '') : values.warn"
+                "target": "if(matches(values.target, '[+]?([0-9]+[.]?[0-9]*|[.][0-9]+)'), '0' + replace(values.target, '+', '') + if(contains(values.target, '.'), '0', ''), values.target)",
+                "warn": "if(matches(values.warn, '[+]?([0-9]+[.]?[0-9]*|[.][0-9]+)'), '0' + replace(values.warn, '+', '') + if(contains(values.warn, '.'), '0', ''), values.warn)"
               }
             },
             "values": {

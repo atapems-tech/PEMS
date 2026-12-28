@@ -1,0 +1,53 @@
+/* A page of a definition with the class vs-page: its spacing, and what Bootstrap parts and tiles look like on it. Loaded first, so that a theme wins. */
+.vs-page > .pems-btn, .vs-page > a.btn, .vs-page > button.btn, .vs-page > form:has(> .pems-btn), .vs-page > form:has(> .btn) { display: inline-flex;
+    margin-inline-end: .45rem; margin-block-end: .65rem; vertical-align: middle; }
+/* full-height flex chain for detail, list, and mailbox pages so the last data-grid fills remaining vertical space cleanly */
+.vs-page { min-block-size: calc(100dvh - var(--pems-topbar-h, 58px) - 2rem); display: flex; flex-direction: column; --vs-radius: 6px;
+    --vs-border: var(--pems-surface-border); --vs-head-bg: var(--pems-table-header-bg); --vs-muted: var(--pems-text-muted);
+    --vs-accent: var(--pems-accent); --vs-accent-dark: var(--pems-accent-dark); --vs-navy: var(--pems-navy); font-size: 13.5px; }
+.vs-page > .row { flex: 1 1 auto; min-block-size: 0; }
+.vs-page > .row > main { display: flex; flex-direction: column; min-block-size: 0; }
+.vs-page .pems-tabs { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
+.vs-page .pems-tabs__panel:not([hidden]) { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; padding-block: .5rem 0; }
+/* prevent standalone .kpi-card in non-grid regions from stretching to 100% container height. */
+.vs-page main > .kpi-card { height: auto !important; block-size: auto !important; margin-block-end: .75rem; }
+/* Kept fixes, every look: full-width details when the aside is empty, the bidi isolation of record values, copy-on-click, and the live counter badge
+   of a tab that asks for it. */
+.vs-page .row:has(> aside.col-lg-4:empty) > main.col-lg-8 { flex: 0 0 100%; max-inline-size: 100%; inline-size: 100%; }
+.vs-page .row > aside.col-lg-4:empty { display: none; }
+/* tabs */
+.vs-page .nav-tabs { border-bottom: 1px solid var(--vs-border); gap: 4px; }
+.vs-page .nav-tabs .nav-link { border: 0; border-bottom: 2px solid transparent; color: var(--vs-muted); font-weight: 600; font-size: 13.5px;
+    padding: 10px 14px; background: transparent; }
+.vs-page .nav-tabs .nav-link:hover { color: var(--vs-accent); }
+.vs-page .nav-tabs .nav-link.active { color: var(--pems-text); border-bottom-color: var(--vs-accent); background: transparent; }
+/* restyle of legacy content-cards that still hold functional forms */
+.vs-page .content-card { border-radius: 8px; box-shadow: none; border-color: var(--vs-border); padding: 16px 20px; }
+.vs-page .content-card > h6:first-child { font-size: 15px; font-weight: 700; margin-block-end: 12px; }
+.vs-page .content-card p { unicode-bidi: plaintext; }
+.vs-page .form-check { min-width: 0; }
+.vs-page .form-check-label { overflow-wrap: anywhere; }
+.vs-page .form-label { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--vs-muted); }
+.vs-page .form-control, .vs-page .form-select { border-color: var(--vs-border); border-radius: var(--vs-radius); font-size: 13px; }
+.vs-page .form-control:focus, .vs-page .form-select:focus { border-color: var(--vs-accent); box-shadow: 0 0 0 1px var(--vs-accent); }
+.vs-page .btn-pems-solid { border-radius: var(--vs-radius); }
+.vs-page .modal-content { border-radius: 10px; border: 1px solid var(--vs-border); }
+.vs-page .modal-header { background: var(--vs-head-bg); border-bottom: 1px solid var(--vs-border); }
+.vs-page .modal-footer { background: var(--vs-head-bg); border-top: 1px solid var(--vs-border); }
+/* module sub-navigation: underline links instead of a row of buttons */
+.vs-page a:focus-visible, .vs-page button:focus-visible { outline: 2px solid var(--vs-accent); outline-offset: 2px; }
+/* register table: sticky header, compact rows, secondary line under the title */
+.vs-page .table-scroll-area thead th { position: sticky; top: 0; z-index: 2; }
+@media (prefers-reduced-motion: reduce) {
+    .vs-page * { transition: none !important; animation: none !important; }
+}
+[data-theme="turquoise"] .vs-page .btn-pems-solid { background: linear-gradient(135deg, var(--pems-gold-hi), var(--pems-gold-lo));
+    border: 1px solid var(--pems-glass-cta-line); color: var(--pems-on-gold); font-weight: 700; box-shadow: 0 6px 16px var(--pems-glass-cta-shadow); }
+/* a grid that is the last part of a full-height tab or list panel fills the space that is left */
+.vs-page .pems-tabs__panel > .pems-grid:last-child { flex: 1 1 auto; min-block-size: 14rem; }
+.vs-page .pems-tabs__panel > .pems-grid.pems-grid--auto-height:last-child .pems-grid__scroller { flex: 1 1 auto; block-size: auto !important;
+    min-block-size: 12rem; }
+.vs-page:has(.pems-grid[data-pems-variant="floating-dock"]) { padding-block-end: 4.5rem; }
+/* Full-width detail page when the optional side/history aside region is empty */
+.vs-page > .row > aside:empty { display: none; }
+.vs-page > .row:has(> aside:empty) > main { flex: 0 0 100%; max-width: 100%; }

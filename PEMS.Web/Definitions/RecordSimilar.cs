@@ -4,19 +4,8 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// record-similar, the rows of a model whose name is the typed name or resembles it, so a form can warn before a second row of the same thing is made
-// (a new maker, a new supplier, a new customer typed by hand).
-//   { "kind": "grid", "provider": "record-similar", "parameters": {
-//       "recordType": "example.maker", "where": { "is-active": true }, "field": "name", "normalized": "normalized-name", "text": "name", "min": 2, "max": 10 }
-//       }
-//   "text" names the request parameter that carries the typed name (default "text"). A typed name shorter than "min" characters (default 2) reads no row.
-//   Names are compared by their letters and digits only, in upper case (SimilarNames.Key): "S+C Ltd." is "SCLTD".
-//   "normalized" names a field that stores that form of "field"; the rows are then narrowed in the database (the same first three characters, or one form
-//   inside the other) to at most MaxCompared rows before they are compared. Without it the form is computed from "field" for at most MaxCompared rows of the
-//   where.
-//   Rows: id, name and match: "Exact" (the same form) or "Similar" (both forms of 4 characters or more and one inside the other, or an edit distance of at most
-//   15 percent of the longer form, at least 1). Every exact row, then at most "max" similar ones (1 to 50, default 10). Read under the model's read right and
-//   row access.
+// Record-similar, the rows of a model whose name is the typed name or resembles it, so a form can warn before a second row of the same thing is made (a new
+// maker, a new supplier, a new customer typed by hand).
 
 /// <summary>The comparison of <c>record-similar</c>. Pure.</summary>
 public static class SimilarNames
@@ -85,8 +74,8 @@ public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : TypedTe
     protected override string? Typed(GridDataRequest request, string? text)
         => Typed(text) is var typed && typed.Length >= Number(request, "min", 2) && SimilarNames.Key(typed).Length > 0 ? typed : null;
 
-    /// <summary>The condition that narrows the rows in the database by the stored form: the same first three characters, or one form inside the other. The key
-    /// holds letters and digits only.</summary>
+    /// <summary>The condition that narrows the rows in the database by the stored form: the same first three characters, or one form inside the
+    /// other.</summary>
     public static string NarrowSql(string column, string key, Func<object?, string> param)
     {
         var first = key.Length >= 3 ? key[..3] : key;

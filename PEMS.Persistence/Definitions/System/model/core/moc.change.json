@@ -22,6 +22,7 @@
     "storage": {
       "adopt": {
         "entity": "MOC",
+        "table": { "name": "MOCs", "key": "MOCId" },
         "same": [
           "title",
           "description",
@@ -150,7 +151,7 @@
     "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "none" },
     "list": {
       "moc.change": {
-        "description": { "en": "Change requests with their counts and filters (page definition)", "fa": "درخواست‌های تغییر با شمارش و فیلتر (تعریف صفحه)" },
+        "description": { "en": "Change requests with their counts and filters", "fa": "درخواست‌های تغییر با شمارش و فیلتر" },
         "layout": "detail-page",
         "route": null,
         "columns": [
@@ -191,14 +192,14 @@
                 }
               ]
             },
-            { "id": "mocs", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 25, "height": 520 } }
+            { "id": "mocs", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {
           "key": "moc-list",
           "title": { "fa": "مدیریت تغییر", "en": "Management of change" },
           "description": { "fa": "فهرست MOC با فیلترها، جدیدترین اول", "en": "The MOC list with its filters, newest first" },
-          "fields": ["moc-number", "title", "discipline", "change-type", "risk-level", "status", "project", "requested-date"],
+          "fields": ["mocNumber", "title", "discipline", "change-type", "risk-level", "status", "project", "requested-date"],
           "search": ["moc-number", "title"],
           "sort": ["-requested-date", "-moc-number"],
           "where": { "is-active": true },
@@ -208,7 +209,7 @@
             { "name": "riskLevelName", "field": "risk-level" },
             { "name": "statusName", "field": "status" }
           ],
-          "as": { "mocId": "id", "mocNumber": "moc-number", "discipline": "disciplineName", "changeType": "changeTypeName", "riskLevel": "riskLevelName" }
+          "as": { "mocId": "id", "discipline": "disciplineName", "changeType": "changeTypeName", "riskLevel": "riskLevelName" }
         },
         "reads": {
           "moc-counts": {
@@ -248,13 +249,13 @@
           "computed": [
             { "name": "nodeType", "expression": "'MOC'" },
             { "name": "subLabel", "expression": "text(row.riskName) + ' — ' + text(row.statusName)" },
-            { "name": "priority", "expression": "row['risk-level'] == 'high' ? 'Urgent' : null" },
+            { "name": "priority", "expression": "if(row['risk-level'] == 'high', 'Urgent', null)" },
             { "name": "isAIProposed", "expression": "false" },
             { "name": "isConfirmed", "expression": "false" }
           ],
           "allRows": true,
-          "as": { "nodeId": "id", "label": "moc-number", "plannedOrDueDate": "requested-date" },
-          "lookups": [{ "name": "riskName", "field": "risk-level" }, { "name": "statusName", "field": "status" }]
+          "lookups": [{ "name": "riskName", "field": "risk-level" }, { "name": "statusName", "field": "status" }],
+          "as": { "nodeId": "id", "label": "moc-number", "plannedOrDueDate": "requested-date" }
         }
       }
     },
@@ -263,7 +264,8 @@
         "title": { "en": "Approve", "fa": "تأیید" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "step": { "take": ["approve", "approve-high", "senior-approve"], "id": "mocId" },
-        "save": { "title": { "en": "Approve MOC", "fa": "تأیید MOC" }, "success": { "en": "Approved.", "fa": "تایید شد." }, "redirect": "/moc/change/{mocId}" },
+        "success": { "en": "Approved.", "fa": "تایید شد." },
+        "redirect": "/moc/change/{mocId}",
         "fields": [{ "use": "chosen-change" }],
         "columns": 1
       },
@@ -271,18 +273,10 @@
         "title": { "en": "Assess the risk", "fa": "ارزیابی ریسک" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "step": { "take": "assess", "id": "mocId", "comment": "riskAssessmentText" },
+        "success": { "en": "The risk assessment was recorded.", "fa": "ارزیابی ریسک ثبت شد." },
+        "redirect": "/moc/change/{mocId}",
         "save": {
-          "title": { "en": "Assess MOC risk", "fa": "ارزیابی ریسک MOC" },
-          "success": { "en": "The risk assessment was recorded.", "fa": "ارزیابی ریسک ثبت شد." },
-          "redirect": "/moc/change/{mocId}",
-          "steps": [
-            {
-              "as": "text",
-              "handler": "record.update",
-              "id": "field:mocId",
-              "parameters": { "required": ["risk-assessment-text"], "map": { "riskAssessmentText": "risk-assessment-text" } }
-            }
-          ]
+          "steps": [{ "as": "text", "handler": "record.update", "id": "field:mocId", "parameters": { "required": ["risk-assessment-text"], "map": ["riskAssessmentText"] } }]
         },
         "columns": 1,
         "fields": [{ "use": "chosen-change" }, { "field": "risk-assessment-text", "kind": "text", "required": true, "span": null }]
@@ -291,7 +285,8 @@
         "title": { "en": "Close the MOC", "fa": "بستن MOC" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "step": { "take": ["close", "close-high"], "id": "mocId" },
-        "save": { "title": { "en": "Close MOC", "fa": "بستن MOC" }, "success": { "en": "The MOC was closed.", "fa": "MOC بسته شد." }, "redirect": "/moc/change/{mocId}" },
+        "success": { "en": "The MOC was closed.", "fa": "MOC بسته شد." },
+        "redirect": "/moc/change/{mocId}",
         "fields": [{ "use": "chosen-change" }],
         "columns": 1
       },
@@ -330,7 +325,7 @@
               "handler": "record.update",
               "parameters": {
                 "deny": [{ "when": "user.employee == null", "message": { "fa": "«actorEmployeeId» الزامی است.", "en": "'actorEmployeeId' is required." } }],
-                "map": { "trainingCompleted": "training-completed" }
+                "map": ["trainingCompleted"]
               },
               "values": { "id": "field:mocId", "trainingCompleted": "literal:true" }
             }
@@ -343,10 +338,9 @@
         "title": { "en": "Record the implementation", "fa": "ثبت اجرا" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "step": { "take": "implement", "id": "mocId" },
+        "success": { "en": "The implementation was recorded.", "fa": "اجرا ثبت شد." },
+        "redirect": "/moc/change/{mocId}",
         "save": {
-          "title": { "en": "Record MOC implementation", "fa": "ثبت اجرای MOC" },
-          "success": { "en": "The implementation was recorded.", "fa": "اجرا ثبت شد." },
-          "redirect": "/moc/change/{mocId}",
           "steps": [
             {
               "as": "plan",
@@ -360,7 +354,7 @@
                     "message": { "fa": "این MOC هنوز تایید نهایی نشده - ابتدا باید تایید بشه.", "en": "This MOC is not finally approved yet; it must be approved first." }
                   }
                 ],
-                "map": { "implementationPlan": "implementation-plan" }
+                "map": ["implementationPlan"]
               }
             }
           ]
@@ -427,19 +421,19 @@
             "success": { "en": "The MOC was raised.", "fa": "MOC ثبت شد." },
             "redirect": "/moc/change",
             "handler": "record.create",
-            "map": {
-              "title": "title",
-              "description": "description",
-              "reason": "reason",
-              "changeType": "change-type",
-              "riskLevel": "risk-level",
-              "projectId": "project",
-              "disciplineId": "discipline",
-              "relatedDocumentId": "related-document",
-              "relatedEquipmentId": "related-equipment",
-              "temporaryExpiryDate": "temporary-expiry-date",
-              "trainingRequired": "training-required"
-            }
+            "map": [
+              "title",
+              "description",
+              "reason",
+              "changeType",
+              "riskLevel",
+              "projectId",
+              "disciplineId",
+              "relatedDocumentId",
+              "relatedEquipmentId",
+              "temporaryExpiryDate",
+              "trainingRequired"
+            ]
           }
         },
         "fields": [
@@ -461,7 +455,7 @@
       "page": "/p/moc.change-details?id={id}",
       "moc.change-details": {
         "title": { "en": "Management of change", "fa": "مدیریت تغییر" },
-        "description": { "en": "One MOC with its workflow commands (page definition)", "fa": "یک MOC با دستورهای گردش کار (تعریف صفحه)" },
+        "description": { "en": "One MOC with its workflow commands", "fa": "یک MOC با دستورهای گردش کار" },
         "route": null,
         "parts": {
           "content": [

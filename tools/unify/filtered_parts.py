@@ -5,8 +5,8 @@
     python tools/unify/filtered_parts.py --check [module ...]    # answers 1 when a part could be shorter
 
 `"filtered": true`: every address of rows (/d/key) in the part asks `f.{name}` for each filter of the page, with the value of the page. A list names the
-filters it follows; a filter the
-address asks already stays as it is written. A part is kept short only when it gives back the same part. Standard library only.
+filters it follows; a filter the address asks already stays as it is written. The `exportUrl` of a list and what a table is `asked` (`"asked": "?"`)
+follow them too, and the `args` of a list page say `filtered` as a part does. A part is kept short only when it gives back the same part. Standard library only.
 """
 from __future__ import annotations
 
@@ -22,8 +22,23 @@ def whole_regions(regions):
     if not any(ms.FILTERED in p for p in ms.parts_of(regions)):
         return regions
     every = names_of(regions)
-    return changed(regions,
-        lambda p: ask({k: v for k, v in p.items() if k != ms.FILTERED}, every if p[ms.FILTERED] is True else p[ms.FILTERED] or []) if ms.FILTERED in p else p)
+    return changed(regions, lambda p: follow(p, every) if ms.FILTERED in p else p)
+
+
+def follow(part: dict, every: list[str]) -> dict:
+    return ask({k: v for k, v in part.items() if k != ms.FILTERED}, every if part[ms.FILTERED] is True else part[ms.FILTERED] or [])
+
+
+def whole_lists(node):
+    """The sections with the filters in the addresses of the list pages that follow them (`args` beside `parts`)."""
+    if isinstance(node, list):
+        return [whole_lists(v) for v in node]
+    if not isinstance(node, dict):
+        return node
+    out = {k: whole_lists(v) for k, v in node.items()}
+    if isinstance(out.get("args"), dict) and ms.FILTERED in out["args"]:
+        out["args"] = follow(out["args"], names_of(out.get("parts")))
+    return out
 
 
 def names_of(regions) -> list[str]:
@@ -34,16 +49,20 @@ def names_of(regions) -> list[str]:
     return list(dict.fromkeys(n for f in fields if (n := f.get("name") if isinstance(f, dict) else f)))
 
 
-def ask(node, names: list[str]):
+def is_address(node, key=None) -> bool:
+    return isinstance(node, str) and (node.startswith(ROWS) or key in ("exportUrl", "asked"))
+
+
+def ask(node, names: list[str], key=None):
     if isinstance(node, dict):
-        return {k: ask(v, names) for k, v in node.items()}
+        return {k: ask(v, names, k) for k, v in node.items()}
     if isinstance(node, list):
         return [ask(v, names) for v in node]
-    if not isinstance(node, str) or not node.startswith(ROWS):
+    if not is_address(node, key):
         return node
     for name in names:
         if f"?f.{name}=" not in node and f"&f.{name}=" not in node:
-            node += f"{'&' if '?' in node else '?'}{asked(name)}"
+            node += f"{'' if node.endswith('?') else '&' if '?' in node else '?'}{asked(name)}"
     return node
 
 
@@ -64,16 +83,16 @@ def short_part(part: dict, every: list[str]) -> dict:
     asks = {n for n in every if asked(n) in ms.norm(part)}
     names = [n for n in every if n in asks]
 
-    def without(node):
+    def without(node, key=None):
         if isinstance(node, dict):
-            return {k: without(v) for k, v in node.items()}
+            return {k: without(v, k) for k, v in node.items()}
         if isinstance(node, list):
             return [without(v) for v in node]
-        if not isinstance(node, str) or not node.startswith(ROWS) or "?" not in node:
+        if not is_address(node, key) or "?" not in node:
             return node
         address, query = node.split("?", 1)
         rest = [q for q in query.split("&") if q not in {asked(n) for n in names}]
-        return address + ("?" + "&".join(rest) if rest else "")
+        return address + ("?" + "&".join(rest) if rest or not address else "")
     new = {**without(part), ms.FILTERED: True if names == every else names}
     return new if names and ask({k: v for k, v in new.items() if k != ms.FILTERED}, names) == part else part
 
@@ -88,6 +107,8 @@ def short(doc: dict) -> dict:
         out = {k: go(v) for k, v in node.items()}
         if isinstance(out.get("parts"), dict) and (every := names_of(out["parts"])):
             out["parts"] = changed(out["parts"], lambda p: short_part(p, every))
+            if isinstance(out.get("args"), dict):
+                out["args"] = short_part(out["args"], every)
         return out
     return {**doc, "payload": go(doc["payload"])}
 

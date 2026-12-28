@@ -18,7 +18,7 @@
         "columns": {
           "part-number": "AssignedPartNumber",
           "uom": "UnitOfMeasureId",
-          "description": { "child": "PartCatalogueRequestAttribute", "key": "PartCatalogueRequestId", "where": { "Name": "FREE FORMAT TEXT" }, "column": "Value" }
+          "description": { "child": "PartCatalogueRequestAttribute", "key": "PartCatalogueRequestId", "where": { "Name": "FREE FORMAT TEXT" }, "column": "Value", "table": "PartCatalogueRequestAttributes" }
         },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }

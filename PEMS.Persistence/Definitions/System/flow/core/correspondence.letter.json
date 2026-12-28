@@ -189,7 +189,7 @@
           "owner": "owner",
           "order": "sort-order",
           "to": [
-            { "members": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "employee": "employee", "where": { "employee": { "null": false } } } },
+            { "use": "people-of-the-letter" },
             { "employee": "receiver-employee" },
             { "members": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "employee": "employee", "where": { "employee": { "null": false } } } }
           ],
@@ -266,7 +266,8 @@
           ]
         }
       ],
-      "number-and-subject": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" }
+      "number-and-subject": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
+      "people-of-the-letter": { "members": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "employee": "employee", "where": { "employee": { "null": false } } } }
     },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
@@ -633,11 +634,7 @@
           { "use": "linked-referral-answered" },
           {
             "kind": "notify",
-            "to": [
-              {
-                "members": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "employee": "employee", "where": { "employee": { "null": false } } }
-              }
-            ],
+            "to": [{ "use": "people-of-the-letter" }],
             "exceptActor": true,
             "title": { "fa": "نامه‌ای به شما ارجاع شد", "en": "A letter was referred to you" },
             "text": { "fa": "{letter-number} - {subject} (مهلت پاسخ: {response-due-date})", "en": "{letter-number} - {subject} (response required by {response-due-date})" },
@@ -646,11 +643,7 @@
           },
           {
             "kind": "notify",
-            "to": [
-              {
-                "members": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "employee": "employee", "where": { "employee": { "null": false } } }
-              }
-            ],
+            "to": [{ "use": "people-of-the-letter" }],
             "exceptActor": true,
             "title": { "fa": "نامه‌ای به شما ارجاع شد", "en": "A letter was referred to you" },
             "text": { "use": "number-and-subject" },
@@ -659,11 +652,7 @@
           },
           {
             "kind": "notify",
-            "to": [
-              {
-                "members": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "employee": "employee", "where": { "employee": { "null": false } } }
-              }
-            ],
+            "to": [{ "use": "people-of-the-letter" }],
             "exceptActor": true,
             "title": { "fa": "نامه‌ی جدید دریافت شد", "en": "New letter received" },
             "text": { "fa": "{letter-number} - {subject} (مهلت پاسخ: {response-due-date})", "en": "{letter-number} - {subject} (response required by {response-due-date})" },
@@ -672,11 +661,7 @@
           },
           {
             "kind": "notify",
-            "to": [
-              {
-                "members": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "employee": "employee", "where": { "employee": { "null": false } } }
-              }
-            ],
+            "to": [{ "use": "people-of-the-letter" }],
             "exceptActor": true,
             "title": { "fa": "نامه‌ی جدید دریافت شد", "en": "New letter received" },
             "text": { "use": "number-and-subject" },

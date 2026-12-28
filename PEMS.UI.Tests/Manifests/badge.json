@@ -42,12 +42,6 @@
           "null"
         ]
       },
-      "skin": {
-        "enum": [
-          "bootstrap",
-          "pems"
-        ]
-      },
       "attributes": {
         "type": [
           "object",
@@ -99,7 +93,6 @@
   "settings": [
     "tone",
     "css",
-    "skin",
     "variant",
     "size"
   ],

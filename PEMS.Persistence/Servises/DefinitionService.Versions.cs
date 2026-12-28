@@ -40,7 +40,7 @@ public sealed partial class DefinitionService
     private static DefinitionVersion? ShippedOf(Definition def) => def.Versions.FirstOrDefault(v => v.DefinitionVersionId == def.ShippedVersionId);
 
     /// <summary>
-    /// SCRUM-1273: the product's version that <paramref name="version"/> brings: itself, or the one it was merged from. Null for a customer's version and
+    /// The product's version that <paramref name="version"/> brings: itself, or the one it was merged from. Null for a customer's version and
     /// for one that is not newer than the shipped version the definition already has.
     /// </summary>
     private static DefinitionVersion? ProductOf(Definition def, DefinitionVersion version)
@@ -49,10 +49,8 @@ public sealed partial class DefinitionService
         return product != null && product.VersionNumber > (ShippedOf(def)?.VersionNumber ?? 0) ? product : null;
     }
 
-    // ------------------------------------------------------------------ checks
-
-    /// <summary>SCRUM-1315: a kind the store accepts: a registered kind, or one of the four container kinds (a flow has no handler of its own; what it
-    /// holds is checked by its old kind).</summary>
+    /// <summary>A kind the store accepts: a registered kind, or one of the four container kinds (a flow has no handler of its own; what it holds is checked
+    /// by its old kind).</summary>
     private bool Known(string kind) => _kinds.ContainsKey(kind) || DefinitionSections.IsContainerKind(kind);
 
     private static DefinitionFieldError UnknownKind(string pointer, string kind)
@@ -64,12 +62,8 @@ public sealed partial class DefinitionService
         return _kinds.TryGetValue(kind, out var k) ? k.Validate(canonicalPayload, _limits) : [UnknownKind("/kind", kind)];
     }
 
-    /// <summary>SCRUM-1262: the findings of the keyed checks of the definition's kind (<see cref="DefinitionMembers.KeyedErrorsAsync"/>) on
-    /// <paramref name="payloadJson"/>.</summary>
     private Task<IReadOnlyList<DefinitionFieldError>> KeyedErrorsAsync(Definition def, string payloadJson, CancellationToken ct)
         => DefinitionMembers.KeyedErrorsAsync(def.AppKey, def.Kind, def.Key, payloadJson, _keyedChecks, ct);
-
-    // ------------------------------------------------------------------ making and publishing a version
 
     private (Definition Def, DefinitionVersion First) AddDefinition(ShippedDefinition d, DefinitionOrigin origin, string? summary, DateTime now, string actor)
     {
@@ -85,7 +79,6 @@ public sealed partial class DefinitionService
         return (def, first);
     }
 
-    /// <summary>The next version of <paramref name="def"/>, a draft until it is published.</summary>
     private DefinitionVersion AddVersion(Definition def, string canonicalPayload, string? summary, DateTime now, string actor, int? clonedFrom)
     {
         var next = NewVersion(def.Versions.Max(v => v.VersionNumber) + 1, canonicalPayload, summary, now, actor, clonedFrom);
@@ -141,7 +134,7 @@ public sealed partial class DefinitionService
         {
             old.Status = DefinitionStatus.Retired;
             old.RetiredAtUtc = now;
-            // SCRUM-1223: a rollback to a version brings back the title it was served with; a shipped version keeps the title of the product
+            // A rollback to a version brings back the title it was served with; a shipped version keeps the title of the product
             if (!old.IsShipped && (next.TitleJson ?? old.TitleJson) != null) (old.TitleJson, old.DescriptionJson) = (def.TitleJson, def.DescriptionJson);
         }
         if (next.TitleJson is { } title) (def.TitleJson, def.DescriptionJson) = (title, next.DescriptionJson);
@@ -192,8 +185,6 @@ public sealed partial class DefinitionService
         v.Revision = expected + 1;
     }
 
-    // ------------------------------------------------------------------ saving and what follows
-
     private async Task<bool> SaveAsync(CancellationToken ct)
     {
         try { await _db.SaveChangesAsync(ct); return true; }
@@ -216,8 +207,8 @@ public sealed partial class DefinitionService
         if (evictKind != null && def.PublishedVersion is { } published)   // a publish or a rollback: SCRUM-1252, what follows it
         {
             var targets = new List<(string Kind, string Key)> { (def.Kind, def.Key) };
-            // SCRUM-1315: a container's head under another kind or key (a flow's workflow, a model's record type) is published with it, so what follows its
-            // publish follows too
+            // A container's head under another kind or key (a flow's workflow, a model's record type) is published with it, so what follows its publish
+            // follows too
             if (ContainerOf(def.Kind, published.PayloadJson) is { } container && DefinitionSections.Head(def.Kind, def.Key, container) is { } head
                 && (head.Kind, head.Key) != (def.Kind, def.Key))
                 targets.Add((head.Kind, head.Key));
@@ -228,10 +219,9 @@ public sealed partial class DefinitionService
         return DetailOutcome.Ok(Detail(def));
     }
 
-    /// <summary>
-    /// SCRUM-767: tells what follows a publish once which definitions it changed: a container's members and head that differ, or a row of an old kind
-    /// itself (its repeated publish applies it again, as before). Not inside a change set: the set tells it for all its drafts after its transaction committed.
-    /// </summary>
+    /// <summary>Tells what follows a publish once which definitions it changed: a container's members and head that differ, or a row of an old kind itself
+    /// (its repeated publish applies it again, as before). Not inside a change set: the set tells it for all its drafts after its transaction
+    /// committed.</summary>
     private async Task<DetailOutcome> ChangedAsync(Definition def, string? beforeJson, DetailOutcome saved, string actor, CancellationToken ct)
     {
         if (!saved.Success || _changed.Count == 0 || DefinitionPublishScope.Current is not null || def.PublishedVersion is not { } published) return saved;
@@ -244,10 +234,8 @@ public sealed partial class DefinitionService
         return saved;
     }
 
-    /// <summary>
-    /// Runs one hook after a publish. What it could not do fails a change set as a whole (SCRUM-1257). Outside one the publish is final: a request that
-    /// ended does not stop the hook, and a problem opens the install again, so that the next start repeats it (SCRUM-1397).
-    /// </summary>
+    /// <summary>Runs one hook after a publish. What it could not do fails a change set as a whole. Outside one the publish is final: a request that ended
+    /// does not stop the hook, and a problem opens the install again, so that the next start repeats it.</summary>
     private async Task FollowAsync(string what, Func<CancellationToken, Task<IReadOnlyList<string>>> hook, CancellationToken ct)
     {
         var set = DefinitionPublishScope.Current;
@@ -271,7 +259,6 @@ public sealed partial class DefinitionService
         }
     }
 
-    /// <summary>SCRUM-1257: what follows a saved or discarded draft (each hook logs its own problems; the draft stands).</summary>
     private async Task DraftedAsync(Definition def, DefinitionVersion draft, string actor, CancellationToken ct, bool discarded = false)
     {
         foreach (var hook in _drafted)
@@ -285,8 +272,6 @@ public sealed partial class DefinitionService
         }
     }
 
-    // ------------------------------------------------------------------ texts
-
     private static string? Trim(string? s, int max) => s == null ? null : (s.Length <= max ? s : s[..max]);
 
     private static DefinitionFieldError Err(string pointer, string code, string key, string message, string? messageFa = null)
@@ -294,7 +279,6 @@ public sealed partial class DefinitionService
 
     private static DefinitionFieldError NotAnObject() => Err("", "type", "Def_Err_Type", "The payload must be a JSON object.", "محتوا باید یک شیء JSON باشد.");
 
-    /// <summary>An error with a text of default-texts.json, in both languages.</summary>
     private static DefinitionFieldError Told(string pointer, string code, string key, string text, params object?[] args)
     {
         var message = DefaultTexts.Format(text, args);
@@ -327,7 +311,6 @@ public sealed partial class DefinitionService
         return Sort(node)!.ToJsonString(CanonicalOptions);
     }
 
-    /// <summary>The canonical text of a stored payload (its limits were checked when it was stored).</summary>
     private static string Canonical(string payloadJson) => Sort(JsonNode.Parse(payloadJson))!.ToJsonString(CanonicalOptions);
 
     private static readonly JsonSerializerOptions CanonicalOptions = new() { WriteIndented = false,

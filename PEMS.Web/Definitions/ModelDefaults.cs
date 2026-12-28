@@ -5,12 +5,7 @@ using Lines = PEMS.Application.Definitions.ModelFieldLines;
 
 namespace PEMS.Web.Definitions;
 
-// what the engine derives from a model when no definition says otherwise. A model owns every fact about its data (type, size, label,
-// required, choices, lookups); from it come the list, detail, create and edit screens, the save, delete and export actions, the option source used by lookups,
-// and the menu entry under its module. Every key and address is built from the slugs only, so no engine knows any module. A written Screen definition wins: a
-// screen of the model with purpose list, detail or form arranges the derived screen (fields, order, sort, sections, columns), and a screen with its own "page"
-// or "form" replaces it whole. Nothing derived has a row in the store: it is not shipped, exported or edited, and a stored definition of the same kind and key
-// always wins.
+// What the engine derives from a model when no definition says otherwise. Every key and address is built from the slugs only, so no engine knows any module.
 
 /// <summary>The derived definitions of a model, as payloads. Pure, so it is tested without a database.</summary>
 public static partial class ModelDefaults
@@ -44,7 +39,6 @@ public static partial class ModelDefaults
 
     private static string ColumnType(string type) => Lines.ShownType(type) ?? "text";
 
-    /// <summary>A data source over the rows of the model, read with its read right.</summary>
     private static JsonObject Source(ModelInfo model, JsonObject parameters, string provider = "record")
         => new() { ["kind"] = "grid", ["provider"] = provider, ["permission"] = model.ReadPermission, ["parameters"] = parameters };
 
@@ -57,7 +51,6 @@ public static partial class ModelDefaults
     private static string LabelField(ModelInfo model)
         => model.TitleField is { } t && (model.Field(t) is not null || RecordSql.ModelSystemColumns.Contains(t, StringComparer.Ordinal)) ? t : "id";
 
-    /// <summary>The active rows of the model with these fields.</summary>
     private static JsonObject ActiveRows(ModelInfo model, IEnumerable<string> fields) => new()
     {
         ["recordType"] = model.Key,
@@ -65,11 +58,8 @@ public static partial class ModelDefaults
         ["where"] = new JsonObject { ["is-active"] = true },
     };
 
-    /// <summary>
-    /// The grid data source <c>m.x</c>: every field, <c>is-active</c> and <c>created-at</c>, the text fields searched, newest first (or the list screen's
-    /// sort), and the label of each lookup, choice and status field. <paramref name="targetTitles"/> gives the title field of each lookup's target model (its
-    /// id when it has none).
-    /// </summary>
+    /// <summary>The grid data source <c>m.x</c>: every field, <c>is-active</c> and <c>created-at</c>, the text fields searched, newest first (or the list
+    /// screen's sort), and the label of each lookup, choice and status field.</summary>
     public static JsonObject Grid(ModelInfo model, ScreenArrangement? list = null, IReadOnlyDictionary<string, string?>? targetTitles = null,
         ScreenArrangement? detail = null)
     {
@@ -104,10 +94,6 @@ public static partial class ModelDefaults
         return new JsonObject { ["kind"] = "provider", ["provider"] = "record-options", ["parameters"] = parameters };
     }
 
-    /// <summary>
-    /// The option source <c>m.x.f.options</c> of a lookup with a <c>targetLabel</c>: the active rows of its target, labelled as the field is, and with
-    /// <c>labelWith: "model"</c> read with the read right of <paramref name="owner"/> (<see cref="RecordChoicesOf"/>).
-    /// </summary>
     public static JsonObject TargetOptions(ModelFieldInfo field, ModelInfo owner)
     {
         var parameters = new JsonObject { ["recordType"] = field.Target, ["label"] = RecordLookups.WithoutPaths(field.TargetLabel!) };
@@ -115,11 +101,7 @@ public static partial class ModelDefaults
         return new JsonObject { ["kind"] = "provider", ["provider"] = "record-options", ["parameters"] = parameters };
     }
 
-    /// <summary>
-    /// the grid source <c>m.x.options-grid</c> of a model that a cascading lookup points to: its active rows as choices (value the id, label the title field),
-    /// with the target fields the lookups filter by (<paramref name="filterFields"/>), so <c>GET /d/m.x.options-grid?f.{field}={value}</c> answers the choices
-    /// of the chosen value (FormEngine <c>dependsSource</c>). It reads with <c>m.x.read</c>, as the model's grid.
-    /// </summary>
+    /// <summary>The grid source <c>m.x.options-grid</c> of a model that a cascading lookup points to.</summary>
     public static JsonObject OptionsGrid(ModelInfo model, IEnumerable<string> filterFields)
     {
         var label = LabelField(model);
@@ -133,12 +115,8 @@ public static partial class ModelDefaults
     /// <summary>The parent field of the model's tree, the first lookup of the model to itself marked <c>tree</c>; null when the model has none.</summary>
     public static ModelFieldInfo? TreeParent(ModelInfo model) => model.Fields.FirstOrDefault(f => f.Type == "lookup" && f.Tree && f.Target == model.Key);
 
-    /// <summary>
-    /// the grid source <c>m.x.tree-nodes</c> of a model with a tree (<paramref name="parent"/>, its tree lookup): its active rows one level at a time, as the
-    /// tree picker (pems-tree-select) asks them: <c>GET /d/m.x.tree-nodes?parentId=&amp;q=&amp;page=</c> answers <c>items[].value</c> (the id), <c>text</c>
-    /// (the title field), <c>hasChildren</c> and <c>hasMore</c> (provider <c>record</c>, parameter <c>nodes</c>). It reads with <c>m.x.read</c> and the model's
-    /// row access, as the model's grid.
-    /// </summary>
+    /// <summary>The grid source <c>m.x.tree-nodes</c> of a model with a tree (<paramref name="parent"/>, its tree lookup): its active rows one level at a time,
+    /// as the tree picker (pems-tree-select) asks them.</summary>
     public static JsonObject TreeNodes(ModelInfo model, ModelFieldInfo parent)
     {
         var label = LabelField(model);
@@ -149,12 +127,8 @@ public static partial class ModelDefaults
         return Source(model, parameters);
     }
 
-    /// <summary>
-    /// The detail screen <c>/m/x/{id}</c>: the read-only fields (or the arranged ones) of the row of <c>params.id</c>, with back to the list and edit. With
-    /// <paramref name="workflow"/> (the model has a workflow that drives its status) also the workflow of the record: its statuses, the buttons of the
-    /// transitions the user may take, and the history.
-    /// </summary>
-    /// <param name="editable">false when the model's form <c>m.x</c> offers no edit (<see cref="FormOffer"/>): then the page has no edit button.</param>
+    /// <summary>The detail screen <c>/m/x/{id}</c>: the read-only fields (or the arranged ones) of the row of <c>params.id</c>, with back to the list and
+    /// edit.</summary>
     public static JsonObject DetailPage(ModelInfo model, ScreenArrangement? arrangement = null, bool workflow = false, bool editable = true)
     {
         arrangement ??= ScreenArrangement.None;
@@ -172,7 +146,7 @@ public static partial class ModelDefaults
             ["idField"] = "id",
             ["fields"] = fields,
             ["backUrl"] = model.Address,
-            ["backLabel"] = Lines.BackToList(),
+            ["backLabel"] = Shipped("page.backToList"),
         };
         if (editable)
         {
@@ -193,10 +167,8 @@ public static partial class ModelDefaults
     /// (<see cref="ModelWorkflowProvider"/>).</summary>
     public static JsonObject WorkflowSource(ModelInfo model) => Source(model, new JsonObject { ["recordType"] = model.Key }, "model-workflow");
 
-    /// <summary>
-    /// the action <c>m.x.transition</c> the transition buttons post to (<c>workflow.transition</c>); it needs the read right, and each transition its own
-    /// <c>m.x.{transition}</c>. Back to the page it came from.
-    /// </summary>
+    /// <summary>The action <c>m.x.transition</c> the transition buttons post to (<c>workflow.transition</c>); it needs the read right, and each transition its
+    /// own <c>m.x.{transition}</c>.</summary>
     public static JsonObject TransitionAction(ModelInfo model)
     {
         var action = Handler(model, "workflow.transition", model.ReadPermission);

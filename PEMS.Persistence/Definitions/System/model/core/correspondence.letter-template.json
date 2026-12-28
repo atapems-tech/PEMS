@@ -37,17 +37,17 @@
     "rules": {
       "validation": [
         {
-          "when": "!isEmpty(values['letter-type']) and !(values['letter-type'] in ['Incoming', 'Outgoing', 'Internal'])",
+          "when": "not isEmpty(values['letter-type']) and not (values['letter-type'] in ['Incoming', 'Outgoing', 'Internal'])",
           "field": "letter-type",
           "message": { "fa": "نوع نامه‌ی قالب نامعتبر است.", "en": "The letter type of the template is not valid." }
         },
         {
-          "when": "!(values.priority in ['Low', 'Normal', 'High', 'Urgent'])",
+          "when": "not (values.priority in ['Low', 'Normal', 'High', 'Urgent'])",
           "field": "priority",
           "message": { "fa": "اولویت قالب نامعتبر است.", "en": "The priority of the template is not valid." }
         },
         {
-          "when": "!(values.confidentiality in ['Public', 'Internal', 'Confidential', 'Restricted', 'HighlyConfidential'])",
+          "when": "not (values.confidentiality in ['Public', 'Internal', 'Confidential', 'Restricted', 'HighlyConfidential'])",
           "field": "confidentiality",
           "message": { "fa": "سطح محرمانگی قالب نامعتبر است.", "en": "The confidentiality level of the template is not valid." }
         },
@@ -56,7 +56,7 @@
             "known": "['date', 'username', 'lettertype', 'sendername', 'sendertitle', 'senderdepartment', 'parentnumber', 'parentsubject', 'parentdate', 'counterparty', 'parentproject']",
             "found": "except(tokens(lower(values.subject), lower(values.body)), let.known)"
           },
-          "when": "!isEmpty(let.found)",
+          "when": "not isEmpty(let.found)",
           "show": { "found": "let.found" },
           "message": {
             "fa": "نشانه‌ی جایگزینی ناشناخته: {found} - نشانه‌های مجاز: {{Date}}, {{UserName}}, {{LetterType}}, {{SenderName}}, {{SenderTitle}}, {{SenderDepartment}}, {{ParentNumber}}, {{ParentSubject}}, {{ParentDate}}, {{Counterparty}}, {{ParentProject}}",
@@ -82,7 +82,7 @@
     "list": {
       "letter-templates": {
         "title": { "en": "Letter Templates", "fa": "قالب‌های نامه" },
-        "description": { "en": "The templates that pre-fill a letter (page definition)", "fa": "قالب‌هایی که نامه را پیش‌پر می‌کنند (تعریف صفحه)" },
+        "description": { "en": "The templates that pre-fill a letter", "fa": "قالب‌هایی که نامه را پیش‌پر می‌کنند" },
         "layout": "detail-page",
         "permission": "Correspondence.Approve",
         "columns": [
@@ -137,22 +137,22 @@
                 { "href": "/p/letters", "text": { "en": "Correspondence", "fa": "مکاتبات" } }
               ]
             },
-            { "id": "templates", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25, "height": 520 } }
+            { "id": "templates", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "fit": "viewport", "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {
           "key": "letter-templates",
           "title": { "fa": "قالب‌های نامه", "en": "Letter templates" },
           "permission": "Correspondence.Approve",
-          "fields": ["id", "name", "letter-type", "subject", "priority", "confidentiality", "is-active"],
+          "fields": ["id", "name", "letterType", "subject", "priority", "confidentiality", "isActive"],
           "search": ["name", "subject"],
           "sort": ["name"],
-          "as": { "letterTemplateId": "id", "letterType": "letter-type", "confidentialityLevel": "confidentiality", "isActive": "is-active" },
           "computed": [
             { "name": "letterTypeText", "expression": "row['letter-type']", "texts": "correspondence.letter-template.letter-type" },
             { "name": "priorityText", "expression": "row.priority", "texts": "correspondence.letter-template.priority" },
             { "name": "confidentialityLevelText", "expression": "row.confidentiality", "texts": "correspondence.letter-template.confidentiality" }
-          ]
+          ],
+          "as": { "letterTemplateId": "id", "confidentialityLevel": "confidentiality" }
         },
         "actions": {
           "letter-template-activate": {
@@ -178,7 +178,6 @@
       "letter-template": {
         "title": { "en": "Letter template", "fa": "قالب نامه" },
         "name": { "en": "New letter template", "fa": "قالب نامه‌ی جدید" },
-        "description": { "en": "New letter template / Letter template (one form, create and edit modes)", "fa": "قالب نامه‌ی جدید / قالب نامه (یک فرم، حالت ایجاد و ویرایش)" },
         "variant": "card",
         "permission": "Correspondence.Approve",
         "create": {
@@ -189,7 +188,7 @@
             "success": { "en": "Template saved.", "fa": "قالب ذخیره شد." },
             "redirect": "/p/letter-templates",
             "handler": "record.create",
-            "map": { "name": "name", "letterType": "letter-type", "subject": "subject", "body": "body", "priority": "priority", "confidentialityLevel": "confidentiality" }
+            "map": ["name", "letterType", "subject", "body", "priority", { "confidentialityLevel": "confidentiality" }]
           }
         },
         "edit": {
@@ -200,7 +199,7 @@
             "success": { "en": "Template saved.", "fa": "قالب ذخیره شد." },
             "redirect": "/p/letter-templates",
             "handler": "record.update",
-            "map": { "name": "name", "letterType": "letter-type", "subject": "subject", "body": "body", "priority": "priority", "confidentialityLevel": "confidentiality" }
+            "map": ["name", "letterType", "subject", "body", "priority", { "confidentialityLevel": "confidentiality" }]
           }
         },
         "fields": [

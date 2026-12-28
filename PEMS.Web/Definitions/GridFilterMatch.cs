@@ -3,8 +3,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// the operators of a grid filter on a value in memory, for the lists that are narrowed after they are read (a union, a worked-out column of a record
-// source). A number is compared as a number and a date as a date when the text of the filter is one, everything else as text, without regard to case.
+// The operators of a grid filter on a value in memory, for the lists that are narrowed after they are read (a union, a worked-out column of a record source).
 public static class GridFilterMatch
 {
     public static bool Holds(object? value, GridFilter f)
@@ -35,7 +34,6 @@ public static class GridFilterMatch
     private static bool Same(object? value, string text, string asked)
         => string.Equals(text, asked, StringComparison.OrdinalIgnoreCase) || text.Length > 0 && value is not string && Compare(value, asked) == 0;
 
-    /// <summary>The order of the value to the text of a filter; null for an empty value and for a text that is not a value of its kind.</summary>
     private static int? Compare(object? value, string asked)
     {
         asked = asked.Trim();

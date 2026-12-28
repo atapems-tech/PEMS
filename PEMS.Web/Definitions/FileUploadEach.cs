@@ -6,13 +6,9 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// file.upload-each (a step): stores every file of a form field that takes more than one, and runs the same steps for each stored file:
-//   { "as": "files", "handler": "file.upload-each", "parameters": {
-//       "field": "files", "profile": "attachment", "folder": "scans", "maxFileMb": 50, "maxFiles": 50, "required": true,
-//       "steps": [ { "as": "row", "handler": "record.create", "parameters": { ... }, "values": { "path": "field:key", "name": "field:fileName" } }, ... ] } }
-// Every file is checked and stored as file.upload does it. The steps are those of action.steps: they read the posted values and key, fileName, size,
-// contentType, extension and hash of the stored file (a posted value of these names is never used), and run in the transaction of the calling action, so one
-// refused file refuses all of them. The step returns count.
+// file.upload-each (a step): stores every file of a form field that takes more than one, and runs the same steps for each stored file. The steps are those of
+// action.steps: they read the posted values and key, fileName, size, contentType, extension and hash of the stored file (a posted value of these names is never
+// used), and run in the transaction of the calling action, so one refused file refuses all of them.
 public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory scopes, IServiceProvider? services) : DefinitionHandler(HandlerKey),
     IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
@@ -28,7 +24,6 @@ public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory 
     // the transaction is the caller's
     private static JsonObject Steps(JsonObject? parameters) => new() { ["steps"] = parameters?["steps"]?.DeepClone(), ["transaction"] = false };
 
-    /// <summary>The runner of the steps; null in a check that has no handlers to ask.</summary>
     private StepsAction? Runner => services is null ? null : new StepsAction(services, null!);
 
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)

@@ -10,11 +10,7 @@
       "module": "indicators",
       "slug": "value",
       "titleField": "period",
-      "legacy": {
-        "recordType": "indicators-value",
-        "columns": { "indicatorId": "indicator", "enteredBy": "entered-by" },
-        "views": [{ "key": "indicators-values", "columns": { "indicatorIdName": "indicator" } }]
-      }
+      "legacy": { "recordType": "indicators-value", "views": [{ "key": "indicators-values", "columns": { "indicatorIdName": "indicator" } }] }
     },
     "menu": { "in": "indicators", "order": 2, "key": "indicators-values", "title": { "en": "Values", "fa": "مقادیر" } },
     "fields": [

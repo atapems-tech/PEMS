@@ -33,12 +33,12 @@ public class FilesController : Controller
     // GET /Files/Download/{id} - always a download (Content-Disposition: attachment)
     public Task<IActionResult> Download(int id) => ServeAttachmentAsync(id, preview: false);
 
-    // GET /Files/Preview/{id} - SCRUM-202: same access checks; shown inline only for PDF, raster images and text,
-    // inside a CSP sandbox with nosniff; any other type is still a download.
+    // GET /Files/Preview/{id} - same access checks; shown inline only for PDF, raster images and text, inside a CSP sandbox with nosniff; any other type is
+    // still a download.
     public Task<IActionResult> Preview(int id) => ServeAttachmentAsync(id, preview: true);
 
-    // SCRUM-202: profile photos, signatures and letter editor images; only for signed-in users (global auth filter).
-    // The two /uploads routes keep the URLs of images uploaded before SCRUM-202 working, now behind the login.
+    // Profile photos, signatures and letter editor images; only for signed-in users (global auth filter). The two /uploads routes keep the URLs of images
+    // uploaded before SCRUM-202 working, now behind the login.
     [HttpGet("/Files/Image/{folder}/{name}")]
     [HttpGet("/uploads/{folder:regex(^(profile-photos|signatures)$)}/{name}")]
     [HttpGet("/uploads/letters/inline/{name}", Name = "LegacyLetterImage")]
@@ -62,12 +62,9 @@ public class FilesController : Controller
         if (attachment == null)
             return NotFound();
 
-        // ۲/۳. Authorization + Scope/Parent Entity Access Check. SCRUM-1417: the models decide alone (storage.attachments); a file no published model opens
-        // is closed
         if (!await _modelFiles.MayOpenAsync(attachment, _currentUser.Roles, _currentUser.UserName, HttpContext?.RequestAborted ?? default))
         {
-            // طبق بند صریح: کاربر احراز-هویت-شده‌ی بدون مجوز باید ۴۰۳ بگیرد، نه فقط یک NotFound
-            // گمراه‌کننده که وجود فایل را هم پنهان می‌کند
+            // 403 and not 404: a signed-in user without the right must see that the right is missing
             return Forbid();
         }
 
@@ -91,8 +88,8 @@ public class FilesController : Controller
 
         var stream = await _fileStorage.OpenReadAsync(attachment.FilePath);
 
-        // SCRUM-202: the type sent is PEMS's own for the extension, never the type the uploading browser declared (it could
-        // have said text/html); unknown types are plain bytes. Download name and inline/attachment are set by SafeFileHeaders.
+        // The type sent is PEMS's own for the extension, never the type the uploading browser declared (it could have said text/html); unknown types are
+        // plain bytes. Download name and inline/attachment are set by SafeFileHeaders.
         var mimeType = PEMS.Application.Uploads.UploadPolicy.ContentTypeFor(attachment.FileName);
         var inline = preview && PEMS.Application.Uploads.UploadPolicy.IsInlineSafe(attachment.FileName);
         PEMS.Web.Security.Uploads.SafeFileHeaders.Apply(Response, mimeType, attachment.FileName, inline);

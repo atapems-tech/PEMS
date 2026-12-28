@@ -37,15 +37,7 @@
     },
     "fields": [
       { "slug": "irn", "type": "lookup", "title": { "fa": "رسید ورودی", "en": "Incoming receipt" }, "target": "warehouse.irn", "required": true },
-      {
-        "slug": "material-item",
-        "type": "lookup",
-        "title": { "fa": "متریال", "en": "Material" },
-        "target": "supply.material-part",
-        "targetLabel": "{material-code} - {description}",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "material-item", "use": "warehouse.material" },
       { "scale": 3, "slug": "received-quantity", "type": "decimal", "title": { "fa": "مقدار دریافتی", "en": "Received quantity" }, "required": true },
       { "scale": 3, "slug": "accepted-quantity", "type": "decimal", "title": { "fa": "پذیرفته", "en": "Accepted" } },
       { "scale": 3, "slug": "rejected-quantity", "type": "decimal", "title": { "fa": "ردشده", "en": "Rejected" } },
@@ -56,14 +48,7 @@
       { "scale": 3, "slug": "hold-accepted-quantity", "type": "decimal", "title": { "fa": "پذیرفته از معلق", "en": "Accepted from hold" } },
       { "scale": 3, "slug": "hold-rejected-quantity", "type": "decimal", "title": { "fa": "ردشده از معلق", "en": "Rejected from hold" } },
       { "slug": "hold-resolved-at", "type": "datetime", "title": { "fa": "زمان رفع تعلیق", "en": "Hold resolved at" } },
-      {
-        "slug": "storage-location",
-        "type": "lookup",
-        "title": { "fa": "محل نگهداری", "en": "Storage location" },
-        "target": "warehouse.storage-location",
-        "targetLabel": "code",
-        "labelWith": "model"
-      },
+      { "slug": "storage-location", "use": "warehouse.storage-location" },
       { "slug": "hold-resolved-by", "title": { "fa": "رفع‌کننده‌ی تعلیق", "en": "Hold resolved by" }, "maxLength": 256 },
       { "slug": "hold-resolution-notes", "title": { "fa": "یادداشت رفع تعلیق", "en": "Hold resolution notes" }, "maxLength": 1000 },
       { "slug": "order-line", "type": "lookup", "title": { "en": "Order line", "fa": "ردیف سفارش" }, "target": "warehouse.order-line" },
@@ -145,7 +130,7 @@
             "accepted-quantity",
             "rejected-quantity",
             "hold-quantity",
-            "rejection-action",
+            "rejectionAction",
             "notes",
             { "name": "material-item", "hidden": true },
             { "name": "uom", "hidden": true },
@@ -162,14 +147,7 @@
               "expression": "row['hold-resolved-at'] == null ? '' : text(round(coalesce(row['hold-accepted-quantity'], 0), 3)) + ' / ' + text(round(coalesce(row['hold-rejected-quantity'], 0), 3))"
             }
           ],
-          "as": {
-            "irnReceiptLineId": "id",
-            "received": "received-quantity",
-            "accepted": "accepted-quantity",
-            "rejected": "rejected-quantity",
-            "hold": "hold-quantity",
-            "rejectionAction": "rejection-action"
-          }
+          "as": { "irnReceiptLineId": "id", "received": "received-quantity", "accepted": "accepted-quantity", "rejected": "rejected-quantity", "hold": "hold-quantity" }
         }
       },
       "irn-osd-osd": {
@@ -335,8 +313,8 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
-          { "name": "lineId", "kind": "number", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "required": true },
+          { "use": "warehouse.irn-id" },
+          { "use": "warehouse.line-id" },
           {
             "name": "action",
             "label": { "en": "Decision", "fa": "تصمیم" },
@@ -351,8 +329,8 @@
         "submitLabel": { "en": "Resolve Hold", "fa": "تعیین تکلیف Hold" },
         "submitConfirm": { "en": "Resolve this Hold? The accepted part is posted to stock.", "fa": "تعیین تکلیف این Hold؟ بخش پذیرفته‌شده به موجودی اضافه می‌شود." },
         "fields": [
-          { "name": "id", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "kind": "number", "required": true },
-          { "name": "lineId", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "kind": "number", "required": true },
+          { "use": "warehouse.irn-id" },
+          { "use": "warehouse.line-id" },
           { "name": "accepted", "label": { "en": "Accepted quantity", "fa": "مقدار پذیرفته" }, "kind": "number", "required": true },
           { "name": "rejected", "label": { "en": "Rejected quantity", "fa": "مقدار ردشده" }, "kind": "number", "required": true },
           { "name": "notes", "kind": "textArea", "maxLength": 1000 }
@@ -362,8 +340,8 @@
         "title": { "fa": "ثبت Disposition یک قلم", "en": "Record the disposition of one line" },
         "submitLabel": { "fa": "ثبت", "en": "Record" },
         "fields": [
-          { "name": "id", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "kind": "number", "required": true },
-          { "name": "lineId", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "kind": "number", "required": true },
+          { "use": "warehouse.irn-id" },
+          { "use": "warehouse.line-id" },
           { "name": "accepted", "label": { "en": "Accepted quantity", "fa": "مقدار پذیرفته" }, "kind": "number", "required": true },
           { "name": "rejected", "label": { "en": "Rejected quantity", "fa": "مقدار ردشده" }, "kind": "number", "required": true },
           { "name": "hold", "label": { "fa": "مقدار معلق", "en": "Hold quantity" }, "kind": "number", "required": true }
@@ -378,7 +356,7 @@
           "success": { "fa": "قلم افزوده شد.", "en": "The line was added." },
           "redirect": "/p/irn-details?id={irnReceiptId}",
           "handler": "record.create",
-          "map": { "irnReceiptId": "irn", "materialItemId": "material-item", "receivedQuantity": "received-quantity" }
+          "map": ["materialItemId", "receivedQuantity", { "irnReceiptId": "irn" }]
         },
         "fields": [
           { "name": "irnReceiptId", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
@@ -493,7 +471,7 @@
           ]
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
+          { "use": "warehouse.irn-id" },
           { "name": "purchaseOrderLineId", "kind": "number", "label": { "en": "Order line id", "fa": "شناسه‌ی خط سفارش" }, "required": true },
           {
             "name": "quantity",

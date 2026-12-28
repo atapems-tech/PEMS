@@ -203,12 +203,19 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   - A new standard text must be the plain name of the thing in both languages. Before one is changed or taken away, the definitions that rely on it get their label back (`tools/unify`).
 - **Short steps (SCRUM-1444, `StepShapes.cs`, `tools/unify/step_shapes.py`).** A parameter of the handler stands on the step itself, without `parameters` (its parameter `values` is written `compute` there, because `values` are what
   the step is given). A step on the rows of the model it stands in names no `recordType`. `id` is the value `id`, and a step that works on one record and says none takes the posted one.
+- **Names that repeat each other are a list** (`ModelFieldLines.cs`, `tools/unify/name_lists.py`). A name in camel case stands for the field of that name: `issueDate` is `issue-date`, `supplierId` the lookup
+  `supplier` of the model. `"fields": ["issueDate"]` of a source reads the field under that name (a source without `fields` says it in `"as": ["issueDate"]`), and `"map": ["issueDate", "title"]` of a write fills
+  both. `"columns": ["code"]` of a join or a union takes the column under its own name. An object in the list holds the names that say something else: `["code", { "itemName": "name" }]`.
+- **Old names of a converted model**: `legacy.columns` names only the old names that are not the camel case of the field (`AdoptedColumns.cs`).
 - **A form that takes a step of the flow** (`FormSteps.cs`, `tools/unify/form_steps.py`) says `"step": "reject"`, or a list of which the first step that is offered is taken. The step runs after those written in `save`, on the posted record;
+  the field `comment` of the form is its reason. An object says what differs: `{ "take": "reject", "comment": "reason" }`.
+  Such a form says only its own words: `"order-close": { "title": …, "step": "close", "success": …, "redirect": "/shop/order/{id}", "fields": ["reason"] }`. What follows the step (`success`, `redirect`, `redirectBack`,
+  `confirm`, `stepUp`, `roles`) stands beside it; without a line for the record there is a hidden one; without `submitLabel` the title is on the button, when the form saves nothing else.
 - **An action that takes a step of the flow** says it the same way: `"letter-issue": { "title": …, "step": "issue" }`. The step runs after its own `steps`; the posted field with the reason is named in `comment`. It does not stand beside a `handler`.
 - **A form field that starts with a setting** names it as an expression does: `"default": "settings['documents.settings']['answer-days']"`. The whole text is one setting; without a value the field starts empty.
-  the field `comment` of the form is its reason. An object says what differs: `{ "take": "reject", "comment": "reason" }`.
 - **A form line `"id"`** is the hidden, required number of the record, when the model has no field of that name.
 - **A part that follows the filters of its page** (`FilteredParts.cs`, `tools/unify/filtered_parts.py`) says `"filtered": true`, or names the filters it follows; each address of rows (`/d/...`) in it then asks `f.<name>` with the value of the page.
+  The `args` of a list page say it the same way for its `url` and its `exportUrl`, and a table that is `asked` something writes `"asked": "?"`.
 - **Written once, used in several places** (`SharedPieces.cs`, `tools/unify/shared_pieces.py`), in every kind of container:
   - the section `shared` gives a piece a name, `"shared": { "columns": [ ... ] }`, and `{ "use": "columns" }` stands for it. A piece that is a list goes into the list it is used in;
   - what stands beside `use` is what differs: an object goes into the object of the piece, any other value takes its place, `null` takes a line away;
@@ -218,6 +225,9 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   - `shared_pieces.py --blocks 20` lists what stands in several places, `--share <file> <name> <pointer> <pointer>` writes it once and keeps what the container says.
   - `{ "use": "module.name" }` is a piece of the section `shared` of that module, for every model, flow and screen (`ModulePieces.cs`). Inside such a piece another one is named with its module too. A change of the piece
     reaches all of them at publish; a piece that is still used cannot be taken away. `shared_pieces.py --module <module> <name> <file>:<pointer> [...]` writes it. Use it for what means the same, not for what is equal by chance.
+- **Who may use the models of a module, written once** (`ModulePieces.cs`, `shared_pieces.py --access <module> <group> <model> [...]`): the section `access` of the module,
+  `"access": { "settings": { "models": ["shop.unit", "shop.kind"], "permissions": { ... }, "derived": "read" } }`. A model named there that writes no `access` has that one; `"access": {}` in the model is an
+  access of its own. A model no group names keeps what it has without an access, so a new model is never opened by it. Pages, forms and actions keep their `permission`: without one the rights of the model decide.
 - **What a model takes from another of its module** (`BorrowedModelParts.cs`, `tools/unify/borrowed_parts.py`): `"access": { "of": "shop.order" }` is the rows, rights, gates and conditions of that model, and what stands
   beside `of` comes before them; the grants, phases and fixed access stay with each model. `"choices": "shop.order.priority"` is the choices of that field. Use it only where a change of one must change the other.
   A model that is not there gives no access, and a change that breaks a model which takes the part is refused before it is published.
@@ -225,7 +235,8 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **State of a due date**: `dueState(row.due, 30)` is `Unknown` (no date), `Overdue`, `DueSoon` (within these days) or `OK`.
 - **Same text**: `sameText(values.author, user.name)` compares without spaces at the ends and without case; an empty text is the same as none.
 - **A setting always has its value**: a required field with a default gives the default while no row is saved, and where a row was saved before the field came. `settings['shop.settings']['days']` stands in a flow too.
-- **A unique rule with `"whenChanged": true`** is asked in an update only when one of its fields changes, so an old pair of equal rows does not stop another change.
+- **A unique rule with `"whenChanged": true`** is asked in an update only when one of its fields changes, so an old pair of equal rows does not stop another change. One with `"set": "form"` is asked only by the
+  writes that say `"rules": "form"`, as a rule of a set is; so a check that one page makes and another way in does not make still stands in the model.
 - **A short part of a page** (SCRUM-1446). In place of `component`, a part names what it shows: `"table": "/d/order-lines"`, `"grid": "/d/..."`, `"record": "/d/..."` or `"filters": [fields]`. Every other property (columns, fields, title) is an input of the component; `buttons` are the buttons of the rows, `inputId` the id the component is given when it is not the id of the part. A field of the filters names in `source` the address of its choices. `null` leaves a default out. The parts in `page.regions` of a screen and in `instances` of a component are written the same way (SCRUM-1474).
 - **No provider** (SCRUM-1446): a source with `stages` is a pipeline, one with `measures` an aggregate.
 - **One grant for the same roles** (SCRUM-1446): `{ "roles": [...], "permissions": [ "a", "b" ] }` is a grant of each.
@@ -288,6 +299,7 @@ with its route and permission unchanged.
 |---|---|
 | `module` | `slug`, `enabled`, `order`, icon, licence, `origin` |
 | `contents` | lists of its `models`, `flows` and `screens` (container keys) |
+| `access` | who may use its models, by group: `{ models, ...access }` (section 2a) |
 | `menu` | the submenus of the module, each once (SCRUM-1387): `order`, `title`, `icon`, `badge`, `hidden` of its own submenu, `items` for further subheadings and links (`key`, `parent`, `kind`, `order`, `title`, `icon`, `page`, `form`, `model`, `screen`, `url`, `newTab`, `badge`, `hidden`, `permission`, `roles`), `menuTitle`, `servedAs`. Served as the menu definition `<slug>-menu`. A model or a screen writes its place in its own section `menu`: `{ "in": "<submenu>", "order": 10 }`, or `{ "links": [ places ] }`; who sees it is worked out (guideline 15). A menu row an administrator changed keeps winning. `titleKey`, `rule`, `linkSuffix`, `activeControllers`, `activeArea` are read for a customized menu only |
 | `permissions` | old permission-set payloads, by old key (permissions, roles, grants, separationOfDuties, replaces) |
 | `help` | old help-article payloads, by old key |
@@ -395,13 +407,7 @@ the platform permission sets.
 ```
 python tools/unify/convert.py --check                                    # the checks that hold forever, on the containers on disk
 python tools/unify/test_convert.py                                       # the self-test
-python tools/unify/slugs.py --left                                       # SCRUM-1420: the models whose fields are still written by `name`, per module
-python tools/unify/slugs.py --convert <model key> ...                    # gives them slugs, with the seeds of their rows
 ```
-
-`slugs.py` turns a model that was a record type (fields by `name`) into the style of the other models: the fields get slugs, `legacy.columns` moves the columns of the table once, `access.permissions` and
-`list.page` keep rights and menu places, and the old record key goes on answering (`ConvertedKeys`). The columns of a list keep their names (`as`), so saved views and links work on. It proves that pages and
-forms stay as they were, refuses a property it does not know, and prints `STILL NAMED` for a reference in another file, which is changed by hand. A record type without permissions stays open to every signed-in user (`everyone`), its `rowAccess` says to whom; the shared pieces of the file stay. Self-test: `test_slugs.py`.
 
 `--check` (SCRUM-1318, W0-3) reads the containers as they are and proves: each file is a container of the four kinds at its path, with only
 the sections of this chapter and member sections of old documents by old key; each head gives back its old document by `origin.props`; each

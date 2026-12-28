@@ -3,11 +3,8 @@ using System.Globalization;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>"opened": "record-seen"</c> on a grid data source: the action that runs after the page host has read one row of it (who has seen the record, the reader's
-/// own read flag). The action gets the row's id as <c>id</c> and runs in the reader's name with its own permission and gates. More or fewer rows than one run
-/// nothing, and a refusal or an error never changes what was read.
-/// </summary>
+/// <summary><c>"opened": "record-seen"</c> on a grid data source: the action that runs after the page host has read one row of it (who has seen the record, the
+/// reader's own read flag). More or fewer rows than one run nothing, and a refusal or an error never changes what was read.</summary>
 public static class OpenedAction
 {
     public const string Property = "opened";

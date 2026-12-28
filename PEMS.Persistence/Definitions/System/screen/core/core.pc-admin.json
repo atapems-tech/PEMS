@@ -93,8 +93,8 @@
                     "fa": "مدیر مستقیم و مدیر ارشد این ماژول فقط از سلسله‌مراتب سازمانی مرکزی (کارمند ← سمت اصلی ← سمت مافوق ← دارنده‌ی سمت) تعیین می‌شود. لینک‌های مدیرِ محلی ماژول منسوخ شده و دیگر استفاده نمی‌شوند."
                   }
                 },
-                { "href": "/p/organization-chart", "text": { "en": "Organization Structure", "fa": "ساختار سازمانی" } },
-                { "href": "/p/organization-issues", "text": { "en": "Organization Diagnostics", "fa": "عیب‌یابی سازمان" } }
+                { "href": "/p/organization-chart", "text": { "en": "Organization structure", "fa": "ساختار سازمانی" } },
+                { "href": "/p/organization-issues", "text": { "en": "Organization diagnostics", "fa": "عیب‌یابی سازمان" } }
               ]
             },
             {

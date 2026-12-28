@@ -2,18 +2,11 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// The <c>menu</c> section of a container, served as a menu definition the side menu is made of. A module writes its submenus, a model or a screen writes its
-/// place.
-/// <list type="bullet">
-/// <item>Module: <c>{ title, icon, order, hidden, items }</c>: its own submenu (key: the module, when it has a title) and under it further subheadings and
-/// links. <c>servedAs</c> names the menu definition when it is not <c>{module}-menu</c>.</item>
-/// <item>Model or screen: <c>{ "in": "&lt;submenu&gt;", "order": 10 }</c>, or <c>{ "links": [ ... ] }</c> for several places. The link opens the only page of
-/// the container, else its slug address; its key is the key of what it opens and its title that one's title, unless the place says otherwise.</item>
-/// </list>
-/// Who sees a link is never written here: it is worked out from the page (<c>permission</c> or <c>roles</c> only for what the page cannot know).
-/// <see cref="Read"/> makes the menu document, <see cref="Replace"/> puts a changed one back, so an edit of the menu lands in its container. Pure (no I/O).
-/// </summary>
+/// <summary>The <c>menu</c> section of a container, served as a menu definition the side menu is made of. <list type="bullet"> <item>Module: <c>{ title, icon,
+/// order, hidden, items }</c>: its own submenu (key: the module, when it has a title) and under it further subheadings and links. <c>servedAs</c> names the
+/// menu definition when it is not <c>{module}-menu</c>.</item> <item>Model or screen: <c>{ "in": "&lt;submenu&gt;", "order": 10 }</c>, or <c>{ "links": [... ]
+/// }</c> for several places. The link opens the only page of the container, else its slug address; its key is the key of what it opens and its title that one's
+/// title, unless the place says otherwise.</item> </list> Who sees a link is never written here.</summary>
 public static class MenuSection
 {
     /// <summary>The section of the container and the kind it is served as.</summary>
@@ -21,7 +14,6 @@ public static class MenuSection
 
     private const string At = "/" + Name, Items = "/items", Links = "links";
 
-    /// <summary>What the key of the menu definition of a container ends with.</summary>
     public const string KeySuffix = "-menu";
 
     /// <summary>What a link may point at: a page, a form, the slug address of a model or a screen, or a path of this site.</summary>
@@ -32,17 +24,14 @@ public static class MenuSection
 
     private static readonly string[] Shown = ["order", "title", "icon", "hidden", "badge"];
 
-    /// <summary>The properties of an item of a menu.</summary>
     public static readonly IReadOnlySet<string> ItemProperties =
         new HashSet<string>(["key", "parent", "kind", "newTab", "permission", "roles", .. Shown, .. Targets, .. Obsolete], StringComparer.Ordinal);
 
     // the properties of a module's section that are not its own item's (linkSuffix: what the keys of page links ended with, read for a customized module)
     private static readonly HashSet<string> Around = new(StringComparer.Ordinal) { "menuTitle", "servedAs", "linkSuffix", "items" };
 
-    /// <summary>The properties of the section of a module.</summary>
     public static readonly IReadOnlySet<string> SectionProperties = new HashSet<string>([.. Shown, .. Obsolete, .. Around], StringComparer.Ordinal);
 
-    /// <summary>The properties of a place of a model or a screen.</summary>
     public static readonly IReadOnlySet<string> PlaceProperties = CatalogInputs.Of("menu.place").Where(n => n != Links).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>True when a container of this kind may have a menu section.</summary>
@@ -55,18 +44,14 @@ public static class MenuSection
 
     private static string Suffix(string kind) => kind == DefinitionSections.Module ? KeySuffix : "-" + kind + KeySuffix;
 
-    /// <summary>The place of the section in its container.</summary>
     internal static string Place => At;
 
     /// <summary>True when <paramref name="held"/> is the menu section of a container.</summary>
     public static bool Holds(SectionedDefinition held) => held.Kind == Kind
         && (held.Pointer == At || held.Pointer.StartsWith(At + "/", StringComparison.Ordinal));
 
-    /// <summary>
-    /// The menu definition a container gives; null when it has no menu section or an empty one. An unknown property is left out here and told by
-    /// <see cref="DefinitionSections.Unread"/> when an administrator saves. Its pointer is the section when the first item is the section itself, else the list
-    /// its items come from.
-    /// </summary>
+    /// <summary>The menu definition a container gives; null when it has no menu section or an empty one. Its pointer is the section when the first item is the
+    /// section itself, else the list its items come from.</summary>
     public static SectionedDefinition? Read(string kind, string key, JsonObject container, ICollection<DefinitionFieldError> problems)
     {
         if (!In(kind) || container[Name] is not { } node) return null;
@@ -96,7 +81,6 @@ public static class MenuSection
             null, null, own is null ? $"{At}/{list}" : At);
     }
 
-    /// <summary>The submenu a module is itself; null when it has no title (its items are then submenus of their own).</summary>
     private static JsonObject? OwnItem(string module, JsonObject section)
     {
         if (section["title"] is null && section["titleKey"] is null) return null;
@@ -105,7 +89,6 @@ public static class MenuSection
         return own;
     }
 
-    /// <summary>An item of a module's section with the defaults of its place written out: a link under the module.</summary>
     private static JsonObject Whole(JsonObject item, string? module, JsonObject section)
     {
         var whole = new JsonObject();
@@ -116,7 +99,6 @@ public static class MenuSection
         return whole;
     }
 
-    /// <summary>A place of a model or a screen as a link: what it opens, its key and its submenu written out.</summary>
     private static JsonObject Placed(string kind, string key, JsonObject container, JsonObject place)
     {
         var (target, opened) = Targets.FirstOrDefault(t => place[t] is not null) is { } named ? (named, Word(place[named])) : OwnTarget(kind, key, container);
@@ -146,8 +128,7 @@ public static class MenuSection
     private static JsonNode? KeyOfPage(JsonObject item, JsonObject section)
         => Word(item["page"]) is { } page ? JsonValue.Create(page + Word(section["linkSuffix"])) : null;
 
-    /// <summary>Puts the menu document <paramref name="flat"/> back into the section of its container; the reverse of <see cref="Read"/>. Answers the problem,
-    /// or null.</summary>
+    /// <summary>Puts the menu document <paramref name="flat"/> back into the section of its container; the reverse of <see cref="Read"/>.</summary>
     public static string? Replace(string kind, SectionedDefinition held, JsonObject container, JsonObject flat)
     {
         if (container[Name] is not JsonObject section) return $"The menu '{held.Key}' is not in the {kind} any more.";
@@ -174,7 +155,7 @@ public static class MenuSection
             if (own.Select(p => p.Key).FirstOrDefault(n => n is not ("key" or "kind")
                 && (Around.Contains(n) || !SectionProperties.Contains(n))) is { } misplaced)
                 return (null, $"'{misplaced}' is not a property of the section of a module.");
-            Copy(own, next, n => n is not ("key" or "kind") && !Off(n, own[n]));
+            Copy(own, next, n => n is not ("key" or "kind") && !Hidden(n, own[n]));
         }
         var list = new JsonArray();
         foreach (var item in entries.Skip(titled ? 1 : 0))
@@ -182,7 +163,7 @@ public static class MenuSection
             if (titled && Word(item["parent"]) is null)
                 return (null, $"The item '{Word(item["key"])}' has no parent: in the menu of a module only the module's own section has none.");
             var brief = new JsonObject();
-            Copy(item, brief, n => !(Off(n, item[n]) || n switch
+            Copy(item, brief, n => !(Hidden(n, item[n]) || n switch
             {
                 "key" => JsonNode.DeepEquals(item[n], KeyOfPage(item, next)),
                 "parent" => titled && Word(item[n]) == module,
@@ -206,14 +187,14 @@ public static class MenuSection
             var place = new JsonObject();
             if (item["parent"] is { } submenu) place["in"] = submenu.DeepClone();
             var (target, opened) = OwnTarget(kind, key, container);
-            Copy(item, place, n => n is not ("parent" or "kind") && !Off(n, item[n]) && !(n == target && Word(item[n]) == opened)
+            Copy(item, place, n => n is not ("parent" or "kind") && !Hidden(n, item[n]) && !(n == target && Word(item[n]) == opened)
                 && !(n == "key" && Targets.Any(t => t != "url" && Word(item[t]) == Word(item[n]))));
             places.Add((JsonNode)place);
         }
         return (places.Count == 1 ? (JsonObject)places[0]!.DeepClone() : new JsonObject { [Links] = places }, null);
     }
 
-    private static bool Off(string name, JsonNode? value) => name == "hidden" && value is JsonValue v && v.TryGetValue<bool>(out var hidden) && !hidden;
+    private static bool Hidden(string name, JsonNode? value) => name == "hidden" && Off(value);
 
     /// <summary>A pointer into the menu document as a pointer into the container: <c>/items/0/order</c> is <c>/menu/order</c> when the first item is the
     /// section itself.</summary>

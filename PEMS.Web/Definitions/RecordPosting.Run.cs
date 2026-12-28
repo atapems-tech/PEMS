@@ -10,9 +10,8 @@ namespace PEMS.Web.Definitions;
 // the run of a posting: its lines, and each leg over its balance row and its ledger
 public static partial class RecordPosting
 {
-    /// <summary>
-    /// What every leg of one posting shares; <c>Ledgers</c> takes the ids of the ledger rows that are written (null when nobody asks for them).
-    /// </summary>
+    /// <summary>What every leg of one posting shares; <c>Ledgers</c> takes the ids of the ledger rows that are written (null when nobody asks for
+    /// them).</summary>
     private sealed record Run(IServiceProvider Services, PEMSDbContext Db, RecordTypeRegistry Registry, ActionInvocation Invocation,
         DateTime Now, List<int>? Ledgers, CancellationToken Ct)
     {
@@ -20,10 +19,8 @@ public static partial class RecordPosting
         public Dictionary<string, IReadOnlySet<string>> Hidden { get; } = new(StringComparer.Ordinal);
     }
 
-    /// <summary>
-    /// Runs the posting <paramref name="spec"/> for <paramref name="record"/> of <paramref name="type"/> (null: none) inside the caller's transaction. Null
-    /// when everything was written, else the refusal (the caller undoes the transaction).
-    /// </summary>
+    /// <summary>Runs the posting <paramref name="spec"/> for <paramref name="record"/> of <paramref name="type"/> (null: none) inside the caller's transaction.
+    /// Null when everything was written, else the refusal (the caller undoes the transaction).</summary>
     internal static async Task<ActionOutcome?> RunAsync(IServiceProvider services, PEMSDbContext db, JsonObject spec, RecordType? type, int? recordId,
         IReadOnlyDictionary<string, object?>? record, ActionInvocation invocation, CancellationToken ct, List<int>? ledgers = null)
     {
@@ -64,7 +61,6 @@ public static partial class RecordPosting
         return null;
     }
 
-    /// <summary>The rows of <c>each</c>, by id: its where, and its match to the fields of the record.</summary>
     private static async Task<(List<Dictionary<string, object?>?> Lines, ActionOutcome? Refused)> LinesAsync(Run run, JsonObject each,
         Dictionary<string, object?> shownRecord)
     {
@@ -81,7 +77,7 @@ public static partial class RecordPosting
         var names = RecordFields.All(type);
         var columns = string.Join(", ", names.Select(n => RecordSql.Column(type, n)));
         var sql = $"SELECT TOP ({(MaxLines + 1).ToString(CultureInfo.InvariantCulture)}) {columns} "
-            + $"FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";
+            + $"FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Column(type, "id")};";
         var rows = await RecordDb.RowsAsync(run.Db, sql, parameters, names, run.Ct);
         if (rows.Count > MaxLines)
             return ([], ActionOutcome.Refused(EngineText("record.postingMoreThanLinesRefused", MaxLines)));
@@ -96,7 +92,6 @@ public static partial class RecordPosting
         _ => [],
     };
 
-    /// <summary>A new row as the defaults of its model fill it.</summary>
     private static Dictionary<string, object?> WithDefaults(RecordType type, string? userName)
     {
         var row = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -108,7 +103,6 @@ public static partial class RecordPosting
         return row;
     }
 
-    /// <summary>A new balance row with its key and the defaults of its model; the refusal when it was not made.</summary>
     private static async Task<(int? Id, ActionOutcome? Refused)> NewBalanceAsync(Run run, RecordType type, Dictionary<string, object?> key)
     {
         var fresh = WithDefaults(type, run.Invocation.UserName);
@@ -123,7 +117,7 @@ public static partial class RecordPosting
         var allowed = roots.Keys.ToList();
         var context = new ExpressionContext(roots, run.Now);
         if (Str(leg["when"]) is { } when && !ExpressionCompiler.Compile(when, allowed).EvaluateCondition(context)) return null;
-        if (await run.Registry.GetAsync(Str(leg["balance"]), run.Ct) is not { IsModel: true } type) return NotSetUp();
+        if (await run.Registry.GetAsync(Str(leg["balance"]), run.Ct) is not { } type) return NotSetUp();
         var (key, badKey) = KeyOf(leg, type, allowed, context, user);
         if (badKey is not null) return badKey;
         var (id, balance, notFound) = await BalanceAsync(run, leg, type, key);
@@ -156,7 +150,6 @@ public static partial class RecordPosting
         return leg["ledger"] is JsonObject ledger ? await LedgerAsync(run, ledger, legRoots) : null;
     }
 
-    /// <summary>The key of the balance row a leg posts to: each field of <c>key</c> with the value of its expression.</summary>
     private static (Dictionary<string, object?> Key, ActionOutcome? Refused) KeyOf(JsonObject leg, RecordType type, List<string> allowed,
         ExpressionContext context, string? userName)
     {
@@ -172,7 +165,6 @@ public static partial class RecordPosting
         return (key, null);
     }
 
-    /// <summary>The one balance row of the key, made when the leg says <c>create</c>; without a row and without a refusal when there is none.</summary>
     private static async Task<(int? Id, Dictionary<string, object?>? Row, ActionOutcome? Refused)> BalanceAsync(Run run, JsonObject leg, RecordType type,
         Dictionary<string, object?> key)
     {
@@ -190,18 +182,16 @@ public static partial class RecordPosting
         return (id, row, row is null ? NotSetUp() : null);
     }
 
-    /// <summary>What a refusal of a leg may not show: the hidden fields of the posting and those of the balance.</summary>
     private static async Task<Dictionary<string, IReadOnlySet<string>>> UnreadAsync(Run run, RecordType type, int? id)
     {
         var unread = await RefusalTexts.HiddenOfAsync(run.Services, run.Db, type, id, run.Invocation.UserName, run.Ct);
         return new(run.Hidden, StringComparer.Ordinal) { ["balance"] = unread, ["after"] = unread, ["delta"] = unread };
     }
 
-    /// <summary>The ledger row of a leg: the defaults of its model, then its <c>values</c> over the roots of the leg.</summary>
     private static async Task<ActionOutcome?> LedgerAsync(Run run, JsonObject ledger, Dictionary<string, object?> legRoots)
     {
         var user = run.Invocation.UserName;
-        if (await run.Registry.GetAsync(Str(ledger["model"]), run.Ct) is not { IsModel: true } type) return NotSetUp();
+        if (await run.Registry.GetAsync(Str(ledger["model"]), run.Ct) is not { } type) return NotSetUp();
         var entry = WithDefaults(type, user);
         var context = new ExpressionContext(legRoots, run.Now);
         var allowed = legRoots.Keys.ToList();

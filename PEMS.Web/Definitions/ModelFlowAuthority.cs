@@ -8,16 +8,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// `authority` of a flow transition: who may take the step is decided by a rule table (a model the customer edits), not by fixed roles.
-//   "authority": { "model": "shop.approval-rule", "where": { "is-active": true }, "order": "priority",
-//                  "range": { "value": "coalesce(record['current-value'], record.value, 0)", "min": "min-value", "max": "max-value" },
-//                  "equal": { "class": "class" }, "role": "approver-role", "none": "allow",
-//                  "noMatch": { "fa": "...", "en": "..." }, "notHolder": { "fa": "... {role} ...", "en": "... {role} ..." } }
-// The rule rows `where` keeps are read in `order` (then by id). The first row fits when the value of the record (an expression over `record`) is inside its
-// range (an empty min or max is open) and each `equal` field of the row is empty or equals the named field of the record. The actor must hold the role that row
-// names (`role`); nobody is exempt, an administrator neither. No rule row at all: `none` decides (allow = the step is not limited, the default refuse = the
-// step is refused). Rows but none fits: refused with `noMatch`. Asked in ModelFlows.CheckAsync after the guards, so the screen and the move agree. The engine
-// names no model: the table, its fields and the texts are the definition's.
+// `authority` of a flow transition: who may take the step is decided by a rule table (a model the customer edits), not by fixed roles. Asked in
+// ModelFlows.CheckAsync after the guards, so the screen and the move agree.
 
 /// <summary>The parsed <c>authority</c> of a transition.</summary>
 public sealed record FlowAuthority(string Model, JsonObject? Where, string? Order, string? Value, string? Min, string? Max,
@@ -46,7 +38,7 @@ public static class ModelFlowAuthority
     public static void Check(JsonNode node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject a) { errors.WrongType(at, "authority is { model, where, order, range, equal, role, none, noMatch, notHolder }."); return; }
-        KindChecks.UnknownProperties(a, at, Properties, errors);
+        errors.ExpectOnly(a, Properties, at);
         if (!IsModelName(a["model"])) errors.Required(at + "/model", "authority names the model of the rule rows as module.model (slugs).");
         if (!IsSlug(a["role"])) errors.Required(at + "/role", "role is the field of a rule row that names the role the actor must hold.");
         if (a["order"] is { } order && !IsSlug(order)) errors.InvalidName(at + "/order", "order is a field of the rule rows (the smallest is asked first).");
@@ -54,12 +46,12 @@ public static class ModelFlowAuthority
         if (a["none"] is { } none && Str(none) is not ("allow" or "refuse"))
             errors.WrongType(at + "/none", "none is allow (with no rule row the step is not limited) or refuse.");
         foreach (var name in new[] { "noMatch", "notHolder" })
-            if (a[name] is { } text && !KindChecks.IsText(text)) errors.WrongType($"{at}/{name}", name + " is a text in fa and en.");
+            if (a[name] is { } text && !IsInBoth(text)) errors.WrongType($"{at}/{name}", name + " is a text in fa and en.");
         if (a["equal"] is { } equal && (equal is not JsonObject pairs || pairs.Count > 5 || pairs.Any(p => !Slug.IsValid(p.Key) || !IsSlug(p.Value))))
             errors.WrongType(at + "/equal", "equal is an object of at most 5 pairs: a field of the rule row to a field of the record.");
         if (a["range"] is not { } rangeNode) return;
         if (rangeNode is not JsonObject range) { errors.WrongType(at + "/range", "range is { value, min, max }."); return; }
-        KindChecks.UnknownProperties(range, at + "/range", RangeProperties, errors);
+        errors.ExpectOnly(range, RangeProperties, at + "/range");
         if (Str(range["value"]) is not { Length: > 0 and <= 2000 } value)
             errors.Required(at + "/range/value", "value is an expression over record: the number the ranges are asked for.");
         else
@@ -71,7 +63,6 @@ public static class ModelFlowAuthority
             if (range[name] is { } bound && !IsSlug(bound)) errors.InvalidName($"{at}/range/{name}", name + " is a number field of the rule rows.");
     }
 
-    /// <summary>The fields of a rule row the authority reads.</summary>
     public static IReadOnlyList<string> Fields(FlowAuthority authority)
         => new[] { authority.Role, authority.Min, authority.Max }.OfType<string>().Concat(authority.Equal.Keys).Distinct(StringComparer.Ordinal).ToList();
 
@@ -110,9 +101,7 @@ public static class ModelFlowAuthority
         return Number(ExpressionCompiler.Compile(authority.Value, ValueRoots).Evaluate(context));
     }
 
-    /// <summary>
-    /// The decision over the rule rows as they were read: null = the step may go on. Pure, so every case is tested without a database.
-    /// </summary>
+    /// <summary>The decision over the rule rows as they were read: null = the step may go on. Pure, so every case is tested without a database.</summary>
     public static (bool Refused, string? Role, bool NoMatch) Decide(FlowAuthority authority, IReadOnlyList<IReadOnlyDictionary<string, object?>> rules,
         IReadOnlyDictionary<string, object?> record,
         IReadOnlyCollection<string> roles)
@@ -125,22 +114,20 @@ public static class ModelFlowAuthority
         return (!roles.Contains(role, StringComparer.OrdinalIgnoreCase), role, false);
     }
 
-    private static TranslatableText Message(JsonObject? text, string? role, string en, string fa)
+    private static TranslatableText Message(JsonObject? text, string? role, string key)
     {
-        if (text is null) return Msg(en.Replace("{role}", role ?? ""), fa.Replace("{role}", role ?? ""));
+        if (text is null) return EngineText(key, role ?? "");
         var filled = new JsonObject();
         foreach (var (language, value) in text) filled[language] = (Str(value) ?? "").Replace("{role}", role ?? "", StringComparison.Ordinal);
-        return filled.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg(en, fa);
+        return filled.Deserialize<TranslatableText>(PemsJson.Options) ?? EngineText(key, role ?? "");
     }
 
     /// <summary>The refusal when no rule row fits; with more rows than are asked it names the limit.</summary>
     public static TranslatableText NoMatch(FlowAuthority authority, int found) => found <= MaxRules
-        ? Message(authority.NoMatch, null, "No approval rule fits this record; "
-            + "the step is blocked until one is set up.", "هیچ قاعده‌ی تأییدی با این رکورد جور نیست؛ تا تنظیم آن این گام بسته است.")
+        ? Message(authority.NoMatch, null, "flow.noRuleFits")
         : EngineText("model.noneFirstApprovalRulesFits", MaxRules);
 
-    /// <summary>The refusal of the transition's authority for this record and these roles, or null when the step may go on. A rule model or field that cannot
-    /// be read refuses (fail closed).</summary>
+    /// <summary>The refusal of the transition's authority for this record and these roles, or null when the step may go on.</summary>
     public static async Task<FlowCheck?> CheckAsync(IServiceProvider services, FlowAuthority authority, IReadOnlyDictionary<string, object?> row,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {
@@ -161,6 +148,6 @@ public static class ModelFlowAuthority
         if (!refused) return null;
         return noMatch
             ? new(false, true, NoMatch(authority, rules.Count))
-            : new(false, true, Message(authority.NotHolder, role, "This step needs the role {role}.", "این گام به نقش «{role}» نیاز دارد."));
+            : new(false, true, Message(authority.NotHolder, role, "flow.needsRole"));
     }
 }

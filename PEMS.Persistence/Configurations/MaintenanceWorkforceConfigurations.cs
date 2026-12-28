@@ -13,8 +13,6 @@ public sealed class MaintenanceRoleConfiguration() : Mapping<MaintenanceRole>(bu
     builder.Restrict(x => x.Discipline);
 });
 
-// طبق PEMS_CMMS_MAINTENANCE_ORGANIZATION_BLUEPRINT.md بخش ۲: MaintenanceGroup یک لایه‌ی
-// گروه‌بندی تعمیراتی دقیق‌تر از Discipline است - Team زیر آن تعریف می‌شود، نه مستقیم زیر Discipline
 public sealed class MaintenanceGroupConfiguration() : Mapping<MaintenanceGroup>(builder =>
 {
     builder.Length(30, x => x.Code);
@@ -25,21 +23,15 @@ public sealed class MaintenanceGroupConfiguration() : Mapping<MaintenanceGroup>(
 
     builder.Restrict(x => x.Discipline);
 
-    // طبق «PEMS Dynamic Maintenance Organization» بخش ۵/۹: تودرتویی دلخواه گروه‌های
-    // تعمیراتی (مثلاً Mechanical Maintenance ⊃ Rotating Equipment) - خودارجاع، هم‌الگوی
-    // Department.ParentDepartmentId. گروه‌های امروز (بدون این ستون) به‌طور پیش‌فرض ریشه
-    // می‌مانند.
     builder.RowOf(x => x.ParentMaintenanceGroup, x => x.Children);
 });
 
-// طبق سند معماری Employee/Team/Labor: جایگزین MaintenanceCrewConfiguration
 public sealed class TeamConfiguration() : Mapping<Team>(builder =>
 {
     builder.Length(30, x => x.Code);
     builder.Length(150, x => x.Name);
-    // طبق «PEMS Dynamic Maintenance Organization»: HasDefaultValue صریح چون فقط CLR-Default
-    // (initializer) روی رکوردهای امروز که ستون تازه‌ای می‌گیرند اعمال نمی‌شود؛ Migration
-    // بدون این خط مقدار خالی "" را برای تیم‌های موجود می‌نشاند، نه "Team".
+    // HasDefaultValue صریح چون فقط CLR-Default (initializer) روی رکوردهای امروز که ستون تازه‌ای می‌گیرند اعمال نمی‌شود؛ Migration بدون این خط مقدار خالی ""
+    // را برای تیم‌های موجود می‌نشاند، نه "Team".
     builder.Property(x => x.NodeKind).HasMaxLength(30).IsRequired().HasDefaultValue("Team");
 
     builder.HasIndex(x => x.Code).IsUnique();
@@ -52,14 +44,10 @@ public sealed class TeamConfiguration() : Mapping<Team>(builder =>
         .HasForeignKey(x => x.TeamId)
         .OnDelete(DeleteBehavior.Restrict);
 
-    // طبق «PEMS Dynamic Maintenance Organization» بخش ۲/۱۳: تودرتویی دلخواه زیر یک Team
-    // (زیرتیم، شیفت به‌عنوان گره - Shift A/B/C، واحد عملیاتی) - خودارجاع. NodeKind فقط
-    // برچسب نمایشی است؛ هیچ رفتاری بر اساس آن مشروط نشده.
     builder.RowOf(x => x.ParentTeam, x => x.Children);
 });
 
-// طبق سند معماری: جایگزین MaintenanceCrewMemberConfiguration - طبق بند ۷ سند (جلوگیری از
-// Duplicate Membership فعال)، Unique Index فقط شرطی روی رکوردهای فعال اعمال می‌شود تا
+// جایگزین MaintenanceCrewMemberConfiguration - طبق بند ۷ سند (جلوگیری از Duplicate Membership فعال)، Unique Index فقط شرطی روی رکوردهای فعال اعمال می‌شود تا
 // Reactivate بعد از ترک تیم ممکن بماند.
 public sealed class TeamMemberConfiguration() : Mapping<TeamMember>(builder =>
 {
@@ -70,7 +58,6 @@ public sealed class TeamMemberConfiguration() : Mapping<TeamMember>(builder =>
     builder.Restrict(x => x.Employee, x => x.Role);
 });
 
-// طبق سند معماری Labor Cost: تاریخچه‌ی نرخ دستمزد
 public sealed class EmployeeLaborRateConfiguration() : Mapping<EmployeeLaborRate>(builder =>
 {
     builder.Length(20, x => x.RateType);
@@ -80,7 +67,6 @@ public sealed class EmployeeLaborRateConfiguration() : Mapping<EmployeeLaborRate
     builder.Restrict(x => x.Employee);
 });
 
-// طبق سند معماری Labor Cost: ثبت واقعی ساعت‌کار با Snapshot نرخ
 public sealed class WorkOrderLaborConfiguration() : Mapping<WorkOrderLabor>(builder =>
 {
     builder.Stored("decimal(10,2)", x => x.RegularHours, x => x.OvertimeHours);

@@ -66,7 +66,7 @@ public sealed class ModelBasisTests
 
     [Theory]
     [InlineData("documents.item", "mdr-import", "MDR")]
-    [InlineData("vdr.item", "vdr-import", "VDR")]
+    [InlineData("vdr.item", "vdr-import", "Vendor Document Register (VDR)")]
     public void The_shipped_register_imports_are_sections_of_their_models_and_their_actions_are_not_written_twice(string model, string import, string label)
     {
         var payload = (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "model", "core", model + ".json")))!["payload"]!;   // the container, as the file holds it
@@ -112,9 +112,9 @@ public sealed class ModelBasisTests
     [Fact]
     public void The_shipped_models_hold_the_page_of_their_records_and_the_module_no_longer_names_them()
     {
-        Assert.Equal("/EngineeringDocuments/Details/{id}", (string?)ShippedDefinitions.Payload("model", "documents.item")["link"]!["EngineeringDocument"]!["address"]);
-        Assert.Equal("/VDR/Details/{id}", (string?)ShippedDefinitions.Payload("model", "vdr.item")["link"]!["kind:Vendor"]!["address"]);
-        var rest = ShippedDefinitions.Payload("module", "core")["settings"]!["documentTargets"]!.AsObject();
+        Assert.Equal("/p/eng-doc-details?id={id}", (string?)ShippedDefinitions.Payload("model", "documents.item")["link"]!["EngineeringDocument"]!["address"]);
+        Assert.Equal("/p/vdr-details?id={id}", (string?)ShippedDefinitions.Payload("model", "vdr.item")["link"]!["kind:Vendor"]!["address"]);
+        var rest = ShippedDefinitions.Settings("documentTargets");
         Assert.False(rest.ContainsKey("EngineeringDocument"));
         Assert.False(rest.ContainsKey("kind:Vendor"));
     }

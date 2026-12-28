@@ -8,7 +8,7 @@ using static PEMS.Shared.Localization.CurrentText;
 namespace PEMS.Persistence.Services;
 
 /// <summary>
-/// طبق «PEMS — Enterprise File Storage Management» بند ۱۸: ترتیب صریح تفکیک -
+/// ترتیب صریح تفکیک -
 /// ۱) Route فعال دقیق Module+DocumentType (بالاترین Priority در صورت چند مورد)
 /// ۲) Route فعال Module-Default (DocumentType=null, IsDefault=true) برای همان Module
 /// ۳) StorageProvider سراسری پیش‌فرض (IsDefault=true, IsEnabled=true, IsActive=true)

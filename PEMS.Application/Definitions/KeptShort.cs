@@ -2,19 +2,12 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// An edit reads and answers a definition written out in full; the container keeps it as it was written. What the edit does not change stays as it stands
-/// there: a shared piece (<c>use</c>), a named expression (<c>let</c>) and every part that is written short. What it changes is written out where it stands.
-/// </summary>
+/// <summary>An edit reads and answers a definition written out in full; the container keeps it as it was written.</summary>
 public static class KeptShort
 {
     // what a line of a list is known by
     private static readonly string[] Names = ["slug", "key", "name", "id", "field"];
 
-    /// <summary>What to store for <paramref name="after"/>.</summary>
-    /// <param name="written">The value as the container has it now.</param>
-    /// <param name="before">The same value in full, as the edit got it.</param>
-    /// <param name="after">The value the edit answers.</param>
     public static JsonNode? Of(JsonNode? written, JsonNode? before, JsonNode? after)
     {
         if (written is null) return after?.DeepClone();
@@ -48,7 +41,8 @@ public static class KeptShort
     {
         if (written.Count != before.Count || written.Zip(before).Any(p => NameOf(p.First) is { } name && name != NameOf(p.Second))) return null;
         var taken = new HashSet<int>();
-        return new JsonArray(after.Select((line, i) => Place(line, i) is { } at && taken.Add(at) ? Of(written[at], before[at], line) : line?.DeepClone()).ToArray());
+        return new JsonArray(after.Select((line, i) => Place(line, i) is { } at && taken.Add(at)
+            ? Of(written[at], before[at], line) : line?.DeepClone()).ToArray());
 
         int? Place(JsonNode? line, int i)
         {

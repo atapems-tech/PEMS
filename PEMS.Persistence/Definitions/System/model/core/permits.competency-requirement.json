@@ -14,7 +14,7 @@
         "same": ["permit-type", "action"],
         "columns": { "certification": "RequiredCertificationId", "qualification": "RequiredQualificationId" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": { "use": "permits.system-columns" }
       }
     },
     "fields": [
@@ -36,7 +36,6 @@
         "targetLabel": "name",
         "labelWith": "model"
       }
-    ],
-    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] } }
+    ]
   }
 }

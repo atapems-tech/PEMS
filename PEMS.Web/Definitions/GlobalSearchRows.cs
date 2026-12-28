@@ -4,19 +4,15 @@ using PEMS.Web.Navigation;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the grid source <c>global-search</c>: what the command palette finds for the search text of the request (<c>?q=</c>), as rows <c>{ type, label, sub, url
-/// }</c>: the group title, the two lines of the hit and its page. Only what the reader may open, with the checks of <see cref="GlobalSearchService"/>; a text
-/// under two characters finds nothing.
-/// </summary>
+/// <summary>The grid source <c>global-search</c>: what the command palette finds for the search text of the request (<c>?q=</c>), as rows <c>{ type, label,
+/// sub, url }</c>: the group title, the two lines of the hit and its page.</summary>
 public sealed class GlobalSearchRowsProvider(IServiceScopeFactory scopes) : DefinitionHandler("global-search"), IGridDataProvider
 {
-    /// <summary>The most rows of one group.</summary>
     private const int PerType = 15;
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        KindChecks.UnknownProperties(parameters ?? [], "", CatalogInputs.Of("source:" + Key), errors);
+        errors.ExpectOnly(parameters ?? [], CatalogInputs.Of("source:" + Key), "");
     }
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)

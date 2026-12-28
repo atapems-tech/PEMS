@@ -9,13 +9,9 @@ using PEMS.Web.Resources;
 
 namespace PEMS.Web.Definitions;
 
-// flow-tasks, a data source of the workflow steps waiting for the signed-in user, of every flow (IMyWorkService: the tasks of the workflow platform and those
-// of the model flows).
-//   { "kind": "grid", "provider": "flow-tasks" }
-// Columns: workflowInstanceStageId, module, moduleLabel, type (the record type the step belongs to), stage, isPersonal, recordId, recordPath ("" when the
-// record has no page), assignedDate, dueDate, isOverdue; overdue first, then the ones assigned to the user in person, then by due date. It has no parameters
-// and asks no permission: the employee and the roles are always those of the request, so everyone reads their own steps only. Counts and groups of it are the
-// work of rows-pipeline.
+// Flow-tasks, a data source of the workflow steps waiting for the signed-in user, of every flow (IMyWorkService: the tasks of the workflow platform and those
+// of the model flows). It has no parameters and asks no permission: the employee and the roles are always those of the request, so everyone reads their own
+// steps only.
 public sealed class FlowTasksProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider
 {
     public const string ProviderKey = "flow-tasks";

@@ -10,14 +10,8 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
-// the values a refusal text of a definition shows, the same words wherever a definition refuses (save rules, guards, unique rules, deny rules, refuse lists of
-// steps and postings):
-//   "message": { "en": "Only a sent letter is archived; this one is {row.status}.", "fa": "..." }
-//   {name}           a field of the record the rule is about (or a name of "show")
-//   {root.name}      a value of a root the condition reads: row, values, user, counts, line, balance ...
-//   {= expression}   worked out over those roots: "{= counts.ordered - values.received}"
-// A choice or a status shows its title in the language of the text. What the reader may not read is empty in the text, the condition still reads it; without a
-// known reader only the fields every reader of the model may read are shown. An unknown {name} stays as it is, so a text without a slot reads as before.
+// The values a refusal text of a definition shows, the same words wherever a definition refuses (save rules, guards, unique rules, deny rules, refuse lists of
+// steps and postings): "message".
 public static class RefusalTexts
 {
     private static readonly Regex Slot = new(@"\{(?:=(?<expression>[^{}]{1,400})|(?:(?<root>[a-z][A-Za-z0-9]{0,39})\.)?(?<name>[A-Za-z][A-Za-z0-9-]{0,63}))\}",
@@ -38,11 +32,8 @@ public static class RefusalTexts
                 errors.Add(new(at, "unknown-variable", "Def_Err_Expression", $"'{root.Value}' is not a root of this text; it has {string.Join(", ", roots)}."));
     }
 
-    /// <summary>
-    /// The text with its slots filled; <paramref name="main"/> is the root a {name} belongs to, <paramref name="hidden"/> the names of each root the reader may
-    /// not read (a slot that reads one is empty),
-    /// <paramref name="type"/> the model whose choices show their titles. Pure.
-    /// </summary>
+    /// <summary>The text with its slots filled; <paramref name="main"/> is the root a {name} belongs to, <paramref name="hidden"/> the names of each root the
+    /// reader may not read (a slot that reads one is empty), <paramref name="type"/> the model whose choices show their titles. Pure.</summary>
     public static TranslatableText Fill(TranslatableText text, IReadOnlyDictionary<string, object?> roots, string main,
         IReadOnlyDictionary<string, IReadOnlySet<string>>? hidden = null, RecordType? type = null)
     {
@@ -59,7 +50,6 @@ public static class RefusalTexts
         }))));
     }
 
-    /// <summary>The text with <c>{name}</c> filled from one row of values; as it is without a row.</summary>
     public static TranslatableText Fill(TranslatableText text, IReadOnlyDictionary<string, object?>? row)
         => row is null ? text : Fill(text, new Dictionary<string, object?>(StringComparer.Ordinal) { ["values"] = row }, "values");
 
@@ -115,10 +105,8 @@ public static class RefusalTexts
         return roles.Count == 0 || await RecordAccess.CanReadAsync(services, type, roles, ct) ? type.HiddenFrom(roles) : All(type);
     }
 
-    /// <summary>
-    /// The same of a row another model holds (a looked-up row, a balance, a settings row): all of them when the user does not see the row <paramref name="id"/>
-    /// either, and without a known user when the model has a rule for its rows.
-    /// </summary>
+    /// <summary>The same of a row another model holds (a looked-up row, a balance, a settings row): all of them when the user does not see the row
+    /// <paramref name="id"/> either, and without a known user when the model has a rule for its rows.</summary>
     public static async Task<IReadOnlySet<string>> HiddenOfAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int? id, string? userName,
         CancellationToken ct)
     {
@@ -167,10 +155,8 @@ public static class RefusalTexts
     public static TranslatableText NotAvailable { get;
         } = EngineText("refusal.stepNotAvailableAtRecord");
 
-    /// <summary>
-    /// The refusal of <paramref name="steps"/> for a record in <paramref name="current"/>: it names the status and the statuses a step leaves, by their titles.
-    /// Without them for a user who may not read the status, and for a step the flow does not have.
-    /// </summary>
+    /// <summary>The refusal of <paramref name="steps"/> for a record in <paramref name="current"/>: it names the status and the statuses a step leaves, by
+    /// their titles.</summary>
     public static async Task<TranslatableText> NotAvailableAsync(this ModelFlow flow, IServiceProvider services, RecordType type, string? current,
         IReadOnlyCollection<string> steps, CancellationToken ct)
     {
@@ -179,9 +165,9 @@ public static class RefusalTexts
             .Select(flow.Status).OfType<FlowStatus>().Where(s => !s.Retired).ToList();
         if (from.Count == 0 || ModelFlow.StatusField(type) is not { } field || (await HiddenAsync(services, type, ct)).Contains(field.Name))
             return NotAvailable;
-        string Titles(string culture, string comma) => string.Join(comma, from.Select(s => $"«{s.Title(culture)}»"));
+        string Titles(string culture) => string.Join(Say(culture == "fa", "list.comma"), from.Select(s => $"«{s.Title(culture)}»"));
         string Now(string culture) => flow.Status(current)?.Title(culture) ?? current ?? "";
-        return EngineText("refusal.stepNotAvailableAtStatus", Msg(Now("en"), Now("fa")), Msg(Titles("en", ", "), Titles("fa", "، ")));
+        return EngineText("refusal.stepNotAvailableAtStatus", Msg(Now("en"), Now("fa")), Msg(Titles("en"), Titles("fa")));
     }
 
     /// <summary>Several refusals as one text, each once, in their order (a joined one counts by its parts); null for none.</summary>

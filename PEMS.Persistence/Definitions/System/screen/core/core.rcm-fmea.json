@@ -62,9 +62,7 @@
                   { "key": "approvedRCMCount", "header": { "en": "Approved RCMs", "fa": "RCM تاییدشده" }, "width": 120, "type": "number" },
                   { "width": 100, "actions": [{ "key": "open", "url": "/p/rcm-fmea-class?id={id}" }] }
                 ],
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact"
+                "fit": "viewport"
               }
             }
           ]

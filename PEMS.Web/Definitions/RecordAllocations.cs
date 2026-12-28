@@ -8,31 +8,13 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// flow effects that hold a quantity of a balance row for the child lines of a record, take it out, or give it back, and one that settles the status after them.
-//   { "kind": "allocate", "lines": { "model": "m.line", "parent": "order", "where": { "is-active": true }, "quantity": "coalesce(line.approved, line.asked)" },
-//     "balance": { "model": "m.balance", "match": { "item": "line.item", "store": "record.store" }, "where": { "is-active": true }, "onHand": "on-hand",
-//     "reserved": "reserved", "stamp": "last-updated" },
-//     "allocation": { "model": "m.hold", "line": "order-line", "parent": "order", "quantity": "quantity", "consumed": "issued", "status": "status",
-//                     "statuses": { "active": "Active", "partial": "PartiallyIssued", "full": "FullyIssued", "released": "Released" }, "values": { "item":
-//                     "line.item" } },
-//     "ledger": { "model": "m.movement", "values": { "quantity": "quantity", "kind": "'Reservation'" } }, "texts": { "short": { "fa": "...", "en": "..." } } }
-// allocate: for each line, what its quantity asks beyond what its live allocations already hold is added to the balance row's reserved (never beyond on-hand
-// minus reserved), as a new
-//   allocation row and a ledger row. A second run adds nothing.
-// consume: for each line (or only the posted line `only`, with the posted `amount`; else everything its allocations still hold) the quantity leaves on-hand and
-// reserved of the balance
-//   row, the allocations (oldest first) count it as consumed, the line's `issued` field grows, one ledger row per allocation. Refused: a negative amount, more
-//   than held, more than the line's quantity, nothing to take. "orphans": { "item": "item" } gives an allocation without a line to the one line with the same
-//   values.
-// release: what the live allocations still hold goes back from reserved (not below zero), a ledger row each; the allocation ends as full (something was
-// consumed) or released.
-// settle: { "kind": "settle", "to": "done", "none": { "model": "m.line", "parent": "order", "where": {..}, "when": "line.issued < line.asked" } }: when no
-// child row fits `when`, the
-//   record lands in `to` instead of the step's own target (the history row and the entry follow the status the record landed in).
-// The balance row is the ONE row its match and where find: several refuse the step (text `ambiguous`, {ids}); the part never creates a balance row. The balance
-// changes by one conditional UPDATE (a delta with its floor in the WHERE), so two users at once cannot take the same quantity. Expressions read record, line,
-// allocation, balance, user, posted and quantity. Texts (all optional, {line} {item} {quantity} {held} {cap} {ids}): short, ambiguous, noBalance, insufficient,
-// negative, overHeld, overCap, nothing, notLine, orphan.
+// Flow effects that hold a quantity of a balance row for the child lines of a record, take it out, or give it back, and one that settles the status after them.
+// { "kind": "allocate", "lines": { "model": "m.line", "parent": "order", "where": { "is-active": true }, "quantity": "coalesce(line.approved, line.asked)" },
+// "balance": { "model": "m.balance", "match": { "item": "line.item", "store": "record.store" }, "where": { "is-active": true }, "onHand": "on-hand",
+// "reserved": "reserved", "stamp": "last-updated" }, "allocation": { "model": "m.hold", "line": "order-line", "parent": "order", "quantity": "quantity",
+// "consumed": "issued", "status": "status", "statuses": { "active": "Active", "partial": "PartiallyIssued", "full": "FullyIssued", "released": "Released" },
+// "values": { "item": "line.item" } }, "ledger": { "model": "m.movement", "values": { "quantity": "quantity", "kind": "'Reservation'" } }, "texts": { "short":
+// { "fa": "...", "en": "..." } } } allocate.
 public static partial class RecordAllocations
 {
     public static readonly IReadOnlyList<string> Kinds = ["allocate", "consume", "release", "settle"];
@@ -52,10 +34,7 @@ public static partial class RecordAllocations
     /// <summary>Allocate: what a line still needs held: its quantity minus what its live allocations hold; never negative.</summary>
     public static decimal Needed(decimal target, IEnumerable<Held> held) => Math.Max(0m, target - held.Sum(h => h.Quantity));
 
-    /// <summary>
-    /// consume: how <paramref name="asked"/> is taken from the allocations of one line, oldest first. The problem is the text key of the refusal (negative,
-    /// overHeld, overCap); a zero amount takes nothing without a problem.
-    /// </summary>
+    /// <summary>Consume: how <paramref name="asked"/> is taken from the allocations of one line, oldest first.</summary>
     public static (IReadOnlyList<(Held Allocation, decimal Take)> Takes, string? Problem) Plan(decimal asked, decimal cap, decimal issued,
         IReadOnlyList<Held> held)
     {
@@ -158,9 +137,8 @@ public static partial class RecordAllocations
     }
 
     private static async Task<RecordType?> ModelAsync(Run run, JsonNode? spec)
-        => await run.Registry.GetAsync(Str(spec?["model"]), run.Ct) is { IsModel: true } model ? model : null;
+        => await run.Registry.GetAsync(Str(spec?["model"]), run.Ct) is { } model ? model : null;
 
-    /// <summary>The child rows of the record (their where, by id), at most <see cref="MaxLines"/>; null when the lines are not set up or too many.</summary>
     private static async Task<(RecordType Model, List<Dictionary<string, object?>> Rows)?> LinesAsync(Run run, JsonObject? spec, bool filtered = true)
     {
         if (await ModelAsync(run, spec) is not { } model || Str(spec?["parent"]) is not { } parent || model.Field(parent) is null) return null;
@@ -177,7 +155,7 @@ public static partial class RecordAllocations
         var names = RecordFields.All(model);
         var rows = await RecordDb.RowsAsync(run.Db,
             $"SELECT TOP ({top.ToString(CultureInfo.InvariantCulture)}) {string.Join(", ", names.Select(n => RecordSql.Column(model, n)))} FROM "
-            + $"{RecordSql.Quoted(model.Key)}{where} ORDER BY {RecordSql.Sys(model, "id")};",
+            + $"{RecordSql.Quoted(model.Key)}{where} ORDER BY {RecordSql.Column(model, "id")};",
             parameters, names, run.Ct);
         foreach (var r in rows)
             foreach (var name in r.Keys.ToList())
@@ -202,7 +180,6 @@ public static partial class RecordAllocations
             : new AllocationSpec(model, names[0]!, names[1]!, names[2]!, names[3]!, names[4]!, statuses, spec["values"] as JsonObject);
     }
 
-    /// <summary>The allocations of the record (by its id or by one of its lines) in the given statuses, oldest first.</summary>
     private static async Task<List<Dictionary<string, object?>>> AllocationsAsync(Run run, AllocationSpec spec, IReadOnlyList<int> lineIds, bool byParent,
         IReadOnlyList<string> statuses, bool not)
     {
@@ -216,7 +193,6 @@ public static partial class RecordAllocations
         return await RowsAsync(run, spec.Model, filter.Sql, parameters, MaxLines * 4);
     }
 
-    /// <summary>The one balance row the effect's match and where find for this context; a refusal when several fit; (null, null) when none does.</summary>
     private static async Task<(RecordType? Model, Dictionary<string, object?>? Row, ActionOutcome? Refused)> BalanceAsync(Run run,
         Dictionary<string, object?> context, object? lineId)
     {

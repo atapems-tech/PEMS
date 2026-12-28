@@ -12,7 +12,6 @@
       "titleField": "question",
       "legacy": {
         "recordType": "productivity-evidence-question",
-        "columns": { "questionFa": "question-fa", "evidenceRef": "evidence-ref" },
         "choices": [{ "column": "evidenceState", "field": "evidence-state", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-evidence-questions", "columns": { "evidenceStateName": "evidence-state", "evidenceState": "evidence-state" } }]
       }
@@ -36,7 +35,7 @@
       },
       { "slug": "evidence-ref", "title": { "en": "Evidence reference", "fa": "ارجاع شاهد" }, "maxLength": 300 }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
+    "rules": { "unique": [{ "use": "productivity.unique-code" }] },
     "list": {
       "productivity.evidence-question.list": {
         "title": { "fa": "چک‌لیست شواهد", "en": "Evidence checklist" },

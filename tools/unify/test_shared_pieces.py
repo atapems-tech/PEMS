@@ -18,6 +18,21 @@ class SharedPieces(unittest.TestCase):
                          whole({"shared": {"two": [{"n": "/d/{key}-rows"}, {"n": "{count}"}]},
                          "a": [0, {"use": "two", "with": {"key": "letter", "count": 7}}, 9]}))
 
+    def test_a_model_without_an_access_has_the_one_its_module_gives_it(self):
+        def model(slug, **more):
+            return {"kind": "model", "key": f"shop.{slug}", "payload": {"model": {"module": "shop", "slug": slug}, **more}}
+        said = {"permissions": {"read": "Shop.View"}, "derived": "read"}
+        module = {"kind": "module", "key": "shop", "payload": {"module": {"slug": "shop"}, "contents": {"models": ["shop.a", "shop.b"]}}}
+        made = sp.access_in_module(module, [model("a", access=said), model("b", access=said)], "view")
+        self.assertEqual({"models": ["shop.a", "shop.b"], **said}, made["shop"]["payload"]["access"]["view"])
+        given = sp.of_modules([made["shop"]])
+        self.assertNotIn("access", made["shop.a"]["payload"])
+        self.assertEqual(said, sp.whole(made["shop.a"], given)["payload"]["access"])
+        for own in (model("a", access={}), model("c")):   # an empty access is an access of its own; a model in no group keeps none
+            self.assertEqual(own, sp.whole(own, given))
+        with self.assertRaises(ValueError):
+            sp.of_modules([{**module, "payload": {**module["payload"], "access": {"x": {"models": ["other.a"], **said}}}}])
+
     def test_each_stands_once_per_entry(self):
         self.assertEqual({"a": [{"id": "x", "title": {"en": "X", "fa": "ایکس"}}, {"id": "y", "title": None}]},
                          whole({"a": [{"each": [{"id": "x", "title": {"en": "X", "fa": "ایکس"}}, {"id": "y", "title": None}],

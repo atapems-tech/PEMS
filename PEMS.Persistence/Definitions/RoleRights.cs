@@ -6,11 +6,9 @@ using PEMS.Persistence.Services;
 
 namespace PEMS.Persistence.Definitions;
 
-/// <summary>
-/// SCRUM-1387: the permissions and the definition grants of a set of roles, read once. While it is in use (<see cref="Use"/>)
-/// <see cref="PermissionDefinitionAccess"/> answers those roles (any of them, or none) from it, so asking about every page of the side menu costs two
-/// reads, not a few for each page. The decision stays the one of <see cref="AccessControlService"/>.
-/// </summary>
+/// <summary>The permissions and the definition grants of a set of roles, read once. While it is in use (<see cref="Use"/>) <see
+/// cref="PermissionDefinitionAccess"/> answers those roles (any of them, or none) from it, so asking about every page of the side menu costs two reads, not a
+/// few for each page. The decision stays the one of <see cref="AccessControlService"/>.</summary>
 public sealed class RoleRights
 {
     private static readonly AsyncLocal<RoleRights?> InUse = new();

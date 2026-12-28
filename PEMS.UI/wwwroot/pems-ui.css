@@ -1,10 +1,4 @@
-/* PEMS.UI component styles. Tokens only (var(--pems-*)), logical properties only (RTL from the same markup), no URLs. */
-
-/* Colours of this sheet, each named by its use. */
-:root {
-    --pems-dialog-scrim: rgba(0, 0, 0, .45);
-    --pems-file-preview-shadow-note: rgba(0, 0, 0, .18);
-}
+/* The small parts: buttons, fields, tables, alerts, dialogs, menus, diagrams, chat. */
 .pems-btn { display: inline-flex; align-items: center; gap: .5rem; padding-block: .4rem; padding-inline: 1rem; border: 1px solid transparent;
     border-radius: .375rem; font: inherit; cursor: pointer; text-decoration: none; }
 .pems-btn:disabled { opacity: .6; cursor: not-allowed; }
@@ -15,8 +9,6 @@
 .pems-btn--danger { background: var(--pems-chart-negative-text, var(--pems-primary)); color: var(--pems-surface); }
 .pems-btn--success { background: var(--pems-chart-positive-text, var(--pems-primary)); color: var(--pems-surface); }
 .pems-btn--warning { background: var(--pems-chart-warning-text, var(--pems-primary)); color: var(--pems-surface); }
-.pems-btn--small { padding-block: .2rem; padding-inline: .6rem; font-size: .85rem; }
-.pems-btn--large { padding-block: .6rem; padding-inline: 1.4rem; font-size: 1.1rem; }
 .pems-badge { display: inline-block; padding-block: .1rem; padding-inline: .5rem; border-radius: 999px; font-size: .8rem;
     background: var(--pems-selection); color: var(--pems-text); }
 .pems-field { margin-block-end: 1rem; }
@@ -26,12 +18,13 @@
 .pems-field__error { margin-block-start: .25rem; color: var(--pems-chart-negative-text, var(--pems-text)); font-size: .85rem; }
 .pems-input { box-sizing: border-box; inline-size: 100%; padding-block: .4rem; padding-inline: .6rem; border: 1px solid var(--pems-surface-border);
     border-radius: .375rem; background: var(--pems-input-bg); color: var(--pems-text); font: inherit; }
-/* SCRUM-1013: an icon and a show/hide button inside the input, at its end (both directions) */
+/* an icon and a show/hide button inside the input, at its end (both directions) */
 .pems-field__control { position: relative; display: flex; align-items: center; }
 .pems-field__control--icon .pems-input { padding-inline-end: 2.5rem; }
 .pems-field__control--icon.pems-field__control--reveal .pems-input { padding-inline-end: 4.25rem; }
 .pems-field__control--reveal:not(.pems-field__control--icon) .pems-input { padding-inline-end: 2.5rem; }
-.pems-field__icon { position: absolute; inset-inline-end: .75rem; top: 50%; transform: translateY(-50%); color: var(--pems-text-muted); pointer-events: none; }
+.pems-field__icon { position: absolute; inset-inline-end: .75rem; top: 50%; transform: translateY(-50%); color: var(--pems-text-muted);
+    pointer-events: none; }
 .pems-field__reveal { position: absolute; inset-inline-end: .5rem; top: 50%; transform: translateY(-50%); display: flex; align-items: center;
     padding: .25rem; border: 0; background: transparent; color: var(--pems-text-muted); cursor: pointer; }
 .pems-field__control--icon .pems-field__reveal { inset-inline-end: 2.25rem; }
@@ -43,11 +36,15 @@
 .pems-table th, .pems-table td { padding-block: .4rem; padding-inline: .6rem; border-block-end: 1px solid var(--pems-surface-border); }
 .pems-table thead th { background: var(--pems-table-header-bg); }
 .pems-table tbody tr:hover { background: var(--pems-row-hover); }
-.pems-align-start { text-align: start; } .pems-align-center { text-align: center; } .pems-align-end { text-align: end; }
+.pems-align-start { text-align: start; }
+.pems-align-center { text-align: center; }
+.pems-align-end { text-align: end; }
 .pems-skeleton__line { display: block; block-size: 1rem; margin-block-end: .5rem; border-radius: .25rem; background: var(--pems-surface-border); }
-@media (prefers-reduced-motion: no-preference) { .pems-skeleton__line { animation: pems-pulse 1.4s ease-in-out infinite; } }
-@keyframes pems-pulse { 50% { opacity: .5; } }
-/* SCRUM-337 Skeleton kinds (<pems-skeleton kind="...">, PemsSkeleton.show) */
+@media (prefers-reduced-motion: no-preference) {
+    .pems-skeleton__line { animation: pems-pulse 1.4s ease-in-out infinite; }
+}
+@keyframes pems-pulse {50% { opacity: .5; } }
+/* Skeleton kinds (<pems-skeleton kind="...">, PemsSkeleton.show) */
 .pems-skeleton__line--short { inline-size: 60%; }
 .pems-skeleton__line--title { block-size: 1.25rem; inline-size: 45%; margin-block-end: .875rem; }
 .pems-skeleton--card, .pems-skeleton--kpi { padding-block: 1.1rem; padding-inline: 1.25rem; border: 1px solid var(--pems-surface-border);
@@ -56,19 +53,14 @@
 .pems-skeleton__line--square { flex-shrink: 0; inline-size: 2.875rem; block-size: 2.875rem; margin: 0; border-radius: .625rem; }
 .pems-skeleton__stack { display: block; flex: 1; }
 .pems-skeleton__line--value { block-size: 1.375rem; inline-size: 40%; }
-.pems-skeleton__row { display: flex; gap: 1rem; padding-block: .625rem; padding-inline: .75rem; border-block-end: 1px solid var(--pems-surface-border); }
-
-/* SCRUM-530 file preview: a stored file shown inline (Files/Preview). */
-.pems-file-preview { border: 1px solid var(--pems-surface-border); border-radius: 8px; overflow: hidden; background: var(--pems-surface); }
-.pems-file-preview__frame { display: block; width: 100%; height: min(75vh, 900px); border: 0; }
-.pems-file-preview--empty { padding: 2rem 1rem; text-align: center; color: var(--pems-text-muted); font-size: .875rem; }
+.pems-skeleton__row { display: flex; gap: 1rem; padding-block: .625rem; padding-inline: .75rem;
+    border-block-end: 1px solid var(--pems-surface-border); }
 .pems-skeleton__row .pems-skeleton__line { flex: 1; block-size: .8rem; margin: 0; }
 .pems-skeleton__line--label { block-size: .75rem; inline-size: 30%; margin-block-end: .375rem; }
 .pems-skeleton__line--field { block-size: 2rem; margin-block-end: 1rem; }
 .pems-state { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding-block: 2rem; padding-inline: 1rem; text-align: center;
     color: var(--pems-text); }
-
-/* Overlays and navigation (SCRUM-338). Native <dialog>: focus trap, Escape and top-layer stacking come from the platform, so no z-index patches. */
+/* Overlays and navigation . Native <dialog>: focus trap, Escape and top-layer stacking come from the platform, so no z-index patches. */
 .pems-form-section { margin-block-end: 1.5rem; padding: 0; border: 0; }
 .pems-form-section__title { padding: 0; font-size: 1.05rem; font-weight: 600; }
 .pems-form-section__text { margin-block: 0 .75rem; color: var(--pems-text-muted); font-size: .9rem; }
@@ -81,18 +73,22 @@
     border-inline-start-width: 4px; border-radius: .375rem; background: var(--pems-surface); color: var(--pems-text); }
 .pems-alert__title { margin: 0; font-weight: 600; }
 .pems-alert__text, .pems-alert__trace { margin-block: .25rem 0; color: var(--pems-text-muted); font-size: .9rem; }
-.pems-alert__copy, .pems-alert__dismiss { border: 0; background: transparent; color: var(--pems-link, var(--pems-primary)); cursor: pointer; font: inherit; }
-.pems-alert__copy { margin-inline-start: .5rem; text-decoration: underline; }
-.pems-alert__dismiss { position: absolute; inset-block-start: .5rem; inset-inline-end: .5rem; color: var(--pems-text-muted); }
+.pems-alert__copy { border: 0; background: transparent; color: var(--pems-link, var(--pems-primary)); cursor: pointer; font: inherit;
+    margin-inline-start: .5rem; text-decoration: underline; }
+.pems-alert__dismiss { border: 0; background: transparent; cursor: pointer; font: inherit; position: absolute; inset-block-start: .5rem;
+    inset-inline-end: .5rem; color: var(--pems-text-muted); }
 .pems-alert--info { border-inline-start-color: var(--pems-chart-info-text); }
 .pems-alert--success { border-inline-start-color: var(--pems-chart-positive-text); }
 .pems-alert--warning { border-inline-start-color: var(--pems-chart-warning-text); }
 .pems-alert--danger { border-inline-start-color: var(--pems-chart-danger-text); }
-.pems-modal, .pems-drawer { padding: 0; border: 1px solid var(--pems-surface-border); border-radius: .5rem; background: var(--pems-surface);
+.pems-modal { padding: 0; border: 1px solid var(--pems-surface-border); border-radius: .5rem; background: var(--pems-surface);
     color: var(--pems-text); box-shadow: 0 .5rem 2rem var(--pems-shadow); }
+.pems-drawer { padding: 0; border: 1px solid var(--pems-surface-border); background: var(--pems-surface); color: var(--pems-text);
+    box-shadow: 0 .5rem 2rem var(--pems-shadow); }
 .pems-modal::backdrop, .pems-drawer::backdrop { background: var(--pems-dialog-scrim); }
 .pems-modal--small { inline-size: min(24rem, 100%); }
-.pems-modal__panel, .pems-drawer__panel { display: flex; flex-direction: column; margin: 0; max-block-size: 90vh; }
+.pems-modal__panel { display: flex; flex-direction: column; margin: 0; max-block-size: 90vh; }
+.pems-drawer__panel { display: flex; flex-direction: column; margin: 0; }
 .pems-modal__header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .75rem; padding-inline: 1rem;
     border-block-end: 1px solid var(--pems-surface-border); }
 .pems-modal__title { margin: 0; font-size: 1.1rem; }
@@ -105,24 +101,6 @@
 .pems-drawer--end { margin-inline: auto 0; }
 .pems-drawer--start { margin-inline: 0 auto; }
 .pems-drawer__panel { block-size: 100%; max-block-size: none; }
-.pems-tabs__list { display: flex; gap: .25rem; border-block-end: 1px solid var(--pems-surface-border); }
-.pems-tabs__tab { padding-block: .5rem; padding-inline: 1rem; border: 0; border-block-end: 2px solid transparent; background: transparent;
-    color: var(--pems-text-muted); cursor: pointer; font: inherit; }
-.pems-tabs__tab[aria-selected="true"] { border-block-end-color: var(--pems-primary); color: var(--pems-text); font-weight: 600; }
-.pems-tabs__tab:focus-visible { outline: 2px solid var(--pems-focus); outline-offset: -2px; }
-.pems-tabs__panel { padding-block: 1rem; }
-.pems-breadcrumb__list { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: 0; list-style: none; color: var(--pems-text-muted); }
-.pems-breadcrumb__item + .pems-breadcrumb__item::before { content: "/"; margin-inline-end: .25rem; }
-.pems-breadcrumb__item a { color: var(--pems-link, var(--pems-primary)); }
-.pems-stepper__list { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
-.pems-stepper__step { display: flex; align-items: center; gap: .5rem; color: var(--pems-text-muted); }
-.pems-stepper__mark { inline-size: .75rem; block-size: .75rem; border: 2px solid var(--pems-surface-border); border-radius: 50%; }
-.pems-stepper__step--done { color: var(--pems-text); }
-.pems-stepper__step--done .pems-stepper__mark { border-color: var(--pems-chart-positive-text); background: var(--pems-chart-positive-text); }
-.pems-stepper__step--current { color: var(--pems-text); font-weight: 600; }
-.pems-stepper__step--rejected { color: var(--pems-text); }
-.pems-stepper__step--rejected .pems-stepper__mark { border-color: var(--pems-chart-negative-text); background: var(--pems-chart-negative-text); }
-.pems-stepper__step--current .pems-stepper__mark { border-color: var(--pems-primary); }
 .pems-menu { position: relative; display: inline-block; }
 .pems-menu__trigger { list-style: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; }
 .pems-menu__trigger::-webkit-details-marker { display: none; }
@@ -132,192 +110,32 @@
 .pems-menu__item { display: flex; align-items: center; gap: .5rem; padding-block: .45rem; padding-inline: .85rem; color: var(--pems-text);
     text-decoration: none; font-size: .875rem; }
 .pems-menu__item:hover, .pems-menu__item:focus-visible { background: var(--pems-row-hover); }
-.pems-menu[data-pems-variant="cta"] { display: block; inline-size: 100%; }
-.pems-menu[data-pems-variant="cta"] .pems-menu__trigger--cta { inline-size: 100%; font-weight: 600; border-radius: .45rem; padding-block: .55rem; }
-.pems-mailbox__rail .pems-menu[data-pems-variant="cta"] .pems-menu__trigger--cta { background: var(--bs-warning); border-color: var(--bs-warning);
-    color: var(--bs-dark); }
-.pems-mailbox__rail .pems-menu[data-pems-variant="cta"] .pems-menu__trigger--cta:hover { filter: brightness(.95); }
-.pems-menu[data-pems-variant="cta"] .pems-menu__list { inline-size: 100%; }
-.pems-sidenav__list { margin: 0; padding: 0; list-style: none; }
-.pems-sidenav__head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-block: .35rem .25rem; padding-inline: .75rem; }
-.pems-sidenav__heading { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--pems-text-muted); }
-.pems-sidenav__head-action { color: var(--pems-text-muted); text-decoration: none; line-height: 1; padding: .15rem; border-radius: .25rem; }
-.pems-sidenav__head-action:hover { color: var(--pems-text); }
-.pems-sidenav__empty { margin: 0; padding-block: .3rem; padding-inline: .75rem; font-size: .78rem; color: var(--pems-text-muted); }
-.pems-sidenav__item { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-block: .42rem; padding-inline: .75rem;
-    border-radius: .4rem; border-inline-start: 3px solid transparent; color: var(--pems-text); text-decoration: none; font-size: .875rem;
-    transition: background-color .14s ease, color .14s ease, border-color .14s ease; }
-.pems-sidenav__item--d1 { margin-inline-start: .85rem; }
-.pems-sidenav__item--d2 { margin-inline-start: 1.6rem; }
-.pems-sidenav__item--d3 { margin-inline-start: 2.35rem; }
-.pems-sidenav__item--d4 { margin-inline-start: 3.1rem; }
-.pems-sidenav__li--branch { display: flex; align-items: center; }
-.pems-sidenav__li--branch > .pems-sidenav__item { flex: 1 1 auto; min-inline-size: 0; }
-.pems-sidenav__tree-toggle { display: inline-flex; align-items: center; justify-content: center; inline-size: 1.25rem; block-size: 1.5rem; padding: 0;
-    border: 0; background: transparent; color: inherit; opacity: .68; cursor: pointer; flex-shrink: 0;
-    transition: transform 140ms ease, opacity 140ms ease; }
-.pems-sidenav__tree-toggle:hover { opacity: 1; }
-.pems-sidenav__tree-toggle[aria-expanded="false"] .bi { display: inline-block; transform: rotate(-90deg); }
-[dir="rtl"] .pems-sidenav__tree-toggle[aria-expanded="false"] .bi { transform: rotate(90deg); }
-.pems-mailbox.is-rail-collapsed .pems-sidenav__tree-toggle { display: none; }
-.pems-sidenav__label { display: inline-flex; align-items: center; gap: .5rem; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis;
-    white-space: nowrap; }
-.pems-sidenav__icon { font-size: .95rem; opacity: .82; flex-shrink: 0; }
-.pems-sidenav__flag { font-size: .78rem; opacity: .65; flex-shrink: 0; }
-.pems-sidenav__dot { inline-size: .5rem; block-size: .5rem; border-radius: 999px; flex-shrink: 0; background: var(--bs-secondary); }
-.pems-sidenav__dot--primary { background: var(--bs-primary); }
-.pems-sidenav__dot--success { background: var(--bs-success); }
-.pems-sidenav__dot--danger { background: var(--bs-danger); }
-.pems-sidenav__dot--warning { background: var(--bs-warning); }
-.pems-sidenav__dot--info { background: var(--bs-info); }
-.pems-sidenav__dot--secondary { background: var(--bs-secondary); }
-.pems-sidenav__dot--dark { background: var(--bs-dark); }
-.pems-sidenav__item:hover { background: var(--pems-row-hover); }
-.pems-sidenav__item--active { background: var(--pems-selection); border-inline-start-color: var(--pems-primary); font-weight: 600; }
-.pems-sidenav__count { color: var(--pems-text-muted); font-size: .75rem; font-variant-numeric: tabular-nums; padding-block: .08rem;
-    padding-inline: .45rem; border-radius: 999px; line-height: 1.3; flex-shrink: 0; }
-.pems-sidenav__count--accent { background: var(--bs-primary); color: var(--bs-white); font-weight: 600; }
-.pems-sidenav__count--danger { background: var(--bs-danger); color: var(--bs-white); font-weight: 600; }
-.pems-sidenav__count--warning { background: var(--bs-warning); color: var(--bs-dark); font-weight: 600; }
-.pems-sidenav__count--neutral { background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; }
-/* SCRUM-1249: dark cartable rail variant + collapsible 2-column full-width responsive mailbox layout */
-.pems-mailbox { display: grid; grid-template-columns: 13.75rem minmax(0, 1fr); gap: .75rem; align-items: stretch; inline-size: 100%;
-    transition: grid-template-columns .2s ease; }
-.pems-mailbox.is-rail-collapsed { grid-template-columns: 3.5rem minmax(0, 1fr); }
-.pems-mailbox__rail { display: flex; flex-direction: column; gap: .6rem; padding: .65rem .6rem .8rem; border-radius: .65rem;
-    background: var(--pems-sidebar-bg, var(--bs-dark)); color: var(--pems-sidebar-text, var(--bs-light)); min-block-size: calc(100vh - 5.5rem);
-    position: sticky; inset-block-start: .6rem; align-self: start; overflow: visible; z-index: 15; }
-.pems-mailbox__rail-toggle { align-self: flex-end; display: inline-flex; align-items: center; justify-content: center; inline-size: 1.85rem;
-    block-size: 1.85rem; padding: 0; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: .4rem;
-    background: transparent; color: color-mix(in srgb, currentColor 76%, transparent); cursor: pointer;
-    transition: background-color 140ms ease, color 140ms ease; }
-.pems-mailbox__rail-toggle:hover { background: color-mix(in srgb, currentColor 12%, transparent); color: currentColor; }
-.pems-mailbox.is-rail-collapsed .pems-mailbox__rail { padding-inline: .35rem; align-items: center; }
-.pems-mailbox.is-rail-collapsed .pems-mailbox__rail-toggle { align-self: center; }
-.pems-mailbox.is-rail-collapsed .pems-mailbox__rail-body,
-.pems-mailbox.is-rail-collapsed .pems-mailbox__footer { inline-size: 100%; align-items: center; }
-.pems-mailbox.is-rail-collapsed .pems-sidenav__head,
-.pems-mailbox.is-rail-collapsed .pems-sidenav__empty,
-.pems-mailbox.is-rail-collapsed .pems-sidenav__count,
-.pems-mailbox.is-rail-collapsed .pems-sidenav__flag,
-.pems-mailbox.is-rail-collapsed .pems-sidenav__label > span:not(.pems-sidenav__dot) { display: none; }
-.pems-mailbox.is-rail-collapsed .pems-sidenav__item { justify-content: center; padding-inline: .35rem; margin-inline-start: 0; }
-.pems-mailbox.is-rail-collapsed .pems-sidenav[data-pems-variant="rail-footer"] .pems-sidenav__list { grid-template-columns: 1fr; }
-.pems-mailbox.is-rail-collapsed .pems-menu[data-pems-variant="cta"] > summary,
-.pems-mailbox.is-rail-collapsed .pems-menu[data-pems-variant="cta"] > .btn { padding: 0; inline-size: 2.4rem; block-size: 2.4rem;
-    justify-content: center; font-size: 0; gap: 0; margin-inline: auto; }
-.pems-mailbox.is-rail-collapsed .pems-menu[data-pems-variant="cta"] > summary .bi,
-.pems-mailbox.is-rail-collapsed .pems-menu[data-pems-variant="cta"] > .btn .bi { font-size: 1rem; margin: 0; }
-.pems-mailbox.is-rail-collapsed .pems-menu[data-pems-variant="cta"] > summary::after,
-.pems-mailbox.is-rail-collapsed .pems-menu[data-pems-variant="cta"] > .btn::after { display: none; }
-.pems-mailbox.is-rail-collapsed .pems-menu[data-pems-variant="cta"] > ul { inset-inline-start: 0; inset-inline-end: auto; min-inline-size: 13rem; z-index: 40; }
-.pems-mailbox__rail-body { display: flex; flex-direction: column; gap: .6rem; flex: 1 1 auto; }
-.pems-mailbox__footer { margin-block-start: auto; padding-block-start: .6rem; border-block-start: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
-.pems-mailbox__main { min-inline-size: 0; inline-size: 100%; display: flex; flex-direction: column; }
-.pems-sidenav[data-pems-variant="rail"] .pems-sidenav__heading,
-.pems-sidenav[data-pems-variant="rail"] .pems-sidenav__head-action,
-.pems-sidenav[data-pems-variant="rail"] .pems-sidenav__empty { color: color-mix(in srgb, currentColor 52%, transparent); }
-.pems-sidenav[data-pems-variant="rail"] .pems-sidenav__head-action:hover { color: currentColor; }
-.pems-sidenav[data-pems-variant="rail"] .pems-sidenav__item { color: color-mix(in srgb, currentColor 82%, transparent); }
-.pems-sidenav[data-pems-variant="rail"] .pems-sidenav__item:hover { color: currentColor; background: color-mix(in srgb, currentColor 8%, transparent); }
-.pems-sidenav[data-pems-variant="rail"] .pems-sidenav__item--active { color: currentColor;
-    background: color-mix(in srgb, currentColor 14%, transparent); border-inline-start-color: var(--bs-warning); font-weight: 600; }
-.pems-sidenav[data-pems-variant="rail"] .pems-sidenav__count:not([class*="pems-sidenav__count--"]) { color: color-mix(in srgb, currentColor 65%, transparent); }
-/* SCRUM-1249: rail-footer variant (icon stacked over label) */
-.pems-sidenav[data-pems-variant="rail-footer"] .pems-sidenav__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.5rem, 1fr)); gap: .25rem; }
-.pems-sidenav[data-pems-variant="rail-footer"] .pems-sidenav__item { flex-direction: column; justify-content: center; gap: .2rem;
-    padding-block: .4rem; padding-inline: .25rem; border-inline-start: none; font-size: .72rem;
-    color: color-mix(in srgb, currentColor 76%, transparent); text-align: center; }
-.pems-sidenav[data-pems-variant="rail-footer"] .pems-sidenav__label { flex-direction: column; gap: .2rem; }
-.pems-sidenav[data-pems-variant="rail-footer"] .pems-sidenav__icon { font-size: 1.05rem; opacity: .9; }
-.pems-sidenav[data-pems-variant="rail-footer"] .pems-sidenav__item:hover { color: currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
-/* SCRUM-1249: segmented toggle variant (e.g. Flat / Thread view switch) */
-.pems-sidenav[data-pems-variant="segmented"] .pems-sidenav__list { display: inline-flex; align-items: center; padding: .18rem; border-radius: .45rem;
-    background: var(--bs-tertiary-bg); border: 1px solid var(--pems-border); gap: .15rem; }
-.pems-sidenav[data-pems-variant="segmented"] .pems-sidenav__item { border-inline-start: none; padding-block: .3rem; padding-inline: .65rem;
-    font-size: .8rem; border-radius: .32rem; color: var(--pems-text-muted); }
-.pems-sidenav[data-pems-variant="segmented"] .pems-sidenav__item:hover { color: var(--pems-text); background: var(--pems-row-hover); }
-.pems-sidenav[data-pems-variant="segmented"] .pems-sidenav__item--active { background: var(--pems-surface); color: var(--pems-text); font-weight: 600;
-    box-shadow: 0 1px 2px var(--pems-shadow); }
-@media (max-width: 767.98px) {
-    .pems-mailbox { grid-template-columns: minmax(0, 1fr); }
-    .pems-mailbox__rail { position: static; min-block-size: auto; }
-}
-/* SCRUM-337: the label / value block of a detail page (record-view) */
-.pems-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px 24px; margin: 0; }
-.pems-info__item { min-inline-size: 0; }
-.pems-info__item--wide { grid-column: 1 / -1; }
-.pems-info__label { margin: 0 0 2px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--pems-text-muted); }
-.pems-info__value { margin: 0; font-weight: 600; color: var(--pems-text); overflow-wrap: anywhere; }
-.pems-info__num { display: inline-block; unicode-bidi: isolate; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-variant-numeric: tabular-nums; }
-.pems-info__value--mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--pems-text-muted); }
-
-/* SCRUM-508: fixed widths that views wrote as inline styles; one class per value in use, !important like an inline style and like the Bootstrap
-   w-100 utility (named, so a view never writes style="width:..." again) */
-.pems-maxw-720{max-width:720px}
-.pems-minw-200{min-width:200px}
-.pems-w-170{width:170px}
-.pems-pre-line { white-space: pre-line; }   /* a server text with line breaks, shown as text (script templates, SCRUM-508) */
-
-/* SCRUM-508: the last inline styles of the views, one named class per use */
+/* fixed widths that views wrote as inline styles; one class per value in use, !important like an inline style and like the Bootstrap w-100 utility
+   (named, so a view never writes style="width:..." again) */
+.pems-maxw-720 { max-width: 720px; }
+.pems-minw-200 { min-width: 200px; }
+.pems-w-170 { width: 170px; }
+.pems-pre-line { white-space: pre-line; }
+/* a server text with line breaks, shown as text (script templates */
 .pems-fs-26rem { font-size: 2.6rem; }
 .pems-notif-menu { min-width: 320px; max-height: 400px; overflow-y: auto; }
 .pems-signature-pad { width: 100%; height: 200px; cursor: crosshair; }
 .pems-signature-view { max-height: 100px; border: 1px solid var(--bs-border-color); background: var(--bs-white); padding: 4px; border-radius: 4px; }
-/* Stat tiles <pems-stat-grid>/<pems-stat> (SCRUM-551): the grid and the label/value work on every page. 4 columns, 2 below 992px, 1 below 576px. */
-.admin-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: .65rem; margin-block-end: 1rem; }
-.admin-kpi-grid:has([data-pems-variant="minimal"]) { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: .6rem; margin-block-end: 1rem; }
-.kpi-card[data-pems-variant="minimal"] { padding: .65rem .85rem; gap: .7rem; border-radius: .6rem; background: var(--pems-surface);
-    border: 1px solid var(--pems-surface-border); box-shadow: none; position: relative;
-    transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease; }
-.kpi-card[data-pems-variant="minimal"] .kpi-icon { inline-size: 2.1rem; block-size: 2.1rem; border-radius: .5rem; font-size: .95rem;
-    background: color-mix(in srgb, var(--pems-primary) 11%, transparent); color: var(--pems-primary); }
-.kpi-card.kpi-card--danger .kpi-icon,
-.kpi-card[data-pems-variant="minimal"].kpi-card--danger .kpi-icon {
-    background: color-mix(in srgb, var(--pems-chart-danger-text, var(--bs-danger)) 13%, transparent);
-    color: var(--pems-chart-danger-text, var(--bs-danger-text-emphasis)); }
-.kpi-card.kpi-card--warning .kpi-icon,
-.kpi-card[data-pems-variant="minimal"].kpi-card--warning .kpi-icon {
-    background: color-mix(in srgb, var(--pems-chart-warning-text, var(--bs-warning)) 14%, transparent);
-    color: var(--pems-chart-warning-text, var(--bs-warning-text-emphasis)); }
-.kpi-card.kpi-card--success .kpi-icon,
-.kpi-card[data-pems-variant="minimal"].kpi-card--success .kpi-icon {
-    background: color-mix(in srgb, var(--pems-chart-positive-text, var(--bs-success)) 13%, transparent);
-    color: var(--pems-chart-positive-text, var(--bs-success-text-emphasis)); }
-.kpi-card[data-pems-variant="minimal"] .kpi-value { font-size: 1.25rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.kpi-card[data-pems-variant="minimal"] .kpi-label { font-size: .76rem; color: var(--pems-text-muted); margin-block-start: .15rem; }
-.kpi-card[data-pems-variant="minimal"].kpi-link { cursor: pointer; }
-.kpi-card[data-pems-variant="minimal"].kpi-link:hover { border-color: var(--pems-primary);
-    background: color-mix(in srgb, var(--pems-primary) 4%, var(--pems-surface)); transform: translateY(-1px);
-    box-shadow: 0 4px 12px var(--pems-shadow-hover); }
-.kpi-card[data-pems-variant="minimal"].kpi-card--danger.kpi-link:hover { border-color: var(--pems-chart-danger-text, var(--bs-danger)); }
-.kpi-card[data-pems-variant="minimal"].kpi-card--warning.kpi-link:hover { border-color: var(--pems-chart-warning-text, var(--bs-warning)); }
-.kpi-card[data-pems-variant="minimal"].kpi-card--success.kpi-link:hover { border-color: var(--pems-chart-positive-text, var(--bs-success)); }
-.kpi-card[data-pems-variant="minimal"]:not(.kpi-link):hover { transform: none; box-shadow: none; border-color: var(--pems-surface-border);
-    background: var(--pems-surface); }
-.kpi-card[data-pems-variant="minimal"].kpi-link::after { content: "›"; position: absolute; inset-inline-end: .65rem; inset-block-start: .45rem;
-    font-size: 1rem; line-height: 1; color: var(--pems-text-muted); opacity: .45; transition: opacity 140ms ease, transform 140ms ease; }
-[dir="rtl"] .kpi-card[data-pems-variant="minimal"].kpi-link::after { content: "‹"; }
-.kpi-card[data-pems-variant="minimal"].kpi-link:hover::after { opacity: 1; color: var(--pems-primary); transform: translateX(2px); }
-[dir="rtl"] .kpi-card[data-pems-variant="minimal"].kpi-link:hover::after { transform: translateX(-2px); }
-.vs-page > .pems-btn, .vs-page > a.btn, .vs-page > button.btn, .vs-page > form:has(> .pems-btn), .vs-page > form:has(> .btn) { display: inline-flex;
-    margin-inline-end: .45rem; margin-block-end: .65rem; vertical-align: middle; }
-@media (max-width: 992px) { .admin-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 576px) { .admin-kpi-grid { grid-template-columns: 1fr; } }
-
-/* SCRUM-625: the print-page layout (labels, forms, reports that are printed): narrow, centred, no screen chrome when printed */
 .pems-print-page { max-inline-size: 210mm; margin-inline: auto; padding: 16px; }
-@media print { .pems-print-page { max-inline-size: none; padding: 0; } .pems-print-page .btn, .pems-print-page nav { display: none !important; } }
-
-/* SCRUM-627: the editable matrix (rows by columns of cells) */
+@media print {
+    .pems-print-page { max-inline-size: none; padding: 0; }
+    .pems-print-page .btn, .pems-print-page nav { display: none !important; }
+    .pems-ld__list { position: static !important; inline-size: auto !important; block-size: auto !important; clip: auto !important;
+        overflow: visible !important; }
+}
+/* the editable matrix (rows by columns of cells) */
 .pems-matrix__scroll { overflow-x: auto; }
 .pems-matrix__table th[scope="row"] { white-space: nowrap; position: sticky; inset-inline-start: 0; background: var(--pems-surface); }
 .pems-matrix__table input, .pems-matrix__table select { min-inline-size: 7rem; }
-/* SCRUM-932: the tools of a checkbox matrix field (row and column toggles, a row filter) */
+/* the tools of a checkbox matrix field (row and column toggles, a row filter) */
 .pems-matrix__filter { max-inline-size: 20rem; margin-block-end: .5rem; }
 .pems-matrix__toggle { margin-inline-end: .4rem; vertical-align: middle; }
-/* SCRUM-1010: layered diagram (server SVG); tones from the theme */
+/* layered diagram (server SVG); tones from the theme */
 .pems-ld { margin: 0; }
 .pems-ld__svg { inline-size: 100%; block-size: auto; font-size: 13px; }
 .pems-ld__layer rect { fill: var(--pems-surface); }
@@ -335,42 +153,8 @@
 .pems-ld__head { fill: var(--bs-secondary-color, var(--pems-text)); }
 .pems-ld__link-label { font-size: 11px; fill: var(--pems-text); paint-order: stroke; stroke: var(--pems-surface); stroke-width: 3px; }
 .pems-ld__link-box:focus-visible rect { stroke-width: 3; stroke: var(--pems-primary); }
-@media print {
-    .pems-ld__list { position: static !important; inline-size: auto !important; block-size: auto !important; clip: auto !important;
-        overflow: visible !important; }
-}
-
-/* SCRUM-775 file preview annotations (pems-annotate.js): a page bar, a pin layer over the frame and a note form. x and y are percent of the page;
-   --x already mirrors in RTL. */
-.pems-file-preview__bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .375rem .5rem;
-    border-block-end: 1px solid var(--pems-surface-border); }
-.pems-file-preview__btn { padding-block: .25rem; padding-inline: .625rem; border: 1px solid var(--pems-surface-border); border-radius: 6px;
-    background: var(--pems-surface); color: inherit; font: inherit; cursor: pointer; }
-.pems-file-preview__btn[aria-pressed="true"] { border-color: var(--pems-primary); outline: 2px solid var(--pems-primary); outline-offset: -2px; }
-.pems-file-preview__page { display: inline-flex; gap: .375rem; align-items: center; font-size: .875rem; }
-.pems-file-preview__page-input { inline-size: 4.5rem; padding-inline: .375rem; border: 1px solid var(--pems-surface-border); border-radius: 6px;
-    background: var(--pems-surface); color: inherit; }
-.pems-file-preview__status { font-size: .8125rem; color: var(--pems-text-muted); }
-.pems-file-preview__stage { position: relative; }
-.pems-file-preview__layer { position: absolute; inset: 0; pointer-events: none; }
-.pems-file-preview.is-annotating .pems-file-preview__layer,
-.pems-file-preview__modal.is-annotating .pems-file-preview__layer { pointer-events: auto; cursor: crosshair; outline: 2px dashed var(--pems-primary);
-    outline-offset: -2px; }
-.pems-file-preview__pin { position: absolute; inset-inline-start: calc(var(--x, 0) * 1%); inset-block-start: calc(var(--y, 0) * 1%);
-    transform: translate(-50%, -100%); pointer-events: auto; min-inline-size: 1.5rem; block-size: 1.5rem; padding-inline: .25rem;
-    border: 2px solid var(--pems-surface); border-radius: 999px; background: var(--pems-primary); color: var(--pems-surface); font-size: .75rem;
-    line-height: 1; cursor: pointer; }
-.pems-file-preview__pin:focus-visible { outline: 2px solid var(--pems-text); outline-offset: 2px; }
-.pems-file-preview__note { position: absolute; inset-inline-start: calc(var(--x, 0) * 1%); inset-block-start: calc(var(--y, 0) * 1%); z-index: 2;
-    inline-size: min(18rem, 80%); display: flex; flex-direction: column; gap: .5rem; padding: .625rem; border: 1px solid var(--pems-surface-border);
-    border-radius: 8px; background: var(--pems-surface); box-shadow: 0 4px 16px var(--pems-file-preview-shadow-note); pointer-events: auto; cursor: auto; }
-.pems-file-preview__note-label { display: flex; flex-direction: column; gap: .25rem; font-size: .8125rem; }
-.pems-file-preview__note-label textarea { inline-size: 100%; border: 1px solid var(--pems-surface-border); border-radius: 6px;
-    background: var(--pems-surface); color: inherit; font: inherit; }
-.pems-file-preview__note-actions { display: flex; flex-wrap: wrap; gap: .375rem; }
-
-/* SCRUM-778 chat panel (pems-chat.js): a scrolling log of messages and a box under it; the user's messages sit at the inline end, the assistant's
-   at the inline start, in RTL and LTR. */
+/* chat panel (pems-chat.js): a scrolling log of messages and a box under it; the user's messages sit at the inline end, the assistant's at the inline
+   start, in RTL and LTR. */
 .pems-chat__shell { display: flex; flex-direction: column; gap: .75rem; }
 .pems-chat__log { display: flex; flex-direction: column; gap: .5rem; overflow-y: auto; padding: .75rem; border: 1px solid var(--pems-surface-border);
     border-radius: 8px; background: var(--pems-surface); min-block-size: 8rem; }
@@ -390,63 +174,48 @@
 .pems-chat__btn:disabled { opacity: .55; cursor: default; }
 .pems-chat__status { font-size: .8125rem; color: var(--pems-text-muted); }
 .pems-chat__status.is-error { color: var(--pems-danger, var(--pems-text)); }
-
-.pems-file-preview--empty:empty { display: none !important; }
-
-/* SCRUM-1249: full-height flex chain for detail, list, and mailbox pages so the last data-grid fills remaining vertical space cleanly */
-.vs-page,
-.lp-page {
-    min-block-size: calc(100dvh - var(--pems-topbar-h, 58px) - 2rem);
-    display: flex;
-    flex-direction: column;
-}
-.lp-page > .lp-panel {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
-    min-block-size: 0;
-}
-.vs-page > .row {
-    flex: 1 1 auto;
-    min-block-size: 0;
-}
-.vs-page > .row > main {
-    display: flex;
-    flex-direction: column;
-    min-block-size: 0;
-}
-.vs-page .pems-tabs {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
-    min-block-size: 0;
-}
-.vs-page .pems-tabs__panel:not([hidden]) {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
-    min-block-size: 0;
-    padding-block: .5rem 0;
-}
-
-/* SCRUM-862: prevent standalone .kpi-card in non-grid regions from stretching to 100% container height. */
-.vs-page main > .kpi-card { height: auto !important; block-size: auto !important; margin-block-end: .75rem; }
-/* SCRUM-1249: arrange multiple KPI tiles in any section, main, or div region as a responsive modern minimal horizontal grid, while keeping non-KPI siblings (grids, headings, alerts) full-width. */
-:is(section, main, div):has(> .kpi-card + .kpi-card) {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: .75rem;
-    align-items: start;
-}
-:is(section, main, div):has(> .kpi-card + .kpi-card) > .kpi-card {
-    margin: 0;
-    min-inline-size: 0;
-    height: auto !important;
-    block-size: auto !important;
-}
-:is(section, main, div):has(> .kpi-card + .kpi-card) > :not(.kpi-card) {
-    grid-column: 1 / -1;
-    min-inline-size: 0;
-}
-/* SCRUM-864: suppress native browser select arrow when Bootstrap .form-select chevron is applied. */
+.lp-page { min-block-size: calc(100dvh - var(--pems-topbar-h, 58px) - 2rem); display: flex; flex-direction: column; }
+.lp-page > .lp-panel { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
+/* suppress native browser select arrow when Bootstrap .form-select chevron is applied. */
 select.form-select { -webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important; }
+/* floating pill back/nav button (anchored to outer bottom corner, never behind sidebar) */
+.pems-btn--floating, .btn[data-pems-variant="floating"] { position: fixed; inset-block-end: 1.1rem; inset-inline-end: 1.25rem; z-index: 1030;
+    border-radius: 999px; padding: .38rem .9rem; font-size: .78rem; font-weight: 600; background: var(--pems-surface); color: var(--pems-text);
+    border: 1px solid var(--pems-surface-border); box-shadow: 0 6px 18px var(--pems-shadow); text-decoration: none;
+    transition: border-color 140ms ease, color 140ms ease, transform 140ms ease; }
+.pems-btn--floating:hover, .btn[data-pems-variant="floating"]:hover { border-color: var(--pems-primary); color: var(--pems-primary);
+    transform: translateY(-1px); }
+.pems-field--linked { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.pems-field__link { text-decoration: none; }
+.pems-field__link:hover { text-decoration: underline; }
+/* a form of one short field: the button stands beside the field */
+.pems-form[data-pems-variant="inline"] { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; }
+.pems-form[data-pems-variant="inline"] .pems-field { flex: 1 1 16rem; margin-block-end: 0; }
+.pems-form[data-pems-variant="inline"] .pems-form__errors { flex-basis: 100%; }
+.pems-emblem { display: block; inline-size: 78px; block-size: 78px; margin-inline: auto; margin-block-end: 14px; border-radius: 18px;
+    object-fit: contain; }
+.pems-secret-reveal__item { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block-end: .5rem; }
+.pems-secret-reveal__value { padding: .5rem 1rem; border: 1px solid var(--pems-surface-border); border-radius: .375rem; font-size: 1.25rem;
+    user-select: all; }
+pre.pems-secret-reveal__value { flex-basis: 100%; margin: 0; }
+.pems-language-switch { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .8125rem;
+    color: var(--pems-text-muted); }
+.pems-language-switch__label { display: flex; align-items: center; gap: .4rem; }
+.pems-language-switch__choices { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--pems-surface-border); border-radius: 20px; }
+.pems-language-switch__choice { padding: 3px 14px; border-radius: 16px; font-size: .75rem; font-weight: 600; color: inherit; text-decoration: none;
+    transition: color .2s ease, background .2s ease; }
+.pems-language-switch__choice.active { background: var(--pems-primary); color: var(--pems-surface); }
+.pems-icon-notes { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block-start: 16px;
+    border-block-start: 1px solid var(--pems-surface-border); }
+.pems-icon-notes__item { display: flex; flex: 1; align-items: center; gap: 8px; }
+.pems-icon-notes__item + .pems-icon-notes__item::before { content: ""; inline-size: 1px; block-size: 28px; margin-inline-end: 4px;
+    background: var(--pems-surface-border); }
+.pems-icon-notes__icon { font-size: 24px; line-height: 1; color: var(--pems-primary); }
+.pems-icon-notes__texts { display: flex; flex-direction: column; line-height: 1.25; }
+.pems-icon-notes__title { font-size: 11.5px; font-weight: 700; }
+.pems-icon-notes__text { font-size: 10px; color: var(--pems-text-muted); }
+@media (max-width: 600px) {
+    .pems-icon-notes { flex-direction: column; align-items: flex-start; }
+    .pems-icon-notes__item + .pems-icon-notes__item::before { display: none; }
+}
+@keyframes pems-grid-shimmer {from { background-position: 200% 0; } to { background-position: -200% 0; } }

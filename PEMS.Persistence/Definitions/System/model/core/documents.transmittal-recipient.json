@@ -16,7 +16,7 @@
         "table": { "name": "TransmittalRecipients", "key": "TransmittalRecipientId" },
         "same": ["transmittal", "name", "recipient-type", "organization", "response-required", "acknowledged-at", "acknowledged-by", "acknowledgement-note"],
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": { "use": "documents.system-columns" }
       }
     },
     "fields": [
@@ -37,14 +37,7 @@
       { "slug": "organization", "title": { "fa": "سازمان", "en": "Organization" }, "maxLength": 300 },
       { "slug": "response-required", "type": "bool", "title": { "fa": "نیازمند پاسخ", "en": "Response required" }, "default": false },
       { "slug": "acknowledged-at", "type": "datetime", "title": { "fa": "تایید دریافت", "en": "Acknowledged" } },
-      {
-        "slug": "acknowledged-by",
-        "type": "lookup",
-        "title": { "fa": "تاییدکننده", "en": "Acknowledged by" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "acknowledged-by", "type": "lookup", "title": { "fa": "تاییدکننده", "en": "Acknowledged by" }, "use": "tasks.person" },
       { "slug": "acknowledgement-note", "title": { "fa": "یادداشت تایید", "en": "Acknowledgement note" }, "multiline": true }
     ],
     "access": {
@@ -101,10 +94,10 @@
           "sort": ["id"],
           "lookups": { "ackBy": "acknowledged-by.{first-name} {last-name}" },
           "computed": [
-            { "name": "responseRequiredText", "expression": "row['response-required'] == true ? 'x' : null", "texts": { "x": { "fa": "بله", "en": "Yes" } } },
+            { "name": "responseRequiredText", "expression": "if(row['response-required'] == true, 'x', null)", "texts": { "x": { "fa": "بله", "en": "Yes" } } },
             {
               "name": "acknowledgement",
-              "expression": "row['acknowledged-at'] != null ? 'done' : 'pending'",
+              "expression": "if(row['acknowledged-at'] != null, 'done', 'pending')",
               "texts": { "done": { "fa": "تایید شد", "en": "Acknowledged" }, "pending": { "fa": "در انتظار", "en": "Pending" } }
             },
             { "name": "canAcknowledge", "gate": "acknowledge" }
@@ -118,10 +111,9 @@
         "title": { "en": "Record the acknowledgement", "fa": "ثبت تأیید دریافت" },
         "submitLabel": { "en": "Record the acknowledgement", "fa": "ثبت تأیید دریافت" },
         "step": { "take": "acknowledge", "when": "number(steps.open.pending) == 0", "recordType": "documents.transmittal" },
+        "success": { "fa": "تأیید دریافت ثبت شد.", "en": "Acknowledgement recorded" },
+        "redirect": "/p/transmittal-details?id={id}",
         "save": {
-          "title": { "fa": "تایید دریافت", "en": "Acknowledge receipt" },
-          "success": { "fa": "تأیید دریافت ثبت شد.", "en": "Acknowledgement recorded" },
-          "redirect": "/p/transmittal-details?id={id}",
           "steps": [
             {
               "as": "issued",

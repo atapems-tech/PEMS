@@ -87,7 +87,7 @@
           { "slug": "single-actor", "value": "SingleActor", "title": { "fa": "یک نفر", "en": "One person" } }
         ]
       },
-      { "slug": "positions", "title": { "fa": "سمت‌ها", "en": "Positions" }, "maxLength": 500 }
+      { "slug": "positions", "title": { "en": "Positions", "fa": "پست‌ها" }, "maxLength": 500 }
     ],
     "rules": {
       "validation": [
@@ -140,7 +140,7 @@
           { "key": "scopeValue", "width": 130 },
           "managerLevel",
           { "key": "strategy", "header": { "en": "Strategy", "fa": "روش انتخاب" } },
-          { "key": "positions", "header": { "en": "Positions", "fa": "پست‌ها" }, "width": 240 },
+          { "key": "positions", "width": 240 },
           { "key": "isActive", "width": 90 }
         ],
         "width": 110,
@@ -165,13 +165,13 @@
             "responsibility-key",
             "display-name",
             "kind",
-            "required-action",
+            "requiredAction",
             "role-name",
-            "scope-type",
-            "scope-value",
-            "manager-level",
+            "scopeType",
+            "scopeValue",
+            "managerLevel",
             "selection-strategy",
-            "is-active"
+            "isActive"
           ],
           "sort": ["responsibility-key"],
           "counts": [
@@ -185,17 +185,7 @@
               "separator": ", "
             }
           ],
-          "as": {
-            "key": "responsibility-key",
-            "name": "display-name",
-            "requiredAction": "required-action",
-            "role": "role-name",
-            "scopeType": "scope-type",
-            "scopeValue": "scope-value",
-            "managerLevel": "manager-level",
-            "strategy": "selection-strategy",
-            "isActive": "is-active"
-          }
+          "as": { "key": "responsibility-key", "name": "display-name", "role": "role-name", "strategy": "selection-strategy" }
         }
       }
     },

@@ -5,23 +5,7 @@
   "version": 1,
   "title": { "fa": "سطح معامله", "en": "Deal level" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "deal-level",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "supply-deal-level",
-        "columns": {
-          "titleFa": "title-fa",
-          "upperLimit": "upper-limit",
-          "minQuotations": "min-quotations",
-          "sealedOpening": "sealed-opening",
-          "routeFa": "route-fa",
-          "leadTimeDays": "lead-time-days",
-          "sortOrder": "sort-order"
-        }
-      }
-    },
+    "model": { "module": "supply", "slug": "deal-level", "titleField": "title", "legacy": { "recordType": "supply-deal-level" } },
     "menu": { "in": "sourcing", "order": 16 },
     "fields": [
       { "slug": "code", "maxLength": 20, "required": true, "unique": true },
@@ -35,7 +19,6 @@
       { "slug": "lead-time-days", "type": "number", "title": { "fa": "زمان تدارک از درخواست تا سفارش (روز)", "en": "Lead time, request to order (days)" }, "min": 0 },
       { "slug": "sort-order", "type": "number" }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" }, "derived": "read" },
     "list": {
       "page": "/p/supply-deal-levels",
       "supply-deal-levels": {
@@ -65,16 +48,7 @@
           "description": null,
           "search": ["code", "title", "title-fa"],
           "sort": ["-code"],
-          "as": {
-            "titleFa": "title-fa",
-            "upperLimit": "upper-limit",
-            "minQuotations": "min-quotations",
-            "sealedOpening": "sealed-opening",
-            "routeFa": "route-fa",
-            "leadTimeDays": "lead-time-days",
-            "sortOrder": "sort-order",
-            "isActive": "is-active"
-          }
+          "as": ["titleFa", "upperLimit", "minQuotations", "sealedOpening", "routeFa", "leadTimeDays", "sortOrder", "isActive"]
         }
       }
     },

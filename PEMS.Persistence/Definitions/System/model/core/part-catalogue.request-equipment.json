@@ -75,12 +75,11 @@
         "args": { "id": "equipment", "texts": { "empty": { "en": "No equipment lines.", "fa": "ردیف تجهیزی وجود ندارد." } } },
         "rows": {
           "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-          "fields": ["installed-quantity", { "name": "equipment", "hidden": true }, { "name": "equipment-text", "hidden": true }],
+          "fields": ["installedQuantity", { "name": "equipment", "hidden": true }, { "name": "equipment-text", "hidden": true }],
           "where": { "request": "param:id" },
           "sort": ["id"],
           "lookups": { "tag": "equipment.{tag-number} - {name}" },
-          "computed": [{ "name": "text", "expression": "if(row.equipment != null, row.tag, row['equipment-text'])" }, { "name": "canRemove", "gate": "edit" }],
-          "as": { "installedQuantity": "installed-quantity" }
+          "computed": [{ "name": "text", "expression": "if(row.equipment != null, row.tag, row['equipment-text'])" }, { "name": "canRemove", "gate": "edit" }]
         },
         "actions": {
           "pc-request-remove-equipment": {
@@ -130,7 +129,7 @@
             {
               "as": "line",
               "handler": "record.create",
-              "parameters": { "gate": "create", "map": { "request": "request", "equipment": "equipment", "text": "equipment-text", "quantity": "installed-quantity" } },
+              "parameters": { "gate": "create", "map": ["request", "equipment", { "text": "equipment-text", "quantity": "installed-quantity" }] },
               "values": { "id": "literal:", "request": "field:id", "equipment": "step:v.equipment", "text": "step:v.text", "quantity": "step:v.quantity" }
             }
           ]

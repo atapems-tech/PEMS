@@ -42,7 +42,7 @@
           "instrument": "ResultInstrumentId",
           "reviewed-at": "ReviewedDate"
         },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "ai.system-columns" },
         "write": true
       }
     },
@@ -82,17 +82,9 @@
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "instrument", "type": "lookup", "title": { "en": "Instrument", "fa": "ابزار دقیق" }, "target": "assets.instrument" },
       { "slug": "review-comment", "title": { "en": "Review comment", "fa": "یادداشت بررسی" } },
-      {
-        "slug": "reviewed-by",
-        "type": "lookup",
-        "title": { "en": "Reviewed by", "fa": "بررسی‌کننده" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "reviewed-by", "type": "lookup", "title": { "en": "Reviewed by", "fa": "بررسی‌کننده" }, "use": "tasks.person" },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "زمان بررسی" } }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "permission": "TableExtraction.View" }] } },
     "list": {
       "table-extraction-batch-rows": {
         "title": { "en": "Review rows", "fa": "ردیف‌های بازبینی" },

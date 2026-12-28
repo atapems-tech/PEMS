@@ -3406,7 +3406,7 @@
               "letterId": "field:id",
               "userId": "context:userId"
             },
-            "when": "!(steps.letter.status in ['Draft', 'PendingApproval', 'ReturnedForRevision', 'Approved', 'Rejected'])"
+            "when": "not (steps.letter.status in ['Draft', 'PendingApproval', 'ReturnedForRevision', 'Approved', 'Rejected'])"
           },
           {
             "as": "again",
@@ -3426,7 +3426,7 @@
               "letterId": "field:id",
               "userId": "context:userId"
             },
-            "when": "!(steps.letter.status in ['Draft', 'PendingApproval', 'ReturnedForRevision', 'Approved', 'Rejected'])"
+            "when": "not (steps.letter.status in ['Draft', 'PendingApproval', 'ReturnedForRevision', 'Approved', 'Rejected'])"
           },
           {
             "as": "read",
@@ -3447,7 +3447,7 @@
               "letterId": "field:id",
               "userId": "context:userId"
             },
-            "when": "!(steps.letter.status in ['Draft', 'PendingApproval', 'ReturnedForRevision', 'Approved', 'Rejected'])"
+            "when": "not (steps.letter.status in ['Draft', 'PendingApproval', 'ReturnedForRevision', 'Approved', 'Rejected'])"
           },
           {
             "as": "told",
@@ -6091,7 +6091,7 @@
       "parameters": {
         "computed": [
           {
-            "expression": "if(!isEmpty(row.employeeName), row.employeeName, if(!isEmpty(row.departmentName), row.departmentName, if(!isEmpty(row['external-name']), row['external-name'], '-')))",
+            "expression": "if(not isEmpty(row.employeeName), row.employeeName, if(not isEmpty(row.departmentName), row.departmentName, if(not isEmpty(row['external-name']), row['external-name'], '-')))",
             "name": "person"
           },
           {
@@ -6156,7 +6156,7 @@
       "parameters": {
         "computed": [
           {
-            "expression": "if(!isEmpty(row.employeeName), row.employeeName, if(!isEmpty(row.departmentName), row.departmentName, '-'))",
+            "expression": "if(not isEmpty(row.employeeName), row.employeeName, if(not isEmpty(row.departmentName), row.departmentName, '-'))",
             "name": "person"
           },
           {
@@ -6268,7 +6268,7 @@
             "name": "responseAnswered"
           },
           {
-            "expression": "row['response-required'] == true and !isEmpty(row['response-due-date']) and left(row['response-due-date'], 10) < today() and !row.responseAnswered and !(row.status in ['Closed', 'Rejected'])",
+            "expression": "row['response-required'] == true and not isEmpty(row['response-due-date']) and left(row['response-due-date'], 10) < today() and not row.responseAnswered and not (row.status in ['Closed', 'Rejected'])",
             "name": "responseOverdue"
           },
           {
@@ -6304,7 +6304,7 @@
             "name": "canClose"
           },
           {
-            "expression": "!(row.status in ['Draft', 'PendingApproval', 'Rejected'])",
+            "expression": "not (row.status in ['Draft', 'PendingApproval', 'Rejected'])",
             "name": "canReplyRefer"
           },
           {
@@ -6312,7 +6312,7 @@
             "name": "canSign"
           },
           {
-            "expression": "row.mayAct and !(row.status in ['Closed', 'Rejected'])",
+            "expression": "row.mayAct and not (row.status in ['Closed', 'Rejected'])",
             "name": "canResponse"
           },
           {
@@ -6320,11 +6320,11 @@
             "name": "canAudit"
           },
           {
-            "expression": "if(row.status == 'ReturnedForRevision' and !isEmpty(row['return-reason']), row.returnedBy + ' · ' + (left(row['returned-date'], 10) + ' ' + left(after(row['returned-date'], 'T'), 5)) + ' · ' + row['return-reason'], null)",
+            "expression": "if(row.status == 'ReturnedForRevision' and not isEmpty(row['return-reason']), row.returnedBy + ' · ' + (left(row['returned-date'], 10) + ' ' + left(after(row['returned-date'], 'T'), 5)) + ' · ' + row['return-reason'], null)",
             "name": "returnReason"
           },
           {
-            "expression": "if(row.status == 'Rejected' and !isEmpty(row['reject-reason']), row.rejectedBy + ' · ' + (left(row['rejected-date'], 10) + ' ' + left(after(row['rejected-date'], 'T'), 5)) + ' · ' + row['reject-reason'], null)",
+            "expression": "if(row.status == 'Rejected' and not isEmpty(row['reject-reason']), row.rejectedBy + ' · ' + (left(row['rejected-date'], 10) + ' ' + left(after(row['rejected-date'], 'T'), 5)) + ' · ' + row['reject-reason'], null)",
             "name": "rejectReason"
           },
           {
@@ -6516,7 +6516,7 @@
             "name": "responseAnswered"
           },
           {
-            "expression": "row['response-required'] == true and !isEmpty(row['response-due-date']) and left(row['response-due-date'], 10) < today() and !row.responseAnswered and !(row.status in ['Closed', 'Rejected'])",
+            "expression": "row['response-required'] == true and not isEmpty(row['response-due-date']) and left(row['response-due-date'], 10) < today() and not row.responseAnswered and not (row.status in ['Closed', 'Rejected'])",
             "name": "responseOverdue"
           },
           {
@@ -6552,7 +6552,7 @@
             "name": "canClose"
           },
           {
-            "expression": "!(row.status in ['Draft', 'PendingApproval', 'Rejected'])",
+            "expression": "not (row.status in ['Draft', 'PendingApproval', 'Rejected'])",
             "name": "canReplyRefer"
           },
           {
@@ -6560,7 +6560,7 @@
             "name": "canSign"
           },
           {
-            "expression": "row.mayAct and !(row.status in ['Closed', 'Rejected'])",
+            "expression": "row.mayAct and not (row.status in ['Closed', 'Rejected'])",
             "name": "canResponse"
           },
           {
@@ -6568,11 +6568,11 @@
             "name": "canAudit"
           },
           {
-            "expression": "if(row.status == 'ReturnedForRevision' and !isEmpty(row['return-reason']), row.returnedBy + ' · ' + (left(row['returned-date'], 10) + ' ' + left(after(row['returned-date'], 'T'), 5)) + ' · ' + row['return-reason'], null)",
+            "expression": "if(row.status == 'ReturnedForRevision' and not isEmpty(row['return-reason']), row.returnedBy + ' · ' + (left(row['returned-date'], 10) + ' ' + left(after(row['returned-date'], 'T'), 5)) + ' · ' + row['return-reason'], null)",
             "name": "returnReason"
           },
           {
-            "expression": "if(row.status == 'Rejected' and !isEmpty(row['reject-reason']), row.rejectedBy + ' · ' + (left(row['rejected-date'], 10) + ' ' + left(after(row['rejected-date'], 'T'), 5)) + ' · ' + row['reject-reason'], null)",
+            "expression": "if(row.status == 'Rejected' and not isEmpty(row['reject-reason']), row.rejectedBy + ' · ' + (left(row['rejected-date'], 10) + ' ' + left(after(row['rejected-date'], 'T'), 5)) + ' · ' + row['reject-reason'], null)",
             "name": "rejectReason"
           }
         ],
@@ -6822,7 +6822,7 @@
             }
           },
           {
-            "where": "!isEmpty(row.when) and !(row.event in ['approved-date', 'issued-date', 'signed-date']) and !(row.event == 'read-date' and (!isEmpty(row.referral) or row.isRead != true))"
+            "where": "not isEmpty(row.when) and not (row.event in ['approved-date', 'issued-date', 'signed-date']) and not (row.event == 'read-date' and (not isEmpty(row.referral) or row.isRead != true))"
           },
           {
             "join": {
@@ -6841,9 +6841,9 @@
           },
           {
             "compute": {
-              "category": "if(row.version != null, 'Version', if(!isEmpty(row.decision), 'Review', if(row.step != null, 'ApprovalStep', (if(!isEmpty(row.recipient), if(row.event == 'read-date', 'Read', 'Recipient'), if(!isEmpty(row.referral), 'Referral', if(row.views != null, 'View', if(!isEmpty(row.action), 'Audit', 'Created'))))))))",
+              "category": "if(row.version != null, 'Version', if(not isEmpty(row.decision), 'Review', if(row.step != null, 'ApprovalStep', (if(not isEmpty(row.recipient), if(row.event == 'read-date', 'Read', 'Recipient'), if(not isEmpty(row.referral), 'Referral', (if(row.views != null, 'View', if(not isEmpty(row.action), 'Audit', 'Created')))))))))",
               "firstAt": "left(row.first, 10) + ' ' + left(after(row.first, 'T'), 5)",
-              "what": "if(row.version != null, 'version', if(!isEmpty(row.decision), 'review', if(row.step != null, 'step', (if(!isEmpty(row.recipient), if(row.event == 'read-date', 'read', 'added'), if(!isEmpty(row.referral), if(row.event == 'created-at', 'referred', 'completed'), (if(row.views != null, 'viewed', if(!isEmpty(row.action), 'action', 'created')))))))))"
+              "what": "if(row.version != null, 'version', if(not isEmpty(row.decision), 'review', if(row.step != null, 'step', (if(not isEmpty(row.recipient), if(row.event == 'read-date', 'read', 'added'), if(not isEmpty(row.referral), if(row.event == 'created-at', 'referred', 'completed'), (if(row.views != null, 'viewed', if(not isEmpty(row.action), 'action', 'created')))))))))"
             }
           },
           {
@@ -6890,8 +6890,8 @@
           },
           {
             "compute": {
-              "actor": "if((!isEmpty(row.recipient) and row.event == 'read-date'), row.recipient, if((!isEmpty(row.referral) and row.event == 'completed-date'), row.referral, if(!isEmpty(row.actor), row.actor, (if(row.category in ['Created', 'Recipient'], if(isEmpty(row.author), '-', row.author), if(row.category == 'Audit', row.system, '-'))))))",
-              "detail": "if(!isEmpty(row.recipient), (if(row.event == 'read-date', row.roleText, row.recipient)), if(!isEmpty(row.referral), (if(row.event == 'created-at', row.referral + if(isEmpty(row.note), '', ': ' + row.note), row.answer)), if(row.views != null, row.firstText, if(row.category == 'Created', (row.letterKind + ' / ' + if(isEmpty(row.letterCategory), '-', row.letterCategory) + ' / ' + row['letter-number']), row.note))))"
+              "actor": "if((not isEmpty(row.recipient) and row.event == 'read-date'), row.recipient, if((not isEmpty(row.referral) and row.event == 'completed-date'), row.referral, if(not isEmpty(row.actor), row.actor, (if(row.category in ['Created', 'Recipient'], if(isEmpty(row.author), '-', row.author), if(row.category == 'Audit', row.system, '-'))))))",
+              "detail": "if(not isEmpty(row.recipient), (if(row.event == 'read-date', row.roleText, row.recipient)), if(not isEmpty(row.referral), (if(row.event == 'created-at', row.referral + if(isEmpty(row.note), '', ': ' + row.note), row.answer)), if(row.views != null, row.firstText, if(row.category == 'Created', (row.letterKind + ' / ' + if(isEmpty(row.letterCategory), '-', row.letterCategory) + ' / ' + row['letter-number']), row.note))))"
             }
           },
           {
@@ -7197,7 +7197,7 @@
             "name": "starred"
           },
           {
-            "expression": "row.notRead > 0 and !(row.status in ['Draft', 'PendingApproval', 'ReturnedForRevision', 'Approved', 'Rejected'])",
+            "expression": "row.notRead > 0 and not (row.status in ['Draft', 'PendingApproval', 'ReturnedForRevision', 'Approved', 'Rejected'])",
             "name": "unread"
           },
           {
@@ -7209,7 +7209,7 @@
             "name": "responseDue"
           },
           {
-            "expression": "row['response-required'] == true and !isEmpty(row['response-due-date']) and left(row['response-due-date'], 10) < today() and !(row.answers > 0) and !(row.status in ['Closed', 'Rejected'])",
+            "expression": "row['response-required'] == true and not isEmpty(row['response-due-date']) and left(row['response-due-date'], 10) < today() and not (row.answers > 0) and not (row.status in ['Closed', 'Rejected'])",
             "name": "responseOverdue"
           },
           {
@@ -8509,7 +8509,7 @@
                 "to": "answeredAt"
               },
               "late": "left(row.due, 10) < left(if(isEmpty(row.answeredAt), today(), row.answeredAt), 10)",
-              "open": "isEmpty(row.answeredAt) and !(row.status in ['Closed', 'Rejected'])",
+              "open": "isEmpty(row.answeredAt) and not (row.status in ['Closed', 'Rejected'])",
               "waited": "if(row.days == null, null, max(0, row.days))"
             }
           },
@@ -8519,11 +8519,11 @@
               "measures": {
                 "answeredLate": {
                   "calc": "count",
-                  "when": "!isEmpty(row.answeredAt) and row.late"
+                  "when": "not isEmpty(row.answeredAt) and row.late"
                 },
                 "answeredOnTime": {
                   "calc": "count",
-                  "when": "!isEmpty(row.answeredAt) and !row.late"
+                  "when": "not isEmpty(row.answeredAt) and not row.late"
                 },
                 "avgResponse": {
                   "calc": "avg",
@@ -8535,7 +8535,7 @@
                 },
                 "openWithinSla": {
                   "calc": "count",
-                  "when": "row.open and !row.late"
+                  "when": "row.open and not row.late"
                 },
                 "responseRequired": {
                   "calc": "count"
@@ -9726,12 +9726,12 @@
             "where": "(isEmpty(row.changes) or row.action == 'Update') and (row.event != 'read-date' or row.isRead == true) and (row.event != 'completed-date' or row.state == 'Completed')"
           },
           {
-            "where": "isEmpty(param.role) or !(param.role in ['me', 'manager', 'subordinates']) or row.who == param.role or (param.role == 'subordinates' and row.who == 'subordinate')"
+            "where": "isEmpty(param.role) or not (param.role in ['me', 'manager', 'subordinates']) or row.who == param.role or (param.role == 'subordinates' and row.who == 'subordinate')"
           },
           {
             "compute": {
-              "act": "if(!isEmpty(row.changes), row.ofResponse, if(!isEmpty(row.recipient), row.ofRecipient, if(!isEmpty(row.referral), row.ofReferral, row.ofLetter)))",
-              "by": "if(!isEmpty(row.changes) or row.event == 'created-at', row.by, null)",
+              "act": "if(not isEmpty(row.changes), row.ofResponse, if(not isEmpty(row.recipient), row.ofRecipient, if(not isEmpty(row.referral), row.ofReferral, row.ofLetter)))",
+              "by": "if(not isEmpty(row.changes) or row.event == 'created-at', row.by, null)",
               "due": "before(after(row.changes, 'ResponseDueDate: '), ' | ')",
               "dueBefore": "trim(before(row.due, ' -> '))",
               "dueNow": "trim(after(row.due, ' -> '))",
@@ -9739,12 +9739,12 @@
               "ofLetter": "if(row.event == 'created-at', 'created', if(row.event == 'approved-date', 'approved', if(row.event == 'issued-date', 'issued', 'signed')))",
               "ofRecipient": "if(row.event == 'read-date', 'recipientRead', if(row.kind == 'To', 'addedTo', if(row.kind == 'Bcc', 'addedBcc', 'addedCc')))",
               "ofReferral": "if(row.event == 'read-date', 'referralRead', if(row.event == 'completed-date', if(isEmpty(row.answer), 'completed', 'completedNote'), if(isEmpty(row.note), 'referred', 'referredNote')))",
-              "ofResponse": "if(row.requiredNow == 'true', if(isEmpty(row.dueNow), 'required', 'requiredDue'), if(!isEmpty(row.requiredNow), 'notRequired', 'dueChanged'))",
+              "ofResponse": "if(row.requiredNow == 'true', if(isEmpty(row.dueNow), 'required', 'requiredDue'), if(not isEmpty(row.requiredNow), 'notRequired', 'dueChanged'))",
               "required": "before(after(row.changes, 'ResponseRequired: '), ' | ')",
               "requiredNow": "lower(trim(after(row.required, ' -> ')))",
               "signedBy": "row['signed-by']",
               "start": "'2000-01-01'",
-              "type": "if(!isEmpty(row.changes), 'Response', pick(row.event, 'read-date', 'Read', 'completed-date', 'Completed', (if(!isEmpty(row.recipient), 'Recipient', if(!isEmpty(row.referral), 'Referred', pick(row.event, 'created-at', 'Created', 'signed-date', 'Signed', 'Status'))))))"
+              "type": "if(not isEmpty(row.changes), 'Response', pick(row.event, 'read-date', 'Read', 'completed-date', 'Completed', (if(not isEmpty(row.recipient), 'Recipient', if(not isEmpty(row.referral), 'Referred', pick(row.event, 'created-at', 'Created', 'signed-date', 'Signed', 'Status'))))))"
             }
           },
           {
@@ -10918,7 +10918,7 @@
           "secret": false,
           "slugFrozen": false,
           "span": 2,
-          "visible": "values.isReferral != 'true' && (values.approvalRequired == 'true' || values.letterType == 'Outgoing')"
+          "visible": "values.isReferral != 'true' and (values.approvalRequired == 'true' or values.letterType == 'Outgoing')"
         },
         "attachments": {
           "accept": ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.gif,.webp,.zip,.dwg,.dxf",
@@ -12061,7 +12061,7 @@
           "secret": false,
           "slugFrozen": false,
           "span": 2,
-          "visible": "isEmpty(values.letterId) && values.isReferral != 'true'"
+          "visible": "isEmpty(values.letterId) and values.isReferral != 'true'"
         },
         "toEmployeeIds": {
           "autoFocus": false,
@@ -12208,7 +12208,7 @@
           "secret": false,
           "slugFrozen": false,
           "span": 2,
-          "visible": "values.isReferral != 'true' && (values.approvalRequired == 'true' || values.letterType == 'Outgoing')"
+          "visible": "values.isReferral != 'true' and (values.approvalRequired == 'true' or values.letterType == 'Outgoing')"
         },
         "attachments": {
           "accept": ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.gif,.webp,.zip,.dwg,.dxf",
@@ -13351,7 +13351,7 @@
           "secret": false,
           "slugFrozen": false,
           "span": 2,
-          "visible": "isEmpty(values.letterId) && values.isReferral != 'true'"
+          "visible": "isEmpty(values.letterId) and values.isReferral != 'true'"
         },
         "toEmployeeIds": {
           "autoFocus": false,
@@ -14809,8 +14809,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -14873,8 +14873,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -15143,8 +15143,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -15286,8 +15286,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -15401,8 +15401,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -15465,8 +15465,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Letter",
-            "fa": "نامه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,

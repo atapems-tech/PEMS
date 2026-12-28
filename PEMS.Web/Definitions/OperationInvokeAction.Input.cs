@@ -15,8 +15,6 @@ namespace PEMS.Web.Definitions;
 /// <summary>The arguments of an operation, read from the request, the user and the uploaded files.</summary>
 public sealed partial class OperationInvokeAction
 {
-    /// <summary>The value of one parameter of the operation, by its type: a file, a list, a plain value, an object built from fields, or a value of the caller;
-    /// or the refusal of what was sent.</summary>
     private static async Task<(object? Value, ActionOutcome? Refused)> ArgumentAsync(IServiceProvider services, ParameterInfo p, ActionInvocation invocation,
         Dictionary<string, object?> context, CancellationToken ct)
     {
@@ -42,7 +40,7 @@ public sealed partial class OperationInvokeAction
     }
 
     /// <summary>A file is a byte[] (required, the file of the field), an <see cref="OperationFile"/> (optional: null when none is chosen) or a list of them
-    /// (every file of the field, none is an empty list); source "file:&lt;field&gt;", else the parameter name .</summary>
+    /// (every file of the field, none is an empty list); source "file:&lt;field&gt.</summary>
     private static async Task<(object? Value, ActionOutcome? Refused)> FilesAsync(IServiceProvider services, ParameterInfo p, string? source,
         ActionInvocation invocation, CancellationToken ct)
     {
@@ -85,8 +83,6 @@ public sealed partial class OperationInvokeAction
         return (p.ParameterType == typeof(int[]) ? ids.ToArray() : ids, null);
     }
 
-    /// <summary>The repeated values of the field named by field:name (the same field as the parameter when no source is given); at most
-    /// <see cref="MaxTextListItems"/> values of <see cref="MaxTextListLength"/> characters, empty ones dropped.</summary>
     private static (object? Value, ActionOutcome? Refused) Texts(ParameterInfo p, string? source, ActionInvocation invocation)
     {
         var field = source?.StartsWith("field:") == true ? source[6..] : p.Name!;
@@ -96,8 +92,6 @@ public sealed partial class OperationInvokeAction
         return (p.ParameterType.IsArray ? items.ToArray() : items, null);
     }
 
-    /// <summary>A plain value: refused when it does not fit the type, and when a number or a date is missing that has no default (a missing checkbox is
-    /// false).</summary>
     private static (object? Value, ActionOutcome? Refused) Plain(Type type, string name, string source, bool optional, ActionInvocation invocation,
         Dictionary<string, object?> context)
     {

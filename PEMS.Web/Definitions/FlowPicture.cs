@@ -5,10 +5,8 @@ using PEMS.UI.Components;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the picture of a flow, from its own definition: one box per status, one arrow per step, a status as many rows below the first one as it is steps away from
-/// it. A step from several statuses is an arrow from each; a step that stays where it is has none. Pure.
-/// </summary>
+/// <summary>The picture of a flow, from its own definition: one box per status, one arrow per step, a status as many rows below the first one as it is steps
+/// away from it. Pure.</summary>
 public static class FlowPicture
 {
     private static TranslatableText Title => EngineText("flow.statusesFlowStepsBetweenThem");
@@ -52,7 +50,6 @@ public static class FlowPicture
         return from.OfType<string>().Where(f => f != to).Select(f => new DiagramLink { From = f, To = to, Label = label });
     }
 
-    /// <summary>How many steps every status is away from <paramref name="first"/>; a status no step reaches is not there.</summary>
     private static Dictionary<string, int> Depths(string? first, IReadOnlyList<DiagramLink> steps)
     {
         var depth = new Dictionary<string, int>(StringComparer.Ordinal);

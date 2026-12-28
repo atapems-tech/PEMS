@@ -6,12 +6,7 @@
   "title": { "fa": "الگوی چک‌لیست ممیزی", "en": "Audit checklist template" },
   "description": { "fa": "پرسش‌هایی که در هر ممیزی جدید کپی می‌شوند، با راهنمای امتیاز ۰ تا ۴.", "en": "Questions copied into every new audit, with the 0-4 scoring guide." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "checklist-item",
-      "titleField": "question",
-      "legacy": { "recordType": "erm-checklist-item", "columns": { "sortOrder": "sort-order", "areaFa": "area-fa", "questionFa": "question-fa", "guideFa": "guide-fa" } }
-    },
+    "model": { "module": "erm", "slug": "checklist-item", "titleField": "question", "legacy": { "recordType": "erm-checklist-item" } },
     "menu": { "in": "erm", "order": 21, "key": "erm-checklist-item-link" },
     "fields": [
       { "slug": "sort-order", "type": "number", "min": 0 },
@@ -22,7 +17,6 @@
       { "slug": "guide", "title": { "fa": "راهنمای امتیاز (انگلیسی)", "en": "Scoring guide (English)" }, "maxLength": 300, "twin": "guide-fa" },
       { "slug": "guide-fa", "title": { "fa": "راهنمای امتیاز (فارسی)", "en": "Scoring guide (Persian)" }, "maxLength": 300 }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" }, "derived": "read" },
     "list": {
       "erm-checklist-item": {
         "columns": [{ "key": "sortOrder" }, { "key": "area", "width": 280 }, "question", "isActive"],
@@ -30,19 +24,14 @@
         "new": { "fa": "جدید: الگوی چک‌لیست ممیزی", "en": "New: Audit checklist template" },
         "rows": {
           "title": { "fa": "فهرست الگوی چک‌لیست ممیزی", "en": "Audit checklist template list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["area", "question", "guide", "area-fa"],
           "sort": ["sort-order"],
-          "as": { "sortOrder": "sort-order", "areaFa": "area-fa", "questionFa": "question-fa", "guideFa": "guide-fa", "isActive": "is-active" }
+          "as": ["sortOrder", "areaFa", "questionFa", "guideFa", "isActive"]
         }
       }
     },
     "form": {
       "erm-checklist-item": {
-        "description": {
-          "en": "New: Audit checklist template / Edit: Audit checklist template (one form, create and edit modes)",
-          "fa": "جدید: الگوی چک‌لیست ممیزی / ویرایش: الگوی چک‌لیست ممیزی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: الگوی چک‌لیست ممیزی", "en": "New: Audit checklist template" } },

@@ -101,17 +101,16 @@
               "parameters": {
                 "key": ["owner"],
                 "onExisting": "update",
-                "map": {
-                  "owner": "owner",
-                  "view": "view",
-                  "density": "density",
-                  "hiddenColumns": "hidden-columns",
-                  "frozenColumns": "frozen-columns",
-                  "openPreviewPane": "open-preview",
-                  "confirmTrash": "confirm-trash",
-                  "markReadOnOpen": "mark-read",
-                  "pageSize": "page-size"
-                }
+                "map": [
+                  "owner",
+                  "view",
+                  "density",
+                  "hiddenColumns",
+                  "frozenColumns",
+                  "confirmTrash",
+                  "pageSize",
+                  { "openPreviewPane": "open-preview", "markReadOnOpen": "mark-read" }
+                ]
               },
               "values": { "owner": "context:userId" }
             }
@@ -122,16 +121,9 @@
             "title": { "fa": "تنظیمات کارتابل من", "en": "My cartable settings" },
             "description": { "fa": "ردیف تنظیمات خود کاربر", "en": "The user's own settings row" },
             "permission": "Correspondence.View",
-            "fields": ["id", "view", "density", "hidden-columns", "frozen-columns", "open-preview", "confirm-trash", "mark-read", "page-size"],
+            "fields": ["id", "view", "density", "hiddenColumns", "frozenColumns", "open-preview", "confirmTrash", "mark-read", "pageSize"],
             "where": { "owner": "$userId" },
-            "as": {
-              "hiddenColumns": "hidden-columns",
-              "frozenColumns": "frozen-columns",
-              "openPreviewPane": "open-preview",
-              "confirmTrash": "confirm-trash",
-              "markReadOnOpen": "mark-read",
-              "pageSize": "page-size"
-            }
+            "as": { "openPreviewPane": "open-preview", "markReadOnOpen": "mark-read" }
           }
         },
         "fields": [

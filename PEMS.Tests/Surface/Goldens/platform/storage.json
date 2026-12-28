@@ -18,18 +18,6 @@
           "code",
           "name",
           "warehouse"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "warehouse",
-              "code"
-            ],
-            "message": {
-              "en": "A location with this code already exists in this warehouse.",
-              "fa": "محل نگهداری با همین کد در این انبار از قبل وجود دارد."
-            }
-          }
         ]
       },
       "redirect": "/p/storage-locations",
@@ -52,18 +40,6 @@
         "recordType": "warehouse.storage-location",
         "required": [
           "name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "warehouse",
-              "code"
-            ],
-            "message": {
-              "en": "A location with this code already exists in this warehouse.",
-              "fa": "محل نگهداری با همین کد در این انبار از قبل وجود دارد."
-            }
-          }
         ]
       },
       "redirect": "/p/storage-locations",

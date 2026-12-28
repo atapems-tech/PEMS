@@ -46,12 +46,6 @@
       { "slug": "queued-at", "type": "datetime", "title": { "fa": "زمان ثبت", "en": "Queued" }, "default": "$now" },
       { "slug": "sent-at", "type": "datetime", "title": { "fa": "زمان ارسال", "en": "Sent" } }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
-      "gates": { "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } } }
-    },
     "list": {
       "tender-invitation-log": {
         "title": { "en": "Invitation emails", "fa": "ایمیل‌های دعوت" },
@@ -79,7 +73,7 @@
         "args": { "id": "invitation-log" },
         "rows": {
           "permission": "Tender.View",
-          "fields": ["id", "to-address", "dispatch-status", "attempts", "queued-by", "queued-at", "sent-at", "last-error", "vendor", { "name": "tender", "hidden": true }],
+          "fields": ["id", "toAddress", "dispatch-status", "attempts", "queuedBy", "queuedAt", "sentAt", "lastError", "vendorId", { "name": "tender", "hidden": true }],
           "where": { "tender": "param:id" },
           "sort": ["-queued-at", "-id"],
           "lookups": { "vendorName": "vendor.name", "tenderStatus": "tender.tender-status" },
@@ -89,15 +83,7 @@
               "expression": "hasPermission('Tender.Edit') and site.mail and (row.tenderStatus == 'Draft' or row.tenderStatus == 'Open') and (row['dispatch-status'] == 'Failed' or row['dispatch-status'] == 'Skipped')"
             }
           ],
-          "as": {
-            "toAddress": "to-address",
-            "status": "dispatch-status",
-            "queuedBy": "queued-by",
-            "queuedAt": "queued-at",
-            "sentAt": "sent-at",
-            "lastError": "last-error",
-            "vendorId": "vendor"
-          }
+          "as": { "status": "dispatch-status" }
         }
       }
     },

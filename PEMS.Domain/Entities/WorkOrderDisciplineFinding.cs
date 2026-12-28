@@ -1,10 +1,5 @@
 ﻿namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// یافته/نظر ثبت‌شده‌ی یک دیسیپلین خاص روی یک WorkOrder - طبق ISO 14224، هر دیسیپلین
-/// می‌تواند حالت/علت خرابی را از دید تخصص خودش هم ثبت کند (مثلاً برق می‌گه ElectricalFault،
-/// مکانیک می‌گه Vibration - هردو می‌تونن هم‌زمان درست باشن).
-/// </summary>
 public class WorkOrderDisciplineFinding
 {
     public int WorkOrderDisciplineFindingId { get; set; }
@@ -22,7 +17,6 @@ public class WorkOrderDisciplineFinding
 
     public string? Findings { get; set; }
 
-    // طبق ISO 14224: هر دیسیپلین می‌تونه از دید خودش حالت/علت خرابی رو ثبت کنه
     public string? FailureModeCode { get; set; }
     public string? FailureCauseCode { get; set; }
 

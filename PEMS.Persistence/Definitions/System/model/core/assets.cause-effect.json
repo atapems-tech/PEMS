@@ -13,6 +13,7 @@
     "storage": {
       "adopt": {
         "entity": "CauseEffect",
+        "table": { "name": "CauseEffects", "key": "CauseEffectId" },
         "same": ["alarm", "cause", "effect", "action-type", "trip-signal", "description"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
@@ -57,10 +58,9 @@
         "args": { "id": "cause-effects" },
         "rows": {
           "title": { "en": "Instrument causeeffects", "fa": "ابزار CauseEffects" },
-          "fields": ["id", "alarm", "cause", "effect", "action-type", "trip-signal"],
+          "fields": ["id", "alarm", "cause", "effect", "actionType", "tripSignal"],
           "where": { "alarm.instrument": "param:id", "alarm.is-active": true, "is-active": true },
-          "lookups": { "alarmTag": "alarm.{alarm-tag}" },
-          "as": { "actionType": "action-type", "tripSignal": "trip-signal" }
+          "lookups": { "alarmTag": "alarm.{alarm-tag}" }
         }
       }
     },
@@ -70,7 +70,7 @@
         "success": { "en": "Cause and effect recorded.", "fa": "Cause & Effect ثبت شد." },
         "redirect": "/p/instruments",
         "handler": "record.create",
-        "map": { "alarmId": "alarm", "cause": "cause", "effect": "effect", "actionType": "action-type", "tripSignal": "trip-signal", "description": "description" }
+        "map": ["alarmId", "cause", "effect", "actionType", "tripSignal", "description"]
       }
     }
   }

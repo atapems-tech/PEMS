@@ -41,11 +41,6 @@
       },
       { "slug": "note", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 500 },
       { "slug": "occurred-at", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" } }
-    ],
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "ReplenishmentRecommendation.View" }] }
-    }
+    ]
   }
 }

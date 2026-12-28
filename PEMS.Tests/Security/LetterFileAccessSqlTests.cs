@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Identity;
@@ -41,7 +42,8 @@ public sealed class LetterFileAccessSqlTests(LetterFileAccessSqlTests.World worl
                 await db.SaveChangesAsync();
                 People[name] = (user.Id, employee.EmployeeId);
             }
-            Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse("correspondence", "letter", ShippedDefinitions.Payload("model", Model)), EntityCatalog.Default(), db.Model));   // as at start
+            foreach (var slug in new[] { "letter", "letter-recipient", "letter-approval-step", "letter-referral" })   // as at start: the letter and what its access asks
+                Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse("correspondence", slug, ShippedDefinitions.Payload("model", "correspondence." + slug)), EntityCatalog.Default(), db.Model));
         }
 
         public async Task DisposeAsync()
@@ -83,8 +85,12 @@ public sealed class LetterFileAccessSqlTests(LetterFileAccessSqlTests.World worl
         };
         db.Letters.Add(letter);
         await db.SaveChangesAsync();
-        db.LetterRecipients.Add(new LetterRecipient { LetterId = letter.LetterId, EmployeeId = world.People[Recipient].EmployeeId, RecipientType = "To" });
-        db.LetterApprovalSteps.Add(new LetterApprovalStep { LetterId = letter.LetterId, StepOrder = 1, ApproverUserId = world.People[Approver].UserId });
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO LetterRecipients (LetterId, EmployeeId, RecipientType, IsRead, CreatedDate)
+            VALUES ({letter.LetterId}, {world.People[Recipient].EmployeeId}, 'To', 0, SYSDATETIME());
+            INSERT INTO LetterApprovalSteps (LetterId, StepOrder, ApproverUserId, Status, CreatedDate)
+            VALUES ({letter.LetterId}, 1, {world.People[Approver].UserId}, 'Pending', SYSDATETIME());
+            """);
         db.LetterReferrals.Add(new LetterReferral { LetterId = letter.LetterId, ReferredToEmployeeId = world.People[Referred].EmployeeId });
         return await RecordFileRig.OpenAsync(db, new DocumentAttachment { LetterId = letter.LetterId }, StubDefinitions.Without(null, RecordFileRig.Shipped(Model)), user, role);
     }

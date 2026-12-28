@@ -8,15 +8,8 @@ namespace PEMS.Application.Definitions;
 public sealed record SlugQuery(string Kind, string? Module, string? Model, string? Parent, string? Slug, string? Name = null, string? Self = null,
     IReadOnlyCollection<string>? Taken = null);
 
-/// <summary>
-/// is a slug free among its siblings, and the first free one. The siblings come from the published definitions of the four kinds through the definition
-/// store (which reads <c>[admin]</c> first, then the old tables), so the check knows no module:
-/// a module among the modules; a model among the models of its module and its module screens; a screen among the screens of its model, or a module screen among
-/// the module's screens and models; a field among the fields of its model; one workflow per model; a status or a transition among those of its model's
-/// workflow; a choice among the choices of its field. with <paramref name="drafts"/>, the siblings that exist only as drafts count too (a module, model or
-/// screen created but not published yet, and the fields, statuses, transitions and choices of the open draft of a model or workflow), so a create form no
-/// longer relies on the slugs it passes in <c>taken</c>.
-/// </summary>
+/// <summary>Is a slug free among its siblings, and the first free one. The siblings come from the published definitions of the four kinds through the
+/// definition store (which reads <c>[admin]</c> first, then the old tables), so the check knows no module: a module among the modules.</summary>
 public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts = null)
 {
     public async Task<SlugCheck> CheckAsync(SlugQuery q, CancellationToken ct = default)
@@ -64,7 +57,7 @@ public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts
                 foreach (var payload in await PayloadsAsync(SlugKinds.Model, module!, model!, ct))
                 {
                     var field = (payload["fields"] as JsonArray ?? []).OfType<JsonObject>()
-                        .FirstOrDefault(f => f["slug"] is JsonValue v && v.TryGetValue<string>(out var s) && s == parent);
+                        .FirstOrDefault(f => Str(f["slug"]) is { } s && s == parent);
                     taken.UnionWith(Slug.SlugsIn(field?["choices"]));
                 }
                 break;
@@ -76,7 +69,6 @@ public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
-    /// <summary>The keys of the definitions of a kind: the published ones, and every one that exists only as a draft.</summary>
     private async Task<IEnumerable<string>> KeysAsync(string kind, CancellationToken ct)
     {
         var keys = (await store.ListPublishedAsync(kind, "core", ct)).Select(d => d.Key).ToHashSet(StringComparer.Ordinal);
@@ -84,7 +76,6 @@ public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts
         return keys;
     }
 
-    /// <summary>The slugs of the definitions of a kind under a module (and a model; null = directly under the module).</summary>
     private async Task<IEnumerable<string>> ChildrenAsync(string kind, string module, string? model, CancellationToken ct)
     {
         var found = new List<string>();
@@ -93,8 +84,6 @@ public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts
         return found;
     }
 
-    /// <summary>The published payload of a model or workflow and its open draft: a slug either of them holds is taken (a published one keeps its column or
-    /// status).</summary>
     private async Task<IReadOnlyList<JsonObject>> PayloadsAsync(string kind, string module, string model, CancellationToken ct)
     {
         var key = Slug.Address(module, model);

@@ -56,13 +56,9 @@
       { "slug": "order-number", "title": { "fa": "شماره سفارش", "en": "Order number" }, "maxLength": 50, "numbering": "PRO-{yyyy}-{counter:ProductionOrder:{yyyy}:4}" },
       {
         "slug": "material",
-        "type": "lookup",
+        "use": "production.material",
         "title": { "fa": "متریال / محصول", "en": "Material" },
-        "target": "supply.material-part",
-        "targetLabel": "material-code",
-        "labelWith": "model",
-        "required": true,
-        "mustExist": { "message": { "fa": "متریال/محصول انتخاب‌شده معتبر نیست.", "en": "The selected material is not valid." }, "where": { "is-active": true } }
+        "mustExist": { "message": { "fa": "متریال/محصول انتخاب‌شده معتبر نیست.", "en": "The selected material is not valid." } }
       },
       {
         "slug": "product",
@@ -87,17 +83,9 @@
         "slug": "pre-hold-status",
         "type": "choice",
         "title": { "fa": "وضعیت پیش از تعلیق", "en": "Status before the hold" },
-        "choices": [{ "slug": "released", "title": { "fa": "Release‌شده", "en": "Released" } }, { "slug": "in-progress", "title": { "fa": "در جریان", "en": "InProgress" } }]
+        "choices": [{ "slug": "released", "title": { "fa": "Release‌شده", "en": "Released" } }, { "slug": "in-progress", "title": { "fa": "در جریان", "en": "In progress" } }]
       },
-      {
-        "slug": "work-center",
-        "type": "lookup",
-        "target": "production.work-center",
-        "targetLabel": "code",
-        "labelWith": "model",
-        "required": true,
-        "mustExist": { "message": { "fa": "مرکز کاری انتخاب‌شده معتبر نیست.", "en": "The selected work center is not valid." }, "where": { "is-active": true } }
-      },
+      { "slug": "work-center", "use": "production.work-center" },
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       {
         "slug": "responsible",
@@ -125,7 +113,6 @@
         }
       ]
     },
-    "access": { "use": "production.access" },
     "list": {
       "production-orders": {
         "title": { "en": "Production Orders", "fa": "سفارش‌های تولید" },
@@ -147,7 +134,7 @@
         "width": 120,
         "buttons": [{ "key": "open", "url": "/p/production-order-details?id={id}" }],
         "buttonsWidth": 120,
-        "args": { "url": "/d/production-orders?f.status={{params.status|url}}&f.search={{params.search|url}}", "idField": "productionOrderId" },
+        "args": { "url": "/d/production-orders", "idField": "productionOrderId", "filtered": true },
         "parts": {
           "content": [
             {
@@ -167,7 +154,7 @@
                 { "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } }
               ]
             },
-            { "id": "orders", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
+            { "id": "orders", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded" } }
           ]
         },
         "rows": {
@@ -175,7 +162,7 @@
           "title": { "fa": "سفارش‌های تولید", "en": "Production orders" },
           "description": { "fa": "سفارش‌های فعال، تازه‌ترین اول، با صافی وضعیت و جست‌وجوی شماره.", "en": "The active orders, newest first, filtered by status and searched by number." },
           "permission": "Production.View",
-          "fields": ["order-number", "material", "planned-quantity", "uom", "status", "work-center", "planned-start", "planned-finish", "created-at"],
+          "fields": ["orderNumber", "material", "plannedQuantity", "uom", "status", "work-center", "planned-start", "planned-finish", "created-at"],
           "where": { "is-active": true, "status": "param:status?" },
           "search": ["order-number"],
           "searchParam": "search",
@@ -190,8 +177,6 @@
           "counts": [{ "name": "runCount", "recordType": "production.run", "parent": "order" }],
           "as": {
             "productionOrderId": "id",
-            "orderNumber": "order-number",
-            "plannedQuantity": "planned-quantity",
             "uom": "uomCode",
             "status": "statusName",
             "workCenter": "workCenterCode",
@@ -257,27 +242,23 @@
         "args": { "id": "orders", "idField": "productionOrderId" },
         "rows": {
           "parameters": {
-            "fields": ["order-number", "material", "planned-quantity", "uom", "status", "work-center", "planned-start", "planned-finish", "is-active"],
-            "as": {
-              "uom": "uomText",
-              "orderNumber": "order-number",
-              "materialItemId": "material",
-              "plannedQuantity": "planned-quantity",
-              "uomId": "uom",
-              "productionWorkCenterId": "work-center",
-              "plannedStartDate": "planned-start",
-              "plannedFinishDate": "planned-finish",
-              "isActive": "is-active",
-              "productionOrderId": "id",
-              "status": "statusText"
-            },
+            "fields": ["orderNumber", "material", "plannedQuantity", "uomId", "status", "work-center", "planned-start", "planned-finish", "isActive"],
             "sort": ["-id"],
             "where": { "is-active": true, "status": { "in": ["planned", "released", "in-progress", "on-hold"] } },
             "lookups": { "materialCode": "material.material-code", "materialDescription": "material.description", "uomText": "uom.code", "workCenter": "work-center.code" },
             "counts": [{ "name": "runCount", "recordType": "production.run", "parent": "order", "permission": "Production.View" }],
             "computed": [{ "name": "statusText", "expression": "row.status", "texts": "production.order.status" }],
             "limit": 20,
-            "permission": "Production.View"
+            "permission": "Production.View",
+            "as": {
+              "uom": "uomText",
+              "materialItemId": "material",
+              "productionWorkCenterId": "work-center",
+              "plannedStartDate": "planned-start",
+              "plannedFinishDate": "planned-finish",
+              "productionOrderId": "id",
+              "status": "statusText"
+            }
           }
         }
       },
@@ -365,31 +346,27 @@
               "id": "literal:",
               "parameters": {
                 "gate": "create",
-                "map": {
-                  "productionProductId": "product",
-                  "materialItemId": "material",
-                  "plannedQuantity": "planned-quantity",
-                  "uomId": "uom",
-                  "productionWorkCenterId": "work-center",
-                  "plannedStartDate": "planned-start",
-                  "plannedFinishDate": "planned-finish",
-                  "equipmentId": "equipment",
-                  "responsibleEmployeeId": "responsible",
-                  "notes": "notes"
-                }
+                "map": [
+                  "plannedQuantity",
+                  "uomId",
+                  "equipmentId",
+                  "notes",
+                  {
+                    "productionProductId": "product",
+                    "materialItemId": "material",
+                    "productionWorkCenterId": "work-center",
+                    "plannedStartDate": "planned-start",
+                    "plannedFinishDate": "planned-finish",
+                    "responsibleEmployeeId": "responsible"
+                  }
+                ]
               }
             },
             {
-              "as": "log",
-              "handler": "record.create",
-              "parameters": { "recordType": "production.event", "map": { "employeeId": "employee", "eventType": "event-type", "orderId": "order", "details": "details" } },
-              "values": {
-                "id": "literal:",
-                "employeeId": "context:employeeId",
-                "orderId": "step:new.id",
-                "eventType": "literal:OrderPlanned",
-                "details": "text:سفارش {new.order-number} ایجاد شد."
-              }
+              "use": "production.logged",
+              "with": { "event": "OrderPlanned", "details": "text:سفارش {new.order-number} ایجاد شد." },
+              "parameters": { "map": ["eventType", "details", { "employeeId": "employee", "orderId": "order" }] },
+              "values": { "runId": null, "orderId": "step:new.id" }
             }
           ]
         },
@@ -576,10 +553,10 @@
             },
             "permission": "Production.View",
             "fields": [
-              "order-number",
+              "orderNumber",
               "material",
               "product",
-              "planned-quantity",
+              "plannedQuantity",
               "uom",
               "status",
               "work-center",
@@ -590,9 +567,9 @@
               "actual-start",
               "actual-finish",
               "notes",
-              "hold-reason",
-              "cancellation-reason",
-              "created-by",
+              "holdReason",
+              "cancellationReason",
+              "createdBy",
               "created-at"
             ],
             "lookups": [
@@ -606,9 +583,7 @@
             ],
             "as": {
               "productionOrderId": "id",
-              "orderNumber": "order-number",
               "material": "materialName",
-              "plannedQuantity": "planned-quantity",
               "uom": "uomCode",
               "status": "statusName",
               "workCenter": "workCenterName",
@@ -618,9 +593,6 @@
               "plannedFinishDate": "planned-finish",
               "actualStartDate": "actual-start",
               "actualFinishDate": "actual-finish",
-              "holdReason": "hold-reason",
-              "cancellationReason": "cancellation-reason",
-              "createdBy": "created-by",
               "createdDate": "created-at"
             }
           }
@@ -654,19 +626,9 @@
               ]
             },
             { "id": "h-load", "blocks": [{ "text": { "en": "Work-center capacity & load", "fa": "ظرفیت و بار مراکز کار" }, "level": 3 }] },
-            {
-              "id": "load",
-              "component": "def:production-work-center-load",
-              "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}" },
-              "filtered": true
-            },
+            { "id": "load", "component": "def:production-work-center-load", "inputs": { "asked": "?" }, "filtered": true },
             { "id": "h-mps", "blocks": [{ "text": { "en": "Master production schedule (MPS)", "fa": "برنامه زمان‌بندی اصلی تولید (MPS)" }, "level": 3 }] },
-            {
-              "id": "schedule",
-              "component": "def:production-schedule-schedule",
-              "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}&f.workCenterId={{params.workCenterId|url}}" },
-              "filtered": true
-            }
+            { "id": "schedule", "component": "def:production-schedule-schedule", "inputs": { "asked": "?" }, "filtered": ["from", "to", "workCenterId"] }
           ]
         },
         "reads": {

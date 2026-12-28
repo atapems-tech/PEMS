@@ -7,16 +7,7 @@
   "description": { "en": "Packages, tenders, contracts and the pipeline (page definition)", "fa": "پکیج‌ها، مناقصه‌ها، قراردادها و خط لوله (تعریف صفحه)" },
   "payload": {
     "screen": { "module": "core", "slug": "report-procurement" },
-    "shared": {
-      "in-period": {
-        "package": {
-          "inRows": {
-            "model": "core.procurement-package",
-            "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
-          }
-        }
-      }
-    },
+    "shared": { "in-period": { "package": { "use": "supply.package-in-period" } } },
     "pages": {
       "report-procurement": {
         "parts": {
@@ -169,20 +160,11 @@
               "component": "def:report-procurement-chart-by-vendor",
               "col": { "lg": 6 },
               "card": { "title": { "en": "Top Vendors (by MRQ count)", "fa": "فروشندگان برتر (بر اساس تعداد MRQ)" } },
-              "inputs": {
-                "asked": "?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}"
-              },
+              "inputs": { "asked": "?" },
               "filtered": true
             },
             { "id": "pipeline-title", "blocks": [{ "level": 6, "text": { "en": "Procurement pipeline", "fa": "خط لوله تدارکات" } }] },
-            {
-              "id": "report-procurement-pipeline",
-              "component": "def:report-procurement-pipeline-grid",
-              "inputs": {
-                "asked": "?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}"
-              },
-              "filtered": true
-            }
+            { "id": "report-procurement-pipeline", "component": "def:report-procurement-pipeline-grid", "inputs": { "asked": "?" }, "filtered": true }
           ]
         },
         "layout": "detail-page",

@@ -4,11 +4,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// a unique rule over a field that holds a list in one text: <c>{ "fields": ["aliases"], "separator": ",", "against": ["code", "name", "aliases"], "message":
-/// ... }</c>. The rule is broken when an entry of the list is, whatever the case, the value of one of the <c>against</c> fields of another row, or an entry of
-/// that row's list when it is the same field.
-/// </summary>
+/// <summary>A unique rule over a field that holds a list in one text: <c>{ "fields": ["aliases"], "separator": ",", "against": ["code", "name", "aliases"],
+/// "message":... }</c>.</summary>
 public static class RecordListUnique
 {
     public const string Separator = "separator", Against = "against";
@@ -43,7 +40,7 @@ public static class RecordListUnique
             against.SelectMany(name => entries
                 .Select(entry => $"CHARINDEX({filter.Param(entry.ToLowerInvariant())}, LOWER({RecordSql.Column(type, name)})) > 0"))) + ")");
         filter.Fixed(rule["where"] as JsonObject, userName);
-        if (self is { } id) filter.Add($"{RecordSql.Sys(type, "id")} <> {filter.Param(id)}");
+        if (self is { } id) filter.Add($"{RecordSql.Column(type, "id")} <> {filter.Param(id)}");
         var sql = $"SELECT {string.Join(", ", against.Select(name => RecordSql.Column(type, name)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};";
         var list = EntityJson.Names(rule["fields"])[0];
         return (await RecordDb.RowsAsync(db, sql, parameters, against, ct)).Any(row => against.Any(name => Holds(row, name, list, entries, separator)));

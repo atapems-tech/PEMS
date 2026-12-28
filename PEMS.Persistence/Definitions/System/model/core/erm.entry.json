@@ -6,37 +6,13 @@
   "title": { "fa": "ثبت ریسک‌ها و فرصت‌ها", "en": "Risk and opportunity register" },
   "description": { "fa": "یک ردیف برای هر ریسک یا فرصت با آخرین امتیاز.", "en": "One row per risk or opportunity with its latest score." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "entry",
-      "titleField": "description",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "erm-entry",
-        "columns": {
-          "unitId": "unit",
-          "entryType": "entry-type",
-          "rbsId": "rbs",
-          "objectiveId": "objective",
-          "identifiedOn": "identified-on",
-          "descriptionFa": "description-fa",
-          "causeFa": "cause-fa",
-          "consequenceFa": "consequence-fa",
-          "targetLevel": "target-level",
-          "sameAsId": "same-as"
-        }
-      }
-    },
+    "model": { "module": "erm", "slug": "entry", "titleField": "description", "workflow": "approval", "legacy": { "recordType": "erm-entry" } },
     "shared": {
       "count-and-mean": [
         { "key": "count", "width": 90, "type": "number" },
         { "key": "avgRpn", "header": { "fa": "میانگین عدد اولویت", "en": "Average RPN" }, "width": 120, "type": "number" }
       ],
-      "entries-counted": {
-        "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
-        "where": { "is-active": true }
-      },
+      "entries-counted": { "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }], "where": { "is-active": true } },
       "by-severity-and-probability": {
         "groupBy": ["severity", "probability"],
         "measures": [{ "name": "count", "fn": "count" }, { "name": "share", "fn": "share", "of": "count" }],
@@ -71,7 +47,7 @@
         "slug": "level",
         "type": "choice",
         "list": "erm-level",
-        "formula": "values.rpn >= coalesce(settings['high-from'], 10) ? 'HIGH' : (values.rpn >= coalesce(settings['medium-from'], 6) ? 'MEDIUM' : 'LOW')",
+        "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', if(values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW'))",
         "settings": "erm.criteria"
       },
       { "slug": "strategy", "type": "choice", "list": "erm-strategy" },
@@ -104,23 +80,10 @@
         },
         "rows": {
           "title": { "fa": "فهرست ثبت ریسک‌ها و فرصت‌ها", "en": "Risk and opportunity register list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["code", "description", "cause", "description-fa"],
           "sort": ["code"],
           "lookups": { "unitName": "unit.title" },
-          "as": {
-            "unitId": "unit",
-            "entryType": "entry-type",
-            "rbsId": "rbs",
-            "objectiveId": "objective",
-            "identifiedOn": "identified-on",
-            "descriptionFa": "description-fa",
-            "causeFa": "cause-fa",
-            "consequenceFa": "consequence-fa",
-            "targetLevel": "target-level",
-            "sameAsId": "same-as",
-            "isActive": "is-active"
-          }
+          "as": ["unitId", "entryType", "rbsId", "objectiveId", "identifiedOn", "descriptionFa", "causeFa", "consequenceFa", "targetLevel", "sameAsId", "isActive"]
         }
       },
       "erm-by-level": {
@@ -154,17 +117,12 @@
     },
     "form": {
       "erm-entry": {
-        "description": {
-          "en": "New: Risk and opportunity register / Edit: Risk and opportunity register (one form, create and edit modes)",
-          "fa": "جدید: ثبت ریسک‌ها و فرصت‌ها / ویرایش: ثبت ریسک‌ها و فرصت‌ها (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "جدید: ثبت ریسک‌ها و فرصت‌ها", "en": "New: Risk and opportunity register" },
           "save": {
             "title": { "fa": "ثبت: ثبت ریسک‌ها و فرصت‌ها", "en": "Create: Risk and opportunity register" },
-            "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-entry"
           }
@@ -196,7 +154,6 @@
     "detail": {
       "erm-entry-details": {
         "title": { "fa": "جزئیات ثبت ریسک‌ها و فرصت‌ها", "en": "Risk and opportunity register: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {
@@ -276,15 +233,13 @@
       },
       "erm-total-entries": {
         "title": { "fa": "ریسک‌ها و فرصت‌های فعال", "en": "Active risks and opportunities" },
-        "description": { "fa": "یک جمع برای داشبورد ریسک سازمانی.", "en": "A total for the enterprise risk dashboard." },
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
         "where": { "is-active": true },
-        "as": { "isActive": "is-active" }
+        "as": ["isActive"]
       },
       "erm-total-high": {
         "title": { "fa": "ریسک‌های سطح بالا", "en": "High risks" },
-        "description": { "fa": "یک جمع برای داشبورد ریسک سازمانی.", "en": "A total for the enterprise risk dashboard." },
         "groupBy": "level",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "level": "HIGH", "is-active": true }

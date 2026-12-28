@@ -9,11 +9,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// ONE generic way to READ through a service, as operation.invoke is the one way to WRITE. A service method marked [PemsOperation(model, action)] that returns a
-// list, a text list or one object is a data source for a definition: grid rows ("operation" grid provider) or choices ("operation-options" provider).
-// Parameters: model, action, args (parameter name to literal:text or context:userName|roles|employeeId|culture), path (a property path to a list inside the
-// answer, for example "PendingMigrations"), and for options value and label (property names; a list of text needs neither). No provider and no controller per
-// page.
+// ONE generic way to READ through a service, as operation.invoke is the one way to WRITE.
 
 /// <summary>Calls a read operation for a data source: checks its permission and roles, builds the arguments from the context and the literals, and gives back
 /// the answer as plain rows.</summary>
@@ -43,7 +39,6 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
         return errors;
     }
 
-    /// <summary>A type whose value is read from one text.</summary>
     internal static bool IsSimple(Type t)
     {
         t = Nullable.GetUnderlyingType(t) ?? t;
@@ -56,10 +51,8 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
     private static bool IsSource(string s) => s.StartsWith("literal:") || s.StartsWith("param:") && s.Length > 6 || s.StartsWith("context:")
         && s[8..] is "employeeId" or "roles" or "userName" or "culture" or "userId";
 
-    /// <summary>
-    /// who may call a registered operation, read or write: its permission (<see cref="IDefinitionAccess"/>) and, when it names roles, one of them. The reads
-    /// here and <see cref="OperationInvokeAction"/> ask it before the service is called.
-    /// </summary>
+    /// <summary>Who may call a registered operation, read or write: its permission (<see cref="IDefinitionAccess"/>) and, when it names roles, one of
+    /// them.</summary>
     public static async Task<bool> MayRunAsync(IServiceProvider services, OperationRegistration op, IReadOnlyCollection<string> roles, CancellationToken ct)
         => await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(op.Permission, roles, ct)
             && (op.Roles.Count == 0 || roles.Any(r => op.Roles.Contains(r, StringComparer.OrdinalIgnoreCase)));
@@ -89,7 +82,7 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
 
         var argsJson = parameters.GetValueOrDefault("args");
         var args = argsJson is { } json ? JsonNode.Parse(json) as JsonObject ?? [] : [];
-        // context:employeeId and context:userId are the signed-in user's employee and user id (the same context a write has); looked up only when an argument
+        // Context:employeeId and context:userId are the signed-in user's employee and user id (the same context a write has); looked up only when an argument
         // asks for them
         int? employeeId = null, userId = null;
         if (userName is not null && argsJson is not null
@@ -130,8 +123,6 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
         }
         catch (System.Reflection.TargetInvocationException ex) when (ex.InnerException is InvalidOperationException or UnauthorizedAccessException)
         {
-            // a business refusal of a read (for example a user without an employee record) is a refusal, as the old controller redirected with a message, not a
-            // crash
             return new(false, false, null);
         }
         catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException) { return new(false, false, null); }
@@ -168,8 +159,7 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
     }
 }
 
-/// <summary>Grid rows from a read operation (parameters: model, action, args, path). The standard grid query (quick search over the text columns, equality
-/// filters, sort, paging) is applied to the rows.</summary>
+/// <summary>Grid rows from a read operation (parameters: model, action, args, path).</summary>
 public sealed class OperationGridProvider(OperationReader reader) : DefinitionHandler("operation"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => reader.MayReadAsync(request.Parameters, request.Roles, ct);
@@ -180,23 +170,22 @@ public sealed class OperationGridProvider(OperationReader reader) : DefinitionHa
     {
         // the column filters are the parameters of the operation
         var typed = request.Grid.Filters.GroupBy(f => f.Field).ToDictionary(g => g.Key, g => (string?)g.First().Value);
-        // batch 5: the text typed in the quick search of the grid is the argument "param:search" (a semantic or full-text search of the service); the service
-        // has already searched, so the rows are not filtered again by their text
+        // the text typed in the quick search of the grid is the argument "param:search" (a semantic or full-text search of the service); the service has
+        // already searched, so the rows are not filtered again by their text
         var searchGoesToOperation = request.Parameters.GetValueOrDefault("args") is { } argsJson
             && argsJson.Contains("\"param:search\"", StringComparison.Ordinal);
         if (searchGoesToOperation && !string.IsNullOrWhiteSpace(request.Grid.Search)) typed["search"] = request.Grid.Search.Trim();
         var rows = await reader.ReadAsync(request.Parameters, request.Culture, request.Roles, request.UserName, ct, typed)
             ?? throw new UnauthorizedAccessException();
-        // batch 5: fixed equality filters of the definition (<c>"where": { "key": "ByDiscipline" }</c>): one operation answers several charts, each source
-        // keeps the rows of one stable key
+        // fixed equality filters of the definition (<c>"where": { "key": "ByDiscipline" }</c>): one operation answers several charts, each source keeps the
+        // rows of one stable key
         var where = JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject ?? [];
-        // the filters the service already took as arguments (a page passes them in the url of the grid) and a search it already made are not asked of the rows
+        // The filters the service already took as arguments (a page passes them in the url of the grid) and a search it already made are not asked of the rows
         // again
         return GridRows.Page(rows, request.Grid, ArgumentParameters(request.Parameters.GetValueOrDefault("args")), !searchGoesToOperation,
             where.Select(w => KeyValuePair.Create(w.Key, Str(w.Value))));
     }
 
-    /// <summary>The names after <c>param:</c> in the arguments of the operation (the filters and the search the service handles itself).</summary>
     private static HashSet<string> ArgumentParameters(string? argsJson)
     {
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

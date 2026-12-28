@@ -2,11 +2,9 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the label of an option may show a label of the row a lookup field points to: <c>"label": "{number} - {vendor.Name}"</c>. That part is the value a grid sorts
-/// such a column by (<see cref="RecordLabelColumns"/>, with its rights: a label the reader may not see is left out), so the database orders and searches the
-/// options by the whole label.
-/// </summary>
+/// <summary>The label of an option may show a label of the row a lookup field points to: <c>"label": "{number} - {vendor.Name}"</c>. That part is the value a
+/// grid sorts such a column by (<see cref="RecordLabelColumns"/>, with its rights: a label the reader may not see is left out), so the database orders and
+/// searches the options by the whole label.</summary>
 public static class RecordOptionLabels
 {
     /// <summary>The column of a label the reader may not see.</summary>
@@ -30,7 +28,6 @@ public static class RecordOptionLabels
     private static bool Fits(RecordField? lookup, string label, IReadOnlyDictionary<string, RecordType> types)
         => lookup is { Type: "lookup", Target: { } target } && types.TryGetValue(target, out var row) && RecordFields.Of(row, label) is not null;
 
-    /// <summary>The SQL of each name of a label as the reader sees it.</summary>
     public static async Task<IReadOnlyDictionary<string, string>> SqlAsync(IServiceProvider services, RecordType type, string label,
         IReadOnlySet<string> hidden, IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
     {

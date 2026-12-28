@@ -3,10 +3,8 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>
-/// The rows the database model itself ships (EF seed data: a change here is a new migration). The code lists follow the "VENDOR DOCUMENTATION MANAGEMENT
-/// PROCEDURE", Appendix 1 to 3.
-/// </summary>
+/// <summary>The rows the database model itself ships (EF seed data: a change here is a new migration). The code lists follow the "VENDOR DOCUMENTATION
+/// MANAGEMENT PROCEDURE", Appendix 1 to 3.</summary>
 internal static class ModelSeed
 {
     private sealed record DisciplineRow(int Id, string Code, string Name, string Description, string? Aliases, string? Transmittal);
@@ -45,7 +43,6 @@ internal static class ModelSeed
         new(23, "IP", "Insulation/Painting", "Insulation and Painting", "INSULATION,PAINTING", "X"),
     ];
 
-    // Appendix 2: the document types a document number may name.
     private static readonly DocumentTypeRow[] DocumentTypes =
     [
         new(1, "MRQ", "Material Requisition", "MATERIAL REQUISITION"),

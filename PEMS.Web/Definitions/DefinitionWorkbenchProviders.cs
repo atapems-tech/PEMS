@@ -6,9 +6,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// the definition workbench reads definitions as grid rows, so its list, details, usage and storage pages are stored pages over these data sources (entity-list,
-// record-view, entity-chart): nothing about the workbench is a compiled screen. Each data source definition names a permission (Definitions.View); the
-// providers only shape rows.
+// The definition workbench reads definitions as grid rows, so its list, details, usage and storage pages are stored pages over these data sources (entity-list,
+// record-view, entity-chart).
 
 internal static class WorkbenchRows
 {
@@ -37,11 +36,7 @@ internal static class WorkbenchRows
 }
 
 /// <summary>The definitions of the store as rows: <c>ref</c> (appKey:kind:key, the id of a row), key, kind, appKey, title, origin, publishedVersion, hasDraft,
-/// isCustomized, revision, createdAt. Filters kind, appKey and ref; the search matches key and title.</summary>
-/// <remarks>
-/// a definition a stored container holds is a row under its old kind and key, with the version, the draft and the revision of its container; its archived old
-/// row (an upgraded database) is not a second one. It is customized when it differs from the shipped one itself, not when another part of its container does.
-/// </remarks>
+/// isCustomized, revision, createdAt.</summary>
 public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definitions"), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -103,15 +98,12 @@ public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : Defin
     /// <summary>The texts of a title in every language it has (a title inside a container may be stored with escapes, so its JSON cannot be
     /// searched).</summary>
     private static IEnumerable<string> Titles(string titleJson)
-        => ServedDefinitions.Parse(titleJson) is { } texts ? texts.Select(t => t.Value is JsonValue v && v.TryGetValue<string>(out var s) ? s : "")
+        => ServedDefinitions.Parse(titleJson) is { } texts ? texts.Select(t => Str(t.Value) ?? "")
             : [WorkbenchRows.Title(titleJson, "en")];
 }
 
-/// <summary>
-/// One row per registered definition kind: <c>kind</c>, <c>owner</c> (where the kind lives), <c>definitions</c>, <c>published</c>, <c>drafts</c>,
-/// <c>versions</c>, <c>payloadBytes</c> (published payloads). The list of kinds, their counts and their size on disk are one data source: the kind catalog and
-/// the storage report.
-/// </summary>
+/// <summary>One row per registered definition kind: <c>kind</c>, <c>owner</c> (where the kind lives), <c>definitions</c>, <c>published</c>, <c>drafts</c>,
+/// <c>versions</c>, <c>payloadBytes</c> (published payloads).</summary>
 public sealed class DefinitionKindsGridProvider(IServiceScopeFactory scopes, DefinitionOwnership ownership) : DefinitionHandler("definition-kinds"),
     IGridDataProvider
 {
@@ -120,8 +112,8 @@ public sealed class DefinitionKindsGridProvider(IServiceScopeFactory scopes, Def
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var kinds = scope.ServiceProvider.GetServices<IDefinitionKind>();
-        // counted as the definitions are served: an old definition a stored container gives counts under its old kind (its own row is archived), and a
-        // container as a row of its kind (model, flow, screen, module); one (appKey, key) counts once
+        // Counted as the definitions are served: an old definition a stored container gives counts under its old kind (its own row is archived), and a
+        // container as a row of its kind (model, flow, screen, module).
         var names = kinds.Select(k => k.Key).Concat(DefinitionSections.ContainerKinds).Distinct(StringComparer.Ordinal).ToList();
         var index = await WorkbenchRows.SectionsAsync(scope.ServiceProvider, db, ct);
         var served = await PEMS.Persistence.Services.DefinitionStore.PublishedOfKindsAsync(db, index, names, ct);
@@ -157,7 +149,6 @@ public sealed class DefinitionKindsGridProvider(IServiceScopeFactory scopes, Def
 
 /// <summary>Where a definition is used: the definitions whose published version points at the kind and key of the filters <c>toKind</c> and <c>toKey</c>, or of
 /// <c>ref</c> (appKey:kind:key): <c>fromKind</c>, <c>fromKey</c>, <c>role</c>.</summary>
-/// <remarks>asked of <see cref="IDefinitionImpact.UsedByAsync"/>, which names the definition inside a container that points there, not the container.</remarks>
 public sealed class DefinitionUsagesGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-usages"), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -177,10 +168,8 @@ public sealed class DefinitionUsagesGridProvider(IServiceScopeFactory scopes) : 
     }
 }
 
-/// <summary>
-/// The heaviest definitions: one row per definition with <c>ref</c>, <c>kind</c>, <c>key</c>, <c>versions</c>, <c>publishedBytes</c>, <c>totalBytes</c> (every
-/// version), ordered by total size, so growth is visible where it happens. Versions are kept forever; nothing here deletes.
-/// </summary>
+/// <summary>The heaviest definitions: one row per definition with <c>ref</c>, <c>kind</c>, <c>key</c>, <c>versions</c>, <c>publishedBytes</c>,
+/// <c>totalBytes</c> (every version), ordered by total size, so growth is visible where it happens.</summary>
 public sealed class DefinitionLargestGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-largest"), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -197,10 +186,8 @@ public sealed class DefinitionLargestGridProvider(IServiceScopeFactory scopes) :
     }
 }
 
-/// <summary>
-/// Growth of the definition store per month: one row per month of version creation with <c>month</c> (yyyy-MM), <c>versions</c> created and <c>bytes</c> of
-/// their payloads, newest first. Read only; nothing here deletes.
-/// </summary>
+/// <summary>Growth of the definition store per month: one row per month of version creation with <c>month</c> (yyyy-MM), <c>versions</c> created and
+/// <c>bytes</c> of their payloads, newest first.</summary>
 public sealed class DefinitionGrowthGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-growth"), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -216,11 +203,7 @@ public sealed class DefinitionGrowthGridProvider(IServiceScopeFactory scopes) : 
     }
 }
 
-/// <summary>
-/// The health of the definition store: rows <c>metric</c>, <c>value</c>, <c>note</c>: the policy (<c>Definitions:RetainRetiredVersions</c>, only
-/// <c>forever</c>), the total size of every version, the warning size (<c>Definitions:StorageWarnMb</c>, default 1024) and whether it is exceeded, and the
-/// cache counters of this process (hits, misses, stamp reads, evictions).
-/// </summary>
+/// <summary>The health of the definition store: rows <c>metric</c>, <c>value</c>, <c>note</c>.</summary>
 public sealed class DefinitionHealthGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-health"), IGridDataProvider
 {
     public const int DefaultWarnMb = 1024;

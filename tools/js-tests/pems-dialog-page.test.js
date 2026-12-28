@@ -67,4 +67,16 @@ assert.strictEqual(reloads, 0);
 assert.strictEqual(answer('/p/list'), true);
 assert.strictEqual(reloads, 1);
 
+// the page in the dialog is marked, the sheet leaves its content; the title of a form is the title of the dialog
+function shown(href) {
+    click(href, { 'data-pems-modal': '1' });
+    const frame = modal.querySelector('"frame"'), title = element(), root = element();
+    frame.contentWindow = { location: { origin: 'http://host', pathname: href, search: '', hash: '' } };
+    frame.contentDocument = { documentElement: root, body: element(), querySelector: () => null, querySelectorAll: () => [title] };
+    frame.on.load();
+    return [root.hasAttribute('data-framed'), title.style.display];
+}
+assert.deepStrictEqual(shown('/f/note'), [true, 'none']);
+assert.deepStrictEqual(shown('/p/any'), [true, undefined]);
+
 console.log('pems-dialog pages: ok');

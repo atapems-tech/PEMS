@@ -202,7 +202,7 @@ public sealed class RecordNumbersTests
         var registered = File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Definitions", "EngineRegistrations.Model.cs"));
         foreach (var name in new[] { "ICodeListMatcher, PEMS.Persistence.Services.CodeListMatcher", "RecordNumberAction" }) Assert.Contains(name, registered, StringComparison.Ordinal);
         Assert.DoesNotContain("NumberCodeMatcher", registered, StringComparison.Ordinal);
-        var lists = (System.Text.Json.Nodes.JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "core")["settings"]!["codeMatchers"]!;
+        var lists = PEMS.Tests.TestSupport.ShippedDefinitions.Settings("codeMatchers");
         Assert.Equal(new[] { "discipline", "document-type", "typology" }, lists.Select(l => l.Key).Order(StringComparer.Ordinal));
     }
 

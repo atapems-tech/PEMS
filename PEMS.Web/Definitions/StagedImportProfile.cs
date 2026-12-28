@@ -5,16 +5,9 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the import profile, which is the parameters of the <c>record.import.stage</c> action (G2). Its v2 properties are checked here at load, each at its pointer.
-/// The other staged-import actions name it with <c>"profile": "&lt;the stage action's key&gt;"</c> and read it from the published stage action
-/// (<see cref="OfAsync"/>); a batch staged without a profile (its <c>profileKey</c> is the target type's key, every AVL batch) keeps the action's own
-/// parameters (<see cref="ForBatch"/>).
-/// </summary>
+/// <summary>The import profile, which is the parameters of the <c>record.import.stage</c> action.</summary>
 public static class StagedImportProfile
 {
-    /// <summary>The v2 properties of the stage action.</summary>
-
     /// <summary>The parameters an action keeps as its own when it reads a profile: what it works on and where it goes.</summary>
     public static readonly IReadOnlyCollection<string> OwnProperties = ["recordType", "batchField", "redirect", "profile"];
 
@@ -32,13 +25,9 @@ public static class StagedImportProfile
     /// before.</summary>
     public static string BatchKey(JsonObject stage, string targetKey) => Str(stage["profile"]) ?? targetKey;
 
-    /// <summary>The permission the profile names for <paramref name="verb"/> (<c>permissions.{verb}</c>), or null.</summary>
     public static string? Permission(JsonObject? profile, string verb) => Str((profile?["permissions"] as JsonObject)?[verb]) is { Length: > 0 } p ? p : null;
 
-    /// <summary>
-    /// The profile an action runs with: its own parameters when it names no <c>profile</c>; else the parameters of the published stage action of that key,
-    /// which must be a <c>record.import.stage</c> action for the same <c>recordType</c> (else <see cref="NotAvailable"/>).
-    /// </summary>
+    /// <summary>The profile an action runs with: its own parameters when it names no <c>profile</c>.</summary>
     public static async Task<(JsonObject? Profile, TranslatableText? Refusal)> OfAsync(IDefinitionStore store, JsonObject own, CancellationToken ct)
     {
         if (Str(own["profile"]) is not { } key) return (own, null);
@@ -50,11 +39,8 @@ public static class StagedImportProfile
         return (stage, null);
     }
 
-    /// <summary>
-    /// The parameters a run uses for a batch: the action's own when the batch's <c>profileKey</c> is the target type's key (an old batch, or one staged without
-    /// a profile); the profile with the action's <see cref="OwnProperties"/> over it when the batch was staged with the profile the action names; else
-    /// <see cref="DifferentImport"/>.
-    /// </summary>
+    /// <summary>The parameters a run uses for a batch: the action's own when the batch's <c>profileKey</c> is the target type's key (an old batch, or one
+    /// staged without a profile).</summary>
     public static (JsonObject? Parameters, TranslatableText? Refusal) ForBatch(JsonObject own, JsonObject? profile, string? batchProfileKey, string targetKey)
     {
         if (string.Equals(batchProfileKey, targetKey, StringComparison.Ordinal)) return (own, null);

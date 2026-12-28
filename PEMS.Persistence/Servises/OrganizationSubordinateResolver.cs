@@ -36,7 +36,6 @@ public class OrganizationSubordinateResolver : IOrganizationSubordinateResolver
             .Select(a => a.EmployeeId).Distinct().ToList();
         string NameOf(int id) => activeEmployees.TryGetValue(id, out var e) ? (e.FirstName + " " + e.LastName).Trim() : "#" + id;
 
-        // مافوق‌ها: از سمت اصلی به بالا (با محافظ دور)
         var managers = new List<int>();
         var seen = new HashSet<int> { mine.PositionId };
         var cur = mine;
@@ -47,7 +46,6 @@ public class OrganizationSubordinateResolver : IOrganizationSubordinateResolver
             cur = par;
         }
 
-        // زیردستان: BFS روی سمت‌های فرزند
         var children = positions.Where(p => p.ParentPositionId.HasValue).GroupBy(p => p.ParentPositionId!.Value)
             .ToDictionary(g => g.Key, g => g.Select(x => x.PositionId).ToList());
         var subs = new List<SubordinateInfo>();
@@ -67,7 +65,6 @@ public class OrganizationSubordinateResolver : IOrganizationSubordinateResolver
             frontier = next;
         }
 
-        // هم‌ترازها: دیگر فرزندان همان سمت مافوق (و سایر دارندگان همین سمت)
         var peers = new List<int>();
         if (mine.ParentPositionId.HasValue)
             foreach (var sibling in children.GetValueOrDefault(mine.ParentPositionId.Value) ?? new List<int>())

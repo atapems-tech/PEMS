@@ -5,7 +5,7 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>SCRUM-1259: the page of a module: its settings, its parts and a new model.</summary>
+/// <summary>The page of a module: its settings, its parts and a new model.</summary>
 public sealed partial class KindDesigner
 {
     private static readonly string[] PartKinds = [SlugKinds.Model, SlugKinds.Workflow, SlugKinds.Screen];
@@ -99,18 +99,16 @@ public sealed partial class KindDesigner
         var s = Clean(slug) ?? Slug.FromName(titleEn);
         var check = Slug.Check(SlugKinds.Model, s, await ModelSlugsAsync(m));
         if (!check.Available) return (false, Refusal("model", check, "the models of the module"));
-        // SCRUM-1268: written in sections, so every part of a model has its place; no right is given, so nobody opens it until one is
+        // Written in sections, so every part of a model has its place; no right is given, so nobody opens it until one is
         var payload = new JsonObject { [DefinitionSections.Model] = new JsonObject { ["module"] = m, ["slug"] = s }, ["fields"] = new JsonArray() };
         var title = new JsonObject { ["en"] = titleEn.Trim(), ["fa"] = titleFa.Trim() };
         return Answer(await definitions.CreateAsync(new CreateDefinition(SlugKinds.Model, Slug.Address(m, s), "core", title.ToJsonString(), null,
             payload.ToJsonString(), "Designer: model " + s), actor));
     }
 
-    /// <summary>
-    /// SCRUM-767: the settings of a module in its document. A module container without settings of its own (its <c>module</c> section is the slug alone) is
+    /// <summary>The settings of a module in its document. A module container without settings of its own (its <c>module</c> section is the slug alone) is
     /// enabled; it gets a head only when a setting says something (off, an order or a licence), so saving the settings as they are changes nothing. They
-    /// never go to the root of a container, where nothing reads them.
-    /// </summary>
+    /// never go to the root of a container, where nothing reads them.</summary>
     private static string? SetSettings(string module, JsonObject root, string? enabled, string? order, string? license)
     {
         if (!DefinitionSections.IsSectioned(SlugKinds.Module, root))
@@ -127,7 +125,6 @@ public sealed partial class KindDesigner
         return DefinitionSections.Replace(SlugKinds.Module, root, head ?? NoHead(module), settings);
     }
 
-    /// <summary>The head of a module container that has no settings of its own yet: the place its first ones are written to.</summary>
     private static SectionedDefinition NoHead(string module) => new(SlugKinds.Module, module, "{}", null, null, null, "");
 
     /// <summary>The menu order (0 or more) and the licence key (at most 100 characters) of a module; empty removes them.</summary>
@@ -144,12 +141,11 @@ public sealed partial class KindDesigner
         => (await AllAsync(SlugKinds.Model)).Select(d => Slug.TryParseKey(SlugKinds.Model, d.Key, out var m, out _, out var slug) && m == module ? slug : null)
             .OfType<string>().ToList();
 
-    /// <summary>Every definition of a kind in the core app.</summary>
     private async Task<IReadOnlyList<DefinitionSummary>> AllAsync(string kind)
         => (await definitions.ListAsync(new DefinitionListQuery(kind, "core", null, null, [], 1, 5000))).Items.Where(d => d.Kind == kind).ToList();
 
-    /// <summary>The settings of a module: its draft, else its published version, as the flat document (SCRUM-767: of a container its head; null when it has
-    /// none, which means enabled).</summary>
+    /// <summary>The settings of a module: its draft, else its published version, as the flat document (of a container its head; null when it has none, which
+    /// means enabled).</summary>
     private async Task<JsonObject?> SettingsOfAsync(DefinitionSummary d)
     {
         var payload = d.HasDraft && await definitions.GetDraftAsync(d.Id) is { Success: true } draft ? draft.Value!.PayloadJson

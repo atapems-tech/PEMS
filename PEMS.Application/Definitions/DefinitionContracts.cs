@@ -16,20 +16,22 @@ public sealed record DefinitionFieldError(string Pointer, string Code, string Me
 {
     /// <summary>A property nobody reads stands at <paramref name="pointer"/>.</summary>
     public static DefinitionFieldError Unknown(string pointer, string message) => new(pointer, "unknown-property", "Def_Err_UnknownProperty", message);
+
+    /// <summary>A problem told by an engine text in both languages.</summary>
+    public static DefinitionFieldError Told(string pointer, string code, string messageKey, (string En, string Fa) text)
+        => new(pointer, code, messageKey, text.En, text.Fa);
 }
 
-/// <summary>What a registered kind knows about its payload. A kind that is not registered cannot be stored.</summary>
+/// <summary>What a registered kind knows about its payload.</summary>
 public interface IDefinitionKind
 {
     string Key { get; }
-    /// <summary>Checks the payload; an empty list means valid. Pointers are JSON Pointers into the payload.</summary>
+    /// <summary>Checks the payload; an empty list means valid.</summary>
     IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits);
     /// <summary>The definitions and components the payload points to (written to DefinitionReferences).</summary>
     IReadOnlyList<DefinitionRef> References(string payloadJson);
-    /// <summary>
-    /// true when the engine derives the same definition from a convention, so a System row whose file the product no longer ships may be retired (only when
-    /// nobody customized it). The default: never.
-    /// </summary>
+    /// <summary>True when the engine derives the same definition from a convention, so a System row whose file the product no longer ships may be retired (only
+    /// when nobody customized it). The default: never.</summary>
     bool SupersededByConvention(string key, string payloadJson) => false;
 
     /// <summary>False for a stored document of a shape no engine runs any more: the product's version replaces it, also one a customer changed, and one no
@@ -88,15 +90,12 @@ public sealed record DefinitionImportResult(int Created, int Updated, IReadOnlyL
 /// absent).</summary>
 public sealed record DefinitionDiffEntry(string Pointer, string Change, string? Published, string? Shipped);
 
-/// <summary>
-/// What a product update did to a definition the customer changed: <see cref="UpstreamChanged"/> is true when the shipped version is newer than the one the
-/// customer's published version was made from; <see cref="Diff"/> lists the differences between the published payload and the current shipped payload (capped;
-/// <see cref="Truncated"/> says so).
-/// </summary>
+/// <summary>What a product update did to a definition the customer changed: <see cref="UpstreamChanged"/> is true when the shipped version is newer than the
+/// one the customer's published version was made from.</summary>
 public sealed record DefinitionUpstream(bool Customized, bool UpstreamChanged, int? ShippedVersion, int? BasedOnShippedVersion, int? PublishedVersion,
     IReadOnlyList<DefinitionDiffEntry> Diff, bool Truncated);
 
-/// <summary>Write side (designers and integrations through the REST API). Every method that changes data takes the signed-in user's name.</summary>
+/// <summary>Write side (designers and integrations through the REST API).</summary>
 public interface IDefinitionService
 {
     Task<DefinitionPageResult> ListAsync(DefinitionListQuery query, CancellationToken ct = default);
@@ -114,13 +113,8 @@ public interface IDefinitionService
         string actor, CancellationToken ct = default);
     Task<DefinitionOutcome<DefinitionVersionPayload>> ValidateAsync(int id, long expectedDraftRevision, string actor, CancellationToken ct = default);
     Task<DefinitionOutcome<DefinitionDetail>> PublishAsync(int id, long expectedDraftRevision, string actor, CancellationToken ct = default);
-    /// <summary>
-    /// the open draft with the findings a publish of it would be refused for (Invalid, each at its place; a container's at its member), or the draft when there
-    /// are none. Reads only: the status, the revision and the references of the draft stay. The check of a change set asks it, so it shows what the publish
-    /// says and nothing else.
-    /// </summary>
-    /// <param name="together">The rows whose drafts are published with it (the change set): a definition one of them takes out of its container may come into
-    /// another one.</param>
+    /// <summary>The open draft with the findings a publish of it would be refused for (Invalid, each at its place; a container's at its member), or the draft
+    /// when there are none. The check of a change set asks it, so it shows what the publish says and nothing else.</summary>
     Task<DefinitionOutcome<DefinitionVersionPayload>> CheckDraftAsync(int id, IReadOnlyCollection<int>? together = null, CancellationToken ct = default);
     /// <param name="changeSummary">The change summary of the new version; default "Rollback to version N" (the smoke check writes "auto-rollback:
     /// reason").</param>
@@ -130,63 +124,40 @@ public interface IDefinitionService
 
     /// <summary>The difference between a customised System definition and what the product ships now; NotFound for a definition that is not shipped.</summary>
     Task<DefinitionOutcome<DefinitionUpstream>> GetUpstreamAsync(int id, CancellationToken ct = default);
-    /// <summary>
-    /// the same for an old definition a stored container holds (<paramref name="held"/>, from <see cref="HolderAsync"/>): the difference of that member between
-    /// the container's published and shipped versions, its pointers into the old document; the version numbers are the container's. NotFound when the product
-    /// does not ship the member. The default: NotFound.
-    /// </summary>
+    /// <summary>The same for an old definition a stored container holds (<paramref name="held"/>, from <see cref="HolderAsync"/>).</summary>
     Task<DefinitionOutcome<DefinitionUpstream>> GetHeldUpstreamAsync(HeldDefinition held, CancellationToken ct = default)
         => Task.FromResult(DefinitionOutcome<DefinitionUpstream>.NotFound());
-    /// <summary>Republishes the shipped payload as a new version (the customer's version stays in the history and can be rolled back to). Conflict
-    /// "not-shipped" for a definition without a shipped version.</summary>
+    /// <summary>Republishes the shipped payload as a new version (the customer's version stays in the history and can be rolled back to).</summary>
     Task<DefinitionOutcome<DefinitionDetail>> ResetToShippedAsync(int id, long expectedEnvelopeRevision, string actor, CancellationToken ct = default);
 
-    /// <summary>Exports the published version, or <paramref name="version"/> when given.</summary>
     Task<DefinitionOutcome<DefinitionPackage>> ExportAsync(int id, int? version, CancellationToken ct = default);
-    /// <summary>
-    /// The items of a package as drafts; nothing is published. A draft brings the title and description of its item, and its publish applies them. An item this
-    /// site already serves or has as an open draft is counted and left; another open draft of an item refuses the whole package.
-    /// </summary>
-    /// <param name="shipped">
-    /// true for the package of the vendor, its signature verified. Its publish is then a product update: the version becomes the shipped one and the definition
-    /// the product's. The ownership preflight comes first, and the draft of a definition the customer changed keeps the customer's parts, as at an update.
-    /// </param>
+    /// <summary>The items of a package as drafts; nothing is published.</summary>
     Task<DefinitionOutcome<DefinitionImportResult>> ImportAsync(DefinitionPackage package, string actor, bool shipped = false, CancellationToken ct = default);
 
-    /// <summary>
-    /// the stored container (model, flow, screen or module) that holds the old definition (<paramref name="kind"/>, <paramref name="key"/>), or null when none
-    /// does; the designers edit an old key through it. The default (a store without containers): none.
-    /// </summary>
+    /// <summary>The stored container (model, flow, screen or module) that holds the old definition (<paramref name="kind"/>, <paramref name="key"/>), or null
+    /// when none does; the designers edit an old key through it.</summary>
     Task<HeldDefinition?> HolderAsync(string appKey, string kind, string key, CancellationToken ct = default) => Task.FromResult<HeldDefinition?>(null);
 
-    /// <summary>The row of exactly this app, kind and key, or null. The default looks in the first matches of the list.</summary>
     async Task<DefinitionSummary?> FindAsync(string appKey, string kind, string key, CancellationToken ct = default)
         => (await ListAsync(new DefinitionListQuery(kind, appKey, key, null, [], 1, 50), ct))
             .Items.FirstOrDefault(d => d.AppKey == appKey && d.Kind == kind && d.Key == key);
 
     // ---- one old definition a stored container holds (held, from HolderAsync, never the container's own row); the version numbers are the container's
 
-    /// <summary>
-    /// The versions of the container that changed the held definition, oldest first, each with the definition's own document and its hash: a version that
-    /// changed something else is left out, the one that brought the document served now is the published one, and an open draft is there when it changes the
-    /// definition. The default: none.
-    /// </summary>
+    /// <summary>The versions of the container that changed the held definition, oldest first, each with the definition's own document and its hash.</summary>
     Task<IReadOnlyList<DefinitionVersionPayload>> GetHeldVersionsAsync(HeldDefinition held, CancellationToken ct = default)
         => Task.FromResult<IReadOnlyList<DefinitionVersionPayload>>([]);
 
-    /// <summary>The held definition's own document in a version of its container. The default: NotFound.</summary>
     Task<DefinitionOutcome<DefinitionVersionPayload>> GetHeldVersionAsync(HeldDefinition held, int versionNumber, CancellationToken ct = default)
         => Task.FromResult(DefinitionOutcome<DefinitionVersionPayload>.NotFound());
 
     /// <summary>Exports the held definition as an item of its old kind, from the container's published version or <paramref name="version"/>; its import and
-    /// publish put it back into its container. The default: NotFound.</summary>
+    /// publish put it back into its container.</summary>
     Task<DefinitionOutcome<DefinitionPackage>> ExportHeldAsync(HeldDefinition held, int? version, CancellationToken ct = default)
         => Task.FromResult(DefinitionOutcome<DefinitionPackage>.NotFound());
 
-    /// <summary>
-    /// Publishes a new version of the container in which only the held definition is as in <paramref name="toVersion"/> (null: as the product ships it); every
-    /// other definition of the container stays. Refused while the container has an open draft. The default: NotFound.
-    /// </summary>
+    /// <summary>Publishes a new version of the container in which only the held definition is as in <paramref name="toVersion"/> (null: as the product ships
+    /// it); every other definition of the container stays.</summary>
     Task<DefinitionOutcome<DefinitionDetail>> RollbackHeldAsync(HeldDefinition held, int? toVersion, long expectedEnvelopeRevision, string actor,
         CancellationToken ct = default)
         => Task.FromResult(DefinitionOutcome<DefinitionDetail>.NotFound());
@@ -233,81 +204,54 @@ public sealed record ShippedDefinition(string Kind, string Key, string AppKey, s
 
 /// <summary>What shipping did: new definitions, upgraded ones, ones already current, ones a customer changed (kept as they are), keys a customer created
 /// themselves (never touched), and what could not be shipped.</summary>
-/// <param name="KeptMembers">the members of customized containers that stayed the customer's while the rest of the container was upgraded ("container kind key:
-/// old kind key").</param>
 public sealed record DefinitionShipResult(int Created, int Upgraded, int Unchanged, int KeptCustomized, int CustomerOwned, IReadOnlyList<string> Problems,
     IReadOnlyList<string>? KeptMembers = null)
 {
     public bool Ok => Problems.Count == 0;
 }
 
-/// <summary>Writes the shipped definitions into the tables (ADR-0010 system origin, ADR-0014 cutover); idempotent, so a fresh install and every upgrade run the
-/// same code.</summary>
+/// <summary>Writes the shipped definitions into the tables; idempotent, so a fresh install and every upgrade run the same code.</summary>
 public interface IDefinitionShipper
 {
     Task<DefinitionShipResult> ShipAsync(IReadOnlyList<ShippedDefinition> items, string actor, CancellationToken ct = default);
 
-    /// <summary>
-    /// converts every stored definition version still written in the old one-list form (a rendered
-    /// component's <c>options</c>) to <c>settings</c> and <c>inputs</c>; the seeder runs it at every start and the migrator after a package, so
-    /// customised and customer definitions follow. Idempotent; returns how many versions changed.
-    /// </summary>
+    /// <summary>Converts every stored definition version still written in the old one-list form (a rendered component's <c>options</c>) to <c>settings</c> and
+    /// <c>inputs</c>.</summary>
     Task<int> UpgradeStoredAsync(CancellationToken ct = default);
 
-    /// <summary>
-    /// after the whole System package has shipped, retires the published version of every System definition that is not in <paramref name="package"/>, that
-    /// nobody customized, and that its kind derives from a convention (<see cref="IDefinitionKind.SupersededByConvention"/>). A customized row stays published
-    /// (it still wins over the convention); a customer's row is never touched. Only for the full package (the seeder): a partial package (a feed) does not say
-    /// what the product no longer ships. Returns how many were retired. Also the old definitions (record types, pages, forms, actions, data sources, reference
-    /// data keyed <c>m-...</c>) of a module whose models the package ships, customized ones included (the module's models, screens and routes now serve them;
-    /// the customized version stays as a retired version, and its key is added to <paramref name="retiredCustomized"/> so the seeder can say so).
-    /// </summary>
+    /// <summary>After the whole System package has shipped, retires the published version of every System definition that is not in <paramref name="package"/>,
+    /// that nobody customized, and that its kind derives from a convention (<see cref="IDefinitionKind.SupersededByConvention"/>). A customized row stays
+    /// published (it still wins over the convention); a customer's row is never touched.</summary>
     Task<int> RetireSupersededAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default,
         ICollection<string>? retiredCustomized = null) => Task.FromResult(0);
 
-    /// <summary>
-    /// after the whole <paramref name="package"/> has shipped, puts what a customer changed in a definition into the container that holds it now, when the
-    /// product moved it, as a change of the customer there, and takes it out of the row it stood in; a row that holds nothing else is archived. Nothing is
-    /// deleted. A second run finds nothing.
-    /// </summary>
+    /// <summary>After the whole <paramref name="package"/> has shipped, puts what a customer changed in a definition into the container that holds it now, when
+    /// the product moved it, as a change of the customer there, and takes it out of the row it stood in.</summary>
     Task<MovedMembersResult> CarryMovedAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default)
         => Task.FromResult(new MovedMembersResult([], []));
 
-    /// <summary>
-    /// puts one definition an installation changed outside the definition tables (<paramref name="from"/> says where, for the messages) into the container that
-    /// holds it, by the rule and with the checks of <see cref="CarryMovedAsync"/>.
-    /// </summary>
+    /// <summary>Puts one definition an installation changed outside the definition tables (<paramref name="from"/> says where, for the messages) into the
+    /// container that holds it, by the rule and with the checks of <see cref="CarryMovedAsync"/>.</summary>
     Task<MovedMembersResult> CarryAsync(StoredContainer from, MovedMember member, string actor, CancellationToken ct = default)
         => Task.FromResult(new MovedMembersResult([], []));
 
-    /// <summary>
-    /// after the four kinds shipped as containers, archives every published old row a stored container now holds (Retired, no longer served; the row, its
-    /// history and its grants stay, nothing is deleted). Idempotent. A customized or customer row archived this way is added to
-    /// <paramref name="archivedCustomized"/>. Returns how many were archived.
-    /// </summary>
+    /// <summary>After the four kinds shipped as containers, archives every published old row a stored container now holds (Retired, no longer served; the row,
+    /// its history and its grants stay, nothing is deleted).</summary>
     Task<int> ArchiveHeldAsync(string actor, CancellationToken ct = default, ICollection<string>? archivedCustomized = null) => Task.FromResult(0);
 
-    /// <summary>
-    /// Archives (Retired, nothing deleted) every container an earlier version of the product shipped that is not in <paramref name="package"/>, the container
-    /// rows of the whole System package (only the seeder has it), while it is untouched (System, not customized) and serves nothing any more, as other
-    /// published containers hold all its definitions. Idempotent. A container no longer shipped that does not pass is added to <paramref name="kept"/>. Returns
-    /// how many were archived.
-    /// </summary>
+    /// <summary>Archives (Retired, nothing deleted) every container an earlier version of the product shipped that is not in <paramref name="package"/>, the
+    /// container rows of the whole System package (only the seeder has it), while it is untouched (System, not customized) and serves nothing any more, as
+    /// other published containers hold all its definitions.</summary>
     Task<int> ArchiveUnshippedAsync(IReadOnlyList<ShippedDefinition> package, CancellationToken ct = default, ICollection<string>? kept = null)
         => Task.FromResult(0);
 
-    /// <summary>
-    /// a screen of <paramref name="package"/> may declare in its head <c>replaces</c> the old screens it took over (<see cref="DefinitionSections.Replaced"/>).
-    /// Each published row of those, the old screen container and its page, is archived (Retired, nothing is deleted), whoever owns it and even when it still
-    /// serves a definition no other container holds (what makes a retired screen answer 500 on a converted database: its actions and sources are gone). The old
-    /// address then falls to the route table, which sends it on. A row the package ships itself is never archived. A customized or customer row archived is
-    /// added to <paramref name="archivedCustomized"/>. Idempotent; returns how many were archived.
-    /// </summary>
+    /// <summary>A screen of <paramref name="package"/> may declare in its head <c>replaces</c> the old screens it took over
+    /// (<see cref="DefinitionSections.Replaced"/>). A row the package ships itself is never archived.</summary>
     Task<int> ArchiveReplacedAsync(IReadOnlyList<ShippedDefinition> package, CancellationToken ct = default, ICollection<string>? archivedCustomized = null)
         => Task.FromResult(0);
 }
 
-/// <summary>The definitions that ship as JSON files in the data layer (ADR-0014): read once, validated, reloaded when a file changes.</summary>
+/// <summary>The definitions that ship as JSON files in the data layer: read once, validated, reloaded when a file changes.</summary>
 public interface IDefinitionFiles
 {
     IReadOnlyList<PublishedDefinition> All { get; }

@@ -7,8 +7,7 @@ public sealed class DocumentIdcReferralConfiguration() : Mapping<DocumentIdcRefe
 {
     builder.HasIndex(x => new { x.DocumentId, x.DisciplineId }).IsUnique();
 
-    // SCRUM-1250 (wave 2d): database defaults, so the link-list field review-disciplines of vdr.item (a join table written by the record engine) needs no
-    // value for them
+    // the record engine writes this table as a list of links and gives neither value
     builder.Property(x => x.Status).HasMaxLength(20).IsRequired().HasDefaultValue("Pending");
     builder.Property(x => x.CreatedDate).HasDefaultValueSql("GETDATE()");
     builder.Length(2000, x => x.Comment);

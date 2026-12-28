@@ -4,7 +4,7 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Web;
 
 /// <summary>
-/// SCRUM-542: at 375 px the top-bar action group with the contextual Help button was 55 px wider than the window, so the
+/// At 375 px the top-bar action group with the contextual Help button was 55 px wider than the window, so the
 /// page scrolled sideways and its title and pager were cut off. Below 576 px the top bar uses less padding, smaller gaps
 /// and an icon-only Help button. The layout itself is checked in the browser (QA checklist).
 /// </summary>
@@ -12,9 +12,9 @@ public class TopbarPhoneWidthTests
 {
     private static string PhoneBlock()
     {
-        var css = StyleSheets.Text("admin.css");
-        var start = css.IndexOf("@media (max-width: 575.98px) {", css.IndexOf("SCRUM-542", StringComparison.Ordinal), StringComparison.Ordinal);
-        Assert.True(start >= 0, "the SCRUM-542 phone-width block is missing from admin.css");
+        var css = StyleSheets.Text("pems-shell.css");
+        var start = css.IndexOf("@media (max-width: 575.98px) {", StringComparison.Ordinal);
+        Assert.True(start >= 0, "the phone-width block of the top bar is missing");
         var depth = 0;
         for (var i = start; i < css.Length; i++)
         {
@@ -29,7 +29,7 @@ public class TopbarPhoneWidthTests
     {
         var block = PhoneBlock();
         Assert.Matches(@"\.pems-topbar\s*\{\s*padding:\s*0 10px;", block);
-        Assert.Matches(@"\.pems-topbar > \.d-flex\.gap-3\s*\{\s*gap:\s*\.5rem !important;", block);
+        Assert.Contains("gap: .4rem !important", StyleSheets.Rule(StyleSheets.Main, ".pems-topbar > .d-flex.gap-3"));
     }
 
     [Fact]

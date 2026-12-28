@@ -44,7 +44,6 @@ public static partial class RecordAllocations
         catch (ExpressionException e) { errors.Add(new(at, "expression", "Def_Err_Expression", "Not a valid expression over " + roots + ": " + e.Message)); }
     }
 
-    /// <summary>Checks an object of fields of a written row, each to an expression.</summary>
     private static void CheckValues(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
@@ -56,7 +55,6 @@ public static partial class RecordAllocations
         }
     }
 
-    /// <summary>Checks which child rows of the record are meant.</summary>
     private static void CheckLines(JsonObject? lines, string at, List<DefinitionFieldError> errors)
     {
         if (lines is null || !IsModelName(lines["model"])) errors.Required(at + "/model", "The child model as module.model.");

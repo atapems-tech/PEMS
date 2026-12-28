@@ -5,15 +5,10 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the <c>rows-options</c> provider: the choices of a form field are the rows of a grid data source, whatever its provider is (a list, a rows-pipeline), for
-/// a label that takes more than one model (a looked-up name, a count, a computed text):
-/// <c>{ "provider": "rows-options", "parameters": { "source": "open-orders", "args": { "site": "param:site?" }, "value": "id", "label": "{number} - {title}",
-/// "maxRows": 500 } }</c>. <c>value</c> names the column that is posted (default <c>id</c>); <c>label</c> is a column, or a text with {column} places in which
-/// an empty part drops itself with its joining text, as the label of a lookup does. The rows are read as the signed-in user, in the order of the source, so a
-/// source they may not read gives no choices; <c>args</c> take the values of the request (the field's optionsArgs) as in a rows-pipeline. A row without a value
-/// is no choice.
-/// </summary>
+/// <summary>The <c>rows-options</c> provider: the choices of a form field are the rows of a grid data source, whatever its provider is (a list, a
+/// rows-pipeline), for a label that takes more than one model (a looked-up name, a count, a computed text). The rows are read as the signed-in user, in the
+/// order of the source, so a source they may not read gives no choices; <c>args</c> take the values of the request (the field's optionsArgs) as in a
+/// rows-pipeline.</summary>
 public sealed class RowsOptionsProvider(IServiceScopeFactory? scopes = null) : DefinitionHandler(ProviderKey), IDataSourceProvider,
     IAccessGate<DataSourceRequest>
 {

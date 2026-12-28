@@ -4,11 +4,9 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace PEMS.Web.Diagnostics;
 
-/// <summary>
-/// The one reference a user, a response and a log line share (SCRUM-464): the W3C trace id of the request, or the server's request id when no trace
-/// is active. It is on every response as <see cref="HeaderName"/>, on every log line as the <c>TraceId</c> property, on the error pages and in
-/// the <c>traceId</c> member of a problem+json body, so a support request that quotes it finds the matching log entry.
-/// </summary>
+/// <summary>The one reference a user, a response and a log line share: the W3C trace id of the request, or the server's request id when no trace is active.
+/// It is on every response as <see cref="HeaderName"/>, on every log line as the <c>TraceId</c> property, on the error pages and in the <c>traceId</c> member
+/// of a problem+json body, so a support request that quotes it finds the matching log entry.</summary>
 public static class PemsTrace
 {
     public const string HeaderName = "X-Trace-Id";

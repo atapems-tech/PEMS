@@ -68,11 +68,6 @@
       { "slug": "not-definitive", "type": "number", "title": { "fa": "غیرقطعی", "en": "Not definitive" }, "default": 0 },
       { "slug": "not-comparable", "type": "number", "title": { "fa": "بدون انبار", "en": "Without a warehouse" }, "default": 0 },
       { "slug": "not-definitive-summary", "title": { "fa": "یادداشت‌ها", "en": "Notes" }, "maxLength": 4000 }
-    ],
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "ReplenishmentRecommendation.View" }] }
-    }
+    ]
   }
 }

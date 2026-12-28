@@ -79,7 +79,7 @@
                 }
               ],
               "values": {
-                "category": "isEmpty(values.read) ? 'Other' : values.read"
+                "category": "if(isEmpty(values.read), 'Other', values.read)"
               }
             },
             "values": {
@@ -141,9 +141,9 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "level": "number(values.high) > 0 ? 'High' : (number(values.medium) > 0 ? 'Medium' : 'Low')",
-                "stage": "number(values.high) == 0 and number(values.medium) > 0 ? 'PendingEngineeringReview' : 'PendingManualClassification'",
-                "target": "isEmpty(values.routed) ? 'Unrouted' : values.routed"
+                "level": "if(number(values.high) > 0, 'High', if(number(values.medium) > 0, 'Medium', 'Low'))",
+                "stage": "if(number(values.high) == 0 and number(values.medium) > 0, 'PendingEngineeringReview', 'PendingManualClassification')",
+                "target": "if(isEmpty(values.routed), 'Unrouted', values.routed)"
               }
             },
             "values": {
@@ -434,11 +434,11 @@
                 }
               ],
               "values": {
-                "by": "isEmpty(values.vendor) ? 'Unknown Vendor' : values.vendor",
-                "docType": "isEmpty(values.type) ? 'Other' : values.type",
-                "number": "not isEmpty(values.ending) and endsWith(lower(values.file), lower(values.ending)) ? left(values.file, len(values.file) - len(values.ending)) : values.file",
-                "project": "isEmpty(values.projectId) ? values.own : values.projectId",
-                "rev": "isEmpty(values.revision) ? '00' : values.revision"
+                "by": "if(isEmpty(values.vendor), 'Unknown Vendor', values.vendor)",
+                "docType": "if(isEmpty(values.type), 'Other', values.type)",
+                "number": "if(not isEmpty(values.ending) and endsWith(lower(values.file), lower(values.ending)), left(values.file, len(values.file) - len(values.ending)), values.file)",
+                "project": "if(isEmpty(values.projectId), values.own, values.projectId)",
+                "rev": "if(isEmpty(values.revision), '00', values.revision)"
               }
             },
             "values": {
@@ -532,7 +532,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "made": "isEmpty(values.doc) ? coalesce(values.vdr, '') : values.doc"
+                "made": "if(isEmpty(values.doc), coalesce(values.vdr, ''), values.doc)"
               }
             },
             "values": {
@@ -1188,7 +1188,7 @@
         },
         "computed": [
           {
-            "expression": "isEmpty(row['ai-confidence']) ? '' : text(round(row['ai-confidence'] * 100, 0)) + ' %'",
+            "expression": "if(isEmpty(row['ai-confidence']), '', text(round(row['ai-confidence'] * 100, 0)) + ' %')",
             "name": "confidence"
           },
           {

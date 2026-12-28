@@ -5,11 +5,9 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// تنها پیاده‌سازی «درخواست‌دهنده ← سمت اصلیِ معتبر ← ParentPosition (level بار) ← دارنده‌ی معتبر». هم Enterprise Actor Resolver
-/// و هم صفحه‌ی نمایش مدیر مستقیم از همین استفاده می‌کنند؛ هیچ منطق مشابهی جای دیگر نیست. فقط می‌خواند.
-/// بدون میان‌بر مدیرعامل/Admin/Department/Team Supervisor/اولین مدیر موجود.
-/// </summary>
+/// <summary>تنها پیاده‌سازی «درخواست‌دهنده ← سمت اصلیِ معتبر ← ParentPosition (level بار) ← دارنده‌ی معتبر». هم Enterprise Actor Resolver و هم صفحه‌ی نمایش
+/// مدیر مستقیم از همین استفاده می‌کنند؛ هیچ منطق مشابهی جای دیگر نیست. فقط می‌خواند. بدون میان‌بر مدیرعامل/Admin/Department/Team Supervisor/اولین مدیر
+/// موجود.</summary>
 public static class OrganizationManagerChain
 {
     public static async Task<ManagerChainResult> WalkAsync(PEMSDbContext ctx, int employeeId, int level, DateTime now, CancellationToken ct = default)
@@ -77,7 +75,6 @@ public static class OrganizationManagerChain
         result.IssueCode = code; result.Detail = detail; result.Path.Add("✗ " + code); return result;
     }
 
-    /// <summary>Who holds the position found at the end of the chain, or why nobody can act for it.</summary>
     private static async Task<ManagerChainResult> AddHoldersAsync(PEMSDbContext ctx, ManagerChainResult result, int positionId, string position, int employeeId,
         DateTime now, CancellationToken ct)
     {

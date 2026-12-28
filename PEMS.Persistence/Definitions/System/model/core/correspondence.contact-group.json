@@ -88,7 +88,7 @@
     "list": {
       "letter-contact-groups": {
         "title": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" },
-        "description": { "en": "Groups of employees and external parties for addressing letters (SCRUM-845)", "fa": "گروه‌های کارکنان و طرف‌های خارجی برای نشانی‌دهی نامه" },
+        "description": { "en": "Groups of employees and external parties for addressing letters", "fa": "گروه‌های کارکنان و طرف‌های خارجی برای نشانی‌دهی نامه" },
         "layout": "mailbox-page",
         "permission": "Correspondence.View",
         "columns": [
@@ -110,12 +110,7 @@
         "args": { "idField": "letterContactGroupId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] } },
         "parts": {
           "side": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral", "css": "w-100" },
-              "inputs": { "label": { "en": "Back to correspondence", "fa": "بازگشت به مکاتبات" }, "href": "/p/letters" }
-            },
+            { "use": "correspondence.back-to-letters" },
             {
               "id": "settings",
               "component": "side-panel-nav",
@@ -130,12 +125,11 @@
           ],
           "content": [
             { "id": "new", "blocks": [{ "href": "/f/cartable-group-create", "text": { "en": "New group", "fa": "گروه جدید" } }] },
-            { "id": "groups", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "height": 520 } }
+            { "id": "groups", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "fit": "viewport", "height": 520 } }
           ]
         },
         "rows": {
           "key": "cartable-group-list",
-          "description": { "en": "Contact groups (SCRUM-845)", "fa": "گروه‌های مخاطبین" },
           "permission": "Correspondence.View",
           "fields": ["id", "name", "owner", "employees", "parties"],
           "where": { "is-active": true },
@@ -160,7 +154,7 @@
     "form": {
       "cartable-group-create": {
         "title": { "en": "Contact group", "fa": "گروه مخاطبین" },
-        "description": { "en": "Add a contact group for addressing letters (SCRUM-845)", "fa": "افزودن گروه مخاطبین برای نشانی‌دهی نامه" },
+        "description": { "en": "Add a contact group for addressing letters", "fa": "افزودن گروه مخاطبین برای نشانی‌دهی نامه" },
         "permission": "Correspondence.View",
         "load": { "source": "cartable-group-row", "args": { "id": "param:id" } },
         "actionKey": "cartable-group-save",
@@ -183,7 +177,7 @@
                 "defaults": {},
                 "deny": [
                   {
-                    "when": "!hasPermission('Correspondence.Approve')",
+                    "when": "not hasPermission('Correspondence.Approve')",
                     "message": { "fa": "اجازه‌ی تغییر این گروه را ندارید.", "en": "You are not allowed to change this group." }
                   }
                 ],
@@ -193,7 +187,7 @@
             {
               "as": "changed",
               "handler": "record.update",
-              "when": "!isEmpty(values.id)",
+              "when": "not isEmpty(values.id)",
               "parameters": { "gate": "edit", "map": { "name": "name", "employeeIds": "employees", "partyIds": "parties" } }
             }
           ]

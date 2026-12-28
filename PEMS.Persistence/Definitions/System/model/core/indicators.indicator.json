@@ -15,7 +15,6 @@
       "titleField": "name",
       "legacy": {
         "recordType": "indicators-indicator",
-        "columns": { "nameFa": "name-fa" },
         "choices": [
           { "column": "direction", "field": "direction-choice", "recordType": "indicators-option", "value": "code" },
           { "column": "period", "field": "period-choice", "recordType": "indicators-option", "value": "code" },

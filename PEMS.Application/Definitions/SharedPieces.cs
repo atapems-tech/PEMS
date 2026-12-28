@@ -3,21 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// What a container writes once and uses in several places. It is written out before anything else reads the container:
-/// <list type="bullet">
-/// <item>the section <c>shared</c> gives a piece a name; <c>{ "use": "name" }</c> stands for it anywhere in the container. A piece that is a list goes into the
-/// list it is used in;</item>
-/// <item>what stands beside <c>use</c> is what differs: an object goes into the object of the piece, any other value takes its place, and null takes a line
-/// away;</item>
-/// <item><c>"with": { "word": value }</c> fills <c>{word}</c> in the piece; a text that is only <c>{word}</c> becomes the value itself;</item>
-/// <item><c>{ "each": [ {...}, {...} ], "part": {...} }</c> in a list stands for the part once per entry, filled with the entry;</item>
-/// <item><c>"let": { "due": "expression" }</c> names an expression: <c>let.due</c> in the object that says it, and in all it holds, is that expression. A later
-/// name may use an earlier one.</item>
-/// <item>a name with a point, <c>{ "use": "module.name" }</c>, is a piece of a module, for all its containers (<see cref="ModulePieces"/>).</item>
-/// </list>
-/// tools/unify/shared_pieces.py holds the same rules.
-/// </summary>
+/// <summary>What a container writes once and uses in several places.</summary>
 public static partial class SharedPieces
 {
     public const string Section = "shared", Use = "use", With = "with", Each = "each", Part = "part", Let = "let";
@@ -25,9 +11,14 @@ public static partial class SharedPieces
     [GeneratedRegex(@"\blet\.([A-Za-z][A-Za-z0-9-]*)")]
     private static partial Regex LetName();
 
-    /// <summary>The container with every piece written out; the container itself when it uses none. <paramref name="modules"/>: the modules at hand.</summary>
+    /// <summary>The container with every piece written out; the container itself when it uses none.</summary>
     public static JsonObject Whole(JsonObject payload, List<DefinitionFieldError> problems, ModulePieces? modules = null)
     {
+        if (ModulePieces.AccessOf(payload, modules) is { } access)
+        {
+            payload = (JsonObject)payload.DeepClone();
+            payload[ModulePieces.Access] = access;
+        }
         if (!payload.ContainsKey(Section) && !Holds(payload)) return payload;
         if (payload[Section] is not (null or JsonObject)) problems.Add(Wrong("/" + Section, "shared gives each piece a name: { name: piece }."));
         var reader = new Reader(payload[Section] as JsonObject ?? [], modules, problems);
@@ -48,9 +39,9 @@ public static partial class SharedPieces
         if (node[Let] is not JsonObject named) return;
         var asked = LetName().Matches(string.Join('\n', node.Where(p => p.Key != Let).Select(p => p.Value?.ToJsonString()))).Select(m => m.Groups[1].Value)
             .ToHashSet(StringComparer.Ordinal);
-        foreach (var (name, expression) in named.Reverse().ToList())   // a later name may use an earlier one
-            if (asked.Contains(name)) asked.UnionWith(LetName().Matches(Str(expression) ?? "").Select(m => m.Groups[1].Value));
-            else named.Remove(name);
+        foreach (var _ in named)   // a name may use another one, wherever that stands
+            asked.UnionWith(asked.ToList().SelectMany(name => LetName().Matches(Str(named[name]) ?? "")).Select(m => m.Groups[1].Value));
+        foreach (var name in named.Select(n => n.Key).Where(n => !asked.Contains(n)).ToList()) named.Remove(name);
         if (named.Count == 0) node.Remove(Let);
     }
 
@@ -132,7 +123,6 @@ public static partial class SharedPieces
             return null;
         }
 
-        /// <summary>The object with the expressions its <c>let</c> names.</summary>
         private JsonObject Named(JsonObject read, JsonNode? let, string at)
         {
             if (let is not JsonObject { Count: > 0 } names) return read;
@@ -153,7 +143,6 @@ public static partial class SharedPieces
     // an object of expressions; a property called let that is anything else belongs to the part it stands in
     private static bool IsLet(KeyValuePair<string, JsonNode?> property) => property is { Key: Let, Value: JsonObject };
 
-    /// <summary>The lines of <paramref name="differs"/> over those of <paramref name="whole"/>, objects in objects; null takes a line away.</summary>
     private static JsonObject Over(JsonObject whole, JsonObject differs)
     {
         var made = whole.DeepClone().AsObject();
@@ -163,7 +152,6 @@ public static partial class SharedPieces
         return made;
     }
 
-    /// <summary>The piece with its words filled in, also in the names of its properties.</summary>
     private static JsonNode? Filled(JsonNode? piece, JsonObject words)
     {
         string In(string text) => words.Aggregate(text, (said, w) => w.Value is JsonValue v

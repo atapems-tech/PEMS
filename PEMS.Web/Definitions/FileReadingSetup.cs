@@ -23,7 +23,7 @@ public sealed class FileReadingSetup(List<DefinitionFieldError> errors)
         if (parameters["ask"] is { } asked && Known(asked, "/ask", AskInputs) is { } ask)
         {
             if (Str(ask["prompt"])?.Contains("{text}") != true) Wrong("/ask/prompt", "prompt is the text for the AI, with the place {text}.");
-            if (!Positive(ask["chars"])) Wrong("/ask/chars", "chars is the number of characters one question holds.");
+            if (WholeNumber(ask["chars"]) is not > 0) Wrong("/ask/chars", "chars is the number of characters one question holds.");
         }
         if (parameters["table"] is { } read && Known(read, "/table", TableInputs) is { } table) Table(table, answer);
         if (parameters["head"] is not { } own) return;
@@ -55,7 +55,7 @@ public sealed class FileReadingSetup(List<DefinitionFieldError> errors)
         if (answer.List(Str(table["list"])) is not { } list) { Wrong("/table/list", "list is one of the lists of the input answer."); return; }
         if (table["heading"] is not { } first || Known(first, "/table/heading", HeadingInputs) is not { } heading
             || EntityJson.Names(heading["words"]).Count == 0
-            || !Positive(heading["least"])) Wrong("/table/heading", "heading has words, and least: how many of them a line of the heading holds.");
+            || WholeNumber(heading["least"]) is not > 0) Wrong("/table/heading", "heading has words, and least: how many of them a line of the heading holds.");
         var (columns, flags, overlap) = (table["columns"] as JsonObject ?? [], table["flags"] as JsonObject ?? [], table["overlap"] as JsonObject ?? []);
         if (columns.Count == 0) Wrong("/table/columns", "columns maps a field to the pattern of its heading.");
         foreach (var (field, pattern) in columns) Pattern(pattern, "/table/columns/" + field);
@@ -92,8 +92,6 @@ public sealed class FileReadingSetup(List<DefinitionFieldError> errors)
         errors.ExpectOnly(given, inputs, at, "a property here");
         return given;
     }
-
-    private static bool Positive(JsonNode? node) => node is JsonValue v && v.TryGetValue<int>(out var n) && n > 0;
 
     private void Wrong(string at, string message) => errors.WrongType(at, message);
 }

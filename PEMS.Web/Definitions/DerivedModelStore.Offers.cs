@@ -8,18 +8,8 @@ namespace PEMS.Web.Definitions;
 /// <summary>The index of the actions the written screens offer.</summary>
 public sealed partial class DerivedModelStore
 {
-    /// <summary>
-    /// what <c>OfferedAsync</c> reads from the written screens, pages and forms, built once per definitions signature (each one's kind, key, hash and size, as
-    /// <see cref="ActionConventions"/> keys its index), so a publish rebuilds it:
-    /// <list type="bullet">
-    /// <item><c>Own</c>: the models <c>m.x</c> with a screen <c>m.x.s</c> of their own; <c>Lists</c>: their list screens (purpose <c>list</c>) with the
-    /// arrangement, in screen order; <c>Faults</c>: a model whose screen could not be read (the lookup fails for that model only, as before);</item>
-    /// <item><c>Named</c>: every key a screen, page or form names as <c>/a/{key}</c> or <c>"actionKey": "{key}"</c>; <c>Exports</c>: every address <c>/m/x</c>
-    /// named as <c>/api/m/x/export</c>.</item>
-    /// </list>
-    /// The patterns are built once and match where the per-model patterns did (a key ends at the first character that is not <c>[a-z0-9._-]</c>; each
-    /// occurrence is read, overlapping ones too).
-    /// </summary>
+    /// <summary>What <c>OfferedAsync</c> reads from the written screens, pages and forms, built once per definitions signature (each one's kind, key, hash and
+    /// size, as <see cref="ActionConventions"/> keys its index), so a publish rebuilds it.</summary>
     internal sealed record OfferIndex(
         string Signature,
         IReadOnlySet<string> Own,
@@ -86,10 +76,7 @@ public sealed partial class DerivedModelStore
         }
     }
 
-    /// <summary>
-    /// the last <see cref="OfferIndex"/> and its signature. The process shares one (<see cref="Shared"/>); a test may give its own and read
-    /// <see cref="Builds"/>.
-    /// </summary>
+    /// <summary>The last <see cref="OfferIndex"/> and its signature.</summary>
     public sealed class OfferCache
     {
         internal static readonly OfferCache Shared = new();

@@ -7,7 +7,7 @@ using PEMS.Web.Security;
 namespace PEMS.Web.Controllers;
 
 /// <summary>
-/// SCRUM-1258 (W2-C of SCRUM-1250, design §3.4d): the API of a model, <c>/api/{module}/{model}</c>, over the same definitions as its screens (derived from
+/// The API of a model, <c>/api/{module}/{model}</c>, over the same definitions as its screens (derived from
 /// the model unless written):
 /// <list type="bullet">
 /// <item><c>GET /api/m/x</c>: the rows of the grid data source <c>m.x</c> with the standard grid query (page, pageSize, sort, q, f.field=op:value), <c>{
@@ -15,14 +15,14 @@ namespace PEMS.Web.Controllers;
 /// <item><c>GET /api/m/x/{id}</c>: one row; <c>GET /api/m/x/export</c>: the rows as a file (action <c>m.x.export</c>, narrowed by the same query);</item>
 /// <item><c>POST /api/m/x</c>: a new row (action <c>m.x.save</c>), <c>PUT /api/m/x/{id}</c>: a change, <c>DELETE /api/m/x/{id}</c>: a delete (action
 /// <c>m.x.delete</c>), with the antiforgery token.</item>
-/// <item>SCRUM-1264: <c>POST /api/m/x/{id}/{transition}</c>: a step of the model's workflow (action <c>m.x.transition</c>), with the antiforgery token.</item>
+/// <item><c>POST /api/m/x/{id}/{transition}</c>: a step of the model's workflow (action <c>m.x.transition</c>), with the antiforgery token.</item>
 /// </list>
 /// The definitions decide who may (<c>m.x.read</c>, <c>m.x.write</c>); a model that is not published, or whose module is switched off, is a 404. The fixed
 /// <c>/api/v1</c> routes win over these.
-/// SCRUM-1270: POST and PUT write what the model's forms offer and nothing more: <c>m.x.save</c> maps only the fields the forms show in that mode, a POST
+/// POST and PUT write what the model's forms offer and nothing more: <c>m.x.save</c> maps only the fields the forms show in that mode, a POST
 /// is refused (400) when no form adds rows through it and a PUT when no form changes them, and a model whose forms post elsewhere has no <c>m.x.save</c>
-/// (404); the field write roles are the record engine's (SCRUM-1263).
-/// SCRUM-1270: DELETE and the export run <c>m.x.delete</c> and <c>m.x.export</c>, which exist only while a screen offers them (a model with no screens
+/// (404); the field write roles are the record engine's.
+/// DELETE and the export run <c>m.x.delete</c> and <c>m.x.export</c>, which exist only while a screen offers them (a model with no screens
 /// offers both), so a model whose screens offer no delete or no export answers 404 here too.
 /// </summary>
 [Route("api/{module}/{model}")]
@@ -30,11 +30,9 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
 {
     private const int MaxBody = 65536;
 
-    /// <summary>
-    /// SCRUM-1283: what each route of this controller runs, by its method name: the grid data source <c>/d/{model}</c> or an action
-    /// <c>/a/{model}.{verb}</c>, where <c>{model}</c> is the model's key <c>m.x</c>. The methods read the key they run from here (<see cref="Runs"/>), so
-    /// the list is what the API does.
-    /// </summary>
+    /// <summary>What each route of this controller runs, by its method name: the grid data source <c>/d/{model}</c> or an action <c>/a/{model}.{verb}</c>,
+    /// where <c>{model}</c> is the model's key <c>m.x</c>. The methods read the key they run from here (<see cref="Runs"/>), so the list is what the API
+    /// does.</summary>
     public static readonly IReadOnlyDictionary<string, string> Runners = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         [nameof(List)] = "/d/{model}", [nameof(One)] = "/d/{model}", [nameof(Export)] = "/a/{model}.export",
@@ -42,7 +40,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
         [nameof(Transition)] = "/a/{model}." + ModelDefaults.TransitionSuffix,
     };
 
-    /// <summary>SCRUM-1283: the address a route method runs for the model <paramref name="key"/> (<see cref="Runners"/>).</summary>
+    /// <summary>The address a route method runs for the model <paramref name="key"/> (<see cref="Runners"/>).</summary>
     public static string Runs(string method, string key) => Runners[method].Replace("{model}", key, StringComparison.Ordinal);
 
     /// <summary>The definition key of <see cref="Runs"/> (the address without its host prefix).</summary>
@@ -108,8 +106,8 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
             new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = id.ToString(CultureInfo.InvariantCulture) }, ct);
     }
 
-    /// <summary>SCRUM-1264: <c>POST /api/m/x/{id}/{transition}</c> takes a transition of the model's workflow (action <c>m.x.transition</c>); the body may
-    /// carry a <c>comment</c>.</summary>
+    /// <summary><c>POST /api/m/x/{id}/{transition}</c> takes a transition of the model's workflow (action <c>m.x.transition</c>); the body may carry a
+    /// <c>comment</c>.</summary>
     [HttpPost("{id:int:min(1)}/{transition}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Transition([FromRoute] string module, [FromRoute] string model, [FromRoute] int id,

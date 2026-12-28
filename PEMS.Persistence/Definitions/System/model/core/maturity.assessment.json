@@ -14,7 +14,7 @@
       "slug": "assessment",
       "titleField": "code",
       "workflow": "assessment",
-      "legacy": { "recordType": "maturity-assessment", "columns": { "assessDate": "assess-date", "overallLevel": "overall-level" }, "views": [{ "key": "maturity-assessments" }] }
+      "legacy": { "recordType": "maturity-assessment", "views": [{ "key": "maturity-assessments" }] }
     },
     "menu": {
       "links": [
@@ -91,11 +91,7 @@
               {
                 "as": "rec",
                 "handler": "record.create",
-                "parameters": {
-                  "map": { "process": "process", "period": "period", "assess-date": "assess-date", "assessor": "assessor", "approver": "approver" },
-                  "required": ["process", "period"],
-                  "defaults": { "assessor": "$user" }
-                }
+                "parameters": { "map": ["process", "period", "assess-date", "assessor", "approver"], "required": ["process", "period"], "defaults": { "assessor": "$user" } }
               },
               {
                 "handler": "record.createFrom",
@@ -104,7 +100,7 @@
                 "parameters": {
                   "recordType": "maturity.row",
                   "source": { "recordType": "maturity.criterion", "where": { "is-active": true, "level": 1 }, "match": { "process": "process" }, "order": "sub-process" },
-                  "map": { "sub-process": "sub-process" },
+                  "map": ["sub-process"],
                   "parent": "assessment",
                   "defaults": { "current-level": 1 },
                   "limit": 100

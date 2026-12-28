@@ -370,16 +370,16 @@
                   "sections": "[{\"key\":\"Vdr\",\"title\":\"Exec_VdrTitle\",\"subtitle\":\"Exec_VdrSub\",\"defaultLabel\":\"Exec_Items\",\"showWhen\":\"total\",\"totals\":[{\"source\":\"report-vdr-totals\",\"fields\":{\"total\":\"TotalItems\",\"pendingResubmission\":\"PendingResubmissionCount\",\"overdue\":\"OverdueCount\"}},{\"source\":\"report-vdr-submission-totals\",\"fields\":{\"submissions\":\"TotalSubmissions\"}}],\"series\":{\"source\":\"report-vdr-chart-by-workflow-status\",\"label\":\"workflow-status\",\"value\":\"number\",\"labelPrefix\":\"Exec_Wf_\"},\"attention\":[{\"key\":\"VdrOverdue\",\"severity\":\"High\",\"number\":\"overdue\"},{\"key\":\"VdrResubmission\",\"severity\":\"Medium\",\"number\":\"pendingResubmission\"}],\"stats\":[{\"label\":\"Exec_VdrOverdue\",\"number\":\"overdue\"}]}]"
                 },
                 "links": {
-                  "Engineering": "/EngineeringDocuments",
-                  "EngRejected": "/EngineeringDocuments?status=Rejected",
-                  "EngReturned": "/EngineeringDocuments?status=Rejected",
-                  "EngInReview": "/EngineeringDocuments?status=Submitted%2CChecked",
-                  "EngOverdue": "/EngineeringDocuments",
-                  "Vdr": "/VDR",
-                  "Procurement": "/MaterialRequisition",
-                  "Transmittals": "/Transmittal",
-                  "Cmms": "/WorkOrder",
-                  "Correspondence": "/Letter",
+                  "Engineering": "/p/eng-docs",
+                  "EngRejected": "/p/eng-docs?status=Rejected",
+                  "EngReturned": "/p/eng-docs?status=Rejected",
+                  "EngInReview": "/p/eng-docs?status=Submitted%2CChecked",
+                  "EngOverdue": "/p/eng-docs",
+                  "Vdr": "/p/vdr",
+                  "Procurement": "/p/material-requisitions",
+                  "Transmittals": "/p/transmittals",
+                  "Cmms": "/p/work-orders",
+                  "Correspondence": "/p/letters",
                   "Reports": "/p/report-correspondence"
                 },
                 "i18n": {

@@ -13,12 +13,12 @@
     "storage": {
       "adopt": {
         "entity": "CalibrationHistory",
+        "table": { "name": "CalibrationHistories", "key": "CalibrationHistoryId" },
         "same": [
           "instrument",
           "calibration-date",
           "calibration-type",
           "standard-reference",
-          "range-unit",
           "as-found",
           "as-left",
           "result",
@@ -46,7 +46,6 @@
         "required": true
       },
       { "slug": "standard-reference", "title": { "fa": "مرجع استاندارد", "en": "Standard reference" }, "maxLength": 200 },
-      { "slug": "range-unit", "title": { "fa": "واحد محدوده", "en": "Range unit" }, "maxLength": 50 },
       { "slug": "as-found", "title": { "fa": "پیش از تنظیم", "en": "As found" }, "maxLength": 200 },
       { "slug": "as-left", "title": { "fa": "پس از تنظیم", "en": "As left" }, "maxLength": 200 },
       {
@@ -92,31 +91,10 @@
         "args": { "id": "calibrations" },
         "rows": {
           "title": { "en": "Instrument calibrations", "fa": "ابزار Calibrations" },
-          "fields": [
-            "id",
-            "calibration-date",
-            "calibration-type",
-            "standard-reference",
-            "as-found",
-            "as-left",
-            "result",
-            "technician-employee",
-            "certificate-no",
-            "next-due",
-            "remarks"
-          ],
+          "fields": ["id", "calibrationDate", "calibrationType", "standardReference", "asFound", "asLeft", "result", "technician-employee", "certificateNo", "nextDue", "remarks"],
           "where": { "instrument": "param:id" },
           "sort": ["-calibration-date"],
-          "lookups": { "technician": "technician-employee.{first-name} {last-name}" },
-          "as": {
-            "calibrationDate": "calibration-date",
-            "calibrationType": "calibration-type",
-            "standardReference": "standard-reference",
-            "asFound": "as-found",
-            "asLeft": "as-left",
-            "certificateNo": "certificate-no",
-            "nextDue": "next-due"
-          }
+          "lookups": { "technician": "technician-employee.{first-name} {last-name}" }
         }
       }
     }

@@ -1022,7 +1022,7 @@
         "stages": [
           {
             "compute": {
-              "label": "coalesce(pick(row.targetType, 'Equipment', row.equipmentName, 'MaterialItem', row.materialItemName, 'Warehouse', row.warehouseName, 'StorageLocation', row.storageLocationName, 'ProductionBatch', row.productionBatchName, ''), '')"
+              "label": "coalesce(pick(row.targetType, 'Equipment', row.equipmentName, 'MaterialItem', row.materialItemName, (pick(row.targetType, 'Warehouse', row.warehouseName, 'StorageLocation', row.storageLocationName, 'ProductionBatch', row.productionBatchName, ''))), '')"
             }
           },
           {
@@ -1171,7 +1171,7 @@
               "errorCode": "isEmpty(row.asked) ? 'BARCODE_INVALID' : isEmpty(row.status) ? 'BARCODE_NOT_FOUND' : row.status == 'Active' ? '' : row.status == 'Disabled' ? 'BARCODE_DISABLED' : 'BARCODE_REVOKED'",
               "mismatch": "row.status == 'Active' and (not isEmpty(param.expectedTargetType) and not isEmpty(param.expectedTargetId)) and (lower(row.targetType) != lower(param.expectedTargetType) or text(row.targetId) != text(param.expectedTargetId))",
               "success": "row.status == 'Active'",
-              "targetUrl": "row.status != 'Active' ? '' : pick(row.targetType, 'Equipment', '/p/equipment-passport?id=' + text(row.targetId), 'MaterialItem', '/p/material-item-details?id=' + text(row.targetId), 'Warehouse', '/p/inventory-master-data', 'StorageLocation', '/p/inventory-master-data', '')"
+              "targetUrl": "row.status != 'Active' ? '' : (pick(row.targetType, 'Equipment', '/p/equipment-passport?id=' + text(row.targetId), 'MaterialItem', '/p/material-item-details?id=' + text(row.targetId), (pick(row.targetType, 'Warehouse', '/p/inventory-master-data', 'StorageLocation', '/p/inventory-master-data', ''))))"
             }
           },
           {

@@ -5,7 +5,7 @@ using PEMS.Domain.Entities;
 namespace PEMS.Web.Helpers;
 
 /// <summary>
-/// SCRUM-538: the details page of a document by its type (Documents is the shared base of the subtypes). SCRUM-1250 (wave 2g): the pages are data, the
+/// The details page of a document by its type (Documents is the shared base of the subtypes). The pages are data, the
 /// <c>documentTargets</c> of the module settings
 /// (<see cref="PEMS.Application.Definitions.ModuleSettings.DocumentTargets"/>): the name of the document's type to one entry or a list of entries <c>{
 /// address | model, id, when }</c>, tried in order: <c>address</c> holds <c>{id}</c> once (a local path), or <c>model</c> is a model (<c>module.slug</c>)
@@ -52,7 +52,7 @@ public static class DocumentLinks
     private static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) && !string.IsNullOrWhiteSpace(s) ? s : null;
 }
 
-/// <summary>SCRUM-1087: the page of a document as a target of the provider <c>link-to</c>.</summary>
+/// <summary>The page of a document as a target of the provider <c>link-to</c>.</summary>
 public sealed class DocumentLinkTarget : PEMS.Web.Definitions.ILinkTarget
 {
     public string Key => "document";

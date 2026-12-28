@@ -9,7 +9,7 @@
     "fa": "تعریف‌های مجوزهای کار، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "module": { "slug": "permits" },
+    "module": { "slug": "permits", "enabled": true },
     "shared": {
       "allowed-by-the-permit-rules": {
         "as": "allowed",
@@ -25,7 +25,9 @@
           "values": { "ok": "true" }
         },
         "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
-      }
+      },
+      "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+      "the-change": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
     },
     "contents": {
       "models": [
@@ -47,6 +49,23 @@
       ],
       "flows": ["permits.gas-test", "permits.isolation-point", "permits.permit", "permits.permit-approval", "permits.simops-conflict"],
       "screens": []
+    },
+    "access": {
+      "permit-readers": {
+        "models": [
+          "permits.competency-requirement",
+          "permits.execution-requirement",
+          "permits.gas-limit",
+          "permits.gas-test-history",
+          "permits.gas-validity",
+          "permits.isolation-history",
+          "permits.permit-history",
+          "permits.simops-rule"
+        ],
+        "everyone": ["read"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] }
+      }
     },
     "permissions": {
       "permits-defaults": {
@@ -79,6 +98,25 @@
             { "module": "Simops", "roles": ["QAManager", "Viewer"], "actions": ["View"] },
             { "module": "ExecutionGate", "roles": ["MaintenanceEngineer", "QAManager", "Viewer"], "actions": ["View"] },
             { "module": "ExecutionGate", "roles": ["EngineeringSupervisor", "EngineeringManager"], "actions": ["View", "StartWork"] }
+          ]
+        }
+      },
+      "permit-governance": {
+        "version": 1,
+        "title": { "fa": "مجوز کار: تفکیک وظایف", "en": "Permits to work: separation of duties" },
+        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
+        "payload": {
+          "module": "Permit",
+          "permissions": [
+            { "name": "Permit.Create", "title": { "fa": "ایجاد مجوز کار", "en": "Create permits to work" }, "destructive": false },
+            { "name": "Permit.Issue", "title": { "fa": "صدور مجوز کار", "en": "Issue permits to work" }, "destructive": true }
+          ],
+          "separationOfDuties": [
+            {
+              "first": "Permit.Create",
+              "second": "Permit.Issue",
+              "description": { "fa": "نمی‌توان یک Permit را ایجاد و در همان لحظه صادر کرد.", "en": "A permit cannot be created and issued at the same moment." }
+            }
           ]
         }
       }
@@ -148,6 +186,11 @@
             { "key": "radiography-hot-work", "values": { "permit-type-a": "Radiography", "permit-type-b": "Hot Work", "severity": "High" } }
           ]
         }
+      }
+    },
+    "settings": {
+      "linkTargets": {
+        "permits.permit-approval": "/p/permit-details?id={id}"
       }
     }
   }

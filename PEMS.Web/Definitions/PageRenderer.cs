@@ -14,23 +14,15 @@ namespace PEMS.Web.Definitions;
 /// part, it never breaks the page).</summary>
 public sealed record RenderedPage(string Html, string? Title, IReadOnlyList<string> Problems);
 
-/// <summary>
-/// hears what the renderer decided about each part of a page, so a test reads the decisions of the real engine instead of a copy of them.
-/// Called once per part instance it meets, nested template parts included: <paramref name="hiddenBy"/> is null when the part passed its <c>visible</c>
-/// expression and its <c>permission</c> (then <paramref name="options"/> are its options as rendered, the row actions the user lacks already left out), else
-/// <c>visible</c> or <c>permission</c> (then the options are the instance's own). A part that passes these checks may still be hidden later by its data
-/// bindings; that depends on the rows, not on the definition or the user's rights.
-/// </summary>
+/// <summary>Hears what the renderer decided about each part of a page, so a test reads the decisions of the real engine instead of a copy of them. Called once
+/// per part instance it meets, nested template parts included.</summary>
 public interface IPagePartObserver
 {
     void Part(string id, string component, JsonObject instance, JsonObject options, string? hiddenBy);
 }
 
-/// <summary>
-/// The render stage of the pipeline for a page definition (ADR-0011 point 8): the page names a layout (a definition of its own); the layout's containers are
-/// written around the regions; every region holds component instances that are evaluated (<c>visible</c>, ADR-0015) and rendered by the component registry with
-/// the options of the definition. Nothing about the page lives in code: a changed definition is a changed page.
-/// </summary>
+/// <summary>The render stage of the pipeline for a page definition: the page names a layout (a definition of its own); the layout's containers are written
+/// around the regions.</summary>
 public sealed partial class PageRenderer(IPemsComponentRenderer renderer, ComponentManifestCatalog catalog, IDefinitionStore store,
     DataSourceExecutor? data = null,
     Microsoft.AspNetCore.Antiforgery.IAntiforgery? antiforgery = null, Microsoft.AspNetCore.Http.IHttpContextAccessor? http = null,
@@ -39,14 +31,10 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
 {
     private readonly PageBindings _bindings = new(data, optionLists);
 
-    /// <summary>
-    /// a part or a row action that names a <c>permission</c> is shown only to a user who has it (the instance's <c>permission</c>; a row action's
-    /// <c>permission</c> in the <c>actions</c> of a grid column). The server decides again when the action runs; without the access service (tests, a host
-    /// without it) such a part or action is left out. the question is asked of the definition the part leads to (its <c>href</c> or <c>url</c>: <c>/a/{key}</c>
-    /// an action, <c>/f/{key}</c> a form, <c>/p/{key}</c> a page, a slug address the definition it maps to, <see cref="ModelAddresses"/>), with the same kind
-    /// and key as the host asks it, so the grants of that definition (allow or deny) count for the button as they count for the page, the form or the action; a
-    /// part whose address names no definition asks for the permission alone.
-    /// </summary>
+    /// <summary>The server decides again when the action runs; without the access service (tests, a host without it) such a part or action is left out. the
+    /// question is asked of the definition the part leads to (its <c>href</c> or <c>url</c>: <c>/a/{key}</c> an action, <c>/f/{key}</c> a form, <c>/p/{key}</c>
+    /// a page, a slug address the definition it maps to, <see cref="ModelAddresses"/>), with the same kind and key as the host asks it, so the grants of that
+    /// definition (allow or deny) count for the button as they count for the page, the form or the action.</summary>
     private readonly Dictionary<string, bool> _granted = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (string Kind, string Key)?> _targets = new(StringComparer.Ordinal);
     /// <summary>The observer of the render running on this call path (a scope of one
@@ -66,16 +54,12 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
         return granted;
     }
 
-    /// <summary>Whether the user has the permission <paramref name="node"/> names for what <paramref name="options"/> lead to; true when it names
-    /// none.</summary>
     private async Task<bool> MayAsync(JsonNode? node, JsonObject options, PageRender render)
         => Str(node) is not { } permission || string.IsNullOrWhiteSpace(permission) || await GrantedAsync(permission, AddressOf(options), render);
 
     private static readonly System.Text.RegularExpressions.Regex Placeholder = new(@"\{\{[^}]*\}\}|\{[^}]*\}",
         System.Text.RegularExpressions.RegexOptions.Compiled);
 
-    /// <summary>The kind and key of the definition an address opens or runs (placeholders such as <c>{id}</c> stand for a record id); null for any other
-    /// address.</summary>
     private async Task<(string Kind, string Key)?> TargetAsync(string? address, string appKey, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(address) || address[0] != '/' || address.StartsWith("//", StringComparison.Ordinal)) return null;
@@ -102,10 +86,8 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
         }
     }
 
-    /// <summary>
-    /// the registered component of the same key when a customised row of it is served instead (null when the served one is the registered one, or none is
-    /// registered), so a page written for the newer template binds against the row (<see cref="ComponentTemplate.Bind"/>).
-    /// </summary>
+    /// <summary>The registered component of the same key when a customised row of it is served instead (null when the served one is the registered one, or none
+    /// is registered), so a page written for the newer template binds against the row (<see cref="ComponentTemplate.Bind"/>).</summary>
     private static JsonObject? RegisteredOf(PublishedDefinition served)
         => RegisteredDefinitions.Get("component", served.Key, served.AppKey) is { } registered && registered.ContentHash != served.ContentHash
             ? JsonNode.Parse(registered.PayloadJson) as JsonObject : null;
@@ -113,8 +95,6 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
     /// <summary>The address a part leads to: its <c>href</c>, else its <c>url</c>.</summary>
     private static string? AddressOf(JsonObject options) => Str(options["href"]) ?? Str(options["url"]);
 
-    /// <summary>The row actions of the grid columns (<c>columns[].actions[]</c>), and the actions in the head of a record (<c>hero.actions[]</c>), whose
-    /// <c>permission</c> the user lacks are left out.</summary>
     private async Task KeepPermittedActionsAsync(JsonObject options, PageRender render)
     {
         foreach (var holder in (options["columns"] as JsonArray ?? []).Append(options["hero"]).OfType<JsonObject>())
@@ -122,11 +102,8 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
                 if (!await MayAsync(action["permission"], action, render)) ((JsonArray)holder["actions"]!).Remove(action);
     }
 
-    /// <summary>What <see cref="ActionExecutor.AccessAsync"/> answered for an action key and a set of roles during this render.</summary>
     private readonly Dictionary<string, bool> _mayRun = new(StringComparer.Ordinal);
 
-    /// <summary>The action key of a stored-action address (<c>/a/{key}</c>, a query or fragment cut off); null for any other value or an address with a
-    /// placeholder.</summary>
     private static string? ActionKeyOf(JsonNode? value)
     {
         if (Str(value) is not { } address || !address.StartsWith("/a/", StringComparison.Ordinal)) return null;
@@ -134,13 +111,9 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
         return key.Length == 0 || key.IndexOfAny(['/', '{', '}']) >= 0 ? null : key;
     }
 
-    /// <summary>
-    /// an option named <c>...Url</c> (saveUrl, deleteUrl, moveUrl, uploadUrl, actionUrl) that holds a stored-action address
-    /// <c>/a/{key}</c> is left out when the user may not run that action, so the component shows its read-only form (a preview without a pin save, a board
-    /// without moves) instead of offering a post the server refuses. The answer is <see cref="ActionExecutor.AccessAsync"/>, the check
-    /// <see cref="ActionExecutor.RunAsync"/> makes before the handler and the handler's own gate (one code path): forbidden or denied drops the option; an
-    /// action that is not found or that only refuses the posted values keeps it. Without the executor (tests, the preview) nothing changes.
-    /// </summary>
+    /// <summary>An option named <c>...Url</c> (saveUrl, deleteUrl, moveUrl, uploadUrl, actionUrl) that holds a stored-action address <c>/a/{key}</c> is left
+    /// out when the user may not run that action, so the component shows its read-only form (a preview without a pin save, a board without moves) instead of
+    /// offering a post the server refuses.</summary>
     private async Task KeepRunnableActionAddressesAsync(JsonObject options, PageRender render)
     {
         if (actionExecutor is null) return;
@@ -159,10 +132,8 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
         }
     }
 
-    /// <summary>
-    /// the antiforgery field of the request for a component that posts a form (it declares an <c>antiforgery</c> option and the definition gives none),
-    /// so a definition page can hold a form that posts to <c>/a/{key}</c>; null outside a request (tests, the preview).
-    /// </summary>
+    /// <summary>The antiforgery field of the request for a component that posts a form (it declares an <c>antiforgery</c> option and the definition gives
+    /// none), so a definition page can hold a form that posts to <c>/a/{key}</c>.</summary>
     private JsonObject? AntiforgeryField()
     {
         if (antiforgery is null || http?.HttpContext is not { } context) return null;
@@ -207,10 +178,6 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
         return new RenderedPage(html.ToString(), TitleOf(page.Source.TitleJson, culture), problems);
     }
 
-    /// <summary>
-    /// <c>"card": { "title": { "en": "...", "fa": "..." } }</c> puts the rendered part in the registered content card with a level-6 heading, as the baseline
-    /// reports framed each chart and list; a part that renders nothing (hidden, not allowed) leaves no empty card.
-    /// </summary>
     private async Task WriteInstanceAsync(JsonObject instance, PageRender render, StringBuilder html, int depth)
     {
         if (instance["card"] is not JsonObject card) { await WritePartAsync(instance, render, html, depth); return; }
@@ -227,7 +194,6 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
             (JsonObject)(options ?? ComponentSettings.Options(instance)).DeepClone(), hiddenBy);
     }
 
-    /// <summary>The registered content card with the level-6 heading of <c>card.title</c> around markup the renderer already produced.</summary>
     private async Task<string> CardAsync(JsonObject card, string inner, CultureInfo culture)
     {
         var title = TextOf(card["title"], culture);

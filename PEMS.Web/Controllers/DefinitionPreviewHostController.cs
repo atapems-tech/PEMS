@@ -11,20 +11,18 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>
-/// The preview host (SCRUM-792, 787, 1269): the render of a component sample, of any version of a definition or of a whole change set, in either language,
-/// either direction and either theme, with sample rows and no publish. It is generic infrastructure like the page host: nothing here knows a definition;
-/// what is shown comes from <see cref="DraftPreview"/>. Needs <c>Definitions.View</c>; a draft is previewed with the rights of the person who may edit it,
-/// never to anyone else. The result is a complete document so it can be opened in a tab or framed; it runs no script and can send no form
-/// (<see cref="Policy"/>), so nothing is changed from it.
-/// </summary>
+/// <summary>The preview host (1269): the render of a component sample, of any version of a definition or of a whole change set, in either language, either
+/// direction and either theme, with sample rows and no publish. It is generic infrastructure like the page host: nothing here knows a definition; what is
+/// shown comes from <see cref="DraftPreview"/>. Needs <c>Definitions.View</c>; a draft is previewed with the rights of the person who may edit it, never to
+/// anyone else. The result is a complete document so it can be opened in a tab or framed; it runs no script and can send no form (<see cref="Policy"/>), so
+/// nothing is changed from it.</summary>
 [Route("preview")]
 public sealed class DefinitionPreviewHostController(PageRenderer renderer, ComponentManifestCatalog catalog, DraftPreviews previews, IDefinitionAccess access,
     ICurrentUserService user) : Controller
 {
     public const string Permission = "Definitions.View";
 
-    /// <summary>SCRUM-1269: what the browser may do with a preview: show it. No script runs, no form is sent and nothing is fetched.</summary>
+    /// <summary>What the browser may do with a preview: show it. No script runs, no form is sent and nothing is fetched.</summary>
     public const string Policy =
         "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
             + "form-action 'none'; base-uri 'none'; frame-ancestors 'self'";
@@ -48,7 +46,7 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
         }
     }
 
-    /// <summary>The page definition that shows one component with its sample options (SCRUM-792).</summary>
+    /// <summary>The page definition that shows one component with its sample options.</summary>
     public static JsonObject SamplePage(string componentKey, JsonNode? sample)
     {
         var instance = new JsonObject { ["id"] = "sample", ["component"] = componentKey, ["options"] = sample?.DeepClone() ?? new JsonObject() };
@@ -69,11 +67,9 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
         return Page(options, $"/preview/component/{Uri.EscapeDataString(manifest.Key)}", manifest.Key, rendered);
     }
 
-    /// <summary>
-    /// A definition of any kind (<c>ref</c> = appKey:kind:key) as it will look: its open draft, else what is published, or its version <c>version</c>; with
-    /// <c>set</c> every draft of that change set together. SCRUM-1269: <c>show</c> (kind:key) picks one of the screens they give, listed above the preview;
-    /// else the one of the reference.
-    /// </summary>
+    /// <summary>A definition of any kind (<c>ref</c> = appKey:kind:key) as it will look: its open draft, else what is published, or its version
+    /// <c>version</c>; with <c>set</c> every draft of that change set together. <c>show</c> (kind:key) picks one of the screens they give, listed above the
+    /// preview; else the one of the reference.</summary>
     [HttpGet("definition")]
     public async Task<IActionResult> Definition(string? @ref, int? version, int? set, string? show, string? culture, string? dir,
         string? theme, CancellationToken ct)
@@ -125,15 +121,13 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
         return Content(Document(options, baseUrl, title, page, screens), "text/html; charset=utf-8");
     }
 
-    /// <summary>The style sheets of the product a page needs to look as it will; <c>{dir}</c> is the right-to-left mark.</summary>
     private static readonly IReadOnlyList<string> Sheets =
     [
         "/lib/bootstrap/dist/css/bootstrap{dir}.min.css", "/lib/bootstrap-icons/bootstrap-icons.min.css",
         "/_content/PEMS.UI/tokens.css", "/_content/PEMS.UI/palette-tokens.css",
-        "/_content/PEMS.UI/pems-ui.css", "/_content/PEMS.UI/pems-ui-minimal.css",
-        "/_content/PEMS.UI/pems-ui-detail.css", "/_content/PEMS.UI/pems-ui-floating.css",
-        "/css/site.css", "/css/site-sidebar.css", "/css/site-content.css", "/css/admin.css", "/css/admin-cards.css",
-        "/css/pems-workspace.css", "/css/pems-themes.css", "/_content/PEMS.UI/pems-select.css",
+        "/_content/PEMS.UI/pems-page.css", "/_content/PEMS.UI/pems-ui.css", "/_content/PEMS.UI/pems-files.css",
+        "/_content/PEMS.UI/pems-navigation.css", "/_content/PEMS.UI/pems-record.css", "/_content/PEMS.UI/pems-shell.css",
+        "/_content/PEMS.UI/pems-bootstrap.css", "/_content/PEMS.UI/pems-cards.css", "/_content/PEMS.UI/pems-select.css",
     ];
 
     /// <summary>The preview document: toggles on top, the other screens of the same drafts under them, the rendered page below, what was wrong with the

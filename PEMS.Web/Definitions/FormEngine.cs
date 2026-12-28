@@ -6,10 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the form engine. A form is a definition; this class is everything that is decided about it at run time and nothing else: which fields are visible, required
-// or read only (conditions in the expression language, ADR-0015), whether the posted values are valid (built-in checks, the field rules and the form rules,
-// every message in both languages from the definition), and the cleaned values the action receives. The server is the authority; the browser
-// (pems-form-rules.js) only repeats the same conditions so the form reacts while typing.
+// The form engine.
 
 /// <summary>What the form needs to know about the request to evaluate its conditions.</summary>
 public sealed record FormRequestContext(string Culture, string Key, IReadOnlyCollection<string> Roles, string? UserName);
@@ -71,7 +68,7 @@ public static partial class FormEngine
     // ---- conditions
     // ---------------------------------------------------------------------------------------------------------------------------------------------------------
 
-    /// <summary>Visible, required and read only of every field for these values. A field without a condition keeps what its descriptor says.</summary>
+    /// <summary>Visible, required and read only of every field for these values.</summary>
     public static IReadOnlyDictionary<string, FieldCondition> Evaluate(FormDefinition form, IReadOnlyDictionary<string, string?> raw,
         FormRequestContext request)
     {
@@ -88,7 +85,6 @@ public static partial class FormEngine
 
     private static readonly Regex LocalHref = new(@"^/(?![/\\])[A-Za-z0-9\-._~/?&=%{}]*$", RegexOptions.Compiled);
     private static readonly Regex Placeholder = new(@"\{([A-Za-z][A-Za-z0-9]*)\}", RegexOptions.Compiled);
-    /// <summary>The rows of a form panel come from a data source of this host (<c>/d/{key}</c>, its grid query with <c>{value}</c>).</summary>
     private static readonly Regex PanelSource = new(@"^/d/[a-z0-9][a-z0-9._-]{0,80}(\?[A-Za-z0-9\-._~=&%:,{}]*)?$", RegexOptions.Compiled);
     private static readonly Regex ItemColumnKey = new("^[a-z][A-Za-z0-9]{0,40}$", RegexOptions.Compiled);
     private static readonly Regex PanelKey = new("^[a-z][a-z0-9-]{0,40}$", RegexOptions.Compiled);
@@ -184,7 +180,7 @@ public static partial class FormEngine
         return new FormValidation(errors, formErrors, cleaned);
     }
 
-    // the built-in checks are the one validator of PEMS.Application (stable constraint codes); the form shows the first violation of the field, in the
+    // The built-in checks are the one validator of PEMS.Application (stable constraint codes); the form shows the first violation of the field, in the
     // definition's own text when it has one.
     private static TranslatableText? CheckValue(FieldDescriptor f, string value, FieldMessages? m)
     {
@@ -221,11 +217,6 @@ public static partial class FormEngine
         Options = f.Options?.Select(o => o.Value).ToList(),
     };
 
-    /// <summary>
-    /// the address of the empty form for the next record after a submit action with <see cref="FormSubmitAction.Next"/>:
-    /// the query the form was opened with, the kept fields' posted values in place of their own (a value of the query pre-fills the field of the same name),
-    /// and never the record id.
-    /// </summary>
     public static string NextAddress(string key, IEnumerable<KeyValuePair<string, string?>> query, FormSubmitAction action,
         IReadOnlyDictionary<string, string?> values)
     {
@@ -262,7 +253,6 @@ public static partial class FormEngine
                 errors.WrongPattern($"{at}/optionsArgs/{argument}", "An argument and a request value are names of letters and digits.");
     }
 
-    /// <summary>What is wrong with a form definition as a definition (not with a post): unknown kinds of rule, expressions that do not compile or read another
-    /// variable, a missing translation, an unknown field in a rule, a pattern that is not a regular expression.</summary>
+    /// <summary>What is wrong with a form definition as a definition (not with a post).</summary>
     public static IReadOnlyList<DefinitionFieldError> CheckDefinition(FormDefinition form) => new DefinitionCheck(form).Run();
 }

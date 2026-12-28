@@ -6,15 +6,9 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// rich text on a model field.
-//   { "slug": "body", "type": "text", "multiline": true, "format": "html", "images": true }
-// A field with format html holds the HTML of the editor (Quill, pems-rte.js). The posted value is untrusted: on every record write it is cleaned by
-// IRichTextSanitizerService (RichTextSanitizerService, the sanitizer of forms and letters, reused as it is: tag, attribute and css allow-lists, http/https/
-// mailto and relative addresses only, only the ql-* editor classes, noopener on links that open a new window). An editor with no text and no picture
-// ("<p><br></p>") is stored as empty, so a required check sees it as missing: the rule of FormValueSanitizer. A relative /Files/Image/... address (the GET
-// address of an editor image, as letters embed it) stays. Every other field is stored exactly as posted. RecordWrites calls Clean.
-// the editor.image handler below stores
-// a picture of the editor as a letter picture is stored, and is registered in EngineRegistrations.Components.cs.
+// Rich text on a model field. The posted value is untrusted: on every record write it is cleaned by IRichTextSanitizerService (RichTextSanitizerService, the
+// sanitizer of forms and letters, reused as it is: tag, attribute and css allow-lists, http/https/ mailto and relative addresses only, only the ql-* editor
+// classes, noopener on links that open a new window).
 
 /// <summary>The rich-text step of a model record write: sanitize a <c>format: html</c> field and apply the empty-editor rule.</summary>
 public static class RecordHtml
@@ -22,7 +16,6 @@ public static class RecordHtml
     /// <summary>The value of a field's <c>format</c> that marks it as rich text.</summary>
     public const string Format = "html";
 
-    /// <summary>True when a field's <c>format</c> is <c>html</c>.</summary>
     public static bool IsHtml(string? format) => string.Equals(format, Format, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The value to store for a field with the given <c>format</c>: cleaned rich text for <c>html</c>, else the value as posted.</summary>
@@ -55,14 +48,8 @@ public static class RecordHtml
     }
 }
 
-/// <summary>
-/// <c>editor.image</c>, the picture button of a rich-text field with <c>images: true</c> (the derived <c>m.x.image</c>,
-/// <c>{ "upload": { "profile": "image", "maxFileMb": 10 } }</c>). The posted picture (form field <c>file</c>, as pems-rte.js posts it) is checked by
-/// <see cref="IUploadGuard"/> with the image profile and the size limit, stored by <see cref="IProtectedImageStore"/> in the editor-picture folder of letters
-/// (<see cref="ProtectedImageStore.LetterImages"/>), and its signed-in GET address (<c>/Files/Image/letter-images/...</c>) is returned as <c>result</c>,
-/// which <c>/a/{key}</c> passes on and the editor embeds: what <c>LetterCompose.EditorImage</c> does. No record is read or written; the definition's
-/// permission gates the run, and with <c>recordType</c> the user must also hold the model's create or edit permission (a creator adds pictures while creating).
-/// </summary>
+/// <summary><c>editor.image</c>, the picture button of a rich-text field with <c>images: true</c> (the derived <c>m.x.image</c>, <c>{ "upload": { "profile":
+/// "image", "maxFileMb": 10 } }</c>).</summary>
 public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore images, IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey),
     IActionHandler, IAccessGate<ActionInvocation>
 {
@@ -74,12 +61,8 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
     /// <summary>The size limit when the definition names none, and the largest it may name (the letter editor's 10 MB).</summary>
     public const int MaxFileMb = 10;
 
-    /// <summary>
-    /// The derived action <c>m.x.image</c> of a model with a rich-text field with <c>images: true</c> (the field's <c>uploadUrl</c> is <c>/a/m.x.image</c>):
-    /// this handler with the image profile and the letter editor's 10 MB, for who may create or change a record (only they add a picture to one). A model with
-    /// one write right: gated by <c>m.x.write</c>. With split
-    /// rights: gated by <c>m.x.read</c>, and the run refuses a user who holds neither <c>m.x.create</c> nor <c>m.x.edit</c>.
-    /// </summary>
+    /// <summary>The derived action <c>m.x.image</c> of a model with a rich-text field with <c>images: true</c> (the field's <c>uploadUrl</c> is
+    /// <c>/a/m.x.image</c>).</summary>
     public static JsonObject Definition(ModelInfo model) => Definition(model.Module, model.Slug, model.Rights, model.NamedPermissions);
 
     /// <summary>The derived <c>m.x.image</c> of the model <c>module.model</c> with the verbs it gives their own permission (<see cref="ModelRights"/>; none:
@@ -95,7 +78,7 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
         ["success"] = EngineJson("record.pictureStored"),
     };
 
-    /// <summary>No picture was posted (the words of <c>LetterCompose.EditorImage</c>).</summary>
+    /// <summary>No picture was posted.</summary>
     public static TranslatableText NoPicture => EngineText("record.choosePicture");
 
     /// <summary>The posted file is not a picture the editor can show (or its content does not match its type, or the scan refused it).</summary>
@@ -109,31 +92,23 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        foreach (var (name, _) in parameters ?? [])
-            if (name is not ("upload" or "recordType"))
-                errors.Unknown("/" + name, $"'{name}' is not a setting of editor.image; it takes upload and recordType.");
+        errors.ExpectOnly(parameters, CatalogInputs.Of("action:editor.image"), "", "a setting of editor.image");
         if (parameters?["recordType"] is { } recordType && !IsModelName(recordType))
             errors.WrongType("/recordType", "recordType is the address of the model (m.x) whose create or edit permission adds a picture.");
         if (parameters?["upload"] is not { } upload) return;
         if (upload is not JsonObject u) { errors.WrongType("/upload", "upload is { \"profile\": \"image\", \"maxFileMb\": 10 }."); return; }
-        foreach (var (name, node) in u)
-        {
-            if (name == "profile")
-                { if (Str(node) != "image") errors.Add(new("/upload/profile", "unknown-profile", "Def_Err_Type", "profile is image: the editor shows pictures "
-                    + "only.")); }
-            else if (name == "maxFileMb")
-                { if (!(node is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= MaxFileMb)) errors.OutOfRange("/upload/maxFileMb",
-                    $"maxFileMb is a whole number from 1 to {MaxFileMb}."); }
-            else errors.Unknown("/upload/" + name, "upload has profile and maxFileMb.");
-        }
+        errors.ExpectOnly(u, CatalogInputs.Of("action:editor.image.upload"), "/upload", "a setting of upload");
+        if (u.ContainsKey("profile") && Str(u["profile"]) != "image")
+            errors.Add(new("/upload/profile", "unknown-profile", "Def_Err_Type", "profile is image: the editor shows pictures only."));
+        if (u.ContainsKey("maxFileMb") && WholeNumber(u["maxFileMb"]) is not (>= 1 and <= MaxFileMb))
+            errors.OutOfRange("/upload/maxFileMb", $"maxFileMb is a whole number from 1 to {MaxFileMb}.");
     }
 
-    /// <summary>Whether the user holds the create or the edit permission of the model <paramref name="recordType"/>.</summary>
     private async Task<bool> MayCreateOrEditAsync(string recordType, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        return await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct) is { IsModel: true } type
+        return await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct) is { } type
             && (await RecordAccess.CanWriteAsync(services, type, type.CreatePermission, roles, ct)
                 || await RecordAccess.CanWriteAsync(services, type, type.EditPermission, roles, ct));
     }

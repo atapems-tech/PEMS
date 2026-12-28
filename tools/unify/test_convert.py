@@ -37,7 +37,7 @@ class ConvertTests(unittest.TestCase):
         return {path: cv.dump(doc) for path, doc in out.items()}
 
     def test_the_check_holds_after_a_container_is_edited(self):
-        # SCRUM-1318 (W0-3): --check checks the containers as they are, not against a regeneration from the frozen source ref
+        # --check checks the containers as they are, not against a regeneration from the frozen source ref
         out = containers()
         self.assertEqual(cv.check_containers(self.files_of(out)), [])
         edited = copy.deepcopy(out)
@@ -63,7 +63,7 @@ class ConvertTests(unittest.TestCase):
         head["model/core/shop.order.json"]["payload"]["model"]["origin"]["props"].append("gone")
         self.assertTrue(any("does not give back" in p for p in cv.check_containers(self.files_of(head))))
 
-    def test_the_check_wants_every_container_in_the_contents_of_one_module(self):   # SCRUM-1417
+    def test_the_check_wants_every_container_in_the_contents_of_one_module(self):
         out = containers()
         for change, wanted in ((lambda c: c["models"].remove("shop.order"), "model shop.order: in the contents of no module"),
                                (lambda c: c["models"].append("shop.order"), "model shop.order: in the contents of 2 modules"),
@@ -73,7 +73,7 @@ class ConvertTests(unittest.TestCase):
             self.assertTrue(any(wanted in p for p in cv.check_containers(self.files_of(bad))), wanted)
 
     def test_the_check_finds_a_menu_the_sidebar_cannot_read(self):
-        # SCRUM-1250 (N1): the menu section is the source of its module's sidebar section now, so --check reads it as the engine does (no menu file)
+        # the menu section is the source of its module's sidebar section now, so --check reads it as the engine does (no menu file)
         out = containers()
         self.assertEqual(cv.check_containers(self.files_of(out)), [])
         bad = copy.deepcopy(out)
@@ -87,7 +87,7 @@ class ConvertTests(unittest.TestCase):
             self.assertTrue(any(text in p for p in problems), text)
 
     def test_the_check_reads_the_place_of_a_model_or_a_screen(self):
-        # SCRUM-1387: a place names a submenu a module has, a page a container holds and a key of its own
+        # a place names a submenu a module has, a page a container holds and a key of its own
         out = containers()
         path = next(p for p in out if p.startswith("screen/") and len(out[p]["payload"].get("pages") or {}) == 1)
         place = {"in": "shop", "order": 5}
@@ -117,16 +117,16 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(cv.oversize({"a.json": b"x" * limit}), [])
         self.assertEqual(len(cv.oversize({"a.json": b"x" * (limit + 1)})), 1)
 
-    def test_the_sections_of_a_model_give_the_example_and_the_members_come_back_as_the_same_sections(self):   # SCRUM-1328
+    def test_the_sections_of_a_model_give_the_example_and_the_members_come_back_as_the_same_sections(self):
         example = json.loads((cv.ROOT / "PEMS.Tests/TestData/model-sections.json").read_text(encoding="utf-8"))
         model = example["model"]
         gives = {f"{s} {k}": {**d, "at": at} for s, k, d, at in ms.expand(model["key"], model)}
         self.assertEqual(gives, example["gives"])
-        for container in example["short"]:   # SCRUM-1429: short members, a form that names the fields it fills, and the columns with the name of their field
+        for container in example["short"]:   # short members, a form that names the fields it fills, and the columns with the name of their field
             self.assertEqual({f"{s} {k}": {**d, "at": at} for s, k, d, at in ms.expand(container["key"], container)}, container["gives"])
             if "columns" in container:
                 self.assertEqual(ms.whole_storage(container["payload"])["storage"]["adopt"]["columns"], container["columns"])
-            if "fields" in container:   # SCRUM-1443: the titles the names and the values give
+            if "fields" in container:   # the titles the names and the values give
                 self.assertEqual(ms.whole(container["payload"])["fields"], container["fields"])
             long = readable.lengthened({k: v for k, v in container.items() if k not in ("gives", "columns", "fields")})
             short = shorten.shorten(long, readable.users({"x": long}))
@@ -147,7 +147,7 @@ class ConvertTests(unittest.TestCase):
             {s: sorted(k for k, e in model["payload"][s].items() if isinstance(e, dict)) for s in ms.SECTIONS})
         self.assertEqual(new["payload"]["list"]["shop-order"]["columns"], model["payload"]["list"]["shop-order"]["columns"])
 
-    def test_a_label_is_left_out_only_where_a_default_gives_the_same(self):   # SCRUM-1443
+    def test_a_label_is_left_out_only_where_a_default_gives_the_same(self):
         self.assertEqual([ms.standard(n) for n in ("status", "statusText", "project-id", "title-fa", "Id", "caliber", None)],
                          [ms.STANDARD["status"], ms.STANDARD["status"], ms.STANDARD["project"], ms.STANDARD["titleFa"], None, None, None])
         for field in ({"slug": "status", "title": T("State", "وضعیت")}, {"slug": "caliber", "title": T("Size", "اندازه")}, {"slug": "status", "title": None}):
@@ -158,7 +158,7 @@ class ConvertTests(unittest.TestCase):
         kept = {"key": "status", "type": "badge"}   # a column without a header stays as it is: the grid heads it
         self.assertEqual(shorten.short_column(ms.Model("shop.x", doc("screen", "shop.x", {})), kept, None), kept)
 
-    def test_a_page_leaves_the_texts_of_its_container_out_and_gets_them_back(self):   # SCRUM-1443
+    def test_a_page_leaves_the_texts_of_its_container_out_and_gets_them_back(self):
         screen = doc("screen", "shop.lines", {"screen": {"module": "shop", "slug": "lines"}, "pages": {
             "same": {"title": T("Lines", "ردیف‌ها"), "description": T("All lines", "همه"), "layout": "x"}, "own": {"title": T("Mine", "من"), "layout": "x"},
             "described": {"title": T("Lines", "ردیف‌ها"), "layout": "x"}},
@@ -170,7 +170,7 @@ class ConvertTests(unittest.TestCase):
                          "a page described by its title keeps it")
         self.assertEqual(ms.norm(cv.unpack(short)), ms.norm(cv.unpack(screen)))
 
-    def test_a_table_beside_other_parts_goes_into_the_model_of_its_rows_and_the_page_names_it(self):   # SCRUM-1428
+    def test_a_table_beside_other_parts_goes_into_the_model_of_its_rows_and_the_page_names_it(self):
         model = doc("model", "shop.line",
             {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}]})
         grid = {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop.line"}}}
@@ -192,7 +192,7 @@ class ConvertTests(unittest.TestCase):
         self.assertIn("rows", entry)
         self.assertEqual(readable.given(docs)[("page", "shop-order-details")], before[("page", "shop-order-details")], "the users see the same table")
 
-    def test_a_screen_that_shows_one_model_moves_into_it_with_its_menu_place(self):   # SCRUM-1328
+    def test_a_screen_that_shows_one_model_moves_into_it_with_its_menu_place(self):
         model = doc("model", "shop.line",
             {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}],
             "menu": {"in": "shop", "order": 1}})
@@ -208,7 +208,7 @@ class ConvertTests(unittest.TestCase):
             {"links": [{"in": "shop", "order": 1, "model": "shop.line"}, {"in": "shop", "order": 2, "page": "shop-lines"}]})
         self.assertEqual(model["payload"]["pages"], {"shop-lines": page})
 
-    def test_a_page_with_a_filter_beside_its_list_goes_to_the_model_of_the_list(self):   # SCRUM-1423
+    def test_a_page_with_a_filter_beside_its_list_goes_to_the_model_of_the_list(self):
         def grid(record):
             return {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": record}}}
         def lines(url):
@@ -241,7 +241,7 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(readable.convert_model(hidden, readable.users({"model/core/shop.line.json": hidden}))[0]["payload"]["list"], new["payload"]["list"],
             "a list hidden in a part gets its columns")
 
-    def test_a_form_goes_to_the_one_model_it_saves_and_leaves_the_text_beside_it(self):   # SCRUM-1423
+    def test_a_form_goes_to_the_one_model_it_saves_and_leaves_the_text_beside_it(self):
         def saves(*records):
             return {"version": 1, "title": T("Save", "ذخیره"), "payload": {"kind": "handler", "handler": "action.steps",
                     "parameters": {"steps": [{"handler": "record.create", "parameters": {"recordType": r, "map": {"name": "name"}}} for r in records]}}}
@@ -259,7 +259,7 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(json.loads(rest), module)
         self.assertTrue(set(rest.splitlines()) <= {*text.splitlines(), *(line.rstrip(",") for line in text.splitlines())}, "no other line of the file changed")
 
-    def test_the_users_of_a_member_are_found_by_every_form_of_address(self):   # SCRUM-1328
+    def test_the_users_of_a_member_are_found_by_every_form_of_address(self):
         action = {"version": 1, "title": T("A", "الف"), "payload": {"kind": "handler", "handler": "record.toggle"}}
         model = doc("model", "shop.line",
             {"actions": {k: action for k in ("goods-row-take", "tools-row-take", "other-row-take")}, "sources": {"line-label": action}})

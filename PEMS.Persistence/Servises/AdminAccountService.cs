@@ -8,7 +8,7 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>پیاده‌سازی <see cref="IAdminAccountService"/>: محافظ آخرین مدیر فعال + ریست حساب مدیر توسط مدیر دیگر (SCRUM-354).</summary>
+/// <summary>پیاده‌سازی <see cref="IAdminAccountService"/>: محافظ آخرین مدیر فعال + ریست حساب مدیر توسط مدیر دیگر.</summary>
 public class AdminAccountService : IAdminAccountService
 {
     private readonly PEMSDbContext _ctx;
@@ -28,10 +28,8 @@ public class AdminAccountService : IAdminAccountService
     {
         var activeAdminIds = await ActiveAdminIdsAsync(ct);
 
-        // کاربر الان مدیر فعال نیست => این تغییر چیزی از مدیرهای فعال کم نمی‌کند
         if (!activeAdminIds.Contains(userId)) return false;
 
-        // پس از تغییر همچنان مدیر فعال است => کم نمی‌شود
         if (willBeActive && willBeAdmin) return false;
 
         return !activeAdminIds.Any(id => id != userId);
@@ -70,10 +68,8 @@ public class AdminAccountService : IAdminAccountService
             target.MustChangePassword = true;
             target.TemporaryPasswordExpiresAt = AdminAccountRules.ExpiryFrom(now);
 
-            // ۳) ریست MFA برای ثبت‌نام مجدد + باز کردن قفل (گام مشترک هر سه مسیر)
             await AdminMfaReset.ApplyAsync(_ctx, _users, target, ct);
 
-            // ۴) ممیزی + ابطال همه‌ی نشست‌ها + اعلان به مدیران (سرویس مشترک SCRUM-357)
             await _events.CompleteSuccessAsync(attempt with { TargetUserName = target.UserName }, ct);
         }
         catch (Exception ex) when (ex is InvalidOperationException or DbUpdateException)

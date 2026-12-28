@@ -22,7 +22,7 @@ public class AccessControlParityTests
         { "View", "Create", "Edit", "Delete", "Approve", "ManualNumber", "Freeze", "Unfreeze", "Hold", "ReleaseHold" };
 
     private static async Task<(PEMS.Persistence.Context.PEMSDbContext ctx, AccessControlService accessControl,
-        PermissionService permissionService, RoleModuleActionService roleModuleActionService)> SeedAsync(string dbName)
+        PermissionService permissionService)> SeedAsync(string dbName)
     {
         var ctx = PemsDbContextFactory.CreateInMemory(dbName);
 
@@ -33,7 +33,6 @@ public class AccessControlParityTests
 
         var accessControl = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, accessControl);
-        var roleModuleActionService = new RoleModuleActionService(accessControl);
 
         await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
@@ -41,13 +40,13 @@ public class AccessControlParityTests
         services.AddSingleton(ctx);
         await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
 
-        return (ctx, accessControl, permissionService, roleModuleActionService);
+        return (ctx, accessControl, permissionService);
     }
 
     [Fact]
     public async Task RolePermissions_EveryRoleModuleActionCombo_AccessControlAgreesWithRawBooleanGrid()
     {
-        var (ctx, accessControl, _, _) = await SeedAsync(
+        var (ctx, accessControl, _) = await SeedAsync(
             nameof(RolePermissions_EveryRoleModuleActionCombo_AccessControlAgreesWithRawBooleanGrid));
 
         var rows = await ctx.RolePermissions.ToListAsync();
@@ -84,7 +83,7 @@ public class AccessControlParityTests
     [Fact]
     public async Task RoleModuleActions_EveryRow_AccessControlAgreesWithRawTable()
     {
-        var (ctx, accessControl, _, _) = await SeedAsync(nameof(RoleModuleActions_EveryRow_AccessControlAgreesWithRawTable));
+        var (ctx, accessControl, _) = await SeedAsync(nameof(RoleModuleActions_EveryRow_AccessControlAgreesWithRawTable));
 
         var rows = await ctx.RoleModuleActions.ToListAsync();
         Assert.NotEmpty(rows);
@@ -99,7 +98,7 @@ public class AccessControlParityTests
     [Fact]
     public async Task SystemAdmin_BypassesEveryModuleAction_ExceptExecutionGateEmergencyOverride()
     {
-        var (_, _, permissionService, roleModuleActionService) = await SeedAsync(
+        var (_, _, permissionService) = await SeedAsync(
             nameof(SystemAdmin_BypassesEveryModuleAction_ExceptExecutionGateEmergencyOverride));
 
         // یک ماژول/اکشن دلخواه که SystemAdmin برایش Grant صریح ندارد - Bypass عمومی باید کار کند
@@ -107,14 +106,14 @@ public class AccessControlParityTests
         Assert.True(allowed);
 
         // طبق سند PEMS-SEC-PERMIT-AUTH-001 بند ۱۲: این یکی استثنای عمدی است - نباید Bypass شود
-        var breakGlass = await roleModuleActionService.HasActionAsync(new[] { SystemRoles.SystemAdmin }, "ExecutionGate", "EmergencyOverride");
+        var breakGlass = await permissionService.HasActionAsync(new[] { SystemRoles.SystemAdmin }, "ExecutionGate", "EmergencyOverride");
         Assert.False(breakGlass);
     }
 
     [Fact]
     public async Task NoOrphanGrants_EveryGrantedCombinationResolvesToARealPermission()
     {
-        var (ctx, _, _, _) = await SeedAsync(nameof(NoOrphanGrants_EveryGrantedCombinationResolvesToARealPermission));
+        var (ctx, _, _) = await SeedAsync(nameof(NoOrphanGrants_EveryGrantedCombinationResolvesToARealPermission));
 
         var grants = await ctx.RolePermissionGrants.Include(g => g.Permission).ToListAsync();
         Assert.NotEmpty(grants);
@@ -124,7 +123,7 @@ public class AccessControlParityTests
     [Fact]
     public async Task AuthorizeAsync_WritesAuthorizationAuditLogRow()
     {
-        var (ctx, accessControl, _, _) = await SeedAsync(nameof(AuthorizeAsync_WritesAuthorizationAuditLogRow));
+        var (ctx, accessControl, _) = await SeedAsync(nameof(AuthorizeAsync_WritesAuthorizationAuditLogRow));
 
         var role = ctx.Roles.First(r => r.Name == SystemRoles.Viewer);
         var user = new ApplicationUser { UserName = "audit.test", Email = "audit.test@pems.local", FullName = "Audit Test" };

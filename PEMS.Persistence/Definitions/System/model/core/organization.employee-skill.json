@@ -21,15 +21,7 @@
     },
     "fields": [
       { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model", "required": true },
-      {
-        "slug": "skill",
-        "type": "lookup",
-        "title": { "fa": "مهارت", "en": "Skill" },
-        "target": "maintenance.skill",
-        "targetLabel": "name",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "skill", "use": "maintenance.skill" },
       {
         "slug": "proficiency-level",
         "type": "choice",
@@ -45,7 +37,6 @@
       },
       { "slug": "certified-date", "type": "date", "title": { "fa": "تاریخ گواهی", "en": "Certified on" } }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] } },
     "list": {
       "employee-skills": {
         "title": { "en": "Employee skills", "fa": "مهارت‌های کارمند" },
@@ -113,7 +104,7 @@
                     "message": { "fa": "این مهارت از قبل به این کارمند تخصیص داده شده.", "en": "This skill is already assigned to this employee." }
                   }
                 ],
-                "map": { "isActive": "is-active" }
+                "map": ["isActive"]
               },
               "values": { "isActive": "literal:true", "active": "step:m.active" }
             }

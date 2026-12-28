@@ -2,11 +2,6 @@
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// وضعیت یک بازبین/دیسیپلین مشخص در یک مرحله‌ی Parallel از یک Instance. هر بازبین رکورد
-/// مستقل خودش را دارد - این دقیقاً چیزی است که در ممیزی سند Baseline به‌عنوان نیاز به
-/// جلوگیری از Race Condition در بازبینی موازی مطرح شد.
-/// </summary>
 public class WorkflowInstanceStage
 {
     public int WorkflowInstanceStageId { get; set; }
@@ -29,12 +24,9 @@ public class WorkflowInstanceStage
     public DateTime AssignedDate { get; set; } = DateTime.Now;
     public DateTime? ActionDate { get; set; }
 
-    // --- Enterprise Actor Resolution Snapshot (additive) ---
-    /// <summary>RESOLVED | MULTIPLE_ELIGIBLE_ACTORS | ... (فقط وقتی مرحله با ResponsibilityKey حل شده).</summary>
     [MaxLength(50)]
     public string? ResolutionState { get; set; }
 
-    /// <summary>JSON تشخیصی (کاندیدها، حذف‌شده‌ها و دلیل هرکدام، راهبرد انتخاب) در لحظه‌ی حل؛ پس از ثبت تغییر نمی‌کند.</summary>
     public string? ResolutionDetails { get; set; }
 
     public DateTime? ResolvedDate { get; set; }

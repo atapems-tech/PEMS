@@ -12,7 +12,7 @@
         "table": { "name": "LetterRecipients", "key": "LetterRecipientId" },
         "same": ["letter", "employee", "department", "external-name", "is-read", "read-date"],
         "columns": { "type": "RecipientType" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "correspondence.system-columns" },
         "write": true
       }
     },
@@ -29,7 +29,7 @@
           { "slug": "bcc", "value": "Bcc", "title": { "fa": "رونوشت مخفی", "en": "Bcc" } }
         ]
       },
-      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
+      { "slug": "employee", "type": "lookup", "use": "tasks.person" },
       { "slug": "department", "type": "lookup", "target": "organization.department", "targetLabel": "name", "labelWith": "model" },
       { "slug": "external-name", "title": { "fa": "نام بیرونی", "en": "External name" }, "maxLength": 200 },
       { "slug": "is-read", "type": "bool", "title": { "fa": "خوانده‌شده", "en": "Read" } },
@@ -80,7 +80,7 @@
         "args": { "id": "recipients", "title": null },
         "rows": {
           "permission": "Correspondence.View",
-          "fields": ["id", "letter", "type", "is-read", "read-date", "external-name", { "name": "employee", "hidden": true }, { "name": "department", "hidden": true }],
+          "fields": ["id", "letterId", "type", "isRead", "read-date", "external-name", { "name": "employee", "hidden": true }, { "name": "department", "hidden": true }],
           "where": { "letter": "param:id" },
           "sort": ["id"],
           "lookups": { "employeeName": "employee.{first-name} {last-name}", "departmentName": "department.name" },
@@ -92,8 +92,7 @@
             { "name": "readWord", "expression": "'read'", "texts": { "read": { "fa": "خوانده‌شده", "en": "Read" } } },
             { "name": "read", "expression": "if(row['is-read'] == true, if(isEmpty(row['read-date']), row.readWord, left(row['read-date'], 10)), '')" },
             { "name": "typeText", "expression": "row.type", "texts": "correspondence.letter-recipient.type" }
-          ],
-          "as": { "letterId": "letter", "isRead": "is-read" }
+          ]
         }
       }
     },
@@ -109,7 +108,7 @@
         "computed": [
           {
             "name": "person",
-            "expression": "if(!isEmpty(row.employeeName), row.employeeName, if(!isEmpty(row.departmentName), row.departmentName, if(!isEmpty(row['external-name']), row['external-name'], '-')))"
+            "expression": "if(not isEmpty(row.employeeName), row.employeeName, if(not isEmpty(row.departmentName), row.departmentName, if(not isEmpty(row['external-name']), row['external-name'], '-')))"
           },
           { "name": "readerIs", "relation": "employee" }
         ],

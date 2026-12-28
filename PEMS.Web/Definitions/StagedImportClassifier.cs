@@ -5,13 +5,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the staged-import classifier v2, pure (no SQL, no services).
-// It takes its own input record SourceRow (sheet, row number, text by target field), the stage action's parameters (the import profile) and the data the stage
-// loads (context values, lookup candidates, existing target rows by identity key), and decides per row: the converted values, lookups by text, legacy value
-// maps, split rows, the identity key, in-file repeats, the existing-row mode, and the old status text of each pipeline. The rows are worked out in
-// StagedImportClassifierLine.cs.
-// Reused: StagedImportParser.Normalize, BuildIdentityKey and FormatTemplate, RecordFields.Of, RecordValues.Convert and Default,
-// StagedImportStageAction.IdentityField.
+// The staged-import classifier v2, pure (no SQL, no services).
 
 /// <summary>The pure staged-import classifier v2: see <see cref="Classify"/>.</summary>
 public static partial class StagedImportClassifier
@@ -26,9 +20,7 @@ public static partial class StagedImportClassifier
     public sealed record ChildRow(IReadOnlyDictionary<string, object?> Values, IReadOnlyDictionary<string, string> Creates);
 
     /// <summary>One row a lookup can resolve to: matched by code, name or alias, active rows only; <paramref name="ParentId"/> for a lookup <c>within</c> a
-    /// parent field;
-    /// <paramref name="ParentCode"/> is the code of the parent row, for a lookup with <c>parentCode</c> (the parent is named by its text in another
-    /// column).</summary>
+    /// parent field.</summary>
     public sealed record LookupCandidate(int Id, string? Code, string? Name, IReadOnlyList<string>? Aliases = null, bool Active = true, int? ParentId = null,
         string? ParentCode = null,
         IReadOnlyDictionary<string, string>? Compared = null);
@@ -44,15 +36,14 @@ public static partial class StagedImportClassifier
     /// <summary>A message on a row: the field it is about (or null), a code, its level (<see cref="Levels"/>) and its fa/en text.</summary>
     public sealed record Message(string? Field, string Code, string Level, TranslatableText Text);
 
-    /// <summary>One classified (staged) row. A split source row gives several, each with the source row number.</summary>
+    /// <summary>One classified (staged) row.</summary>
     public sealed record ClassifiedRow(string Sheet, int SourceRowNumber, string Outcome, string Status, string Action, string Level, bool Include,
         string IdentityKey,
         IReadOnlyDictionary<string, object?> Values, IReadOnlyDictionary<string, object?>? Changes, int? TargetRecordId, IReadOnlyList<Message> Messages,
             bool IsSplitParent, string? ParentKey,
         IReadOnlyDictionary<string, IReadOnlyList<ChildRow>>? Groups = null, IReadOnlyDictionary<string, string>? Creates = null, bool Use = false)
     {
-        /// <summary>The error messages in <paramref name="culture"/> joined by "; " (the old <c>validationErrors</c> text), or null when the row has
-        /// none.</summary>
+        /// <summary>The error messages in <paramref name="culture"/> joined by "; ", or null when the row has none.</summary>
         public string? ErrorText(CultureInfo culture)
         {
             var errors = Messages.Where(m => m.Level == Levels.Error).Select(m => m.Text.Resolve(culture)).ToList();
@@ -66,8 +57,7 @@ public static partial class StagedImportClassifier
         public int Count(string outcome) => Rows.Count(r => r.Outcome == outcome);
     }
 
-    /// <summary>The generic outcomes. The profile's <c>statuses</c> (and <c>actions</c>) name the text a pipeline shows for each, keyed by the camel-case
-    /// outcome.</summary>
+    /// <summary>The generic outcomes.</summary>
     public static class Outcomes
     {
         public const string New = "New", Invalid = "Invalid", Unresolved = "Unresolved", Ambiguous = "Ambiguous", DuplicateInFile = "DuplicateInFile",
@@ -112,12 +102,11 @@ public static partial class StagedImportClassifier
         string? Source = null, bool Synthetic = false, bool Ignore = false, bool WarnBlank = false, string? ParentSource = null,
         IReadOnlyDictionary<string, string>? Agree = null);
 
-    /// <summary>A group without a record type (<c>Type</c> null) is a bag of texts: its blocks are worked out by its own <c>derive</c> rules and written by the
+    /// <summary>A group without a model (<c>Type</c> null) is a bag of texts: its blocks are worked out by its own <c>derive</c> rules and written by the
     /// profile's <c>links</c>.</summary>
     private sealed record GroupSpec(string Name, RecordType? Type, string? Link, bool Replace, IReadOnlyList<LookupSpec> Lookups, IReadOnlySet<string> Lenient,
         IReadOnlyList<JsonObject> Derive, bool Keyed, bool FromRepeat, JsonObject Spec);
 
-    /// <summary>Adds a message in both languages.</summary>
     private static void Say(this List<Message> messages, string? field, string code, string level, TranslatableText text)
         => messages.Add(new(field, code, level, text));
 
@@ -127,25 +116,16 @@ public static partial class StagedImportClassifier
 
     private sealed record Piece(IReadOnlyDictionary<string, string?> Values, bool IsParent, string? ParentKey);
 
-    /// <summary>
-    /// Classifies <paramref name="rows"/> for <paramref name="target"/> by the profile <paramref name="parameters"/> (the parameters of the
-    /// <c>record.import.stage</c> action). Properties read: <c>normalizers</c>, <c>values</c> (legacy value maps, field to old text to new text, applied before
-    /// conversion), <c>lookups</c> (field to <c>{ match: [code|name|aliases], missing: error|warn, within }</c>), <c>defaults</c>, <c>required</c>,
-    /// <c>split</c> (<c>{ field, separators, parent: { field: template }, link }</c>), <c>identityKey</c> (field names, <c>{ date }</c>, <c>{ coalesce: [..]
-    /// }</c>), <c>inFileDuplicate</c> (warn|error), <c>conflictOn</c>, <c>existing</c> (a mode of <see cref="Modes"/>, or <c>{ mode, keepWhenBlank }</c>),
-    /// <c>existingFirst</c>, <c>statuses</c>, <c>actions</c>. Without the new properties the result is the AVL classification of today (Valid, Invalid,
-    /// DuplicateInFile, DuplicateExisting).
-    /// </summary>
+    /// <summary>Classifies <paramref name="rows"/> for <paramref name="target"/> by the profile <paramref name="parameters"/> (the parameters of the
+    /// <c>record.import.stage</c> action).</summary>
     public static Result Classify(RecordType target, JsonObject parameters, IEnumerable<SourceRow> rows, Data? data = null)
     {
         var run = new Run(target, parameters, data ?? new Data());
         return new Result(rows.SelectMany(source => Pieces(source, run.SplitRule).Select(piece => new Line(run, source, piece).Classify())).ToList());
     }
 
-    /// <summary>
-    /// the identity key of a row by the profile's <c>identityKey</c> (field names, <c>{ date }</c>, <c>{ coalesce }</c>), the key <see cref="Classify"/> gives
-    /// a staged row, so the stage can key the existing target rows the same way; "" when the profile has none.
-    /// </summary>
+    /// <summary>The identity key of a row by the profile's <c>identityKey</c> (field names, <c>{ date }</c>, <c>{ coalesce }</c>), the key
+    /// <see cref="Classify"/> gives a staged row, so the stage can key the existing target rows the same way.</summary>
     public static string IdentityKeyOf(JsonObject parameters, IReadOnlyDictionary<string, object?> row) => KeyOf(KeyParts(parameters["identityKey"]), row);
 
     /// <summary>The profile's text for an outcome (<c>statuses</c> or <c>actions</c>, keyed by the camel-case outcome), else the default; <c>{Field}</c> is the
@@ -191,10 +171,6 @@ public static partial class StagedImportClassifier
 
     internal static bool Blank(object? v) => v is null or DBNull || v is string s && string.IsNullOrWhiteSpace(s);
 
-    /// <summary>
-    /// Whether a repeated line says something else than the first line with its key about <paramref name="name"/>: a field by its value, or by its text while
-    /// the commit still has to find or make its row; the name of a group by its child rows, where a line without one says nothing.
-    /// </summary>
     private static bool Conflicts(string name, ChildRow first, IReadOnlyDictionary<string, IReadOnlyList<ChildRow>>? firstGroups, ChildRow now,
         IReadOnlyDictionary<string, IReadOnlyList<ChildRow>>? groups)
     {
@@ -208,7 +184,6 @@ public static partial class StagedImportClassifier
         => !Same(a.Creates.GetValueOrDefault(field) ?? a.Values.GetValueOrDefault(field), b.Creates.GetValueOrDefault(field)
             ?? b.Values.GetValueOrDefault(field));
 
-    /// <summary>Two values are the same when both are blank, equal as numbers, or equal as text after trimming and collapsing spaces, ignoring case.</summary>
     private static bool Same(object? a, object? b)
     {
         if (Blank(a) || Blank(b)) return Blank(a) && Blank(b);

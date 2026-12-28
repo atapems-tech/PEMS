@@ -1,13 +1,8 @@
 namespace PEMS.Application.Interfaces;
 
-/// <summary>
-/// the designers of the redesign kinds as operations, so the model designer, the workflow designer and the module page are stored pages,
-/// forms and actions over them (no compiled designer). A definition is addressed by <c>reference</c> (<c>appKey:kind:key</c>, the key a slug address such as
-/// <c>m.x</c>). Every name is a slug made from the English name and unique among its siblings only; an edit goes to the open draft (opened when there is none)
-/// through the definition service, as the other designers do. The slug lists of a definition are named by <c>list</c>: <c>fields</c> and <c>choices</c> (of the
-/// field <c>item</c>) of a model; <c>statuses</c>, <c>transitions</c> and <c>effects</c> (of the transition <c>item</c>) of a workflow. A workflow belongs to
-/// one model and has the model's key (<c>m.x</c>), so the fields a workflow names are its model's.
-/// </summary>
+/// <summary>The designers of the redesign kinds as operations, so the model designer, the workflow designer and the module page are stored pages, forms and
+/// actions over them (no compiled designer). A workflow belongs to one model and has the model's key (<c>m.x</c>), so the fields a workflow names are its
+/// model's.</summary>
 public interface IKindDesigner
 {
     /// <summary>The items of a slug list of the draft (otherwise the published version) as rows for a designer grid; <c>rowId</c> is the row id the generic
@@ -28,15 +23,7 @@ public interface IKindDesigner
     [PEMS.Application.Common.PemsOperation("Designer", "ModelOptions", "Definitions.View")]
     Task<List<SlugOption>> ModelOptionsAsync(string? culture = null);
 
-
-    /// <summary>
-    /// Adds a field to a model draft (<paramref name="self"/> empty) or edits the field <paramref name="self"/>. The slug is made from the English name when it
-    /// is empty and is unique among the model's fields; a published field keeps its slug. Every value the form leaves empty is removed from the field.
-    /// <paramref name="choices"/> are the choices of a choice field in their order, one line each (<c>English | Persian | slug</c>); a choice left out is
-    /// removed, or retired once it is published; null leaves them as they are. Another type (or a shorter size) of a published field needs
-    /// <paramref name="values"/>: <c>convert</c> or <c>empty</c>, what becomes of the values there are (<see cref="IFieldTypeChanges"/> tells how many fit);
-    /// the draft then declares it in <c>storage.changed</c>. Without <paramref name="type"/> a field keeps the type and target it has.
-    /// </summary>
+    /// <summary>Adds a field to a model draft (<paramref name="self"/> empty) or edits the field <paramref name="self"/>.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SaveModelField", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SaveModelFieldAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string? type,
         string? maxLength, string? precision, string? scale,
@@ -51,37 +38,23 @@ public interface IKindDesigner
 
     // ---- the workflow designer: the status lifecycle of one model
 
-    /// <summary>
-    /// Creates the workflow of the model <paramref name="reference"/> (one per model): a workflow definition with the model's key and <c>{ slug, model,
-    /// statuses: [], transitions: [] }</c>, and the model's draft names it (<c>workflow</c>). The slug is made from the English name when it is empty.
-    /// </summary>
     [PEMS.Application.Common.PemsOperation("Designer", "CreateWorkflow", "Definitions.Create")]
     Task<(bool Success, string? Error)> CreateWorkflowAsync(string reference, string? slug, string titleEn, string titleFa, string actor);
 
     /// <summary>Adds a status to a workflow draft (<paramref name="self"/> empty) or edits the status <paramref name="self"/>; one status at most is the
-    /// initial one (setting it clears the others).
-    /// <paramref name="tone"/> is its colour in the picture, <c>auto</c> takes it away, null leaves it.</summary>
+    /// initial one (setting it clears the others).</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SaveWorkflowStatus", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SaveWorkflowStatusAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string? initial,
         string? final, string actor, string? tone = null);
 
-    /// <summary>
-    /// Adds a transition to a workflow draft (<paramref name="self"/> empty) or edits the transition <paramref name="self"/>: the statuses it leaves (comma
-    /// separated slugs), the status it reaches, the roles that may run it and its condition (an expression over <c>record</c> and <c>user</c>). Its effects are
-    /// kept.
-    /// the condition may be given as <paramref name="conditionRows"/> instead (<see cref="PEMS.Application.Expressions.ConditionRows"/>), all of which hold or,
-    /// with
-    /// <paramref name="conditionMatch"/> <c>any</c>, one of them.
-    /// </summary>
+    /// <summary>Adds a transition to a workflow draft (<paramref name="self"/> empty) or edits the transition <paramref name="self"/>.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SaveWorkflowTransition", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SaveWorkflowTransitionAsync(string reference, string? self, string? slug, string titleEn, string titleFa,
         string fromStatuses, string toStatus, string? roles,
         string? condition, string actor, string? conditionMatch = null, string? conditionRows = null);
 
-    /// <summary>
-    /// Adds an effect to the transition <paramref name="item"/> of a workflow draft: <c>set-field</c> (field, value), <c>create-record</c> (model) or
-    /// <c>notify</c> (roles, text in fa and en).
-    /// </summary>
+    /// <summary>Adds an effect to the transition <paramref name="item"/> of a workflow draft: <c>set-field</c> (field, value), <c>create-record</c> (model) or
+    /// <c>notify</c> (roles, text in fa and en).</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "AddWorkflowEffect", "Definitions.Edit")]
     Task<(bool Success, string? Error)> AddWorkflowEffectAsync(string reference, string item, string kind, string? field, string? value, string? model,
         string? roles,
@@ -108,8 +81,7 @@ public interface IKindDesigner
     [PEMS.Application.Common.PemsOperation("Designer", "CreateModule", "Definitions.Create")]
     Task<(bool Success, string? Error)> CreateModuleAsync(string? slug, string titleEn, string titleFa, string? order, string? license, string actor);
 
-    /// <summary>Saves the name of a module and, in its draft, the enabled flag, the menu order and the licence key. The slug of a module does not
-    /// change.</summary>
+    /// <summary>Saves the name of a module and, in its draft, the enabled flag, the menu order and the licence key.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SaveModule", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SaveModuleAsync(string module, string titleEn, string titleFa, string? enabled, string? order, string? license,
         string actor);
@@ -144,23 +116,16 @@ public sealed record RightRow(string Module, string Permission, string Part, str
 /// separated).</summary>
 public sealed record ModuleValues(string Module, string TitleEn, string TitleFa, string Enabled, string Order, string License, string Taken, string Models);
 
-/// <summary>
-/// one item of a slug list as a designer row (the names in camel case are the grid columns). <c>Published</c>: the item is in the published version, so its
-/// slug is frozen and it is retired rather than removed.
-/// </summary>
+/// <summary>One item of a slug list as a designer row (the names in camel case are the grid columns).</summary>
 public sealed record SlugItemRow(string RowId, int Index, string Slug, string En, string Fa, string Type, string Size, bool Required, string Default,
     string Target, string Formula,
     string Read, string Write, int Choices, bool Retired, bool Published, string Summary, string From = "", string To = "", string Roles = "",
         string Condition = "", int Effects = 0,
     bool Initial = false, bool Final = false);
 
-/// <summary>
-/// the values of one slug item for a designer form (the form's field names are these names in camel case). <c>Published</c> is <c>true</c> when the item is in
-/// the published version, so the edit form freezes its slug (<c>slugFrozenWhen</c>); an item that is not published keeps following its English name.
-/// <c>Condition</c> is a step's condition as it is written; <c>ConditionRows</c> the same as rows, or else <c>ConditionText</c>; <c>Effects</c> says what the
-/// step does, a sentence a line. <c>FixedType</c> is the type of a field whose name and type come with the product, <c>FixedReason</c> says why.
-/// <c>ChoicesOf</c> is the field (<c>module.model.field</c>) this one takes its choices from, with its parts for the address of its designer.
-/// </summary>
+/// <summary>The values of one slug item for a designer form (the form's field names are these names in camel case). <c>Published</c> is <c>true</c> when the
+/// item is in the published version, so the edit form freezes its slug (<c>slugFrozenWhen</c>); an item that is not published keeps following its English
+/// name.</summary>
 public sealed record SlugItemValues(string Ref, string Module, string Model, string Item, string Self, string Slug, string TitleEn, string TitleFa,
     string Taken,
     string Type, string MaxLength, string Precision, string Scale, string Required, string DefaultValue, string Target, string Formula, string ReadRoles,

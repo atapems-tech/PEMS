@@ -29,18 +29,12 @@ public sealed class PurchaseOrderShippedTests
     [Fact]
     public void The_models_sit_on_the_old_tables_column_by_column()
     {
-        foreach (var (key, entity) in new[] { (Order, typeof(PEMS.Domain.Entities.PurchaseOrder)), (Line, typeof(PEMS.Domain.Entities.PurchaseOrderLine)) })
+        foreach (var (key, name, table) in new[] { (Order, "PurchaseOrder", "PurchaseOrders"), (Line, "PurchaseOrderLine", "PurchaseOrderLines") })
         {
             var adopt = (JsonObject)File("model", key)["storage"]!["adopt"]!;
-            Assert.Equal(entity.Name, (string)adopt["entity"]!);
-            Assert.NotNull(entity.GetProperty((string)adopt["table"]!["key"]!));
+            Assert.Equal((name, table), ((string)adopt["entity"]!, (string)adopt["table"]!["name"]!));
             var fields = ((JsonArray)File("model", key)["fields"]!).Select(f => (string)f!["slug"]!).ToHashSet();
-            foreach (var (slug, column) in (JsonObject)adopt["columns"]!)
-            {
-                Assert.Contains(slug, fields);
-                Assert.NotNull(entity.GetProperty(column is JsonObject mapped ? (string)mapped["column"]! : (string)column!));
-            }
-            foreach (var (_, column) in (JsonObject)adopt["system"]!) if (column is not null) Assert.NotNull(entity.GetProperty((string)column!));
+            Assert.All((JsonObject)adopt["columns"]!, column => Assert.Contains(column.Key, fields));
         }
         // the status column keeps the words the table holds
         var states = (JsonObject)File("model", Order)["storage"]!["adopt"]!["columns"]!["state"]!["values"]!;

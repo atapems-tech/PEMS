@@ -1,11 +1,14 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
-PEMS.Persistence/Definitions/AdminDefinitionTables.cs | clean | 0735d1e0af |  | 
-PEMS.Persistence/Definitions/ChangeSetTables.cs | clean | 6cb70e47a9 |  | 
-PEMS.Persistence/Definitions/EfDefinitionGrantStore.cs | clean | 8594788410 |  | 
-PEMS.Persistence/Definitions/FileDefinitionStore.cs | clean | eaa54f8eb1 |  | 
+PEMS.Persistence/Definitions/AdminDefinitionSync.cs | clean | bb5c22180e |  | 
+PEMS.Persistence/Definitions/AdminDefinitionTables.cs | clean | acc242c29f |  | 
+PEMS.Persistence/Definitions/ChangeSetTables.cs | clean | ffe9722e6a |  | 
+PEMS.Persistence/Definitions/EfDefinitionGrantStore.cs | clean | 48947163ab |  | 
+PEMS.Persistence/Definitions/FileDefinitionStore.cs | clean | 582731d254 |  | 
 PEMS.Persistence/Definitions/FixedModels.cs | ok | 132b88ab11 |  | SCRUM-1398
 PEMS.Persistence/Definitions/PermissionDefinitionAccess.cs | ok | f342d85a63 |  | SCRUM-1387
-PEMS.Persistence/Definitions/ReferenceDataApplier.cs | clean | c7a28ea9bd |  | 
-PEMS.Persistence/Definitions/ReferenceDataCatalog.cs | clean | 1f836e7258 |  | 
+PEMS.Persistence/Definitions/ReadOnlyPlaces.cs | clean | cc741248f5 |  | 
+PEMS.Persistence/Definitions/ReferenceDataApplier.cs | clean | e7a4d012fc |  | 
+PEMS.Persistence/Definitions/ReferenceDataCatalog.cs | clean | d4d8e8b064 |  | 
+PEMS.Persistence/Definitions/ReferenceListBinding.cs | clean | 2bb8bbf9d2 |  | 
 PEMS.Persistence/Definitions/RoleRights.cs | ok | 3d02840b46 |  | SCRUM-1387
-PEMS.Persistence/Definitions/ShippedDefinitionFiles.cs | clean | 06a5f6e6eb |  | 
+PEMS.Persistence/Definitions/ShippedDefinitionFiles.cs | clean | e8851e477c |  | 

@@ -18,13 +18,10 @@ public sealed record ShippedFileDefinition(string Kind, string Key, string AppKe
     public string PayloadJson => Payload.ToJsonString();
 }
 
-/// <summary>
-/// SCRUM-1313: reads the shipped package folder (<c>{kind}/{appKey}/{key}.json</c>) by old kind and key, whether the definition is still its own file or is
-/// held in a sectioned container
-/// (<c>model</c>, <c>flow</c>, <c>screen</c>, <c>module</c>), through the same <see cref="DefinitionSections"/> as the loader. Nothing is checked here (the
-/// seeder's loader checks the package); a file that is not valid JSON is skipped. The readers of single shipped definitions (reference data, the admin
-/// module's bootstrap models, the tests) use it, so they keep working when the old kind folders go.
-/// </summary>
+/// <summary>Reads the shipped package folder (<c>{kind}/{appKey}/{key}.json</c>) by old kind and key, whether the definition is still its own file or is held
+/// in a sectioned container (<c>model</c>, <c>flow</c>, <c>screen</c>, <c>module</c>), through the same <see cref="DefinitionSections"/> as the loader.
+/// Nothing is checked here (the seeder's loader checks the package); a file that is not valid JSON is skipped. The readers of single shipped definitions
+/// (reference data, the admin module's bootstrap models, the tests) use it, so they keep working when the old kind folders go.</summary>
 public static class ShippedDefinitionFiles
 {
     private sealed record Index(string Stamp, IReadOnlyList<ShippedFileDefinition> Items);

@@ -8,28 +8,8 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // values.compute (a step): works out named values by expressions, so a later step reads step:{as}.{name} (a date a number of days after a posted date, a text
-// built from the row an earlier record.read loaded, a choice between two texts). It reads and writes nothing.
-//   { "as": "v", "handler": "values.compute",
-//     "values": { "interval": "step:parent.interval-days", "actor": "context:employeeId" },
-//     "parameters": {
-//       "refuse": [ { "when": "isEmpty(values.actor)", "message": { "fa": "...", "en": "..." } } ],
-//       "values": { "due": "isEmpty(values.interval) ? '' : addDays(values.date, number(values.interval))", "title": "'Check - ' + values.tag" } } }
-// The first root is values: the posted values and the step's own values (so the result of an earlier step is read through the step's values). refuse (at most
-// 30) is asked first: the first rule that holds refuses the action with its message ({name} in the message shows a value of the step). A value that cannot be
-// worked out refuses the action (never a silent empty value). Every result is returned as text (a date as ISO text, a number without grouping, an empty result
-// as an empty text). The step has no right of its own: the rights are those of the write steps of the action. The second root is user, the signed-in user as in
-// a computed column (name, roles, id, employee ...; hasRole('X') and hasPermission('M.A') read it), so a refusal or a value may depend on who runs the action
-// (the one who made the record may not approve it):
-//   "refuse": [ { "when": "lower(values.maker) == lower(user.name) and !hasRole('Supervisor')", "message": { ... } } ]
-// texts (at most 20) are texts in two languages: each is returned in the language of the user who runs the action, as step:{as}.{name} (the wording of a
-// message a later step fills and stores; a refusal text kept on a row):
-//   "texts": { "subject": { "fa": "دعوت به {Number}", "en": "Invitation to {Number}" } }
-// With texts or refuse, values may be left out. The third root is site: the organisation that runs this installation (name, address, phone, website; the
-// letterhead settings of the server), so a text may carry its name: "values": { "company": "site.name" }. A setting that is not made reads as an empty text.
-// site.ai is true when the settings of the AI service are made. Site.mail is true while the mail sender of the server is on. message, { fa, en } with {name}
-// for a value of the step or one it worked out: when this is the last step of the action, the message is shown in place of the success text of the action (how
-// many rows were written and how many were left out):
-//   "message": { "fa": "{made} ردیف ساخته شد", "en": "{made} rows were made" }
+// built from the row an earlier record.read loaded, a choice between two texts). A value that cannot be worked out refuses the action (never a silent empty
+// value).
 
 public sealed class ValuesComputeStep(IConfiguration? configuration = null, IServiceScopeFactory? scopes = null,
     IEmailSender? mail = null) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:values.compute")), IActionHandler, IStepResultKeys
@@ -87,7 +67,6 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
                 }
             }
         }
-        // a step that only refuses (a check of what the earlier steps returned) needs no values either
         if ((hasTexts || parameters?["refuse"] is JsonArray { Count: > 0 }) && parameters?["values"] is null) { }
         else if (parameters?["values"] is not JsonObject { Count: > 0 } values || values.Count > MaxValues)
             errors.Required("/values", $"values is an object of 1 to {MaxValues} names, each with an expression over values.");
@@ -134,7 +113,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
         {
             foreach (var rule in (invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>())
                 if (ExpressionCompiler.Compile(Str(rule["when"]) ?? "", Roots).EvaluateCondition(context))
-                    // the message may show a value of the step (what a step read is what the user may read): {name}, {root.name} or {= expression}, see
+                    // The message may show a value of the step (what a step read is what the user may read): {name}, {root.name} or {= expression}, see
                     // RefusalTexts
                     return ActionOutcome.Refused(RefusalTexts.Fill(rule["message"]?.Deserialize<TranslatableText>(PemsJson.Options)
                         ?? RefusalTexts.NotPermitted,

@@ -4,16 +4,8 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// one form serves both the new record and the saved one. The payload holds what both modes share and
-/// <c>"modes": { "create": {...}, "edit": {...} }</c> holds what one mode changes: any top-level property of the form (title, submitLabel, actionKey, load,
-/// sections, ...) replaced as a JSON merge patch (null removes it), and <c>"fields": { "name": {...} | null }</c>, a merge patch for that field
-/// (readOnly, hidden, required, default, label, ...) or null when the field is not part of that mode. The field order is the payload's.
-/// The mode is the explicit <c>formMode</c> value of the request, else <c>edit</c> when the request carries a record id and <c>create</c> without one.
-/// A form without <c>modes</c> is returned unchanged, byte for byte.
-/// a mode set to <c>false</c> (<c>"modes": { "create": false }</c>) is a mode the form does not offer: the pipeline answers it as not found (the new address of
-/// an edit-only form, say), and the checks and references of the form skip it. At least one mode stays offered.
-/// </summary>
+/// <summary>One form serves both the new record and the saved one. The mode is the explicit <c>formMode</c> value of the request, else <c>edit</c> when the
+/// request carries a record id and <c>create</c> without one.</summary>
 public static class FormModes
 {
     public const string Create = "create";
@@ -51,13 +43,12 @@ public static class FormModes
     /// <summary>False when the form's <c>modes</c> set <paramref name="mode"/> to <c>false</c> (the form does not offer it); true otherwise, a form without
     /// modes included.</summary>
     public static bool Offers(JsonNode? payload, string mode)
-        => !(payload is JsonObject o && o[Property] is JsonObject modes && modes[mode] is JsonValue v && v.GetValueKind() == JsonValueKind.False);
+        => !(payload is JsonObject o && o[Property] is JsonObject modes && Off(modes[mode]));
 
     /// <summary>The modes <paramref name="payload"/> offers, of create and edit (both for a form without modes).</summary>
     public static IReadOnlyList<string> Offered(JsonNode? payload) => new[] { Create, Edit }.Where(m => Offers(payload, m)).ToList();
 
-    /// <summary>The form as it is in <paramref name="mode"/>: a new node; the payload itself is not changed. Without <c>modes</c> the payload node itself is
-    /// returned.</summary>
+    /// <summary>The form as it is in <paramref name="mode"/>: a new node; the payload itself is not changed.</summary>
     public static JsonNode Apply(JsonNode payload, string mode)
     {
         if (payload is not JsonObject root || root[Property] is not JsonObject modes) return payload;
@@ -78,14 +69,13 @@ public static class FormModes
         if (patch is null || form["fields"] is not JsonArray fields) return;
         for (var i = fields.Count - 1; i >= 0; i--)
         {
-            if (fields[i] is not JsonObject field || field["name"] is not JsonValue nameValue || !nameValue.TryGetValue<string>(out var name)
+            if (fields[i] is not JsonObject field || Str(field["name"]) is not { } name
                 || !patch.TryGetPropertyValue(name, out var fieldPatch)) continue;
             if (fieldPatch is null) { fields.RemoveAt(i); continue; }
             if (fieldPatch is JsonObject p) foreach (var (k, v) in p) Merge(field, k, v);
         }
     }
 
-    /// <summary>RFC 7386: null removes, an object merges into an object, anything else replaces.</summary>
     private static void Merge(JsonObject target, string name, JsonNode? value)
     {
         if (value is null) { target.Remove(name); return; }
@@ -110,7 +100,7 @@ public static class FormModes
         {
             var at = "/modes/" + mode;
             if (!IsMode(mode)) { errors.Add((at, "A mode is create or edit.")); continue; }
-            if (value is JsonValue off && off.GetValueKind() == JsonValueKind.False) continue;   // the form does not offer this mode
+            if (Off(value)) continue;   // the form does not offer this mode
             if (value is not JsonObject patch)
                 { errors.Add((at, "A mode is an object of the properties it changes, or false when the form does not offer it.")); continue; }
             foreach (var (name, v) in patch)

@@ -8,13 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// two inputs of a flow step (section transitions).
-//   "deny": [ { "when": "...", "message": {...}, "override": ["Desk.Lead"] } ]
-//       a user with one of the named roles may take the step although the rule holds; the override is written to the authorization log in the step's
-//       transaction (who, which step, which record, the rule's message and the comment). Without "override" the rule refuses everyone.
-//   "comment": "required"
-//       the step is refused without a comment.
-// Nothing here names a module.
+// Two inputs of a flow step (section transitions).
 
 /// <summary>The deny rules of a flow step some roles may pass, with a row in the authorization log.</summary>
 public static class FlowStepOverride
@@ -27,10 +21,8 @@ public static class FlowStepOverride
     private static bool Passes(JsonObject rule, FlowUser user)
         => EntityJson.Names(rule[Property]).Any(r => user.Roles.Contains(r, StringComparer.OrdinalIgnoreCase));
 
-    /// <summary>The rules of <paramref name="deny"/> that bind the user.</summary>
     public static JsonArray Binding(JsonArray deny, FlowUser user) => Pick(deny, user, passed: false);
 
-    /// <summary>The rules of <paramref name="deny"/> a role of the user passes.</summary>
     public static JsonArray Passed(JsonArray deny, FlowUser user) => Pick(deny, user, passed: true);
 
     private static JsonArray Pick(JsonArray deny, FlowUser user, bool passed)

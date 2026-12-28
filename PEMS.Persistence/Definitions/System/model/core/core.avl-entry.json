@@ -9,28 +9,7 @@
     "en": "One approved manufacturer or supplier entry linked to an AVL version with discipline, equipment group, origin and source page/row."
   },
   "payload": {
-    "model": {
-      "module": "core",
-      "slug": "avl-entry",
-      "titleField": "company-name",
-      "legacy": {
-        "recordType": "avl-entry",
-        "columns": {
-          "listVersionId": "list-version",
-          "equipmentGroupCode": "equipment-group-code",
-          "equipmentGroupName": "equipment-group-name",
-          "companyName": "company-name",
-          "brandModel": "brand-model",
-          "approvalStatus": "approval-status",
-          "expiryDate": "expiry-date",
-          "sourcePage": "source-page",
-          "sourceRow": "source-row",
-          "identityKey": "identity-key",
-          "vendorId": "vendor-id",
-          "matchStatus": "match-status"
-        }
-      }
-    },
+    "model": { "module": "core", "slug": "avl-entry", "titleField": "company-name", "legacy": { "recordType": "avl-entry" } },
     "shared": { "batch": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }] },
     "menu": {
       "in": "proc.sub.avl",
@@ -123,11 +102,7 @@
         "width": 110,
         "buttons": [{ "key": "edit", "url": "/f/avl-entry/{id}" }],
         "buttonsWidth": 100,
-        "args": {
-          "id": "avl-entries",
-          "url": "/d/avl-entries-grid?f.listVersionId={{params.listVersionId|url}}&f.discipline={{params.discipline|url}}&f.approvalStatus={{params.approvalStatus|url}}&f.matchStatus={{params.matchStatus|url}}",
-          "viewsKey": "avl-entries"
-        },
+        "args": { "id": "avl-entries", "url": "/d/avl-entries-grid", "viewsKey": "avl-entries", "filtered": true },
         "parts": {
           "content": [
             {
@@ -167,7 +142,7 @@
               "settings": { "variant": "minimal" },
               "resetUrl": "/p/avl"
             },
-            { "id": "entries", "list": "data-grid", "settings": { "pageSize": 50, "height": 580, "variant": "minimal", "fit": "viewport", "density": "compact" } }
+            { "id": "entries", "list": "data-grid", "settings": { "pageSize": 50, "height": 580, "variant": "minimal", "fit": "viewport" } }
           ]
         },
         "rows": {
@@ -178,38 +153,24 @@
             "en": "Oil & Gas approved manufacturers and suppliers by AVL version, discipline and equipment group."
           },
           "fields": [
-            "list-version",
+            "listVersionId",
             "discipline",
-            "equipment-group-code",
-            "equipment-group-name",
-            "company-name",
+            "equipmentGroupCode",
+            "equipmentGroupName",
+            "companyName",
             "origin",
-            "brand-model",
-            "approval-status",
-            "expiry-date",
-            "source-page",
-            "source-row",
-            "vendor-id",
-            "match-status",
-            "is-active"
+            "brandModel",
+            "approvalStatus",
+            "expiryDate",
+            "sourcePage",
+            "sourceRow",
+            "vendorId",
+            "matchStatus",
+            "isActive"
           ],
           "search": ["company-name", "equipment-group-name", "equipment-group-code", "discipline", "origin", "brand-model"],
           "sort": ["discipline", "equipment-group-code", "company-name"],
-          "lookups": { "listVersionIdName": "list-version.edition" },
-          "as": {
-            "listVersionId": "list-version",
-            "equipmentGroupCode": "equipment-group-code",
-            "equipmentGroupName": "equipment-group-name",
-            "companyName": "company-name",
-            "brandModel": "brand-model",
-            "approvalStatus": "approval-status",
-            "expiryDate": "expiry-date",
-            "sourcePage": "source-page",
-            "sourceRow": "source-row",
-            "vendorId": "vendor-id",
-            "matchStatus": "match-status",
-            "isActive": "is-active"
-          }
+          "lookups": { "listVersionIdName": "list-version.edition" }
         }
       }
     },

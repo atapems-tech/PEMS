@@ -5,17 +5,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// what the actor resolution (the owners of the responsible statuses of a flow) says about its own set-up, as grid data for an administration page. Both read
-// through the one resolver the flows use, so a page never explains another rule than the one that runs. A definition that uses them names its permission: they
-// show names of people.
-//
-//   { "kind": "grid", "provider": "actor-findings", "permission": "Shop.Admin" }
-//       rows: severity, code, responsibilityKey, message (the data quality findings of every active responsibility)
-//   { "kind": "grid", "provider": "actor-resolution", "permission": "Shop.Admin", "parameters": { "key": "key", "requester": "requesterId", "context": {
-//   "Region": "regionId" } } }
-//       key, requester: the request parameters with the responsibility and the employee who asks; context: a fact of the resolver to the request parameter with
-//       its value.
-//       rows: kind (State, Selected, Eligible, Excluded), name, detail; no row until a responsibility and an employee are given.
+// What the actor resolution says about its own set-up, as grid data for an administration page. Both read through the one resolver the flows use, so a page
+// never explains another rule than the one that runs.
 
 public sealed class ActorFindingsProvider(IServiceScopeFactory scopes) : DefinitionHandler("actor-findings"), IGridDataProvider
 {

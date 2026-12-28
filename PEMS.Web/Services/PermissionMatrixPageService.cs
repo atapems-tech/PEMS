@@ -8,7 +8,6 @@ namespace PEMS.Web.Services;
 /// <summary>The permission matrix of the roles: the modules it lists are also the allow-list of what can be saved.</summary>
 public sealed class PermissionMatrixPageService(IPermissionService permissions, IDefinitionStore definitions) : IPermissionMatrixPageService
 {
-    /// <summary>The rows of the matrix: <c>settings.permissionMatrix</c> of the modules.</summary>
     private Task<IReadOnlyList<string>> ModuleNamesAsync() => ModuleSettings.NamesAsync(definitions, ModuleSettings.PermissionMatrix);
 
     private static readonly (string Column, Func<RolePermissionDto, bool> Get, Action<ModulePermissionInput> Set)[] Columns =

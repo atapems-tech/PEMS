@@ -3,16 +3,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The server step between a posted form and anything that stores or shows its values. Every form built from a
-/// <see cref="FormDefinition"/> (form builder, BPMS forms) passes its posted values through here first:
-/// <list type="bullet">
-/// <item>Only the fields the definition declares are kept (a posted extra name is dropped, not stored);</item>
-/// <item>A <see cref="FieldKind.RichText"/> value is untrusted HTML and is cleaned by <see cref="IRichTextSanitizerService"/>; an editor
-/// value with no text and no image becomes empty, so a required check sees it as missing;</item>
-/// <item>Every other value is returned exactly as posted (formatting and validation are separate steps, see DataEntryUnaffectedTests).</item>
-/// </list>
-/// </summary>
+/// <summary>The server step between a posted form and anything that stores or shows its values. Every form built from a <see cref="FormDefinition"/> (form
+/// builder, BPMS forms) passes its posted values through here first.</summary>
 public sealed class FormValueSanitizer(IRichTextSanitizerService richText)
 {
     public IReadOnlyDictionary<string, string?> Sanitize(FormDefinition form, IReadOnlyDictionary<string, string?> posted)

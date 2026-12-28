@@ -41,7 +41,7 @@
                     "en": "This permit is in a final status.",
                     "fa": "این Permit در وضعیت نهایی است."
                   },
-                  "when": "!(values.state in ['draft', 'approved'])"
+                  "when": "not (values.state in ['draft', 'approved'])"
                 }
               ],
               "values": {
@@ -224,7 +224,7 @@
                     "en": "The permit type is not valid.",
                     "fa": "نوع Permit نامعتبره."
                   },
-                  "when": "!(coalesce(values.type, '') in choices['permits.permit.permit-type'])"
+                  "when": "not (coalesce(values.type, '') in choices['permits.permit.permit-type'])"
                 }
               ],
               "values": {
@@ -268,7 +268,7 @@
                     "en": "The end of the validity cannot be before its start.",
                     "fa": "تاریخ پایان اعتبار نمی‌تواند قبل از تاریخ شروع باشد."
                   },
-                  "when": "!isEmpty(values.from) && !isEmpty(values.to) && replace(values.to, 'T', ' ') < replace(values.from, 'T', ' ')"
+                  "when": "not isEmpty(values.from) and not isEmpty(values.to) and replace(values.to, 'T', ' ') < replace(values.from, 'T', ' ')"
                 }
               ],
               "values": {
@@ -350,12 +350,12 @@
                     "en": "The decision is not valid.",
                     "fa": "تصمیم نامعتبره."
                   },
-                  "when": "!(values.decision in ['Approve', 'Reject'])"
+                  "when": "not (values.decision in ['Approve', 'Reject'])"
                 }
               ],
               "values": {
                 "case": "lower(values.decision)",
-                "comment": "values.decision == 'Reject' && isEmpty(trim(coalesce(values.comment, ''))) ? values.rejected : coalesce(values.comment, '')"
+                "comment": "if(values.decision == 'Reject' and isEmpty(trim(coalesce(values.comment, ''))), values.rejected, coalesce(values.comment, ''))"
               }
             },
             "values": {
@@ -563,7 +563,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "comment": "isEmpty(trim(coalesce(values.comment, ''))) ? values.none : values.comment"
+                "comment": "if(isEmpty(trim(coalesce(values.comment, ''))), values.none, values.comment)"
               }
             },
             "values": {
@@ -850,7 +850,7 @@
               "action": "Approve",
               "module": "Permit"
             },
-            "when": "facts.approval != null && facts.approval['mine'] == true"
+            "when": "facts.approval != null and facts.approval['mine'] == true"
           },
           {
             "key": "reject",
@@ -863,7 +863,7 @@
               "action": "Reject",
               "module": "Permit"
             },
-            "when": "facts.approval != null && facts.approval['mine'] == true"
+            "when": "facts.approval != null and facts.approval['mine'] == true"
           },
           {
             "key": "close",
@@ -928,7 +928,7 @@
               "action": "AcceptRisk",
               "module": "Simops"
             },
-            "when": "facts.potential > 0 || facts.confirmed > 0"
+            "when": "facts.potential > 0 or facts.confirmed > 0"
           },
           {
             "key": "start",
@@ -1042,12 +1042,12 @@
               "en": "Required Competency / Certification Validity",
               "fa": "صلاحیت لازم و اعتبار گواهینامه"
             },
-            "pass": "user.employee != null && (facts.requirement['certification'] != null ? facts.certifications > 0 : facts.requirement['qualification'] != null ? facts.qualifications > 0 : true)",
+            "pass": "user.employee != null and if(facts.requirement['certification'] != null, facts.certifications > 0, if(facts.requirement['qualification'] != null, facts.qualifications > 0, true))",
             "passed": {
               "en": "The required competency is valid.",
               "fa": "صلاحیت لازم معتبر است."
             },
-            "when": "record['is-active'] == true && facts.requirement != null"
+            "when": "record['is-active'] == true and facts.requirement != null"
           }
         ],
         "facts": [
@@ -1288,7 +1288,7 @@
             "texts": "permits.simops-conflict.severity"
           },
           {
-            "expression": "row.state == 'resolved' ? coalesce(row['resolution-notes'], '') : row['accepted-date'] != null ? coalesce(row['acceptance-justification'], '') : ''",
+            "expression": "if(row.state == 'resolved', coalesce(row['resolution-notes'], ''), if(row['accepted-date'] != null, coalesce(row['acceptance-justification'], ''), ''))",
             "name": "notes"
           }
         ],
@@ -1388,7 +1388,7 @@
             "texts": "permits.gas-test.state"
           },
           {
-            "expression": "(row['instrument-calibration-due']) == null ? 'Unknown' : (row['instrument-calibration-due']) < now() ? 'Overdue' : (row['instrument-calibration-due']) < (addHours(now(), settings['assets.settings']['calibration-soon-days'] * 24)) ? 'DueSoon' : 'OK'",
+            "expression": "if((row['instrument-calibration-due']) == null, 'Unknown', if((row['instrument-calibration-due']) < now(), 'Overdue', if((row['instrument-calibration-due']) < (addHours(now(), settings['assets.settings']['calibration-soon-days'] * 24)), 'DueSoon', 'OK')))",
             "name": "calibrationStatus"
           },
           {
@@ -1414,7 +1414,7 @@
             }
           },
           {
-            "expression": "row.state in ['passed', 'failed'] && row['valid-until'] != null && row['valid-until'] < now()",
+            "expression": "row.state in ['passed', 'failed'] and row['valid-until'] != null and row['valid-until'] < now()",
             "name": "isExpired"
           },
           {
@@ -1539,7 +1539,7 @@
               "en": "Permit Not Expired",
               "fa": "منقضی نشدن مجوز"
             },
-            "pass": "record['valid-to'] == null || record['valid-to'] >= now()",
+            "pass": "record['valid-to'] == null or record['valid-to'] >= now()",
             "passed": {
               "en": "Not expired.",
               "fa": "منقضی نشده."
@@ -1582,7 +1582,7 @@
               "en": "Isolation Verified",
               "fa": "تأیید ایزوله‌سازی"
             },
-            "pass": "facts.points > 0 && facts.unverified == 0",
+            "pass": "facts.points > 0 and facts.unverified == 0",
             "passed": {
               "en": "All {= facts.points} isolation points are verified.",
               "fa": "همه‌ی {= facts.points} نقطه‌ی ایزوله‌سازی Verified است."
@@ -1617,7 +1617,7 @@
               "en": "Valid Gas Test",
               "fa": "تست گاز معتبر"
             },
-            "pass": "facts.test != null && facts.test['state'] == 'passed' && (facts.test['valid-until'] == null || facts.test['valid-until'] >= now())",
+            "pass": "facts.test != null and facts.test['state'] == 'passed' and (facts.test['valid-until'] == null or facts.test['valid-until'] >= now())",
             "passed": {
               "en": "The latest gas test is valid.",
               "fa": "آخرین تست گاز معتبر است."
@@ -1759,7 +1759,7 @@
         },
         "computed": [
           {
-            "expression": "coalesce(row['is-override'] == true ? row['override-reason'] : row.reasons, '')",
+            "expression": "coalesce(if(row['is-override'] == true, row['override-reason'], row.reasons), '')",
             "name": "reasonText"
           },
           {
@@ -1948,14 +1948,14 @@
           {
             "compute": {
               "canRespond": "row.mine == true",
-              "canSubmitForApproval": "row.status == 'Submitted' && row.instance == null",
+              "canSubmitForApproval": "row.status == 'Submitted' and row.instance == null",
               "cancellationReason": "coalesce(row.cancellationReason, '')",
               "description": "coalesce(row.description, '')",
               "equipment": "coalesce(row.equipment, '')",
-              "gateEligible": "row.status in ['Issued', 'Suspended'] && row.gatePassed == true",
+              "gateEligible": "row.status in ['Issued', 'Suspended'] and row.gatePassed == true",
               "issuer": "coalesce(row.issuer, '')",
               "location": "coalesce(row.location, '')",
-              "nextStatus": "row.status == 'Draft' ? 'Submitted' : row.status == 'Approved' ? 'Issued' : ''",
+              "nextStatus": "if(row.status == 'Draft', 'Submitted', if(row.status == 'Approved', 'Issued', ''))",
               "notices": "coalesce(row.noticeText, '')",
               "requestedBy": "coalesce(row.requestedBy, '')",
               "revocationReason": "coalesce(row.revocationReason, '')",
@@ -2051,11 +2051,11 @@
             "texts": "permits.permit.priority"
           },
           {
-            "expression": "row.receiverName == null ? '' : row.receiverName + ((!(isEmpty(row.receiverType) || row.receiverType == 'Internal')) ? ' (' + row.receiverType + (isEmpty(row.receiverVendor) ? '' : ', ' + row.receiverVendor) + ')' : '')",
+            "expression": "if(row.receiverName == null, '', row.receiverName + if((not (isEmpty(row.receiverType) or row.receiverType == 'Internal')), ' (' + row.receiverType + (if(isEmpty(row.receiverVendor), '', ', ' + row.receiverVendor)) + ')', ''))",
             "name": "receiverText"
           },
           {
-            "expression": "row.state in ['issued', 'suspended'] && hasPermission('ExecutionGate.EmergencyOverride')",
+            "expression": "row.state in ['issued', 'suspended'] and hasPermission('ExecutionGate.EmergencyOverride')",
             "name": "canEmergencyOverride"
           }
         ],
@@ -2739,15 +2739,15 @@
           },
           {
             "compute": {
-              "sameEquipment": "row.ownEquipment != null && row.ownEquipment == row.equipmentId",
-              "sameLocation": "row.ownLocation != null && row.ownLocation == row.locationId"
+              "sameEquipment": "row.ownEquipment != null and row.ownEquipment == row.equipmentId",
+              "sameLocation": "row.ownLocation != null and row.ownLocation == row.locationId"
             }
           },
           {
             "compute": {
               "hasConflict": "row.conflict != null",
-              "matchBasis": "row.sameEquipment && row.sameLocation ? 'Same Equipment + Same Functional Location' : row.sameEquipment ? 'Same Equipment' : 'Same Functional Location'",
-              "timeWindow": "row.ownFrom == null || row.ownTo == null || row.validFrom == null || row.validTo == null ? 'Unknown' : row.ownFrom <= row.validTo && row.validFrom <= row.ownTo ? 'Overlap confirmed' : 'No overlap'"
+              "matchBasis": "if(row.sameEquipment and row.sameLocation, 'Same Equipment + Same Functional Location', if(row.sameEquipment, 'Same Equipment', 'Same Functional Location'))",
+              "timeWindow": "if((row.ownFrom == null or row.ownTo == null or row.validFrom == null or row.validTo == null), 'Unknown', if(row.ownFrom <= row.validTo and row.validFrom <= row.ownTo, 'Overlap confirmed', 'No overlap'))"
             }
           },
           {
@@ -2816,8 +2816,8 @@
           },
           {
             "compute": {
-              "otherPermit": "row.permitA == row.permitId ? row.numberB : row.numberA",
-              "otherPermitId": "row.permitA == row.permitId ? row.permitB : row.permitA"
+              "otherPermit": "if(row.permitA == row.permitId, row.numberB, row.numberA)",
+              "otherPermitId": "if(row.permitA == row.permitId, row.permitB, row.permitA)"
             }
           },
           {

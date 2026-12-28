@@ -7,8 +7,8 @@ using static PEMS.Persistence.Services.KindDesigner;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>SCRUM-1456: what the editor shows and nobody changes: the read-only parts of a definition, the fields every record has, and the model an access is
-/// taken from.</summary>
+/// <summary>What the editor shows and nobody changes: the read-only parts of a definition, the fields every record has, and the model an access is taken
+/// from.</summary>
 public sealed partial class DefinitionStudio
 {
     public async Task<List<ReadOnlyCard>> ReadOnlyPartsAsync(string reference, string? pointer = null, string? culture = null)
@@ -37,7 +37,6 @@ public sealed partial class DefinitionStudio
         return [new(key, Address(key).Module, Label(key, ParseOrNull(owner?.TitleJson), culture))];
     }
 
-    /// <summary>The name of a part, with the entry it belongs to when the place is one of many.</summary>
     private static string Named(string pointer, ReadOnlyPart part, bool persian)
     {
         var names = JsonPointer.Segments(pointer);
@@ -52,7 +51,6 @@ public sealed partial class DefinitionStudio
         return Str(StandardTexts.Of(name)?[persian ? "fa" : "en"]) ?? name;
     }
 
-    /// <summary>The value in a line: a text as it is, a list by its entries, an object by its properties and their simple values.</summary>
     private static string ValueOf(JsonNode? node)
     {
         IEnumerable<string> words = node switch

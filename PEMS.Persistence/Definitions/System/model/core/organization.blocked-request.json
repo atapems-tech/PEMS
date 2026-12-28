@@ -43,12 +43,12 @@
           "key": "organization-blocked-rows",
           "title": { "en": "Blocked requests", "fa": "درخواست‌های متوقف‌شده" },
           "roles": ["SystemAdmin"],
-          "fields": ["id", "request-number", "requester", "reason", "submitted-date"],
+          "fields": ["id", "requestNumber", "requester", "reason", "submittedDate"],
           "where": { "is-active": true, "status": "OrgResolution" },
           "sort": ["submitted-date"],
-          "as": { "requestId": "id", "requestNumber": "request-number", "submittedDate": "submitted-date" },
           "lookups": { "requesterName": "requester.{first-name} {last-name}" },
-          "computed": [{ "name": "module", "expression": "'PartCatalogue'" }]
+          "computed": [{ "name": "module", "expression": "'PartCatalogue'" }],
+          "as": { "requestId": "id" }
         }
       },
       "organization-blocked-rows": {

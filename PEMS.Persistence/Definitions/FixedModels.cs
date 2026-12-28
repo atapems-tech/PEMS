@@ -4,13 +4,11 @@ using PEMS.Persistence.Seed;
 
 namespace PEMS.Persistence.Definitions;
 
-/// <summary>
-/// SCRUM-1398: the shipped models with a fixed access (<c>access.fixed</c>: <c>{ read, write, owns }</c>, the roles that read and write and the further
-/// tables the model keeps). The read-only parts of such a model (<see cref="ReadOnlyParts"/>) are always read as the package gives them, whatever a stored
-/// version says (<see cref="Over"/>), and no other model may adopt a table it owns (<see cref="OwnerOf"/>). Everything else of it, its texts, new fields,
-/// lists and forms, is served as it was published. The read-only parts of the admin module's models, the tables the definitions themselves are kept in, are
-/// the package's too (<see cref="PlatformOf"/>).
-/// </summary>
+/// <summary>The shipped models with a fixed access (<c>access.fixed</c>: <c>{ read, write, owns }</c>, the roles that read and write and the further tables
+/// the model keeps). The read-only parts of such a model (<see cref="ReadOnlyParts"/>) are always read as the package gives them, whatever a stored version
+/// says (<see cref="Over"/>), and no other model may adopt a table it owns (<see cref="OwnerOf"/>). Everything else of it, its texts, new fields, lists and
+/// forms, is served as it was published. The read-only parts of the admin module's models, the tables the definitions themselves are kept in, are the
+/// package's too (<see cref="PlatformOf"/>).</summary>
 public sealed class FixedModels
 {
     public const string Property = "fixed", Kind = "model";

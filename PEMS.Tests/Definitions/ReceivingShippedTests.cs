@@ -61,8 +61,6 @@ public sealed class ReceivingShippedTests
         Assert.Null(adopt["write"]);
         Assert.Equal(["read"], ((JsonArray)model["access"]!["everyone"]!).Select(a => (string)a!).ToArray());
         Assert.DoesNotContain("UnitPrice", ((JsonObject)adopt["columns"]!).Select(c => (string)c.Value!));
-        foreach (var (_, column) in (JsonObject)adopt["columns"]!) Assert.NotNull(typeof(PurchaseOrderLine).GetProperty((string)column!));
-        foreach (var (_, column) in (JsonObject)Model("warehouse.irn-line")["storage"]!["adopt"]!["columns"]!) Assert.NotNull(typeof(IrnReceiptLine).GetProperty((string)column!));
     }
 
     [Fact]

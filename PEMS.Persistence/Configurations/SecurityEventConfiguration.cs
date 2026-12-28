@@ -12,6 +12,5 @@ public sealed class SecurityEventConfiguration() : Mapping<SecurityEvent>(builde
 
     builder.HasIndex(x => x.OccurredAtUtc);
     builder.HasIndex(x => new { x.Method, x.Result });
-    // صف ارسال به SIEM (SCRUM-212): رویدادهای هنوز ارسال‌نشده
     builder.HasIndex(x => x.ForwardedToSiemAt);
 });

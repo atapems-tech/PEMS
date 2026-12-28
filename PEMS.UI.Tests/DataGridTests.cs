@@ -174,7 +174,7 @@ public sealed class DataGridTests
         Assert.Contains("fitViewport: cfg.fit === 'viewport'", js);
         // no screen or id exceptions in the shared script and sheet (G-05..G-08)
         foreach (var exception in new[] { "root.id === 'equipments'", "equipment-discipline-counts", "#eng-doc-op-summary", "querySelector('#nav')", "#actions:not", "'جدید'" }) Assert.DoesNotContain(exception, js);
-        var css = StyleSheets.Text("pems-grid.css");
+        var css = UiScripts.Sheets("pems-grid*");
         Assert.DoesNotContain("#nav", css);
         Assert.Contains("[data-pems-variant=\"strip\"]", css);
         Assert.Contains(".pems-grid[data-pems-variant=\"minimal\"] .pems-grid__hcell { color: var(--grid-muted); font-size: .78rem; text-transform: uppercase; }", css);
@@ -284,10 +284,10 @@ public sealed class DataGridTests
         }
         foreach (var feature in new[] { "RequestVerificationToken", "allMatching", "viewsKey", "localStorage", "OVERSCAN", "pageSize" }) Assert.Contains(feature, js);
         foreach (var regression in new[] { "dg-menu-group", "logicalPage", "summary, details" }) Assert.Contains(regression, js);
-        var css = StyleSheets.Text("pems-grid.css");
+        var css = UiScripts.Sheets("pems-grid*");
         Assert.DoesNotMatch(@"(margin|padding|border)-(left|right)\s*:|(?<![\w-])(left|right)\s*:", css);
         Assert.DoesNotMatch("#[0-9a-fA-F]{3,8}\\b", css);   // theme tokens only
-        Assert.DoesNotContain(".pems-grid--single-row .pems-grid__scroller {\r\n    overflow: visible", css);
+        Assert.DoesNotContain(".pems-grid--single-row .pems-grid__scroller {\n    overflow: visible", css);
         Assert.Contains("overflow-x: auto !important", css);
     }
 
@@ -369,49 +369,6 @@ public sealed class DataGridTests
     }
 
     [Fact]
-    public void A_grid_without_row_details_keeps_its_configuration_and_a_grid_with_them_names_the_items_and_their_columns()
-    {
-        // SCRUM-947 (R4, the baseline MRS import review): a count button per row opens the original Excel headers of the row under it
-        Assert.Null(Config(Render(Sample()))["rowDetail"]);
-        var options = Sample() with
-        {
-            RowDetail = new GridRowDetail
-            {
-                Key = "metadata",
-                Columns =
-                [
-                    new GridDetailColumn { Key = "originalHeader", Header = PEMS.UI.Abstractions.TranslatableText.Of(("en", "Original Excel header"), ("fa", "سرستون اصلی اکسل")) },
-                    new GridDetailColumn { Key = "canonicalField", Header = PEMS.UI.Abstractions.TranslatableText.Of(("en", "Canonical field"), ("fa", "فیلد استاندارد")) },
-                    new GridDetailColumn { Key = "value", Header = PEMS.UI.Abstractions.TranslatableText.Of(("en", "Value"), ("fa", "مقدار")) }
-                ]
-            }
-        };
-        var d = Config(Render(options))["rowDetail"]!;
-        Assert.Equal(("metadata", "metadata", "{0}"), ((string?)d["key"], (string?)d["column"], (string?)d["toggle"]));   // the button sits in the column of the same name
-        Assert.Equal(new[] { "originalHeader", "canonicalField", "value" }, ((JsonArray)d["columns"]!).Select(c => (string?)c!["key"]));
-        Assert.Equal("سرستون اصلی اکسل", (string?)Config(RenderIn(options, "fa"))["rowDetail"]!["columns"]![0]!["header"]);
-        Assert.Equal("status", (string?)Config(Render(options with { RowDetail = options.RowDetail! with { Column = "status" } }))["rowDetail"]!["column"]);
-        Assert.Null(Config(Render(options with { RowDetail = options.RowDetail! with { Columns = [] } }))["rowDetail"]);   // nothing to show: no button
-        Assert.True(new ComponentManifestCatalog(new PEMS.UI.Rendering.PemsComponentRegistry()).Validate("data-grid", System.Text.Json.JsonSerializer.Serialize(options, PEMS.UI.Abstractions.PemsJson.Options)).IsValid);
-    }
-
-    [Fact]
-    public void The_script_opens_a_row_detail_under_its_row_from_templates_and_keeps_the_scroll_window_right()
-    {
-        var js = UiScripts.Read("pems-grid");
-        Assert.Contains("if (item && g.detail && c.key === g.detail.column) cell = Grid.detailCell(g, c, item, at);", js);
-        Assert.Contains("(count * height + Grid.heightBefore(g, Infinity)) + 'px'", js);    // opened tables lengthen the list
-        Assert.Contains("'translateY(' + (part.first * height + Grid.heightBefore(g, part.first)) + 'px)'", js);
-        Assert.Contains("opened: {}", js);                                                       // a new search or sort closes them
-        var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
-        foreach (var name in new[] { "dg-detail-toggle", "dg-detail", "dg-detail-hcell", "dg-detail-row", "dg-detail-cell" })
-        {
-            Assert.Contains("'" + name + "'", js);
-            Assert.Contains($"data-pems-template=\"{name}\"", templates);
-        }
-    }
-
-    [Fact]
     public void Wave1_fixes_emit_size_embedded_variant_ltr_rtl_pager_valid_tokens_focus_and_abort_guards()
     {
         var html = Render(Sample() with { Variant = "embedded", Size = "sm" });
@@ -423,7 +380,7 @@ public sealed class DataGridTests
         Assert.Contains("data-act=\"lastPage\" data-slot=\"lastBtn\"><i class=\"bi bi-chevron-double-right\"", templates);
         Assert.Contains("class=\"pems-grid__rows\" role=\"rowgroup\"", templates);
 
-        var css = StyleSheets.Text("pems-grid.css");
+        var css = UiScripts.Sheets("pems-grid*");
         Assert.DoesNotContain("var(--pems-border)", css);
         Assert.DoesNotContain("var(--pems-hover", css);
         Assert.Contains("[dir=\"rtl\"] .pems-grid__pg-btn > i", css);

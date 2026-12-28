@@ -10,11 +10,7 @@
       "module": "productivity",
       "slug": "working-group",
       "titleField": "name",
-      "legacy": {
-        "recordType": "productivity-working-group",
-        "columns": { "nameFa": "name-fa", "memberUnits": "member-units" },
-        "views": [{ "key": "productivity-working-groups" }]
-      }
+      "legacy": { "recordType": "productivity-working-group", "views": [{ "key": "productivity-working-groups" }] }
     },
     "menu": { "in": "productivity", "order": 4, "key": "productivity-groups", "title": { "en": "Working groups", "fa": "کارگروه‌ها" } },
     "fields": [
@@ -25,7 +21,7 @@
       { "slug": "secretary", "type": "user", "title": { "en": "Secretary", "fa": "دبیر" } },
       { "slug": "member-units", "title": { "en": "Member units", "fa": "واحدهای عضو" }, "maxLength": 500 }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
+    "rules": { "unique": [{ "use": "productivity.unique-code" }] },
     "list": {
       "productivity.working-group.list": {
         "title": { "fa": "کارگروه‌های تعالی", "en": "Excellence working groups" },

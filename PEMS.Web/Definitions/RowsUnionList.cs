@@ -6,16 +6,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// the whole list of a rows-union: "sort": ["severity", "-date"] instead of "limit".
-//
-//   { "kind": "grid", "provider": "rows-union", "parameters": { "sources": ["checks-a", "checks-b"], "sort": ["severity", "subject"] } }
-//
-// "where": "row.employeeId != null" keeps the rows an expression holds for (a condition on a count or another worked-out column, which a source cannot filter
-// by itself).
-//
-// Every row of every source is read (page by page, at most MaxRows of each), the rows are ordered by the columns of "sort", and the grid's own sort, column
-// filters, quick search and paging work on the whole list, as on any other grid source. Without "sort" the union stays what it was: a short pick list in the
-// order of its sources.
+// The whole list of a rows-union: "sort": ["severity", "-date"] instead of "limit".
 public static class RowsUnionList
 {
     public const string SortProperty = "sort", WhereProperty = "where";
@@ -57,7 +48,6 @@ public static class RowsUnionList
         catch (ExpressionException) { return false; }
     }
 
-    /// <summary>The columns of <c>sort</c> as the sort of a grid request.</summary>
     public static IReadOnlyList<GridSort> SortOf(IReadOnlyList<string> names) => names.Select(n => new GridSort(n.TrimStart('-'), n.StartsWith('-'))).ToList();
 
     /// <summary>The rows the request asks of the whole list: narrowed by its filters and its search, in its order (else <paramref name="sort"/>), cut to its

@@ -84,9 +84,9 @@
         "args": { "id": "settings", "idField": "partNoGenerationMethod" },
         "rows": {
           "permission": "PartCatalogue.Admin",
-          "fields": ["part-no-generation-method", "part-no-format", "updated-at", "updated-by"],
-          "as": { "partNoGenerationMethod": "part-no-generation-method", "partNoFormat": "part-no-format", "modifiedDate": "updated-at", "modifiedBy": "updated-by" },
-          "computed": [{ "name": "isPersisted", "expression": "1 == 1" }]
+          "fields": ["partNoGenerationMethod", "partNoFormat", "updated-at", "updated-by"],
+          "computed": [{ "name": "isPersisted", "expression": "1 == 1" }],
+          "as": { "modifiedDate": "updated-at", "modifiedBy": "updated-by" }
         }
       }
     },
@@ -101,7 +101,7 @@
           "redirect": "/p/pc-admin",
           "handler": "record.save",
           "gate": "admin",
-          "map": { "partNoGenerationMethod": "part-no-generation-method", "partNoFormat": "part-no-format" }
+          "map": ["partNoGenerationMethod", "partNoFormat"]
         },
         "columns": 1,
         "fields": [

@@ -1,4 +1,5 @@
-"""A key that stands twice in one object of a shipped definition or of the catalog: a reader keeps one of them or fails, and a merge of two branches can write it."""
+"""A key that stands twice in one object of a shipped definition or of the catalog: a reader keeps one of them or fails,
+and a merge of two branches can write it."""
 import json
 import pathlib
 import unittest

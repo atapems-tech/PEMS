@@ -3,12 +3,8 @@ using PEMS.Persistence.Initialization;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the rows that follow what people write, not what a version ships, so the install (<see cref="DefinitionInstall"/>), which runs once per version, does not
-/// make them: the rows of a model that keeps one for every row of a platform table (<see cref="RecordFollows"/>), the rule tables with <c>start</c>
-/// (<see cref="RuleTableRun"/>) and the binding of a workflow that got its first published version. Once after every start, in the background: the application
-/// answers while it runs. One instance at a time, under the start lock.
-/// </summary>
+/// <summary>The rows that follow what people write, not what a version ships, so the install (<see cref="DefinitionInstall"/>), which runs once per version,
+/// does not make them.</summary>
 public sealed class RowCatchUp(IServiceScopeFactory scopes, ILogger<RowCatchUp> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

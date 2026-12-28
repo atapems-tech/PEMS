@@ -6,23 +6,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// two optional inputs of the record write actions. An action without them runs as before.
-//   "resolve": { "equipmentId": { "from": "equipmentTag", "field": "equipment", "by": "TagNumber", "prefer": { "ProjectId": "project" }, "message": { "fa",
-//   "en" } } }
-//       record.create / record.update: the user types a text (from) that names a row of the entity a lookup field points to (field) by one of its properties
-//       (by, compared without case); the row's id is posted under the entry's name (which map writes to the lookup field). Several rows: first the one whose
-//       prefer property equals the record's own field (the stored row of an update, else the posted value), then the lowest id. An empty text posts an empty
-//       value (the lookup is cleared). No row: refused with the message.
-//   an entry may also hold "create": { "values": { "Name": "{text}", "RiskLevel": "Unknown", "IsActive": true, "CreatedDate": "{now}" }, "permission":
-//   "Vendors.Create" }: when no row
-//       fits, the row is made (the find-or-create of the staged import, StagedImportEntities.EnsureAsync: only Writable properties of the catalog, {text} is
-//       the typed text, {now} the time, any other
-//       {name} a posted value) and its id is posted. The permission, when given, is one the user must hold, else the step is refused; without it the right of
-//       the action stands for the new row (the rule of the staged import). The new row stays when a later step refuses, unless the action's steps run in one
-//       transaction (then they roll back together).
-//   "note": { "action": "Deactivate", "text": "Reason: {reason}", "max": 1000 }
-//       record.delete with deactivate, record.toggle: one more audit row of the record with that action name and the text, whose {name} slots are the posted
-//       values (trimmed, cut to max).
+// Two optional inputs of the record write actions. Several rows: first the one whose prefer property equals the record's own field (the stored row of an
+// update, else the posted value), then the lowest id.
 
 /// <summary>The <c>resolve</c> input: a typed text to the id of the entity row it names.</summary>
 public static class RecordResolve
@@ -69,8 +54,7 @@ public static class RecordResolve
     }
 
     /// <summary>The select of the row a typed text names: the entity's rows whose <paramref name="by"/> equals the text without case, the preferred one first,
-    /// then the lowest key. Null when a property is unknown (nothing is found: fail closed). Parameter 0 is the text; parameter 1, with
-    /// <paramref name="prefer"/>, the preferred value.</summary>
+    /// then the lowest key. Null when a property is unknown (nothing is found: fail closed).</summary>
     public static string? Sql((string Table, string Key, IReadOnlyDictionary<string, string> Columns)? entity, string by, string? prefer)
     {
         if (entity is not { } e || !e.Columns.TryGetValue(by, out var column)) return null;
@@ -142,7 +126,7 @@ public static class RecordAuditNote
         if (parameters?[Parameter] is not { } node) return;
         if (CatalogInputs.Of("note").Fit(node) is not { } o || Str(o["action"]) is not { Length: > 0 and <= 50 }
             || Str(o["text"]) is not { Length: > 0 and <= 500 }
-            || o["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var n) && n is >= 1 and <= MaxText))
+            || o["max"] is { } max && WholeNumber(max) is not (>= 1 and <= MaxText))
             errors.WrongType("/" + Parameter,
                 $"note is {{ action, text, max }}: the action name and the text of one more audit row; {{name}} in the text is a posted value, cut to max (1 "
                 + $"to {MaxText}).");

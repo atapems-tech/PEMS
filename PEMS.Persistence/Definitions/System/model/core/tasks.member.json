@@ -15,7 +15,7 @@
         "entity": "WorkSpaceMember",
         "table": { "name": "WorkSpaceMembers", "key": "WorkSpaceMemberId" },
         "same": ["work-space", "employee", "role"],
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": { "use": "tasks.system-columns" },
         "write": true
       }
     },
@@ -23,9 +23,7 @@
       { "slug": "work-space", "type": "lookup", "title": { "fa": "فضا", "en": "Space" }, "target": "tasks.work-space", "required": true },
       {
         "type": "lookup",
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
+        "use": "tasks.person",
         "slug": "employee",
         "required": true,
         "mustExist": { "where": { "is-active": true }, "message": { "fa": "کارمند یافت نشد یا غیرفعال است.", "en": "Employee not found or inactive." } }
@@ -41,7 +39,6 @@
       }
     ],
     "rules": { "validation": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "en": "Invalid role.", "fa": "نقش نامعتبر است." } }] },
-    "access": { "use": "tasks.access-of-the-people-of-a-space" },
     "list": {
       "task-admin-members": {
         "title": { "en": "Members of a space", "fa": "اعضای فضا" },
@@ -88,7 +85,7 @@
               "handler": "record.save",
               "id": "literal:",
               "writes": ["work-space", "employee", "role"],
-              "parameters": { "key": ["work-space", "employee"], "onExisting": "update", "map": { "isActive": "is-active" } },
+              "parameters": { "key": ["work-space", "employee"], "onExisting": "update", "map": ["isActive"] },
               "values": { "isActive": "literal:true" }
             }
           ]

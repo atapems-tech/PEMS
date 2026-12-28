@@ -46,7 +46,7 @@
           "client-review-letter"
         ],
         "columns": { "created-by-employee": "CreatedById" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "documents.system-columns" },
         "write": true
       }
     },
@@ -59,16 +59,9 @@
       { "slug": "issued-date", "type": "datetime", "title": { "en": "Issued", "fa": "تاریخ صدور" } },
       { "slug": "comment", "title": { "en": "Comment", "fa": "توضیح" } },
       { "slug": "previous-revision-no", "title": { "en": "Previous revision", "fa": "رویژن قبلی" } },
-      { "slug": "prepared-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
-      {
-        "slug": "checked-by",
-        "type": "lookup",
-        "title": { "en": "Checked by", "fa": "بررسی‌کننده" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
-      { "slug": "approved-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
+      { "slug": "prepared-by", "type": "lookup", "use": "tasks.person" },
+      { "slug": "checked-by", "type": "lookup", "title": { "en": "Checked by", "fa": "بررسی‌کننده" }, "use": "tasks.person" },
+      { "slug": "approved-by", "type": "lookup", "use": "tasks.person" },
       {
         "slug": "reason",
         "choices": [
@@ -82,15 +75,8 @@
       },
       { "slug": "change-description", "title": { "en": "What changed", "fa": "شرح تغییر" } },
       { "slug": "vendor-comment", "title": { "en": "Vendor comment", "fa": "نظر فروشنده" } },
-      { "slug": "reviewer", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
-      {
-        "slug": "created-by-employee",
-        "type": "lookup",
-        "title": { "en": "Created by", "fa": "ایجادکننده" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "reviewer", "type": "lookup", "use": "tasks.person" },
+      { "slug": "created-by-employee", "type": "lookup", "title": { "en": "Created by", "fa": "ایجادکننده" }, "use": "tasks.person" },
       { "slug": "effective-date", "type": "datetime", "title": { "en": "Effective", "fa": "تاریخ اجرا" } },
       { "slug": "superseded-revision", "type": "lookup", "title": { "en": "Supersedes", "fa": "جایگزین" }, "target": "documents.revision" },
       { "slug": "client-review-status", "title": { "en": "Client review", "fa": "بازبینی کارفرما" }, "choices": "documents.item.client-status" },
@@ -113,7 +99,7 @@
     "list": {
       "document-revisions": {
         "title": { "en": "Document Revision", "fa": "Revision مدارک" },
-        "description": { "en": "The revision history of the engineering documents (page definition)", "fa": "تاریخچه‌ی Revision مدارک مهندسی (تعریف صفحه)" },
+        "description": { "en": "The revision history of the engineering documents", "fa": "تاریخچه‌ی Revision مدارک مهندسی" },
         "layout": "detail-page",
         "columns": [
           "documentNo",
@@ -129,7 +115,7 @@
         "width": 150,
         "buttons": [{ "key": "open", "label": { "en": "Open the document", "fa": "باز کردن مدرک" }, "url": "/p/eng-doc-details?id={id}", "method": null }],
         "buttonsWidth": 150,
-        "args": { "url": "/d/document-revisions?f.documentId={{params.documentId|url}}", "idField": "documentId" },
+        "args": { "url": "/d/document-revisions", "idField": "documentId", "filtered": true },
         "parts": {
           "content": [
             {
@@ -138,7 +124,7 @@
               "inputId": "document-revisions-filters",
               "resetUrl": "/p/document-revisions"
             },
-            { "id": "revisions", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 25, "height": 520 } }
+            { "id": "revisions", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {
@@ -148,12 +134,12 @@
           "parameters": {
             "fields": [
               "id",
-              "document",
-              "revision-no",
-              "previous-revision-no",
+              "documentId",
+              "revisionNo",
+              "previousRevisionNo",
               "status",
-              "issue-purpose",
-              "revision-date",
+              "issuePurpose",
+              "revisionDate",
               { "name": "prepared-by", "hidden": true },
               { "name": "checked-by", "hidden": true },
               { "name": "approved-by", "hidden": true }
@@ -166,13 +152,6 @@
               "preparedBy": "prepared-by.{first-name} {last-name}",
               "checkedBy": "checked-by.{first-name} {last-name}",
               "approvedBy": "approved-by.{first-name} {last-name}"
-            },
-            "as": {
-              "documentId": "document",
-              "revisionNo": "revision-no",
-              "previousRevisionNo": "previous-revision-no",
-              "issuePurpose": "issue-purpose",
-              "revisionDate": "revision-date"
             },
             "computed": [
               { "name": "statusText", "expression": "row.status", "texts": "documents.item.state" },
@@ -211,7 +190,7 @@
               "issued-date",
               "effective-date",
               "change-description",
-              "vendor-comment",
+              "vendorComment",
               { "name": "status", "hidden": true },
               { "name": "created-by-employee", "hidden": true },
               { "name": "reviewer", "hidden": true },
@@ -233,18 +212,11 @@
               { "name": "statusText", "expression": "coalesce(row['status'], 'Draft')", "texts": "documents.item.state" },
               {
                 "name": "clientReview",
-                "expression": "isEmpty(row['client-review-status']) ? null : trim(row['client-review-status'] + ' ' + coalesce(row['client-review-comment'], ''))"
+                "expression": "if(isEmpty(row['client-review-status']), null, trim(row['client-review-status'] + ' ' + coalesce(row['client-review-comment'], '')))"
               },
               { "name": "reasonText", "expression": "row.reason", "texts": "documents.revision.reason" }
             ],
-            "as": {
-              "revision": "revision-no",
-              "created": "created-at",
-              "issued": "issued-date",
-              "effective": "effective-date",
-              "change": "change-description",
-              "vendorComment": "vendor-comment"
-            }
+            "as": { "revision": "revision-no", "created": "created-at", "issued": "issued-date", "effective": "effective-date", "change": "change-description" }
           }
         }
       }
@@ -283,7 +255,7 @@
               "match": { "document": "document" },
               "desc": true,
               "optional": true,
-              "orderExpr": "contains(coalesce(row['revision-no'], ''), '.') ? -1 : coalesce(number(row['revision-no']), -1)",
+              "orderExpr": "if(contains(coalesce(row['revision-no'], ''), '.'), -1, coalesce(number(row['revision-no']), -1))",
               "values": { "document": "field:id" }
             },
             { "as": "words", "handler": "values.compute", "texts": { "created": { "en": "New revision created", "fa": "ویرایش جدید ساخته شد" } } },
@@ -291,8 +263,8 @@
               "as": "n",
               "handler": "values.compute",
               "compute": {
-                "next": "padLeft(text((matches(coalesce(values.high, ''), '[0-9]+') ? number(values.high) : -1) + 1), 2, '0')",
-                "comment": "isEmpty(trim(values.vendorComment)) ? values.created : values.vendorComment"
+                "next": "padLeft(text(if(matches(coalesce(values.high, ''), '[0-9]+'), number(values.high), -1) + 1), 2, '0')",
+                "comment": "if(isEmpty(trim(values.vendorComment)), values.created, values.vendorComment)"
               },
               "refuse": [
                 {
@@ -324,14 +296,14 @@
                     }
                   }
                 ],
-                "map": { "document": "document", "revisionNo": "revision-no", "comment": "comment", "last": "superseded-revision", "by": "created-by-employee" }
+                "map": ["document", "revisionNo", "comment", { "last": "superseded-revision", "by": "created-by-employee" }]
               },
               "values": { "id": "literal:", "document": "field:id", "revisionNo": "step:n.next", "comment": "step:n.comment", "last": "step:last.id", "by": "context:employeeId" }
             },
             {
               "handler": "record.update",
-              "when": "!isEmpty(steps.last.id)",
-              "parameters": { "map": { "status": "status" } },
+              "when": "not isEmpty(steps.last.id)",
+              "parameters": { "map": ["status"] },
               "values": { "id": "step:last.id", "status": "literal:Superseded" }
             },
             {
@@ -339,19 +311,13 @@
               "parameters": {
                 "recordType": "documents.item",
                 "gate": "create",
-                "map": {
-                  "revisionNo": "revision-no",
-                  "status": "status",
-                  "clientStatus": "client-status",
-                  "clientComment": "client-comment",
-                  "clientDate": "client-response-date"
-                }
+                "map": ["revisionNo", "status", "clientStatus", "clientComment", { "clientDate": "client-response-date" }]
               },
               "values": { "revisionNo": "step:n.next", "status": "literal:Draft", "clientStatus": "literal:", "clientComment": "literal:", "clientDate": "literal:" }
             },
             {
               "handler": "record.update-where",
-              "when": "!isEmpty(values.commentId)",
+              "when": "not isEmpty(values.commentId)",
               "recordType": "vdr.comment",
               "where": { "id": "param:commentId", "vdr-item": "param:document" },
               "set": { "triggered-revision": "values.revision" },

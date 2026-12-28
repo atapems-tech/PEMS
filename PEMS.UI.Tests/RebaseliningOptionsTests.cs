@@ -115,12 +115,11 @@ public sealed class RebaseliningOptionsTests
     [Fact]
     public void The_stepper_marks_style_is_scoped_to_its_type()
     {
-        var css = StyleSheets.Text("pems-ui.css");
-        Assert.DoesNotContain("\n.pems-stepper__list { flex-wrap: nowrap", css.Replace("\r\n", "\n"));
+        var css = UiScripts.Sheets();
+        Assert.DoesNotContain("\n.pems-stepper__list { flex-wrap: nowrap", css);
         Assert.Contains(".pems-stepper[data-pems-variant=\"icons\"] .pems-stepper__list", css);
-        var grid = StyleSheets.Text("pems-grid.css");
-        Assert.DoesNotContain("\n.pems-grid--action-bar { position: relative; z-index: 20; }", grid.Replace("\r\n", "\n"));
-        Assert.Contains(".pems-grid--action-bar[data-pems-variant=\"toolbar\"]", grid);
+        Assert.DoesNotContain("\n.pems-grid--action-bar { position: relative; z-index: 20; }", css);
+        Assert.Contains(".pems-grid--action-bar[data-pems-variant=\"toolbar\"]", css);
     }
 
     [Fact]
@@ -130,7 +129,7 @@ public sealed class RebaseliningOptionsTests
         Assert.DoesNotContain("data-pems-orientation", await Render("stepper", Stages(null)));
         var vertical = await Render("stepper", Stages("icons") with { Orientation = "vertical" });
         Assert.Contains("data-pems-variant=\"icons\" data-pems-orientation=\"vertical\"", vertical);
-        var css = StyleSheets.Text("pems-ui.css").Replace("\r\n", "\n");
+        var css = UiScripts.Sheets();
         Assert.Contains(".pems-stepper[data-pems-orientation=\"vertical\"] .pems-stepper__list", css);
         Assert.DoesNotContain("\naside .pems-stepper__list", css);
     }
@@ -139,10 +138,10 @@ public sealed class RebaseliningOptionsTests
     public void The_SCRUM_846_restyle_is_scoped_to_its_types_and_the_baseline_rules_are_the_default()
     {
         // SCRUM-938 S-01, S-05, F-03: no unscoped restyle rule changes a screen that did not choose a type
-        var css = StyleSheets.Text("pems-ui.css").Replace("\r\n", "\n");
+        var css = UiScripts.Sheets();
         Assert.Contains("\n.pems-tabs__tab { padding-block: .5rem;", css);   // the baseline tab
         foreach (var unscoped in new[] { "\n.pems-tabs__tab {\n", "\n.pems-tabs__list {\n", "\n.pems-content-blocks a", "\n.pems-content-blocks {\n", "\n.pems-page-filters {\n",
-                     "\n.pems-record-view {\n", "\n.pems-stepper {\n", "\n.pems-grid--single-row {", "\n.pems-grid--single-row .", "\naside .pems-grid--single-row .pems-grid__row", "\n.pems-file-preview__bar {\n" })
+                     "\n.pems-record-view {\n", "\n.pems-stepper {\n", "\naside .pems-grid--single-row .pems-grid__row", "\n.pems-file-preview__bar {\n" })
             Assert.DoesNotContain(unscoped, css);
         foreach (var typed in new[] { ".pems-tabs[data-pems-variant=\"minimal\"] .pems-tabs__tab", ".pems-content-blocks[data-pems-variant=\"strip\"]", ".pems-page-filters[data-pems-variant=\"minimal\"]",
                      ".pems-record-view[data-pems-variant=\"minimal\"]", ".pems-stepper[data-pems-variant=\"icons\"] .pems-stepper__mark", ".pems-grid--single-row[data-pems-variant=\"minimal\"]",

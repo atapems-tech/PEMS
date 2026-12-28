@@ -6,26 +6,8 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// rows-pipeline, a data source whose rows are worked out from the rows of other grid data sources, in the stages of RowsPipelineStages:
-//   { "kind": "grid", "provider": "rows-pipeline", "permission": "Module.View", "parameters": {
-//       "source": "orders-by-item", "args": { "from": "param:from?", "state": "literal:Open" }, "pass": ["q"], "maxRows": 5000,
-//       "stages": [ { "join": { "source": "item-names", "match": { "itemId": "id" }, "columns": { "itemName": "name" } } },
-//                   { "window": { "by": [], "order": ["-count"], "columns": { "running": { "calc": "runningSum", "of": "count" }, "all": { "calc": "sum", "of":
-//                   "count" } } } },
-//                   { "compute": { "share": "round(row.running * 100 / row.all, 1)" } }, { "sort": ["-count"] }, { "limit": 10 } ] } }
-// Every source is read as the signed-in user, with its own permission, gate, row access and filters; when one is refused the answer is refused (a figure over
-// half of the rows would mislead).
-// args: the filters handed to a source, by its own names: param:name is a parameter of the request (none given: no rows; "param:name?": the filter is left
-// out), literal:text a fixed text. A join or union stage may also hand on a value of its rows, row:column, a join the values of all its rows, rows:column
-// (RowsPipelineEach.cs).
-// pass: request parameters handed on as they came. maxRows: the most rows held at once (5000 when left out, at most 50000); more is refused, never cut. The
-// base source is read page by page, whatever its size (RowsPipelineBatches.cs); the rows of a join or union source are held. The other filters of the request,
-// its search, sort and page work on the finished rows (GridRows), as for the rows of an operation.
-// needs: names of request parameters of which at least one must be given; without one there are no rows and nothing is read (a search over a large table that
-// waits for a filter):
-//   "needs": ["classId", "area", "tag"]
-// permission: the record sources of the pipeline that name none are read under it (RecordAccess.Permission), so a base source serves several pages and gives
-// nothing when it is asked directly.
+// Rows-pipeline, a data source whose rows are worked out from the rows of other grid data sources, in the stages of RowsPipelineStages. A join or union stage
+// may also hand on a value of its rows, row:column, a join the values of all its rows, rows:column. pass: request parameters handed on as they came. maxRows.
 public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider, IAccessGate<GridDataRequest>,
     IReadsUnderPermission
 {
@@ -43,7 +25,6 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
     private static JsonArray Stages(IReadOnlyDictionary<string, string?> parameters)
         => JsonNode.Parse(parameters.GetValueOrDefault("stages") ?? "[]") as JsonArray ?? [];
 
-    /// <summary>The stage that reads another source: a join or a union.</summary>
     private static JsonObject? Reads(JsonNode? stage) => (stage?["join"] ?? stage?["union"]) as JsonObject;
 
     /// <summary>The sources a request reads: its own, the ones of its join and union stages, and a shared list of stages that could not be put in, so that one
@@ -89,8 +70,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
         => string.IsNullOrEmpty(needs) || EntityJson.Names(JsonNode.Parse(needs)).Any(n => !string.IsNullOrWhiteSpace(given.GetValueOrDefault(n)));
 
     /// <summary>Every row of a grid data source as the user sees it: a refused source throws <see cref="UnauthorizedAccessException"/>, more than
-    /// <paramref name="maxRows"/> rows a <see cref="GridQueryException"/>. <paramref name="own"/> false: the rows kept for the request themselves, for a caller
-    /// that does not write into them.</summary>
+    /// <paramref name="maxRows"/> rows a <see cref="GridQueryException"/>.</summary>
     internal static async Task<List<Dictionary<string, object?>>> ReadAsync(DataSourceExecutor executor, string source,
         List<KeyValuePair<string, string?>> filters, int maxRows, string culture,
         IReadOnlyCollection<string> roles, string? userName, CancellationToken ct, string? under = null, bool own = true)

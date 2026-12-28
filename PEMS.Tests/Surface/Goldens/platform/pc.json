@@ -7744,8 +7744,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Assignment id",
-            "fa": "شناسه‌ی انتساب"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7783,8 +7783,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Assignment id",
-            "fa": "شناسه‌ی انتساب"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7900,8 +7900,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Map id",
-            "fa": "شناسه‌ی نگاشت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7939,8 +7939,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Map id",
-            "fa": "شناسه‌ی نگاشت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7978,8 +7978,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Map id",
-            "fa": "شناسه‌ی نگاشت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8017,8 +8017,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Map id",
-            "fa": "شناسه‌ی نگاشت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8764,8 +8764,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Section",
-            "fa": "بخش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8853,8 +8853,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Section",
-            "fa": "بخش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8968,8 +8968,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Step id",
-            "fa": "شناسه‌ی گام"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9083,8 +9083,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Step id",
-            "fa": "شناسه‌ی گام"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,

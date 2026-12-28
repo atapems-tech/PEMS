@@ -8,12 +8,9 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Workflow;
 
-/// <summary>
-/// SCRUM-1019: an owner of a status a flow can declare: <c>{ "kind": "requester-manager", "level": 1 }</c> (the requester's manager, 1 = direct, up to 3)
-/// or <c>{ "kind": "record-field", "field": "receiver" }</c>
-/// (the user named in a user field of the record). Each shape has one stable platform key (<see cref="Key"/>), so every flow that needs it shares one
-/// responsibility row.
-/// </summary>
+/// <summary>An owner of a status a flow can declare: <c>{ "kind": "requester-manager", "level": 1 }</c> (the requester's manager, 1 = direct, up to 3) or
+/// <c>{ "kind": "record-field", "field": "receiver" }</c> (the user named in a user field of the record). Each shape has one stable platform key (<see
+/// cref="Key"/>), so every flow that needs it shares one responsibility row.</summary>
 public sealed class ShippedResponsible
 {
     public const string RequesterManager = "requester-manager";
@@ -40,10 +37,8 @@ public sealed class ShippedResponsible
     };
 }
 
-/// <summary>
-/// SCRUM-1304 (E1-B2): the platform responsibility rows of the owners a flow declares (<c>responsible</c> of its statuses): the row of an owner's key is
-/// created when it is missing; an existing row is the customer's and is kept.
-/// </summary>
+/// <summary>SCRUM-1304 (E1-B2): the platform responsibility rows of the owners a flow declares (<c>responsible</c> of its statuses): the row of an owner's
+/// key is created when it is missing; an existing row is the customer's and is kept.</summary>
 public static class ResponsibilityRows
 {
     /// <summary>At the install: the rows of every published flow (a flow published later: ModelFlowResponsiblesOnPublish).</summary>
@@ -77,11 +72,9 @@ public static class ResponsibilityRows
         return created;
     }
 
-    /// <summary>
-    /// The owners a model flow declares: each <c>responsible</c> of its statuses (an object, or a list of them, SCRUM-1304 B10) of the kind
-    /// requester-manager or record-field whose shape is valid. A <c>responsibility</c> entry names a row the customer configures, so it ships none. Empty
-    /// for a payload that does not parse.
-    /// </summary>
+    /// <summary>The owners a model flow declares: each <c>responsible</c> of its statuses (an object, or a list of them, SCRUM-1304 B10) of the kind
+    /// requester-manager or record-field whose shape is valid. A <c>responsibility</c> entry names a row the customer configures, so it ships none. Empty for
+    /// a payload that does not parse.</summary>
     public static IReadOnlyList<ShippedResponsible> OfModelFlow(string payloadJson)
     {
         JsonObject? root;

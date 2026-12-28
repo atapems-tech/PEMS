@@ -2,10 +2,6 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق بخش ۱۹ سند: فهرست مشترک انواع گواهینامه (مثلاً «NDT Level II») - نمونه‌ی هر کارمند
-/// در EmployeeCertification با شماره‌ی گواهی و تاریخ انقضای مشخص.
-/// </summary>
 public class Certification : BaseEntity
 {
     public int CertificationId { get; set; }

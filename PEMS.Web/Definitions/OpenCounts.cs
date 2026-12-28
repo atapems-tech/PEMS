@@ -4,13 +4,8 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>"openCounts": true</c> on <c>record-aggregate</c> and <c>entity-aggregate</c>: figures of a start page or a set-up page that every signed-in user may
-/// see. The read right and the row access of the model (or entity) are not asked, and in return the source can give nothing but counts of a condition the
-/// definition fixes: every measure is a <c>count</c> (or an <c>expr</c> over counts), no part of it reads the request, and the filters, search and rights
-/// inputs of the provider are refused (<see cref="Check"/>). The permission of the source itself, when it names one, still counts. A group (<c>groupBy</c>)
-/// shows its values and labels, so group only by what every user may know, such as a status.
-/// </summary>
+/// <summary><c>"openCounts": true</c> on <c>record-aggregate</c> and <c>entity-aggregate</c>: figures of a start page or a set-up page that every signed-in
+/// user may see. A group (<c>groupBy</c>) shows its values and labels, so group only by what every user may know, such as a status.</summary>
 public static class OpenCounts
 {
     public const string Key = "openCounts";
@@ -39,8 +34,8 @@ public static class OpenCounts
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?[Key] is not { } node) return;
-        if (!(node is JsonValue v && v.TryGetValue<bool>(out var on))) { errors.WrongType("/" + Key, "openCounts is true or false."); return; }
-        if (!on) return;
+        if (!IsYesNo(node)) { errors.WrongType("/" + Key, "openCounts is true or false."); return; }
+        if (Off(node)) return;
         if (!Allowed(parameters["measures"], parameters["where"]))
             errors.WrongType("/" + Key, "Open counts give counts of a fixed condition only: each measure is count (or expr over them), and no condition reads "
                 + "a parameter of the request.");

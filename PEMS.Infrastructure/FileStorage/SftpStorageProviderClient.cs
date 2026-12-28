@@ -8,12 +8,9 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Infrastructure.FileStorage;
 
-/// <summary>
-/// طبق «PEMS — Enterprise File Storage Management» بند ۹: پیاده‌سازی SFTP با SSH.NET (تنها
-/// کتابخانه‌ی بالغ/نگهداری‌شده‌ی SFTP برای NET - پیش از این هیچ کد SFTP در پروژه وجود نداشت،
-/// طبق ممیزی مستقیم این نشست). معماری برای PrivateKey/Passphrase آینده آماده است (بند ۹) -
-/// فعلاً فقط Username/Password پیاده‌سازی شده، بدون نیاز به تغییر مدل Domain برای افزودن آن بعداً.
-/// </summary>
+/// <summary>پیاده‌سازی SFTP با SSH.NET (تنها کتابخانه‌ی بالغ/نگهداری‌شده‌ی SFTP برای NET - پیش از این هیچ کد SFTP در پروژه وجود نداشت، طبق ممیزی مستقیم این
+/// نشست). معماری برای PrivateKey/Passphrase آینده آماده است (بند ۹) - فعلاً فقط Username/Password پیاده‌سازی شده، بدون نیاز به تغییر مدل Domain برای افزودن
+/// آن بعداً.</summary>
 public class SftpStorageProviderClient : IStorageProviderClient
 {
     private readonly string _host;
@@ -86,7 +83,7 @@ public class SftpStorageProviderClient : IStorageProviderClient
 
     public async Task<Stream> OpenReadAsync(string relativePath, CancellationToken cancellationToken = default)
     {
-        // طبق بند ۲۷: کل فایل در حافظه بافر نمی‌شود - به یک فایل موقت دانلود می‌شود
+        // a temporary file, never the whole file in memory; it goes when the stream is closed
         using var client = CreateClient();
         var tempPath = Path.Combine(Path.GetTempPath(), $"pems_sftp_{Guid.NewGuid()}.tmp");
 

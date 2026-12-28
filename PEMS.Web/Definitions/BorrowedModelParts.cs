@@ -5,16 +5,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// What a model takes from another model by naming it, so that it stands in one place:
-/// <list type="bullet">
-/// <item><c>"access": { "of": "shop.order" }</c>: the rows, rights, gates and conditions of that model; what the model says itself comes before it. The
-/// permissions stay its own, unless that model names them;</item>
-/// <item><c>"choices": "shop.order.priority"</c>: the choices of that field, of this or another model.</item>
-/// </list>
-/// The other model is one of the same module and says its access or choices itself. Access of a model that is not there is no access.
-/// tools/unify/borrowed_parts.py holds the same rules.
-/// </summary>
+/// <summary>What a model takes from another model by naming it, so that it stands in one place.</summary>
 public static partial class BorrowedModelParts
 {
     /// <summary>The model whose access a flat model payload takes (section property <c>access.of</c>).</summary>
@@ -22,16 +13,13 @@ public static partial class BorrowedModelParts
 
     private const string Choices = "choices", RowAccess = "rowAccess", Fields = "fields";
 
-    /// <summary>The parts of the access that are taken. The fixed access, the grants and the phases name fields of one model and stay with it.</summary>
     public static readonly IReadOnlyList<string> Access = [RowAccess, "rights", "everyone", "derivedOff", "derived", "permissions", "gates", "conditions"];
 
     [GeneratedRegex("\"(accessOf\"|choices\"\\s*:\\s*\")", RegexOptions.CultureInvariant)]
     private static partial Regex Borrows();
 
-    /// <summary>Whether the payload names another model for one of its parts.</summary>
     public static bool In(string payloadJson) => Borrows().IsMatch(payloadJson);
 
-    /// <summary>The models the payload takes a part from.</summary>
     public static IReadOnlyList<string> ModelsOf(JsonObject payload)
         => FieldsOf(payload).Select(f => ModelOf(Str(f[Choices]))).Append(Str(payload[AccessOf])).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
 
@@ -116,10 +104,8 @@ public sealed class BorrowedPartsStore(IDefinitionStore inner) : IDefinitionStor
     }
 }
 
-/// <summary>
-/// The check of a model that takes parts from another, and of a model others take parts from: each of them is checked as it will be read, so a rule that names
-/// a field the model does not have is refused before it is published.
-/// </summary>
+/// <summary>The check of a model that takes parts from another, and of a model others take parts from: each of them is checked as it will be read, so a rule
+/// that names a field the model does not have is refused before it is published.</summary>
 public sealed class BorrowedPartsCheck(IDefinitionStore store, EntityCatalog catalog) : IDefinitionKeyedCheck
 {
     public string Kind => SlugKinds.Model;

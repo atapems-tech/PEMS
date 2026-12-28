@@ -12,12 +12,10 @@ namespace PEMS.Persistence.Services;
 /// under their old key, and kept to one owner each.</summary>
 public sealed partial class DefinitionService
 {
-    // ------------------------------------------------------------------ one definition of a container (SCRUM-767)
-
     public async Task<HeldDefinition?> HolderAsync(string appKey, string kind, string key, CancellationToken ct = default)
         => (await _store.SectionsAsync(ct)).Find(kind, key, appKey);
 
-    /// <summary>SCRUM-1315: the container that holds the old row <paramref name="def"/> (never the row itself), or null.</summary>
+    /// <summary>The container that holds the old row <paramref name="def"/> (never the row itself), or null.</summary>
     private async Task<HeldDefinition?> HeldAsync(Definition def, CancellationToken ct)
         => await HolderAsync(def.AppKey, def.Kind, def.Key, ct) is { SameRow: false } held ? held : null;
 
@@ -126,8 +124,6 @@ public sealed partial class DefinitionService
         return Err("", "draft-exists", "Def_Err_DraftExists", message, messageFa);
     }
 
-    // ------------------------------------------------------------------ one owner per definition
-
     /// <summary>
     /// SCRUM-767 (one owner per definition): a definition a container's payload brings in while another container holds it, at its place there: only one of
     /// the two would be served, and which one would depend on their order (<see cref="DefinitionSectionIndex"/>). Not when the draft of
@@ -183,10 +179,8 @@ public sealed partial class DefinitionService
         return ids;
     }
 
-    // ------------------------------------------------------------------ the four kinds stored (SCRUM-1315)
-
-    /// <summary>SCRUM-1315: the sections of a stored container, or null when the payload is not one (an old kind, or a model, screen or module of today's
-    /// flat shape).</summary>
+    /// <summary>The sections of a stored container, or null when the payload is not one (an old kind, or a model, screen or module of today's flat
+    /// shape).</summary>
     private static JsonObject? ContainerOf(string kind, string payloadJson)
     {
         if (!DefinitionSections.IsContainerKind(kind)) return null;
@@ -194,7 +188,6 @@ public sealed partial class DefinitionService
         catch (JsonException) { return null; }
     }
 
-    /// <summary>SCRUM-1315: the references of a payload: a container's are those of every definition it gives.</summary>
     private IEnumerable<DefinitionRef> ReferencesOf(string kind, string payloadJson)
     {
         if (ContainerOf(kind, payloadJson) is not { } container) return _kinds[kind].References(payloadJson);
@@ -202,14 +195,10 @@ public sealed partial class DefinitionService
             .SelectMany(h => _kinds[h.Kind].References(h.PayloadJson)).ToList();
     }
 
-    /// <param name="Own">True when the payload is the head of the container, so its title is the title of the container.</param>
     private sealed record Fold(Definition Container, string Canonical, bool Own);
 
-    /// <summary>
-    /// Where a payload of the old shape goes when it is published: into the container that holds its row (<see cref="FoldAsync"/>), or into the head of the
-    /// row's own container
-    /// (<see cref="IntoContainer"/>: the new payload of the row). Both null: it is published as it is.
-    /// </summary>
+    /// <summary>Where a payload of the old shape goes when it is published: into the container that holds its row (<see cref="FoldAsync"/>), or into the head
+    /// of the row's own container (<see cref="IntoContainer"/>: the new payload of the row). Both null: it is published as it is.</summary>
     private async Task<(Fold? Fold, string? Sectioned, DefinitionFieldError? Problem)> PlaceAsync(Definition def,
         DefinitionVersion version, CancellationToken ct)
     {
@@ -219,12 +208,10 @@ public sealed partial class DefinitionService
         return (fold, sectioned, headProblem);
     }
 
-    /// <summary>
-    /// SCRUM-1315 (the old-key edit path): a publish of an old (kind, key) that a stored container holds is routed into that container: the published
-    /// payload is put back in its place
-    /// (<see cref="PutBack"/>) and the container gets a new published version in the same save, so the engines, which read the container, serve the edit.
-    /// Null when no container holds the row; a problem when the container has an open draft or the payload cannot be put back.
-    /// </summary>
+    /// <summary>SCRUM-1315 (the old-key edit path): a publish of an old (kind, key) that a stored container holds is routed into that container: the
+    /// published payload is put back in its place (<see cref="PutBack"/>) and the container gets a new published version in the same save, so the engines,
+    /// which read the container, serve the edit. Null when no container holds the row; a problem when the container has an open draft or the payload cannot
+    /// be put back.</summary>
     private async Task<(Fold? Fold, DefinitionFieldError? Problem)> FoldAsync(Definition def, DefinitionVersion version, CancellationToken ct)
     {
         if (await HeldAsync(def, ct) is not { } held || await HolderRowAsync(held, tracking: true, ct) is not { PublishedVersion: { } current } container)
@@ -237,15 +224,14 @@ public sealed partial class DefinitionService
         return problem != null ? (null, problem) : (new Fold(container, canonical!, place.Own), null);
     }
 
-    /// <summary>Publishes the container with the definition put back (<see cref="FoldAsync"/>); false when it was changed meanwhile.</summary>
     private async Task<bool> ApplyFoldAsync(Fold fold, Definition from, DefinitionVersion published, string actor, CancellationToken ct)
     {
         var container = fold.Container;
         var next = AddVersion(container, fold.Canonical, $"{from.Kind} {from.Key}: version {published.VersionNumber}", _clock.GetUtcNow().UtcDateTime, actor,
             container.PublishedVersionId);
         if (fold.Own) (next.TitleJson, next.DescriptionJson) = (published.TitleJson, published.DescriptionJson);
-        // SCRUM-1273: the product's definition in a container as the product ships it gives the container as the product ships it now; one the customer
-        // changed stays the customer's
+        // The product's definition in a container as the product ships it gives the container as the product ships it now; one the customer changed stays the
+        // customer's
         next.IsShipped = published.IsShipped && container is { Origin: DefinitionOrigin.System, IsCustomized: false };
         if (next.IsShipped && !await SaveApartAsync(next, ct)) return false;
         MarkValidated(next, actor);
@@ -254,12 +240,10 @@ public sealed partial class DefinitionService
         return true;
     }
 
-    /// <summary>
-    /// SCRUM-1316: a same-key row (a model, screen or module that is its own container) gets a payload of the old flat shape (a rollback to a version of
-    /// before the move, a flat draft): the flat document goes into the head of the row's container (its published version, else its shipped one;
-    /// <see cref="PutBack"/>), so the container's members stay served from it and never fall back to their archived old rows. (null, null) when the row is
-    /// not such a row or the payload is already sectioned; a container without such a head is refused before (<see cref="FlatOverContainer"/>).
-    /// </summary>
+    /// <summary>A same-key row (a model, screen or module that is its own container) gets a payload of the old flat shape (a rollback to a version of before
+    /// the move, a flat draft): the flat document goes into the head of the row's container (its published version, else its shipped one; <see
+    /// cref="PutBack"/>), so the container's members stay served from it and never fall back to their archived old rows. (null, null) when the row is not
+    /// such a row or the payload is already sectioned; a container without such a head is refused before (<see cref="FlatOverContainer"/>).</summary>
     private (string? Canonical, DefinitionFieldError? Problem) IntoContainer(Definition def, string payloadJson)
     {
         if (!DefinitionSections.IsContainerKind(def.Kind) || DefinitionSections.IsStoredContainer(def.Kind, payloadJson)) return (null, null);
@@ -269,12 +253,9 @@ public sealed partial class DefinitionService
         return PutBack(def.Kind, container, head, payloadJson);
     }
 
-    /// <summary>The head of a container when it is the row's own document (same kind and key).</summary>
     private static SectionedDefinition? OwnHead(Definition def, JsonObject container)
         => DefinitionSections.Head(def.Kind, def.Key, container) is { } head && head.Kind == def.Kind && head.Key == def.Key ? head : null;
 
-    /// <summary>The container with the flat <paramref name="payloadJson"/> at <paramref name="place"/> (<see cref="DefinitionSections.Replace"/>), or the
-    /// first problem of that.</summary>
     private (string? Canonical, DefinitionFieldError? Problem) PutBack(string kind, JsonObject container, SectionedDefinition place, string payloadJson)
     {
         if (JsonNode.Parse(payloadJson) is not JsonObject flat) return (null, NotAnObject());
@@ -284,11 +265,9 @@ public sealed partial class DefinitionService
         return error != null ? (null, error) : (canonical, null);
     }
 
-    /// <summary>
-    /// SCRUM-767: the refusal of a flat payload for a container that is not its own head (a module without settings, a screen headed by a page, a model
-    /// headed by a record type): it has no place there, and published as it is it would take out every definition the container holds. Against the
-    /// published version, else the shipped one; null for a row that is published flat or has neither.
-    /// </summary>
+    /// <summary>The refusal of a flat payload for a container that is not its own head (a module without settings, a screen headed by a page, a model headed
+    /// by a record type): it has no place there, and published as it is it would take out every definition the container holds. Against the published
+    /// version, else the shipped one; null for a row that is published flat or has neither.</summary>
     private static DefinitionFieldError? FlatOverContainer(Definition def, string payloadJson)
     {
         if (!DefinitionSections.IsContainerKind(def.Kind) || DefinitionSections.IsStoredContainer(def.Kind, payloadJson)) return null;
@@ -299,7 +278,7 @@ public sealed partial class DefinitionService
     }
 
     /// <summary>
-    /// SCRUM-1250 (N5): what nothing reads in a container's payload (<see cref="DefinitionSections.Unread"/>), as errors in both languages: a filled
+    /// What nothing reads in a container's payload (<see cref="DefinitionSections.Unread"/>), as errors in both languages: a filled
     /// section no engine reads, an unknown property in a section that is read. A place that holds the same in <paramref name="publishedJson"/> is not
     /// named, so a row already stored is never refused for it (the start only logs it). None for a payload that is not a sectioned container.
     /// </summary>

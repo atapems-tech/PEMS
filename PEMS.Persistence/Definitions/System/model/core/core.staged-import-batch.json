@@ -177,7 +177,7 @@
                 ]
               }
             },
-            { "id": "batches", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "minimal", "fit": "viewport", "density": "compact" } }
+            { "id": "batches", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "minimal", "fit": "viewport" } }
           ]
         },
         "rows": {
@@ -232,7 +232,7 @@
                 ]
               }
             },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "density": "compact" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport" } }
           ]
         },
         "rows": {
@@ -309,7 +309,7 @@
               }
             },
             { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "density": "compact" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport" } }
           ]
         },
         "rows": {
@@ -354,7 +354,7 @@
               }
             },
             { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "density": "compact" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport" } }
           ]
         },
         "rows": {
@@ -403,7 +403,7 @@
               }
             },
             { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "density": "compact" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport" } }
           ]
         },
         "rows": {
@@ -448,7 +448,7 @@
               }
             },
             { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "density": "compact" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport" } }
           ]
         },
         "rows": {

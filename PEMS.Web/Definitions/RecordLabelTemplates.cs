@@ -4,13 +4,8 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Web.Definitions;
 
-// the user's filter and sort of a record grid by a lookup column whose label is a template, by its name:
-//   "lookups": [ { "name": "requestedBy", "field": "requested-by", "label": "{first-name} {last-name}" } ] a filter requestedBy contains "Ali", a sort by
-//   requestedBy
-// It is RecordLabelColumns for the labels that file leaves out. The value compared is the text the column shows (an empty part drops itself and its joining
-// text, as EntityLabel.Format), so every part must be a text of the target. Refused, as before, for a label the reader may not see: a target model whose read
-// right, field right or row access keeps something from the reader, unless the lookup field labels itself (labelWith: model) or the column is read under the
-// source (labelAccess: grid).
+// The user's filter and sort of a record grid by a lookup column whose label is a template, by its name: "lookups". The value compared is the text the column
+// shows (an empty part drops itself and its joining text, as EntityLabel.Format), so every part must be a text of the target.
 public static class RecordLabelTemplates
 {
     private static readonly Regex Part = new(@"\{([^{}]*)\}", RegexOptions.CultureInvariant);
@@ -38,15 +33,13 @@ public static class RecordLabelTemplates
             || names.Any(n => RecordFields.Of(target, n) is not { IsText: true }) || names.Any(n => target.HiddenFrom(roles).Contains(n))) return null;
         string Value(int i) => "[v" + i.ToString(CultureInfo.InvariantCulture) + "]";
         var read = string.Join(", ", names.Select((n, i) => RecordFields.Shown(target, n, culture) + " AS " + Value(i)));
-        return $"(SELECT TOP (1) {Text(column.Label, n => "t." + Value(names.ToList().IndexOf(n)))} FROM (SELECT {RecordSql.Sys(target, "id")} AS [k], {read} "
+        return $"(SELECT TOP (1) {Text(column.Label, n => "t." + Value(names.ToList().IndexOf(n)))} "
+            + $"FROM (SELECT {RecordSql.Column(target, "id")} AS [k], {read} "
             + $"FROM {RecordSql.Quoted(target.Key)}) t WHERE t.[k] = {own})";
     }
 
-    /// <summary>
-    /// The SQL text of a template over the columns of one row (<paramref name="column"/>: the SQL of a name), by the rule of <see cref="EntityLabel.Format"/>:
-    /// a blank part is dropped with the text that joins it to the part before it, the text before the first and after the last part stays only with that part,
-    /// and nothing at all is NULL. The text between the parts is quoted. Pure.
-    /// </summary>
+    /// <summary>The SQL text of a template over the columns of one row (<paramref name="column"/>: the SQL of a name), by the rule of
+    /// <see cref="EntityLabel.Format"/>. Pure.</summary>
     public static string Text(string label, Func<string, string> column)
     {
         var parts = Part.Matches(label);

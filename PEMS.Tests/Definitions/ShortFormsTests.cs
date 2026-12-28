@@ -36,6 +36,28 @@ public class ShortFormsTests
         Assert.False(form.ContainsKey(FormSteps.Step));
     }
 
+    [Fact]
+    public void A_form_that_only_takes_a_step_says_no_save_no_button_and_no_record()
+    {
+        var problems = new List<DefinitionFieldError>();
+        JsonObject Given(string kind, string entry) => O(ModelSections.Read(O($$"""{ "model": {}, "fields": [], "form": { "order-close": {{entry}} } }"""), problems).Single(d => d.Kind == kind).PayloadJson);
+        const string Short = """{ "title": { "en": "Close", "fa": "بستن" }, "step": { "take": "close", "id": "orderId" }, "success": { "en": "Closed.", "fa": "بسته شد." }, "redirect": "/p/orders" }""";
+        var form = Given("form", Short);
+        Assert.Empty(problems);
+        Same("""{ "en": "Close", "fa": "بستن" }""", form["submitLabel"]);
+        Assert.False(form.ContainsKey("redirect"));
+        var record = form["fields"]!.AsArray().Single()!;
+        Assert.Equal(("orderId", "number", true, true), ((string?)record["name"], (string?)record["kind"], (bool)record["required"]!, (bool)record["hidden"]!));
+        var action = Given("action", Short);
+        Assert.Equal("/p/orders", (string?)action["redirect"]);
+        Assert.Equal("field:orderId", (string?)action["parameters"]!["steps"]![0]!["values"]!["id"]);
+
+        // a line of its own for the record stays the only one
+        Assert.Single(Given("form", Short[..^1] + """, "fields": [ { "name": "orderId", "kind": "number" } ] }""")["fields"]!.AsArray());
+        Assert.Empty(ModelSections.Read(O("""{ "form": { "x": { "title": { "en": "X", "fa": "X" }, "redirect": "/p/orders", "fields": [] } } }"""), problems));
+        Assert.Equal("/form/x", Assert.Single(problems).Pointer);
+    }
+
     [Theory]
     [InlineData("""{ "step": "issue" }""", """[ { "values": { "id": "field:id", "transition": "literal:issue" } } ]""")]
     [InlineData("""{ "steps": [ { "as": "a", "handler": "record.update" } ], "step": { "take": [ "check", "final" ], "comment": "reason" } }""",
@@ -98,6 +120,20 @@ public class ShortFormsTests
         var regions = O($$"""{ "content": [ {{Filters}}, {{part}} ] }""");
         Same(expected, FilteredParts.Whole(regions)["content"]![1]);
         Same(part, regions["content"]![1]);
+    }
+
+    [Fact]
+    public void A_list_page_and_what_a_table_is_asked_follow_the_filters_too()
+    {
+        const string State = "f.state={{params.state|url}}", Site = "f.site={{params.site|url}}";
+        var page = FilteredParts.WholeLists(O($$"""
+            { "list": { "orders": { "args": { "url": "/d/orders", "exportUrl": "/a/orders-export?f.kind=a", "idField": "id", "filtered": true }, "parts": { "filters": [ {{Filters}} ] } } } }
+            """))["list"]!["orders"]!;
+        Same($$"""{ "url": "/d/orders?{{State}}&{{Site}}", "exportUrl": "/a/orders-export?f.kind=a&{{State}}&{{Site}}", "idField": "id" }""", page["args"]);
+        var regions = O($$"""{ "content": [ {{Filters}}, { "component": "def:lines", "inputs": { "asked": "?" }, "filtered": [ "site" ] } ] }""");
+        Same($$"""{ "component": "def:lines", "inputs": { "asked": "?{{Site}}" } }""", FilteredParts.Whole(regions)["content"]![1]);
+        var wrong = O("""{ "list": { "orders": { "args": { "filtered": "all" } } } }""");
+        Assert.Same(wrong, FilteredParts.WholeLists(wrong));
     }
 
     [Theory]

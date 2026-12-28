@@ -2,11 +2,8 @@ using System.Globalization;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the grouped read of <see cref="RecordAggregateProvider"/>. The database groups the rows the filter keeps (row access, where and page filters) and works out
-/// the measures, so a total is over every row, however many there are; what is read is one row per group: the group values, then a value per measure.
-/// <c>@p0</c> is the most groups to read.
-/// </summary>
+/// <summary>The grouped read of <see cref="RecordAggregateProvider"/>. The database groups the rows the filter keeps (row access, where and page filters) and
+/// works out the measures, so a total is over every row, however many there are; what is read is one row per group.</summary>
 public static class RecordAggregateSql
 {
     /// <summary>One measure: its function, the column it reads (null for a count) and the yes/no column of the rows it is over (null: all), both indexes of the

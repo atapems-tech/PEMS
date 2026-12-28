@@ -10984,6 +10984,18 @@
             0.5
           ]
         },
+        "unique": [
+          {
+            "fields": [
+              "name"
+            ],
+            "message": {
+              "en": "A vendor with this name already exists.",
+              "fa": "فروشنده‌ای با این نام وجود دارد."
+            },
+            "whenChanged": true
+          }
+        ],
         "write": {
           "delete": "core.vendor.delete"
         }

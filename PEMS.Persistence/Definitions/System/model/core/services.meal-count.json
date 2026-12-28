@@ -4,13 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "آمار روزانه‌ی غذا", "en": "Daily meal count" },
-  "description": { "en": "Daily meal count.", "fa": "آمار روزانه‌ی غذا." },
   "payload": {
     "model": {
       "module": "services",
       "slug": "meal-count",
       "titleField": "count-date",
-      "legacy": { "recordType": "services-meal-count", "columns": { "countDate": "count-date" }, "views": [{ "key": "services-meal-count" }] }
+      "legacy": { "recordType": "services-meal-count", "views": [{ "key": "services-meal-count" }] }
     },
     "menu": { "in": "services", "order": 32, "key": "services-meal-count" },
     "fields": [

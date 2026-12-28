@@ -32,10 +32,6 @@ public static partial class ModelFlows
             && await FlowPlace.RowAsync(services.GetRequiredService<PEMSDbContext>(), type, id, ct) is { } row
                 && flow.Idle(flow.At(type, row.GetValueOrDefault(field.Name)));
 
-    /// <summary>
-    /// casts the user's vote (Approve for the vote's approve step, Reject for its reject step) and, when the votes decide (<see cref="FlowVotes.Decide"/>),
-    /// takes the step they decide in the same transaction; while they wait, the record stays where it is.
-    /// </summary>
     private static async Task<ActionOutcome> VoteAsync(FlowMove move, FlowTransition transition, FlowVote vote, CancellationToken ct)
     {
         var (services, db, type, id, _, _, invocation) = move.On;
@@ -66,10 +62,6 @@ public static partial class ModelFlows
         return await TakeAsync(move, same ? transition : decided, ct, effects: !(vote.EachVote && same));
     }
 
-    /// <summary>
-    /// The move itself, in the caller's transaction: the status, the computed fields and rollups, the effects in their order, the history row and the entry
-    /// into the new status. A refusal leaves the transaction for the caller to undo.
-    /// </summary>
     private static async Task<ActionOutcome> TakeAsync(FlowMove move, FlowTransition transition, CancellationToken ct, bool effects = true)
     {
         var (services, db, type, id, row, field, invocation) = move.On;

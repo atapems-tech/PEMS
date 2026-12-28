@@ -3,10 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Web.Definitions;
 
-// the templates of a staged import profile. A template is text with tokens: {name} is a value of the row, {name:format} formats it,
-// {a|b|'text'} is the first of the alternatives that has a value (a name, or a quoted text), {now} is the time of the import, {today} its day at midnight. One
-// token alone gives its value as it is (an id stays a number, a date stays a date); a template with text around its tokens gives text. No module, entity or
-// field name is known here.
+// The templates of a staged import profile.
 
 /// <summary>Templates of the staged import: <see cref="Expand"/> for a typed value, <see cref="Text"/> for text, <see cref="Names"/> for the names a template
 /// reads.</summary>

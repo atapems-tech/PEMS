@@ -8,23 +8,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// a rule table: known texts of a record to a row of a coded list, in tiers from certain to likely. A certain match fills fields of the record, a likely one
-// only makes a suggestion a person decides on. Two parts read one definition:
-//   the action record.apply-rules (with "start": true also run once at every start, for the rows that came in since):
-//   { "kind": "handler", "handler": "record.apply-rules", "permission": "X.Edit", "parameters": {
-//       "recordType": "shop.item", "start": true, "where": { "is-active": true, "kind": null }, "result": { "recordType": "shop.kind", "code": "code" },
-//       "tiers": [ { "name": "EXACT", "do": "fill", "label": "EXACT", "match": { "type-text": "equals" }, "rules": [ { "when": ["pump"], "result": "PUMP",
-//       "reason": "..." } ] },
-//                  { "name": "MEDIUM", "do": "suggest", "match": { "type-text": "equals", "title": "starts" }, "rules": [ ... ] } ],
-//       "fill": { "kind": "result", "kind-from": "tier", "kind-source": "literal:RULE" },
-//       "suggest": { "recordType": "shop.kind-suggestion", "once": ["item", "kind"], "set": { "item": "record", "kind": "result", "reason": "reason", "status":
-//       "literal:PENDING" } } } }
-//   the grid source record-rule-match, which says which rule fits one record today: { "provider": "record-rule-match", "parameters": { "action":
-//   "item-kind-rules", "record": "id", "labels": { "title": { "fa": "...", "en": "Title" } } } }
-//     one row: id, tier (its label), input (what was compared), reason, result (the code); a record no rule fits has the row with empty cells.
-// where names the rows still to be decided (a decided row is never overwritten). when holds one text for each field of match, in its order; texts are compared
-// trimmed and without case. The tiers are tried in order; a rule whose code is not in the list is passed over. once: no second suggestion with the same values,
-// whatever became of the first (a rejected one stays rejected).
+// A rule table: known texts of a record to a row of a coded list, in tiers from certain to likely. Two parts read one definition: the action record.apply-rules
+// (with "start": true also run once at every start, for the rows that came in since).
 
 /// <summary>One rule of a tier: the texts it wants, the code it gives and why.</summary>
 public sealed record RuleTableRule(IReadOnlyList<string> When, string Result, string? Reason);
@@ -38,7 +23,6 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
 {
     public static readonly IReadOnlyCollection<string> Values = ["record", "result", "tier", "reason", "code"];
 
-    /// <summary>The fields the rules read.</summary>
     public IReadOnlyList<string> Inputs => Tiers.SelectMany(t => t.Match).Select(m => m.Field).Distinct(StringComparer.Ordinal).ToList();
 
     public static RuleTable? Of(JsonObject? p)
@@ -87,9 +71,8 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
     /// <summary>What was compared, in words: each field by its title, with its text (or the start the rule asks for). Pure.</summary>
     public static string Input(RuleTableTier tier, RuleTableRule rule, IReadOnlyDictionary<string, object?> row, Func<string, string> title, bool persian)
     {
-        var (comma, starts) = persian ? ("، ", "با این متن شروع می‌شود:") : (", ", "starts with");
-        return string.Join(comma, tier.Match.Select((m, i) => m.Starts
-            ? $"{title(m.Field)} {starts} \"{rule.When[i]}\"" : $"{title(m.Field)} = \"{Text(row, m.Field)}\""));
+        return string.Join(Say(persian, "list.comma"), tier.Match.Select((m, i) => m.Starts
+            ? Say(persian, "record.startsWith", title(m.Field), rule.When[i]) : $"{title(m.Field)} = \"{Text(row, m.Field)}\""));
     }
 
     /// <summary>The values a match writes: each field of <paramref name="set"/> to record, result, tier, reason, code or literal:text. Pure.</summary>
@@ -152,8 +135,7 @@ public static class RuleTableRun
         return (filled, suggested, problems);
     }
 
-    /// <summary>The rule tables with <c>start: true</c>, run once at the start of the application. A failure of one is logged and stops neither the others nor
-    /// the start.</summary>
+    /// <summary>The rule tables with <c>start: true</c>, run once at the start of the application.</summary>
     public static async Task<int> StartAsync(IServiceProvider services, ILogger logger, CancellationToken ct = default)
     {
         var changed = 0;
@@ -161,7 +143,7 @@ public static class RuleTableRun
         {
             if (JsonNode.Parse(action.PayloadJson) is not JsonObject root || Str(root["handler"]) != ApplyRulesAction.HandlerKey
                 || root["parameters"] is not JsonObject p) continue;
-            if (p["start"] is not JsonValue start || !start.TryGetValue<bool>(out var on) || !on || RuleTable.Of(p) is not { } table) continue;
+            if (!On(p["start"]) || RuleTable.Of(p) is not { } table) continue;
             try
             {
                 var (filled, suggested, problems) = await RunAsync(services, table, "system:rules", ct);
@@ -199,7 +181,7 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
         }
 
         errors.ExpectOnly(parameters, Properties, "", "an input here");
-        if (parameters["start"] is { } start && !IsYesNo(start)) errors.WrongType("/start", "start is true or false.");
+        errors.Expect(parameters["start"], IsYesNo, "/start", "start is true or false.");
         if (parameters["where"] is not JsonObject { Count: > 0 } where || !RecordFilter.IsWhere(where))
             errors.Required("/where", "where names the rows still to be decided. " + RecordFilter.WhereShape);
         if (parameters["result"] is not JsonObject result || !RecordSql.IsTypeKey(Str(result["recordType"])) || !RecordSql.IsName(Str(result["code"])))
@@ -315,7 +297,7 @@ public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : DefinitionH
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-        filter.Add($"{RecordSql.Sys(type, "id")} = {filter.Param(id)}");
+        filter.Add($"{RecordSql.Column(type, "id")} = {filter.Param(id)}");
         var hidden = type.HiddenFrom(request.Roles);
         var inputs = table.Inputs.Where(i => RecordFields.Of(type, i) is not null && !hidden.Contains(i)).ToList();
         if (inputs.Count != table.Inputs.Count) return ([], 0);   // a reader who may not see what is compared is not told the outcome

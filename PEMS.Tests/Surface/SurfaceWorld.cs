@@ -72,7 +72,7 @@ internal sealed class SurfaceWorld : IDisposable
         IDefinitionStore source = new PatchedStore(_files, d => (patch is null ? d : patch(d)) is { } p ? SwitchedOn(p) : null);
         Modules = new ModuleSwitch();
         var localizer = new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions { ResourcesPath = "" }), NullLoggerFactory.Instance).Create(typeof(PEMS.Web.Resources.SharedResource));
-        Store = new DerivedModelStore(new DerivedDataSourceStore(new ModuleSwitchDefinitionStore(new RoutedDefinitionStore(ownership, new Dictionary<DefinitionOwner, IDefinitionStore> { [DefinitionOwner.Files] = source }), Modules)),
+        Store = new DerivedModelStore(new ModuleSwitchDefinitionStore(new RoutedDefinitionStore(ownership, new Dictionary<DefinitionOwner, IDefinitionStore> { [DefinitionOwner.Files] = source }), Modules),
             ModelTexts.FromLocalizer(localizer), new DerivedModelStore.OfferCache());
 
         Db = PemsDbContextFactory.CreateInMemory("surface-" + Guid.NewGuid());
@@ -90,7 +90,7 @@ internal sealed class SurfaceWorld : IDisposable
             .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))
             .AddSingleton<PEMS.Application.Interfaces.IAccessControlService>(accessControl)
             .AddSingleton<PEMS.Application.Interfaces.IPermissionService>(permissions)
-            .AddSingleton<PEMS.Application.Interfaces.IRoleModuleActionService>(new RoleModuleActionService(accessControl))
+            .AddSingleton<PEMS.Application.Interfaces.IRoleModuleActionService>(permissions)
             .AddSingleton<PEMS.Application.Interfaces.INavigationMenuService>(new NavigationMenuService(Db, new MemoryCache(new MemoryCacheOptions())))
             .AddSingleton(_ => new DataSourceExecutor(Store, Access, GridProviders!))
             .AddSingleton(_ => Actions());   // action.queue asks the action it queues

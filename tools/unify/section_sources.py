@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from functools import cached_property
 
-from section_words import DETAILS, FORM, TABLE, details_of, inputs, line, names_of, over, own_choices, provider_of, standard, whole_field, with_options
+from section_words import DETAILS, FORM, TABLE, WORDS, details_of, inputs, line, names_of, over, own_choices, provider_of, standard, whole_field, with_options
 
 PAGES = {"list": "list-page", "detail": "detail-page", "views": "dashboard-page"}   # section -> the layout an entry has when it names none
 SECTIONS = [*PAGES, FORM]
@@ -15,13 +15,13 @@ INPUT = {"text": "text", "number": "number", "decimal": "number", "date": "date"
          "user": "select"}
 
 
-TEXTS = {"edit": {"fa": "ویرایش", "en": "Edit"}, "back": {"fa": "بازگشت به فهرست", "en": "Back to the list"},
-    "toggle": {"fa": "وضعیت تغییر کند؟", "en": "Change the status?"}}
+TEXTS = {n: WORDS["page." + k] for n, k in (("edit", "edit"), ("back", "backToList"), ("toggle", "toggleQuestion"))}
 
 
-SYSTEM = {n: {"title": t, "type": k} for names, t, k in (
-    (("isActive", "is-active"), {"fa": "فعال", "en": "Active"}, "bool"), (("createdAt", "created-at"), {"fa": "تاریخ ثبت", "en": "Created on"}, "datetime"),
-    (("updatedAt", "updated-at"), {"fa": "تاریخ ویرایش", "en": "Updated on"}, "datetime")) for n in names}   # the columns every table has
+# the columns every table has
+SYSTEM = {n: {"title": WORDS["page." + names[0]], "type": k} for names, k in (
+    (("isActive", "is-active"), "bool"), (("createdAt", "created-at"), "datetime"),
+    (("updatedAt", "updated-at"), "datetime")) for n in names}
 
 
 ON_ROWS = {"record.create", "record.read", "record.update", "record.delete"}   # the handlers a step names no model for when they work on the rows of its own
@@ -31,7 +31,7 @@ FIELD = "field"   # a column of a part, or a line of a form, that takes what the
 SOURCE_OWN, ACTION_OWN = inputs("model.rows"), inputs("model.action")   # what an entry says itself
 
 
-RECORD, RECORD_LINE = "id", {"name": "id", "label": {"fa": "رکورد", "en": "Record"}, "kind": "number", "required": True, "hidden": True}
+RECORD, RECORD_LINE = "id", {"name": "id", "label": WORDS["page.record"], "kind": "number", "required": True, "hidden": True}
 
 
 SOURCE, ACTION = inputs("source") - {"parameters"}, inputs("action") - {"handler", "parameters"}   # the properties of the document itself
@@ -45,10 +45,8 @@ class Model:
 
     def __init__(self, key: str, doc: dict):
         head = doc["payload"].get("model") or {}
-        origin = head.get("origin") or {}
-        self.record = (None if "model" not in doc["payload"] else origin["key"] if origin.get("kind") == "record-type" else f"{head['module']}.{head['slug']}"
+        self.record = (None if "model" not in doc["payload"] else f"{head['module']}.{head['slug']}"
             if head.get("module") and head.get("slug") else key)
-        self.slugs = origin.get("kind") != "record-type"
         self.fields = {f.get("slug") or f.get("name"): whole_field(f) for f in doc["payload"].get("fields") or []}
         self.payload = doc["payload"]
         self.lists = doc["payload"].get("list") or {}
@@ -58,7 +56,7 @@ class Model:
         if self.record is None:
             return {}
         rows = {"recordType": self.record} if provider == "record" or (provider or "").startswith("record-") else {}
-        return rows | {"fields": [*self.fields, "is-active" if self.slugs else "isActive"]} if provider == "record" else rows
+        return rows | {"fields": [*self.fields, "is-active"]} if provider == "record" else rows
 
     def names(self, key: str, rows: dict | None) -> dict:
         """The names besides the fields that a page may show: those of its own rows, else of the rows of its list."""
@@ -138,6 +136,44 @@ class Model:
         """The name of the form field that fills a field of the model: a lookup is filled by an id."""
         return re.sub("-(.)", lambda c: c[1].upper(), slug) + ("Id" if (self.fields.get(slug) or {}).get("type") == "lookup" else "")
 
+    def slug_of(self, name: str, record: str | None) -> str:
+        """The field of a record a name in camel case stands for: `issueDate` is `issue-date`, and `supplierId` is the lookup `supplier` of this model
+        (`filled` the other way round). An old record key keeps its names."""
+        own = record == self.record
+        if name == name.lower() or "." not in (record or ""):
+            return name
+        slug = re.sub("[A-Z]", lambda c: "-" + c[0].lower(), name)
+        lookup = own and slug not in self.fields and slug.endswith("-id") and (self.fields.get(slug[:-3]) or {}).get("type") == "lookup"
+        return slug[:-3] if lookup else slug
+
+    def with_map(self, write: dict) -> dict:
+        """What is written, with a `map` that is a list of names written out."""
+        names = write.get("map")
+        return {**write, "map": name_list(names, lambda n: self.slug_of(n, write.get("recordType", self.record)))} if isinstance(names, list) else write
+
+    def with_names(self, asked: dict, provider: str | None) -> dict:
+        """What a source reads, written out: a name in camel case in `fields` reads its field under that name (`as`), and `as` itself and
+        the `columns` of a join or a union may be a list of names."""
+        if isinstance(asked.get("as"), list):
+            asked = {**asked, "as": name_list(asked["as"], lambda n: self.slug_of(n, asked.get("recordType")))}
+        out = dict(asked)
+        if provider == "record" and isinstance(asked.get("fields"), list):
+            name_of = lambda f: f.get("name") if isinstance(f, dict) else f   # noqa: E731
+            slugs = {n: self.slug_of(n, asked.get("recordType")) for n in map(name_of, asked["fields"]) if n}
+            if second := {n: slug for n, slug in slugs.items() if n != slug}:
+                out["as"] = {**second, **(asked.get("as") or {})}
+            read = {}
+            for field in asked["fields"]:   # read twice: a plain name wins over one that says it is hidden
+                slug = slugs.get(name_of(field))
+                if slug is None:
+                    read[id(field)] = field
+                elif slug not in read or isinstance(field, str):
+                    read[slug] = {**field, "name": slug} if isinstance(field, dict) else slug
+            out["fields"] = [*read.values()]
+        if isinstance(asked.get("stages"), list):
+            out["stages"] = [with_columns(s) for s in asked["stages"]]
+        return out
+
     def form_line(self, written, required=None) -> dict:
         """A line of a form: a name, an object with what differs from its default, or (`field`) the field of the model it fills under a name of its own; `id`
         alone is the record the form works on."""
@@ -159,6 +195,16 @@ class Model:
                 "delete": {"url": f"/a/{key}-delete", "method": "post", "tone": "danger"}}.get(name, {"method": "get"}) | {"key": name}
 
 
+def name_list(names: list, stands_for) -> dict:
+    """A list in place of an object of names: each name with what it stands for, and an object among them for those that say something else."""
+    return {k: v for n in names for k, v in (n if isinstance(n, dict) else {n: stands_for(n)}).items()}
+
+
+def with_columns(stage: dict) -> dict:
+    return {kind: {**said, "columns": name_list(said["columns"], str)} if kind in ("join", "union") and isinstance(said.get("columns"), list) else said
+        for kind, said in stage.items()} if isinstance(stage, dict) else stage
+
+
 def written_sources(payload: dict) -> dict[str, dict]:
     """Every source the container writes short, by key: an entry of `sources`, or `rows` and `reads` of an entry."""
     out = {k: e for k, e in (payload.get("sources") or {}).items() if "payload" not in e}
@@ -175,7 +221,7 @@ def source(m: Model, entry: dict) -> dict:
     payload = over({"kind": "grid", "provider": provider_of({"parameters": parameters})}, {k: v for k, v in entry.items() if k in SOURCE})
     if isinstance(parameters.get("lookups"), dict):
         parameters["lookups"] = [{"name": n, "field": v.split(".", 1)[0], "label": v.split(".", 1)[1]} for n, v in parameters["lookups"].items()]
-    parameters = over(m.asked(payload.get("provider")), parameters)
+    parameters = m.with_names(over(m.asked(payload.get("provider")), parameters), payload.get("provider"))
     if parameters:
         payload["parameters"] = parameters
     return payload
@@ -208,8 +254,7 @@ def action(m: Model, entry: dict, names: dict | None = None, filled: dict | None
             parameters = over({"recordType": m.record}, parameters)
     if handler == EXPORT and isinstance(parameters.get("columns"), list):
         parameters["columns"] = [line(c, lambda n: m.export_column(n, names or {}), "field") for c in parameters["columns"]]
-    if isinstance(parameters.get("map"), list):
-        parameters["map"] = {n: n for n in parameters["map"]}
+    parameters = m.with_map(parameters)
     if isinstance(parameters.get("steps"), list):
         parameters["steps"] = [step(m, s, filled or {}) for s in parameters["steps"]]
     if parameters:

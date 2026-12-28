@@ -5,12 +5,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// the default order of a record grid by an expression, before its sort:
-//   "orderBy": [ { "expression": "row.urgent and row.status != 'closed'", "desc": true }, { "expression": "coalesce(row['sent-date'], row['created-at'])",
-//   "desc": true } ]
-// 1 to 3 entries, each an expression over the columns of the row that has a database form (the one "$expr" of a where has; a condition counts 1 or 0), so the
-// page is cut in the database. As sort, it is the order of a list the user has not sorted, and with limit the order the kept rows are the first of. An
-// expression that reads a field hidden from the reader is left out (its order would show the values).
+// The default order of a record grid by an expression, before its sort: "orderBy".
 public static class RecordOrderBy
 {
     public const string Parameter = "orderBy";

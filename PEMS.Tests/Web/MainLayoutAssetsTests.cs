@@ -31,7 +31,7 @@ public class MainLayoutAssetsTests
         var text = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", layout));
         var lastTemplate = text.LastIndexOf("<pems-script-templates", StringComparison.Ordinal);
         Assert.True(lastTemplate > 0);
-        Assert.True(lastTemplate < text.IndexOf("<script", text.IndexOf("RenderBody()", StringComparison.Ordinal), StringComparison.Ordinal), "a script comes before the templates");
+        Assert.True(lastTemplate < text.IndexOf("<script", text.IndexOf("<main ", StringComparison.Ordinal), StringComparison.Ordinal), "a script comes before the templates");
         foreach (var script in scripts)
         {
             var at = text.IndexOf(script, StringComparison.Ordinal);

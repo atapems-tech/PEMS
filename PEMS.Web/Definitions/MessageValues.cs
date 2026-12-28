@@ -4,11 +4,7 @@ using PEMS.Application.Expressions;
 
 namespace PEMS.Web.Definitions;
 
-// "show" of a save rule and of a reminder: values worked out for its text.
-//   "show": { "found": "except(tokens(lower(values.body)), ['date', 'name'])" }, "message": { "en": "Unknown placeholder: {found}", "fa": "..." }
-//   "show": { "days": "max(1, diffDays(today(), values['due-date']))" }, "message": { "en": "{number} is {days} day(s) late", "fa": "..." }
-// Each name is an expression over the roots of its condition; a list is shown with commas, a value that cannot be worked out as an empty text. It changes the
-// text only, never what is refused or sent.
+// "show" of a save rule and of a reminder: values worked out for its text. It changes the text only, never what is refused or sent.
 
 /// <summary>The <c>show</c> input: the named values of a message.</summary>
 public static class MessageValues

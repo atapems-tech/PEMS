@@ -60,11 +60,11 @@
         "args": { "id": "approvers", "idField": "assignmentId", "texts": { "empty": { "en": "No approver assigned", "fa": "تأییدکننده‌ای تعیین نشده" } } },
         "rows": {
           "permission": "PartCatalogue.Admin",
-          "fields": ["step-key", { "name": "employee", "hidden": true }, "id"],
+          "fields": ["stepKey", { "name": "employee", "hidden": true }, "id"],
           "where": { "is-active": true },
           "sort": ["step-key", "id"],
           "lookups": { "employeeName": "employee.{first-name} {last-name}" },
-          "as": { "assignmentId": "id", "stepKey": "step-key", "employee": "employeeName" }
+          "as": { "assignmentId": "id", "employee": "employeeName" }
         }
       }
     },
@@ -86,7 +86,7 @@
                 "key": ["step-key", "employee"],
                 "onExisting": "update",
                 "deny": [{ "when": "row['is-active'] == true", "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }],
-                "map": { "employeeId": "employee", "isActive": "is-active" }
+                "map": ["employeeId", "isActive"]
               },
               "values": { "employeeId": "field:approverEmployeeId", "isActive": "literal:true" }
             }
@@ -108,7 +108,7 @@
           "handler": "record.delete",
           "deactivate": true
         },
-        "fields": [{ "name": "id", "label": { "en": "Assignment id", "fa": "شناسه‌ی انتساب" }, "kind": "number", "required": true, "hidden": true }],
+        "fields": ["id"],
         "columns": 1
       }
     }

@@ -3,34 +3,14 @@ using Lines = PEMS.Application.Definitions.ModelFieldLines;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// the readable sections of a model, <c>list</c>, <c>detail</c>, <c>views</c> and <c>form</c> (docs/guidelines/14-four-kinds-structure.md, section 2a). An
-/// entry is one page or form under its address, without what the fields of the model already say (<see cref="ModelFieldLines"/>):
-/// <list type="bullet">
-/// <item>A page: <c>title</c>, <c>columns</c>, <c>buttons</c> and <c>new</c> of a list, <c>record</c> of a detail page, or <c>parts</c> (its regions); any
-/// other property is the page's own; a list with other parts beside it (a filter, tiles) stands where a part says <c>"list": "&lt;component&gt;"</c>;</item>
-/// <item>A table: a list that says in <c>table</c> with which component it is shown is no page: any page shows it as <c>"component": "def:&lt;key&gt;"</c> and
-/// hands over in <c>asked</c> what it asks of the rows;</item>
-/// <item>A form: <c>fields</c>, and what it saves with: <c>save</c>, for both modes in <c>create</c> and <c>edit</c>; any other property is the form's
-/// own;</item>
-/// <item>Both: <c>rows</c> (the source of the rows), <c>reads</c> and <c>actions</c>: the sources and actions only this entry uses, by key.</item>
-/// </list>
-/// an entry of <c>pages</c>, <c>forms</c>, <c>sources</c> or <c>actions</c> of any container without a <c>payload</c> is written the same short way
-/// (<see cref="IsShort"/>); a page then names its layout itself. A column of a part that is only a name, a filter without a label and a field of the arguments
-/// take the label their name gives. A step on the rows of the model names no model, and lists in <c>writes</c> the fields it writes from the form fields of the
-/// same name. <see cref="Read"/> gives the page, form, sources and actions the engines ask for, so every address stays. An edit by an old key first writes what
-/// the entry gives as members (<see cref="Unfold"/>), so a definition always stands in one place. Pure; tools/unify/model_sections.py is the same rule and the
-/// converter.
-/// </summary>
+/// <summary>The readable sections of a model, <c>list</c>, <c>detail</c>, <c>views</c> and <c>form</c> (docs/guidelines/14-four-kinds-structure.md, section
+/// 2a). <see cref="Read"/> gives the page, form, sources and actions the engines ask for, so every address stays.</summary>
 public static partial class ModelSections
 {
     public const string List = "list", Form = "form";
 
-    /// <summary>The component of a list page: with it a list also gets its look and the key of its saved views.</summary>
     private const string ListPage = "def:entity-list";
 
-    /// <summary>The property of a list that is no page, the kind of what it gives, and its one parameter: what the page asks of its rows, as the query of their
-    /// address.</summary>
     private const string Table = "table", TableKind = "component", Asked = "asked", Titled = "def:related-table";
 
     // the sections of pages and the layout an entry has when it names none
@@ -43,7 +23,7 @@ public static partial class ModelSections
     private const string PageSection = "pages", Forms = "forms", Sources = "sources", Actions = "actions";
     private static readonly string[] Held = [PageSection, Forms, Sources, Actions];
 
-    // a part of a page that names no component: its texts and links, or the figures of one source (each tile with the field its value shows); PartShapes reads
+    // A part of a page that names no component: its texts and links, or the figures of one source (each tile with the field its value shows); PartShapes reads
     // the other short parts
     private const string Blocks = "blocks", Tiles = "tiles";
     private static readonly CatalogInputs PartOwn = CatalogInputs.Of("page.instance");
@@ -58,15 +38,13 @@ public static partial class ModelSections
     private static readonly HashSet<string> PageOwn = CatalogInputs.Of("model.page").Except(CatalogInputs.Of("page")).Append("args")
         .ToHashSet(StringComparer.Ordinal);
 
-    /// <summary>True for a section of <paramref name="kind"/> whose entries are pages or forms.</summary>
     public static bool Is(string kind, string section) => kind == DefinitionSections.Model && (section == Form || Layouts.ContainsKey(section));
 
-    /// <summary>The kind of what an entry of a section is.</summary>
     public static string KindOf(string section, JsonNode? entry) => DefinitionSections.Contained.GetValueOrDefault(section)
         ?? (section == Form ? "form" : IsTable(entry) ? TableKind : "page");
 
-    /// <summary>True for an entry of a member section that is written short: it holds no document (<c>payload</c>) but what differs from the defaults. One for
-    /// another app stays a member.</summary>
+    /// <summary>True for an entry of a member section that is written short: it holds no document (<c>payload</c>) but what differs from the
+    /// defaults.</summary>
     public static bool IsShort(string section, JsonNode? entry) => Held.Contains(section) && entry is JsonObject o && !o.ContainsKey("payload")
         && !o.ContainsKey("appKey");
 
@@ -111,11 +89,8 @@ public static partial class ModelSections
         return rest.Count == 0 ? null : new(rest);
     }
 
-    /// <summary>
-    /// Writes what the entry that gives (<paramref name="kind"/>, <paramref name="key"/>) holds as members of the model and takes the entry away; nothing when
-    /// no entry gives it. The engines are served the same definitions as before, each now with a place of its own; an entry that took names from its rows (the
-    /// details page of a list), or a source that is like one of its sources, is written out with it.
-    /// </summary>
+    /// <summary>Writes what the entry that gives (<paramref name="kind"/>, <paramref name="key"/>) holds as members of the model and takes the entry away;
+    /// nothing when no entry gives it.</summary>
     public static void Unfold(JsonObject payload, string kind, string key)
     {
         var given = Read(payload, []).ToLookup(d => d.Pointer);
@@ -148,7 +123,7 @@ public static partial class ModelSections
     }
 
     /// <summary>The provider of a source as it is written: one that names none works its <c>stages</c> out, counts its <c>measures</c>, or gives the rows of a
-    /// model .</summary>
+    /// model.</summary>
     public static string ProviderOf(JsonObject written)
     {
         var given = written["parameters"] as JsonObject ?? written;

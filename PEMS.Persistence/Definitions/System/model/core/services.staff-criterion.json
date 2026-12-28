@@ -4,17 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "معیارهای ارزیابی نیروی خدماتی", "en": "Service-staff evaluation criteria" },
-  "description": { "en": "Service-staff evaluation criteria.", "fa": "معیارهای ارزیابی نیروی خدماتی." },
   "payload": {
     "model": {
       "module": "services",
       "slug": "staff-criterion",
       "titleField": "title",
-      "legacy": {
-        "recordType": "services-staff-criterion",
-        "columns": { "titleFa": "title-fa", "displayOrder": "display-order", "maxScore": "max-score" },
-        "views": [{ "key": "services-staff-criterion" }]
-      }
+      "legacy": { "recordType": "services-staff-criterion", "views": [{ "key": "services-staff-criterion" }] }
     },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },

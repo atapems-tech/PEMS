@@ -1,30 +1,24 @@
 using System.Text.Json.Nodes;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// a definition writes a label only where it says something else than its name does. The standard text of a name is the one a grid heads such a column with
-/// (<c>columns</c> of <c>default-texts.json</c>): <c>status</c> is "Status", also for a field of a model without a <c>title</c>, a field of a form and a filter
-/// without a <c>label</c>. A choice without a text shows the value it holds. A field of a model that names no type is a text, and a decimal without a size has
-/// the size of its column. The engines are served all of it. Pure; tools/unify/model_sections.py holds the same rules.
-/// </summary>
+/// <summary>A definition writes a label only where it says something else than its name does. Pure; tools/unify/model_sections.py holds the same
+/// rules.</summary>
 public static class StandardTexts
 {
-    private const string Resource = "PEMS.Definitions.default-texts.json", Title = "title";
+    private const string Title = "title";
 
-    /// <summary>What a name says beside the field it shows: the text of a status is <c>statusText</c>, the project a row points to <c>projectId</c>.</summary>
     private static readonly string[] Endings = ["Text", "Name", "Id", "Label"];
-
-    private static readonly Dictionary<string, (string Fa, string En)> Columns = Load();
 
     /// <summary>The standard text of a name, however it is spelled (<c>order-no</c>, <c>orderNo</c>, <c>orderNoText</c>); null when there is none.</summary>
     public static JsonObject? Of(string? name)
     {
         if (string.IsNullOrEmpty(name)) return null;
         var key = string.Concat(name.Split('-', '_').Select((word, at) => at == 0 ? word : ModelFieldLines.Capital(word)));
-        if (Columns.TryGetValue(key, out var text)) return ModelFieldLines.Text(text.Fa, text.En);
         var ending = Endings.FirstOrDefault(e => key.Length > e.Length && key.EndsWith(e, StringComparison.Ordinal));
-        return ending is not null && Columns.TryGetValue(key[..^ending.Length], out text) ? ModelFieldLines.Text(text.Fa, text.En) : null;
+        return (DefaultTexts.ColumnHeader(key, null) ?? (ending is null ? null : DefaultTexts.ColumnHeader(key[..^ending.Length], null))) is { } text
+            ? ModelFieldLines.Text(DefaultTexts.In(text, "fa"), DefaultTexts.In(text, "en")) : null;
     }
 
     /// <summary>Gives the fields of a model the titles they leave to their names, the type and size they leave out, and their choices the titles they leave to
@@ -69,8 +63,6 @@ public static class StandardTexts
             if (nameOf(one) is { } name && without.Contains(name) && JsonNode.DeepEquals(one[Title], textOf(name))) one.Remove(Title);
     }
 
-    /// <summary>What a field of a model is when it does not say it (a field of an older model, with a <c>name</c>, always does): a text, and a decimal as its
-    /// column is made (<c>RecordField</c>).</summary>
     private static (string Name, JsonNode? Value)[] Unsaid(JsonObject field)
     {
         if (field["slug"] is null) return [];
@@ -89,12 +81,4 @@ public static class StandardTexts
     private static string? ValueOf(JsonObject choice) => Word(choice["value"]);
 
     private static JsonObject OfValue(string value) => ModelFieldLines.Text(value, value);
-
-    private static Dictionary<string, (string Fa, string En)> Load()
-    {
-        using var stream = typeof(StandardTexts).Assembly.GetManifestResourceStream(Resource)
-            ?? throw new InvalidOperationException($"{Resource} is not embedded (PEMS.Application.csproj).");
-        var texts = JsonNode.Parse(stream)?["columns"] as JsonObject ?? throw new InvalidOperationException($"{Resource} has no columns.");
-        return texts.ToDictionary(t => t.Key, t => (Word(t.Value?["fa"]) ?? t.Key, Word(t.Value?["en"]) ?? t.Key), StringComparer.Ordinal);
-    }
 }

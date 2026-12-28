@@ -10,26 +10,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// a staged import whose rows run an action that is already defined. A page and a workbook that do the same thing share one set of steps: the import finds the
-// rows a line talks about, says before the commit what the action would refuse, and the commit runs the action. Optional properties of the profile (the
-// parameters of record.import.stage); all data, no module, model, table, status or field name is known here.
-//   find:  { "<lookup field>": { source, args, by: [ { "<column of the file>": "<column of the source>" } ], value, messages: { blank, none, many } } }
-//          the key of a row a line names by several texts, or by one of several ways: the first way of `by` whose cells are all filled decides; one row of the
-//          grid data source must hold the texts (without case and runs of spaces), its `value` column (default id) goes into the field. The cells are read
-//          after the normalizers and values of the profile.
-//   rules: a rule set of the model ("set" of a rule): each new row that has no error is asked the rules when it is staged, so the review shows what a save
-//   would refuse. The commit names it too.
-//   check: [ { source, args, match: { "<column of the source>": "<field>" }, refuse: [ { when, message } ] } ]
-//          what a data source says of a row: the source is read once for each set of `args` (param:<field>, param:<field>?, literal:text), the row that holds
-//          the `match` values is `row` (empty when there is none), the staged values are `values`; the first `when` that holds makes the line an error row with
-//          its message, {column} filled from the row of the source.
-//   commit.action: { key, values: { "<posted name>": "<field>" }, id, done }
-//          the commit posts the staged values to this action in place of writing the target table: once for each row, or once for each group in the mode group
-//          (a field whose rows differ is posted as their values joined by commas). `id` names the returned value that is the record made (a group without it
-//          keeps the value it is grouped by), `done` the returned number of rows that were written (default all). The action keeps its own permission, gates,
-//          checks and history; what it refuses is undone and the reason stays with the row or the group. Without `existing` the stored rows are not compared:
-//          the action decides.
-//   previewTitle, previewSubtitle: `{column:text}` shows the text of the file.
+// A staged import whose rows run an action that is already defined. Optional properties of the profile (the parameters of record.import.stage); all data, no
+// module, model, table, status or field name is known here. find.
 public static class StagedImportRuns
 {
     public const string Find = "find", Check = "check", Action = "action";
@@ -59,12 +41,6 @@ public static class StagedImportRuns
         if ((p["commit"] as JsonObject)?[Action] is { } action) CheckAction(p, action, "/commit/action", errors);
     }
 
-    /// <summary>Checks that a part has only the properties the catalog declares for it.</summary>
-    private static void CheckOnly(JsonObject part, CatalogInputs inputs, string at, List<DefinitionFieldError> errors)
-    {
-        foreach (var x in part) if (!inputs.Contains(x.Key)) errors.Unknown(at + "/" + x.Key, $"'{x.Key}' is not a property here.");
-    }
-
     private static void CheckSource(JsonObject part, string at, List<DefinitionFieldError> errors)
     {
         var found = new List<DefinitionFieldError>();
@@ -82,7 +58,7 @@ public static class StagedImportRuns
             var at = "/find/" + field;
             RecordFields.CheckNames([field], at, errors);
             if (node is not JsonObject spec) { errors.WrongType(at, "A field is found by { source, by }."); continue; }
-            CheckOnly(spec, FindInputs, at, errors);
+            errors.ExpectOnly(spec, FindInputs, at);
             CheckSource(spec, at, errors);
             if (p["lookups"] is JsonObject lookups && lookups.ContainsKey(field)) errors.Overlap(at, "A field is found by find or by lookups, not by both.");
             if (spec["by"] is not JsonArray { Count: > 0 and <= MaxWays } ways || ways.Any(w => !IsNames(w)))
@@ -103,7 +79,7 @@ public static class StagedImportRuns
         }
         foreach (var (one, at) in errors.EachObject(checks, "/check", "A check is { source, args, match, refuse }."))
         {
-            CheckOnly(one, CheckInputs, at, errors);
+            errors.ExpectOnly(one, CheckInputs, at);
             CheckSource(one, at, errors);
             if (!IsNames(one["match"])) errors.WrongType(at + "/match", "match maps a column of the source to a field of the row.");
             if (one["refuse"] is not JsonArray { Count: > 0 and <= MaxRefusals } refusals)
@@ -124,7 +100,7 @@ public static class StagedImportRuns
     private static void CheckAction(JsonObject p, JsonNode action, string at, List<DefinitionFieldError> errors)
     {
         if (action is not JsonObject run) { errors.WrongType(at, "commit.action is { key, values, id, done }."); return; }
-        CheckOnly(run, ActionInputs, at, errors);
+        errors.ExpectOnly(run, ActionInputs, at);
         if (!IsSlug(run["key"])) errors.Required(at + "/key", "key is the key of an action.");
         if (!IsNames(run["values"])) errors.Required(at + "/values", "values maps a posted name to a field of the row.");
         foreach (var name in new[] { "id", "done" })
@@ -138,10 +114,7 @@ public static class StagedImportRuns
 
     // ---- find
 
-    /// <summary>
-    /// The key a line names, or why there is none. The first way whose cells are all filled is taken (<paramref name="cell"/> gives the text of a column of the
-    /// file); no such way: the message <c>blank</c>, or nothing when the profile has none (a required field says so itself). Pure.
-    /// </summary>
+    /// <summary>The key a line names, or why there is none. Pure.</summary>
     public static (string? Value, TranslatableText? Problem) Found(JsonObject spec, Func<string, string> cell, IReadOnlyList<Dictionary<string, object?>> rows)
     {
         var asks = Objects(spec["by"]).SelectMany(w => w.Select(c => c.Key)).Distinct(StringComparer.Ordinal);

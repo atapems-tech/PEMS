@@ -4,17 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "امتیاز معیار ارزیابی", "en": "Evaluation criterion score" },
-  "description": { "en": "Evaluation criterion score.", "fa": "امتیاز معیار ارزیابی." },
   "payload": {
     "model": {
       "module": "services",
       "slug": "staff-evaluation-line",
       "titleField": "note",
-      "legacy": {
-        "recordType": "services-staff-evaluation-line",
-        "columns": { "evaluationId": "evaluation", "criterionId": "criterion", "maxScore": "max-score", "itemOrder": "item-order" },
-        "views": [{ "key": "services-staff-evaluation-line", "columns": { "criterionName": "criterion" } }]
-      }
+      "legacy": { "recordType": "services-staff-evaluation-line", "views": [{ "key": "services-staff-evaluation-line", "columns": { "criterionName": "criterion" } }] }
     },
     "fields": [
       { "slug": "evaluation", "type": "lookup", "title": { "fa": "ارزیابی", "en": "Evaluation" }, "required": true, "target": "services.staff-evaluation" },
@@ -27,7 +22,7 @@
     "rules": {
       "validation": [
         {
-          "when": "values.score != null && values['max-score'] != null && values.score > values['max-score']",
+          "when": "values.score != null and values['max-score'] != null and values.score > values['max-score']",
           "field": "score",
           "message": { "fa": "امتیاز از وزن معیار بیشتر است.", "en": "The score is higher than the weight of the criterion." }
         }

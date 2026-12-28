@@ -3,11 +3,9 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// SCRUM-1419: the last saves of every open draft, so the last one can be undone. The store keeps one draft row, so the payloads are kept in memory: up to
-/// <see cref="Most"/> of each draft for a working day; after a restart there is nothing to undo, and the draft itself is as it was. Every save goes through
-/// here (<see cref="IDefinitionDrafted"/>), whichever editor made it.
-/// </summary>
+/// <summary>The last saves of every open draft, so the last one can be undone. The store keeps one draft row, so the payloads are kept in memory: up to <see
+/// cref="Most"/> of each draft for a working day; after a restart there is nothing to undo, and the draft itself is as it was. Every save goes through here
+/// (<see cref="IDefinitionDrafted"/>), whichever editor made it.</summary>
 public sealed class DraftSteps(IMemoryCache cache) : IDefinitionDrafted
 {
     private const int Most = 30;

@@ -2,10 +2,8 @@ using PEMS.Application.Common;
 
 namespace PEMS.Web.Security;
 
-/// <summary>
-/// SCRUM-356: صفحه‌ی break-glass فقط از localhost یا شبکه‌ی مدیریتی پیکربندی‌شده. آدرس اتصال و همه‌ی آدرس‌های
-/// X-Forwarded-For / Forwarded باید مجاز باشند (قاعده در <see cref="BreakGlassRules.IsAddressAllowed"/>).
-/// </summary>
+/// <summary>صفحه‌ی break-glass فقط از localhost یا شبکه‌ی مدیریتی پیکربندی‌شده. آدرس اتصال و همه‌ی آدرس‌های X-Forwarded-For / Forwarded باید مجاز باشند
+/// (قاعده در <see cref="BreakGlassRules.IsAddressAllowed"/>).</summary>
 public static class BreakGlassAccess
 {
     public static bool IsAllowed(HttpContext context, BreakGlassOptions options)

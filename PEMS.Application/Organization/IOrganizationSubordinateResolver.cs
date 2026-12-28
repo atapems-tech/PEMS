@@ -9,11 +9,7 @@ public sealed record OrgRelations(IReadOnlyList<int> ManagerEmployeeIds, IReadOn
     public IReadOnlySet<int> SubordinateIds => Subordinates.Select(s => s.EmployeeId).ToHashSet();
 }
 
-/// <summary>
-/// جهت معکوس سلسله‌مراتب سمت‌ها (Position.ParentPositionId): زیردستان یک کارمند. مدیر مستقیم همچنان فقط از
-/// IOrganizationResolver.ResolveManagerAsync می‌آید؛ این سرویس همان داده را از سمت دیگر می‌خواند و چیزی حدس نمی‌زند:
-/// کارمندی که سمت اصلی معتبر ندارد، زیردست/مافوق/هم‌تراز ندارد. فقط خواندنی است.
-/// </summary>
+/// <summary>جهت معکوس سلسله‌مراتب سمت‌ها (Position.ParentPositionId): زیردستان یک کارمند.</summary>
 public interface IOrganizationSubordinateResolver
 {
     Task<IReadOnlyList<SubordinateInfo>> GetSubordinatesAsync(int employeeId, bool includeIndirect = true, DateTime? asOf = null,

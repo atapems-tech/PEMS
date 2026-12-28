@@ -15,7 +15,7 @@
         "table": { "name": "AIExtractedTags", "key": "ExtractedTagId" },
         "same": ["tag-number", "tag-type", "area", "service", "description", "confidence", "created-tag", "review-status", "review-comment", "reviewed-by"],
         "columns": { "file": "AttachmentId", "equipment": "LinkedEquipmentId", "reviewed-at": "ReviewedDate" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "ai.system-columns" },
         "write": true
       }
     },
@@ -31,17 +31,9 @@
       { "slug": "created-tag", "type": "lookup", "title": { "en": "Equipment tag", "fa": "تگ تجهیز" }, "target": "assets.equipment-tag" },
       { "slug": "review-status", "maxLength": 20, "default": "Draft", "choices": "ai.classification.review-status" },
       { "slug": "review-comment", "title": { "en": "Review comment", "fa": "یادداشت بررسی" } },
-      {
-        "slug": "reviewed-by",
-        "type": "lookup",
-        "title": { "en": "Reviewed by", "fa": "بررسی‌کننده" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "reviewed-by", "type": "lookup", "title": { "en": "Reviewed by", "fa": "بررسی‌کننده" }, "use": "tasks.person" },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "زمان بررسی" } }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "permission": "AIExtraction.View" }] } },
     "list": {
       "ai-extraction-tags": {
         "title": { "en": "AI extracted tags", "fa": "تگ‌های استخراج‌شده" },
@@ -71,12 +63,12 @@
         "rows": {
           "permission": "AIExtraction.View",
           "parameters": {
-            "fields": ["id", "file", "tag-number", "tag-type", "area", "service", "description", "review-status"],
+            "fields": ["id", "file", "tagNumber", "tagType", "area", "service", "description", "review-status"],
             "permission": "AIExtraction.View",
             "where": { "file": "param:id" },
             "sort": ["id"],
-            "as": { "extractedTagId": "id", "attachmentId": "file", "tagNumber": "tag-number", "tagType": "tag-type", "status": "review-status" },
-            "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-tag.review-status" }]
+            "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-tag.review-status" }],
+            "as": { "extractedTagId": "id", "attachmentId": "file", "status": "review-status" }
           }
         },
         "actions": {

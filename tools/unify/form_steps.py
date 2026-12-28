@@ -7,7 +7,9 @@
 - `"step": "reject"`: the save takes this step on the posted record; a list names the steps of which the first that is offered is taken;
 - the field of the form called `comment` is the reason of the step;
 - an object says it in `take`, with what differs: `id` and `comment` name other fields of the form, anything else belongs to the step;
-- the line `id` alone is the record the form works on: a hidden, required number.
+- what follows the step (`success`, `redirect`, `confirm`, ...) stands beside `step`, not in a `save`;
+- no line for the record is needed: without one it is the hidden, required number the step works on;
+- a form that only takes the step and names no `submitLabel` has its title on the button.
 
 Steps written in the save run before it. An action without a handler takes a step the same way, after its own steps; it has no fields, so the reason is
 named in `comment`. A form or an action is kept short only when it gives back the same. Standard library only.
@@ -17,18 +19,29 @@ from __future__ import annotations
 import sys
 
 import model_sections as ms
+from section_words import inputs
 
 STEP, TAKE, COMMENT, ID, HANDLER = "step", "take", "comment", "id", "workflow.transition"
+AFTER = inputs("action.after")   # what a form says beside its step for the action it saves with
 MOVE = {"as": "move", "handler": HANDLER}
 
 
 def whole_form(form: dict, record: str | None) -> dict:
     """The form with the step in its save."""
     if STEP not in form:
+        if alone := sorted(AFTER & form.keys()):
+            raise ValueError(f"{alone[0]} stands beside step, or in save")
         return form
-    save = form.get("save") or {}
+    save = {**{k: v for k, v in form.items() if k in AFTER}, **(form.get("save") or {})}
     move = step_shapes.whole_step(move_of(form[STEP], field_names(form)), record)
-    return {**{k: v for k, v in form.items() if k != STEP}, "save": {**save, "steps": [*(save.get("steps") or []), move]}}
+    button = {"submitLabel": form["title"]} if "steps" not in save and "submitLabel" not in form and form.get("title") else {}
+    return {**{k: v for k, v in form.items() if k not in (STEP, *AFTER)}, **button, "save": {**save, "steps": [*(save.get("steps") or []), move]}}
+
+
+def record_of(form: dict) -> str | None:
+    """The field of the form that names the record its step works on; None when it takes no step, or on a record it finds itself."""
+    said = form.get(STEP) if isinstance(form.get(STEP), dict) else {}
+    return (said.get(ID) or ID) if STEP in form and ID not in (said.get("values") or {}) else None
 
 
 def whole_action(entry: dict, record: str | None) -> dict:
@@ -62,6 +75,33 @@ def field_names(form: dict) -> set:
 # ------------------------------------------------------------------------------------------------------------------------------ writing short
 def short_form(form: dict, record: str | None) -> dict:
     """The shortest way to write a form whose save ends with a step of the flow of its model."""
+    new = beside(with_step(form, record), record)
+    if new is form or form == new:
+        return form
+    old = form if STEP in form else {**form, "save": whole_steps(form["save"], record)}
+    return new if ms.same(whole_form(new, record), whole_form(old, record)) and ms.size(new) < ms.size(form) else form
+
+
+def beside(form: dict, record: str | None) -> dict:
+    """A form with a step without its `save`, as far as the form can say it, and without the button that says the title."""
+    save = form.get("save") or {}
+    if STEP not in form or "use" in save or isinstance(form[STEP], dict) and TAKE not in form[STEP]:   # a shared piece says the rest
+        return form
+    out = {}
+    for name, value in form.items():
+        if name == "save" and save:
+            out |= {k: v for k, v in save.items() if k in AFTER}
+            value = {k: v for k, v in save.items() if k not in AFTER}
+            if not value:
+                continue
+        if name == "submitLabel" and value == form.get("title") and "steps" not in save:
+            continue
+        out[name] = value
+    return out
+
+
+def with_step(form: dict, record: str | None) -> dict:
+    """The form whose save ends with a step of the flow, with that step in `step`."""
     steps = (form.get("save") or {}).get("steps") if isinstance(form.get("save"), dict) and "handler" not in form["save"] else None
     said = None if STEP in form else taken(steps, record, COMMENT)
     if said is None:
@@ -75,7 +115,7 @@ def short_form(form: dict, record: str | None) -> dict:
                 continue
             value = rest
         new[name] = value
-    return new if ms.same(whole_form(new, record), {**form, "save": whole_steps(form["save"], record)}) and ms.size(new) < ms.size(form) else form
+    return new
 
 
 def short_action(entry: dict, record: str | None) -> dict:

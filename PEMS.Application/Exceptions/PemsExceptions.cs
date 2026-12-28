@@ -1,9 +1,6 @@
 namespace PEMS.Application.Exceptions;
 
-/// <summary>
-/// The error taxonomy of the application: what went wrong, not how it is shown. One mapping table (guideline chapter 08, PemsErrorMapper in PEMS.Web)
-/// turns a kind into the HTTP status, the stable code and the localised text; no exception message ever reaches a user.
-/// </summary>
+/// <summary>The error taxonomy of the application: what went wrong, not how it is shown.</summary>
 public enum PemsErrorKind
 {
     /// <summary>The record or resource does not exist (or the caller may not know it exists).</summary>
@@ -16,6 +13,5 @@ public enum PemsErrorKind
     Forbidden,
     /// <summary>A dependency is down or too slow (database, storage, mail); trying again later can work.</summary>
     Unavailable,
-    /// <summary>Anything else: a defect. Shown generically, logged in full.</summary>
     Unexpected,
 }

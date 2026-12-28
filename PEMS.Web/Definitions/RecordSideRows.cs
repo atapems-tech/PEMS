@@ -3,14 +3,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// the writes of the fields an adopted model stores outside its own row (ModelAdoption.Children, ModelAdoption.Links). The record's INSERT and UPDATE
-// leave these fields out (ModelAdoptions.WriteColumns gives them no column); after the record's own row is written, in the same transaction:
-//   - the fields of one side row (same child, key and fixed values) are written together: UPDATE the row, and INSERT it when there was none (the other required
-//   columns of a new row take
-//     the values a new entity has, AdoptedChild.Defaults). The audit row is the side entity's, with the side row's own key, as the EF audit wrote it.
-//   - a link list that is among the written values replaces the record's link rows: DELETE all, INSERT one per id (AdoptedLinks.Ids). A list that was not
-//   posted leaves the links alone.
-// The statements are planned by pure methods (ChildStatements, LinkStatements), so they are tested without a database.
+// The writes of the fields an adopted model stores outside its own row (ModelAdoption.Children, ModelAdoption.Links). The statements are planned by pure
+// methods (ChildStatements, LinkStatements), so they are tested without a database.
 
 /// <summary>One statement of a side write: its SQL and parameters; <see cref="Audit"/> names the audit columns an UPDATE's OUTPUT carries (null: none),
 /// <see cref="OnlyIfNone"/> runs it only when the statement before changed no row.</summary>
@@ -23,10 +17,7 @@ public static class RecordSideRows
     public static bool Any(RecordType type, IReadOnlyDictionary<string, object?> written)
         => type.Adopt is { } adopt && (adopt.Children.Count > 0 || adopt.Links.Count > 0) && written.Keys.Any(adopt.IsSide);
 
-    /// <summary>
-    /// The statements that write the side-row fields among <paramref name="written"/> for the record <paramref name="id"/>: per side row an UPDATE (with the
-    /// audit OUTPUT) and the INSERT that runs when the UPDATE met no row. @p0 is the record's id.
-    /// </summary>
+    /// <summary>The statements that write the side-row fields among <paramref name="written"/> for the record <paramref name="id"/>.</summary>
     public static IReadOnlyList<SideStatement> ChildStatements(RecordType type, AdoptedTable table, int id, IReadOnlyDictionary<string, object?> written)
     {
         var statements = new List<SideStatement>();
@@ -66,11 +57,9 @@ public static class RecordSideRows
         return statements;
     }
 
-    /// <summary>
-    /// The statements that replace the link rows of the record <paramref name="id"/> for each link list among <paramref name="written"/>: one DELETE, then one
-    /// INSERT per linked id (<see cref="AdoptedLinks.Ids"/>). @p0 is the record's id. Only the rows with a linked id of this list go, so two lists may share a
-    /// join table (people in one column, companies in another).
-    /// </summary>
+    /// <summary>The statements that replace the link rows of the record <paramref name="id"/> for each link list among <paramref name="written"/>: one DELETE,
+    /// then one INSERT per linked id (<see cref="AdoptedLinks.Ids"/>). @p0 is the record's id. Only the rows with a linked id of this list go, so two lists may
+    /// share a join table (people in one column, companies in another).</summary>
     public static IReadOnlyList<SideStatement> LinkStatements(AdoptedTable table, int id, IReadOnlyDictionary<string, object?> written)
     {
         var statements = new List<SideStatement>();

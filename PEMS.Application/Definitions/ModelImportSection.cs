@@ -2,18 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// the model's <c>import</c> section. A model that takes a register workbook states the import once:
-/// <code>"import": { "mdr-import": { "label": { "fa": "MDR", "en": "MDR" }, "stage": { "file": "file", "folder": "mdr/imports", "maxRows": 20000, "sheets":
-/// {...}, ... }, "success": { fa, en },
-///                    "review": "/p/staged-import-review?batchId={id}&amp;import=mdr-import", "back": "/p/mdr-import" } }</code>
-/// and the six actions of the staged import are given from it, under the keys the review page and the import catalog already use: <c>{key}-stage</c>
-/// (<c>record.import.stage</c>, the <c>stage</c> parameters plus the profile and the record type), <c>-commit</c>, <c>-discard</c>, <c>-reject</c>,
-/// <c>-template</c> and <c>-errors</c>. The profile is <c>{key}-stage</c>, the record type is the model. <c>review</c> (where stage and commit go; default the
-/// staged import review of the key) and <c>back</c> (where discard and reject go; default <c>/p/{key}</c>) are optional, and so is <c>templateName</c>: the
-/// file name of the template without its extension (default <c>{key}-template</c>).
-/// Pure: <see cref="DefinitionSections.Expand"/> calls it; nothing here names a model.
-/// </summary>
+/// <summary>The model's <c>import</c> section. Pure: <see cref="DefinitionSections.Expand"/> calls it; nothing here names a model.</summary>
 public static class ModelImportSection
 {
     public const string Name = "import";
@@ -26,16 +15,6 @@ public static class ModelImportSection
     ];
 
     private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "label", "stage", "success", "review", "back", "templateName" };
-
-    private static readonly IReadOnlyDictionary<string, (string Fa, string En)> Titles = new Dictionary<string, (string, string)>(StringComparer.Ordinal)
-    {
-        ["stage"] = ("بارگذاری و مرحله‌بندی فایل رجیستر {0}", "Stage the {0} register workbook"),
-        ["commit"] = ("ثبت نهایی ردیف‌های مرحله‌ای {0}", "Commit the staged {0} rows"),
-        ["discard"] = ("دورریختن بسته مرحله‌ای {0}", "Discard the staged {0} batch"),
-        ["reject"] = ("رد بسته مرحله‌ای {0}", "Reject the staged {0} batch"),
-        ["template"] = ("دریافت قالب ایمپورت {0}", "Download the {0} import template"),
-        ["errors"] = ("دریافت گزارش خطای ایمپورت {0}", "Download the {0} import error report"),
-    };
 
     /// <summary>The profile name of an import key (the stage action's key: the profile lives in its parameters).</summary>
     public static string Profile(string importKey) => importKey + "-stage";
@@ -93,9 +72,8 @@ public static class ModelImportSection
                 }
                 var action = new JsonObject { ["kind"] = "handler", ["handler"] = handler, ["parameters"] = parameters };
                 if (verb == "stage" && entry["success"] is JsonObject success) action["success"] = success.DeepClone();
-                var (tfa, ten) = Titles[verb];
-                var title = new JsonObject { ["fa"] = string.Format(System.Globalization.CultureInfo.InvariantCulture, tfa, fa),
-                    ["en"] = string.Format(System.Globalization.CultureInfo.InvariantCulture, ten, en) };
+                var words = Shipped("import." + verb);
+                var title = ModelFieldLines.Text(Str(words["fa"])!.Replace("{0}", fa), Str(words["en"])!.Replace("{0}", en));
                 yield return new SectionedDefinition("action", key + "-" + verb, action.ToJsonString(), title.ToJsonString(), title.ToJsonString(), 1, at);
             }
         }

@@ -40,8 +40,6 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         return _report;
     }
 
-    /// <summary>The old instances of the flow, with their stages, lines, history and the users they name. The old tables are read and closed through
-    /// EF.</summary>
     private async Task<List<WorkflowInstance>> ReadAsync(CancellationToken ct)
     {
         var instances = await db.WorkflowInstances.Where(i => legacy.ObjectTypes.Contains(i.BusinessObjectType)).ToListAsync(ct);
@@ -64,8 +62,6 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         return instances;
     }
 
-    /// <summary>One record with its instances <paramref name="mine"/>, the newest first: its status, the history of them all, and the open task of the running
-    /// one.</summary>
     private async Task RecordAsync(Dictionary<string, object?> row, int id, List<WorkflowInstance> mine, IReadOnlyDictionary<string, string> map,
         CancellationToken ct)
     {
@@ -94,7 +90,6 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
             await target.OpenTaskAsync(id, status, Utc(newest.CompletionDate ?? newest.StartDate), null, null, ct);
     }
 
-    /// <summary>The history of the instances of one record, in the order it was written.</summary>
     private async Task HistoryAsync(int id, List<WorkflowInstance> mine, CancellationToken ct)
     {
         var byInstance = _history.ToLookup(h => h.WorkflowInstanceId);
@@ -108,10 +103,6 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         }
     }
 
-    /// <summary>
-    /// the history of the runs, and for one that is still open a last row that says where it goes on. The record waits at its own status as
-    /// before; the task My Work lists it by is opened when it has none (it entered that status before the flow engine), and nobody is told again.
-    /// </summary>
     private async Task HistoryOnlyAsync(Dictionary<string, object?> row, int id, List<WorkflowInstance> mine, CancellationToken ct)
     {
         await HistoryAsync(id, mine, ct);
@@ -127,10 +118,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         foreach (var instance in running) Close(instance, _lines[instance.WorkflowInstanceId].Where(s => s.Status == "Pending").ToList());
     }
 
-    /// <summary>
-    /// the approval of a record that runs, by its review rows, whatever its old run says; for any other record a run that is still open ends. False when the
-    /// old run says it as well: it never ran, it ended, or it is past the vote as the record is.
-    /// </summary>
+    /// <summary>False when the old run says it as well: it never ran, it ended, or it is past the vote as the record is.</summary>
     private async Task<bool> FollowAsync(CutoverFollows follows, Dictionary<string, object?> row, int id, List<WorkflowInstance> mine, CancellationToken ct)
     {
         var running = mine.Where(i => i.Status == "Running").ToList();
@@ -159,7 +147,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
     /// <summary>Ruling 1: a never-started record whose initial status is responsible starts as record.create starts it, by its creator.</summary>
     private async Task StartAsync(Dictionary<string, object?> row, int id, string status, CancellationToken ct)
     {
-        var creator = row.GetValueOrDefault(RecordSql.SystemName(type, "createdBy")) as string;
+        var creator = row.GetValueOrDefault("created-by") as string;
         if (await ModelFlowActors.EmployeeOfAsync(db, creator, ct) is null)
         {
             _report.Unknown.Add($"record {id}: its creator '{creator}' has no employee to start the flow");
@@ -188,8 +176,6 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         _report.Tasks++;
     }
 
-    /// <summary>The record goes on from <paramref name="status"/>, the stage before the one the flow does not have. The people of a status they are given at
-    /// are not known again.</summary>
     private async Task GoOnAsync(Dictionary<string, object?> row, int id, string status, WorkflowInstance instance, CancellationToken ct)
     {
         _report.Added.Add(LegacyStages.Line(id, instance, _stages, status));
@@ -198,7 +184,6 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
             _report.Unknown.Add($"record {id}: nobody can take the step '{status}'");
     }
 
-    /// <summary>Marks a running instance and its open stages as migrated, with a history row that says so.</summary>
     private void Close(WorkflowInstance instance, List<WorkflowInstanceStage> open)
     {
         CutoverWriter.Close(db, flow, instance, open);
@@ -221,7 +206,8 @@ public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db
     {
         var names = RecordFields.All(type);
         return await RecordDb.RowsAsync(db,
-            $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)} ORDER BY {RecordSql.Sys(type, "id")};",
+            $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} "
+            + $"FROM {RecordSql.Quoted(type.Key)} ORDER BY {RecordSql.Column(type, "id")};",
             [], names, ct);
     }
 
@@ -255,7 +241,6 @@ public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db
     public Task<ActionOutcome?> EnterAsync(Dictionary<string, object?> row, string status, int? initiator, CancellationToken ct)
         => OrUndoneAsync(row, Actor, call => ModelFlows.EnterAsync(services, db, flow, type, row, null, status, initiator, call, ct), ct);
 
-    /// <summary>Runs <paramref name="step"/> for one record; a refusal undoes what it wrote and nothing else.</summary>
     private async Task<ActionOutcome?> OrUndoneAsync(Dictionary<string, object?> row, string userName, Func<ActionInvocation, Task<ActionOutcome?>> step,
         CancellationToken ct)
     {
@@ -273,11 +258,8 @@ public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db
             report.Complete ? null : string.Join("; ", report.Unknown), Actor, null], ct);
 }
 
-/// <summary>
-/// the start step: once per published flow with a <c>legacy</c> block (not an EF entity block), after the start appliers (the schema applier's legacy move)
-/// ran: what the installation changed in the old workflow goes into the flow (<see cref="LegacyFlowChanges"/>), then the cut-over in one transaction. A flow
-/// whose run fails is logged and left for the next start; the others go on.
-/// </summary>
+/// <summary>The start step: once per published flow with a <c>legacy</c> block (not an EF entity block), after the start appliers (the schema applier's legacy
+/// move) ran.</summary>
 public sealed class ModelFlowCutoverStep(IServiceScopeFactory scopes, ILogger<ModelFlowCutoverStep> logger) : IHostedService
 {
     public async Task StartAsync(CancellationToken cancellationToken)

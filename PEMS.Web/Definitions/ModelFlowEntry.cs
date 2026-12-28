@@ -8,13 +8,12 @@ namespace PEMS.Web.Definitions;
 /// <summary>The entry of a record into a status.</summary>
 public static partial class ModelFlows
 {
-    /// <summary>The entry into a status of a record on SQL (B10: its task, its owner's candidates, its skips).</summary>
+    /// <summary>The entry into a status of a record on SQL.</summary>
     public sealed class FlowEntry(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, RecordField statusField,
         int? initiator,
         ActionInvocation invocation) : IFlowEntry
     {
         private int Id => Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
-        /// <summary>The flow, for its facts.</summary>
         public ModelFlow? Flow { get; init; }
         /// <summary>An employee who may take the step besides those its rule finds.</summary>
         public int? Also { get; init; }
@@ -31,7 +30,6 @@ public static partial class ModelFlows
             _ => [],
         });
 
-        /// <summary>The values a field of the record lists, each once behind the <paramref name="prefix"/> of a participant.</summary>
         private List<string> Listed(string field, string prefix)
             => (Convert.ToString(row.GetValueOrDefault(field), CultureInfo.InvariantCulture) ?? "")
                 .Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -49,8 +47,7 @@ public static partial class ModelFlows
 
         private async Task<FlowResolution> ByRuleAsync(FlowStatus status, CancellationToken ct)
         {
-            // the first entry whose when holds; none skips the status, as the old engine skipped a stage whose EntryCondition was false
-            // (WorkflowRuntimeService.cs:523-524)
+            // The first entry whose when holds; none skips the status
             if (status.Actors.Count == 0) return new(FlowResolutionKind.Failed, ActorResolutionStates.NoConfiguration, []);
             // a when may read user.employee and user.discipline (read only when one names them)
             var whenUser = await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, status.Actors.Select(a => a.When), ct);
@@ -96,7 +93,8 @@ public static partial class ModelFlows
             if (type.Beside is null)
             {
                 var (skipColumn, skipStored) = ModelAdoptions.WriteColumn(type, statusField.Name, skip.To);   // as the table stores it
-                await RecordAudit.UpdateAsync(db, type, $"{skipColumn} = @p0", $"{RecordSql.Sys(type, "id")} = @p1", [skipStored, Id],   // with its audit row
+                await RecordAudit.UpdateAsync(db, type, $"{skipColumn} = @p0", $"{RecordSql.Column(type, "id")} = @p1",
+                    [skipStored, Id],   // with its audit row
                     new Dictionary<string, object?>(StringComparer.Ordinal) { [statusField.Name] = skip.To }, invocation.UserName, ct);
             }
             row[statusField.Name] = skip.To;

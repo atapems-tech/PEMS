@@ -8,10 +8,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the change sets in the UI. The pages (change-sets, change-set, change-set-queue), their data sources and actions are definitions; these are the
-// providers and handlers they name. The right to call an action is the permission of its definition: Definitions.Edit to send a set to publish, send it back
-// and rename it, Definitions.Approve (SystemAdmin only by default, permission set definition-studio-access) to publish, undo and export. An editor sends and
-// renames only a set they own; whoever holds Definitions.Approve may do it for any set, and may publish a set they edited themselves (no two-person rule).
+// The change sets in the UI. An editor sends and renames only a set they own; whoever holds Definitions.Approve may do it for any set, and may publish a set
+// they edited themselves (no two-person rule).
 
 internal static class ChangeSetRows
 {
@@ -38,13 +36,7 @@ internal static class ChangeSetRows
     public static ActionOutcome NoSet => ActionOutcome.Refused("id", EngineText("changeSet.chooseChangeSet"));
 }
 
-/// <summary>
-/// <c>change-sets</c>: the change sets as rows (newest first): <c>id</c>, <c>name</c>, <c>description</c>, <c>owner</c>, <c>status</c>, <c>statusText</c>,
-/// <c>items</c>, <c>createdAt</c>, <c>publishedBy</c>, <c>publishedAt</c> and what may be done (<c>canReady</c>, <c>canPublish</c>, <c>canSendBack</c>,
-/// <c>canUndo</c>, <c>canExport</c>). Filters <c>status</c>, <c>owner</c> (<c>me</c> is the user) and <c>id</c> (one set, for the buttons of its page); the
-/// search matches name, owner and description. What may be done follows the user's rights as the handlers check them: publish, undo and export need
-/// Definitions.Approve; send and send back need the set to be the user's own, or Definitions.Approve.
-/// </summary>
+/// <summary><c>change-sets</c>: the change sets as rows (newest first).</summary>
 public sealed class ChangeSetsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("change-sets"), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -77,10 +69,8 @@ public sealed class ChangeSetsGridProvider(IServiceScopeFactory scopes) : Defini
         return (ChangeSetRows.Page(rows, request), rows.Count);
     }
 
-    /// <summary>
-    /// what a user may do with a set in <paramref name="status"/>, as the handlers check it, so a button shows only when it would work: publish, undo and
-    /// export need Definitions.Approve (<paramref name="approve"/>); send and send back need the set to be the user's own, or Definitions.Approve. Pure.
-    /// </summary>
+    /// <summary>What a user may do with a set in <paramref name="status"/>, as the handlers check it, so a button shows only when it would work: publish, undo
+    /// and export need Definitions.Approve (<paramref name="approve"/>). Pure.</summary>
     public static IReadOnlyDictionary<string, bool> May(string status, string owner, string? user, bool approve)
     {
         var mine = approve || string.Equals(owner, user, StringComparison.OrdinalIgnoreCase);
@@ -95,11 +85,7 @@ public sealed class ChangeSetsGridProvider(IServiceScopeFactory scopes) : Defini
     }
 }
 
-/// <summary>
-/// <c>change-set-items</c>: the definitions of one set (filter <c>id</c>) in publishing order: <c>itemId</c>, <c>kind</c>, <c>key</c>, <c>version</c>,
-/// <c>status</c>, <c>statusText</c>, <c>reference</c>, <c>summary</c>, <c>createdBy</c>, <c>createdAt</c>, <c>editUrl</c>, <c>historyUrl</c>,
-/// <c>previewUrl</c>.
-/// </summary>
+/// <summary><c>change-set-items</c>: the definitions of one set (filter <c>id</c>) in publishing order.</summary>
 public sealed class ChangeSetItemsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("change-set-items"), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -123,11 +109,7 @@ public sealed class ChangeSetItemsGridProvider(IServiceScopeFactory scopes) : De
     }
 }
 
-/// <summary>
-/// <c>change-set-check</c>: the check of one set (filter <c>id</c>), one row per finding: <c>n</c>, <c>section</c>, <c>sectionText</c>, <c>item</c>,
-/// <c>severity</c>, <c>severityText</c>, <c>message</c> (in the language of the request), <c>link</c>, <c>hasLink</c>, <c>sql</c>. Filter <c>section</c>
-/// narrows it to one section.
-/// </summary>
+/// <summary><c>change-set-check</c>: the check of one set (filter <c>id</c>), one row per finding.</summary>
 public sealed class ChangeSetCheckGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("change-set-check"), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -194,11 +176,8 @@ public sealed class ChangeSetAction(IServiceScopeFactory scopes, string key) : D
     }
 }
 
-/// <summary>
-/// <c>change-set.export</c>: a published (or undone) set as one definitions package of the migrator (through <see cref="IDefinitionPackages"/>), the versions
-/// the set published in publishing order. Imported anywhere through the definition import or the migrator center, it becomes drafts in the importer's open
-/// change set and so goes through the same check and publish.
-/// </summary>
+/// <summary><c>change-set.export</c>: a published (or undone) set as one definitions package of the migrator (through <see cref="IDefinitionPackages"/>), the
+/// versions the set published in publishing order.</summary>
 public sealed class ChangeSetExportAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "change-set.export";

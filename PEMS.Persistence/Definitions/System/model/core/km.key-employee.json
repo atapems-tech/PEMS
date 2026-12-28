@@ -4,26 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "کارمند کلیدی", "en": "Key employee" },
-  "description": { "fa": "کارمند کلیدی (مدیریت دانش، SCRUM-959).", "en": "Key employee (knowledge management, SCRUM-959)." },
   "payload": {
-    "model": {
-      "module": "km",
-      "slug": "key-employee",
-      "titleField": "code",
-      "legacy": {
-        "recordType": "km-key-employee",
-        "columns": {
-          "jobTitle": "job-title",
-          "jobTitleFa": "job-title-fa",
-          "unitFa": "unit-fa",
-          "exitYear": "exit-year",
-          "remainingYears": "remaining-years",
-          "transferPriority": "transfer-priority",
-          "transferStatus": "transfer-status",
-          "transferStatusFa": "transfer-status-fa"
-        }
-      }
-    },
+    "model": { "module": "km", "slug": "key-employee", "titleField": "code", "legacy": { "recordType": "km-key-employee" } },
     "menu": { "in": "km", "order": 40, "icon": "bi-person-badge", "page": "km-key-employees" },
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "KE-{seq:3}" },
@@ -50,7 +32,7 @@
         "slug": "transfer-priority",
         "type": "number",
         "title": { "fa": "اولویت انتقال (۱ بالاترین)", "en": "Transfer priority (1 highest)" },
-        "formula": "values['remaining-years'] < settings['years-first-under'] ? 1 : (values['remaining-years'] <= settings['years-second-up-to'] ? 2 : 3)",
+        "formula": "if(values['remaining-years'] < settings['years-first-under'], 1, if(values['remaining-years'] <= settings['years-second-up-to'], 2, 3))",
         "settings": "km.limits"
       },
       { "slug": "successor", "type": "user", "title": { "fa": "جانشین (نام کاربری)", "en": "Successor (user name)" } },
@@ -60,11 +42,7 @@
         "required": true,
         "maxLength": 40,
         "twin": "transfer-status-fa",
-        "choices": [
-          { "slug": "not-started", "value": "NotStarted", "title": { "fa": "شروع‌نشده", "en": "Not started" } },
-          { "slug": "in-progress", "value": "InProgress", "title": { "fa": "در جریان", "en": "In progress" } },
-          { "slug": "completed", "value": "Completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } }
-        ]
+        "choices": [{ "use": "km.steps-of-work" }]
       },
       {
         "slug": "transfer-status-fa",
@@ -73,13 +51,11 @@
         "formula": "choices['transfer-status'].fa"
       }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" }, "derived": "read" },
+    "rules": { "unique": [{ "use": "km.unique-code" }] },
     "list": {
       "page": "/p/km-key-employees",
       "km-key-employees": {
         "title": { "fa": "کارکنان کلیدی", "en": "Key employees" },
-        "description": { "fa": "کارکنان کلیدی (مدیریت دانش).", "en": "Key employees (knowledge management)." },
         "columns": [
           { "key": "code" },
           "jobTitle",
@@ -100,18 +76,9 @@
         "rows": {
           "key": "km-key-employee-grid",
           "title": { "fa": "ردیف‌های کارمند کلیدی", "en": "Key employee rows" },
-          "description": { "fa": "ردیف‌های جدول کارمند کلیدی.", "en": "Grid rows of key employee." },
-          "fields": ["code", "job-title", "unit", "exit-year", "remaining-years", "transfer-priority", "transfer-status", "is-active"],
+          "fields": ["code", "jobTitle", "unit", "exitYear", "remainingYears", "transferPriority", "transferStatus", "isActive"],
           "search": ["code", "job-title", "unit"],
-          "sort": ["-code"],
-          "as": {
-            "jobTitle": "job-title",
-            "exitYear": "exit-year",
-            "remainingYears": "remaining-years",
-            "transferPriority": "transfer-priority",
-            "transferStatus": "transfer-status",
-            "isActive": "is-active"
-          }
+          "sort": ["-code"]
         }
       },
       "km-transfer-by-status": {
@@ -121,17 +88,15 @@
         "args": { "idField": "transferStatus", "id": "transfer-status" },
         "rows": {
           "title": { "fa": "انتقال دانش به تفکیک وضعیت", "en": "Knowledge transfer by status" },
-          "description": { "fa": "انتقال دانش به تفکیک وضعیت (داشبورد).", "en": "Knowledge transfer by status (dashboard)." },
           "groupBy": "transfer-status",
           "measures": [{ "name": "employees", "fn": "count" }],
           "where": { "is-active": true },
-          "as": { "transferStatus": "transfer-status" }
+          "as": ["transferStatus"]
         }
       }
     },
     "form": {
       "km-key-employee": {
-        "description": { "en": "New key employee / Edit key employee (one form, create and edit modes)", "fa": "ثبت کارمند کلیدی / ویرایش کارمند کلیدی (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت کارمند کلیدی", "en": "New key employee" } },
@@ -161,7 +126,6 @@
     },
     "detail": {
       "km-key-employee-view": {
-        "description": { "fa": "جزئیات کارمند کلیدی همراه با ردیف‌های آن.", "en": "Details of a key employee with its rows." },
         "parts": {
           "content": [
             {

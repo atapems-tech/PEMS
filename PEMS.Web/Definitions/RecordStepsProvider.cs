@@ -7,14 +7,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// the steps of a fixed list for a stepper, read against one record:
-//   { "kind": "grid", "provider": "record-steps", "parameters": { "recordType": "shop.order", "field": "stage",
-//       "steps": [ "Draft", "Packed", { "value": "Sent", "label": { "fa": "...", "en": "..." } } ], "allDone": { "field": "status", "value": "Closed" } } }
-// asked as /d/{key}?f.id={id}. One row per step in the order of the list: { value, label, state }. state is "done" for the steps before the value the record's
-// field holds, "current" for that value and "upcoming" for the ones after it; a value that is not in the list leaves every step upcoming. With `allDone` every
-// step is done while that other field holds that value (a closed record). The label is the step's own text in the language of the reader, or the value. The
-// list, the field and the labels are data of the definition; the engine names no module. Gate: the read right of the record type, then the record (it exists
-// and the reader may see it).
+// The steps of a fixed list for a stepper, read against one record.
 
 /// <summary>One step of a <c>record-steps</c> source: the value the field holds at that step and its optional label.</summary>
 public sealed record RecordStep(string Value, JsonObject? Label);
@@ -64,7 +57,6 @@ public sealed class RecordStepsProvider(IServiceScopeFactory scopes) : Definitio
         return steps.Select((_, i) => allDone || i < current ? Done : i == current ? Current : Upcoming).ToList();
     }
 
-    /// <summary>The label of a step in <paramref name="language"/> (then English, then the value).</summary>
     public static string Label(RecordStep step, string language)
         => Str(step.Label?[language]) is { Length: > 0 } own ? own : Str(step.Label?["en"]) is { Length: > 0 } en ? en : step.Value;
 

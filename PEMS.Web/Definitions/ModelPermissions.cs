@@ -7,12 +7,9 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the permissions of a model, named by its slugs: <c>m.x.read</c>, <c>m.x.write</c>, <c>m.x.delete</c> and one <c>m.x.{transition}</c> per transition of its
-/// workflow <c>m.x</c>. They are rows of the permission table (resource <c>m.x</c>, action the last slug), so the roles screen grants them like any other and
-/// the access check, the sidebar (<c>Perm:m.x.read</c>) and the derived screens read the same rows. Additive only: a missing permission is added; none is
-/// renamed, switched off or removed, and none is granted by default (a system administrator may do everything; anyone else needs a grant).
-/// </summary>
+/// <summary>The permissions of a model, named by its slugs: <c>m.x.read</c>, <c>m.x.write</c>, <c>m.x.delete</c> and one <c>m.x.{transition}</c> per transition
+/// of its workflow <c>m.x</c>. They are rows of the permission table (resource <c>m.x</c>, action the last slug), so the roles screen grants them like any
+/// other and the access check, the sidebar (<c>Perm:m.x.read</c>) and the derived screens read the same rows.</summary>
 public static class ModelPermissions
 {
     /// <summary>The longest resource name the permission table keeps.</summary>
@@ -21,10 +18,6 @@ public static class ModelPermissions
     /// <summary>One permission of a model: its name, resource, action and description (English, as the permission table keeps it).</summary>
     public sealed record Entry(string Name, string Resource, string Action, string Description);
 
-    /// <summary>The permissions of the model <paramref name="modelKey"/> (<c>m.x</c>) with the title <paramref name="title"/> and its workflow (null for none).
-    /// Transitions are read by slug.</summary>
-    /// <param name="modelPayloadJson">the model, whose <c>rights</c> add <c>m.x.create</c> and <c>m.x.edit</c>, and whose own <c>permissions</c> leave
-    /// none.</param>
     public static IReadOnlyList<Entry> Of(string modelKey, string? title, string? workflowPayloadJson, string? modelPayloadJson = null)
     {
         if (!RecordSql.IsModelKey(modelKey, out var module, out var model)) return [];
@@ -37,7 +30,7 @@ public static class ModelPermissions
         {
             new(ModelRecords.Permission(module, model, "read"), modelKey, "read", $"Read the rows of {name}"),
             new(ModelRecords.Permission(module, model, "write"), modelKey, "write", $"Add and change the rows of {name}"),
-            // delete has its own permission, so a role may add and change rows without deleting them (a model that had only write gets the grants of write
+            // Delete has its own permission, so a role may add and change rows without deleting them (a model that had only write gets the grants of write
             // once)
             new(ModelRecords.Permission(module, model, "delete"), modelKey, "delete", $"Delete the rows of {name}"),
         };
@@ -74,11 +67,7 @@ public static class ModelPermissions
         catch (JsonException) { return titleJson; }
     }
 
-    /// <summary>
-    /// Writes the permissions of every published model and module screen into the permission table. A part of the module data
-    /// (<see cref="ModuleDataAppliers"/>), which also follows the publish of a model, its workflow or a screen. Returns the problems (a model whose key is
-    /// longer than the table keeps).
-    /// </summary>
+    /// <summary>Writes the permissions of every published model and module screen into the permission table.</summary>
     public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
     {
         var log = services.GetService<ILoggerFactory>()?.CreateLogger("ModelPermissions");
@@ -116,7 +105,7 @@ public static class ModelPermissions
             added++;
         }
         if (added > 0) await db.SaveChangesAsync(ct);
-        // a delete permission added to a model whose write is already granted takes the grants of write once (before, write also deleted), so no role loses
+        // A delete permission added to a model whose write is already granted takes the grants of write once (before, write also deleted), so no role loses
         // access
         var copied = 0;
         foreach (var (delete, write) in copies)

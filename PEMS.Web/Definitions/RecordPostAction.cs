@@ -5,10 +5,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>record.post</c>, a quantity posting as an action (see the head of <see cref="RecordPosting"/>'s file). The action definition's own permission decides
-/// who may post.
-/// </summary>
+/// <summary><c>record.post</c>, a quantity posting as an action (see the head of <see cref="RecordPosting"/>'s file).</summary>
 public sealed class RecordPostAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.post";

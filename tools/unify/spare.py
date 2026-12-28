@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCRUM-1446: takes out what says nothing new: a property that holds just what the engine takes when it is missing.
+"""Takes out what says nothing new: a property that holds just what the engine takes when it is missing.
 
     python tools/unify/spare.py --write [module ...]    # over the containers of these modules, or over all
     python tools/unify/spare.py --check                 # answers 1 when a container still says something spare

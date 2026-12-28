@@ -4,24 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پرسش‌ها", "en": "Questions" },
-  "description": { "en": "Questions.", "fa": "پرسش‌ها." },
   "payload": {
     "model": {
       "module": "survey",
       "slug": "question",
       "titleField": "text",
-      "legacy": {
-        "recordType": "survey-question",
-        "columns": {
-          "questionnaireId": "questionnaire",
-          "itemOrder": "item-order",
-          "groupName": "group-name",
-          "groupNameFa": "group-name-fa",
-          "textFa": "text-fa",
-          "scaleMax": "scale-max"
-        },
-        "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }]
-      }
+      "legacy": { "recordType": "survey-question", "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }] }
     },
     "fields": [
       { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "required": true, "target": "survey.questionnaire" },

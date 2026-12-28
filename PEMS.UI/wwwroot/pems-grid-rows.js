@@ -52,10 +52,9 @@
 
     // ---- the rows
 
-    /** The rows to write for the place of the scroll bar; opened detail tables push the rows down. */
+    /** The rows to write for the place of the scroll bar. */
     function windowOf(g, count, height) {
         var scroller = g.el.scroller, top = Math.floor(scroller.scrollTop / height);
-        while (top > 0 && top * height + Grid.heightBefore(g, top) > scroller.scrollTop) top--;
         if (!g.singleRow && count > 0 && count <= SMALL) return { first: 0, last: count - 1 };
         var end = Math.ceil((scroller.scrollTop + scroller.clientHeight) / height);
         return { first: Math.max(0, top - OVERSCAN), last: Math.min(count - 1, end + OVERSCAN) };
@@ -102,15 +101,13 @@
 
     function drawRows(g, count) {
         var height = Grid.rowHeight(g), columns = Grid.visibleCols(g), box = g.el.rowsBox, part = windowOf(g, count, height);
-        g.el.spacer.style.blockSize = (count * height + Grid.heightBefore(g, Infinity)) + 'px';
+        g.el.spacer.style.blockSize = count * height + 'px';
         box.textContent = '';
-        box.style.transform = 'translateY(' + (part.first * height + Grid.heightBefore(g, part.first)) + 'px)';
+        box.style.transform = 'translateY(' + part.first * height + 'px)';
         for (var i = part.first; i <= part.last; i++) {
             var item = Grid.rowAt(g, i);
             box.appendChild(gridRow(g, item, i, columns, height));
-            if (g.detail && item && Grid.isDetailOpen(g, item, i)) box.appendChild(Grid.detailTable(g, item, i));
         }
-        Grid.measureDetails(g);
         g.el.scroller.setAttribute('aria-rowcount', String(count + 1));
         g.el.scroller.setAttribute('aria-colcount', String(columns.length + (g.cfg.selectable ? 1 : 0)));
     }
