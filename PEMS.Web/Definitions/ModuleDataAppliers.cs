@@ -15,8 +15,6 @@ public static class ModuleDataAppliers
         problems.AddRange(await RecordSchemaApplier.ApplyAsync(services, ct));
         // the schemas and tables of the models ([module].[model], the admin module first, additive only, every change in [admin].[schema-ledger])
         problems.AddRange(await ModelSchemaApplier.ApplyAsync(services, ct));
-        // the saved grid views of a converted module's old lists move to the lists of its models
-        problems.AddRange(await ModelLegacyViews.ApplyAsync(services, ct));
         problems.AddRange(await OfModelsAsync(services, ct));   // before the permission sets, so a set can grant the permissions to its roles
         // the permission sets of the modules (permissions, roles, default grants), additive only; a grant an administrator switched off stays off
         problems.AddRange(await PermissionSetApplier.ApplyAsync(services, ct));

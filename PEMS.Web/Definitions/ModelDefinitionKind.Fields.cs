@@ -52,9 +52,6 @@ public sealed partial class ModelDefinitionKind
             EngineBoth("model.formatHtmlOnTextField"));
         errors.Expect(f["images"], images => IsYesNo(images) && RecordHtml.IsHtml(Str(f["format"])), at + "/images",
             EngineBoth("model.imagesTrueOrFalseOn"));
-        errors.Expect(f[ConvertedKeys.FormerOptions], former => f["choices"] is not null
-            && RecordSql.TypeKey.IsMatch(Str(former) ?? ""), $"{at}/{ConvertedKeys.FormerOptions}",
-            EngineBoth("model.formeroptionsKeyChoiceListChoices"));
         errors.Expect(f["rank"], _ => type == "decimal", at + "/rank",
             EngineBoth("model.rankBelongsDecimalField"));
         // tree (a bool on a lookup; the start check holds it to the model itself) and its maxDepth (2 to 50, with tree only)

@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>Which module a definition belongs to.</summary>
+/// <summary>Which module a definition belongs to: the one its key starts with, or the one that lists it.</summary>
 public sealed class ModuleContents
 {
     private readonly Dictionary<(string Kind, string Key), string> _listed = [];

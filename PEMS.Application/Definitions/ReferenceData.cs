@@ -46,14 +46,11 @@ public sealed class ReferenceDataKind : IDefinitionKind
             => (node as JsonObject ?? []).ToDictionary(p => p.Key, p => Str(p.Value)
             ?? p.Value?.ToJsonString(), StringComparer.Ordinal);
         var retire = root["retire"] as JsonObject;
-        var legacy = root["legacy"] as JsonObject;
         return new SeedOptions(
             Str(retire?["field"]), retire?["value"] is { } rv ? (Str(rv) ?? rv.ToJsonString()) : null,
             Texts(root["defaults"]),
             (root["ensure"] as JsonArray ?? []).OfType<JsonObject>()
                 .Select(e => new SeedEnsure(Str(e["recordType"]) ?? "", Str(e["key"]) ?? "", Texts(e["values"]))).ToList(),
-            legacy is null ? null : new SeedLegacy(Str(legacy["list"])
-                ?? "", Texts(legacy["names"])!, (legacy["keys"] as JsonArray ?? []).Select(Str).OfType<string>().ToList()),
             root["addMissing"] is JsonArray am ? am.Select(Str).OfType<string>().ToList() : null)
         {
             OnlyEmpty = On(root["onlyEmpty"]),
@@ -182,7 +179,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
     private static void ValidateSeedInputs(JsonObject root, string prefix, List<DefinitionFieldError> errors)
     {
         var isModel = Str(root["recordType"]) is { } rt && rt.Contains('.');
-        foreach (var input in new[] { "retire", "defaults", "ensure", "legacy", "addMissing", "onlyEmpty", "file" })
+        foreach (var input in new[] { "retire", "defaults", "ensure", "addMissing", "onlyEmpty", "file" })
             if (root[input] is not null && !isModel)
                 errors.Add(new(prefix + "/" + input, "needs-model", "Def_Err_Type", $"{input} is for a list whose recordType is a model (module.model)."));
         if (root["retire"] is { } retire
@@ -202,14 +199,6 @@ public sealed class ReferenceDataKind : IDefinitionKind
                     || v.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonValue) || CatalogInputs.Of("reference-data.ensure").Unknown(e).Any())
                     errors.Add(new($"{prefix}/ensure/{i}", "wrong-type", "Def_Err_Type", "An ensure row is { recordType (a model), key, values }."));
         }
-        if (root["legacy"] is { } legacy
-            && (legacy is not JsonObject l || Str(l["list"]) is not { } ll || !KeyShape.IsMatch(ll) || l["names"] is not JsonObject names
-            || names.Any(p => !Slug.IsValid(p.Key) || Str(p.Value) is null)
-            || (l["keys"] is { } keys && (keys is not JsonArray ka || ka.Any(k => Str(k) is not { } ks || !Slug.IsValid(ks))))
-            || CatalogInputs.Of("reference-data.legacy").Unknown(l).Any()))
-            errors.Add(new(prefix + "/legacy", "wrong-type", "Def_Err_Type",
-                "legacy is { list (the old list key), names (field slug to the value name it was remembered under), keys (lookup slugs remembered by the key "
-                + "of their target) }."));
         if (root["addMissing"] is { } add && (add is not JsonArray fields || fields.Count == 0 || fields.Any(f => Str(f) is not { } fs || !Slug.IsValid(fs))))
             errors.Add(new(prefix + "/addMissing", "wrong-type", "Def_Err_Type",
                 "addMissing is the list of field slugs that identify a row (a row whose values of them match a stored row is skipped)."));
@@ -271,7 +260,7 @@ public sealed record ShippedRow(string Key, string Owner, IReadOnlyDictionary<st
 
 /// <summary>The seed inputs of a list (see <see cref="ReferenceDataKind.Options"/>).</summary>
 public sealed record SeedOptions(string? RetireField, string? RetireValue, IReadOnlyDictionary<string, string?> Defaults, IReadOnlyList<SeedEnsure> Ensure,
-    SeedLegacy? Legacy, IReadOnlyList<string>? AddMissing)
+    IReadOnlyList<string>? AddMissing)
 {
     /// <summary>The list is applied only while the table has no row (the first start; after that the list is the customer's).</summary>
     public bool OnlyEmpty { get; init; }
@@ -285,9 +274,6 @@ public sealed record SeedFile(string Name, IReadOnlyList<string> Columns);
 
 /// <summary>A row of another model (or the same) that must exist before the rows of the list.</summary>
 public sealed record SeedEnsure(string RecordType, string Key, IReadOnlyDictionary<string, string?> Values);
-
-/// <summary>The list key, value names and remembered-by-key lookups a row was remembered under before the list moved.</summary>
-public sealed record SeedLegacy(string List, IReadOnlyDictionary<string, string?> Names, IReadOnlyList<string> Keys);
 
 /// <summary>A row as stored: <see cref="ShippedHash"/> is the fingerprint of the values the product last wrote (null for a row that was not written by the
 /// product); <see cref="IsShipped"/> is false for a row the customer created.</summary>
@@ -313,12 +299,6 @@ public static class ReferenceDataSync
     public static string Fingerprint(IReadOnlyDictionary<string, string?> values)
         => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(values.OrderBy(v => v.Key, StringComparer.Ordinal)
             .ToDictionary(v => v.Key, v => v.Value))))) [..16].ToLowerInvariant();
-
-    /// <summary>The fingerprint of <paramref name="values"/> when <paramref name="hash"/> is what the same values had under the names of
-    /// <paramref name="oldNames"/> (name to old name).</summary>
-    public static string? Renamed(IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, string> oldNames, string? hash)
-        => oldNames.Count > 0 && Fingerprint(values.ToDictionary(v => oldNames.GetValueOrDefault(v.Key)
-            ?? v.Key, v => v.Value, StringComparer.Ordinal)) == hash ? Fingerprint(values) : hash;
 
     public static IReadOnlyList<string> Differences(IReadOnlyDictionary<string, string?> shipped, IReadOnlyDictionary<string, string?> stored)
         => shipped.Keys.Union(stored.Keys).Where(k => !string.Equals(shipped.GetValueOrDefault(k), stored.GetValueOrDefault(k), StringComparison.Ordinal))

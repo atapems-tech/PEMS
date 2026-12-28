@@ -81,6 +81,13 @@ public abstract class ConversionStep(string name)
         return rows;
     }
 
+    /// <summary>Writes one value and keeps the one that stood there.</summary>
+    protected async Task ChangeAsync(string table, string column, string where, string old, string now, CancellationToken ct)
+    {
+        await AdminDb.ExecuteAsync(Db, $"UPDATE {table} SET {column} = @p0 WHERE {where};", [now], ct);
+        await KeepAsync($"UPDATE {table} SET {column} = @old WHERE {where};", old, ct);
+    }
+
     private Task KeepAsync(string undo, string? old, CancellationToken ct)
         => AdminDb.ExecuteAsync(Db, "INSERT INTO [dbo].[ConversionUndo] ([Step], [Undo], [Old]) VALUES (@p0, @p1, @p2);", [Name, undo, old], ct);
 

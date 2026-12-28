@@ -24,10 +24,8 @@ public sealed partial class KindDesigner
             [DefinitionSections.Flow] = new JsonObject { ["slug"] = s, ["model"] = modelSlug }, ["statuses"] = new JsonArray(), ["transitions"] = new JsonArray(),
         };
         var title = new JsonObject { ["en"] = titleEn.Trim(), ["fa"] = titleFa.Trim() };
-        var created = Answer(await definitions.CreateAsync(new CreateDefinition(DefinitionSections.Flow, model.Key, model.AppKey, title.ToJsonString(), null,
+        return Answer(await definitions.CreateAsync(new CreateDefinition(DefinitionSections.Flow, model.Key, model.AppKey, title.ToJsonString(), null,
             payload.ToJsonString(), "Designer: workflow " + s), actor));
-        if (!created.Success) return created;
-        return await EditAsync(reference, actor, "Designer: the model's workflow is " + s, root => { root["workflow"] = s; return null; });
     }
 
     public Task<(bool Success, string? Error)> SaveWorkflowStatusAsync(string reference, string? self, string? slug, string titleEn, string titleFa,

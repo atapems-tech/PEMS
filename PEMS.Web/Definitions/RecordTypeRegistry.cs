@@ -10,15 +10,10 @@ public sealed class RecordTypeRegistry(IDefinitionStore store)
 {
     public async Task<RecordType?> GetAsync(string? key, CancellationToken ct)
     {
-        if (RecordSql.IsModelKey(key, out var module, out var model))
-        {
-            var definition = await store.GetPublishedAsync(SlugKinds.Model, key!, "core", ct);
-            if (definition is null) return null;
-            var title = definition.TitleJson is { } json ? JsonSerializer.Deserialize<TranslatableText>(json, PemsJson.Options) : null;
-            return ModelRecords.Parse(module, model, definition.PayloadJson) with { Title = title };
-        }
-        // the old key of a converted record type is its model
-        return await ConvertedKeys.ModelOfRecordTypeAsync(store, key, ct) is { } converted ? await GetAsync(converted.Key, ct) : null;
+        if (!RecordSql.IsModelKey(key, out var module, out var model) || await store.GetPublishedAsync(SlugKinds.Model, key!, "core", ct) is not { } definition)
+            return null;
+        var title = definition.TitleJson is { } json ? JsonSerializer.Deserialize<TranslatableText>(json, PemsJson.Options) : null;
+        return ModelRecords.Parse(module, model, definition.PayloadJson) with { Title = title };
     }
 
     /// <summary>Every published model as the engine reads it; the admin module's own models included.</summary>

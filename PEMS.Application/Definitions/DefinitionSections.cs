@@ -28,7 +28,7 @@ public static partial class DefinitionSections
     public static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, (string Section, string? Property)>?> Heads =
         new Dictionary<string, IReadOnlyDictionary<string, (string Section, string? Property)>?>(StringComparer.Ordinal)
         {
-            ["model"] = Rows(("titleField", "model", "titleField"), ("legacy", "model", "legacy"), ("workflow", "model", "workflow"),
+            ["model"] = Rows(("titleField", "model", "titleField"),
                 ("system", "model", "system"), ("fields", "fields", null),
                 ("indexes", "storage", "indexes"), ("unique", "rules", "unique"), ("rules", "rules", "validation"), ("rowAccess", "access", "rowAccess"),
                     ("rights", "access", "rights"),
@@ -158,9 +158,7 @@ public static partial class DefinitionSections
         void Take(string prop, JsonNode? value)
         {
             value = value?.DeepClone();
-            if (prop == "legacy") value = kind == Model
-                ? LegacyShapes.OfModel(value, payload["fields"], key.Length > 0 ? key : new ModelFieldLines(payload).Model ?? "")
-                : LegacyShapes.OfFlow(value, key);
+            if (prop == "legacy") value = LegacyShapes.OfFlow(value, key);
             if (value is not null) flat[prop] = value;
             if (prop == "fields" && kind == Model) StandardTexts.WriteOut(flat[prop]);
             if (prop == "adopt") AdoptedColumns.WriteOut(flat[prop] as JsonObject, payload["fields"]);

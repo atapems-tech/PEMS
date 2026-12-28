@@ -23,7 +23,7 @@ import readable
 PURPOSES = ["list", "form", "detail"]
 OWN = {"title", "description", "version", "actions", "save", "fields", "new"}   # what an entry says itself
 OF_SCREEN = {"purpose", "afterSave", "modes"}   # what the screen says beside its own form
-DOCUMENT = ("module", "slug", "origin")   # what a file says and the screen itself does not
+DOCUMENT = ("module", "slug")   # what a file says and the screen itself does not
 LIST = {"variant": "minimal", "fit": "viewport", "density": "compact"}
 # a description that says nothing the title does not
 FILLER = re.compile(r"^List of .+ \(page definition\)\.?$|\(one form, create and edit modes\)\.?$|^Details of an? ")
@@ -306,7 +306,7 @@ def served(containers: dict[str, dict]) -> dict[tuple[str, str], dict]:
         app = doc.get("appKey", "core")
         if doc["kind"] == "screen":
             head = doc["payload"]["screen"]
-            if cv.origin_of(doc).get("kind") != "screen":
+            if not cv.head_of(doc):
                 continue
             add("screen", doc["key"],
                 {**{k: doc[k] for k in ("version", "title", "description") if k in doc}, "payload": {k: v for k, v in head.items() if k not in DOCUMENT}}, app)

@@ -43,9 +43,9 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     /// <summary>A staged row the plan writes: its id, its identity key, its line in the file and its stored values.</summary>
     private sealed record Row(int Id, string Key, int Line, JsonObject? Payload, string? Resolved, IReadOnlyDictionary<string, object?> Stored)
     {
-        public static Row Of(IReadOnlyDictionary<string, object?> r, RecordType target)
+        public static Row Of(IReadOnlyDictionary<string, object?> r)
             => new(Number(r["id"]), r["identity-key"] as string ?? "", Number(r["source-row-number"] ?? r["row-number"]),
-            r["payload-json"] is string json && JsonNode.Parse(json) is JsonObject kept ? target.Renamed(kept) : null, r["resolved-json"] as string, r);
+            r["payload-json"] is string json && JsonNode.Parse(json) is JsonObject kept ? kept : null, r["resolved-json"] as string, r);
     }
 
     private static int Number(object? value) => Convert.ToInt32(value, CultureInfo.InvariantCulture);
@@ -95,7 +95,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         var plan = StagedImportCommit.Plan(staged.Select(StagedImportCommit.StagedRow.FromStaged).ToList(), _options, selection);
         if (plan.Refusal is { } planRefusal) return StagedImportCommit.Result.Refused(planRefusal);
         var planned = plan.Steps.Select(s => s.RowId).OfType<int>().ToHashSet();
-        _rows = staged.Where(r => planned.Contains(Number(r["id"]))).Select(r => Row.Of(r, target)).ToDictionary(r => r.Id);
+        _rows = staged.Where(r => planned.Contains(Number(r["id"]))).Select(r => Row.Of(r)).ToDictionary(r => r.Id);
         if (await PrepareAsync(plan) is { } refusal) return StagedImportCommit.Result.Refused(refusal);
 
         _unit = _total;

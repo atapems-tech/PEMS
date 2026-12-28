@@ -64,12 +64,6 @@ public interface IDefinitionAccess
     /// first.</summary>
     Task<bool> CanOpenAsync(string kind, IReadOnlyList<string> keys, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
         => CanOpenAsync(kind, keys[0], permission, roles, ct);
-
-    /// <summary>The same question for a definition converted from another one: a deny stored for the <paramref name="former"/> name still closes it, an allow
-    /// stored there opens nothing. Null when it had no other name.</summary>
-    Task<bool> CanOpenAsync((string Kind, string Key) own, (string Kind, string Key)? former, string? permission, IReadOnlyCollection<string> roles,
-        CancellationToken ct = default)
-        => CanOpenAsync(own.Kind, own.Key, permission, roles, ct);
 }
 
 /// <summary>A further check of stage 2 that a definition names in its payload (a page's <c>grant</c>), asked after its permission and grants allowed it. Every

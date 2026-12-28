@@ -259,29 +259,6 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// itself.</summary>
     public bool StepsByRole => Beside is not null || NamesPermissions;
 
-    /// <summary>The names the fields had in the record type the model was converted from (slug to old name, <c>legacy.columns</c>): what was kept under them
-    /// before is still understood.</summary>
-    public IReadOnlyDictionary<string, string> OldNames { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
-
-    /// <summary>The key other rows (an import batch) keep the type under: the one it had before it was converted (<c>legacy.recordType</c>), so what is stored
-    /// stays as it is.</summary>
-    public string KeptKey { get => _keptKey ?? Key; init => _keptKey = value; }
-
-    private readonly string? _keptKey;
-
-    /// <summary>Values kept by field name, under the names the fields have now (<see cref="OldNames"/>).</summary>
-    public JsonObject Renamed(JsonObject kept)
-    {
-        foreach (var (now, old) in OldNames)
-            if (kept.ContainsKey(old) && !kept.ContainsKey(now))
-            {
-                var value = kept[old];
-                kept.Remove(old);
-                kept[now] = value;
-            }
-        return kept;
-    }
-
     /// <summary>A model that names its permissions itself (<see cref="ModelRights.Named"/>), so it has none for each step.</summary>
     public bool NamesPermissions { get; init; }
 

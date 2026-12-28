@@ -92,9 +92,9 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
         var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
             $"SELECT {batches.Columns(read)} FROM {batches.Name} WHERE {batches["id"]} = @p0;", [batchId], read, ct);
         if (rows.FirstOrDefault() is not { } row) return (null, EngineText("stagedImport.importBatchNotFound"));
-        if (row["target-record-type"] as string != target.KeptKey)
+        if (row["target-record-type"] as string != target.Key)
             return (null, EngineText("stagedImport.batchBelongsDifferentRegister"));
-        var (parameters, different) = StagedImportProfile.ForBatch(own, profile, row["profile-key"] as string, target.KeptKey);
+        var (parameters, different) = StagedImportProfile.ForBatch(own, profile, row["profile-key"] as string, target.Key);
         return different is not null ? (null, different)
             : (new Batch(batchId, target, parameters!, row["status"] as string, Convert.ToInt32(row["committed-rows"] ?? 0, CultureInfo.InvariantCulture)),
             null);
@@ -277,7 +277,7 @@ public sealed class StagedImportReadGrant : IRowGrantSource
                 || JsonNode.Parse(action.PayloadJson) is not JsonObject root
                 || Str(root["handler"]) != StagedImportStageAction.HandlerKey || root["parameters"] is not JsonObject stage) continue;
             if (await registry.GetAsync(Str(stage["recordType"]), ct) is not { } target) continue;
-            var key = StagedImportProfile.BatchKey(stage, target.KeptKey);
+            var key = StagedImportProfile.BatchKey(stage, target.Key);
             if (!granted.Contains(key) && await StagedImportGate.MayReadAsync(services, target, stage, roles, ct)) granted.Add(key);
         }
         return granted;

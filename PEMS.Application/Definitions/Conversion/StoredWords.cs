@@ -5,7 +5,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Application.Definitions;
 
 /// <summary>The names the stored definitions of an earlier version give their models, lists and addresses, each with the one of today.</summary>
-public sealed class StoredNames
+public sealed partial class StoredNames
 {
     private readonly List<(Regex Pattern, string Target)> _routes = [];
 
@@ -20,6 +20,18 @@ public sealed class StoredNames
     /// <summary>The choice list of a record type or a field, to the options of the model.</summary>
     public Dictionary<string, string> Options { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>The names the fields of a model had in its record type, by the key of the model: old name to field.</summary>
+    public Dictionary<string, IReadOnlyDictionary<string, string>> Fields { get; } = new(StringComparer.Ordinal);
+
+    // the same for the fields of a form a link fills in advance
+    private readonly Dictionary<string, IReadOnlyDictionary<string, string>> _forms = new(StringComparer.Ordinal);
+
+    [GeneratedRegex(@"^/f/(?<form>[^/?#]+)\?")]
+    private static partial Regex FormLink();
+
+    [GeneratedRegex("(?<=[?&])[A-Za-z][A-Za-z0-9]*(?==)")]
+    private static partial Regex QueryName();
+
     /// <summary>Reads what a published model or module says of the names it had.</summary>
     public void Learn(string kind, string key, JsonObject payload)
     {
@@ -31,6 +43,14 @@ public sealed class StoredNames
                 var type = Str((legacy as JsonObject)?["recordType"]) ?? key.Replace('.', '-');
                 Types[type] = key;
                 Options[type + "-options"] = key + ".options";
+                var columns = Fields[key] = ColumnsOf(legacy as JsonObject, payload["fields"]);
+                foreach (var (form, value) in new[] { "form", "forms" }.SelectMany(s => payload[s] as JsonObject ?? []))
+                {
+                    var written = value?.ToJsonString() ?? "";
+                    // a line that fills a field of the model ("field") still has the old name
+                    _forms[form] = columns.Where(c => !written.Contains($"\"{c.Key}\"", StringComparison.Ordinal)
+                        && !written.Contains($"\"field\":\"{c.Value}\"", StringComparison.Ordinal)).ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
+                }
             }
             foreach (var field in Objects(payload["fields"]))
                 if (Str(field["formerOptions"]) is { } list) Options[list] = $"{key}.{Str(field["slug"])}.options";
@@ -39,6 +59,20 @@ public sealed class StoredNames
         foreach (var table in tables.Select(t => t.Value).OfType<JsonObject>())
             foreach (var route in Objects((table["payload"] as JsonObject ?? table)["routes"]))
                 if (Str(route["pattern"]) is { } pattern && Str(route["target"]) is { } target) _routes.Add((PatternOf(pattern), target));
+    }
+
+    private static IEnumerable<JsonObject> Objects(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>();
+
+    // a field nothing is said of was called orderDate for order-date
+    private static Dictionary<string, string> ColumnsOf(JsonObject? legacy, JsonNode? fields)
+    {
+        var columns = (legacy?["columns"] as JsonObject ?? []).Where(c => Str(c.Value) is not null)
+            .ToDictionary(c => c.Key, c => Str(c.Value)!, StringComparer.Ordinal);
+        var known = columns.Values.Concat(Objects(legacy?["choices"]).Select(c => Str(c["field"]))).ToHashSet();
+        var byName = new ModelFieldLines(new JsonObject { ["fields"] = fields?.DeepClone() });
+        foreach (var slug in Slug.SlugsIn(fields))
+            if (byName.Filled(slug) is var old && old != slug && !known.Contains(slug)) columns.TryAdd(old, slug);
+        return columns;
     }
 
     // Name/{id} takes any one word there, Name/{*rest} everything after it
@@ -51,6 +85,8 @@ public sealed class StoredNames
     public string Address(string text)
     {
         if (!text.StartsWith('/')) return text;
+        if (FormLink().Match(text) is { Success: true } link && _forms.TryGetValue(link.Groups["form"].Value, out var fields))
+            return QueryName().Replace(text, m => fields.GetValueOrDefault(m.Value, m.Value));
         foreach (var (pattern, target) in _routes)
             if (pattern.Match(text) is { Success: true } match)
             {
@@ -74,14 +110,33 @@ public static class StoredWords
         var read = OldTargets.Read(OldWords.Read(payload)).DeepClone().AsObject();
         ComponentSettings.Split(read);
         if (kind == DefinitionSections.Module) read.Remove("routes");
-        (read["model"] as JsonObject)?.Remove("legacy");
+        // a flow names its model; the model named the flow too
+        if (read["model"] is JsonObject head) Without(head, ["legacy", "workflow", "origin"]);
+        foreach (var own in new[] { "flow", "screen", "module" }.Select(name => read[name]).OfType<JsonObject>()) Without(own, ["origin", "replaces"]);
+        Contents(read);
         if (kind == "permission-set") Rights(read, names);
         else if (kind == DefinitionSections.Module)
             foreach (var rights in (read["permissions"] as JsonObject ?? []).Select(p => p.Value).OfType<JsonObject>())
                 Rights(rights["payload"] as JsonObject ?? rights, names);
+        // the version before remembered the starting rows under their list of today
+        if (kind == "reference-data") read.Remove("legacy");
+        foreach (var rows in (read["seed"] as JsonObject ?? []).Select(p => p.Value).OfType<JsonObject>()) (rows["payload"] as JsonObject ?? rows).Remove("legacy");
         if (kind is DefinitionSections.Flow or "workflow") Timers(read, lost);
         Change(read, names, lost);
         return read;
+    }
+
+    // a module lists the definitions of other modules it has; its own have its name in their key
+    private static void Contents(JsonObject module)
+    {
+        if (module["contents"] is not JsonObject contents || Str((module["module"] as JsonObject)?["slug"]) is not { } name) return;
+        foreach (var (list, keys) in contents.ToList())
+        {
+            var others = (keys as JsonArray ?? []).Select(Str).Where(k => k?.StartsWith(name + ".", StringComparison.Ordinal) == false).ToList();
+            if (others.Count == 0) contents.Remove(list);
+            else contents[list] = new JsonArray(others.Select(k => (JsonNode?)k).ToArray());
+        }
+        if (contents.Count == 0) module.Remove("contents");
     }
 
     // the rights a matrix gave are stored grants of the roles by now

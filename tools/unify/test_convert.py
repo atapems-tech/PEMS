@@ -61,17 +61,23 @@ class ConvertTests(unittest.TestCase):
         files["module/core/elsewhere.json"] = files.pop("module/core/misc.json")
         self.assertTrue(any(p.startswith("module/core/elsewhere.json: not a container") for p in cv.check_containers(files)))
         head = copy.deepcopy(out)
-        head["model/core/shop.order.json"]["payload"]["model"]["origin"]["props"].append("gone")
-        self.assertTrue(any("does not give back" in p for p in cv.check_containers(self.files_of(head))))
+        head["model/core/shop.order.json"]["payload"]["storage"] = "gone"
+        self.assertTrue(any("does not give what it holds" in p for p in cv.check_containers(self.files_of(head))))
 
-    def test_the_check_wants_every_container_in_the_contents_of_one_module(self):
+    def test_the_check_wants_every_container_in_one_module(self):
         out = containers()
-        for change, wanted in ((lambda c: c["models"].remove("shop.order"), "model shop.order: in the contents of no module"),
-                               (lambda c: c["models"].append("shop.order"), "model shop.order: in the contents of 2 modules"),
-                               (lambda c: c["screens"].append("shop.gone"), "lists the screen shop.gone, which is not there")):
+        self.assertEqual(cv.check_containers(self.files_of(out)), [])
+        for module, contents, wanted in (("shop", {"models": ["shop.order"]}, "module shop: lists its own model shop.order"),
+                                         ("misc", {"screens": ["shop.gone"]}, "lists the screen shop.gone, which is not there")):
             bad = copy.deepcopy(out)
-            change(bad["module/core/shop.json"]["payload"]["contents"])
+            bad[f"module/core/{module}.json"]["payload"]["contents"] = contents
             self.assertTrue(any(wanted in p for p in cv.check_containers(self.files_of(bad))), wanted)
+        twice = copy.deepcopy(out)
+        for module in ("misc", "core"):
+            twice[f"module/core/{module}.json"]["payload"]["contents"] = {"models": ["shop.order"]}
+        self.assertTrue(any("model shop.order: in the contents of 2 modules" in p for p in cv.check_containers(self.files_of(twice))))
+        gone = {path: doc for path, doc in out.items() if path != "module/core/shop.json"}
+        self.assertTrue(any("model shop.order: of no module" in p for p in cv.check_containers(self.files_of(gone))))
 
     def test_the_check_finds_a_menu_the_sidebar_cannot_read(self):
         # the menu section is the source of its module's sidebar section now, so --check reads it as the engine does (no menu file)
@@ -200,7 +206,7 @@ class ConvertTests(unittest.TestCase):
         page = {"version": 1, "title": T("Lines", "ردیف‌ها"), "payload": {"layout": "list-page", "args": {"url": "/d/shop-lines-grid"}}}
         grid = {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop.line"}}}
         screen = doc("screen", "shop.lines",
-            {"screen": {"module": "shop", "slug": "lines", "origin": {"kind": "page", "key": "shop-lines"}}, "menu": {"in": "shop", "order": 2},
+            {"screen": {"module": "shop", "slug": "lines"}, "menu": {"in": "shop", "order": 2},
                                               "pages": {"shop-lines": page}, "sources": {"shop-lines-grid": grid}})
         docs = {"model/core/shop.line.json": model, "screen/core/shop.lines.json": screen}
         self.assertEqual(readable.model_of(screen, readable.record_names(docs), readable.sources_of(docs)), "model/core/shop.line.json")
@@ -217,7 +223,7 @@ class ConvertTests(unittest.TestCase):
         def screen(*parts):
             page = {"version": 1, "title": T("Lines", "ردیف‌ها"), "payload": {"layout": "detail-page", "regions": {"content": [*parts]}}}
             return doc("screen", "shop.lines",
-                {"screen": {"module": "shop", "slug": "lines", "origin": {"kind": "page", "key": "shop-lines"}}, "pages": {"shop-lines": page},
+                {"screen": {"module": "shop", "slug": "lines"}, "pages": {"shop-lines": page},
                                                 "sources": {"lines-grid": grid("shop.line"), "units": grid("shop.unit")}})
         filters = {"id": "filters", "component": "page-filters", "bindings": {"filterOptions": [{"field": "unit", "source": "/d/units"}]}}
         models = {f"model/core/shop.{s}.json": doc("model", f"shop.{s}",

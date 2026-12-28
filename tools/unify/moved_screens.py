@@ -7,13 +7,8 @@ from member_users import MEMBERS, named
 
 # -------------------------------------------------------------------------------------------------- the screens that show one model only
 def record_names(containers: dict[str, dict]) -> dict[str, str]:
-    """The model of each record type: a model answers to its own key and to the key it was made from."""
-    out = {}
-    for path, doc in containers.items():
-        if doc["kind"] == "model":
-            origin = (doc["payload"].get("model") or {}).get("origin") or {}
-            out |= {doc["key"]: path} | ({origin["key"]: path} if origin.get("kind") == "record-type" else {})
-    return out
+    """The file of each model by its key."""
+    return {doc["key"]: path for path, doc in containers.items() if doc["kind"] == "model"}
 
 
 def sources_of(containers: dict[str, dict]) -> dict[str, tuple[str, dict]]:
@@ -25,7 +20,7 @@ def model_of(doc: dict, records: dict[str, str], sources: dict[str, tuple[str, d
     """The one model whose rows every source of a screen reads; None when it reads another thing too, or its container says more than its page."""
     p = doc["payload"]
     head = p.get("screen") or {}
-    if cv.origin_of(doc).get("kind", "page") != "page" or set(head) - {"module", "slug", "origin"} or len(p.get("pages") or {}) != 1 or set(p) - {"screen",
+    if set(head) - {"module", "slug"} or len(p.get("pages") or {}) != 1 or set(p) - {"screen",
             "menu", *MEMBERS}:
         return None
     (page,) = p["pages"].values()

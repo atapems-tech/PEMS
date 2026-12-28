@@ -251,10 +251,21 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
         await SaveAsync(ct);
     }
 
-    /// <summary>The imports that are not finished name their register by its old name.</summary>
+    /// <summary>An import that is not finished names its register, and in its rows the fields, by their old names.</summary>
     private async Task BatchesAsync(StoredNames names, CancellationToken ct)
     {
         if (!Db.Database.IsSqlServer()) return;
+        const string there = "SELECT CASE WHEN COL_LENGTH(N'[core].[staged-import-row]', N'payload-json') IS NULL THEN 0 ELSE 1 END;";
+        if ((await AdminDb.RowsAsync(Db, there, [], ct))[0][0] is 1)
+            foreach (var row in await AdminDb.RowsAsync(Db, "SELECT r.[id], r.[payload-json], b.[target-record-type] FROM [core].[staged-import-row] r INNER JOIN "
+                + "[core].[staged-import-batch] b ON b.[id] = r.[batch] WHERE r.[payload-json] IS NOT NULL;", [], ct))
+            {
+                if (!names.Types.TryGetValue((string)row[2]!, out var model) || ServedDefinitions.Parse((string)row[1]!) is not { } kept) continue;
+                var renamed = names.Fields[model].Where(f => kept.ContainsKey(f.Key) && !kept.ContainsKey(f.Value)).ToList();
+                if (renamed.Count == 0) continue;
+                foreach (var (old, field) in renamed) (kept[field], _) = (kept[old]?.DeepClone(), kept.Remove(old));
+                await ChangeAsync("[core].[staged-import-row]", "[payload-json]", $"[id] = {row[0]}", (string)row[1]!, kept.ToJsonString(), ct);
+            }
         foreach (var (was, now) in names.Types)
             foreach (var column in new[] { "target-record-type", "profile-key" })
             {

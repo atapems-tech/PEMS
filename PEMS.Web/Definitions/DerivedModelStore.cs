@@ -22,13 +22,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
     {
         var stored = await inner.GetPublishedAsync(kind, key, appKey, ct);
         if (stored is not null || appKey != "core" || kind is not ("page" or "form" or "data-source" or "action")) return stored;
-        try
-        {
-            if (key.Contains('.')) return await DeriveAsync(kind, key, appKey, ct);
-            // a choice list a model took over keeps answering by its old key
-            return kind == DerivedDataSources.Kind && await ConvertedKeys.OptionsNowAsync(inner, key, ct) is { } now
-                ? await DeriveAsync(kind, now, appKey, ct) is { } list ? list with { Key = key } : null : null;
-        }
+        try { return key.Contains('.') ? await DeriveAsync(kind, key, appKey, ct) : null; }
         catch (JsonException) { return null; }
     }
 

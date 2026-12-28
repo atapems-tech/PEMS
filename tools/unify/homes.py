@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""The one home of every source and action (chapter 10, section 0.2a): what one container uses stands there; what several use in the model whose rows it
-reads; what several use and reads several models in one that uses it, and in the module when it stands in none of them.
+"""The one home of every source and action (chapter 10, section 0.2a): what one container uses stands there; what several use in the model of its module
+whose rows it reads; what several use and reads others in one that uses it, and in the module when it stands in none of them. A member never goes to another
+module than its only user's: with a module switched off its members go too.
 
     python tools/unify/homes.py --check                 # every source and action outside its home; answers 1 when there is one
     python tools/unify/homes.py --move core.bid erm     # moves those that stand in, or go to, these modules (or models); each only when it stays the same
@@ -54,10 +55,13 @@ class Homes:
                 if by == {path}:
                     continue
                 reads = {t for t in mu.texts(self.held[what][1]) if t in self.path}
+                model = self.path[next(iter(reads))] if len(reads) == 1 else None
+                if model and self.module_of(model) != self.module_of(path):
+                    model = None
                 if not by:
                     reason, home = NOBODY, ""
-                elif len(reads) == 1 and (home := self.path[next(iter(reads))]) in by | {path} or len(by) > 1 and len(reads) == 1:
-                    reason, home = MODEL, self.path[next(iter(reads))]
+                elif model and (model in by | {path} or len(by) > 1):
+                    reason, home = MODEL, model
                 elif len(by) == 1:
                     reason, home = ONE, next(iter(by))
                 elif path in by or doc["key"] in reads:
@@ -76,6 +80,16 @@ def entry_of(file: dict, homes: Homes, what: tuple[str, str], home: str) -> dict
         return None
     found = [e for s in ms.SECTIONS if isinstance(e := (file["payload"].get(s) or {}).get(by[0][1]), dict)]
     return found[0] if len(found) == 1 and ms.TABLE not in found[0] else None
+
+
+def place_of(file: dict, what: tuple[str, str]) -> dict | None:
+    """The object of a file that holds the member: its section, or the entry of a list or form that has it for itself; None for one a page writes in it."""
+    section, key = what
+    if key in (file["payload"].get(section) or {}):
+        return file["payload"][section]
+    own = "reads" if section == "sources" else "actions"
+    entries = [e.get(own) for s in ms.SECTIONS for e in (file["payload"].get(s) or {}).values() if isinstance(e, dict)]
+    return next((held for held in entries if isinstance(held, dict) and key in held), None)
 
 
 def shapes(entry: dict, whole: dict, own: str, home: dict):
@@ -112,7 +126,10 @@ def move(modules: list[str]) -> int:
             continue
         section, key = what
         before, source, target = homes.held[what][1], files[path], files[home]
-        entry = source["payload"][section].pop(key)
+        if (stood := place_of(source, what)) is None:
+            stays.append(f"{section} {key}: {path} -> {home}")
+            continue
+        entry = stood.pop(key)
         holder = entry_of(target, homes, what, home)
         into = target["payload"].setdefault(section, {}) if holder is None else holder.setdefault("reads" if section == "sources" else "actions", {})
         whole = homes.docs[path]["payload"][section][key]
@@ -129,7 +146,7 @@ def move(modules: list[str]) -> int:
             touched |= {path, home}
         else:
             del into[key]
-            source["payload"][section][key] = entry
+            stood[key] = entry
             stays.append(f"{section} {key}: {path} -> {home}")
         for payload in (source["payload"], target["payload"]):
             if payload.get(section) == {}:

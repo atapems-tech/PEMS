@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The containers of the definitions on disk: reads them, unpacks the old documents each holds, and checks them (docs/guidelines/14-four-kinds-structure.md).
 
-    python tools/unify/convert.py --check   # every key held once, known sections, every container in the contents of one module, sound menus, no file too large
+    python tools/unify/convert.py --check   # every key held once, known sections, every container of one module, sound menus, no file too large
     python tools/unify/test_convert.py      # the self-test
 
 The conversion of 14 December 2026 that made the containers is done; its code stands in the history of this file. Standard library only.
@@ -48,11 +48,7 @@ SECTION_ORDER = {
 # Old payload property -> (section, property in the section; None = the whole section). Extensible: an unknown property stops the run, so a
 # new one gets its row here and in the guideline (chapter 14) in the same commit.
 HEAD_MAP = {
-    "record-type": {"titleField": ("model", "titleField"), "fields": ("fields", None), "permissions": ("access", "permissions"),
-                    "listPage": ("list", "page"), "unique": ("rules", "unique"), "rules": ("rules", "validation"),
-                    "rowAccess": ("access", "rowAccess"), "defaults": ("defaults", None), "reminders": ("reminders", None),
-                    "search": ("search", None)},
-    "model": {"titleField": ("model", "titleField"), "legacy": ("model", "legacy"), "workflow": ("model", "workflow"),
+    "model": {"titleField": ("model", "titleField"),
               "system": ("model", "system"), "fields": ("fields", None), "indexes": ("storage", "indexes"), "unique": ("rules", "unique"),
               "rules": ("rules", "validation"), "rowAccess": ("access", "rowAccess"), "rights": ("access", "rights"),
               "adopt": ("storage", "adopt"),   # an adopted EF table (F1 of the fast waves)
@@ -68,7 +64,7 @@ HEAD_MAP = {
               "attachments": ("storage", "attachments"), "follows": ("storage", "follows"), "persons": ("storage", "persons"), "link": ("link", None),
               "palette": ("palette", None)},
     "workflow": {"module": ("flow", "module"), "context": ("flow", "context"), "name": ("flow", "name"), "description": ("flow", "description"),
-                 "slug": ("flow", "slug"), "model": ("flow", "model"), "of": ("flow", "of"), "start": ("flow", "start"), "stages": ("statuses", None),
+                 "slug": ("flow", "slug"), "model": ("flow", "model"), "of": ("flow", "of"), "start": ("flow", "start"),
                  "statuses": ("statuses", None),
                  "transitions": ("transitions", None), "legacy": ("legacy", None), "timers": ("timers", None),
                  "facts": ("facts", None), "rows": ("rows", None), "contract": ("flow", "contract")},   # flow timers
@@ -99,41 +95,18 @@ def git(*args: str) -> str:
 
 # ------------------------------------------------------------------------------------------------------------------------ unpacking
 
-DEFAULT_ORIGIN = {"model": "model", "flow": "workflow", "screen": "screen", "module": "module"}   # DefinitionSections.cs: DefaultOrigin
-HEAD_OWN = {"module", "slug", "origin", "replaces"}
+HEAD_KIND = {"model": "model", "flow": "workflow", "screen": "screen", "module": "module"}   # DefinitionSections.cs: HeadNames
+HEAD_OWN = {"module", "slug"}
 
 
-def origin_of(container: dict) -> dict:
-    """What the head of a container was made from: its `origin`, or without one its own kind's document under its key (DefinitionSections.cs: Head); empty
-    when that document has no property."""
+def head_of(container: dict) -> dict:
+    """What a container says of itself, as the engines read it (DefinitionSections.cs: Head); empty when it says nothing."""
     kind, payload = container["kind"], container["payload"]
-    head = payload.get(HEAD[kind])
-    if not isinstance(head, dict) or "origin" in head:
-        return (head or {}).get("origin") or {}
-    old, props, taken = DEFAULT_ORIGIN[kind], [], set()
-    if HEAD_MAP[old] is None:
-        props = [name for name in head if name not in HEAD_OWN]
-    for prop, (section, sub) in (HEAD_MAP[old] or {}).items():
-        held = payload.get(section) if sub is None else (payload.get(section) or {}).get(sub)
-        if held is not None and (section, sub) not in taken and not (prop == "stages" and ("model" in head or "of" in head)):
-            taken.add((section, sub))
-            props.append(prop)
-    return {"kind": old, "key": container["key"], "props": props} if props else {}
-
-
-def origin_is_spare(container: dict) -> bool:
-    """Whether the container gives the same head without its `origin`."""
-    head = container["payload"].get(HEAD[container["kind"]])
-    if not isinstance(head, dict) or "origin" not in head:
-        return False
-    said = head["origin"]
-    left = origin_of({**container, "payload": {**container["payload"], HEAD[container["kind"]]: {k: v for k, v in head.items() if k != "origin"}}})
-    if said["kind"] == "page":
-        return not left   # a page heads its own screen, and so it does without an origin when the screen section says nothing else
-    if not left or (said["kind"], said["key"]) != (left["kind"], left["key"]):
-        return False
-    # every place of the mapping is read with or without a name in props; only a flow reads its statuses and its legacy by what props says
-    return said["kind"] != "workflow" or all((prop in said["props"]) == (prop in left["props"]) for prop in ("stages", "legacy"))
+    mapping = HEAD_MAP[HEAD_KIND[kind]]
+    if mapping is None:
+        return {name: value for name, value in (payload.get(HEAD[kind]) or {}).items() if name not in HEAD_OWN}
+    held = {prop: payload.get(section) if sub is None else (payload.get(section) or {}).get(sub) for prop, (section, sub) in mapping.items()}
+    return {prop: value for prop, value in held.items() if value is not None}
 
 
 def written_out(container: dict) -> dict:
@@ -142,22 +115,13 @@ def written_out(container: dict) -> dict:
 
 
 def unpack(container: dict) -> list[dict]:
-    """The old documents a container holds, rebuilt: the head from its sections (origin.props), the members whole."""
+    """The parts a container holds: its head from its sections, the members whole."""
     out = []
     container = written_out(container)
     kind, payload = container["kind"], model_sections.whole(container["payload"], container["key"])
-    origin = origin_of({**container, "payload": payload})
     app = container.get("appKey", "core")
-    if origin and origin["kind"] != "page":
-        mapping = HEAD_MAP[origin["kind"]]
-        old_payload = {}
-        for prop in origin["props"]:
-            section, sub = ("screen", prop) if mapping is None else mapping[prop]
-            old_payload[prop] = payload[section] if sub is None else payload[section][sub]
-        doc = {"kind": origin["kind"], "key": origin["key"]}
-        doc.update({k: v for k, v in container.items() if k not in ("kind", "key", "payload")})
-        doc["payload"] = old_payload
-        out.append(doc)
+    if head := head_of({**container, "payload": payload}):
+        out.append({"kind": HEAD_KIND[kind], **{k: v for k, v in container.items() if k not in ("kind", "payload")}, "payload": head})
     for section, old_kind in MEMBER_KIND.items():
         for old_key, member in (payload.get(section) or {}).items():
             if section in model_sections.HELD and "payload" not in member:
@@ -254,8 +218,8 @@ def menus_of(files: dict[str, str]) -> dict[str, dict]:
 
 
 def contents_problems(files: dict[str, str]) -> list[str]:
-    """The module of a container is the module that lists it in `contents` (the module switch goes by it), so every model, flow and
-    screen is listed by exactly one module, and a module lists only what there is."""
+    """The module of a model, flow or screen (the module switch goes by it) is the one its key starts with; one of another module is listed in the
+    `contents` of exactly one, and a module lists nothing else."""
     listed, there = defaultdict(list), set()
     for path, text in sorted(files.items()):
         kind, _, name = path.split("/", 2)
@@ -269,9 +233,12 @@ def contents_problems(files: dict[str, str]) -> list[str]:
                     listed[(of, key)].append(name.removesuffix(".json"))
         except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
             continue   # named by the checks above
-    problems = [f"{of} {key}: {'in the contents of no module' if key_modules == [] else f'in the contents of {len(key_modules)} modules {key_modules}'}"
-                for (of, key) in sorted(there) if len(key_modules := listed.get((of, key), [])) != 1]
-    return problems + [f"module {', '.join(modules)}: lists the {of} {key}, which is not there" for (of, key), modules in sorted(listed.items())
+    modules = {path.split("/")[2].removesuffix(".json") for path in files if path.startswith("module/")}
+    problems = [f"{of} {key}: of no module; one of them lists it in its contents" for (of, key) in sorted(there)
+                if (of, key) not in listed and key.split(".")[0] not in modules]
+    problems += [f"{of} {key}: in the contents of {len(by)} modules {by}" for (of, key), by in sorted(listed.items()) if len(by) > 1]
+    problems += [f"module {by[0]}: lists its own {of} {key}, whose key says it" for (of, key), by in sorted(listed.items()) if key.split(".")[0] in by]
+    return problems + [f"module {', '.join(by)}: lists the {of} {key}, which is not there" for (of, key), by in sorted(listed.items())
         if (of, key) not in there]
 
 
@@ -348,7 +315,7 @@ def check_containers(files: dict[str, str]) -> list[str]:
                     problems += region_problems(path, old) if old["kind"] == "page" else []
                 problems += button_problems(path, shared_pieces.whole(doc)["payload"].get("list"))
             except (KeyError, TypeError, AttributeError, IndexError) as ex:
-                problems.append(f"{path}: the head does not give back its old document by origin.props, or an entry of a section its page or form ({ex!r})")
+                problems.append(f"{path}: the head, or an entry of a section, does not give what it holds ({ex!r})")
     for (kind, key), paths in sorted(held.items()):
         if len(paths) > 1:
             problems.append(f"{kind} {key}: held by {len(paths)} containers {paths}")

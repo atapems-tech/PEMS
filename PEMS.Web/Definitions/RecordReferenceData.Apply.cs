@@ -109,7 +109,7 @@ public static partial class RecordReferenceDataApplier
             return;
         }
         var names = shipped.SelectMany(r => r.Values.Keys).Distinct(StringComparer.Ordinal).ToList();
-        var stored = await StoredAsync(db, registry, type, key!, list, names, options, shipped.Select(r => r.Key).ToHashSet(StringComparer.Ordinal), ct);
+        var stored = await StoredAsync(db, registry, type, key!, list, names, options, ct);
         var states = (await db.ReferenceDataRowStates.Where(s => s.ListKey == list).ToListAsync(ct)).ToDictionary(s => s.RowKey, StringComparer.Ordinal);
         foreach (var step in ReferenceDataSync.Plan(shipped, stored))
         {
