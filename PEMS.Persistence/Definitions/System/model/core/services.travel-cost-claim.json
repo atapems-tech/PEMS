@@ -59,15 +59,7 @@
             "title": { "fa": "ثبت: هزینه‌ی ایاب‌وذهاب", "en": "Create: travel cost claim" },
             "success": { "fa": "ثبت شد. ردیف‌ها را از جزئیات آن اضافه کنید.", "en": "Saved. Add the rows from the claim's details." },
             "redirect": "/services/travel-cost-claim",
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.create",
-                "map": ["unit", "travel-kind", "payee", "notes"],
-                "required": ["unit", "travel-kind"],
-                "defaults": { "claim-date": "$now", "requester": "$user" }
-              }
-            ]
+            "steps": [{ "as": "row", "handler": "record.create", "required": ["unit", "travel-kind"], "defaults": { "claim-date": "$now", "requester": "$user" } }]
           }
         },
         "edit": { "title": { "fa": "ویرایش: هزینه‌ی ایاب‌وذهاب", "en": "Edit: travel cost claim" }, "actionKey": "services.travel-cost-claim.edit" },

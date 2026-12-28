@@ -100,6 +100,7 @@
               "handler": "record.save",
               "key": ["owner"],
               "onExisting": "update",
+              "values": { "owner": "context:userId" },
               "map": [
                 "owner",
                 "view",
@@ -109,8 +110,7 @@
                 "confirmTrash",
                 "pageSize",
                 { "openPreviewPane": "open-preview", "markReadOnOpen": "mark-read" }
-              ],
-              "values": { "owner": "context:userId" }
+              ]
             }
           ]
         },

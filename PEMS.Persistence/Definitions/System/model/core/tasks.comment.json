@@ -69,7 +69,6 @@
               "as": "comment",
               "handler": "record.create",
               "id": "literal:",
-              "writes": ["body"],
               "gate": "comment",
               "defaults": { "author-employee": "$employee", "author-user": "$userId", "author-name": "$user", "is-deleted": false },
               "after": [
@@ -82,8 +81,9 @@
                   "link": "/p/task-details?id={item}"
                 }
               ],
+              "values": { "itemId": "field:id" },
               "map": ["itemId"],
-              "values": { "itemId": "field:id" }
+              "writes": ["body"]
             },
             {
               "as": "watch",
@@ -108,7 +108,7 @@
           "success": { "en": "The comment was deleted.", "fa": "نظر حذف شد." },
           "redirect": "/p/task-details?id={id}",
           "redirectBack": true,
-          "steps": [{ "handler": "record.update", "id": "field:commentId", "gate": "delete", "map": ["isDeleted"], "values": { "isDeleted": "literal:true" } }]
+          "steps": [{ "handler": "record.update", "id": "field:commentId", "gate": "delete", "values": { "isDeleted": "literal:true" }, "map": ["isDeleted"] }]
         },
         "fields": [{ "use": "tasks.task-id" }, { "name": "commentId", "label": { "en": "Comment id", "fa": "شناسه نظر" }, "kind": "number", "required": true }]
       }

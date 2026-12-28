@@ -499,10 +499,10 @@
             {
               "as": "response",
               "handler": "record.update",
-              "writes": ["response-note"],
               "gate": "respond",
+              "values": { "responseReceivedDate": "literal:$now" },
               "map": ["responseReceivedDate"],
-              "values": { "responseReceivedDate": "literal:$now" }
+              "writes": ["response-note"]
             }
           ]
         },

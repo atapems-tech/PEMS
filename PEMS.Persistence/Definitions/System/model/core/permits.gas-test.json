@@ -210,10 +210,10 @@
             {
               "as": "made",
               "handler": "record.create",
-              "writes": ["permit", "equipment", "functional-location", "tested-at", "instrument-tag"],
               "gate": "create",
+              "values": { "location": "step:given.location", "calibrationDue": "field:instrumentCalibrationDueDate", "validUntil": "step:valid.until" },
               "map": ["location", "validUntil", { "calibrationDue": "instrument-calibration-due" }],
-              "values": { "location": "step:given.location", "calibrationDue": "field:instrumentCalibrationDueDate", "validUntil": "step:valid.until" }
+              "writes": ["permit", "equipment", "functional-location", "tested-at", "instrument-tag"]
             },
             { "use": "stored-reading", "with": { "name": "o2", "gas": "O2", "unit": "literal:%VOL" } },
             { "use": "stored-reading", "with": { "name": "lel", "gas": "LEL", "unit": "literal:%LEL" } },

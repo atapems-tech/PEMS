@@ -276,13 +276,7 @@
               "missing": { "en": "The equipment was not found.", "fa": "تجهیز یافت نشد." },
               "permission": "Reliability.Edit"
             },
-            {
-              "as": "new",
-              "handler": "record.create",
-              "id": "literal:",
-              "writes": ["equipment", "variable-type", "tag", "unit", "alarm-low", "alarm-high", "description"],
-              "gate": "create"
-            }
+            { "as": "new", "handler": "record.create", "id": "literal:", "gate": "create" }
           ]
         },
         "reads": {
@@ -378,7 +372,6 @@
             {
               "as": "new",
               "handler": "record.create",
-              "writes": ["value", "notes"],
               "parameters": {
                 "recordType": "reliability.condition-reading",
                 "gate": "record",
@@ -407,7 +400,8 @@
                 "profile": "step:p.evaluation-profile",
                 "version": "step:f.version",
                 "status": "step:c.status"
-              }
+              },
+              "writes": ["value", "notes"]
             }
           ]
         },
@@ -564,7 +558,6 @@
               "handler": "record.create",
               "recordType": "maintenance.strategy",
               "id": "literal:",
-              "writes": ["justification"],
               "gate": "fromCondition",
               "map": {
                 "equipment": "equipment",
@@ -579,7 +572,8 @@
                 "type": "literal:CBM",
                 "consequence": "literal:Operational",
                 "trigger": "literal:Calendar"
-              }
+              },
+              "writes": ["justification"]
             }
           ]
         },
@@ -617,7 +611,6 @@
             {
               "as": "finding",
               "handler": "record.create",
-              "writes": ["description", "recommended-action"],
               "parameters": {
                 "recordType": "reliability.finding",
                 "gate": "create",
@@ -629,7 +622,8 @@
                   { "conditionReadingId": "condition-reading", "failureModeId": "failure-mode", "failureCauseId": "failure-cause" }
                 ]
               },
-              "values": { "equipment": "step:point.equipment", "observedAt": "step:reading.reading-date", "condition": "step:reading.evaluation-status" }
+              "values": { "equipment": "step:point.equipment", "observedAt": "step:reading.reading-date", "condition": "step:reading.evaluation-status" },
+              "writes": ["description", "recommended-action"]
             }
           ]
         },

@@ -187,8 +187,7 @@
             "permission": "Correspondence.Approve",
             "success": { "en": "Template saved.", "fa": "قالب ذخیره شد." },
             "redirect": "/p/letter-templates",
-            "handler": "record.create",
-            "map": ["name", "letterType", "subject", "body", "priority", { "confidentialityLevel": "confidentiality" }]
+            "handler": "record.create"
           }
         },
         "edit": {
@@ -198,8 +197,7 @@
             "permission": "Correspondence.Approve",
             "success": { "en": "Template saved.", "fa": "قالب ذخیره شد." },
             "redirect": "/p/letter-templates",
-            "handler": "record.update",
-            "map": ["name", "letterType", "subject", "body", "priority", { "confidentialityLevel": "confidentiality" }]
+            "handler": "record.update"
           }
         },
         "fields": [

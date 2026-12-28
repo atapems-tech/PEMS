@@ -56,13 +56,7 @@
             },
             "redirect": "/services/staff-evaluation",
             "steps": [
-              {
-                "as": "row",
-                "handler": "record.create",
-                "map": ["period", "staff-name", "position", "note"],
-                "required": ["period", "staff-name", "position"],
-                "defaults": { "evaluator": "$user" }
-              },
+              { "as": "row", "handler": "record.create", "required": ["period", "staff-name", "position"], "defaults": { "evaluator": "$user" } },
               {
                 "as": "items",
                 "handler": "record.createFrom",

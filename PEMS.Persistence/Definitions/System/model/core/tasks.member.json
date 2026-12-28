@@ -84,11 +84,11 @@
               "as": "member",
               "handler": "record.save",
               "id": "literal:",
-              "writes": ["work-space", "employee", "role"],
               "key": ["work-space", "employee"],
               "onExisting": "update",
+              "values": { "isActive": "literal:true" },
               "map": ["isActive"],
-              "values": { "isActive": "literal:true" }
+              "writes": ["work-space", "employee", "role"]
             }
           ]
         },

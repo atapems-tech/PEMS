@@ -280,7 +280,7 @@
         "title": { "en": "Assess the risk", "fa": "ارزیابی ریسک" },
         "step": { "comment": "riskAssessmentText" },
         "success": { "en": "The risk assessment was recorded.", "fa": "ارزیابی ریسک ثبت شد." },
-        "save": { "steps": [{ "as": "text", "handler": "record.update", "id": "field:mocId", "required": ["risk-assessment-text"], "map": ["riskAssessmentText"] }] },
+        "save": { "steps": [{ "as": "text", "handler": "record.update", "id": "field:mocId", "required": ["risk-assessment-text"] }] },
         "more": { "fields": [{ "field": "risk-assessment-text", "kind": "text", "required": true, "span": null }] }
       },
       "moc-close": {
@@ -323,8 +323,8 @@
               "handler": "record.update",
               "id": "field:mocId",
               "deny": [{ "when": "user.employee == null", "message": { "fa": "«actorEmployeeId» الزامی است.", "en": "'actorEmployeeId' is required." } }],
-              "map": ["trainingCompleted"],
-              "values": { "trainingCompleted": "literal:true" }
+              "values": { "trainingCompleted": "literal:true" },
+              "map": ["trainingCompleted"]
             }
           ]
         },
@@ -348,8 +348,7 @@
                   "when": "row.status != 'approved' and row.status != 'implementing'",
                   "message": { "fa": "این MOC هنوز تایید نهایی نشده - ابتدا باید تایید بشه.", "en": "This MOC is not finally approved yet; it must be approved first." }
                 }
-              ],
-              "map": ["implementationPlan"]
+              ]
             }
           ]
         },

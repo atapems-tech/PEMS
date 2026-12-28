@@ -129,9 +129,9 @@
             {
               "as": "new",
               "handler": "record.create",
-              "writes": ["decision-type", "consequence-category", "strategy-type", "rationale"],
               "parameters": { "gate": "create", "map": { "rcmAnalysisId": "analysis", "fmeaItemId": "item", "recommendedPMTemplateId": "pm-template" } },
-              "values": { "id": "literal:" }
+              "values": { "id": "literal:" },
+              "writes": ["decision-type", "consequence-category", "strategy-type", "rationale"]
             }
           ]
         },
@@ -366,8 +366,8 @@
               "recordType": "maintenance.strategy-history",
               "id": "literal:",
               "gate": "fromDecision",
-              "map": ["strategy", "action", "comment", { "status": "to-status", "actor": "actor-name" }],
-              "values": { "strategy": "step:ns.id", "action": "literal:Created", "status": "literal:Active", "comment": "step:z.comment", "actor": "context:userName" }
+              "values": { "strategy": "step:ns.id", "action": "literal:Created", "status": "literal:Active", "comment": "step:z.comment", "actor": "context:userName" },
+              "map": ["strategy", "action", "comment", { "status": "to-status", "actor": "actor-name" }]
             },
             {
               "as": "sid",
@@ -392,8 +392,8 @@
               "recordType": "maintenance.strategy-assignment",
               "id": "literal:",
               "gate": "fromDecision",
-              "map": ["strategy", "equipment"],
-              "values": { "strategy": "step:sid.id", "equipment": "field:equipmentId" }
+              "values": { "strategy": "step:sid.id", "equipment": "field:equipmentId" },
+              "map": ["strategy", "equipment"]
             },
             {
               "as": "t",
@@ -447,8 +447,8 @@
               "recordType": "work.pm-plan",
               "id": "literal:",
               "gate": "fromDecision",
-              "map": ["title", "equipment", "strategy", { "use": "plan-fields", "assignment": "strategy-assignment" }],
-              "values": { "use": "plan-of-the-template", "title": "step:gid.title", "equipment": "field:equipmentId", "strategy": "step:sid.id", "assignment": "step:gid.id" }
+              "values": { "use": "plan-of-the-template", "title": "step:gid.title", "equipment": "field:equipmentId", "strategy": "step:sid.id", "assignment": "step:gid.id" },
+              "map": ["title", "equipment", "strategy", { "use": "plan-fields", "assignment": "strategy-assignment" }]
             }
           ]
         },

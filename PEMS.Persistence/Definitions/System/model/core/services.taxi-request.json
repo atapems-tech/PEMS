@@ -56,7 +56,6 @@
               {
                 "as": "row",
                 "handler": "record.create",
-                "map": ["for-person", "unit", "out-origin", "out-destination", "out-at", "return-origin", "return-destination", "return-at", "notes"],
                 "required": ["for-person", "unit", "out-origin", "out-destination", "out-at"],
                 "defaults": { "request-date": "$now", "requester": "$user" }
               }

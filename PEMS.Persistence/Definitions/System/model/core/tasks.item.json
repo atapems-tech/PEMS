@@ -1134,7 +1134,6 @@
             {
               "as": "item",
               "handler": "record.update",
-              "writes": ["assigned-to"],
               "gate": "assign",
               "version": "rowVersion",
               "stale": { "use": "changed-by-someone-else" },
@@ -1148,7 +1147,8 @@
                   "text": { "fa": "{title}", "en": "{title}" },
                   "link": "/p/task-details?id={id}"
                 }
-              ]
+              ],
+              "writes": ["assigned-to"]
             },
             { "use": "watcher-added", "values": { "itemId": "field:id", "employeeId": "field:assigneeEmployeeId" }, "when": "not isEmpty(values.assigneeEmployeeId)" }
           ]
@@ -1200,15 +1200,7 @@
           "title": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-details?id={id}",
-          "steps": [
-            {
-              "handler": "record.update",
-              "gate": "edit",
-              "version": "rowVersion",
-              "stale": { "use": "changed-by-someone-else" },
-              "map": ["title", "description", "typeId", "priority", "dueDate", "startDate", "parentId", "storyPoints"]
-            }
-          ]
+          "steps": [{ "handler": "record.update", "gate": "edit", "version": "rowVersion", "stale": { "use": "changed-by-someone-else" } }]
         },
         "reads": {
           "tm-item-type-options-opts": {

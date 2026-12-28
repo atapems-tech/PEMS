@@ -253,13 +253,7 @@
               ],
               "map": ["name", "color", { "parentTagId": "parent" }]
             },
-            {
-              "as": "changed",
-              "handler": "record.update",
-              "when": "not isEmpty(values.id)",
-              "gate": "edit",
-              "map": ["name", "color", "sortOrder", { "parentTagId": "parent" }]
-            }
+            { "as": "changed", "handler": "record.update", "when": "not isEmpty(values.id)", "gate": "edit" }
           ]
         },
         "reads": {
@@ -303,7 +297,6 @@
           "key": ["name"],
           "keyWhere": { "is-active": true },
           "onExisting": "keep",
-          "map": ["name", "color"],
           "defaults": { "creator": "$userId" }
         },
         "columns": 1,

@@ -128,8 +128,7 @@
           "redirect": "/p/task-backlog?key={key}",
           "redirectBack": true,
           "handler": "record.create",
-          "gate": "create",
-          "map": ["workSpaceId", "name", "goal", "startDate", "endDate"]
+          "gate": "create"
         },
         "fields": [{ "use": "tasks.space-id" }, { "use": "space-key" }, "name", { "field": "goal", "span": 2 }, { "field": "start-date" }, { "field": "end-date" }]
       },
@@ -147,9 +146,9 @@
               "as": "sprint",
               "handler": "record.update",
               "id": "field:sprintId",
-              "writes": ["name", "goal", "start-date", "end-date"],
               "gate": "manage",
-              "deny": [{ "when": "row.status == 'closed'", "message": { "fa": "اسپرینت بسته شده است.", "en": "The sprint is closed." } }]
+              "deny": [{ "when": "row.status == 'closed'", "message": { "fa": "اسپرینت بسته شده است.", "en": "The sprint is closed." } }],
+              "writes": ["name", "goal", "start-date", "end-date"]
             }
           ]
         },

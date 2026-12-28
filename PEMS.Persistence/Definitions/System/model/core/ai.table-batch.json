@@ -148,7 +148,6 @@
               "handler": "record.create",
               "when": "not isEmpty(steps.r['tag-number'])",
               "recordType": "assets.io-point",
-              "map": ["instrument", "channel", "address", "description", { "tag": "tag-number", "type": "io-type" }],
               "values": {
                 "instrument": "step:i.id",
                 "tag": "step:r.tag-number",
@@ -156,7 +155,8 @@
                 "channel": "step:r.io-channel",
                 "address": "step:r.io-address",
                 "description": "step:r.description"
-              }
+              },
+              "map": ["instrument", "channel", "address", "description", { "tag": "tag-number", "type": "io-type" }]
             },
             {
               "handler": "record.update-where",

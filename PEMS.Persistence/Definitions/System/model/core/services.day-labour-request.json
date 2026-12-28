@@ -58,7 +58,6 @@
               {
                 "as": "row",
                 "handler": "record.create",
-                "map": ["unit", "worker-count", "from-date", "to-date", "work-time", "description"],
                 "required": ["unit", "worker-count", "from-date", "to-date", "work-time", "description"],
                 "defaults": { "request-date": "$now", "requester": "$user" }
               }

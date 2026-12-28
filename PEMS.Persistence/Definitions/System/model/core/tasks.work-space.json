@@ -364,7 +364,6 @@
           "redirect": "/p/task-admin-space?id={id}",
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "handler": "record.create",
-          "map": ["name", "nameFa", "description", "ownerDepartmentId", "isActive", "key"],
           "deny": [
             {
               "when": "not matches(upper(trim(coalesce(values.key, ''))), '^[A-Z][A-Z0-9]{1,9}$')",
@@ -423,7 +422,8 @@
               "values": { "name": "Subtask", "name-fa": "زیروظیفه", "icon": "bi-diagram-2", "is-subtask": true, "sort-order": 5 }
             }
           ],
-          "seedPairs": { "recordType": "tasks.transition", "parent": "work-space", "of": ["todo", "doing", "review", "done"], "from": "from-status", "to": "to-status" }
+          "seedPairs": { "recordType": "tasks.transition", "parent": "work-space", "of": ["todo", "doing", "review", "done"], "from": "from-status", "to": "to-status" },
+          "map": ["name", "nameFa", "description", "ownerDepartmentId", "isActive", "key"]
         },
         "fields": [
           {

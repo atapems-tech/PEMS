@@ -2330,6 +2330,12 @@
           "success": { "en": "Letter registered successfully.", "fa": "نامه با موفقیت ثبت شد." },
           "redirect": "/p/letter-details?id={id}",
           "handler": "record.create",
+          "required": ["subject", "sender"],
+          "takes": {
+            "letterNumber": { "when": "values.useManualNumber == 'true'", "permission": "Correspondence.ManualNumber" },
+            "responseDueDate": { "when": "values.responseRequired == 'true'" }
+          },
+          "defaults": { "letter-type": "Incoming", "registered-by": "$userId", "response-required": false, "state": "registered" },
           "map": [
             "letterNumber",
             "letterDate",
@@ -2343,13 +2349,7 @@
             "responseRequired",
             "responseDueDate",
             { "confidentialityLevel": "confidentiality", "relatedMRId": "related-mr" }
-          ],
-          "required": ["subject", "sender"],
-          "takes": {
-            "letterNumber": { "when": "values.useManualNumber == 'true'", "permission": "Correspondence.ManualNumber" },
-            "responseDueDate": { "when": "values.responseRequired == 'true'" }
-          },
-          "defaults": { "letter-type": "Incoming", "registered-by": "$userId", "response-required": false, "state": "registered" }
+          ]
         },
         "reads": {
           "letter-incoming-form": {
@@ -2436,7 +2436,6 @@
               "as": "text",
               "handler": "record.update",
               "id": "field:letterId",
-              "writes": ["subject", "body"],
               "gate": "edit-text",
               "version": "rowVersion",
               "stale": {
@@ -2452,7 +2451,8 @@
                   }
                 }
               ],
-              "values": { "rowVersion": "field:rowVersion" }
+              "values": { "rowVersion": "field:rowVersion" },
+              "writes": ["subject", "body"]
             }
           ]
         },
@@ -2493,13 +2493,13 @@
             {
               "as": "who",
               "handler": "record.create",
-              "writes": ["external-name"],
               "parameters": {
                 "recordType": "correspondence.letter-recipient",
                 "defaults": { "type": "To", "is-read": false },
                 "map": { "letterId": "letter", "recipientType": "type", "employeeId": "employee", "departmentId": "department" }
               },
-              "values": { "id": "literal:" }
+              "values": { "id": "literal:" },
+              "writes": ["external-name"]
             }
           ]
         },
@@ -2565,9 +2565,9 @@
               "when": "isEmpty(values.tagId) and not isEmpty(values.newTagName) and steps.named.found != 'true'",
               "recordType": "correspondence.tag",
               "id": "literal:",
-              "map": ["name", "color"],
               "defaults": { "color": "secondary", "creator": "$userId" },
-              "values": { "name": "field:newTagName", "color": "field:newTagColor" }
+              "values": { "name": "field:newTagName", "color": "field:newTagColor" },
+              "map": ["name", "color"]
             },
             {
               "as": "a",
@@ -2649,10 +2649,10 @@
               "handler": "record.update",
               "recordType": "correspondence.letter-referral",
               "id": "field:referralId",
-              "writes": ["response-note"],
               "defaults": { "completed-date": "$now" },
+              "values": { "status": "literal:Completed" },
               "map": ["status"],
-              "values": { "status": "literal:Completed" }
+              "writes": ["response-note"]
             },
             {
               "as": "open",
@@ -2810,7 +2810,6 @@
               "handler": "record.update",
               "when": "values.responseRequired == 'true'",
               "id": "field:letterId",
-              "writes": ["response-due-date"],
               "gate": "respond",
               "deny": [
                 {
@@ -2829,8 +2828,9 @@
                   "message": { "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ نامه باشد.", "en": "The response due date cannot be before the letter date." }
                 }
               ],
+              "values": { "responseRequired": "literal:true" },
               "map": ["responseRequired"],
-              "values": { "responseRequired": "literal:true" }
+              "writes": ["response-due-date"]
             },
             {
               "as": "none",
@@ -2847,7 +2847,6 @@
                   }
                 }
               ],
-              "map": ["responseRequired", "responseDueDate"],
               "values": { "responseRequired": "literal:false", "responseDueDate": "literal:" }
             }
           ]
@@ -2908,7 +2907,6 @@
               "when": "not isEmpty(steps.up.key)",
               "recordType": "correspondence.letter-attachment",
               "id": "literal:",
-              "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType", { "letterId": "letter" }],
               "defaults": { "ai-status": "NotApplicable" },
               "values": {
                 "fileName": "step:up.fileName",
@@ -2916,7 +2914,8 @@
                 "filePath": "step:up.key",
                 "fileSize": "step:up.size",
                 "mimeType": "step:up.contentType"
-              }
+              },
+              "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType", { "letterId": "letter" }]
             }
           ]
         },
@@ -2935,22 +2934,22 @@
             {
               "as": "ref",
               "handler": "record.create",
-              "writes": ["instructions", "due-date"],
               "parameters": {
                 "recordType": "correspondence.letter-referral",
                 "defaults": { "status": "Pending", "is-read": false, "referred-by": "$userFullName" },
                 "after": [{ "use": "correspondence.told-of-a-referral" }],
                 "map": { "letterId": "letter", "referredToEmployeeId": "employee", "referredToDepartmentId": "department" }
               },
-              "values": { "id": "literal:" }
+              "values": { "id": "literal:" },
+              "writes": ["instructions", "due-date"]
             },
             {
               "as": "letterReferred",
               "handler": "record.update",
               "when": "steps.letter['letter-type'] == 'Incoming' and steps.letter.status == 'Registered'",
               "id": "field:letterId",
-              "map": ["status"],
-              "values": { "status": "literal:Referred" }
+              "values": { "status": "literal:Referred" },
+              "map": ["status"]
             }
           ]
         },
@@ -3813,9 +3812,9 @@
                 "when": "steps.how.version == 'new'",
                 "recordType": "correspondence.letter-version",
                 "id": "literal:",
-                "map": ["subject", "reason", { "versionOf": "letter", "savedBody": "body" }],
                 "defaults": { "saved-by": "$userId", "saved-date": "$now" },
-                "values": { "versionOf": "step:l.id", "savedBody": "step:l.body", "reason": "step:how.reason" }
+                "values": { "versionOf": "step:l.id", "savedBody": "step:l.body", "reason": "step:how.reason" },
+                "map": ["subject", "reason", { "versionOf": "letter", "savedBody": "body" }]
               },
               {
                 "as": "files",

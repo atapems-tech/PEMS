@@ -109,6 +109,7 @@
                 "handler": "record.create",
                 "required": ["audit-kind"],
                 "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }],
+                "values": { "reportFileKey": "step:reportFile.key" },
                 "map": [
                   "code",
                   "audit-kind",
@@ -122,18 +123,17 @@
                   "weaknesses",
                   "recommendations",
                   { "reportFileKey": "report-file" }
-                ],
-                "values": { "reportFileKey": "step:reportFile.key" }
+                ]
               },
               {
                 "as": "checks",
                 "handler": "record.createFrom",
                 "recordType": "erm.audit-check",
                 "source": { "recordType": "erm.checklist-item", "where": { "is-active": true }, "order": "sort-order" },
-                "map": ["sort-order", "area", "area-fa", "question", "question-fa", "guide", "guide-fa"],
                 "parent": "audit",
                 "limit": 200,
-                "values": { "parentId": "step:row.id" }
+                "values": { "parentId": "step:row.id" },
+                "map": ["sort-order", "area", "area-fa", "question", "question-fa", "guide", "guide-fa"]
               }
             ]
           }

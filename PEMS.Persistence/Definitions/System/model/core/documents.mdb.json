@@ -246,16 +246,16 @@
               "as": "typed",
               "handler": "record.create",
               "when": "isEmpty(values.documentId) or not isEmpty(values.title)",
-              "writes": ["part", "title", "dvd-volume-no", "is-not-applicable", "notes"],
-              "parameters": { "recordType": "documents.mdb-document", "map": { "mdbId": "mdb", "documentId": "document" } }
+              "parameters": { "recordType": "documents.mdb-document", "map": { "mdbId": "mdb", "documentId": "document" } },
+              "writes": ["part", "title", "dvd-volume-no", "is-not-applicable", "notes"]
             },
             {
               "as": "linked",
               "handler": "record.create",
               "when": "not isEmpty(values.documentId) and isEmpty(values.title)",
-              "writes": ["part", "dvd-volume-no", "is-not-applicable", "notes"],
               "parameters": { "recordType": "documents.mdb-document", "map": { "mdbId": "mdb", "documentId": "document", "title": "title" } },
-              "values": { "title": "step:doc.title" }
+              "values": { "title": "step:doc.title" },
+              "writes": ["part", "dvd-volume-no", "is-not-applicable", "notes"]
             }
           ]
         },
@@ -303,8 +303,8 @@
             {
               "as": "item",
               "handler": "record.create",
-              "writes": ["equipment-id", "project-id", "planned-final-issue-date"],
-              "parameters": { "map": ["vendorId", "poId"] }
+              "parameters": { "map": ["vendorId", "poId"] },
+              "writes": ["equipment-id", "project-id", "planned-final-issue-date"]
             }
           ]
         },
@@ -349,9 +349,9 @@
               "as": "set",
               "handler": "record.update",
               "id": "field:mdbId",
-              "writes": ["hard-copy-count"],
+              "values": { "hardCopyShippedDate": "literal:$now" },
               "map": ["hardCopyShippedDate"],
-              "values": { "hardCopyShippedDate": "literal:$now" }
+              "writes": ["hard-copy-count"]
             }
           ]
         },

@@ -916,26 +916,26 @@
               "when": "not isEmpty(values.vendorCode) and not isEmpty(steps.item.vendor)",
               "recordType": "core.vendor",
               "id": "step:item.vendor",
-              "writes": ["vendor-code"],
-              "permission": "VDR.Edit"
+              "permission": "VDR.Edit",
+              "writes": ["vendor-code"]
             },
             {
               "handler": "record.update",
               "when": "not isEmpty(values.plantCode) and not isEmpty(steps.item.project)",
               "recordType": "core.project",
               "id": "step:item.project",
-              "writes": ["plant-code"],
-              "permission": "VDR.Edit"
+              "permission": "VDR.Edit",
+              "writes": ["plant-code"]
             },
             {
               "handler": "record.update",
               "when": "not isEmpty(values.unitCode) and not isEmpty(steps.item.project)",
               "recordType": "core.project",
               "id": "step:item.project",
-              "writes": ["unit-code"],
-              "permission": "VDR.Edit"
+              "permission": "VDR.Edit",
+              "writes": ["unit-code"]
             },
-            { "handler": "record.update", "when": "not isEmpty(values.materialCode)", "writes": ["material-code"], "gate": "edit" },
+            { "handler": "record.update", "when": "not isEmpty(values.materialCode)", "gate": "edit", "writes": ["material-code"] },
             {
               "as": "number",
               "handler": "record.number",
@@ -978,18 +978,18 @@
               "when": "not isEmpty(values.jobNumber) and not isEmpty(steps.item.project)",
               "recordType": "core.project",
               "id": "step:item.project",
-              "writes": ["job-number"],
-              "permission": "VDR.Edit"
+              "permission": "VDR.Edit",
+              "writes": ["job-number"]
             },
             {
               "handler": "record.update",
               "when": "not isEmpty(values.unitCode) and not isEmpty(steps.item.project)",
               "recordType": "core.project",
               "id": "step:item.project",
-              "writes": ["unit-code"],
-              "permission": "VDR.Edit"
+              "permission": "VDR.Edit",
+              "writes": ["unit-code"]
             },
-            { "handler": "record.update", "when": "not isEmpty(values.typologyCode)", "writes": ["typology-code"], "gate": "edit" },
+            { "handler": "record.update", "when": "not isEmpty(values.typologyCode)", "gate": "edit", "writes": ["typology-code"] },
             {
               "as": "number",
               "handler": "record.number",
@@ -1029,21 +1029,6 @@
             {
               "as": "item",
               "handler": "record.create",
-              "writes": [
-                "sequence-no",
-                "project",
-                "vendor",
-                "equipment",
-                "document-type-code",
-                "document-number",
-                "mr-number",
-                "material-code",
-                "typology-code",
-                "document-description",
-                "responsible-party-code",
-                "document-class",
-                "planned-first-issue-date"
-              ],
               "gate": "create",
               "defaults": {
                 "sequence-no": 1,
@@ -1059,7 +1044,22 @@
                 "on-hold": false,
                 "ai-stage": "Uploaded"
               },
-              "map": { "disciplineCodeRaw": "discipline-code" }
+              "map": { "disciplineCodeRaw": "discipline-code" },
+              "writes": [
+                "sequence-no",
+                "project",
+                "vendor",
+                "equipment",
+                "document-type-code",
+                "document-number",
+                "mr-number",
+                "material-code",
+                "typology-code",
+                "document-description",
+                "responsible-party-code",
+                "document-class",
+                "planned-first-issue-date"
+              ]
             }
           ]
         },
@@ -1195,17 +1195,17 @@
                   "message": { "fa": "مدرک {document-number} از قبل در وضعیت Hold است.", "en": "The document {document-number} is already on hold." }
                 }
               ],
-              "map": ["onHold"],
-              "values": { "onHold": "literal:true", "reason": "field:reason" }
+              "values": { "onHold": "literal:true", "reason": "field:reason" },
+              "map": ["onHold"]
             },
             {
               "handler": "record.create",
               "recordType": "vdr.hold-cycle",
               "id": "literal:",
-              "writes": ["reason"],
               "gate": "hold",
+              "values": { "document": "field:vdrItemId", "holdBy": "context:employeeId" },
               "map": ["document", "holdBy"],
-              "values": { "document": "field:vdrItemId", "holdBy": "context:employeeId" }
+              "writes": ["reason"]
             }
           ]
         },
@@ -1257,8 +1257,8 @@
                   "message": { "fa": "مدرک {document-number} در وضعیت Hold نیست.", "en": "The document {document-number} is not on hold." }
                 }
               ],
-              "map": ["onHold"],
-              "values": { "onHold": "literal:false", "reason": "field:reason" }
+              "values": { "onHold": "literal:false", "reason": "field:reason" },
+              "map": ["onHold"]
             },
             {
               "as": "open",
@@ -1276,8 +1276,8 @@
               "recordType": "vdr.hold-cycle",
               "id": "step:open.id",
               "gate": "release",
-              "map": ["releaseReason", "releaseBy"],
-              "values": { "releaseReason": "field:reason", "releaseBy": "context:employeeId" }
+              "values": { "releaseReason": "field:reason", "releaseBy": "context:employeeId" },
+              "map": ["releaseReason", "releaseBy"]
             }
           ]
         },
@@ -1354,7 +1354,6 @@
             {
               "as": "item",
               "handler": "record.update",
-              "writes": ["document-description", "document-class", "planned-first-issue-date", "discipline-code"],
               "parameters": {
                 "gate": "edit",
                 "deny": [
@@ -1380,7 +1379,8 @@
                 "documentClassRaw": "field:documentClass",
                 "equipmentTag": "field:equipmentTag",
                 "vendorFormatDocumentNumber": "field:vendorFormatDocumentNumber"
-              }
+              },
+              "writes": ["document-description", "document-class", "planned-first-issue-date", "discipline-code"]
             }
           ]
         },

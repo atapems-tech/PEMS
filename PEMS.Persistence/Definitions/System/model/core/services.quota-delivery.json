@@ -49,7 +49,6 @@
               {
                 "as": "row",
                 "handler": "record.create",
-                "map": ["period", "delivery-date", "location", "receiver-name", "note", "receiver"],
                 "required": ["period", "delivery-date", "location", "receiver-name", "receiver"],
                 "defaults": { "officer": "$user" }
               }

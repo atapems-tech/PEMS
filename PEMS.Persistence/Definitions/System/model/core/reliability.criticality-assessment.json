@@ -234,7 +234,7 @@
               ],
               "values": { "found": "step:open.found" }
             },
-            { "as": "new", "handler": "record.create", "id": "literal:", "writes": ["equipment", "rationale"], "gate": "create", "defaults": { "prepared-by": "$user" } }
+            { "as": "new", "handler": "record.create", "id": "literal:", "gate": "create", "defaults": { "prepared-by": "$user" } }
           ]
         },
         "columns": 1,
@@ -271,10 +271,10 @@
               "handler": "record.create",
               "recordType": "reliability.criticality-evidence",
               "id": "literal:",
-              "writes": ["source-identifier", "reference", "description"],
               "gate": "create",
+              "values": { "assessment": "field:id", "sourceType": "step:c.source" },
               "map": ["assessment", "sourceType"],
-              "values": { "assessment": "field:id", "sourceType": "step:c.source" }
+              "writes": ["source-identifier", "reference", "description"]
             }
           ]
         },
@@ -465,9 +465,9 @@
             {
               "as": "save",
               "handler": "record.update",
-              "writes": ["safety-score", "production-score", "environment-score", "rationale"],
               "gate": "score",
-              "permission": "CriticalityAssessment.Edit"
+              "permission": "CriticalityAssessment.Edit",
+              "writes": ["safety-score", "production-score", "environment-score", "rationale"]
             }
           ]
         },

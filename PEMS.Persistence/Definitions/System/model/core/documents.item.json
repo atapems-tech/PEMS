@@ -1952,7 +1952,6 @@
             {
               "as": "d",
               "handler": "record.create",
-              "writes": ["document-no", "title", "description", "document-type", "project", "discipline", "area", "equipment", "contract"],
               "gate": "create",
               "required": ["title", "document-type", "project", "discipline"],
               "takes": { "documentNo": { "when": "values.useManualNumber == 'true'", "permission": "EngineeringDocuments.ManualNumber" } },
@@ -1966,7 +1965,8 @@
                 }
               ],
               "map": { "preparedBy": "prepared-by-name" },
-              "values": { "preparedBy": "step:who.name" }
+              "values": { "preparedBy": "step:who.name" },
+              "writes": ["document-no", "title", "description", "document-type", "project", "discipline", "area", "equipment", "contract"]
             },
             {
               "handler": "access.record",
@@ -2166,7 +2166,6 @@
             {
               "as": "comment",
               "handler": "record.create",
-              "writes": ["sheet", "zone", "reference", "required-action", "due-date", "comment-text", "page-number", "pin-x", "pin-y", "marks-revision-required"],
               "parameters": {
                 "recordType": "vdr.comment",
                 "defaults": { "action-status": "OpenComment" },
@@ -2180,7 +2179,8 @@
                   "attachment": "attachment"
                 }
               },
-              "values": { "id": "literal:", "vdrItemId": "field:documentId", "attachment": "step:att.id" }
+              "values": { "id": "literal:", "vdrItemId": "field:documentId", "attachment": "step:att.id" },
+              "writes": ["sheet", "zone", "reference", "required-action", "due-date", "comment-text", "page-number", "pin-x", "pin-y", "marks-revision-required"]
             }
           ]
         },
@@ -2225,16 +2225,16 @@
               "when": "not isEmpty(steps.ratt.id)",
               "recordType": "vdr.comment",
               "id": "field:commentId",
-              "map": ["replyAttachment"],
-              "values": { "replyAttachment": "step:ratt.id" }
+              "values": { "replyAttachment": "step:ratt.id" },
+              "map": ["replyAttachment"]
             },
             {
               "handler": "record.update",
               "when": "steps.c['action-status'] == 'OpenComment' or steps.c['action-status'] == 'VendorResponsePending'",
               "recordType": "vdr.comment",
               "id": "field:commentId",
-              "map": ["actionStatus"],
-              "values": { "actionStatus": "literal:Verified" }
+              "values": { "actionStatus": "literal:Verified" },
+              "map": ["actionStatus"]
             }
           ]
         },
@@ -2310,17 +2310,17 @@
                   "message": { "fa": "مدرک {document-no} از قبل در وضعیت Hold است.", "en": "The document {document-no} is already on hold." }
                 }
               ],
-              "map": ["onHold"],
-              "values": { "onHold": "literal:true", "reason": "field:reason" }
+              "values": { "onHold": "literal:true", "reason": "field:reason" },
+              "map": ["onHold"]
             },
             {
               "handler": "record.create",
               "recordType": "vdr.hold-cycle",
               "id": "literal:",
-              "writes": ["reason"],
               "gate": "engHold",
+              "values": { "document": "field:id", "holdBy": "context:employeeId", "responsibleDiscipline": "field:responsibleDisciplineId" },
               "map": ["document", "holdBy", "responsibleDiscipline"],
-              "values": { "document": "field:id", "holdBy": "context:employeeId", "responsibleDiscipline": "field:responsibleDisciplineId" }
+              "writes": ["reason"]
             }
           ]
         },
@@ -2484,8 +2484,8 @@
               "when": "steps.v.letter == 'yes'",
               "parameters": {
                 "recordType": "correspondence.letter",
-                "map": ["state", "receiver", "subject", "body", "project", "discipline", { "type": "letter-type", "number": "letter-number", "document": "related-document" }],
-                "defaults": { "priority": "Normal", "letter-date": "$now", "registered-by": "$userId" }
+                "defaults": { "priority": "Normal", "letter-date": "$now", "registered-by": "$userId" },
+                "map": ["state", "receiver", "subject", "body", "project", "discipline", { "type": "letter-type", "number": "letter-number", "document": "related-document" }]
               },
               "values": {
                 "id": "literal:",
@@ -2506,8 +2506,8 @@
               "when": "steps.v.letter == 'yes' and values.deliveryUnitType != 'InternalDCC'",
               "parameters": {
                 "recordType": "correspondence.letter-recipient",
-                "map": ["letter", "department", { "receiver": "external-name" }],
-                "defaults": { "type": "To", "is-read": false }
+                "defaults": { "type": "To", "is-read": false },
+                "map": ["letter", "department", { "receiver": "external-name" }]
               },
               "values": { "id": "literal:", "letter": "step:l.id", "department": "step:v.department", "receiver": "step:v.receiver" }
             }
@@ -2574,8 +2574,8 @@
                 { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
                 { "when": "row['on-hold'] != true", "message": { "fa": "مدرک {document-no} در وضعیت Hold نیست.", "en": "The document {document-no} is not on hold." } }
               ],
-              "map": ["onHold"],
-              "values": { "onHold": "literal:false", "reason": "field:reason" }
+              "values": { "onHold": "literal:false", "reason": "field:reason" },
+              "map": ["onHold"]
             },
             {
               "as": "open",
@@ -2593,8 +2593,8 @@
               "recordType": "vdr.hold-cycle",
               "id": "step:open.id",
               "gate": "engRelease",
-              "map": ["releaseReason", "releaseBy"],
-              "values": { "releaseReason": "field:reason", "releaseBy": "context:employeeId" }
+              "values": { "releaseReason": "field:reason", "releaseBy": "context:employeeId" },
+              "map": ["releaseReason", "releaseBy"]
             }
           ]
         },
@@ -2742,14 +2742,14 @@
               "handler": "record.create",
               "parameters": {
                 "recordType": "ai.file",
+                "defaults": { "ai-status": "Pending" },
                 "map": [
                   "document",
                   "revision",
                   "official",
                   "fileName",
                   { "role": "file-role", "key": "file-path", "extension": "file-extension", "size": "file-size", "contentType": "mime-type", "hash": "file-hash" }
-                ],
-                "defaults": { "ai-status": "Pending" }
+                ]
               },
               "values": {
                 "document": "field:documentId",
@@ -2886,7 +2886,6 @@
               "as": "doc",
               "handler": "record.create",
               "when": "values.targetModule == 'MDR'",
-              "writes": ["area"],
               "parameters": {
                 "defaults": { "document-kind": "Engineering", "status": "Draft", "ai-stage": "Classified", "frozen": false, "on-hold": false },
                 "map": ["project", "discipline", "title", { "number": "document-no", "docType": "document-type", "rev": "revision-no", "purpose": "issue-purpose" }]
@@ -2899,7 +2898,8 @@
                 "docType": "step:c.docType",
                 "rev": "step:c.rev",
                 "purpose": "field:issuePurpose"
-              }
+              },
+              "writes": ["area"]
             },
             {
               "as": "vdr",
@@ -3113,7 +3113,6 @@
             {
               "as": "d",
               "handler": "record.update",
-              "writes": ["document-no", "title", "description", "document-type", "project", "discipline", "area", "equipment", "contract", "issue-purpose", "checked-by-name"],
               "parameters": {
                 "gate": "edit",
                 "required": ["document-no", "title", "document-type", "project", "discipline"],
@@ -3127,7 +3126,8 @@
                 ],
                 "map": { "preparedBy": "prepared-by-name", "approvedBy": "approved-by-name", "relatedMRId": "related-mr" }
               },
-              "values": { "preparedBy": "field:preparedBy", "approvedBy": "field:approvedBy", "relatedMRId": "field:relatedMRId" }
+              "values": { "preparedBy": "field:preparedBy", "approvedBy": "field:approvedBy", "relatedMRId": "field:relatedMRId" },
+              "writes": ["document-no", "title", "description", "document-type", "project", "discipline", "area", "equipment", "contract", "issue-purpose", "checked-by-name"]
             },
             {
               "handler": "access.record",

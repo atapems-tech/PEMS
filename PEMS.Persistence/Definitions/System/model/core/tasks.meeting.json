@@ -131,7 +131,6 @@
           "success": { "en": "Meeting scheduled.", "fa": "جلسه برنامه‌ریزی شد." },
           "redirect": "/p/meetings",
           "handler": "record.create",
-          "map": ["title", "meetingDate", "location", "organizerName", "projectId", "agenda"],
           "required": ["title", "meeting-date"]
         },
         "columns": 1,
@@ -159,9 +158,9 @@
           "redirect": "/p/meeting-details?id={meeting}",
           "handler": "record.create",
           "recordType": "tasks.attendee",
-          "map": ["meeting", "employee", "external-name"],
           "required": ["meeting"],
-          "defaults": { "is-required": true }
+          "defaults": { "is-required": true },
+          "map": ["meeting", "employee", "external-name"]
         },
         "fields": [
           { "name": "meeting", "label": { "en": "Meeting id", "fa": "شناسه‌ی جلسه" }, "kind": "number", "required": true },
@@ -204,7 +203,6 @@
           "success": { "en": "The minutes were updated.", "fa": "صورت‌جلسه به‌روزرسانی شد." },
           "redirect": "/p/meeting-details?id={meetingId}",
           "handler": "record.update",
-          "map": ["minutesNotes", "status"],
           "required": ["minutes-notes", "status"]
         },
         "columns": 1,

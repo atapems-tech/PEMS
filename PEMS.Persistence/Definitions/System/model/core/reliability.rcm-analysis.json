@@ -46,16 +46,7 @@
           "permission": "RCMFMEA.Edit",
           "success": { "en": "RCM draft created.", "fa": "پیش‌نویس RCM ساخته شد." },
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
-          "steps": [
-            {
-              "as": "new",
-              "handler": "record.create",
-              "id": "literal:",
-              "writes": ["equipment-class", "fmea-analysis"],
-              "gate": "create",
-              "defaults": { "prepared-by": "$user" }
-            }
-          ]
+          "steps": [{ "as": "new", "handler": "record.create", "id": "literal:", "gate": "create", "defaults": { "prepared-by": "$user" } }]
         },
         "fields": [
           { "field": "equipment-class", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number" },

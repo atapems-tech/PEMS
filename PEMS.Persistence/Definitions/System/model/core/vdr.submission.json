@@ -518,8 +518,8 @@
               "id": "field:submissionId",
               "gate": "edit",
               "deny": [{ "use": "of-this-item" }],
-              "map": ["vdrItem"],
-              "values": { "vdrItem": "field:vdrItemId", "vdrItemId": "field:vdrItemId" }
+              "values": { "vdrItem": "field:vdrItemId", "vdrItemId": "field:vdrItemId" },
+              "map": ["vdrItem"]
             },
             {
               "handler": "record.number",

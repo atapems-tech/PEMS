@@ -317,6 +317,10 @@
               "as": "comment",
               "handler": "record.create",
               "id": "literal:",
+              "defaults": { "action-status": "OpenComment", "marks-revision-required": false },
+              "required": ["comment-text"],
+              "map": { "raisedByName": "raised-by", "attachment": "attachment" },
+              "values": { "attachment": "step:att.id" },
               "writes": [
                 "vdr-item",
                 "submission",
@@ -331,11 +335,7 @@
                 "page-number",
                 "pin-x",
                 "pin-y"
-              ],
-              "defaults": { "action-status": "OpenComment", "marks-revision-required": false },
-              "required": ["comment-text"],
-              "map": { "raisedByName": "raised-by", "attachment": "attachment" },
-              "values": { "attachment": "step:att.id" }
+              ]
             }
           ]
         },
@@ -374,15 +374,15 @@
               "handler": "record.update",
               "when": "not isEmpty(steps.ratt.id)",
               "id": "field:commentId",
-              "map": ["replyAttachment"],
-              "values": { "replyAttachment": "step:ratt.id" }
+              "values": { "replyAttachment": "step:ratt.id" },
+              "map": ["replyAttachment"]
             },
             {
               "handler": "record.update",
               "when": "steps.c['action-status'] == 'OpenComment' or steps.c['action-status'] == 'VendorResponsePending'",
               "id": "field:commentId",
-              "map": ["actionStatus"],
-              "values": { "actionStatus": "literal:Verified" }
+              "values": { "actionStatus": "literal:Verified" },
+              "map": ["actionStatus"]
             }
           ]
         },
@@ -405,7 +405,7 @@
           "title": { "en": "Set the action status of a comment", "fa": "وضعیت اقدام نظر" },
           "success": { "en": "The comment was updated.", "fa": "نظر به‌روز شد." },
           "redirect": "/p/eng-intel-review?id={documentId}",
-          "steps": [{ "handler": "record.update", "id": "field:commentId", "writes": ["action-status"], "gate": "engCreate" }]
+          "steps": [{ "handler": "record.update", "id": "field:commentId", "gate": "engCreate", "writes": ["action-status"] }]
         },
         "fields": [
           { "field": "vdr-item", "name": "documentId", "kind": "number", "hidden": true, "optionsFrom": null },
@@ -422,14 +422,14 @@
           "redirect": "/p/eng-intel-review?id={documentId}",
           "steps": [
             { "as": "c", "handler": "record.read", "id": "field:commentId" },
-            { "handler": "record.update", "id": "field:commentId", "writes": ["response-text"], "gate": "engCreate" },
+            { "handler": "record.update", "id": "field:commentId", "gate": "engCreate", "writes": ["response-text"] },
             {
               "handler": "record.update",
               "when": "steps.c['action-status'] == 'OpenComment' or steps.c['action-status'] == 'VendorResponsePending'",
               "id": "field:commentId",
               "gate": "engCreate",
-              "map": ["actionStatus"],
-              "values": { "actionStatus": "literal:Verified" }
+              "values": { "actionStatus": "literal:Verified" },
+              "map": ["actionStatus"]
             }
           ]
         },
@@ -449,7 +449,6 @@
             {
               "handler": "record.create",
               "id": "literal:",
-              "writes": ["comment-text", "vdr-item"],
               "gate": "engCreate",
               "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" },
               "required": ["comment-text"]
