@@ -99,8 +99,8 @@
             }
           ]
         },
+        "record": "work-order",
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
           { "field": "skill", "optionsFrom": "work-order-skill-options-opts", "optionsArgs": { "id": "workOrderId" } },
           { "field": "minimum-level", "name": "minimumProficiencyLevel", "label": { "en": "Minimum level (optional)", "fa": "حداقل سطح (اختیاری)" } },
           { "field": "planned-hours", "step": "0.5" }
@@ -135,8 +135,7 @@
             }
           ]
         },
-        "record": "requiredSkillId",
-        "fields": [{ "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" }]
+        "record": ["requiredSkillId", "work-order"]
       }
     }
   }

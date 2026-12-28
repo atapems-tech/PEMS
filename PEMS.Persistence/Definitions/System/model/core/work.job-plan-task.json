@@ -73,8 +73,8 @@
           "gate": "create"
         },
         "columns": 1,
+        "record": "job-plan",
         "fields": [
-          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" } },
           { "field": "task-number", "label": { "en": "Task number", "fa": "شماره‌ی مرحله" } },
           { "field": "title", "kind": "text", "maxLength": 200 },
           { "field": "description", "kind": "text", "maxLength": 2000 },

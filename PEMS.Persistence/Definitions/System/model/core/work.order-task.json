@@ -13,11 +13,7 @@
     "shared": {
       "check-phase": { "use": "work.part-check", "with": { "part": "JobPlanTasks", "action": "Edit", "gate": "checklist" }, "values": { "row": "field:workOrderTaskId" } },
       "log-phase": { "use": "work.part-note", "with": { "part": "JobPlanTasks", "action": "Edit" }, "values": { "row": "field:workOrderTaskId" } },
-      "change": { "permission": "WorkOrder.Edit", "deny": [{ "use": "work.of-another-order" }], "map": { "done": "is-completed", "by": "completed-by", "at": "completed-at" } },
-      "fields": [
-        { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
-        { "name": "workOrderTaskId", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true }
-      ]
+      "change": { "permission": "WorkOrder.Edit", "deny": [{ "use": "work.of-another-order" }], "map": { "done": "is-completed", "by": "completed-by", "at": "completed-at" } }
     },
     "storage": {
       "adopt": {
@@ -108,7 +104,7 @@
             { "use": "log-phase" }
           ]
         },
-        "fields": { "use": "fields" }
+        "record": ["work-order", "workOrderTaskId"]
       },
       "work-order-reopen-task": {
         "title": { "en": "Reopen the task", "fa": "بازگشایی وظیفه" },
@@ -130,7 +126,7 @@
             { "use": "log-phase" }
           ]
         },
-        "fields": { "use": "fields" }
+        "record": ["work-order", "workOrderTaskId"]
       }
     }
   }

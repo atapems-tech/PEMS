@@ -135,8 +135,8 @@
             }
           ]
         },
+        "record": "contract",
         "fields": [
-          { "field": "contract", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number" },
           { "field": "change-type", "required": true },
           { "field": "new-value" },
           { "field": "reason", "kind": "text", "required": true, "maxLength": 2000, "span": null },

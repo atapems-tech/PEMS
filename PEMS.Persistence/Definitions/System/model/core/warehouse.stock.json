@@ -29,8 +29,7 @@
             "reason": "posted.reason"
           }
         }
-      },
-      "material-id": { "field": "material-item", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" }, "kind": "number" }
+      }
     },
     "storage": {
       "adopt": {
@@ -165,8 +164,8 @@
             "label": "code"
           }
         },
+        "record": "material-item",
         "fields": [
-          { "use": "material-id" },
           { "field": "warehouse", "optionsFrom": "material-item-warehouses" },
           { "name": "quantity", "kind": "number", "required": true },
           { "name": "reason", "maxLength": 500 }
@@ -205,8 +204,8 @@
           ],
           "recordType": null
         },
+        "record": "material-item",
         "fields": [
-          { "use": "material-id" },
           { "field": "warehouse", "optionsFrom": "material-item-warehouses" },
           { "name": "newOnHandQuantity", "kind": "number", "label": { "en": "New on-hand quantity", "fa": "موجودی جدید" }, "required": true },
           { "name": "reason", "maxLength": 500 }
@@ -288,8 +287,8 @@
           ],
           "recordType": null
         },
+        "record": "material-item",
         "fields": [
-          { "use": "material-id" },
           {
             "name": "fromWarehouseId",
             "kind": "select",

@@ -80,8 +80,8 @@
           ]
         },
         "columns": 1,
+        "record": "job-plan",
         "fields": [
-          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" } },
           { "field": "material-item", "label": { "en": "Material", "fa": "ماده" }, "optionsFrom": "job-plan-materials", "searched": true },
           { "field": "required-quantity", "label": { "en": "Quantity", "fa": "مقدار" } }
         ],

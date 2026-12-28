@@ -147,8 +147,8 @@
           "redirect": "/p/qc-itp-details?id={itpId}",
           "steps": [{ "as": "new", "handler": "record.create", "id": "literal:", "map": ["*", { "qcDisciplineId": "discipline" }] }]
         },
+        "record": "itp",
         "fields": [
-          { "field": "itp", "label": { "en": "ITP id", "fa": "شناسه ITP" }, "kind": "number" },
           "activity",
           { "use": "quality.qc-discipline" },
           { "field": "inspection-category" },

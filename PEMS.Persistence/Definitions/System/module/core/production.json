@@ -123,9 +123,7 @@
         }
       },
       "place-in-stock": { "material-item": "record.material", "warehouse": "number(posted.warehouseId)", "storage-location": "posted.storageLocationId" },
-      "run-id": { "name": "productionRunId", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
       "run-and-place": [
-        { "use": "production.run-id" },
         { "name": "warehouseId", "kind": "select", "required": true, "optionsFrom": "production-warehouses" },
         { "name": "storageLocationId", "kind": "number", "label": { "en": "Storage location id", "fa": "شناسه‌ی محل نگهداری" } }
       ],

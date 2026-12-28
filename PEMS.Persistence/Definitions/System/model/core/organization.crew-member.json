@@ -157,11 +157,8 @@
             "label": "name"
           }
         },
-        "fields": [
-          { "field": "crew", "label": { "en": "Crew id", "fa": "شناسه‌ی گروه" }, "kind": "number" },
-          { "field": "employee", "name": "employeeIdToAdd", "optionsFrom": "crew-employees", "searched": true },
-          { "field": "role", "optionsFrom": "crew-roles" }
-        ]
+        "record": "crew",
+        "fields": [{ "field": "employee", "name": "employeeIdToAdd", "optionsFrom": "crew-employees", "searched": true }, { "field": "role", "optionsFrom": "crew-roles" }]
       },
       "crew-remove-member": {
         "title": { "en": "Remove a crew member", "fa": "خروج عضو" },

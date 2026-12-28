@@ -65,9 +65,7 @@
         "set": { "override-status": "'Approved'", "override-approved-by": "values.employee", "override-approved-at": "now()" },
         "values": { "employee": "context:employeeId" }
       },
-      "assignment": { "field": "assignment", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "kind": "number", "required": true },
       "comment": { "field": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "text", "span": null, "maxLength": null },
-      "fields-of-decision": [{ "use": "assignment" }, { "field": "strategy", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number" }, { "use": "comment" }],
       "override-decided": {
         "as": "v",
         "handler": "values.compute",
@@ -159,7 +157,8 @@
             { "use": "log" }
           ]
         },
-        "fields": { "use": "fields-of-decision" }
+        "record": ["assignment", "strategy"],
+        "fields": [{ "use": "comment" }]
       },
       "strategy-override-reject": {
         "title": { "en": "Reject the override", "fa": "رد Override" },
@@ -184,7 +183,8 @@
             { "use": "log", "values": { "action": "literal:OverrideRejected" } }
           ]
         },
-        "fields": { "use": "fields-of-decision" }
+        "record": ["assignment", "strategy"],
+        "fields": [{ "use": "comment" }]
       },
       "strategy-override-request": {
         "title": { "en": "Request an override", "fa": "درخواست Override" },
@@ -242,9 +242,8 @@
             { "use": "log", "values": { "action": "literal:OverrideRequested", "summary": "step:v.summary", "note": "step:v.why" } }
           ]
         },
-        "record": "assignment",
+        "record": ["assignment", "strategy"],
         "fields": [
-          { "field": "strategy", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number" },
           { "name": "overrideIntervalDays", "kind": "number", "label": { "en": "Interval (days)", "fa": "فاصله (روز)" }, "min": 1 },
           { "name": "overrideTaskNote", "kind": "textarea", "label": { "en": "Task note", "fa": "یادداشت وظیفه" }, "maxLength": 1000, "span": 2 },
           {
@@ -342,7 +341,8 @@
             { "use": "log", "values": { "action": "literal:Unassigned" } }
           ]
         },
-        "fields": { "use": "fields-of-decision" }
+        "record": ["assignment", "strategy"],
+        "fields": [{ "use": "comment" }]
       }
     }
   }

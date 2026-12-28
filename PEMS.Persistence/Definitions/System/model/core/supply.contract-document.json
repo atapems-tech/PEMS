@@ -128,8 +128,8 @@
           ]
         },
         "columns": 1,
+        "record": "contract",
         "fields": [
-          { "field": "contract", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number" },
           { "field": "document-no", "kind": "text", "maxLength": 100 },
           { "field": "title", "kind": "text", "maxLength": 300 },
           { "field": "document-type", "maxLength": 100 },

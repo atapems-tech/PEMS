@@ -74,8 +74,8 @@
           "required": ["skill"]
         },
         "columns": 1,
+        "record": "job-plan",
         "fields": [
-          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" } },
           { "field": "skill", "optionsFrom": "job-plan-skills" },
           { "field": "minimum-level", "name": "minimumProficiencyLevel", "label": { "en": "Minimum proficiency", "fa": "حداقل تسلط" } },
           { "field": "planned-hours" }

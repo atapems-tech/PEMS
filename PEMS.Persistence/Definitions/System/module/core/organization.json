@@ -96,8 +96,7 @@
         "match": { "position": "id" },
         "where": { "is-active": true },
         "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-      },
-      "employee-of-the-form": { "field": "employee", "label": { "en": "Employee id", "fa": "شناسه کارمند" }, "kind": "number" }
+      }
     },
     "access": {
       "proofs-of-an-employee": {

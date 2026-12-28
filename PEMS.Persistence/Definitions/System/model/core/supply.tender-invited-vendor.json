@@ -102,10 +102,8 @@
             }
           ]
         },
-        "fields": [
-          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number" },
-          { "field": "vendor", "optionsFrom": "tender-vendor-options", "searched": true }
-        ]
+        "record": "tender",
+        "fields": [{ "field": "vendor", "optionsFrom": "tender-vendor-options", "searched": true }]
       }
     }
   }

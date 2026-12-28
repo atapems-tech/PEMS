@@ -164,8 +164,8 @@
             }
           ]
         },
+        "record": "work-order",
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
           { "field": "decision", "maxLength": null },
           { "field": "findings", "label": { "en": "Findings / explanation", "fa": "یافته / توضیح" }, "kind": "textarea", "maxLength": 2000, "span": 2 },
           { "field": "failure-mode-code", "label": { "en": "Failure mode (from this discipline, optional)", "fa": "حالت خرابی (از دید این دیسیپلین - اختیاری)" } },

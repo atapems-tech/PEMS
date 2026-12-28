@@ -54,10 +54,7 @@
           "fields": ["rateType", "rate", "currency", "effective-from", "effective-to"],
           "where": { "employee": "param:id" },
           "sort": ["-effective-from"],
-          "computed": [
-            { "name": "effectiveFrom", "expression": "dateOf(row['effective-from'])" },
-            { "name": "effectiveTo", "expression": "dateOf(row['effective-to'])" }
-          ]
+          "computed": [{ "name": "effectiveFrom", "expression": "dateOf(row['effective-from'])" }, { "name": "effectiveTo", "expression": "dateOf(row['effective-to'])" }]
         }
       }
     },
@@ -88,8 +85,8 @@
             }
           ]
         },
+        "record": "employee",
         "fields": [
-          { "use": "organization.employee-of-the-form", "messages": { "required": { "en": "Employee id is required.", "fa": "شناسه کارمند الزامی است." } } },
           { "field": "rate-type" },
           { "field": "rate", "messages": { "required": { "en": "Rate is required.", "fa": "نرخ الزامی است." } } },
           {

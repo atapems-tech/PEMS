@@ -178,8 +178,8 @@
             }
           ]
         },
+        "record": "work-order",
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
           {
             "name": "correctionReason",
             "label": { "en": "Correction reason (required after execution)", "fa": "دلیل اصلاح (پس از شروع اجرا الزامی است)" },
@@ -296,9 +296,8 @@
             }
           ]
         },
-        "record": "maintenanceSpareUsageId",
+        "record": ["maintenanceSpareUsageId", "work-order"],
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
           { "name": "returnQuantity", "kind": "number", "label": { "en": "Quantity", "fa": "تعداد" }, "required": true, "step": "0.01" },
           { "name": "reason", "label": { "en": "Correction reason", "fa": "دلیل اصلاح" }, "required": true, "maxLength": 500 }
         ]

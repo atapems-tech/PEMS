@@ -10,7 +10,6 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "work-order-material", "titleField": "supply-code" },
-    "shared": { "order-id": { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" } },
     "storage": {
       "adopt": {
         "entity": "WorkOrderMaterial",
@@ -104,8 +103,8 @@
             }
           ]
         },
+        "record": "work-order",
         "fields": [
-          { "use": "order-id" },
           { "field": "material-item", "optionsFrom": "work-order-material-item-options-opts", "searched": true, "optionsArgs": { "id": "workOrderId" } },
           { "field": "required-quantity", "label": { "en": "Quantity", "fa": "تعداد" }, "step": "0.001" }
         ]
@@ -141,8 +140,8 @@
             }
           ]
         },
-        "record": "workOrderMaterialId",
-        "fields": [{ "use": "order-id" }, { "field": "supply-code", "label": { "en": "Supply code", "fa": "کد تامین" }, "required": true }]
+        "record": ["workOrderMaterialId", "work-order"],
+        "fields": [{ "field": "supply-code", "label": { "en": "Supply code", "fa": "کد تامین" }, "required": true }]
       },
       "work-order-remove-required-material": {
         "title": { "en": "Remove the required material", "fa": "حذف متریال موردنیاز" },
@@ -193,8 +192,7 @@
             }
           ]
         },
-        "record": "workOrderMaterialId",
-        "fields": [{ "use": "order-id" }]
+        "record": ["workOrderMaterialId", "work-order"]
       }
     }
   }

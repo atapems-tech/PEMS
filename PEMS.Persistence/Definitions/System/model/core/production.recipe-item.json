@@ -111,8 +111,8 @@
             }
           ]
         },
+        "record": "production-recipe",
         "fields": [
-          { "field": "production-recipe", "kind": "number" },
           { "field": "sequence-no", "name": "sequence", "min": null },
           { "field": "material-code", "name": "componentCode" },
           { "field": "material-name", "name": "componentName" },

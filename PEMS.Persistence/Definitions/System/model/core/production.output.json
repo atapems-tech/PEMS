@@ -248,7 +248,7 @@
           ]
         },
         "columns": 1,
-        "record": "productionOutputId",
+        "record": ["productionOutputId", "productionRunId"],
         "fields": [{ "use": "production.run-and-place" }]
       }
     }

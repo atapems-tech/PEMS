@@ -126,8 +126,8 @@
           "redirect": "/p/store-requisition-details?id={storeRequisitionId}",
           "handler": "record.create"
         },
+        "record": "store-requisition",
         "fields": [
-          { "field": "store-requisition", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" } },
           { "field": "material-item", "label": { "en": "Material", "fa": "ماده" }, "optionsFrom": "store-requisition-materials", "searched": true },
           { "field": "requested-quantity", "label": { "en": "Quantity", "fa": "مقدار" } }
         ],
