@@ -59,7 +59,7 @@ class Lines:
 
     def field(self, name) -> dict:
         out, field = self.m.form_field(name), self.m.fields.get(name) or {}
-        if "choices" in field:
+        if "choices" in field and field["choices"] != "used":
             out.pop("optionsFrom", None)   # the form lists the choices of the model itself
         return {**out, "kind": "text", "maxLength": 256} if field.get("type") == "user" else out   # a user is typed
 

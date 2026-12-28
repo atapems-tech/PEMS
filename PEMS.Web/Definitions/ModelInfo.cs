@@ -58,6 +58,12 @@ public sealed record ModelFieldInfo(string Slug, string Type, JsonObject Label, 
     /// <summary>The formula the engine works the field out with (the form shows it read-only and the save does not write it).</summary>
     public string? Formula { get; init; }
 
+    /// <summary>The choices of a text field are offered beside its box, and a new word is typed (<c>newValues</c>, or <see cref="Used"/>).</summary>
+    public bool NewValues { get; init; }
+
+    /// <summary>The choices are the words the rows hold today (<c>"choices": "used"</c>).</summary>
+    public bool Used { get; init; }
+
     /// <summary>A total of child rows the engine keeps (the form shows it read-only and the save does not write it).</summary>
     public bool Rollup { get; init; }
 
@@ -182,7 +188,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
                 Formula = field.Compute, Rollup = field.Rollup is not null, Numbering = field.Numbering, ReadRoles = field.ReadRoles?.ToList(),
                     WriteRoles = field.WriteRoles?.ToList(),
                 ShortLabel = shortLabel, Filter = field.Filter, TargetLabel = field.TargetLabel, List = field.List, LabelByModel = field.LabelByModel,
-                Format = field.Format,
+                Format = field.Format, NewValues = On(node["newValues"]), Used = Str(node["choices"]) == BorrowedModelParts.Used,
                 Tree = field.TreeDepth is not null,
             });
         }

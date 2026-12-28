@@ -44,6 +44,10 @@ public static partial class ModelDefaults
                 field["hidden"] = true;
                 field["maxLength"] = ModelReferences.MaxLength;
                 break;
+            case "text" when f.Used || f.NewValues && f.Choices.Count > 0:   // a box with the choices beside it: a new word is typed
+                TextKind(field, f);
+                if (f.Used) field["optionsFrom"] = model + "." + f.Slug + "." + OptionsSuffix; else field["options"] = ChoiceOptions(f);
+                break;
             case "text" when f.Choices.Count > 0 && !RecordHtml.IsHtml(f.Format):   // the choices are offered, another text a row holds stays
             case "choice":
                 field["kind"] = "select";
