@@ -154,15 +154,21 @@ public static class PermissionSetApplier
                     wanted[(h.RoleId, newId.Value)] = (wanted.TryGetValue((h.RoleId, newId.Value), out var on) && on) || h.IsActive;
             }
         }
-        var added = 0;
-        foreach (var ((roleId, permissionId), active) in wanted)
-        {
-            if (await db.RolePermissionGrants.AnyAsync(x => x.RoleId == roleId && x.PermissionId == permissionId, ct)) continue;
-            db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = roleId, PermissionId = permissionId, IsActive = active, CreatedDate = Clock.Now });
-            added++;
-        }
-        if (added > 0) await db.SaveChangesAsync(ct);
-        return added;
+        return await AddMissingAsync(db, wanted, ct);
+    }
+
+    /// <summary>Adds the grants that have no row yet, switched on or off as told; a stored row stays as it is. How many were added.</summary>
+    internal static async Task<int> AddMissingAsync(PEMSDbContext db, IReadOnlyDictionary<(int Role, int Permission), bool> wanted, CancellationToken ct)
+    {
+        if (wanted.Count == 0) return 0;
+        var permissions = wanted.Keys.Select(k => k.Permission).Distinct().ToList();
+        var stored = (await db.RolePermissionGrants.Where(g => permissions.Contains(g.PermissionId)).Select(g => new { g.RoleId, g.PermissionId })
+            .ToListAsync(ct)).Select(g => (g.RoleId, g.PermissionId)).ToHashSet();
+        var missing = wanted.Where(w => !stored.Contains(w.Key)).Select(w => new RolePermissionGrant { RoleId = w.Key.Role, PermissionId = w.Key.Permission,
+            IsActive = w.Value, CreatedDate = Clock.Now }).ToList();
+        db.RolePermissionGrants.AddRange(missing);
+        if (missing.Count > 0) await db.SaveChangesAsync(ct);
+        return missing.Count;
     }
 
     private static async Task<IReadOnlyDictionary<string, int>> IdsAsync(IQueryable<KeyValuePair<string, int>> rows, CancellationToken ct)

@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -38,9 +39,7 @@ public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : Definitio
         if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") users = users.Where(u => u.IsActive);
         // the users whose role holds the right come first; withEmployee does not leave them out
         var right = request.Parameters.GetValueOrDefault("firstWithPermission");
-        var holders = string.IsNullOrWhiteSpace(right) ? null
-            : db.UserRoles.Where(ur => db.RolePermissionGrants.Any(g => g.IsActive && g.RoleId == ur.RoleId
-            && db.Permissions.Any(p => p.PermissionId == g.PermissionId && p.IsActive && p.Name == right))).Select(ur => ur.UserId);
+        var holders = string.IsNullOrWhiteSpace(right) ? null : AccessRule.Holders(db, right);
         if (request.Parameters.GetValueOrDefault("withEmployee") is "true")
             users = holders is null ? users.Where(u => db.Employees.Any(e => e.EmployeeId == u.EmployeeId && e.IsActive))
                 : users.Where(u => holders.Contains(u.Id) || db.Employees.Any(e => e.EmployeeId == u.EmployeeId && e.IsActive));

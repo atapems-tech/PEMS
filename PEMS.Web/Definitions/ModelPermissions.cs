@@ -121,21 +121,11 @@ public static class ModelPermissions
     /// loses access. How many grants were given.</summary>
     private static async Task<int> GiveDeleteAsync(PEMSDbContext db, List<(Permission Delete, string Write)> added, CancellationToken ct)
     {
-        var copied = 0;
-        foreach (var (delete, write) in added)
-        {
-            var writeId = await db.Permissions.Where(x => x.Name == write).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
-            if (writeId is null) continue;
-            foreach (var roleId in await db.RolePermissionGrants.Where(g => g.PermissionId == writeId && g.IsActive).Select(g => g.RoleId).Distinct()
-                .ToListAsync(ct))
-            {
-                if (await db.RolePermissionGrants.AnyAsync(g => g.PermissionId == delete.PermissionId && g.RoleId == roleId, ct)) continue;
-                db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = roleId, PermissionId = delete.PermissionId, IsActive = true,
-                    CreatedDate = Clock.Now });
-                copied++;
-            }
-        }
-        if (copied > 0) await db.SaveChangesAsync(ct);
-        return copied;
+        if (added.Count == 0) return 0;
+        var names = added.Select(a => a.Write).Distinct().ToList();
+        var writers = (await db.RolePermissionGrants.Where(g => g.IsActive && names.Contains(g.Permission!.Name))
+            .Select(g => new { g.Permission!.Name, g.RoleId }).ToListAsync(ct)).ToLookup(g => g.Name, g => g.RoleId, StringComparer.OrdinalIgnoreCase);
+        return await PermissionSetApplier.AddMissingAsync(db,
+            added.SelectMany(a => writers[a.Write].Distinct().Select(role => (role, a.Delete.PermissionId))).ToDictionary(k => k, _ => true), ct);
     }
 }
