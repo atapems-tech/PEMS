@@ -170,15 +170,27 @@
       },
       {
         "let": {
-          "asked": "pick(lower(trim(coalesce(values['requested-priority'], ''))), 'critical', 'Critical', 'high', 'High', 'low', 'Low', 'Medium')",
-          "risk": "isEmpty(values['risk-score']) ? '' : '; risk ' + text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score']) + ' → ' + values['risk-level']",
-          "hse": "values['is-hse-related'] == true ? '; HSE → min High' : ''",
-          "emergency": "values['is-emergency'] == true ? '; Emergency → Critical' : ''"
+          "asked": "step.texts[pick(lower(trim(coalesce(values['requested-priority'], ''))), 'critical', 'Critical', 'high', 'High', 'low', 'Low', 'Medium')]",
+          "score": "text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score'])",
+          "risk": "isEmpty(values['risk-score']) ? '' : step.texts.risk + let.score + ' → ' + coalesce(step.texts[values['risk-level']], values['risk-level'])",
+          "hse": "values['is-hse-related'] == true ? step.texts.hse : ''",
+          "emergency": "values['is-emergency'] == true ? step.texts.emergency : ''"
+        },
+        "texts": {
+          "asked": { "en": "requested=", "fa": "درخواستی=" },
+          "risk": { "en": "; risk ", "fa": "؛ ریسک " },
+          "hse": { "en": "; HSE → min High", "fa": "؛ مرتبط با HSE → دست‌کم زیاد" },
+          "emergency": { "en": "; Emergency → Critical", "fa": "؛ اضطراری → بحرانی" },
+          "final": { "en": "; final=", "fa": "؛ نهایی=" },
+          "Critical": { "en": "Critical", "fa": "بحرانی" },
+          "High": { "en": "High", "fa": "زیاد" },
+          "Medium": { "en": "Medium", "fa": "متوسط" },
+          "Low": { "en": "Low", "fa": "کم" }
         },
         "slug": "priority-rationale",
         "title": { "fa": "دلیل اولویت", "en": "Priority rationale" },
         "maxLength": 500,
-        "formula": "isEmpty(values.id) ? ('requested=' + let.asked + let.risk + let.hse + let.emergency + '; final=' + values.priority) : values['priority-rationale']"
+        "formula": "isEmpty(values.id) ? (step.texts.asked + let.asked + let.risk + let.hse + let.emergency + step.texts.final + step.texts[values.priority]) : values['priority-rationale']"
       },
       {
         "let": {

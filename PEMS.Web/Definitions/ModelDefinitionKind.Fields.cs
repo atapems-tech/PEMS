@@ -99,6 +99,8 @@ public sealed partial class ModelDefinitionKind
             if (f["formula"] is null) errors.WrongType(at + "/settings", "settings is for a field with a formula.");
             ComputedSettings.Check(settings, at + "/settings", fields.OfType<JsonObject>().Select(x => Str(x["slug"])), errors);
         }
+        errors.Expect(f["texts"], texts => formula is not null && texts is JsonObject { Count: > 0 and <= 20 } words && words.All(w => IsInBoth(w.Value)),
+            at + "/texts", "texts is for a field with a formula: up to 20 names, each a text in fa and en, read as step.texts.name.");
         foreach (var access in new[] { "read", "write" }) errors.Expect(f[access], IsRoleNames, at + "/" + access, access + " is a list of role names.");
         if (type is not null) RecordRollups.Validate(f, type, at, errors);   // a total of child rows, as a record type's rollup field
         errors.Expect(f["unique"], IsYesNo, $"{at}/unique", EngineBoth("record.uniqueTrueOrFalse"));

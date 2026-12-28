@@ -24,7 +24,7 @@
           "id": "literal:",
           "primary": "literal:true",
           "type": "literal:Primary",
-          "assignmentNote": "literal:Position assignment",
+          "assignmentNote": { "en": "Position assignment", "fa": "انتصاب به جایگاه" },
           "positionActive": "step:post.is-active"
         }
       },

@@ -346,7 +346,7 @@
                   "map": {
                     "use": "item",
                     "with": { "type": "OpenWorkOrder", "of": "WorkOrder" },
-                    "description": { "text": "{work-order-number} — {work-order-type} — Status: {status}" }
+                    "description": { "text": { "en": "{work-order-number} — {work-order-type} — Status: {status}", "fa": "{work-order-number} — {work-order-type} — وضعیت: {status}" } }
                   }
                 },
                 {
@@ -355,7 +355,7 @@
                   "map": {
                     "use": "item",
                     "with": { "type": "ActiveIsolation", "of": "IsolationPoint" },
-                    "description": { "text": "{permit.permit-number} / {energy-type} — {location} — Status: {state.stored}" }
+                    "description": { "text": { "en": "{permit.permit-number} / {energy-type} — {location} — Status: {state.stored}", "fa": "{permit.permit-number} / {energy-type} — {location} — وضعیت: {state.stored}" } }
                   }
                 },
                 {
@@ -364,13 +364,13 @@
                   "map": {
                     "use": "item",
                     "with": { "type": "ValidGasTest", "of": "GasTest" },
-                    "description": { "text": "{permit.permit-number} — {location} — Valid Until {valid-until:yyyy-MM-dd HH:mm}" }
+                    "description": { "text": { "en": "{permit.permit-number} — {location} — Valid Until {valid-until:yyyy-MM-dd HH:mm}", "fa": "{permit.permit-number} — {location} — معتبر تا {valid-until:yyyy-MM-dd HH:mm}" } }
                   }
                 },
                 {
                   "recordType": "permits.permit",
                   "where": { "is-active": true, "state": "under-review" },
-                  "map": { "use": "item", "with": { "type": "OpenApproval", "of": "Permit" }, "description": { "text": "{permit-number} — در انتظار تایید" } }
+                  "map": { "use": "item", "with": { "type": "OpenApproval", "of": "Permit" }, "description": { "text": { "en": "{permit-number} — Waiting for approval", "fa": "{permit-number} — در انتظار تایید" } } }
                 },
                 {
                   "recordType": "permits.simops-conflict",
@@ -378,7 +378,7 @@
                   "map": {
                     "use": "item",
                     "with": { "type": "OutstandingHazard", "of": "SimopsConflict" },
-                    "description": { "text": "{permit-a.permit-number} vs {permit-b.permit-number} — Severity {severity} — {state.stored}" }
+                    "description": { "text": { "en": "{permit-a.permit-number} vs {permit-b.permit-number} — Severity {severity} — {state.stored}", "fa": "{permit-a.permit-number} در برابر {permit-b.permit-number} — شدت {severity} — {state.stored}" } }
                   }
                 },
                 { "lines": "notes", "map": { "handover": { "input": "id" }, "item-type": { "value": "OutstandingAction" }, "description": { "from": "line" } } }
