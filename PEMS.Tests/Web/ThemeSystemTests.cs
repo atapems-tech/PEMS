@@ -20,7 +20,7 @@ public class ThemeSystemTests
     [Fact]
     public void AllowedThemes_IsExactlyLightDarkTurquoise()
     {
-        Assert.Equal(new[] { "light", "dark", "turquoise" }, ThemeController.AllowedThemes);
+        Assert.Equal(new[] { "light", "dark", "turquoise" }, ThemeController.Themes.Select(t => t.Value));
     }
 
     [Theory]
@@ -116,11 +116,6 @@ public class ThemeSystemTests
     }
 
     [Fact]
-    public void ThemeLocalizationKey_ExistsInBothLanguages()
-    {
-        var en = Web("Resources", "SharedResource.resx");
-        var fa = Web("Resources", "SharedResource.fa.resx");
-        Assert.Contains("data name=\"Theme_Turquoise\"", en);
-        Assert.Contains("data name=\"Theme_Turquoise\"", fa);
-    }
+    public void Every_theme_has_a_title_in_both_languages()
+        => Assert.All(ThemeController.Themes, t => Assert.Equal(PEMS.UI.Abstractions.DefaultTexts.Languages.Count, t.Title.Texts.Count));
 }

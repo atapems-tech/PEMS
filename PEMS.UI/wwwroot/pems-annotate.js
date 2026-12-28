@@ -194,12 +194,12 @@
 
     /** A preview that opens in a window over the page: a button in its place, the file is read when it opens first. */
     function initModal(root) {
-        var frame = root.querySelector('iframe'), rtl = Dom.isRtl(root);
+        var frame = root.querySelector('iframe');
         if (!frame || root.hasAttribute('data-pems-modal-ready')) return;
         root.setAttribute('data-pems-modal-ready', '');
         var source = frame.getAttribute('src') || frame.getAttribute('data-pems-src') || '', loaded = false;
-        var title = frame.getAttribute('title') || (rtl ? 'پیش‌نمایش مدرک' : 'Document preview');
-        var label = rtl ? 'پیش‌نمایش و پین نظر' : 'Preview & annotate';
+        var title = frame.getAttribute('title') || '';
+        var label = root.getAttribute('data-pems-open') || '';
         var trigger = tpl('fp-trigger', { label: label }), button = slot(trigger, 'btn');
         var modal = tpl('fp-modal', { title: title }), closer = slot(modal, 'close');
         if (source) {

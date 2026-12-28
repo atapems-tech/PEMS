@@ -78,7 +78,7 @@ public class SkeletonComponentTests
     {
         var text = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
         Assert.Contains("_content/PEMS.UI/pems-skeleton.js", text);
-        Assert.Contains("data-pems-skeleton-label=\"@Localizer[\"Loading\"]\"", text);
+        Assert.Contains("data-pems-skeleton-label=\"@T(\"shell.loading\")\"", text);
     }
 
     [Theory]

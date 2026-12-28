@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Tests;
 
@@ -19,16 +20,30 @@ public sealed class ConfirmScriptTests
         var scripts = Regex.Matches(html, @"_content/PEMS\.UI/(pems-[\w-]+\.js)").Select(m => m.Groups[1].Value).ToList();
         Assert.Single(scripts, "pems-dialog.js");
         Assert.Equal("pems-dom.js", scripts.First(name => name != "pems-sidebar.js"));   // every other script takes its helpers when it runs; the sidebar needs none
-        foreach (var name in new[] { "title", "ok", "cancel" }) Assert.Contains($"data-pems-confirm-{name}=\"@Localizer[\"Confirm_", html);
+        foreach (var name in new[] { "title", "ok", "cancel" }) Assert.Contains($"data-pems-confirm-{name}=\"@T(\"confirm.{name}\")\"", html);
+    }
+
+    /// <summary>The frame of a page asks for its words by key: every one of them is an engine text, which has both languages.</summary>
+    [Theory]
+    [InlineData("_Layout.cshtml", 20)]
+    [InlineData("_Shell.cshtml", 20)]
+    public void Every_text_of_the_frame_is_an_engine_text(string view, int least)
+    {
+        var keys = Regex.Matches(Read("PEMS.Web", "Views", "Shared", view), @"@T\(""([\w.]+)""\)").Select(m => m.Groups[1].Value).ToList();
+        Assert.True(keys.Count >= least);
+        Assert.Empty(keys.Where(key => DefaultTexts.Shipped(key) is null));
     }
 
     [Theory]
-    [InlineData("SharedResource.resx")]
-    [InlineData("SharedResource.fa.resx")]
-    public void The_dialog_texts_exist_in_both_languages(string resource)
+    [InlineData("webauthn.js", "passkey.")]
+    [InlineData("pems-form-stepup.js", "passkey.")]
+    public void The_security_key_scripts_say_only_what_the_page_hands_them(string script, string prefix)
     {
-        var xml = Read("PEMS.Web", "Resources", resource);
-        foreach (var key in new[] { "Confirm_Title", "Confirm_Ok", "Confirm_Cancel" }) Assert.Contains($"name=\"{key}\"", xml);
+        var js = Read("PEMS.Web", "wwwroot", "js", script);
+        Assert.DoesNotContain("e.message", js);
+        var asked = Regex.Matches(js, @"passkeyText\(""(\w+)""\)").Select(m => prefix + m.Groups[1].Value).ToList();
+        Assert.NotEmpty(asked);
+        Assert.Empty(asked.Where(key => DefaultTexts.Shipped(key) is null));
     }
 
     [Fact]
@@ -82,7 +97,7 @@ public sealed class ConfirmScriptTests
         var html = Read("PEMS.Web", "Views", "Shared", "_Layout.cshtml");
         Assert.Equal(1, Regex.Matches(html, Regex.Escape("_content/PEMS.UI/pems-errors.js")).Count);
         Assert.Equal(1, Regex.Matches(html, Regex.Escape("_content/PEMS.UI/pems-errors.css")).Count);
-        foreach (var key in ErrorKeys) Assert.Contains($"=\"@Localizer[\"Err_{key}\"]\"", html);
+        foreach (var key in ErrorKeys) Assert.Contains($"=\"@T(\"error.{char.ToLowerInvariant(key[0]) + key[1..]}\")\"", html);
     }
 
     [Theory]

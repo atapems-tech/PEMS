@@ -135,6 +135,9 @@ public sealed class HelpSeedTests
 
     [Theory]
     [InlineData("{ \"topbarLinks\": [ { \"url\": \"/p/x\", \"icon\": \"bi-x\", \"title\": { \"fa\": \"ا\", \"en\": \"A\" } } ] }", true)]
+    [InlineData("{ \"userMenu\": [ { \"url\": \"/p/x\", \"icon\": \"bi-x\", \"title\": { \"fa\": \"ا\", \"en\": \"A\" }, \"role\": \"SystemAdmin\" } ] }", true)]
+    [InlineData("{ \"userMenu\": [ { \"url\": \"/p/x\", \"icon\": \"bi-x\", \"title\": { \"fa\": \"ا\", \"en\": \"A\" }, \"role\": \"\" } ] }", false)]
+    [InlineData("{ \"topbarLinks\": [ { \"url\": \"/p/x\", \"icon\": \"bi-x\", \"title\": { \"fa\": \"ا\", \"en\": \"A\" }, \"role\": \"SystemAdmin\" } ] }", false)]
     [InlineData("{ \"topbarLinks\": [ { \"url\": \"https://evil.example/\", \"icon\": \"bi-x\", \"title\": { \"fa\": \"ا\", \"en\": \"A\" } } ] }", false)]   // an address leaves the site
     [InlineData("{ \"topbarLinks\": [ { \"url\": \"//evil.example/\", \"icon\": \"bi-x\", \"title\": { \"fa\": \"ا\", \"en\": \"A\" } } ] }", false)]
     [InlineData("{ \"topbarLinks\": [ { \"url\": \"/p/x\", \"icon\": \"x\", \"title\": { \"fa\": \"ا\", \"en\": \"A\" } } ] }", false)]        // not a bootstrap icon

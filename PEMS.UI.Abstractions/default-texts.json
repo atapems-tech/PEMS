@@ -2112,6 +2112,324 @@
       "en": "{0}: this file type is not allowed ({1}).",
       "fa": "{0}: این نوع فایل مجاز نیست ({1})."
     },
-    "ui.uploader.remove": "rowActions.remove"
+    "ui.uploader.remove": "rowActions.remove",
+    "date.invalid": {
+      "en": "This date does not exist in the Jalali calendar. Use year/month/day, for example 1403/12/29.",
+      "fa": "این تاریخ در تقویم جلالی وجود ندارد. به‌صورت سال/ماه/روز بنویسید، مثلاً 1403/12/29."
+    },
+    "shell.notifications": "texts.ui.notificationList.title",
+    "shell.logout": {
+      "en": "Logout",
+      "fa": "خروج"
+    },
+    "shell.loading": "texts.ui.chatPanel.loading",
+    "shell.toggleMenu": {
+      "en": "Toggle menu",
+      "fa": "نمایش/پنهان‌سازی منو"
+    },
+    "shell.changeTheme": {
+      "en": "Change theme",
+      "fa": "تغییر پوسته"
+    },
+    "shell.language": {
+      "en": "Language",
+      "fa": "زبان"
+    },
+    "theme.light": {
+      "en": "Light (default)",
+      "fa": "روشن (پیش‌فرض)"
+    },
+    "theme.dark": {
+      "en": "Dark",
+      "fa": "تیره"
+    },
+    "theme.turquoise": {
+      "en": "Persian Turquoise",
+      "fa": "فیروزه‌ای ایرانی"
+    },
+    "shell.skipToContent": {
+      "en": "Skip to main content",
+      "fa": "رفتن به محتوای اصلی"
+    },
+    "shell.sidebarSearch": {
+      "en": "Search menu...",
+      "fa": "جستجو در منو..."
+    },
+    "shell.sidebarSearchResults": {
+      "en": "{0} menu items found",
+      "fa": "{0} مورد در منو یافت شد"
+    },
+    "shell.sidebarSearchEmpty": {
+      "en": "No menu item matches.",
+      "fa": "هیچ آیتمی در منو مطابقت ندارد."
+    },
+    "select.noResults": {
+      "en": "No matching item",
+      "fa": "موردی پیدا نشد"
+    },
+    "select.loading": {
+      "en": "Searching…",
+      "fa": "در حال جستجو…"
+    },
+    "select.placeholder": {
+      "en": "Type to search…",
+      "fa": "برای جستجو تایپ کنید…"
+    },
+    "confirm.title": {
+      "en": "Please confirm",
+      "fa": "تأیید"
+    },
+    "confirm.ok": {
+      "en": "Confirm",
+      "fa": "تأیید"
+    },
+    "confirm.cancel": "texts.ui.filePreview.cancel",
+    "confirm.discardChanges": {
+      "en": "Close and discard the changes you have not saved?",
+      "fa": "بسته شود و تغییرات ذخیره‌نشده از بین برود؟"
+    },
+    "palette.title": {
+      "en": "Command palette",
+      "fa": "پالت فرمان"
+    },
+    "palette.placeholder": {
+      "en": "Search menus, records and actions...",
+      "fa": "جستجوی منو، رکورد و عملیات..."
+    },
+    "palette.openHint": {
+      "en": "Search (Ctrl+K)",
+      "fa": "جستجو (Ctrl+K)"
+    },
+    "palette.menus": {
+      "en": "Menus",
+      "fa": "منوها"
+    },
+    "palette.actions": "texts.actionsColumn",
+    "palette.empty": {
+      "en": "Nothing matches.",
+      "fa": "موردی یافت نشد."
+    },
+    "palette.loading": {
+      "en": "Searching records...",
+      "fa": "در حال جستجوی رکوردها..."
+    },
+    "palette.error": {
+      "en": "Record search failed. Try again.",
+      "fa": "جستجوی رکوردها انجام نشد. دوباره تلاش کنید."
+    },
+    "palette.keys": {
+      "en": "↑ ↓ move · Enter open · Esc close",
+      "fa": "↑ ↓ جابه‌جایی · Enter باز کردن · Esc بستن"
+    },
+    "palette.minChars": {
+      "en": "Type 2 or more characters to search records.",
+      "fa": "برای جستجوی رکوردها دست‌کم ۲ نویسه بنویسید."
+    },
+    "palette.showAll": {
+      "en": "Show all results for \"{0}\"",
+      "fa": "نمایش همه‌ی نتایج «{0}»"
+    },
+    "palette.count": {
+      "en": "{0} results",
+      "fa": "{0} نتیجه"
+    },
+    "error.generic": {
+      "en": "Something went wrong. Try again.",
+      "fa": "مشکلی پیش آمد. دوباره تلاش کنید."
+    },
+    "error.offline": {
+      "en": "No connection to the server.",
+      "fa": "ارتباط با سرور برقرار نیست."
+    },
+    "error.timeout": {
+      "en": "The server took too long to answer.",
+      "fa": "پاسخ سرور بیش از حد طول کشید."
+    },
+    "error.signIn": {
+      "en": "Your session ended. Sign in again to continue.",
+      "fa": "نشست شما پایان یافته است. برای ادامه دوباره وارد شوید."
+    },
+    "error.forbidden": {
+      "en": "You are not allowed to do this.",
+      "fa": "شما اجازه‌ی این کار را ندارید."
+    },
+    "error.notFound": "texts.ui.recordView.notFound",
+    "error.conflict": {
+      "en": "Someone else changed this record. Reload and try again.",
+      "fa": "شخص دیگری این رکورد را تغییر داده است. صفحه را دوباره باز کنید و تلاش کنید."
+    },
+    "error.invalid": {
+      "en": "The data is not valid. Check the fields and try again.",
+      "fa": "داده‌ها معتبر نیستند. فیلدها را بررسی کنید و دوباره تلاش کنید."
+    },
+    "error.tooMany": {
+      "en": "Too many requests. Wait a moment and try again.",
+      "fa": "درخواست‌ها زیاد است. کمی صبر کنید و دوباره تلاش کنید."
+    },
+    "error.unavailable": {
+      "en": "The service is not available. Try again in a moment.",
+      "fa": "سرویس در دسترس نیست. کمی بعد دوباره تلاش کنید."
+    },
+    "error.server": {
+      "en": "The server could not complete the request.",
+      "fa": "سرور نتوانست درخواست را انجام دهد."
+    },
+    "error.reference": {
+      "en": "Reference",
+      "fa": "کد پیگیری"
+    },
+    "error.copy": "texts.ui.secretReveal.copy",
+    "error.copied": "texts.ui.secretReveal.copied",
+    "error.close": "texts.ui.contextDrawer.closeLabel",
+    "richText.editor": {
+      "en": "Letter body editor",
+      "fa": "ویرایشگر متن نامه"
+    },
+    "richText.bold": {
+      "en": "Bold",
+      "fa": "پررنگ"
+    },
+    "richText.italic": {
+      "en": "Italic",
+      "fa": "کج"
+    },
+    "richText.underline": {
+      "en": "Underline",
+      "fa": "زیرخط"
+    },
+    "richText.strike": {
+      "en": "Strikethrough",
+      "fa": "خط‌خورده"
+    },
+    "richText.sub": {
+      "en": "Subscript",
+      "fa": "زیرنویس"
+    },
+    "richText.super": {
+      "en": "Superscript",
+      "fa": "بالانویس"
+    },
+    "richText.ordered": {
+      "en": "Numbered list",
+      "fa": "فهرست شماره‌دار"
+    },
+    "richText.bullet": {
+      "en": "Bulleted list",
+      "fa": "فهرست نقطه‌ای"
+    },
+    "richText.outdent": {
+      "en": "Decrease indent",
+      "fa": "کاهش تورفتگی"
+    },
+    "richText.indent": {
+      "en": "Increase indent",
+      "fa": "افزایش تورفتگی"
+    },
+    "richText.direction": {
+      "en": "Text direction",
+      "fa": "جهت متن"
+    },
+    "richText.blockquote": {
+      "en": "Quote",
+      "fa": "نقل‌قول"
+    },
+    "richText.link": {
+      "en": "Insert link",
+      "fa": "درج پیوند"
+    },
+    "richText.image": {
+      "en": "Insert image",
+      "fa": "درج تصویر"
+    },
+    "richText.clean": {
+      "en": "Clear formatting",
+      "fa": "پاک‌کردن قالب‌بندی"
+    },
+    "richText.font": {
+      "en": "Font",
+      "fa": "قلم"
+    },
+    "richText.size": {
+      "en": "Font size",
+      "fa": "اندازه‌ی قلم"
+    },
+    "richText.color": {
+      "en": "Text color",
+      "fa": "رنگ متن"
+    },
+    "richText.background": {
+      "en": "Highlight color",
+      "fa": "رنگ پس‌زمینه"
+    },
+    "richText.header": {
+      "en": "Heading",
+      "fa": "سرتیتر"
+    },
+    "richText.align": {
+      "en": "Alignment",
+      "fa": "تراز"
+    },
+    "richText.uploadFailed": {
+      "en": "Image upload failed.",
+      "fa": "بارگذاری تصویر ناموفق بود."
+    },
+    "richText.word": {
+      "en": "word",
+      "fa": "کلمه"
+    },
+    "richText.words": {
+      "en": "words",
+      "fa": "کلمه"
+    },
+    "richText.char": {
+      "en": "char",
+      "fa": "نویسه"
+    },
+    "richText.chars": {
+      "en": "chars",
+      "fa": "نویسه"
+    },
+    "passkey.unsupported": {
+      "en": "This browser does not support security keys (WebAuthn/passkey).",
+      "fa": "این مرورگر از WebAuthn/Passkey پشتیبانی نمی‌کند."
+    },
+    "passkey.options": {
+      "en": "The registration could not be started. Try again.",
+      "fa": "دریافت گزینه‌های ثبت ناموفق بود."
+    },
+    "passkey.registerStopped": {
+      "en": "The passkey was not registered: it was cancelled or did not succeed.",
+      "fa": "ثبت Passkey لغو شد یا ناموفق بود."
+    },
+    "passkey.none": {
+      "en": "No passkey is registered for this account. Register one under Manage passkeys before this action.",
+      "fa": "هیچ Passkey ای برای این حساب ثبت نشده - قبل از این اقدام از بخش مدیریت پس‌کی‌ها یک Passkey ثبت کنید."
+    },
+    "passkey.confirmStopped": {
+      "en": "The confirmation with the passkey was cancelled or did not succeed.",
+      "fa": "احراز هویت Passkey لغو شد یا ناموفق بود."
+    },
+    "ui.uploader.preview": "texts.changeSet.section.preview",
+    "ui.uploader.close": "texts.ui.contextDrawer.closeLabel",
+    "ui.uploader.download": {
+      "en": "Download file",
+      "fa": "دانلود فایل"
+    },
+    "ui.uploader.noPreview": {
+      "en": "Direct preview is not available for this file type.",
+      "fa": "پیش‌نمایش مستقیم برای این فرمت پشتیبانی نمی‌شود."
+    },
+    "ui.filePreview.title": {
+      "en": "Document preview",
+      "fa": "پیش‌نمایش مدرک"
+    },
+    "ui.filePreview.open": {
+      "en": "Preview & annotate",
+      "fa": "پیش‌نمایش و پین نظر"
+    },
+    "ui.sidePanelNav.fold": {
+      "en": "Expand or collapse: {0}",
+      "fa": "باز یا بسته کردن: {0}"
+    }
   }
 }

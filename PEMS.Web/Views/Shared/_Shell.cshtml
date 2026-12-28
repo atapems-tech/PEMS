@@ -5,6 +5,7 @@
 @using PEMS.Web.Resources
 @using PEMS.Web.Security
 @inject IStringLocalizer<SharedResource> Localizer
+@inject PEMS.UI.Abstractions.IPemsLocale Words
 @inject INotificationService NotificationService
 @inject ICurrentUserService CurrentUser
 @inject PEMS.Web.Navigation.DynamicSidebarBuilder SidebarBuilder
@@ -13,6 +14,8 @@
 @{
     // What stands around a page in its own window: the header, the menu, the help panel, the command palette and the live notifications.
     Layout = "_Layout";
+    // an engine text by its key; an administrator may change it (the page definition-texts)
+    string T(string key) => Words.Text(PEMS.UI.Abstractions.DefaultTexts.Text(key));
     var isRtl = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
     var currentTheme = PEMS.Web.Controllers.ThemeController.Normalize(Context.Request.Cookies[PEMS.Web.Controllers.ThemeController.CookieName]);
     var currentUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
@@ -43,7 +46,7 @@
 @section Topbar {
     <header class="pems-topbar">
         <pems-flex align="center" gap="2">
-            <pems-button plain="true" css="sidebar-toggle-btn" id="sidebarToggleBtn" type="button" aria-label="@Localizer["Shell_ToggleMenu"]">
+            <pems-button plain="true" css="sidebar-toggle-btn" id="sidebarToggleBtn" type="button" aria-label="@T("shell.toggleMenu")">
                 <pems-icon name="bi-list" />
             </pems-button>
             <pems-link class="brand text-decoration-none" asp-controller="Home" asp-action="Index" asp-area="">
@@ -54,40 +57,37 @@
 
         <div class="pems-search d-none d-md-block">
             <pems-form role="search" action="/p/global-search" method="get"><pems-flex>
-                <pems-input type="search" name="q" placeholder="@Localizer["Palette_OpenHint"]" aria-label="@Localizer["Palette_OpenHint"]"
+                <pems-input type="search" name="q" placeholder="@T("palette.openHint")" aria-label="@T("palette.openHint")"
                       aria-keyshortcuts="Control+K" data-pems-command-palette-trigger />
             </pems-flex></pems-form>
         </div>
         <pems-button tone="none" css="btn-link text-secondary d-md-none px-2" type="button"
-              data-pems-command-palette-open title="@Localizer["Palette_OpenHint"]" aria-label="@Localizer["Palette_OpenHint"]"
+              data-pems-command-palette-open title="@T("palette.openHint")" aria-label="@T("palette.openHint")"
               aria-keyshortcuts="Control+K">
             <pems-icon name="bi-search" aria-hidden="true" />
         </pems-button>
 
         <pems-flex align="center" gap="3">
             <div class="dropdown">
-                <pems-link href="#" class="text-secondary dropdown-toggle" data-bs-toggle="dropdown" title="@Localizer["Shell_ChangeTheme"]"
-                      aria-label="@Localizer["Shell_ChangeTheme"]">
+                <pems-link href="#" class="text-secondary dropdown-toggle" data-bs-toggle="dropdown" title="@T("shell.changeTheme")"
+                      aria-label="@T("shell.changeTheme")">
                     <pems-icon name="bi-palette-fill" css="fs-5" />
                 </pems-link>
                 <pems-dropdown-menu end="true">
                     @* طبق «PEMS Global Three-Theme Design System»: محصول دقیقاً سه تم قابل‌انتخاب دارد *@
-                    @foreach (var (themeValue, icon, label) in new[] {
-                        ("light", "bi-sun", Localizer["Theme_Light"].Value), ("dark", "bi-moon-stars", Localizer["Theme_Dark"].Value),
-                        ("turquoise", "bi-gem", Localizer["Theme_Turquoise"].Value)
-                    })
+                    @foreach (var theme in PEMS.Web.Controllers.ThemeController.Themes)
                     {
                         <pems-bullet>
-                            <pems-link class="dropdown-item theme-switch @(currentTheme == themeValue ? "active" : "")"
-                               href="@Url.Action("SetTheme", "Theme", new { area = "", theme = themeValue, returnUrl = currentUrl })">
-                                <pems-icon css="@icon me-2" /> @label
+                            <pems-link class="dropdown-item theme-switch @(currentTheme == theme.Value ? "active" : "")"
+                               href="@Url.Action("SetTheme", "Theme", new { area = "", theme = theme.Value, returnUrl = currentUrl })">
+                                <pems-icon css="@theme.Icon me-2" /> @Words.Text(theme.Title)
                             </pems-link>
                         </pems-bullet>
                     }
                 </pems-dropdown-menu>
             </div>
 
-            <pems-language-switch label="@Localizer["Shell_Language"]" return-url="@currentUrl" />
+            <pems-language-switch label="@T("shell.language")" return-url="@currentUrl" />
 
             @* the context button shows only when the page sets ViewData["ContextKey"] and a module has settings.context *@
             @if (contextSettings is not null)
@@ -107,7 +107,7 @@
 
             <div class="dropdown">
                 <pems-link href="#" class="text-secondary position-relative dropdown-toggle" data-bs-toggle="dropdown" id="notifBell"
-                      title="@Localizer["Notifications"]" aria-label="@Localizer["Notifications"]"
+                      title="@T("shell.notifications")" aria-label="@T("shell.notifications")"
                       data-pems-click="call" data-pems-fn="loadNotifDropdown" data-pems-arg="none">
                     <pems-icon name="bi-bell" css="fs-5" />
                     <pems-badge tone="none"
@@ -130,20 +130,18 @@
                 </pems-button>
                 <pems-dropdown-menu end="true">
                     <pems-bullet><pems-heading level="6" class="dropdown-header">@User.Identity?.Name</pems-heading></pems-bullet>
-                    <pems-bullet><pems-link class="dropdown-item"
-                          href="/p/my-profile"><pems-icon name="bi-person-badge" /> @Localizer["Shell_MyProfile"]</pems-link></pems-bullet>
-                    <pems-bullet><pems-link class="dropdown-item" asp-controller="Account" asp-action="ManagePasskeys"
-                          asp-area=""><pems-icon name="bi-key" /> @Localizer["Shell_Passkeys"]</pems-link></pems-bullet>
-                    @if (User.IsInRole(PEMS.Persistence.Identity.SystemRoles.SystemAdmin))
+                    @* the links the modules name in their settings (userMenu), each to who holds its role *@
+                    @foreach (var link in (await ModuleSettings.ListAsync(DefinitionStore, ModuleSettings.UserMenu))
+                        .Where(l => (string?)l["role"] is not { } role || User.IsInRole(role)))
                     {
-                        <pems-bullet><pems-link class="dropdown-item" asp-controller="RecoveryCodes" asp-action="Index"
-                              asp-area=""><pems-icon name="bi-shield-lock" /> @Localizer["Recovery codes"]</pems-link></pems-bullet>
+                        <pems-bullet><pems-link class="dropdown-item" href="@(Context.Request.PathBase + (string?)link["url"])"><pems-icon
+                              name="@((string?)link["icon"])" /> @ModuleSettings.Text(link["title"], isRtl ? "fa" : "en")</pems-link></pems-bullet>
                     }
                     <pems-bullet><pems-divider class="dropdown-divider" /></pems-bullet>
                     <pems-bullet>
                         <pems-form asp-controller="Account" asp-action="Logout" asp-area="" method="post">
                             <pems-button plain="true" type="submit"
-                                  css="dropdown-item"><pems-icon name="bi-box-arrow-right" /> @Localizer["Logout"]</pems-button>
+                                  css="dropdown-item"><pems-icon name="bi-box-arrow-right" /> @T("shell.logout")</pems-button>
                         </pems-form>
                     </pems-bullet>
                 </pems-dropdown-menu>
@@ -178,16 +176,16 @@
 }
 @section ShellScripts {
     <script src="~/js/pems-sidebar-search.js" asp-append-version="true"
-            data-placeholder="@Localizer["Shell_SidebarSearch"]" data-results="@Localizer["Shell_SidebarSearchResults"]"
-            data-empty="@Localizer["Shell_SidebarSearchEmpty"]"></script>
+            data-placeholder="@T("shell.sidebarSearch")" data-results="@T("shell.sidebarSearchResults")"
+            data-empty="@T("shell.sidebarSearchEmpty")"></script>
     <script src="~/_content/PEMS.UI/pems-command-palette.js" asp-append-version="true"
             data-search-url="@Url.Action("Palette", "SearchApi", new { area = "" })"
             data-actions-url="@Url.Action("PaletteActions", "SearchApi", new { area = "" })"
-            data-all-url="/p/global-search" data-title="@Localizer["Palette_Title"]"
-            data-placeholder="@Localizer["Palette_Placeholder"]" data-menus="@Localizer["Palette_Menus"]" data-actions="@Localizer["Palette_Actions"]"
-            data-empty="@Localizer["Palette_Empty"]" data-loading="@Localizer["Palette_Loading"]" data-error="@Localizer["Palette_Error"]"
-            data-keys="@Localizer["Palette_Keys"]" data-min-chars="@Localizer["Palette_MinChars"]" data-show-all="@Localizer["Palette_ShowAll"]"
-            data-count="@Localizer["Palette_Count"]"></script>
+            data-all-url="/p/global-search" data-title="@T("palette.title")"
+            data-placeholder="@T("palette.placeholder")" data-menus="@T("palette.menus")" data-actions="@T("palette.actions")"
+            data-empty="@T("palette.empty")" data-loading="@T("palette.loading")" data-error="@T("palette.error")"
+            data-keys="@T("palette.keys")" data-min-chars="@T("palette.minChars")" data-show-all="@T("palette.showAll")"
+            data-count="@T("palette.count")"></script>
     <script src="~/lib/signalr/signalr-8.0.7.min.js"></script>
     <script src="~/js/notifications-hub.js" asp-append-version="true"></script>
 }

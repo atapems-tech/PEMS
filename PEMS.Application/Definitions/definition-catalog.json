@@ -2259,6 +2259,7 @@
     "module.settings": { "type": "object", "description": { "en": "The inputs of module.settings.", "fa": "ورودی‌های module.settings." }, "properties": {
       "context": { "$ref": "#/inputs/module.context", "description": { "en": "The context drawer of the top bar: contextUrl, articleUrl, indexUrl, icons and texts.", "fa": "کشوی زمینه در نوار بالا: contextUrl، articleUrl، indexUrl، نمادها و متن‌ها." } },
       "topbarLinks": { "type": "array", "items": { "$ref": "#/inputs/module.topbarLink" }, "description": { "en": "Links of the top bar: url, icon, title.", "fa": "پیوندهای نوار بالا: url، icon، title." } },
+      "userMenu": { "type": "array", "items": { "$ref": "#/inputs/module.userLink" }, "description": { "en": "Links of the menu under the name of the user: url, icon, title, and the role that sees it.", "fa": "پیوندهای منوی زیر نام کاربر: url، icon، title و نقشی که آن را می‌بیند." } },
       "linkTargets": { "type": "object", "description": { "en": "A flow beside a record to the address of its page ({id}).", "fa": "گردش کار کنار رکورد به نشانی صفحه آن ({id})." } },
       "codeMatchers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/module.codeMatcher" }, "description": { "en": "Named code lists for imports: entity, code, name, aliases, active, steps.", "fa": "فهرست‌های کد نام‌دار برای ایمپورت: entity، code، name، aliases، active، steps." } },
       "texts": { "type": "object", "additionalProperties": { "$ref": "#/inputs/module.settings.text" }, "description": { "en": "The engine texts this installation changes, by key (the page definition-texts lists them): { en, fa }.", "fa": "متن‌های موتورها که این نصب تغییر می‌دهد، با کلیدشان (صفحه definition-texts فهرستشان است): ‎{ en, fa }‎." } },
@@ -2282,6 +2283,12 @@
       "url": { "type": "string", "description": { "en": "A local address.", "fa": "یک نشانی محلی." } },
       "icon": { "type": "string", "description": { "en": "A bootstrap icon name, bi-....", "fa": "نام یک نماد bootstrap، ‏bi-...." } },
       "title": { "type": "object", "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } }
+    } },
+    "module.userLink": { "type": "object", "description": { "en": "The inputs of module.userLink.", "fa": "ورودی‌های module.userLink." }, "properties": {
+      "url": { "type": "string", "description": { "en": "A local address.", "fa": "یک نشانی محلی." } },
+      "icon": { "type": "string", "description": { "en": "A bootstrap icon name, bi-....", "fa": "نام یک نماد bootstrap، ‏bi-...." } },
+      "title": { "type": "object", "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } },
+      "role": { "type": "string", "description": { "en": "Only a holder of this role sees the link; without it every user does. The page has its own right.", "fa": "تنها دارنده این نقش پیوند را می‌بیند؛ بدون آن همه می‌بینند. خود صفحه حق دسترسی جداگانه دارد." } }
     } },
     "action:action.steps": { "type": "object", "description": { "en": "The parameters of the action handler action.steps.", "fa": "پارامترهای هندلر کنش action.steps." }, "properties": {
       "steps": { "type": "array", "items": { "$ref": "#/inputs/action:action.steps.step" }, "description": { "en": "The steps, run in order.", "fa": "گام‌ها، به ترتیب اجرا." } },

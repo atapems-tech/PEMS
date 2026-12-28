@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 
 namespace PEMS.Tests.Web;
 
@@ -40,15 +39,10 @@ public class SearchableSelectTests
     public void Texts_are_inputs_from_the_layout_in_both_languages()
     {
         var layout = Read("PEMS.Web", "Views", "Shared", "_Layout.cshtml");
-        HashSet<string> Keys(string file) => XDocument.Load(Path.Combine(Root(), "PEMS.Web", "Resources", file))
-            .Root!.Elements("data").Select(e => (string)e.Attribute("name")!).ToHashSet();
-        var en = Keys("SharedResource.resx");
-        var fa = Keys("SharedResource.fa.resx");
-        foreach (var (attr, key) in new[] { ("no-results", "Sel_NoResults"), ("loading", "Sel_Loading"), ("placeholder", "Sel_Placeholder") })
+        foreach (var (attr, key) in new[] { ("no-results", "select.noResults"), ("loading", "select.loading"), ("placeholder", "select.placeholder") })
         {
-            Assert.Contains($"data-pems-select-{attr}=\"@Localizer[\"{key}\"]\"", layout);
-            Assert.Contains(key, en);
-            Assert.Contains(key, fa);
+            Assert.Contains($"data-pems-select-{attr}=\"@T(\"{key}\")\"", layout);
+            Assert.NotNull(PEMS.UI.Abstractions.DefaultTexts.Shipped(key));   // an engine text has both languages
         }
         var js = Read("PEMS.UI", "wwwroot", "pems-select.js");
         Assert.DoesNotMatch("[؀-ۿ]", js);   // no Persian literal in the component: texts come from the page

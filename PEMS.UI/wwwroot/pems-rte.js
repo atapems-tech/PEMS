@@ -172,8 +172,8 @@
 
     function countText(quill, isRtl) {
         var raw = quill.getText().replace(/\u00a0/g, ' ').trim(), chars = raw.length, words = raw ? raw.split(/\s+/).length : 0;
-        if (isRtl) return words.toLocaleString('fa-IR') + ' کلمه · ' + chars.toLocaleString('fa-IR') + ' نویسه';
-        return words + (words === 1 ? ' word' : ' words') + ' · ' + chars + (chars === 1 ? ' char' : ' chars');
+        function counted(n, one, more) { return (isRtl ? n.toLocaleString('fa-IR') : n) + ' ' + t(n === 1 ? one : more); }
+        return counted(words, 'word', 'words') + ' · ' + counted(chars, 'char', 'chars');
     }
 
     /** The editor in its box; what the user may do depends on the field. */

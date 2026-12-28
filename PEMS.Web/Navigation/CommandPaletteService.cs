@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using PEMS.Application.Definitions;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
+using PEMS.UI.Abstractions;
 using PEMS.Web.Controllers;
 using PEMS.Web.Definitions;
 using PEMS.Web.Resources;
@@ -51,11 +52,9 @@ public sealed class CommandPaletteService(IGlobalSearchService search, IStringLo
         }
 
         var back = !string.IsNullOrEmpty(returnUrl) && url.IsLocalUrl(returnUrl) ? returnUrl : "/";
-        foreach (var (theme, icon, key) in new[] { ("light", "bi-sun", "Theme_Light"), ("dark", "bi-moon-stars", "Theme_Dark"),
-            ("turquoise", "bi-gem", "Theme_Turquoise") })
-            if (theme != currentTheme)
-                list.Add(new CommandPaletteItem(text["Palette_Action_Theme", text[key]], null,
-                    url.Action("SetTheme", "Theme", new { area = "", theme, returnUrl = back })!, icon));
+        foreach (var theme in ThemeController.Themes.Where(t => t.Value != currentTheme))
+            list.Add(new CommandPaletteItem(text["Palette_Action_Theme", DefaultTexts.In(theme.Title, Persian ? "fa" : "en")], null,
+                url.Action("SetTheme", "Theme", new { area = "", theme = theme.Value, returnUrl = back })!, theme.Icon));
         list.Add(new CommandPaletteItem(text["Palette_Action_Language", Persian ? "English" : "فارسی"], null,
             url.Action("SetCulture", "Culture", new { area = "", culture = Persian ? "en" : "fa", returnUrl = back })!, "bi-translate"));
         return list;

@@ -28,8 +28,8 @@ public class SiteWideUiSystemTests
     {
         Assert.DoesNotContain("MutationObserver", Web("wwwroot", "js", "pems-ui.js"));
         var shell = Web("Views", "Shared", "_Shell.cshtml");
-        foreach (var name in new[] { "Shell_ChangeTheme", "Notifications" }) Assert.Contains($"aria-label=\"@Localizer[\"{name}\"]\"", shell);
-        Assert.Contains("<pems-language-switch label=\"@Localizer[\"Shell_Language\"]\"", shell);
+        foreach (var name in new[] { "shell.changeTheme", "shell.notifications" }) Assert.Contains($"aria-label=\"@T(\"{name}\")\"", shell);
+        Assert.Contains("<pems-language-switch label=\"@T(\"shell.language\")\"", shell);
     }
 
     [Fact]

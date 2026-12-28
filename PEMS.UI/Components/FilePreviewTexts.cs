@@ -6,6 +6,10 @@ namespace PEMS.UI.Components;
 /// two languages.</summary>
 public sealed record FilePreviewTexts
 {
+    /// <summary>The name of the frame when the file gives none.</summary>
+    public TranslatableText Title { get; init; } = DefaultTexts.Text("ui.filePreview.title");
+    /// <summary>The button that opens the preview in a window (the look "modal").</summary>
+    public TranslatableText Open { get; init; } = DefaultTexts.Text("ui.filePreview.open");
     public TranslatableText Annotate { get; init; } = DefaultTexts.Text("ui.filePreview.annotate");
     public TranslatableText Previous { get; init; } = DefaultTexts.Text("ui.filePreview.previous");
     public TranslatableText Next { get; init; } = DefaultTexts.Text("ui.filePreview.next");

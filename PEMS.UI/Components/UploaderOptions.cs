@@ -17,6 +17,11 @@ public sealed record UploaderTexts
     /// <summary>"{0}" is the file name, "{1}" the allowed types.</summary>
     public required TranslatableText WrongType { get; init; }
     public required TranslatableText Remove { get; init; }
+    public TranslatableText Preview { get; init; } = DefaultTexts.Text("ui.uploader.preview");
+    /// <summary>What stands in the preview of a file the browser cannot show, with the link that downloads it.</summary>
+    public TranslatableText NoPreview { get; init; } = DefaultTexts.Text("ui.uploader.noPreview");
+    public TranslatableText Download { get; init; } = DefaultTexts.Text("ui.uploader.download");
+    public TranslatableText Close { get; init; } = DefaultTexts.Text("ui.uploader.close");
 
     public static UploaderTexts Default => new()
     {

@@ -85,8 +85,7 @@
     }
 
     function message() {
-        return (document.body && document.body.getAttribute('data-pems-date-invalid'))
-            || 'This date does not exist in the Jalali calendar. Use year/month/day, for example 1403/12/29.';
+        return (document.body && document.body.getAttribute('data-pems-date-invalid')) || '';
     }
 
     // typed text -> hidden ISO value; returns false when the text is not a valid date
