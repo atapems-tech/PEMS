@@ -6,7 +6,8 @@ using static PEMS.Persistence.Services.KindDesigner;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>SCRUM-1419: see <see cref="IDefinitionStudio"/>. Every change is one save of the open draft (<see cref="ServedDefinitions.EditAsync"/>); the kinds check it again when it is published.</summary>
+/// <summary>See <see cref="IDefinitionStudio"/>. Every change is one save of the open draft (<see cref="ServedDefinitions.EditAsync"/>); the kinds check it
+/// again when it is published.</summary>
 public sealed partial class DefinitionStudio(IDefinitionService definitions, IFieldTypeChanges changes, DraftSteps? steps = null) : IDefinitionStudio
 {
     private const string Gone = "It is no longer in the draft: read the page again.";
@@ -30,7 +31,7 @@ public sealed partial class DefinitionStudio(IDefinitionService definitions, IFi
             if (ListOf(root, list, null).Items is not { } items || BySlug(items, slug) is not { } item) return Gone;
             if (published is not null && Slug.SlugsIn(ListOf(published, list, null).Items).Contains(slug, StringComparer.Ordinal))
             {
-                if (Bool(item["retired"])) item.Remove("retired"); else item["retired"] = true;
+                if (On(item["retired"])) item.Remove("retired"); else item["retired"] = true;
                 return null;
             }
             items.Remove(item);
@@ -49,10 +50,12 @@ public sealed partial class DefinitionStudio(IDefinitionService definitions, IFi
         }
     }
 
-    public async Task<(bool Success, string? Error)> SaveNextStatusAsync(string reference, string after, string titleEn, string titleFa, string? final, string? tone, string stepEn, string stepFa,
+    public async Task<(bool Success, string? Error)> SaveNextStatusAsync(string reference, string after, string titleEn, string titleFa, string? final,
+        string? tone, string stepEn, string stepFa,
         string? roles, string actor)
     {
-        if (new[] { titleEn, titleFa, stepEn, stepFa }.Any(t => Clean(t) is null)) return (false, "The status and the step have their names in English and in Persian.");
+        if (new[] { titleEn, titleFa, stepEn, stepFa }.Any(t => Clean(t) is null))
+            return (false, "The status and the step have their names in English and in Persian.");
         return await ServedDefinitions.EditAsync(definitions, reference, actor, "Designer: status after " + after, (root, _) =>
         {
             if (root["statuses"] is not JsonArray statuses || BySlug(statuses, after) is not { } before) return Gone;
@@ -80,7 +83,8 @@ public sealed partial class DefinitionStudio(IDefinitionService definitions, IFi
     {
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return (false, ServedDefinitions.Missing(reference));
         if (await definitions.GetDraftAsync(served.Row.Id) is not { Success: true, Value: { } draft }) return (false, "There is no draft: nothing to undo.");
-        if (steps?.Back(served.Row, draft.Info.Number, draft.PayloadJson) is not { } before) return (false, "There is no earlier step of this draft to go back to.");
+        if (steps?.Back(served.Row, draft.Info.Number, draft.PayloadJson) is not { } before)
+            return (false, "There is no earlier step of this draft to go back to.");
         return Answer(await definitions.SaveDraftAsync(served.Row.Id, before, "Designer: undo", draft.Info.Revision, actor));
     }
 
@@ -93,18 +97,21 @@ public sealed partial class DefinitionStudio(IDefinitionService definitions, IFi
     }
 
     /// <summary>What the open draft of a definition changes, over its whole stored row; nothing when it has no draft.</summary>
-    public static async Task<IReadOnlyList<DefinitionChange>> ChangesAsync(IDefinitionService definitions, ServedDefinition served, string? culture, CancellationToken ct = default)
+    public static async Task<IReadOnlyList<DefinitionChange>> ChangesAsync(IDefinitionService definitions, ServedDefinition served, string? culture,
+        CancellationToken ct = default)
     {
-        if (await definitions.GetDraftAsync(served.Row.Id, ct) is not { Success: true, Value: { } draft } || ServedDefinitions.Parse(draft.PayloadJson) is not { } current) return [];
-        return DefinitionChanges.Of(ServedDefinitions.Parse((await ServedDefinitions.PublishedAsync(definitions, served.Row, ct))?.PayloadJson), current, culture);
+        if (await definitions.GetDraftAsync(served.Row.Id, ct) is not { Success: true, Value: { } draft }
+            || ServedDefinitions.Parse(draft.PayloadJson) is not { } current) return [];
+        return DefinitionChanges.Of(ServedDefinitions.Parse((await ServedDefinitions.PublishedAsync(definitions, served.Row, ct))?.PayloadJson), current,
+            culture);
     }
 
-    /// <summary>The module and the rest of a key <c>module.name</c>.</summary>
     private static (string Module, string Name) Address(string key) => key.Split('.', 2) is [var module, var name] ? (module, name) : (key, "");
 
     private static JsonObject? BySlug(JsonArray items, string slug) => items.OfType<JsonObject>().FirstOrDefault(o => Str(o["slug"]) == slug);
 
     private static (string Reference, string Pointer, int Index)? Row(string? rowId)
-        => (rowId ?? "").Split('|') is [var reference, var pointer, var at] && pointer.StartsWith('/') && int.TryParse(at, NumberStyles.None, CultureInfo.InvariantCulture, out var index)
+        => (rowId ?? "").Split('|') is [var reference, var pointer, var at] && pointer.StartsWith('/')
+            && int.TryParse(at, NumberStyles.None, CultureInfo.InvariantCulture, out var index)
             ? (reference, pointer, index) : null;
 }

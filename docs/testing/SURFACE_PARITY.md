@@ -11,7 +11,7 @@ on every pull request, through the product's own engine.
 - an in-memory database, filled by the parts of the install in their order (`SurfaceWorld.Startup`): `ModelPermissions`, `PermissionSetApplier` (with the base roles), `WorkflowDefinitionApplier`,
   `AccessControlSeeder`, then `SidebarMenuSync`; one run gives the steady state (SCRUM-1397);
 - `PermissionDefinitionAccess` over the permission service and the definition grants of that database (`EfDefinitionGrantStore`), as in `Program.cs`;
-- the real `DefinitionPipeline` (with the render plan cache), `PageRenderer`, `ActionExecutor`, `DataSourceExecutor`, `FormOptionsHydrator`, `RouteTable`, `ModelAddresses` and
+- the real `DefinitionPipeline` (with the render plan cache), `PageRenderer`, `ActionExecutor`, `DataSourceExecutor`, `FormOptionsHydrator`, `ModelAddresses` and
   `DynamicSidebarBuilder`, and every registered action handler and data provider built over a service scope of the world.
 
 Steps of the install and of `Program.cs` that cannot run here, and why (`SurfaceParityTests.The_world_runs_the_start_up_of_program_that_needs_no_sql_server` pins this list; a step that starts failing in
@@ -22,7 +22,6 @@ memory fails it, and a new seeder that writes roles or grants must be added):
 | `IdentitySeeder` | it makes the first administrator through the Identity managers; the roles come from the permission sets |
 | `SystemDefinitionSeeder` | the world reads the shipped files directly; the database owner serves the same rows (`DefinitionCutoverTests`) |
 | `RecordSchemaApplier`, `ModelSchemaApplier` | they create record and model tables: SQL Server |
-| `AdminDefinitionSync` | it writes the `[admin]` tables: SQL Server |
 | `ModelLegacyViews`, `RecordRollups` | they move saved views and update model rows: SQL Server |
 | `RecordReferenceDataApplier` | it writes rows into record tables: SQL Server |
 
@@ -66,13 +65,12 @@ SQL Server compares role and permission names without case; the in-memory databa
 
 A group's addresses are its own definitions, the addresses the model store derives for its models (`DerivedModelStore.DerivedKeys`), their slug addresses (`ModelAddresses.OfModel`,
 `ModelAddresses.OfScreen`, the table the rewrite itself reads; the rewrite of each sample must agree, else the entry shows `rewrite`), the API routes of `ModelApiController` with what each
-runs (`ModelApiController.Runners`, which the controller's methods read), the rows of the route table with the sample request the table builds for each (`RouteTable.RowsAsync`), and every
+runs (`ModelApiController.Runners`, which the controller's methods read), and every
 address of the group that a resolved page, form or action names. A derived address that resolves to nothing is left out. A named address that resolves to nothing is kept as
 `"found": false`: it is a broken link or a slug whose form has no such mode.
 
 ### Not covered, and why
 
-- **Addresses made by a route convention** (`RouteConvention`): the input is open-ended, so the set cannot be listed.
 - **Code controllers under `/api/v1`, MVC areas and Razor pages**: these are not definitions and have no resolution path to read.
 - **Parts hidden by their data** (an empty record, a missing row) and **row-level scopes** (entity row scopes, grid view scopes, the owner of a change set, the stage of a workflow
   instance, the access-control guard of an operation): the world has no rows.

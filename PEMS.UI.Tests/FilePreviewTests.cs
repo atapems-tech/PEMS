@@ -39,7 +39,7 @@ public sealed class FilePreviewTests
         var js = Read("PEMS.UI", "wwwroot", "pems-annotate.js");
         Assert.DoesNotContain("createElement", js);
         Assert.DoesNotContain("innerHTML", js);
-        Assert.Contains("RequestVerificationToken", js);
+        Assert.Contains("Dom.postJson(", js);
         var razor = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
         foreach (var name in new[] { "fp-bar", "fp-stage", "fp-layer", "fp-pin", "fp-note", "fp-trigger", "fp-modal" })
         {
@@ -61,10 +61,8 @@ public sealed class FilePreviewTests
     [Fact]
     public void Styles_use_the_theme_tokens()
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "PEMS.UI", "PEMS.UI.csproj"))) dir = dir.Parent;
-        var css = File.ReadAllText(Path.Combine(dir!.FullName, "PEMS.UI", "wwwroot", "pems-ui.css"));
-        Assert.Contains(".pems-file-preview { border: 1px solid var(--pems-surface-border);", css);
-        Assert.Contains(".pems-file-preview__frame {", css);
+        var css = UiScripts.Sheets();
+        Assert.Contains("\n.pems-file-preview { border: 1px solid var(--pems-surface-border);", css);
+        Assert.Contains("\n.pems-file-preview__frame {", css);
     }
 }

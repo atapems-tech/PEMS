@@ -1,10 +1,7 @@
 namespace PEMS.Application.DTOs;
 
-/// <summary>
-/// طبق سند «PEMS Phase 6 — User Module & Navigation Visibility Architecture»: نمایش یک ردیف
-/// استثنای دستیِ Visibility. عمداً بدون هیچ خاصیت مجوزی/Scope - این DTO فقط «چه چیزی دیده
-/// می‌شود» را حمل می‌کند، نه «چه کاری مجاز است» (آن تصمیم همچنان فقط مال AccessControlService است).
-/// </summary>
+/// <summary>عمداً بدون هیچ خاصیت مجوزی/Scope - این DTO فقط «چه چیزی دیده می‌شود» را حمل می‌کند، نه «چه کاری مجاز است» (آن تصمیم همچنان فقط مال
+/// AccessControlService است).</summary>
 public class NavigationVisibilityOverrideDto
 {
     public int NavigationVisibilityOverrideId { get; set; }

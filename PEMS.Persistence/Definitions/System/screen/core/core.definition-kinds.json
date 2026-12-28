@@ -4,7 +4,10 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Definition kinds and storage", "fa": "انواع تعریف و حجم ذخیره" },
-  "description": { "en": "Every registered kind with its owner, counts and published size", "fa": "هر نوع ثبت‌شده با مالک، شمار و حجم" },
+  "description": {
+    "en": "Model, module, workflow and screen with their counts, their parts and their published size",
+    "fa": "مدل، ماژول، گردش کار و صفحه با شمار، بخش‌ها و حجم منتشرشده"
+  },
   "payload": {
     "screen": { "module": "core", "slug": "definition-kinds" },
     "menu": { "in": "definition-studio", "order": 30, "key": "definition-studio.kinds", "title": { "en": "Definition kinds", "fa": "انواع تعریف" }, "icon": "bi-collection" },
@@ -13,9 +16,9 @@
         "width": 120,
         "columns": [
           { "key": "kind", "width": 160 },
-          { "key": "owner", "header": { "en": "Owner", "fa": "مالک" } },
           { "key": "definitions", "header": { "en": "Definitions", "fa": "تعریف‌ها" }, "type": "number" },
           { "key": "published", "type": "number" },
+          { "key": "parts", "header": { "en": "Parts", "fa": "بخش‌ها" }, "type": "number" },
           { "key": "drafts", "width": 110, "header": { "en": "Drafts", "fa": "پیش‌نویس‌ها" }, "type": "number" },
           { "key": "versions", "width": 110, "header": { "en": "Versions", "fa": "نسخه‌ها" }, "type": "number" },
           { "key": "payloadBytes", "width": 150, "header": { "en": "Published bytes", "fa": "حجم منتشرشده" }, "type": "number" }
@@ -43,9 +46,8 @@
     },
     "sources": {
       "definition-kinds-grid": {
-        "version": 1,
         "title": { "en": "Definition kinds", "fa": "انواع تعریف" },
-        "description": { "en": "Definition kinds", "fa": "انواع تعریف" },
+        "description": { "en": "Each kind with its counts, its parts and its published size", "fa": "هر نوع با شمار، بخش‌ها و حجم منتشرشده آن" },
         "payload": { "kind": "grid", "provider": "definition-kinds", "permission": "Definitions.View", "parameters": {} }
       }
     }

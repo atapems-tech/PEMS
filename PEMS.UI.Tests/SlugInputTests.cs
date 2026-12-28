@@ -47,11 +47,11 @@ public sealed class SlugInputTests
         Assert.DoesNotContain("createElement", js);
         Assert.DoesNotContain("innerHTML", js);
         Assert.DoesNotMatch("https?://", js);
-        Assert.Contains("PemsTemplate.clone('slug-note')", js);
+        Assert.Contains("Dom.tpl('slug-note')", js);
         Assert.Contains("if (mine !== seq) return;", js);   // a late answer for an older slug is dropped
         Assert.Contains("isLocal(cfg.check.url)", js);       // only a local address is asked
         Assert.Contains("'f.' + encodeURIComponent(name) + '=eq:'", js);   // the data-source filters of the check (SCRUM-1252)
-        Assert.Contains("filter('self', own)", js);          // an edited draft is not its own sibling
+        Assert.Contains("equalsFilter('self', own)", js);          // an edited draft is not its own sibling
         Assert.Contains("slug-cases.json", Read("tools", "js-tests", "pems-slug.test.js"));
         Assert.Contains("pems-slug.js", Read("PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
     }

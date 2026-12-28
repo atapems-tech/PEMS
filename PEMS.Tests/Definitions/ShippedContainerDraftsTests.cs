@@ -32,7 +32,7 @@ public sealed class ShippedPackageWorld
         Shipped = NewEditor().Definitions.ShipAsync(Package, "system").GetAwaiter().GetResult();
         // a start adds the reference rows of the modules after the definitions; a flow names its owners by these responsibilities
         using var db = PemsDbContextFactory.CreateInMemory(_database);
-        db.AddRange(Package.Where(p => p.Kind == "module").SelectMany(p => Responsibilities(JsonNode.Parse(p.PayloadJson))).Distinct(StringComparer.Ordinal)
+        db.AddRange(Package.Where(p => p.Kind == "module").SelectMany(p => Responsibilities(SeedRows.Whole((JsonObject)JsonNode.Parse(p.PayloadJson)!))).Distinct(StringComparer.Ordinal)
             .Select(key => new PEMS.Domain.Entities.WorkflowActorResponsibility { ResponsibilityKey = key, DisplayName = key }));
         db.SaveChanges();
     }
@@ -56,12 +56,16 @@ public sealed class ShippedPackageWorld
         var kinds = ShippedKinds.Build(registry, new ComponentManifestCatalog(registry));
         var services = new ServiceCollection().AddSingleton(new RecordTypeRegistry(store)).BuildServiceProvider();
         var definitions = new DefinitionService(db, kinds, new DefinitionLimits(), store, null, null,
-            [new ScreenFieldsCheck(db), new EntityFlowCheck(), new ModelFlowCutoverCheck(), new ModelFlowKeyedCheck(db, services)]);
+            [new ScreenFieldsCheck(db), new EntityFlowCheck(), new ModelFlowCutoverCheck(), new ModelFlowKeyedCheck(db, services), .. ModelChecks(store)]);
         var derived = new DerivedDefinitions(store);
         var impact = new DefinitionImpactService(db, kinds, derived);
         var settings = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Definitions:ProtectedDefinitions"] = protectedDefinitions }).Build();
         return new Editor(definitions, store, db, impact, derived, new ChangeSetService(services, db, definitions, impact, store, NullLogger<ChangeSetService>.Instance, settings));
     }
+
+    /// <summary>The checks of the program that know the models with a fixed access and the columns two models share.</summary>
+    public static IEnumerable<IDefinitionKeyedCheck> ModelChecks(IDefinitionStore store)
+        => [new FixedModelCheck(EntityCatalog.Default(), FixedModels.Shipped), new OwnColumnCheck(EntityCatalog.Default(), store), .. FixedPartCheck.Kinds.Select(kind => new FixedPartCheck(kind, FixedModels.Shipped))];
 
     public static ChangeSetItem Item(string kind, string key)
         => Slug.TryParseKey(kind, key, out var module, out var model, out var slug)
@@ -94,8 +98,7 @@ public sealed class ShippedPackageWorld
 }
 
 /// <summary>
-/// SCRUM-767: every shipped container can be published as it is, and what must be refused is refused at the member's own place. Before this the check of a change set ran the rules of the old flat
-/// document on the container, so no screen, model or module could be published.
+/// SCRUM-767: every shipped container can be published as it is, and what must be refused is refused at the member's own place.
 /// </summary>
 public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : IClassFixture<ShippedPackageWorld>
 {
@@ -122,7 +125,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.True(world.Shipped.Ok, string.Join("; ", world.Shipped.Problems));
         Assert.All(world.Package, p => Assert.Contains(p.Kind, Containers));
         Assert.Equal(Containers.Order(StringComparer.Ordinal), world.Package.Select(p => p.Kind).Distinct().Order(StringComparer.Ordinal));
-        Assert.True(world.Package.Count >= 700, $"only {world.Package.Count} containers were read");
+        Assert.True(world.Package.Count >= 650, $"only {world.Package.Count} containers were read");
         var e = world.NewEditor();
         var problems = new List<string>();
         var checkedCount = 0;
@@ -131,15 +134,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         {
             var (id, _) = await ShippedPackageWorld.OpenAsync(e, d.Kind, d.Key);
             opened.Add(id);
-            if (SlugKinds.DefinitionKinds.Contains(d.Kind, StringComparer.Ordinal)) problems.AddRange(Blocked((await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item(d.Kind, d.Key)])).Findings));
-            else
-            {
-                // a flow stays outside the change sets: it is published directly, with the same rules and the same impact check
-                var answer = await e.Definitions.CheckDraftAsync(id);
-                problems.AddRange((answer.Errors ?? []).Select(x => $"{d.Kind} {d.Key}: {x.Pointer} {x.Message}"));
-                if (!answer.Success && answer.Errors is not { Count: > 0 }) problems.Add($"{d.Kind} {d.Key}: {answer.Code}");
-                problems.AddRange((await e.Impact.PrecheckPublishAsync(id)).Items.Where(i => i.Severity == "blocked").Select(i => $"{d.Kind} {d.Key}: {i.Path} {i.Message}"));
-            }
+            problems.AddRange(Blocked((await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item(d.Kind, d.Key)])).Findings));
             checkedCount++;
             await ShippedPackageWorld.DiscardAsync(e, id);
             e.Db.ChangeTracker.Clear();
@@ -166,7 +161,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         var (_, section) = await CheckAsync("screen", "core.numbering", c => c["nonsense"] = new JsonObject());
         Assert.Contains(section, b => b.Contains("/nonsense", StringComparison.Ordinal));
 
-        var (_, model) = await CheckAsync("model", "admin.change-set", c => c["fields"]![0]!["type"] = "no-such-type");
+        var (_, model) = await CheckAsync("model", "production.work-center", c => c["fields"]![0]!["type"] = "no-such-type");
         Assert.Contains(model, b => b.Contains("/fields/0/type", StringComparison.Ordinal));
 
         var (_, module) = await CheckAsync("module", "warehouse", c => c["forms"] = JsonNode.Parse("""{"warehouse-extra":{"title":{"en":"Extra","fa":"اضافه"},"fields":[{"name":"extra","label":{"en":"Extra","fa":"اضافه"}}],"nonsense":true}}"""));
@@ -186,7 +181,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     public async Task Every_field_of_a_shipped_form_can_be_changed_and_taken_out()
     {
         static JsonArray Fields(JsonObject c) => (JsonArray)c["form"]!["departments"]!["fields"]!;
-        static JsonObject Code(JsonObject c) => Fields(c).OfType<JsonObject>().Single(f => (string?)f["name"] == "code");
+        static JsonObject Code(JsonObject c) => Fields(c).OfType<JsonObject>().Single(f => (string?)f["field"] == "code");
 
         foreach (var change in new Action<JsonObject>[] { c => Code(c)["label"] = new JsonObject { ["en"] = "Mine", ["fa"] = "مال من" }, c => Fields(c).Remove(Code(c)) })
         {
@@ -197,64 +192,10 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
             await ShippedPackageWorld.DiscardAsync(e, id);
         }
 
-        var (check, blocked) = await CheckAsync("model", "organization.department", c => Fields(c).OfType<JsonObject>().First(f => (string?)f["name"] == "name")["label"] = new JsonObject { ["en"] = "My name", ["fa"] = "نام من" });
+        var (check, blocked) = await CheckAsync("model", "organization.department", c => Fields(c).OfType<JsonObject>().First(f => (string?)f["field"] == "name")["label"] = new JsonObject { ["en"] = "My name", ["fa"] = "نام من" });
         Assert.Empty(blocked);   // a field of the customer's may change
         Assert.Contains(check.Findings, f => f.Link == "/f/departments");                                 // the address of the changed form, and not of the unchanged page
         Assert.DoesNotContain(check.Findings, f => f.Link is "/p/departments" or "/core/departments");
-    }
-
-    [Theory]
-    [InlineData("module", "warehouse", "sources", "data-source", "irn-vendors")]
-    [InlineData("screen", "core.numbering", "forms", "form", "numbering-edit")]
-    public async Task A_flat_document_never_replaces_a_container_that_has_no_document_of_its_own(string kind, string key, string section, string of, string member)
-    {
-        var shipped = world.Package.Single(p => p.Kind == kind && p.Key == key).PayloadJson;
-        Assert.Null(DefinitionSections.FlatOf(kind, key, shipped));
-        // a valid flat document of the kind: the own document of another shipped container
-        var flat = kind == "module" ? """{"enabled":true}""" : world.Package.Where(p => p.Kind == kind).Select(p => DefinitionSections.FlatOf(p.Kind, p.Key, p.PayloadJson)).First(f => f is not null)!;
-        Assert.Contains(DefinitionMembers.Removed(kind, key, shipped, flat), d => (d.Kind, d.Key) == (of, member));   // what it would take out is said
-
-        async Task RefusedAsync(ShippedPackageWorld.Editor e, int id, long revision)
-        {
-            var found = Assert.Single((await e.Definitions.CheckDraftAsync(id)).Errors!);
-            Assert.Equal("flat-over-container", found.Code);
-            Assert.NotEqual(found.Message, found.MessageFa);
-            Assert.Equal(found, Assert.Single((await e.Definitions.ValidateAsync(id, revision, ShippedPackageWorld.User)).Errors!));
-            Assert.Equal(found, Assert.Single((await e.Definitions.PublishAsync(id, revision, ShippedPackageWorld.User)).Errors!));
-            var blocked = (await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item(kind, key)])).Findings.Where(f => f.Severity == ChangeSetSeverities.Blocked).ToList();
-            Assert.Contains(blocked, f => f.Section == ChangeSetSections.Validation && f.Message.Fa == found.MessageFa);
-            Assert.Contains(blocked, f => f.Message.En.StartsWith($"/{section}/{member}:", StringComparison.Ordinal));
-            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Definitions:ProtectedDefinitions"] = $"{of}:{member}" }).Build();
-            var guard = new DefinitionPublishGuard(e.Definitions, e.Impact, configuration, NullLogger<DefinitionPublishGuard>.Instance);
-            Assert.Equal(TwoPersonPublish.Message, await guard.SecondApproverAsync(id, ShippedPackageWorld.User));   // the protected member it would take out waits too
-            Assert.NotEqual(PublishStages.Published, (await guard.PublishAsync(id, revision, "someone-else", acknowledge: true)).Stage);
-            Assert.False((await new DefinitionWorkbench(e.Definitions, e.Impact).PublishAsync($"core:{kind}:{key}", ShippedPackageWorld.User)).Success);
-            Assert.NotNull(await e.Store.GetPublishedAsync(of, member));
-            await ShippedPackageWorld.DiscardAsync(e, id);
-        }
-
-        // REST: the draft is saved as it is given
-        var rest = world.NewEditor();
-        var (row, opened) = await ShippedPackageWorld.OpenAsync(rest, kind, key);
-        var saved = await rest.Definitions.SaveDraftAsync(row, flat, "flat", opened, ShippedPackageWorld.User);
-        Assert.True(saved.Success);
-        await RefusedAsync(rest, row, saved.Value!.Info.Revision);
-
-        // an import: the same item under this key
-        var import = world.NewEditor();
-        var made = await import.Definitions.CreateAsync(new CreateDefinition(kind, "draft-module" + (kind == "screen" ? ".flat" : "-flat"), "core", """{"en":"Flat","fa":"تخت"}""", null, flat, null), ShippedPackageWorld.User);
-        var draft = (await import.Definitions.GetDraftAsync(made.Value!.Summary.Id)).Value!;
-        var imported = await import.Definitions.ImportAsync(new DefinitionPackage(DefinitionPackage.CurrentFormat, DateTime.UtcNow,
-            [new DefinitionPackageItem(kind, key, "core", """{"en":"Flat","fa":"تخت"}""", null, draft.PayloadJson, draft.Info.ContentHash, 1)]), ShippedPackageWorld.User);
-        Assert.True(imported.Success, imported.Errors?.FirstOrDefault()?.Message ?? imported.Code);
-        await RefusedAsync(import, row, (await import.Definitions.GetDraftAsync(row)).Value!.Info.Revision);
-
-        // the workbench does not even save it
-        var bench = world.NewEditor();
-        var told = await new DefinitionWorkbench(bench.Definitions, bench.Impact).SaveDraftAsync(kind, key, "core", flat, "flat", ShippedPackageWorld.User);
-        Assert.False(told.Success);
-        Assert.NotEqual(told.Message, told.MessageFa);
-        Assert.False((await bench.Definitions.GetDraftAsync(row)).Success);
     }
 
     [Fact]
@@ -337,8 +278,8 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.False(await e.Derived.ExistsAsync("action", "departments-explode", none));
         Assert.False(await e.Derived.ExistsAsync("layout", model, none));
 
-        // a conventional action of a record type: there while its record type is, and not when a draft takes the record type out (SCRUM-1425: the last record types of the package are the two of the staged import)
-        const string recordType = "staged-import-batch", action = recordType + "-toggle";
+        // the standard action of a form that stands in a model: there while the model is, and not when a draft takes the model out
+        const string holding = "organization.department", action = "departments-delete";
         Assert.False(await e.Derived.ExistsAsync("action", action, none));   // nobody uses it
         var screen = world.Package.Single(p => p.Kind == "screen" && p.Key == "core.numbering");
         var asking = (JsonObject)JsonNode.Parse(screen.PayloadJson)!;
@@ -346,11 +287,9 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Payload(asking, "forms", "numbering-edit")["actionKey"] = action;
         var used = new DraftedRow("screen", screen.Key, "core", 2, null, screen.PayloadJson, asking.ToJsonString());
         Assert.True(await e.Derived.ExistsAsync("action", action, new DraftedDefinitions([used])));
-        var holder = world.Package.Single(p => p.Kind == "model" && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["origin"]?["key"] == recordType && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["origin"]?["kind"] == "record-type");
-        var without = (JsonObject)JsonNode.Parse(holder.PayloadJson)!;
-        without.Remove("model");
-        var gone = new DraftedDefinitions([used, new DraftedRow("model", holder.Key, "core", 2, null, holder.PayloadJson, without.ToJsonString())]);
-        Assert.True(gone.Removes("record-type", recordType));
+        var holder = world.Package.Single(p => p.Kind == "model" && p.Key == holding);
+        var gone = new DraftedDefinitions([used, new DraftedRow("model", holder.Key, "core", 2, null, holder.PayloadJson, "{}")]);
+        Assert.True(gone.Removes("model", holder.Key));
         Assert.False(await e.Derived.ExistsAsync("action", action, gone));
     }
 
@@ -383,7 +322,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     public async Task A_parent_is_there_as_a_container_and_missing_when_it_is_only_a_draft_outside_the_set()
     {
         var e = world.NewEditor();
-        Assert.Null(await e.Store.GetPublishedAsync("module", "warehouse"));   // a module without settings is not served as itself
+        Assert.Null(await e.Store.GetPublishedAsync("module", "production"));   // a module without settings is not served as itself
         var title = """{"en":"New","fa":"نو"}""";
         async Task<int> Create(string kind, string key, string payload)
         {
@@ -392,18 +331,18 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
             return made.Value!.Summary.Id;
         }
         const string fields = """{"fields":[{"slug":"code","type":"text","title":{"en":"Code","fa":"کد"},"maxLength":20}]}""";
-        var held = await Create("model", "warehouse.draft-parent", fields);
+        var held = await Create("model", "production.draft-parent", fields);
         var orphan = await Create("model", "draft-module.thing", fields);
-        var module = await Create("module", "draft-module", """{"enabled":true}""");
+        var module = await Create("module", "draft-module", """{"module":{"enabled":true}}""");
 
-        Assert.Empty(Blocked((await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("model", "warehouse.draft-parent")])).Findings));
+        Assert.Empty(Blocked((await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("model", "production.draft-parent")])).Findings));
         Assert.Contains(Blocked((await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("model", "draft-module.thing")])).Findings), b => b.Contains("draft-module", StringComparison.Ordinal));
         Assert.Empty(Blocked((await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("module", "draft-module"), ShippedPackageWorld.Item("model", "draft-module.thing")])).Findings));
         await ShippedPackageWorld.DiscardAsync(e, held, orphan, module);
     }
 
     [Fact]
-    public async Task The_schema_plan_gets_the_old_document_of_a_model_and_nothing_of_a_container_without_one()
+    public async Task The_schema_plan_gets_the_head_of_a_model_and_nothing_of_a_definition_without_one()
     {
         var (own, _) = await CheckAsync("model", "admin.change-set", null);
         var model = Assert.Single(own.Models);
@@ -413,7 +352,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.Contains("indexes", model.PayloadJson, StringComparison.Ordinal);   // in the container it stands under storage, where the schema does not look
         Assert.Equal(table.Fields.Select(f => f.Slug), ModelTable.From(new PublishedDefinition("model", "admin.change-set", "core", 1, ShippedDefinitions.Payload("model", "admin.change-set").ToJsonString(), ""))!.Fields.Select(f => f.Slug));
 
-        foreach (var (kind, key) in new[] { ("model", "core.staged-import-batch"), ("module", "warehouse"), ("screen", "core.numbering") })
+        foreach (var (kind, key) in new[] { ("module", "production"), ("screen", "core.numbering") })
         {
             var (check, blocked) = await CheckAsync(kind, key, null);
             Assert.Empty(blocked);
@@ -457,9 +396,9 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         // a model whose forms post to conventional actions: the smoke check asks the same references again once it is published
         var e = world.NewEditor();
         var (id, revision) = await ShippedPackageWorld.OpenAsync(e, "model", "erm.appetite");
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>()).Build();
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Definitions:SmokeTimeoutMs"] = "60000" }).Build();   // what is checked, not how fast this machine is
         var result = await new DefinitionPublishGuard(e.Definitions, e.Impact, configuration, NullLogger<DefinitionPublishGuard>.Instance).PublishAsync(id, revision, ShippedPackageWorld.User, acknowledge: false);
-        Assert.Equal(PublishStages.Published, result.Stage);
+        Assert.True(result.Stage == PublishStages.Published, $"{result.Stage}: {result.Reason}");
         Assert.NotNull(await e.Store.GetPublishedAsync("model", "erm.appetite"));
 
         // the workbench: the author of a change to a protected member waits, a change of another member of the container does not

@@ -103,7 +103,7 @@ for (var i = 1; i <= GeneralUserCount; i++)
 for (var i = 1; i <= AdminUserCount; i++)
     await EnsureUserAsync($"loadtestadmin{i:00}", SystemRoles.SystemAdmin);
 
-await AccessControlSeeder.SeedFromLegacyAsync(scope.ServiceProvider);   // SCRUM-1397: the role assignments of these users; a start of the application does not make them any more
+await AccessControlSeeder.SeedRoleAssignmentsAsync(scope.ServiceProvider);   // SCRUM-1397: the role assignments of these users; a start of the application does not make them any more
 
 Console.WriteLine($"تمام شد. ساخته‌شده: {created}, از قبل موجود: {alreadyExisted}");
 Console.WriteLine($"کاربران عمومی: loadtest001..loadtest{GeneralUserCount:000} (نقش {SystemRoles.EngineeringManager})");

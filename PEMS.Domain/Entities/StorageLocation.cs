@@ -2,10 +2,6 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق سند Inventory بخش ۸: Warehouse -> Zone -> Rack -> Bin - یک زنجیره‌ی خودارجاعی
-/// اختیاری زیر هر Warehouse (همون الگوی MaterialCategory/FunctionalLocation).
-/// </summary>
 public class StorageLocation : BaseEntity
 {
     public int StorageLocationId { get; set; }

@@ -1,4 +1,4 @@
-// PEMS.UI searchable select (SCRUM-57). Loaded once by the layout, after the vendored Tom Select (lib/tom-select, Apache-2.0).
+// PEMS.UI searchable select. Loaded once by the layout, after the vendored Tom Select (lib/tom-select, Apache-2.0).
 //
 // Every single <select class="form-select"> with MIN_OPTIONS or more options becomes a searchable dropdown; the markup stays a
 // plain <select>, so the form posts and validates as before and the page's own "change" handlers keep working.
@@ -13,11 +13,12 @@
 (function () {
     'use strict';
 
-    var MIN_OPTIONS = 2;   // SCRUM-1249: every form/page dropdown is searchable by default (opt out via data-pems-select="off")
+    var Dom = window.PemsDom;
+    var MIN_OPTIONS = 2;   // every form/page dropdown is searchable by default (opt out via data-pems-select="off")
     var PAGE_SIZE = 20;
     var body = document.body;
 
-    function text(name) { return (body && body.getAttribute('data-pems-select-' + name)) || ''; }
+    function selectText(name) { return (body && body.getAttribute('data-pems-select-' + name)) || ''; }
 
     function wanted(select) {
         if (select.tomselect || typeof window.TomSelect !== 'function') return false;
@@ -33,8 +34,7 @@
     function inlineHost(select) { return select.closest('.modal, .dropdown-menu, [data-pems-select-inline]'); }
 
     function messageDiv(kind, msg) {
-        var t = window.PemsTemplate;
-        return t.fill(t.clone(kind === 'no-results' ? 'sel-no-results' : 'sel-loading'), { text: msg });
+        return Dom.tpl(kind === 'no-results' ? 'sel-no-results' : 'sel-loading', { text: msg });
     }
 
     function isRemote(select) {
@@ -45,11 +45,11 @@
     // the option (tomselect.options[value]) for the page script, e.g. the description and unit of a part
     function urlOptions(select) {
         var url = select.getAttribute('data-pems-select-url');
-        function pageUrl(q, page) { return url + (url.indexOf('?') < 0 ? '?' : '&') + 'q=' + encodeURIComponent(q) + (page > 1 ? '&page=' + page : ''); }
+        function pageUrl(q, page) { return Dom.withQuery(url, 'q=' + encodeURIComponent(q) + (page > 1 ? '&page=' + page : '')); }
         return pagedOptions(1, pageUrl, function (data) { return (data.items || []); }, function () { return true; }, 'focus');
     }
 
-    // SCRUM-513: results beyond the first page. Tom Select's virtual_scroll plugin asks for the next page when the list is scrolled to its end; the page
+    // Results beyond the first page: Tom Select's virtual_scroll plugin asks for the next page when the list is scrolled to its end; the page
     // endpoint says hasMore (the SearchApi and a page endpoint that sends { items, hasMore } both do), so a list of 200,000 rows is read 20 at a time.
     // preload 'focus' shows the first page when the list opens, before a letter is typed.
     function pagedOptions(startPage, pageUrl, toItems, shouldLoad, preload) {
@@ -65,8 +65,7 @@
             load: function (q, callback) {
                 var self = this;
                 var current = self.getUrl(q);
-                fetch(current, { headers: { 'Accept': 'application/json' } })
-                    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+                Dom.getJson(current)
                     .then(function (data) {
                         var page = Number(new URL(current, location.href).searchParams.get('page') || startPage);
                         if (data.hasMore) self.setNextUrl(q, pageUrl(q, page + 1));
@@ -91,24 +90,23 @@
         }, function (q) { return q.length >= 1; });
     }
 
-    function init(select) {
-        if (!wanted(select)) return;
-        var remote = isRemote(select);
-        var hasBlank = Array.prototype.some.call(select.options, function (o) { return o.value === ''; });
-        var settings = {
+    function hasBlank(select) { return Array.prototype.some.call(select.options, function (o) { return o.value === ''; }); }
+
+    function baseSettings(select) {
+        return {
             // "-- None --" / "All" stay real, selectable choices; a select without one never offers an empty choice
             // (Tom Select adds a blank <option> for its placeholder, which must not become selectable on a required field)
-            allowEmptyOption: hasBlank,
+            allowEmptyOption: hasBlank(select),
             plugins: select.multiple ? ['remove_button'] : [],
             maxOptions: null,
             create: false,
             copyClassesToDropdown: false,
             dropdownParent: inlineHost(select) ? null : 'body',
-            placeholder: select.getAttribute('data-placeholder') || text('placeholder'),
+            placeholder: select.getAttribute('data-placeholder') || selectText('placeholder'),
             searchField: ['text'],
             render: {
-                no_results: function () { return messageDiv('no-results', text('no-results')); },
-                loading: function () { return messageDiv('spinner-text', text('loading')); }
+                no_results: function () { return messageDiv('no-results', selectText('no-results')); },
+                loading: function () { return messageDiv('spinner-text', selectText('loading')); }
             },
             onInitialize: function () {
                 // keep the accessible name of the original control on the typing box
@@ -117,10 +115,14 @@
                 if (name && this.control_input) this.control_input.setAttribute('aria-label', name);
             }
         };
-        if (remote) {
-            var ro = remoteOptions(select);
-            if (select.multiple && Array.isArray(ro.plugins) && ro.plugins.indexOf('remove_button') < 0) ro.plugins = ro.plugins.concat(['remove_button']);
-            Object.assign(settings, ro);
+    }
+
+    function settingsOf(select) {
+        var settings = baseSettings(select);
+        if (isRemote(select)) {
+            var plugins = settings.plugins;
+            Object.assign(settings, remoteOptions(select));
+            settings.plugins = settings.plugins.concat(plugins);
             settings.render.option = function (item, escape) {
                 return '<div>' + escape(item.text) + (item.sub ? '<small class="d-block text-muted">' + escape(item.sub) + '</small>' : '') + '</div>';
             };
@@ -128,61 +130,50 @@
         // data-pems-select-create: a typed value is allowed (e.g. a part that is not catalogued yet); data-create-text is the
         // localised "use …" line with {0} for the typed text
         if (select.hasAttribute('data-pems-select-create')) {
-            settings.create = true;
-            settings.createOnBlur = true;
-            settings.persist = false;
             var createText = select.getAttribute('data-create-text') || '{0}';
+            Object.assign(settings, { create: true, createOnBlur: true, persist: false });
             settings.render.option_create = function (data, escape) {
                 return '<div class="create">' + escape(createText).replace('{0}', '<strong>' + escape(data.input) + '</strong>') + '</div>';
             };
         }
-        var ts = new window.TomSelect(select, settings);
+        return settings;
+    }
+
+    // the values and texts of the options, whatever their order: Tom Select moves the selected <option> when a value is chosen
+    function signature(select) {
+        return Array.prototype.map.call(select.options, function (o) { return o.value + '\u0001' + o.text; }).sort().join('\u0002');
+    }
+
+    /** Reads the options of the page's <select> again and keeps what the page selected. */
+    function reread(select) {
+        var ts = select.tomselect, pageHasBlank = hasBlank(select), pageValue = select.value;
+        ts.clear(true);        // clearOptions() keeps the selected item; drop it first (silently)
+        ts.clearOptions();
+        ts.sync();
+        if (!pageHasBlank) ts.removeOption('');
+        ts.setValue(pageValue, true);
+        // clearOptions() makes Tom Select put a blank <option> into the select; keep a blank choice only if the page had one
+        var blank = pageHasBlank ? null : select.querySelector('option[value=""]');
+        if (blank) blank.remove();
+    }
+
+    function initSelect(select) {
+        if (!wanted(select)) return;
+        select.tomselect = new window.TomSelect(select, settingsOf(select));
         select.setAttribute('data-pems-select-ready', '');
 
-        // a page that replaces the options (cascading dropdowns): re-read the <select>. Tom Select itself moves the selected <option>
-        // node when a value is chosen, so only a real change of the option set (values and texts) triggers a re-read.
-        function signature() {
-            return Array.prototype.map.call(select.options, function (o) { return o.value + '\u0001' + o.text; }).sort().join('\u0002');
+        // a page that replaces the options (cascading dropdowns): only a real change of the option set is read again
+        var known = signature(select);
+        function refreshSelect() { reread(select); known = signature(select); }
+        if (!isRemote(select)) {
+            var observer = new MutationObserver(function () { if (signature(select) !== known) refreshSelect(); });
+            observer.observe(select, { childList: true, subtree: true, characterData: true });
         }
-        function refresh() {
-            // clearOptions() makes Tom Select put a blank <option> into the select; keep a blank choice only if the page had one
-            var pageHasBlank = Array.prototype.some.call(select.options, function (o) { return o.value === ''; });
-            var pageValue = select.value;                 // what the page selected in its new options
-            ts.clear(true);                               // clearOptions() keeps the selected item; drop it first (silently)
-            ts.clearOptions();
-            ts.sync();
-            if (!pageHasBlank) ts.removeOption('');
-            ts.setValue(pageValue, true);
-            if (!pageHasBlank) {
-                var blank = select.querySelector('option[value=""]');
-                if (blank) blank.remove();
-            }
-            lastSignature = signature();
-        }
-        var lastSignature = signature();
-        if (!remote) {
-            new MutationObserver(function () { if (signature() !== lastSignature) refresh(); }).observe(select, { childList: true, subtree: true, characterData: true });
-        }
-        select.addEventListener('pems:select-refresh', refresh);
+        select.addEventListener('pems:select-refresh', refreshSelect);
     }
 
-    function scan(root) {
-        if (root.matches && root.matches('select')) init(root);
-        if (root.querySelectorAll) root.querySelectorAll('select').forEach(init);
-    }
+    // selects that arrive later too: a dialog, a part read again, rows added by a script; never the ones Tom Select makes itself
+    Dom.mount('select', initSelect, '.ts-wrapper, .ts-dropdown');
 
-    function boot() {
-        scan(document);
-        // selects that arrive later: modals filled by fetch, partial reloads, rows added by a page script
-        new MutationObserver(function (mutations) {
-            mutations.forEach(function (m) {
-                m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && !n.closest('.ts-wrapper, .ts-dropdown')) scan(n); });
-            });
-        }).observe(document.body, { childList: true, subtree: true });
-    }
-
-    window.PemsSelect = { init: init, refresh: function (select) { select.dispatchEvent(new Event('pems:select-refresh')); } };
-
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-    else boot();
+    window.PemsSelect = { init: initSelect, refresh: function (select) { select.dispatchEvent(new Event('pems:select-refresh')); } };
 })();

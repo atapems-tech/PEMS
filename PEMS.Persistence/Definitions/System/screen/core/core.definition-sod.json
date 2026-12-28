@@ -25,7 +25,6 @@
     },
     "sources": {
       "definition-sod-grid": {
-        "version": 1,
         "description": { "en": "Roles with their Definitions permissions", "fa": "نقش‌ها و مجوزهای تعریف‌ها" },
         "payload": { "kind": "grid", "provider": "definition-sod", "permission": "Definitions.View", "parameters": {} }
       }

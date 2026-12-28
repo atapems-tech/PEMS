@@ -14,16 +14,15 @@
       "adopt": {
         "entity": "InspectionRecord",
         "table": { "name": "InspectionRecords", "key": "InspectionRecordId" },
-        "same": ["equipment", "inspection-type", "inspection-date", "inspector", "result", "description"],
         "columns": { "itp-line": "ITPLineItemId", "discipline": "QCDisciplineId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "itp-line", "type": "lookup", "title": { "fa": "ردیف ITP", "en": "ITP line item" }, "target": "quality.itp-line" },
-      { "slug": "discipline", "type": "lookup", "target": "entity:QCDiscipline", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "discipline", "type": "lookup", "target": "quality.discipline", "targetLabel": "name", "labelWith": "model" },
       { "slug": "inspection-type", "title": { "fa": "نوع بازرسی", "en": "Inspection type" }, "maxLength": 500, "required": true },
       { "slug": "inspection-date", "type": "datetime", "title": { "fa": "تاریخ بازرسی", "en": "Inspection date" } },
       { "slug": "inspector", "title": { "fa": "بازرس", "en": "Inspector" }, "maxLength": 200 },
@@ -40,13 +39,12 @@
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Inspection.View" }] },
-      "grants": [{ "permission": "CMFinding.Create", "fields": ["equipment", "inspection-date", "result"] }]
+      "grants": [{ "permission": "CMFinding.Create", "fields": ["equipment", "inspection-date", "result"] }],
+      "derived": "read"
     },
     "form": {
       "qc-itp-perform-inspection": {
-        "columns": 1,
         "title": { "en": "Record an inspection", "fa": "ثبت بازرسی" },
         "openIn": "dialog",
         "submitLabel": { "en": "Record", "fa": "ثبت" },
@@ -66,34 +64,19 @@
             {
               "as": "inspection",
               "handler": "record.create",
-              "parameters": {
-                "defaults": { "inspection-date": "$now" },
-                "deny": [
-                  {
-                    "when": "isEmpty(values.equipment)",
-                    "message": {
-                      "fa": "این ITP به هیچ تجهیزی وصل نیست - ثبت بازرسی روی ردیف بدون تجهیز ممکن نیست.",
-                      "en": "This ITP is linked to no equipment; an inspection cannot be recorded on a line item without equipment."
-                    }
+              "id": "literal:",
+              "defaults": { "inspection-date": "$now" },
+              "deny": [
+                {
+                  "when": "isEmpty(values.equipment)",
+                  "message": {
+                    "fa": "این ITP به هیچ تجهیزی وصل نیست - ثبت بازرسی روی ردیف بدون تجهیز ممکن نیست.",
+                    "en": "This ITP is linked to no equipment; an inspection cannot be recorded on a line item without equipment."
                   }
-                ],
-                "map": {
-                  "equipmentId": "equipment",
-                  "lineId": "itp-line",
-                  "disciplineId": "discipline",
-                  "inspectionType": "inspection-type",
-                  "inspector": "inspector",
-                  "result": "result",
-                  "description": "description"
                 }
-              },
-              "values": {
-                "id": "literal:",
-                "equipmentId": "step:plan.equipment",
-                "lineId": "field:lineItemId",
-                "disciplineId": "step:line.discipline",
-                "inspectionType": "step:line.activity"
-              }
+              ],
+              "map": ["*", "equipmentId", "disciplineId", "inspectionType", { "lineId": "itp-line" }],
+              "values": { "equipmentId": "step:plan.equipment", "lineId": "field:lineItemId", "disciplineId": "step:line.discipline", "inspectionType": "step:line.activity" }
             },
             {
               "as": "passed",
@@ -105,12 +88,7 @@
             }
           ]
         },
-        "fields": [
-          { "name": "lineItemId", "kind": "number", "label": { "en": "Line item id", "fa": "شناسه ردیف" }, "required": true },
-          { "field": "result", "required": true },
-          "inspector",
-          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "span": null }
-        ]
+        "fields": [{ "field": "result", "required": true }, "inspector", { "field": "description", "kind": "textArea", "span": null }]
       }
     }
   }

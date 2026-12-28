@@ -2,9 +2,153 @@
 @attribute [PEMS.UI.Rendering.PemsComponent("data-grid", Category = "data", Icon = "bi-grid-3x3-gap")]
 @using System.Text.Json
 @inject IPemsLocale Locale
-<div @attributes="Options.Attributes" class="@Join("pems-grid", Options.Css)" id="@Options.Id" data-pems-grid="" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" data-pems-size="@Options.Size" data-pems-toolbar="@(Options.ShowToolbar ? null : "false")" data-config="@Config()"></div>
+@* The frame of a list; pems-grid.js fills its rows. What a page gives it from outside (Options.Places) is written where it belongs. *@
+@{
+    var t = Options.Texts ?? GridTexts.Default;
+    var own = Options.OneRow ? null : Options.Settings;
+    var places = Options.Places;
+}
+<div @attributes="Options.Attributes"
+    class="@Join("pems-grid", Options.OneRow ? "pems-grid--single-row" : null, Options.IsActionBar ? "pems-grid--action-bar" : null, Options.Css)"
+    id="@Options.Id" data-pems-grid="" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" data-pems-size="@Options.Size"
+    data-pems-toolbar="@(Options.ShowToolbar ? null : "false")" data-config="@Config()">
+    <div class="pems-grid__shell">
+        <div class="pems-grid__toolbar">
+            @Markup(places?.Strip)
+            @if (!Options.IconTools)
+            {
+                @SearchBox(t)
+            }
+            else
+            {
+                <div class="@Join("pems-grid__search-wrap", Options.OneRow ? null : "pems-grid__search-pop")" data-slot="searchWrap"
+                    hidden="@(!Options.OneRow)"><i class="bi bi-search pems-grid__search-icon" aria-hidden="true"></i>@SearchBox(t)</div>
+            }
+            @Markup(places?.Switch)
+            <div class="pems-grid__tools">
+                @if (Options.IconTools && !Options.OneRow) { @Icon("searchToggle", "searchBtn", "bi-search", t.Search) }
+                @if (places?.Filters is not null) { @Icon("pageFilters", "pageFiltersBtn", "bi-sliders", t.Filter, places.UsedFilters) }
+                @if (places?.CountsFolded == true) { @Icon("summary", "summaryBtn", "bi-bar-chart", t.Summary) }
+                @if (Options.IconTools) { @Icon("filters", "filtersBtn", "bi-funnel", t.Filter) }
+                @Tool("columns", "bi-layout-three-columns", t.Columns)
+                @Tool("density", "bi-arrows-collapse", t.Density)
+                @if (!string.IsNullOrEmpty(Options.ViewsKey)) { @Tool("views", "bi-bookmark", t.Views) }
+                @if (!string.IsNullOrEmpty(Options.ExportUrl)) { @Tool("export", "bi-file-earmark-spreadsheet", t.Export) }
+                @Markup(places?.Create)
+                @if (LocalPath(own?.PreviewUrl)) { @Tool("pane", "bi-layout-split", PaneTexts(own!).ReadingPane) }
+                @if (own is not null) { @Tool("settings", "bi-gear", PaneTexts(own).Settings) }
+                @foreach (var link in places?.Links ?? []) { @DockedLink(link) }
+                @Markup(places?.Buttons)
+            </div>
+        </div>
+        @Markup(places?.Filters)
+        <div class="pems-grid__chips" hidden data-slot="chips"></div>
+        @if (!BulkBelow) { @BulkBar(t) }
+        <div class="pems-grid__panel" hidden data-slot="panel"></div>
+        @if (own is null)
+        {
+            @Rows
+        }
+        else
+        {
+            <div class="pems-grid__body">
+                <div class="pems-grid__main">@Rows</div>
+                @Pane(PaneTexts(own))
+            </div>
+        }
+        <div class="pems-grid__footer">
+            <div class="pems-grid__status small text-muted" role="status" aria-live="polite" data-slot="status"></div>
+            <div class="pems-grid__facets" hidden data-slot="facets"></div>
+            <div class="pems-grid__pager" hidden data-slot="pager">
+                @PageButton("first", "bi-chevron-double-left", t.First)
+                @PageButton("prev", "bi-chevron-left", t.Previous)
+                <span class="pems-grid__pg-info small text-muted" data-slot="pgInfo"></span>
+                @PageButton("next", "bi-chevron-right", t.Next)
+                @PageButton("last", "bi-chevron-double-right", t.Last)
+                <span class="pems-grid__pg-label small text-muted" aria-hidden="true">@Locale.Text(t.PageSize)</span>
+                <select class="form-select form-select-sm pems-grid__pg-size" data-slot="pgSize" aria-label="@Locale.Text(t.PageSize)">
+                    @foreach (var size in PageSizes) { <option value="@size">@size</option> }
+                </select>
+            </div>
+        </div>
+        @Markup(places?.Counts)
+        @if (BulkBelow) { @BulkBar(t) }
+    </div>
+</div>
 @code {
     [Parameter, EditorRequired] public DataGridOptions Options { get; set; } = default!;
+
+    private bool BulkBelow => Options.BulkPosition == "bottom";
+
+    /// <summary>The choices of the pager: those of the personal settings, else 20, 50 and 100, and always the one in use.</summary>
+    private IEnumerable<int> PageSizes => (Options.OneRow || Options.Settings is not { } own ? [20, 50, 100] : Offered(own))
+        .Append(Options.PageSize).Distinct();
+
+    private static IEnumerable<int> Offered(GridSettings own) => own.PageSizes.Where(n => n > 0).Distinct().Order();
+    private static GridSettingsTexts PaneTexts(GridSettings own) => own.Texts ?? new GridSettingsTexts();
+    private static MarkupString Markup(string? html) => new(html ?? "");
+
+    private RenderFragment SearchBox(GridTexts t) => @<input type="search" class="form-control form-control-sm pems-grid__search" autocomplete="off"
+        data-slot="search" placeholder="@Locale.Text(t.Search)" aria-label="@Locale.Text(t.Search)" />;
+
+    /// <summary>A button that is only an icon, its text the label; with <paramref name="count"/> it shows how many are in use.</summary>
+    private RenderFragment Icon(string act, string slot, string icon, TranslatableText text, int count = 0) => @<button type="button"
+        class="btn btn-sm btn-outline-secondary pems-grid__tool-icon" data-act="@act" data-slot="@slot" aria-pressed="false" title="@Locale.Text(text)"
+        aria-label="@Locale.Text(text)" data-count="@(count > 0 ? count.ToString() : null)"><i class="@("bi " + icon)" aria-hidden="true"></i></button>;
+
+    /// <summary>A button every list has: an icon in the looks with icon tools, else its text.</summary>
+    private RenderFragment Tool(string act, string icon, TranslatableText text) => b =>
+    {
+        var link = act == "export";
+        b.OpenElement(0, link ? "a" : "button");
+        if (link) b.AddAttribute(1, "href", "#"); else b.AddAttribute(2, "type", "button");
+        b.AddAttribute(3, "class", Join("btn btn-sm btn-outline-secondary", Options.IconTools ? "pems-grid__tool-icon" : null));
+        b.AddAttribute(4, "data-act", act);
+        b.AddAttribute(5, "data-slot", act + "Btn");
+        if (act == "pane") b.AddAttribute(6, "aria-pressed", "false");
+        if (Options.IconTools) b.AddAttribute(7, "title", Locale.Text(text));
+        b.AddAttribute(8, "aria-label", Locale.Text(text));
+        if (Options.IconTools) b.AddMarkupContent(9, $"<i class=\"bi {icon}\" aria-hidden=\"true\"></i>");
+        else b.AddContent(10, Locale.Text(text));
+        b.CloseElement();
+    };
+
+    private RenderFragment DockedLink(GridLink link) => @<text>
+        @if (link.Icon is { } icon)
+        {
+            <a class="@Join(link.Css, "btn btn-sm btn-outline-secondary pems-grid__tool-icon")" href="@link.Href" title="@Locale.Text(link.Text)"
+                aria-label="@Locale.Text(link.Text)"><i class="@("bi " + icon)" aria-hidden="true"></i></a>
+        }
+        else
+        {
+            <a class="@Join(link.Css, "btn btn-sm btn-outline-secondary")" href="@link.Href">@Locale.Text(link.Text)</a>
+        }
+    </text>;
+
+    private RenderFragment PageButton(string which, string icon, TranslatableText text) => @<button type="button"
+        class="btn btn-sm btn-outline-secondary pems-grid__pg-btn" data-act="@(which + "Page")" data-slot="@(which + "Btn")" title="@Locale.Text(text)"
+        aria-label="@Locale.Text(text)"><i class="@("bi " + icon)" aria-hidden="true"></i></button>;
+
+    /// <summary>The bar of the chosen rows: over the list with texts, or under it, always there, with icons.</summary>
+    private RenderFragment BulkBar(GridTexts t) => @<div class="@Join("pems-grid__bulk", BulkBelow ? "pems-grid__bulk--bottom" : null)" hidden data-slot="bulk">
+        <span class="pems-grid__bulk-text" data-slot="bulkText"></span><span class="pems-grid__bulk-actions" data-slot="bulkActions"></span>
+        <button type="button" class="btn btn-sm btn-link" data-act="clearSel" data-slot="clearBtn" title="@(BulkBelow ? Locale.Text(t.ClearSelection) : null)"
+            aria-label="@(BulkBelow ? Locale.Text(t.ClearSelection) : null)">@(BulkBelow ? "×" : Locale.Text(t.ClearSelection))</button>
+    </div>;
+
+    private RenderFragment Rows => @<div class="pems-grid__scroller" role="grid" tabindex="0" data-slot="scroller">
+        <div class="pems-grid__head" role="row" data-slot="head"></div>
+        <div class="pems-grid__filters" role="row" hidden="@Options.IconTools" data-slot="filters"></div>
+        <div class="pems-grid__spacer" role="none" data-slot="spacer"><div class="pems-grid__rows" role="rowgroup" data-slot="rows"></div></div>
+    </div>;
+
+    private RenderFragment Pane(GridSettingsTexts x) => @<aside class="pems-grid__pane" hidden aria-label="@Locale.Text(x.ReadingPane)" data-slot="pane">
+        <div class="pems-grid__pane-head"><span class="pems-grid__pane-title" data-slot="title"></span>
+            <span class="pems-grid__pane-actions" data-slot="actions"></span>
+            <a class="btn btn-sm btn-link pems-grid__pane-open" data-slot="open">@Locale.Text(x.OpenPage)</a>
+            <button type="button" class="btn-close" data-slot="close" title="@Locale.Text(x.Close)" aria-label="@Locale.Text(x.Close)"></button></div>
+        <iframe class="pems-grid__pane-frame" data-slot="frame" title="@Locale.Text(x.ReadingPane)"></iframe>
+    </aside>;
 
     private static readonly JsonSerializerOptions ConfigJsonOptions = new()
     {
@@ -14,21 +158,23 @@
 
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 
-    private static bool LocalPath(string? href) => href is { Length: > 0 } && href[0] == '/' && !href.StartsWith("//", StringComparison.Ordinal) && !href.StartsWith("/\\", StringComparison.Ordinal);
+    private static bool LocalPath(string? href) =>
+        href is { Length: > 0 } && href[0] == '/' && !href.StartsWith("//", StringComparison.Ordinal) && !href.StartsWith("/\\", StringComparison.Ordinal);
 
-    /// <summary>SCRUM-845: the personal settings of the list; the preview address only as a path of this site, the pane only off or side, page sizes only positive.</summary>
+    /// <summary>The personal settings of the list; the preview address only as a path of this site, the pane only off or side.</summary>
     private object Settings(GridSettings s)
     {
-        var x = s.Texts ?? new GridSettingsTexts();
-        string T(PEMS.UI.Abstractions.TranslatableText t) => Locale.Text(t);
+        var x = PaneTexts(s);
+        string T(TranslatableText t) => Locale.Text(t);
         return new
         {
-            previewUrl = LocalPath(s.PreviewUrl) ? s.PreviewUrl : null, titleField = s.TitleField, paneActions = s.PaneActions, pane = s.Pane == "side" ? "side" : "off", markReadAction = s.MarkReadAction, markRead = s.MarkRead,
-            confirmAction = s.ConfirmAction, confirm = s.Confirm, pageSizes = s.PageSizes.Where(n => n > 0).Distinct().Order().ToList(),
+            previewUrl = LocalPath(s.PreviewUrl) ? s.PreviewUrl : null, titleField = s.TitleField, paneActions = s.PaneActions,
+            pane = s.Pane == "side" ? "side" : "off", markReadAction = s.MarkReadAction, markRead = s.MarkRead, confirmAction = s.ConfirmAction,
+            confirm = s.Confirm, pageSizes = Offered(s).ToList(),
             texts = new
             {
-                settings = T(x.Settings), readingPane = T(x.ReadingPane), paneOff = T(x.PaneOff), paneSide = T(x.PaneSide), markRead = T(x.MarkRead), confirm = T(x.Confirm),
-                shortcuts = T(x.Shortcuts), openPage = T(x.OpenPage), close = T(x.Close)
+                readingPane = T(x.ReadingPane), paneOff = T(x.PaneOff), paneSide = T(x.PaneSide), markRead = T(x.MarkRead), confirm = T(x.Confirm),
+                shortcuts = T(x.Shortcuts)
             }
         };
     }
@@ -37,29 +183,44 @@
     private string Config()
     {
         var t = Options.Texts ?? GridTexts.Default;
-        string T(PEMS.UI.Abstractions.TranslatableText x) => Locale.Text(x);
+        string T(TranslatableText x) => Locale.Text(x);
         var config = new
         {
-            url = Options.Url, idField = Options.IdField, pageSize = Options.PageSize, rowHeight = Options.RowHeight, height = Options.Height, density = Options.Density, variant = PEMS.UI.Rendering.ComponentLook.Named(Options.Variant),
-            selectable = Options.Selectable, exportUrl = Options.ExportUrl, viewsKey = Options.ViewsKey, emphasisField = Options.EmphasisField, rowToneField = Options.RowToneField, bulkPosition = Options.BulkPosition,
-            columns = Options.Columns.Select(c => new { key = c.Key, header = T(c.Header), type = c.Type, width = c.Width, sortable = c.Sortable, filterable = c.Filterable, hidden = c.Hidden, pinned = c.Pinned, align = c.Align, href = c.Href, icon = c.Icon, iconOff = c.IconOff, subtitleKey = c.SubtitleKey, tones = c.Tones is { Count: > 0 } ? c.Tones : null, toneField = c.ToneField, icons = c.Icons is { Count: > 0 } ? c.Icons : null, labels = c.Labels is { Count: > 0 } ? c.Labels.ToDictionary(kv => kv.Key, kv => T(kv.Value)) : null, showAvatar = c.ShowAvatar ? true : (bool?)null, action = c.Action, hideZero = c.HideZero ? true : (bool?)null, inlineActions = c.InlineActions > 1 ? c.InlineActions : (int?)null, revealOnHover = c.RevealOnHover ? true : (bool?)null, overdueField = c.OverdueField, formerKey = c.FormerKey, actions = c.Actions.Select(a => new { key = a.Key, label = T(a.Label), url = a.Url, method = a.Method, confirm = a.Confirm is null ? null : T(a.Confirm), tone = a.Tone, showWhen = a.ShowWhen, icon = a.Icon, values = a.Values.Count == 0 ? null : a.Values }) }),
-            bulkActions = Options.BulkActions.Select(a => new { key = a.Key, label = T(a.Label), url = a.Url, formUrl = a.FormUrl, confirm = a.Confirm is null ? null : T(a.Confirm), tone = a.Tone, icon = a.Icon, overflow = a.Overflow ? true : (bool?)null, whenParam = a.WhenParam }),
-            keys = Options.Keys.Select(k => new { key = k.Key, label = T(k.Label), command = k.Command, action = k.Action, href = k.Href is { } h && h.StartsWith('/') && !h.StartsWith("//", StringComparison.Ordinal) ? h : null }),
+            url = Options.Url, idField = Options.IdField, pageSize = Options.PageSize, rowHeight = Options.RowHeight, height = Options.Height,
+                density = Options.Density, variant = PEMS.UI.Rendering.ComponentLook.Named(Options.Variant),
+            selectable = Options.Selectable, exportUrl = Options.ExportUrl, viewsKey = Options.ViewsKey, emphasisField = Options.EmphasisField,
+                rowToneField = Options.RowToneField, bulkPosition = Options.BulkPosition,
+            columns = Options.Columns.Select(c => new { key = c.Key, header = T(c.Header), type = c.Type, width = c.Width, sortable = c.Sortable,
+                filterable = c.Filterable, hidden = c.Hidden, pinned = c.Pinned, align = c.Align, href = c.Href, icon = c.Icon, iconOff = c.IconOff,
+                subtitleKey = c.SubtitleKey, tones = c.Tones is { Count: > 0 } ? c.Tones : null, toneField = c.ToneField,
+                icons = c.Icons is { Count: > 0 } ? c.Icons : null,
+                labels = c.Labels is { Count: > 0 } ? c.Labels.ToDictionary(kv => kv.Key, kv => T(kv.Value)) : null,
+                showAvatar = c.ShowAvatar ? true : (bool?)null, action = c.Action,
+                hideZero = c.HideZero ? true : (bool?)null, inlineActions = c.InlineActions > 1 ? c.InlineActions : (int?)null,
+                revealOnHover = c.RevealOnHover ? true : (bool?)null, overdueField = c.OverdueField, formerKey = c.FormerKey,
+                actions = c.Actions.Select(a => new { key = a.Key, label = T(a.Label), url = a.Url, method = a.Method,
+                confirm = a.Confirm is null ? null : T(a.Confirm), tone = a.Tone, showWhen = a.ShowWhen,
+                icon = a.Icon ?? PEMS.UI.Abstractions.DefaultTexts.RowActionIcon(a.Key),
+                group = a.Group is null ? null : T(a.Group),
+                    opensRow = a.OpensRow ?? a.Key is "view" or "details" or "open" or "show" ? true : (bool?)null, inDialog = a.InDialog ? true : (bool?)null,
+                values = a.Values.Count == 0 ? null : a.Values }) }),
+            bulkActions = Options.BulkActions.Select(a => new { key = a.Key, label = T(a.Label), url = a.Url, formUrl = a.FormUrl,
+                confirm = a.Confirm is null ? null : T(a.Confirm), tone = a.Tone, icon = a.Icon, overflow = a.Overflow ? true : (bool?)null,
+                whenParam = a.WhenParam }),
+            keys = Options.Keys.Select(k => new { key = k.Key, label = T(k.Label), command = k.Command, action = k.Action,
+                href = k.Href is { } h && h.StartsWith('/') && !h.StartsWith("//", StringComparison.Ordinal) ? h : null }),
             fit = Options.Fit,
             facets = Options.Facets is { } fc ? new { field = fc.Field, source = fc.Source } : null,
-            dockLinks = Options.DockLinks is { } dl ? new { from = dl.From, to = dl.To, nav = dl.Nav, icons = dl.Icons } : null,
             // SCRUM-845 (R2 F-e): written only when the list has personal settings, so a grid without them keeps its configuration byte for byte
             settings = Options.Settings is { } st ? Settings(st) : null,
-            // SCRUM-947 (R4): written only when the list has row details, so a grid without them keeps its configuration byte for byte
-            rowDetail = Options.RowDetail is { Columns.Count: > 0 } rd && !string.IsNullOrWhiteSpace(rd.Key)
-                ? new { key = rd.Key, column = string.IsNullOrWhiteSpace(rd.Column) ? rd.Key : rd.Column, columns = rd.Columns.Select(c => new { key = c.Key, header = T(c.Header) }), toggle = T(rd.ToggleLabel) }
-                : null,
             texts = new
             {
-                search = T(t.Search), columns = T(t.Columns), density = T(t.Density), compact = T(t.Compact), comfortable = T(t.Comfortable), export = T(t.Export), views = T(t.Views),
-                saveView = T(t.SaveView), viewName = T(t.ViewName), loading = T(t.Loading), empty = T(t.Empty), error = T(t.Error), rows = T(t.Rows), selected = T(t.Selected), selectRows = T(t.SelectRows),
-                selectAllMatching = T(t.SelectAllMatching), clearSelection = T(t.ClearSelection), filter = T(t.Filter), delete = T(t.Delete), more = T(t.More), viewScopeMe = T(t.ViewScopeMe),
-                summary = T(t.Summary), previous = T(t.Previous), next = T(t.Next), page = T(t.Page), pageSize = T(t.PageSize), all = T(t.All), resetColumns = T(t.ResetColumns), first = T(t.First), last = T(t.Last), showing = T(t.Showing)
+                columns = T(t.Columns), density = T(t.Density), compact = T(t.Compact), comfortable = T(t.Comfortable), saveView = T(t.SaveView),
+                viewName = T(t.ViewName), loading = T(t.Loading), empty = T(t.Empty), error = T(t.Error), rows = T(t.Rows), selected = T(t.Selected),
+                selectRows = T(t.SelectRows), selectAllMatching = T(t.SelectAllMatching), filter = T(t.Filter), delete = T(t.Delete), more = T(t.More),
+                viewScopeMe = T(t.ViewScopeMe), page = T(t.Page), pageSize = T(t.PageSize), all = T(t.All), resetColumns = T(t.ResetColumns),
+                showing = T(t.Showing), dayOverdue = T(t.DayOverdue), daysOverdue = T(t.DaysOverdue), dueToday = T(t.DueToday), dayLeft = T(t.DayLeft),
+                daysLeft = T(t.DaysLeft)
             }
         };
         return JsonSerializer.Serialize(config, ConfigJsonOptions);

@@ -1,16 +1,12 @@
-﻿using System.Text.Json;
-using System.Text.Json.Nodes;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>What the start does with the definitions of the package (SCRUM-579): ships them, and takes out of publication what the package no longer
-/// needs.</summary>
+/// <summary>What the start does with the definitions of the package: ships them, and takes out of publication what the package no longer needs.</summary>
 public sealed partial class DefinitionService
 {
-    /// <summary>What <see cref="ShipAsync"/> did so far.</summary>
     private sealed class Shipment
     {
         public int Created, Upgraded, Unchanged, Kept, CustomerOwned;
@@ -18,12 +14,10 @@ public sealed partial class DefinitionService
         public readonly HashSet<string> Kinds = new(StringComparer.Ordinal);
     }
 
-    /// <summary>
-    /// Writes the definitions that ship with the product as System definitions. A new key is created and published (version 1, also the shipped version); a
-    /// key whose shipped content changed is upgraded to a new published version unless a customer changed it (then the customer's version stays published
-    /// and the new shipped version is kept as a retired version they can compare with or roll back to); a key a customer created themselves is never
-    /// touched. Running it twice changes nothing.
-    /// </summary>
+    /// <summary>Writes the definitions that ship with the product as System definitions. A new key is created and published (version 1, also the shipped
+    /// version); a key whose shipped content changed is upgraded to a new published version unless a customer changed it (then the customer's version stays
+    /// published and the new shipped version is kept as a retired version they can compare with or roll back to); a key a customer created themselves is
+    /// never touched. Running it twice changes nothing.</summary>
     public async Task<DefinitionShipResult> ShipAsync(IReadOnlyList<ShippedDefinition> items, string actor, CancellationToken ct = default)
     {
         // one query says which rows have nothing to do (most of them at every start): a customer's own, and those shipped as they are and changed by nobody
@@ -55,7 +49,7 @@ public sealed partial class DefinitionService
     private string? ShipProblem(ShippedDefinition item, out string canonical)
     {
         canonical = "";
-        if (!Known(item.Kind)) return $"'{item.Kind}' is not a registered definition kind.";
+        if (!DefinitionSections.IsContainerKind(item.Kind)) return UnknownKind("", item.Kind).Message;
         if (!KeyPattern.IsMatch(item.Key) || !AppKeyPattern.IsMatch(item.AppKey)) return "the key is not valid.";
         if (!IsJsonValue(item.TitleJson)) return "the title must be a string or a language map.";
         canonical = Canonicalize(item.PayloadJson, out var error) ?? "";
@@ -80,28 +74,22 @@ public sealed partial class DefinitionService
         if (def.Origin != DefinitionOrigin.System) { done.CustomerOwned++; return; }
 
         var shipped = ShippedOf(def);
-        // SCRUM-1223: a changed title is a change too; a shipped version of before did not keep its title, so it gets the one shipped now
+        // A changed title is a change too; a shipped version of before did not keep its title, so it gets the one shipped now
         if (shipped?.ContentHash == Hash(canonical) && (def.IsCustomized || shipped.TitleJson is null
             || SameTexts(shipped.TitleJson, shipped.DescriptionJson, item.TitleJson, item.DescriptionJson)))
         {
             if (HasProductTitle(def)) (def.TitleJson, def.DescriptionJson) = (item.TitleJson, item.DescriptionJson);
             (shipped.TitleJson, shipped.DescriptionJson) = (item.TitleJson, item.DescriptionJson);
-            // SCRUM-1316: a same-key row customized before the move still publishes its flat version beside the shipped container: its flat document goes
-            // into the container's head, so the container's members are served from it (and not from their archived old rows)
-            if (def.IsCustomized && def.PublishedVersion is { } flat && !DefinitionSections.IsStoredContainer(def.Kind, flat.PayloadJson)
-                && MembersOf(def, null, canonical) is { Kept.Count: > 0 } repair)
-                await KeepMembersAsync(def, repair, actor, now, done, ct);
             await _db.SaveChangesAsync(ct);
             done.Unchanged++;
             return;
         }
 
-        // SCRUM-1316: a container is customized per member: the product upgrades every member the customer did not change and keeps the ones they did
-        var keep = def.IsCustomized && (def.PublishedVersion is not { } served || Runs(def, served.PayloadJson));
-        var members = keep ? MembersOf(def, shipped, canonical) : null;
+        // A container is customized per member: the product upgrades every member the customer did not change and keeps the ones they did
+        var members = def.IsCustomized ? MembersOf(def, shipped, canonical) : null;
         var next = AddVersion(def, canonical, ShippedSummary + " (upgrade)", now, actor, shipped?.DefinitionVersionId);
         (next.TitleJson, next.DescriptionJson) = (item.TitleJson, item.DescriptionJson);
-        if (keep && members is not { Kept.Count: 0 })
+        if (def.IsCustomized && members is not { Kept.Count: 0 })
         {
             await KeepCustomizedAsync(def, next, members, actor, now, done, ct);
             return;
@@ -111,11 +99,6 @@ public sealed partial class DefinitionService
         done.Upgraded++;
     }
 
-    /// <summary>SCRUM-1399: false for a stored document of a shape no engine runs any more. A container without a kind of its own (a flow) always runs: an
-    /// update merges it part by part.</summary>
-    private bool Runs(Definition def, string payloadJson) => !_kinds.TryGetValue(def.Kind, out var kind) || kind.Runs(def.Key, payloadJson);
-
-    /// <summary>The new version is what the product ships and what is served.</summary>
     private async Task PublishShippedAsync(Definition def, DefinitionVersion version, string actor, CancellationToken ct, bool envelopeAlreadyTouched = false)
     {
         version.IsShipped = true;
@@ -140,7 +123,6 @@ public sealed partial class DefinitionService
         done.Kept++;
     }
 
-    /// <summary>SCRUM-1316: publishes the upgraded container with the customer's members kept.</summary>
     private async Task KeepMembersAsync(Definition def, MemberUpgrade members, string actor, DateTime now, Shipment done, CancellationToken ct)
     {
         if (def.PublishedVersion is not { } current
@@ -150,7 +132,7 @@ public sealed partial class DefinitionService
         done.Kinds.Add(def.Kind);
     }
 
-    /// <summary>SCRUM-1223: true when the title and description are still those the product shipped, so its new ones follow; a customer's own stay.</summary>
+    /// <summary>True when the title and description are still those the product shipped, so its new ones follow; a customer's own stay.</summary>
     private static bool HasProductTitle(Definition def)
         => ShippedOf(def) is { TitleJson: { } title } shipped && SameTexts(title, shipped.DescriptionJson, def.TitleJson, def.DescriptionJson);
 
@@ -169,14 +151,14 @@ public sealed partial class DefinitionService
     }
 
     /// <summary>
-    /// SCRUM-1273: the customer's published version with what the product changed in <paramref name="shippedNow"/>: a container with every member the
-    /// customer left alone. Null when nothing of the customer's is kept in it, or the kind has no merge.
+    /// The customer's published version with what the product changed in <paramref name="shippedNow"/>: a container with every member the
+    /// customer left alone. Null when nothing of the customer's is kept in it.
     /// </summary>
     private string? MergedWithCustomer(Definition def, string shippedNow)
-        => ContainerOf(def.Kind, shippedNow) is not null && MembersOf(def, ShippedOf(def), shippedNow) is { Kept.Count: > 0 } members
+        => MembersOf(def, ShippedOf(def), shippedNow) is { Kept.Count: > 0 } members
             ? members.PayloadJson : null;
 
-    /// <summary>Saves a new version first (<see cref="SaveApartAsync"/> without its answer: the start reports what went wrong), then gives it its
+    /// <summary>Saves a new version first (the start reports what went wrong), then gives it its
     /// references.</summary>
     private async Task SaveValidatedAsync(Definition def, DefinitionVersion version, string actor, CancellationToken ct)
     {
@@ -187,22 +169,18 @@ public sealed partial class DefinitionService
     }
 
     /// <summary>
-    /// SCRUM-1316: the product upgrade of a customized container row, member by member (<see cref="DefinitionMembers.Upgrade"/>):
-    /// <paramref name="shippedBefore"/> is the version shipped before (null: none of the container's shape), <paramref name="shippedNow"/> the new one.
-    /// Null for a row that is not a container kind or whose versions are not JSON objects.
-    /// SCRUM-1415: what the product adds to a customized head comes along when the result is valid.
+    /// The product upgrade of a customized container row, member by member (<see cref="DefinitionMembers.Upgrade"/>):
+    /// <paramref name="shippedBefore"/> is the version shipped before (null: none), <paramref name="shippedNow"/> the new one. Null for a row nothing is
+    /// published of.
+    /// What the product adds to a customized head comes along when the result is valid.
     /// </summary>
     private MemberUpgrade? MembersOf(Definition def, DefinitionVersion? shippedBefore, string shippedNow)
     {
-        if (!DefinitionSections.IsContainerKind(def.Kind) || def.PublishedVersion is not { } current) return null;
-        try
-        {
-            if (JsonNode.Parse(current.PayloadJson) is not JsonObject published || JsonNode.Parse(shippedNow) is not JsonObject now) return null;
-            var before = shippedBefore is null ? null : JsonNode.Parse(shippedBefore.PayloadJson) as JsonObject;
-            var upgrade = DefinitionMembers.Upgrade(def.Kind, def.Key, before, published, now);
-            return upgrade is { Kept.Count: > 0 } && ProblemOf(def.Kind, upgrade.PayloadJson) is not null
-                ? DefinitionMembers.Upgrade(def.Kind, def.Key, before, published, now, additions: false) : upgrade;
-        }
-        catch (JsonException) { return null; }
+        if (def.PublishedVersion is not { } current || ServedDefinitions.Parse(current.PayloadJson) is not { } published
+            || ServedDefinitions.Parse(shippedNow) is not { } now) return null;
+        var before = shippedBefore is null ? null : ServedDefinitions.Parse(shippedBefore.PayloadJson);
+        var upgrade = DefinitionMembers.Upgrade(def.Kind, def.Key, before, published, now);
+        return upgrade.Kept.Count > 0 && ProblemOf(def.Kind, upgrade.PayloadJson) is not null
+            ? DefinitionMembers.Upgrade(def.Kind, def.Key, before, published, now, additions: false) : upgrade;
     }
 }

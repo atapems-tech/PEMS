@@ -5,7 +5,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1302 (A13 of SCRUM-1250, the stream A hooks of E2 §2): the field formats of stream E's components on a model. Rich text (<c>format: html</c>, <c>images</c>) is offered in the editor
+/// SCRUM-1302 (A13 of SCRUM-1250, the stream A hooks of E2 §2): the field formats of stream E's components on a model. Rich text (<c>format: html</c>) is offered in the editor
 /// and cleaned on write, a file field carries its profile and limit, a decimal may be a rank (placed last in its scope on write), a screen's <c>view</c> derives a custom page and expands a
 /// list or detail, and an update may carry the row version it read. Synthetic data only.
 /// </summary>
@@ -15,7 +15,7 @@ public sealed class ModelFieldFormatsTests
         { "titleField": "subject",
           "fields": [
             { "slug": "subject", "type": "text", "maxLength": 200, "title": { "fa": "موضوع", "en": "Subject" } },
-            { "slug": "body", "type": "text", "multiline": true, "format": "html", "images": true, "title": { "fa": "متن", "en": "Body" } },
+            { "slug": "body", "type": "text", "multiline": true, "format": "html", "title": { "fa": "متن", "en": "Body" } },
             { "slug": "note", "type": "text", "multiline": true, "format": "html", "title": { "fa": "یادداشت", "en": "Note" } },
             { "slug": "evidence", "type": "file", "profile": "pdf", "maxFileMb": 20, "title": { "fa": "مستند", "en": "Evidence" } },
             { "slug": "space", "type": "number", "title": { "fa": "فضا", "en": "Space" } },
@@ -41,8 +41,8 @@ public sealed class ModelFieldFormatsTests
     {
         Assert.Empty(Check(Ticket));
         var type = ModelRecords.Parse("desk", "ticket", Ticket);
-        Assert.Equal(("html", true), (type.Field("body")!.Format, type.Field("body")!.Images));
-        Assert.Equal(("html", false), (type.Field("note")!.Format, type.Field("note")!.Images));
+        Assert.Equal("html", type.Field("body")!.Format);
+        Assert.Equal("html", type.Field("note")!.Format);
         Assert.Equal(("pdf", 20), (type.Field("evidence")!.Profile, type.Field("evidence")!.MaxFileMb));
         Assert.Equal(["space"], type.Field("rank")!.Rank!.Scope);
         Assert.Null(type.Field("subject")!.Format);
@@ -52,7 +52,6 @@ public sealed class ModelFieldFormatsTests
     {
         { Ticket.Replace("\"maxLength\": 200,", "\"maxLength\": 200, \"format\": \"markdown\",", StringComparison.Ordinal), "/fields/0/format", "wrong-type" },
         { Ticket.Replace("\"type\": \"number\",", "\"type\": \"number\", \"format\": \"html\",", StringComparison.Ordinal), "/fields/4/format", "wrong-type" },
-        { Ticket.Replace("\"maxLength\": 200,", "\"maxLength\": 200, \"images\": true,", StringComparison.Ordinal), "/fields/0/images", "wrong-type" },
         { Ticket.Replace("\"maxLength\": 200,", "\"maxLength\": 200, \"profile\": \"pdf\",", StringComparison.Ordinal), "/fields/0/profile", "not-applicable" },
         { Ticket.Replace("\"maxFileMb\": 20", "\"maxFileMb\": 900", StringComparison.Ordinal), "/fields/3/maxFileMb", "range" },
         { Ticket.Replace("\"type\": \"number\",", "\"type\": \"number\", \"rank\": { \"scope\": [] },", StringComparison.Ordinal), "/fields/4/rank", "wrong-type" },
@@ -65,21 +64,11 @@ public sealed class ModelFieldFormatsTests
         => Assert.Contains(Check(payload), e => e.Pointer == pointer && e.Code == code);
 
     [Fact]
-    public void The_derived_form_offers_the_editor_with_an_upload_url_only_when_images_is_true()
+    public void The_derived_form_offers_the_editor_for_a_rich_text_field()
     {
         var fields = ModelDefaults.Form(ModelInfo.From(Model())!)["fields"]!.AsArray().Select(f => f!.AsObject()).ToDictionary(f => (string)f["name"]!);
-        Assert.Equal(("richText", "/a/desk.ticket.image"), ((string?)fields["body"]["kind"], (string?)fields["body"]["uploadUrl"]));
+        Assert.Equal("richText", (string?)fields["body"]["kind"]);
         Assert.Equal("richText", (string?)fields["note"]["kind"]);
-        Assert.Null(fields["note"]["uploadUrl"]);
-    }
-
-    [Fact]
-    public async Task The_image_action_is_derived_only_for_a_model_whose_editor_takes_pictures()
-    {
-        var image = JsonNode.Parse((await new DerivedModelStore(new Store(Model())).GetPublishedAsync("action", "desk.ticket.image"))!.PayloadJson)!;
-        Assert.Equal((EditorImageAction.HandlerKey, "desk.ticket.write"), ((string?)image["handler"], (string?)image["permission"]));
-        var noPictures = new PublishedDefinition(SlugKinds.Model, "desk.ticket", "core", 1, Ticket.Replace("\"images\": true, ", "", StringComparison.Ordinal), "h-ticket", """{ "fa": "تیکت", "en": "Ticket" }""");
-        Assert.Null(await new DerivedModelStore(new Store(noPictures)).GetPublishedAsync("action", "desk.ticket.image"));
     }
 
     [Fact]

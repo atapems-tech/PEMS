@@ -10,7 +10,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class FieldChoicesTests
 {
     private const string Item = """
-        { "workflow": "item", "fields": [
+        { "fields": [
             { "slug": "kind", "type": "choice", "title": { "fa": "نوع", "en": "Kind" }, "choices": [
                 { "slug": "finished-good", "value": "FinishedGood", "title": { "fa": "محصول", "en": "Finished good" } }, { "slug": "raw", "title": { "fa": "خام", "en": "Raw" } } ] },
             { "slug": "origin", "type": "text", "maxLength": 30, "title": { "fa": "مبدأ", "en": "Origin" }, "choices": [ { "slug": "own", "value": "Own", "title": { "fa": "خودی", "en": "Own" } } ] },

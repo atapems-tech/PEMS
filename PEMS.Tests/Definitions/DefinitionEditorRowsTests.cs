@@ -55,7 +55,7 @@ public sealed class DefinitionEditorRowsTests
     [Fact]
     public void Every_problem_of_the_kind_is_listed_with_its_pointer_and_a_way_to_reach_it()
     {
-        var services = new ServiceCollection().AddSingleton<IDefinitionKind>(new FormDefinitionKind()).BuildServiceProvider();
+        var services = new ServiceCollection().AddSingleton<IDefinitionPart>(new FormDefinitionPart()).BuildServiceProvider();
         var payload = """{"id":"x","title":{"en":"X","fa":"ایکس"},"action":"/x","columns":5,"fields":[{"name":"tag","label":{"en":"Tag","fa":"تگ"}},{"name":"tag","label":{"en":"Tag","fa":"تگ"}}],"submitLabel":{"en":"Save","fa":"ذخیره"}}""";
 
         var problems = DefinitionEditorProblems.Of(services, "form", payload);
@@ -81,7 +81,7 @@ public sealed class DefinitionEditorRowsTests
         var draft = await service.GetDraftAsync(created.Value!.Summary.Id);
         Assert.True((await service.PublishAsync(created.Value.Summary.Id, draft.Value!.Info.Revision, User)).Success);
 
-        var services = new ServiceCollection().AddSingleton<IDefinitionService>(service).AddSingleton<IDefinitionKind>(new FormDefinitionKind()).BuildServiceProvider();
+        var services = new ServiceCollection().AddSingleton<IDefinitionService>(service).AddSingleton<IDefinitionPart>(new FormDefinitionPart()).BuildServiceProvider();
         var provider = new DefinitionPayloadGridProvider(services.GetRequiredService<IServiceScopeFactory>());
         var request = new GridDataRequest(new GridRequest(1, 50, [], [new GridFilter("ref", "eq", "core:form:rows.form"), new GridFilter("pointer", "eq", "/")], null), "en", ["SystemAdmin"], User,
             new Dictionary<string, string?>());

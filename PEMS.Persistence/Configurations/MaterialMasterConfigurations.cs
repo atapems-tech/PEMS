@@ -24,16 +24,3 @@ public sealed class MaterialUOMConfiguration() : Mapping<MaterialUOM>(builder =>
 
     builder.HasIndex(x => x.Code).IsUnique();
 });
-
-public sealed class MaterialItemConfiguration() : Mapping<MaterialItem>(builder =>
-{
-    builder.Length(100, x => x.MaterialCode);
-
-    // Description has no limit, as the other free texts of this entity: the former 500 characters were no business rule, and real descriptions of the
-    // material requisitions pass 540.
-    builder.Property(x => x.Description).IsRequired();
-
-    builder.HasIndex(x => x.MaterialCode).IsUnique();
-
-    builder.Restrict(x => x.Category, x => x.Discipline, x => x.Uom, x => x.Vendor);
-});

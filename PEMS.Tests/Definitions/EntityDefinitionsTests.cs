@@ -3,7 +3,6 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
-using PEMS.Application.Grids;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
@@ -13,7 +12,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>The entity layer of the definitions: a registered entity is listed, offered as options and created from JSON only; the catalog's permissions are checked by the code and a definition cannot reach what is not registered or not allowed.</summary>
+/// <summary>The entity layer of the definitions: a row of a registered entity is created and deleted from JSON only; the catalog's permissions are checked by the code and a definition cannot reach what is not registered or not allowed.</summary>
 public sealed class EntityDefinitionsTests
 {
     private sealed class Access(Func<string?, bool> allow) : IDefinitionAccess
@@ -29,77 +28,6 @@ public sealed class EntityDefinitionsTests
     }
 
     private static readonly EntityCatalog Catalog = EntityCatalog.Default();
-
-    private static GridDataRequest Grid(string entity, string fields, string search, params (string, string)[] query)
-        => new(GridRequest.FromQuery(query.Select(q => new KeyValuePair<string, string?>(q.Item1, q.Item2))), "en", ["Admin"], "x",
-            new Dictionary<string, string?> { ["entity"] = entity, ["fields"] = fields, ["search"] = search });
-
-    private static void SeedUnits(string db)
-    {
-        using var ctx = PemsDbContextFactory.CreateInMemory(db);
-        ctx.MaterialUOMs.AddRange(new MaterialUOM { Code = "KG", Name = "Kilogram", Description = "Mass", IsActive = true, CreatedDate = new DateTime(2026, 1, 1) },
-            new MaterialUOM { Code = "M", Name = "Metre", ConversionFactor = 1, IsActive = true, CreatedDate = new DateTime(2026, 2, 1) },
-            new MaterialUOM { Code = "OLD", Name = "Old unit", IsActive = false, CreatedDate = new DateTime(2026, 3, 1) });
-        ctx.SaveChanges();
-    }
-
-    // ---- grid
-
-    [Fact]
-    public async Task The_grid_lists_the_exposed_fields_with_the_standard_query()
-    {
-        var (scopes, db) = Setup(); SeedUnits(db);
-        var grid = new EntityGridProvider(scopes, Catalog);
-        const string fields = """["Code","Name","IsActive","MaterialUOMId"]""", search = """["Code","Name"]""";
-
-        var all = await grid.QueryAsync(Grid("MaterialUOM", fields, search, ("sort", "-name"), ("pageSize", "2")), CancellationToken.None);
-        Assert.Equal(3, all.Total);
-        var first = (Dictionary<string, object?>)all.Items[0];
-        Assert.Equal("Old unit", first["name"]);
-        Assert.Equal(["code", "name", "isActive", "materialUOMId", "id"], first.Keys);       // only the exposed fields, camel case, and the key also as id (SCRUM-1350)
-        Assert.False(first.ContainsKey("description"));                                  // a column not in fields never leaves the server
-        Assert.Equal(2, all.Items.Count);
-        Assert.Equal(["M"], (await grid.QueryAsync(Grid("MaterialUOM", fields, search, ("q", "metre")), CancellationToken.None)).Items.Cast<Dictionary<string, object?>>().Select(r => (string)r["code"]!));
-        Assert.Equal(2, (await grid.QueryAsync(Grid("MaterialUOM", fields, search, ("f.isActive", "eq:true")), CancellationToken.None)).Total);
-        await Assert.ThrowsAsync<GridQueryException>(() => grid.QueryAsync(Grid("MaterialUOM", fields, search, ("sort", "description")), CancellationToken.None));   // not exposed: not sortable either
-    }
-
-    [Fact]
-    public async Task Without_the_registered_read_permission_nothing_is_read()
-    {
-        var (scopes, db) = Setup(permission => permission != "Secret.View");
-        SeedUnits(db);
-        var catalog = new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Read("Secret.View").Readable("Code"));
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new EntityGridProvider(scopes, catalog).QueryAsync(Grid("MaterialUOM", """["Code"]""", "[]"), CancellationToken.None));
-        Assert.Empty(await new EntityOptionsProvider(scopes, catalog).LoadAsync(new DataSourceRequest("en", ["x"], "x", new Dictionary<string, string?> { ["entity"] = "MaterialUOM", ["value"] = "Code", ["label"] = "Code" }), CancellationToken.None));
-    }
-
-    [Fact]
-    public void The_grid_parameters_are_checked_at_load()
-    {
-        var grid = new EntityGridProvider(null!, Catalog);
-        JsonObject P(string json) => JsonNode.Parse(json)!.AsObject();
-        Assert.Empty(grid.ValidateParameters(P("""{"entity":"Warehouse","fields":["Code","Name"],"search":["Name"]}""")));
-        Assert.Contains("unknown-entity", grid.ValidateParameters(P("""{"entity":"AspNetUsers","fields":["Id"]}""")).Select(e => e.Code));
-        Assert.Contains("unknown-entity", grid.ValidateParameters(null).Select(e => e.Code));
-        Assert.Contains("not-readable", grid.ValidateParameters(P("""{"entity":"Warehouse","fields":["Code","Locations"]}""")).Select(e => e.Code));
-        Assert.Contains("required", grid.ValidateParameters(P("""{"entity":"Warehouse","fields":[]}""")).Select(e => e.Code));
-        Assert.Contains("not-text", grid.ValidateParameters(P("""{"entity":"Warehouse","fields":["Code"],"search":["IsActive"]}""")).Select(e => e.Code));
-    }
-
-    // ---- options
-
-    [Fact]
-    public async Task The_options_come_from_the_entity_active_rows_only_ordered_by_label()
-    {
-        var (scopes, db) = Setup(); SeedUnits(db);
-        var options = new EntityOptionsProvider(scopes, Catalog);
-        var list = await options.LoadAsync(new DataSourceRequest("en", ["x"], "x", new Dictionary<string, string?> { ["entity"] = "MaterialUOM", ["value"] = "MaterialUOMId", ["label"] = "Name", ["active"] = "IsActive" }), CancellationToken.None);
-        Assert.Equal(["Kilogram", "Metre"], list.Select(o => o.Label.Resolve(new CultureInfo("en"))));
-        Assert.All(list, o => Assert.True(int.TryParse(o.Value, out _)));
-        Assert.Contains("not-readable", options.ValidateParameters(JsonNode.Parse("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"Nope"}""")!.AsObject()).Select(e => e.Code));
-        Assert.Contains("not-bool", options.ValidateParameters(JsonNode.Parse("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"Name","active":"Name"}""")!.AsObject()).Select(e => e.Code));
-    }
 
     // ---- SCRUM-1054 (E2): the label template
 
@@ -188,12 +116,9 @@ public sealed class EntityDefinitionsTests
         => Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Nope")));
 
     [Fact]
-    public void The_kinds_use_the_providers_to_refuse_a_bad_data_source_or_action_when_it_is_loaded()
+    public void The_kind_uses_the_handlers_to_refuse_a_bad_action_when_it_is_loaded()
     {
-        var sources = new DataSourceDefinitionKind([new EntityOptionsProvider(null!, Catalog)], [new EntityGridProvider(null!, Catalog)]);
-        Assert.Empty(sources.Validate("""{"kind":"grid","provider":"entity","parameters":{"entity":"Warehouse","fields":["Code"]}}""", new DefinitionLimits()));
-        Assert.Contains("/parameters/fields", sources.Validate("""{"kind":"grid","provider":"entity","parameters":{"entity":"Warehouse","fields":["Secret"]}}""", new DefinitionLimits()).Select(e => e.Pointer));
-        var actions = new ActionDefinitionKind([new EntityCreateAction(null!, Catalog)]);
+        var actions = new ActionDefinitionPart([new EntityCreateAction(null!, Catalog)]);
         Assert.Empty(actions.Validate("""{"kind":"handler","handler":"entity.create","parameters":{"entity":"Warehouse","map":{"code":"Code"}}}""", new DefinitionLimits()));
         Assert.Contains("unknown-entity", actions.Validate("""{"kind":"handler","handler":"entity.create","parameters":{"entity":"Users","map":{"a":"B"}}}""", new DefinitionLimits()).Select(e => e.Code));
     }
@@ -210,12 +135,6 @@ public sealed class EntityDefinitionsTests
     [InlineData("EvaluationProfile", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
     [InlineData("EvaluationLimit", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
     [InlineData("ConditionPriorityMapping", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
-    [InlineData("Alarm", null, null, null)]
-    [InlineData("CalibrationHistory", null, null, null)]
-    [InlineData("CauseEffect", null, null, null)]
-    [InlineData("ControlLoop", null, null, null)]
-    [InlineData("IOPoint", null, null, null)]
-    [InlineData("EquipmentCriticality", "EquipmentCriticality.View", null, null)]
     public void The_equipment_and_asset_tables_are_registered_with_the_permissions_of_their_operations(string entity, string? read, string? create, string? edit)
     {
         var e = Catalog.Get(entity);
@@ -232,34 +151,14 @@ public sealed class EntityDefinitionsTests
         .Readable("Code", "Name", "Description", "IsActive", "CreatedDate").ReadFields("Orders.Create", "Name", "IsActive"));
 
     [Fact]
-    public async Task A_read_grant_reads_only_its_fields_on_every_read_path()
-    {
-        var (scopes, db) = Setup(permission => permission != "Units.View");   // Orders.Create, not the units' own read
-        SeedUnits(db);
-        var grid = new EntityGridProvider(scopes, Granted);
-        Assert.Equal(2, (await grid.QueryAsync(Grid("MaterialUOM", """["Name","IsActive"]""", """["Name"]""", ("f.isActive", "eq:true")), CancellationToken.None)).Total);
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => grid.QueryAsync(Grid("MaterialUOM", """["Name","Code"]""", "[]"), CancellationToken.None));     // Code is not granted
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => grid.QueryAsync(Grid("MaterialUOM", """["Name"]""", """["Description"]"""), CancellationToken.None));   // nor searched
-
-        var options = new EntityOptionsProvider(scopes, Granted);
-        DataSourceRequest Options(string label) => new("en", ["x"], "x", new Dictionary<string, string?> { ["entity"] = "MaterialUOM", ["value"] = "MaterialUOMId", ["label"] = label, ["active"] = "IsActive" });
-        Assert.Equal(["Kilogram", "Metre"], (await options.LoadAsync(Options("Name"), CancellationToken.None)).Select(o => o.Label.Resolve(new CultureInfo("en"))));
-        Assert.Empty(await options.LoadAsync(Options("Code"), CancellationToken.None));
-
-        var (none, noneDb) = Setup(_ => false);   // neither the read nor the grant
-        SeedUnits(noneDb);
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new EntityGridProvider(none, Granted).QueryAsync(Grid("MaterialUOM", """["Name"]""", "[]"), CancellationToken.None));
-        var (full, fullDb) = Setup();   // the full read: every readable field, unchanged
-        SeedUnits(fullDb);
-        Assert.Equal(3, (await new EntityGridProvider(full, Granted).QueryAsync(Grid("MaterialUOM", """["Name","Code"]""", "[]"), CancellationToken.None)).Total);
-    }
-
-    [Fact]
     public void The_catalog_refuses_a_read_grant_outside_the_readable_fields()
     {
         Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Code", "Name").ReadFields("Orders.Create", "Description")));
         Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Code", "Name").ReadFields(" ", "Name")));
         Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Code", "Name").ReadFields("Orders.Create")));
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Name").ReadFieldsForRoles([], "Name")));
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Name").ReadFieldsForRoles([" "], "Name")));
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Name").ReadFieldsForRoles(["Planner"], "Code")));
         Assert.Empty(new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Code")).Get("MaterialUOM")!.ReadGrants!);
         Assert.Equal(["MaterialUOMId", "Name"], Granted.Get("MaterialUOM")!.ReadGrants!.Single().Fields.Where(f => f != "IsActive").Order(StringComparer.Ordinal));   // the key is added
     }
@@ -272,10 +171,6 @@ public sealed class EntityDefinitionsTests
         Assert.Equal(["IsActive", "Name", "VendorId"], Fields("Vendor", "Tender.Edit"));
         Assert.Equal(["Code", "DisciplineId", "IsActive", "Name"], Fields("Discipline", "PreProcurement.View"));
         Assert.Equal(["DisciplineId", "Name"], Fields("Discipline", "ProcurementPackage.View"));
-        Assert.Equal(["Description", "IsActive", "IsStockItem", "MaterialCode", "MaterialItemId"], Fields("MaterialItem", "IRN.Create"));
-        Assert.Equal(["Description", "EquipmentId", "TagNumber"], Fields("Equipment", "WorkOrder.View"));
-        Assert.Equal(["IsActive", "Name", "TeamId"], Fields("Team", "WorkOrder.View"));   // SCRUM-1098: IsActive for the active teams of the maintenance calendar filter
-        Assert.Equal(["DocumentId", "DocumentNo", "IsActive", "ModifiedDate", "Status", "Title"], Fields("EngineeringDocument", "DCC.View"));
         // SCRUM-1181
         Assert.Equal(["EmployeeId", "FirstName", "IsActive", "LastName"], Fields("Employee", "ShiftHandover.View"));
         Assert.Equal(["EmployeeId", "FirstName", "IsActive", "LastName"], Fields("Employee", "Team.View"));
@@ -291,42 +186,10 @@ public sealed class EntityDefinitionsTests
         Assert.Equal(["Description", "IsActive", "MRId", "MRNumber", "ProcurementPackageId", "Status"], Fields("MaterialRequisition", "ProcurementPackage.Edit"));
     }
 
-    [Fact]
-    public async Task A_role_read_grant_reads_its_fields_for_the_roles_only()   // SCRUM-1181
-    {
-        var (scopes, db) = Setup(_ => false);   // no permission at all: only the role decides
-        SeedUnits(db);
-        var catalog = new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Read("Units.View").Readable("Code", "Name", "IsActive").ReadFieldsForRoles(["Planner"], "Name", "IsActive"));
-        var options = new EntityOptionsProvider(scopes, catalog);
-        DataSourceRequest Options(string label, params string[] roles) => new("en", roles, "x", new Dictionary<string, string?> { ["entity"] = "MaterialUOM", ["value"] = "MaterialUOMId", ["label"] = label, ["active"] = "IsActive" });
-        Assert.Equal(["Kilogram", "Metre"], (await options.LoadAsync(Options("Name", "planner"), CancellationToken.None)).Select(o => o.Label.Resolve(new CultureInfo("en"))));   // roles match without regard to case
-        Assert.Empty(await options.LoadAsync(Options("Name", "Staff"), CancellationToken.None));
-        Assert.Empty(await options.LoadAsync(Options("Code", "Planner"), CancellationToken.None));   // Code is not granted
-        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Name").ReadFieldsForRoles([], "Name")));
-        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Name").ReadFieldsForRoles([" "], "Name")));
-        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Name").ReadFieldsForRoles(["Planner"], "Code")));
-    }
-
-    // ---- SCRUM-1398: the search of the choices and a delete
+    // ---- delete
 
     private static readonly EntityCatalog Crews = new EntityCatalog()
         .Add<Crew>("CrewId", e => e.Read("Crews.List").Delete("Crews.Delete").Edit("Crews.Edit").Readable("Code", "Name", "IsActive"));
-
-    [Fact]
-    public void A_default_order_by_a_field_the_list_does_not_show_is_refused()
-        => Assert.Equal(["/sort"], new EntityGridProvider(null!, Crews).ValidateParameters(JsonNode.Parse("""{"entity":"Crew","fields":["Name"],"sort":["Code"]}""")!.AsObject()).Select(e => e.Pointer));
-
-    [Fact]
-    public async Task A_searched_field_reads_a_page_of_the_choices_that_hold_every_word_or_the_chosen_ones()
-    {
-        var (scopes, db) = Setup(); SeedUnits(db);
-        var options = new EntityOptionsProvider(scopes, Catalog);
-        async Task<string[]> Found(OptionSearch search) => (await options.LoadAsync(new DataSourceRequest("en", ["x"], "x", new Dictionary<string, string?>
-            { ["entity"] = "MaterialUOM", ["value"] = "Code", ["label"] = "{Code} - {Name}", ["active"] = "IsActive" }, Search: search), CancellationToken.None)).Select(o => o.Value).ToArray();
-        Assert.Equal(["KG"], await Found(new OptionSearch("Kilo")));
-        Assert.Equal(["KG", "M"], await Found(new OptionSearch(null)));
-        Assert.Equal(["M"], await Found(new OptionSearch(null, Values: ["M", "OLD"])));   // a row that is not active is no choice
-    }
 
     [Fact]
     public async Task A_delete_asks_its_own_right_and_a_deny_rule_over_the_row()
@@ -337,19 +200,19 @@ public sealed class EntityDefinitionsTests
         {
             var (scopes, db) = Setup(allow);
             await using var ctx = PemsDbContextFactory.CreateInMemory(db);
-            ctx.Crews.AddRange(new Crew { CrewId = 1, Code = "C1", Name = "Day" }, new Crew { CrewId = 2, Code = "C2", Name = "Night" });
+            ctx.Set<Crew>().AddRange(new Crew { CrewId = 1, Code = "C1", Name = "Day" }, new Crew { CrewId = 2, Code = "C2", Name = "Night" });
             await ctx.SaveChangesAsync();
             return (new EntityDeleteAction(scopes, Crews), db);
         }
         var (refused, kept) = await Crew(p => p != "Crews.Delete");   // the right to edit is not the right to delete
         Assert.False(await refused.MayAsync(Act("2"), CancellationToken.None));
         Assert.False((await refused.ExecuteAsync(Act("2"), CancellationToken.None)).Ok);
-        using (var ctx = PemsDbContextFactory.CreateInMemory(kept)) Assert.Equal(2, ctx.Crews.Count());
+        using (var ctx = PemsDbContextFactory.CreateInMemory(kept)) Assert.Equal(2, ctx.Set<Crew>().Count());
 
         var (delete, open) = await Crew(_ => true);
         Assert.Empty(delete.ValidateParameters(Act("1").Parameters));
         Assert.Equal("Kept.", (await delete.ExecuteAsync(Act("1"), CancellationToken.None)).FormError!.Resolve(new CultureInfo("en")));
         Assert.True((await delete.ExecuteAsync(Act("2"), CancellationToken.None)).Ok);
-        using (var ctx = PemsDbContextFactory.CreateInMemory(open)) Assert.Equal(["C1"], ctx.Crews.Select(c => c.Code));
+        using (var ctx = PemsDbContextFactory.CreateInMemory(open)) Assert.Equal(["C1"], ctx.Set<Crew>().Select(c => c.Code));
     }
 }

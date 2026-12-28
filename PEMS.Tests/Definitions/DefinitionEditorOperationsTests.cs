@@ -19,12 +19,15 @@ public sealed class DefinitionEditorOperationsTests
     {
         var w = new DefinitionTestWorld();
         var (service, _, db) = w.NewService();
-        var created = await service.CreateAsync(DefinitionTestWorld.CreateForm("editor.form"), User);
+        var id = await DefinitionTestWorld.PublishAsync(service, DefinitionTestWorld.CreateForm("editor.form"), User);
+        Assert.True((await service.CreateDraftAsync(id, null, (await service.GetAsync(id)).Value!.Summary.Revision, User)).Success);
         var workbench = new DefinitionWorkbench(service, new DefinitionImpactService(db, []));
-        return (new DefinitionDesigner(service, workbench), workbench, service, created.Value!.Summary.Id);
+        return (new DefinitionDesigner(service, workbench), workbench, service, id);
     }
 
-    private static async Task<JsonObject> DraftAsync(DefinitionService service, int id) => (JsonObject)JsonNode.Parse((await service.GetDraftAsync(id)).Value!.PayloadJson)!;
+    /// <summary>The form in the open draft of its screen.</summary>
+    private static async Task<JsonObject> DraftAsync(DefinitionService service, int id)
+        => (JsonObject)JsonNode.Parse((await service.GetDraftAsync(id)).Value!.PayloadJson)!["forms"]!["editor.form"]!["payload"]!;
 
     [Fact]
     public async Task The_draft_is_read_as_indented_json_and_the_published_version_when_there_is_no_draft()
@@ -34,7 +37,7 @@ public sealed class DefinitionEditorOperationsTests
         Assert.Equal((Reference, "form", "editor.form", "core", true), (row.Ref, row.Kind, row.Key, row.AppKey, row.IsDraft));
         Assert.Contains("\n", row.Payload);
         Assert.Contains("مورد", row.Payload);                                                       // Persian stays readable, not \u escapes
-        Assert.Equal(JsonNode.Parse((await service.GetDraftAsync(id)).Value!.PayloadJson)!.ToJsonString(), JsonNode.Parse(row.Payload)!.ToJsonString());
+        Assert.Equal((await DraftAsync(service, id)).ToJsonString(), JsonNode.Parse(row.Payload)!.ToJsonString());
 
         Assert.True((await workbench.PublishAsync(Reference, User)).Success);
         Assert.False(Assert.Single(await workbench.DraftAsync(Reference)).IsDraft);

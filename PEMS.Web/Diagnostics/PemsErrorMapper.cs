@@ -21,11 +21,9 @@ public sealed record PemsErrorInfo(PemsErrorKind Kind, int Status, string Code, 
     };
 }
 
-/// <summary>
-/// The one mapping table of SCRUM-464 (documented in guideline chapter 08): any exception becomes a kind, a status and a code, so the API, the pages
+/// <summary>The one mapping table (documented in guideline chapter 08): any exception becomes a kind, a status and a code, so the API, the pages
 /// and the logs agree. SQL Server errors are read here, not in controllers: unique key (2601, 2627) is a conflict, deadlock (1205), a timeout (-2) and a
-/// database that cannot be reached are "unavailable".
-/// </summary>
+/// database that cannot be reached are "unavailable".</summary>
 public static class PemsErrorMapper
 {
     public static int Status(PemsErrorKind kind) => kind switch
@@ -83,10 +81,8 @@ public static class PemsErrorMapper
     }
 }
 
-/// <summary>
-/// The one IExceptionHandler (SCRUM-464): for an /api request that threw outside a controller (middleware, authorization) it writes the same problem+json as
-/// the controller filter; for a page it declines, so the exception page renders the localised status page with the mapped code.
-/// </summary>
+/// <summary>The one IExceptionHandler: for an /api request that threw outside a controller (middleware, authorization) it writes the same problem+json as the
+/// controller filter; for a page it declines, so the exception page renders the localised status page with the mapped code.</summary>
 public sealed class PemsExceptionHandler : IExceptionHandler
 {
     private readonly ILogger<PemsExceptionHandler> _log;
@@ -102,7 +98,8 @@ public sealed class PemsExceptionHandler : IExceptionHandler
 
         var result = PemsErrorMapper.Problem(info, httpContext.Response);
         if (result.Value is Microsoft.AspNetCore.Mvc.ProblemDetails problem) problem.Extensions["traceId"] = PemsTrace.Current(httpContext);
-        var executor = httpContext.RequestServices.GetRequiredService<Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor<Microsoft.AspNetCore.Mvc.ObjectResult>>();
+        var executor = httpContext.RequestServices
+            .GetRequiredService<Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor<Microsoft.AspNetCore.Mvc.ObjectResult>>();
         await executor.ExecuteAsync(new Microsoft.AspNetCore.Mvc.ActionContext(httpContext, new Microsoft.AspNetCore.Routing.RouteData(),
             new Microsoft.AspNetCore.Mvc.Abstractions.ActionDescriptor()), result);
         return true;

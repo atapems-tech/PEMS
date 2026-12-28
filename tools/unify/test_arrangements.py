@@ -1,4 +1,5 @@
-"""SCRUM-1424: the screens a model gives (arrangements.py). PEMS.Tests/TestData/model-arrangements.json is read by ModelArrangementsTests.cs too, so both rules stay one."""
+"""The screens a model gives (arrangements.py). PEMS.Tests/TestData/model-arrangements.json is read by ModelArrangementsTests.cs too, so both
+rules stay one."""
 import copy
 import json
 import unittest
@@ -23,7 +24,7 @@ def as_files(doc: dict) -> dict[str, dict]:
         if kind == "screen":
             slug = key.split(".", 1)[1]
             held = {k: d for (of, k), d in gives.items() if of == "actions" and owner[k] == key}
-            head = {"module": "shop", "slug": slug, **member["payload"], "origin": {"kind": "screen", "key": key, "props": list(member["payload"])}}
+            head = {"module": "shop", "slug": slug, **member["payload"]}
             docs[f"screen/core/{key}.json"] = {"kind": "screen", "key": key, "appKey": "core", **{k: v for k, v in member.items() if k != "payload"},
                                               "payload": {"screen": head, **({"actions": held} if held else {})}}
     bare = copy.deepcopy(doc)

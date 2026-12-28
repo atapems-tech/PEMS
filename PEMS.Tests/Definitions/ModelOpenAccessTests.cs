@@ -5,8 +5,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (E6, E6b, E6c of the MOC pilot): a model may open verbs to every signed-in user (<c>everyone</c>), turn derived verbs off (<c>derivedOff</c>) and read the label of a platform
-/// entity with its own read right (<c>labelWith</c>). Synthetic data only.
+/// SCRUM-1250 (E6, E6b, E6c of the MOC pilot): a model may open verbs to every signed-in user (<c>everyone</c>), turn derived verbs off (<c>derivedOff</c>) and read the label of a
+/// lookup with its own read right (<c>labelWith</c>). Synthetic data only.
 /// </summary>
 public sealed class ModelOpenAccessTests
 {
@@ -14,7 +14,7 @@ public sealed class ModelOpenAccessTests
         { "titleField": "title", "everyone": ["read", "create", "edit", "steps"], "derivedOff": ["edit", "delete", "export", "toggle"],
           "fields": [
             { "slug": "title", "type": "text", "maxLength": 120, "required": true, "title": { "fa": "عنوان", "en": "Title" } },
-            { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "title": { "fa": "پروژه", "en": "Project" } } ] }
+            { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model", "title": { "fa": "پروژه", "en": "Project" } } ] }
         """;
 
     private const string Closed = """
@@ -95,27 +95,37 @@ public sealed class ModelOpenAccessTests
     }
 
     [Fact]
-    public void Label_with_model_covers_only_the_target_label_of_its_entity()
+    public void Label_with_model_covers_only_the_target_label_of_its_model()
     {
         var type = ModelRecords.Parse("desk", "change", Open);
         var project = type.Field("project");
         Assert.True(project!.LabelByModel);
-        Assert.True(ModelLabelWith.Covers(project, "Project", "ProjectName"));
-        Assert.False(ModelLabelWith.Covers(project, "Project", "ClientName"));
-        Assert.False(ModelLabelWith.Covers(project, "Discipline", "ProjectName"));
-        Assert.False(ModelLabelWith.Covers(type.Field("title"), "Project", "ProjectName"));
+        var target = Target("core", "project");
+        Assert.True(ModelLabelWith.Covers(project, target, ["project-name"]));
+        Assert.False(ModelLabelWith.Covers(project, target, ["client-name"]));
+        Assert.False(ModelLabelWith.Covers(project, Target("organization", "discipline"), ["project-name"]));
+        Assert.False(ModelLabelWith.Covers(type.Field("title"), target, ["project-name"]));
+        // a target with a fixed access gives only the fields it names for labels
+        Assert.False(ModelLabelWith.Covers(project, target with { Fixed = true }, ["project-name"]));
+        Assert.True(ModelLabelWith.Covers(project, target with { Fixed = true, FixedLabels = ["project-name"] }, ["project-name"]));
 
         var info = ModelInfo.From(Model(Open))!;
-        var options = ModelDefaults.EntityOptions(info.Field("project")!, EntityCatalog.Default(), info)!["parameters"]!;
-        Assert.Equal(("desk.change", "project"), ((string?)options[EntityOptionsProvider.ModelParameter], (string?)options[EntityOptionsProvider.FieldParameter]));
-        Assert.Null(ModelDefaults.EntityOptions(info.Field("project")!, EntityCatalog.Default())!["parameters"]![EntityOptionsProvider.ModelParameter]);
+        var options = ModelDefaults.TargetOptions(info.Field("project")!, info)["parameters"]!;
+        Assert.Equal(("core.project", "project-name"), ((string?)options["recordType"], (string?)options["label"]));
+        Assert.Equal(("desk.change", "project"), ((string?)options[RecordChoicesOf.Model], (string?)options[RecordChoicesOf.Field]));
+        var plain = ModelInfo.From(Model(Open.Replace(", \"labelWith\": \"model\"", "", StringComparison.Ordinal)))!;
+        Assert.Null(ModelDefaults.TargetOptions(plain.Field("project")!, plain)["parameters"]![RecordChoicesOf.Model]);
     }
+
+    private static RecordType Target(string module, string slug) => ModelRecords.Parse(module, slug, """
+        { "fields": [ { "slug": "project-name", "type": "text", "title": { "fa": "نام", "en": "Name" } }, { "slug": "client-name", "type": "text", "title": { "fa": "کارفرما", "en": "Client" } } ] }
+        """);
 
     [Fact]
     public void The_options_source_takes_model_and_field_together()
     {
-        var provider = new EntityOptionsProvider(null!, EntityCatalog.Default());
-        JsonObject P(string extra) => JsonNode.Parse("""{ "entity": "Project", "value": "ProjectId", "label": "ProjectName" """ + extra + " }")!.AsObject();
+        var provider = new RecordOptionsProvider(null!);
+        JsonObject P(string extra) => JsonNode.Parse("""{ "recordType": "core.project", "label": "project-name" """ + extra + " }")!.AsObject();
         Assert.DoesNotContain(provider.ValidateParameters(P(""", "model": "desk.change", "field": "project" """)), e => e.Pointer == "/model");
         Assert.Contains(provider.ValidateParameters(P(""", "model": "desk.change" """)), e => e.Pointer == "/model");
         Assert.Contains(provider.ValidateParameters(P(""", "model": "change", "field": "project" """)), e => e.Pointer == "/model");

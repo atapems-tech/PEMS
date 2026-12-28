@@ -6,11 +6,9 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Web.Security;
 
-/// <summary>
-/// SCRUM-1417: an account that is switched off neither signs in nor stays signed in. The validation of the cookie (every
+/// <summary>An account that is switched off neither signs in nor stays signed in. The validation of the cookie (every
 /// <c>Authentication:SecurityStampValidationMinutes</c>) asks <see cref="ValidateSecurityStampAsync"/>; before, only the sign-in page asked whether the
-/// account is active.
-/// </summary>
+/// account is active.</summary>
 public sealed class PemsSignInManager(
     UserManager<ApplicationUser> users,
     IHttpContextAccessor http,

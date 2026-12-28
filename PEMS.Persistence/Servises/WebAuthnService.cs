@@ -10,12 +10,9 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// طبق سند PEMS-SEC-PERMIT-AUTH-001 بند ۲/۳: پیاده‌سازی WebAuthn/Passkey با کتابخانه‌ی
-/// Fido2NetLib (RP سمت سرور). PEMS فقط CredentialId/PublicKey/SignCount را می‌بیند و ذخیره
-/// می‌کند - هرگز داده‌ی بیومتریک خام را نمی‌بیند. محافظت در برابر Replay از طریق مکانیزم
-/// Challenge یک‌بارمصرف + SignCount خودِ کتابخانه انجام می‌شود، نه پیاده‌سازی سفارشی.
-/// </summary>
+/// <summary>پیاده‌سازی WebAuthn/Passkey با کتابخانه‌ی Fido2NetLib (RP سمت سرور). PEMS فقط CredentialId/PublicKey/SignCount را می‌بیند و ذخیره می‌کند - هرگز
+/// داده‌ی بیومتریک خام را نمی‌بیند. محافظت در برابر Replay از طریق مکانیزم Challenge یک‌بارمصرف + SignCount خودِ کتابخانه انجام می‌شود، نه پیاده‌سازی
+/// سفارشی.</summary>
 public class WebAuthnService : IWebAuthnService
 {
     private readonly IFido2 _fido2;

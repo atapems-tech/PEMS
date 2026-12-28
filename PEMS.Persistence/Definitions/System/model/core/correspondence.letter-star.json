@@ -14,14 +14,14 @@
       "adopt": {
         "entity": "LetterStar",
         "table": { "name": "LetterStars", "key": "LetterStarId" },
-        "columns": { "letter": "LetterId", "user": "ApplicationUserId" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "columns": { "user": "ApplicationUserId" },
+        "system": { "use": "correspondence.system-columns" },
         "write": true
       }
     },
     "fields": [
       { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
-      { "slug": "user", "type": "lookup", "target": "entity:ApplicationUser", "targetLabel": "FullName", "labelWith": "model", "required": true }
+      { "slug": "user", "type": "lookup", "target": "core.user", "targetLabel": "full-name", "labelWith": "model", "required": true }
     ],
     "access": { "everyone": ["read", "create", "delete"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "everyone": true, "where": { "user": "$userId" } }] } }
   }

@@ -5,7 +5,7 @@ namespace PEMS.Tests.Definitions;
 /// <summary>SCRUM-516: shipped reference data: the list is validated when loaded, and the update rule never overwrites what the customer owns or edited.</summary>
 public sealed class ReferenceDataTests
 {
-    private static readonly ReferenceDataKind Kind = new();
+    private static readonly ReferenceDataPart Kind = new();
 
     private const string List = """
         { "list": "unit", "owner": "platform", "rows": [
@@ -23,7 +23,7 @@ public sealed class ReferenceDataTests
     public void A_good_list_is_valid_and_its_rows_carry_the_list_owner_unless_they_name_their_own()
     {
         Assert.Empty(Kind.Validate(List, new DefinitionLimits()));
-        var rows = ReferenceDataKind.Rows(List);
+        var rows = ReferenceDataPart.Rows(List);
         Assert.Equal(["kg:platform", "m:application"], rows.Select(r => $"{r.Key}:{r.Owner}"));
         Assert.Equal("کیلوگرم", rows[0].Values["nameFa"]);
         Assert.Equal("1", rows[0].Values["factor"]);
@@ -99,13 +99,13 @@ public sealed class ReferenceDataTests
                 { "key": "shape-rows", "list": "shape", "recordType": "demo-shape", "owner": "application", "sample": true, "rows": [ { "key": "box", "values": { "name": "Box" } } ] } ] }
             """;
         Assert.Empty(Kind.Validate(Bundle, new DefinitionLimits()));
-        Assert.True(ReferenceDataKind.IsBundle(Bundle));
-        Assert.False(ReferenceDataKind.IsBundle(List));
-        var lists = ReferenceDataKind.Lists("demo-reference-data", Bundle);
+        Assert.True(ReferenceDataPart.IsBundle(Bundle));
+        Assert.False(ReferenceDataPart.IsBundle(List));
+        var lists = ReferenceDataPart.Lists("demo-reference-data", Bundle);
         Assert.Equal(["unit-rows", "shape-rows"], lists.Select(l => l.Key));
-        Assert.Equal(("demo-shape", true), ReferenceDataKind.Target(lists[1].PayloadJson));
-        Assert.Equal(["kg:platform"], ReferenceDataKind.Rows(lists[0].PayloadJson).Select(r => $"{r.Key}:{r.Owner}"));
-        Assert.Equal([("unit-old", List)], ReferenceDataKind.Lists("unit-old", List));
+        Assert.Equal(("demo-shape", true), ReferenceDataPart.Target(lists[1].PayloadJson));
+        Assert.Equal(["kg:platform"], ReferenceDataPart.Rows(lists[0].PayloadJson).Select(r => $"{r.Key}:{r.Owner}"));
+        Assert.Equal([("unit-old", List)], ReferenceDataPart.Lists("unit-old", List));
 
         var bad = Kind.Validate("""{ "lists": [ { "key": "a", "list": "a", "owner": "platform", "rows": [ { "key": "x", "values": { "n": 1 } } ] }, { "key": "a", "list": "b", "owner": "nobody", "rows": [ { "key": "y", "values": { "n": 1 } } ] } ], "extra": 1 }""", new DefinitionLimits());
         Assert.Contains(bad, e => e.Pointer == "/lists/1/key" && e.Code == "duplicate");

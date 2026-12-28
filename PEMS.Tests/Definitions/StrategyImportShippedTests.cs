@@ -39,7 +39,7 @@ public sealed class StrategyImportShippedTests
         foreach (var verb in new[] { "commit", "discard", "reject", "errors", "template", "row-include", "row-exclude" }) Assert.True(ShippedDefinitions.Exists("action", $"{key}-{verb}"), verb);
         foreach (var form in new[] { "commit", "discard", "reject" }) Assert.True(ShippedDefinitions.Exists("form", $"{key}-{form}"), form);
         Assert.True(ShippedDefinitions.Exists("data-source", key + "-batches-grid"));
-        Assert.Equal(model, (string?)ShippedDefinitions.Payload("data-source", key + "-batches-grid")["parameters"]!["where"]!["targetRecordType"]);
+        Assert.Equal(model, (string?)ShippedDefinitions.Payload("data-source", key + "-batches-grid")["parameters"]!["where"]!["target-record-type"]);
     }
 
     [Theory]
@@ -96,7 +96,7 @@ public sealed class StrategyImportShippedTests
         var posted = StagedImportRuns.Posted(StagedImportRuns.ActionOf(Profile(Strategies))!, [payload]);
         Assert.Null(await env.RunAsync("strategy-create", RcmTestFactory.Actor(7), [.. posted.Select(p => (p.Key, (object?)p.Value))]));
 
-        var made = await env.Ctx.MaintenanceStrategies.AsNoTracking().SingleAsync();
+        var made = await env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().SingleAsync();
         Assert.Equal((classId, modeId, "CBM", "Operational", "Monthly"), (made.EquipmentClassId, made.FailureModeId, made.StrategyType, made.ConsequenceCategory, made.Frequency));
         Assert.Equal(("Vibration", 7.1m, 60, "Vibration route", "Draft"), (made.CbmParameter, made.AlarmThreshold, made.PfIntervalDays, made.Title, made.Status));
         Assert.False(made.IsHiddenFailure);

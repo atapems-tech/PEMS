@@ -4,19 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "گزارش سرویس", "en": "Shuttle log" },
-  "description": { "en": "Shuttle log.", "fa": "گزارش سرویس." },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "shuttle-log",
-      "titleField": "route",
-      "legacy": {
-        "recordType": "services-shuttle-log",
-        "columns": { "logDate": "log-date", "plannedTime": "planned-time", "departureTime": "departure-time", "delayMinutes": "delay-minutes" },
-        "choices": [{ "column": "shiftId", "field": "shift", "recordType": "services-shift", "value": "code" }],
-        "views": [{ "key": "services-shuttle-log", "columns": { "shiftName": "shift" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "shuttle-log", "titleField": "route" },
     "menu": { "in": "services", "order": 15, "key": "services-shuttle-log" },
     "fields": [
       { "slug": "log-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true, "default": "$now" },
@@ -50,7 +39,7 @@
           "driver",
           { "key": "planned-time", "header": { "fa": "برنامه", "en": "Planned" }, "width": 90 },
           { "key": "departure-time", "header": { "fa": "حرکت", "en": "Departure" }, "width": 90 },
-          { "key": "passengers", "header": { "fa": "مسافر", "en": "Passengers" }, "width": 100 },
+          { "key": "passengers", "width": 100 },
           { "key": "delay-minutes", "header": { "fa": "تأخیر (دقیقه)", "en": "Delay (min)" }, "width": 110 }
         ],
         "page": {}

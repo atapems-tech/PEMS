@@ -5,7 +5,7 @@ using System.Text;
 namespace PEMS.Persistence.Initialization;
 
 /// <summary>
-/// SCRUM-1397: what an application version installs, as one hash: the shipped definition files, the build of its own programs (tables and permissions also
+/// What an application version installs, as one hash: the shipped definition files, the build of its own programs (tables and permissions also
 /// come from code, data files are embedded) and the settings the parts read (<paramref name="settings"/>). Read once, at the first question.
 /// </summary>
 public sealed class InstallContent(string folder, IReadOnlyCollection<Assembly> programs, IEnumerable<KeyValuePair<string, string?>> settings)

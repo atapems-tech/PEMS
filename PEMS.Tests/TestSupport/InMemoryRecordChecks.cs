@@ -91,7 +91,7 @@ public sealed partial class InMemoryRecordSteps
     /// <summary>The first rule the row breaks among the rules the write asks (the set it names), with the counts read from the in-memory rows. A rule over settings reads the shipped ones; one over lookups or holds has no stand-in here.</summary>
     private static RecordRule? Broken(PEMSDbContext db, Model model, string set, Dictionary<string, object?> row, Dictionary<string, object?>? stored)
     {
-        var rules = RecordRules.Asked(model.Kind.Rules, set, deleting: false) ?? throw new InvalidOperationException($"{model.Kind.Key} has no rule of the set {set}.");
+        var rules = RecordRules.Asked(model.Kind, set, deleting: false) ?? throw new InvalidOperationException($"{model.Kind.Key} has no rule of the set {set}.");
         string? Own(string name) => Word(row.GetValueOrDefault(name));
         var counts = new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>();
         foreach (var rule in rules.Where(r => r.Counts.Count > 0))
@@ -115,7 +115,7 @@ public sealed partial class InMemoryRecordSteps
     {
         if ((string?)p["rules"] is { } set && Broken(db, model, set, row, stored) is { } broken)
             return ActionOutcome.Refused(RecordRules.MessageOf(broken));
-        foreach (var unique in (model.Kind.UniqueRules ?? []).Concat((p["unique"] as JsonArray ?? []).OfType<JsonObject>()))
+        foreach (var unique in (model.Kind.UniqueRules ?? []).Where(u => u["set"] is not { } of || (string?)of == (string?)p["rules"]).Concat((p["unique"] as JsonArray ?? []).OfType<JsonObject>()))
             if (unique!["where"] is JsonObject where && model.Rows(db).Select(model.Row).Any(r => (stored is null || !Same(r["id"], stored["id"]))
                 && unique["fields"]!.AsArray().All(f => Same(r[(string)f!], row[(string)f!])) && Fits(db, r, where, _ => null)))
                 return Refuse(unique["message"], new Dictionary<string, string?>());

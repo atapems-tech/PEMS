@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "TransmittalItem",
         "table": { "name": "TransmittalItems", "key": "TransmittalItemId" },
-        "same": ["transmittal", "document", "revision-no", "remarks", "snapshot-file-name", "snapshot-file-hash", "snapshot-file-size"],
         "columns": { "revision-id": "DocumentRevisionId", "attachment-id": "DocumentAttachmentId" },
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
@@ -22,7 +21,7 @@
     },
     "fields": [
       { "slug": "transmittal", "type": "lookup", "title": { "fa": "ترنسمیتال", "en": "Transmittal" }, "target": "documents.transmittal", "required": true },
-      { "slug": "document", "type": "lookup", "target": "entity:Document", "targetLabel": "DocumentNo", "labelWith": "model", "required": true },
+      { "slug": "document", "type": "lookup", "target": "documents.document", "targetLabel": "document-no", "labelWith": "model", "required": true },
       { "slug": "revision-no", "title": { "fa": "ویرایش", "en": "Revision" }, "required": true, "maxLength": 50, "default": "00" },
       { "slug": "remarks", "multiline": true },
       { "slug": "revision-id", "type": "number", "title": { "fa": "رکورد ویرایش", "en": "Revision record" } },
@@ -55,7 +54,7 @@
             "en": "The transmittals a document was sent in, with the revision it was sent as."
           },
           "permission": "EngineeringDocuments.View",
-          "fields": ["id", "revision-no", { "name": "transmittal", "hidden": true }],
+          "fields": ["id", "revision-no", { "name": "transmittalId", "hidden": true }],
           "where": { "document": "param:id" },
           "sort": ["-id"],
           "lookups": {
@@ -65,8 +64,8 @@
             "sent": "transmittal.sent-date",
             "purpose": "transmittal.purpose-code"
           },
-          "as": { "revision": "revision-no", "transmittalId": "transmittal" },
-          "computed": [{ "name": "purposeText", "expression": "row.purpose", "texts": "documents.item.issue-purpose" }]
+          "computed": [{ "name": "purposeText", "expression": "row.purpose", "texts": "documents.item.issue-purpose" }],
+          "as": { "revision": "revision-no" }
         }
       },
       "transmittal-items": {
@@ -89,11 +88,11 @@
           "fields": ["id", "revision-no", "remarks", "snapshot-file-name", "snapshot-file-hash", { "name": "document", "hidden": true }],
           "where": { "transmittal": "param:id" },
           "sort": ["id"],
-          "lookups": { "documentNo": "document.DocumentNo", "title": "document.Title" },
+          "lookups": { "documentNo": "document.document-no", "title": "document.title" },
           "computed": [
             {
               "name": "file",
-              "expression": "isEmpty(row['snapshot-file-name']) ? 'none' : row['snapshot-file-name'] + (isEmpty(row['snapshot-file-hash']) ? '' : ' (' + left(row['snapshot-file-hash'], 8) + '...)')",
+              "expression": "if(isEmpty(row['snapshot-file-name']), 'none', row['snapshot-file-name'] + if(isEmpty(row['snapshot-file-hash']), '', ' (' + left(row['snapshot-file-hash'], 8) + '...)'))",
               "texts": { "none": { "fa": "در زمان ارسال فایل رسمی ثبت نشده بود", "en": "No official file was on record at time of sending" } }
             }
           ],

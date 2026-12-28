@@ -10,6 +10,27 @@
   },
   "payload": {
     "flow": { "slug": "permit", "model": "permit" },
+    "shared": {
+      "in-the-history": {
+        "kind": "create-record",
+        "model": "permits.permit-history",
+        "field": "permit",
+        "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
+      },
+      "gate-decision": {
+        "kind": "create-record",
+        "model": "permits.gate-decision",
+        "field": "permit",
+        "values": {
+          "actor": "user.employee",
+          "from-status": "step.fromValue",
+          "to-status": "step.toValue",
+          "result": "'Eligible'",
+          "is-override": "false",
+          "decision-date": "now()"
+        }
+      }
+    },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
@@ -31,14 +52,7 @@
         "to": "submitted",
         "gate": "submit",
         "inbox": false,
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "permits.permit-history",
-            "field": "permit",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
-        ]
+        "effects": [{ "use": "in-the-history" }]
       },
       {
         "slug": "send-for-approval",
@@ -47,14 +61,7 @@
         "to": "under-review",
         "gate": "submit",
         "inbox": false,
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "permits.permit-history",
-            "field": "permit",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "null" }
-          }
-        ]
+        "effects": [{ "use": "in-the-history", "values": { "reason": "null" } }]
       },
       {
         "slug": "approve",
@@ -64,11 +71,9 @@
         "inbox": false,
         "effects": [
           {
-            "kind": "create-record",
-            "model": "permits.permit-history",
-            "field": "permit",
+            "use": "in-the-history",
             "texts": { "done": { "fa": "زنجیره‌ی تأیید کامل شد.", "en": "The approval chain is complete." } },
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "step.texts.done" }
+            "values": { "reason": "step.texts.done" }
           }
         ]
       },
@@ -78,14 +83,7 @@
         "from": ["under-review"],
         "to": "rejected",
         "inbox": false,
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "permits.permit-history",
-            "field": "permit",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.comment" }
-          }
-        ]
+        "effects": [{ "use": "in-the-history", "values": { "reason": "posted.comment" } }]
       },
       {
         "slug": "rework",
@@ -96,17 +94,9 @@
         "inbox": false,
         "effects": [
           {
-            "kind": "create-record",
-            "model": "permits.permit-history",
-            "field": "permit",
+            "use": "in-the-history",
             "texts": { "back": { "fa": "بازگشت برای اصلاح", "en": "Returned for rework" } },
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "changed-by": "user.employee",
-              "changed-date": "now()",
-              "reason": "step.texts.back + (isEmpty(posted.comment) ? '.' : ': ' + posted.comment)"
-            }
+            "values": { "reason": "step.texts.back + if(isEmpty(posted.comment), '.', ': ' + posted.comment)" }
           }
         ]
       },
@@ -117,15 +107,7 @@
         "to": "issued",
         "gate": "issue",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "issuer", "value": "employee" },
-          {
-            "kind": "create-record",
-            "model": "permits.permit-history",
-            "field": "permit",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
-        ]
+        "effects": [{ "kind": "set-field", "field": "issuer", "value": "employee" }, { "use": "in-the-history" }]
       },
       {
         "slug": "start-work",
@@ -136,25 +118,11 @@
         "inbox": false,
         "effects": [
           {
-            "kind": "create-record",
-            "model": "permits.permit-history",
-            "field": "permit",
+            "use": "in-the-history",
             "texts": { "gate": { "fa": "دروازه‌ی اجرا: مجاز - شروع کار", "en": "Execution Gate: ELIGIBLE - Start Work" } },
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "step.texts.gate" }
+            "values": { "reason": "step.texts.gate" }
           },
-          {
-            "kind": "create-record",
-            "model": "permits.gate-decision",
-            "field": "permit",
-            "values": {
-              "actor": "user.employee",
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "result": "'Eligible'",
-              "is-override": "false",
-              "decision-date": "now()"
-            }
-          }
+          { "use": "gate-decision" }
         ]
       },
       {
@@ -166,33 +134,11 @@
         "inbox": false,
         "effects": [
           {
-            "kind": "create-record",
-            "model": "permits.permit-history",
-            "field": "permit",
+            "use": "in-the-history",
             "texts": { "override": { "fa": "عبور اضطراری", "en": "Emergency Override" } },
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "changed-by": "user.employee",
-              "changed-date": "now()",
-              "reason": "step.texts.override + ': ' + posted.reason"
-            }
+            "values": { "reason": "step.texts.override + ': ' + posted.reason" }
           },
-          {
-            "kind": "create-record",
-            "model": "permits.gate-decision",
-            "field": "permit",
-            "values": {
-              "actor": "user.employee",
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "result": "'Eligible'",
-              "is-override": "true",
-              "decision-date": "now()",
-              "override-reason": "posted.reason",
-              "reasons": "posted.reasons"
-            }
-          }
+          { "use": "gate-decision", "values": { "is-override": "true", "override-reason": "posted.reason", "reasons": "posted.reasons" } }
         ]
       },
       {
@@ -202,14 +148,7 @@
         "to": "suspended",
         "gate": "suspend",
         "inbox": false,
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "permits.permit-history",
-            "field": "permit",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
-        ]
+        "effects": [{ "use": "in-the-history" }]
       },
       {
         "slug": "close",
@@ -218,15 +157,7 @@
         "to": "closed",
         "gate": "close",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "closed-date", "value": "now" },
-          {
-            "kind": "create-record",
-            "model": "permits.permit-history",
-            "field": "permit",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
-        ]
+        "effects": [{ "kind": "set-field", "field": "closed-date", "value": "now" }, { "use": "in-the-history" }]
       },
       {
         "slug": "cancel",
@@ -235,15 +166,7 @@
         "to": "cancelled",
         "gate": "cancel",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "cancellation-reason", "value": "param:reason" },
-          {
-            "kind": "create-record",
-            "model": "permits.permit-history",
-            "field": "permit",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
-        ]
+        "effects": [{ "kind": "set-field", "field": "cancellation-reason", "value": "param:reason" }, { "use": "in-the-history" }]
       },
       {
         "slug": "revoke",
@@ -252,15 +175,7 @@
         "to": "revoked",
         "gate": "revoke",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "revocation-reason", "value": "param:reason" },
-          {
-            "kind": "create-record",
-            "model": "permits.permit-history",
-            "field": "permit",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
-        ]
+        "effects": [{ "kind": "set-field", "field": "revocation-reason", "value": "param:reason" }, { "use": "in-the-history" }]
       }
     ]
   }

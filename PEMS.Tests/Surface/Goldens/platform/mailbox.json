@@ -1,0 +1,17 @@
+{
+  "addresses": {},
+  "appliers": {},
+  "definitions": {
+    "layout": [
+      "mailbox-page"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/mailbox",
+  "menus": {},
+  "roles": {},
+  "workflows": {}
+}

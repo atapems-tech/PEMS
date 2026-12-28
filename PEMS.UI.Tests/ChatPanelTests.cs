@@ -29,7 +29,12 @@ public sealed class ChatPanelTests
             foreach (var file in Directory.EnumerateFiles(container, "*.json", SearchOption.AllDirectories))
             {
                 var payload = JsonNode.Parse(File.ReadAllText(file))?["payload"];
-                if ((payload?[section]?[key] ?? (kind == "action" ? payload?["form"]?[key]?["save"] : null)) is JsonObject entry)   // SCRUM-1328: a form of a model holds the action it saves with
+                // a form of a model holds the action it saves with; a page of a model stands under views and holds its own reads and actions
+                var pages = kind == "page" ? null : (payload?["views"] as JsonObject)?.Select(v => v.Value?[kind == "data-source" ? "reads" : section]?[key]);
+                var entry = payload?[section]?[key]
+                    ?? (kind == "page" ? payload?["views"]?[key] : kind == "action" ? payload?["form"]?[key]?["save"] : null)
+                    ?? pages?.FirstOrDefault(e => e is not null);
+                if (entry is JsonObject)
                     return entry.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
             }
         return null;
@@ -69,7 +74,7 @@ public sealed class ChatPanelTests
         Assert.DoesNotContain("createElement", js);
         Assert.DoesNotContain("innerHTML", js);
         Assert.DoesNotMatch("https?://", js);
-        Assert.Contains("RequestVerificationToken", js);
+        Assert.Contains("Dom.postJson(", js);
         var razor = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
         foreach (var name in new[] { "chat-root", "chat-msg" })
         {
@@ -77,8 +82,7 @@ public sealed class ChatPanelTests
             Assert.Contains($"data-pems-template=\"{name}\"", razor);
         }
         Assert.Contains("pems-chat.js", Read("PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
-        var css = Read("PEMS.UI", "wwwroot", "pems-ui.css");
-        Assert.Contains(".pems-chat__msg.is-user { align-self: flex-end;", css);
+        Assert.Contains(".pems-chat__msg.is-user { align-self: flex-end;", UiScripts.Sheets());
     }
 
     [Fact]

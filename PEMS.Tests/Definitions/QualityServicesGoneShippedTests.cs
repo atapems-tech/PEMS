@@ -113,11 +113,12 @@ public sealed class QualityServicesGoneShippedTests
     }
 
     [Fact]
-    public void The_on_time_rate_counts_the_closed_reports_closed_within_14_days()
+    public void The_on_time_rate_counts_the_closed_reports_closed_within_the_days_of_the_setting()
     {
         var measures = ShippedDefinitions.Load("data-source", "qc-kpi")["payload"]!["parameters"]!["measures"]!.AsArray();
 
-        Assert.Contains("addDays(row['raised-date'], 14)", measures.Single(m => m!["name"]!.GetValue<string>() == "onTime")!["where"]!["$expr"]!.GetValue<string>());
+        Assert.Contains("addDays(row['raised-date'], settings['quality.settings']['ncr-close-days'])", measures.Single(m => m!["name"]!.GetValue<string>() == "onTime")!["where"]!["$expr"]!.GetValue<string>());
+        Assert.Equal("14", ShippedDefinitions.Payload("model", "quality.settings")["fields"]!.AsArray().Single(f => (string?)f!["slug"] == "ncr-close-days")!["default"]!.ToJsonString());   // as before, until somebody changes it
         Assert.Equal("measures.closed == 0 ? 0 : round(100 * measures.onTime / measures.closed, 1)", measures.Single(m => m!["name"]!.GetValue<string>() == "closedOnTimeRate")!["expr"]!.GetValue<string>());
     }
 }

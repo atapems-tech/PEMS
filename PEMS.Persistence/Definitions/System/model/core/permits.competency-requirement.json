@@ -11,32 +11,30 @@
       "adopt": {
         "entity": "PermitApprovalCompetencyRequirement",
         "table": { "name": "PermitApprovalCompetencyRequirements", "key": "PermitApprovalCompetencyRequirementId" },
-        "same": ["permit-type", "action"],
         "columns": { "certification": "RequiredCertificationId", "qualification": "RequiredQualificationId" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": { "use": "permits.system-columns" }
       }
     },
     "fields": [
-      { "slug": "permit-type", "required": true },
+      { "slug": "permit-type", "required": true, "choices": "permits.permit.permit-type" },
       { "slug": "action", "required": true },
       {
         "slug": "certification",
         "type": "lookup",
         "title": { "fa": "گواهینامه", "en": "Certification" },
-        "target": "entity:Certification",
-        "targetLabel": "Name",
+        "target": "maintenance.certification",
+        "targetLabel": "name",
         "labelWith": "model"
       },
       {
         "slug": "qualification",
         "type": "lookup",
         "title": { "fa": "صلاحیت", "en": "Qualification" },
-        "target": "entity:Qualification",
-        "targetLabel": "Name",
+        "target": "maintenance.qualification",
+        "targetLabel": "name",
         "labelWith": "model"
       }
-    ],
-    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] } }
+    ]
   }
 }

@@ -23,7 +23,7 @@ public sealed class SidebarNode
     public bool IsSubheading => Kind == NavigationMenuItemKinds.Subheading;
     public IEnumerable<SidebarNode> Descendants() => Children.SelectMany(c => new[] { c }.Concat(c.Descendants()));
 
-    /// <summary>B12 (SCRUM-1142): the inputs of the registered sidebar component (<c>&lt;pems-sidebar&gt;</c>) for this node and its children.</summary>
+    /// <summary>B12: the inputs of the registered sidebar component (<c>&lt;pems-sidebar&gt;</c>) for this node and its children.</summary>
     public PEMS.UI.Components.SidebarNodeOptions ToOptions() => new()
     {
         Key = Key, Kind = Kind, Title = Title, Icon = Icon, Href = Href, NewTab = OpenInNewTab, Active = IsActive,
@@ -34,23 +34,21 @@ public sealed class SidebarNode
 /// <summary>درخواست جاری برای تعیین آیتم فعال.</summary>
 public sealed record SidebarRouteContext(string? Area, string Controller, string Action, string? RequestPath = null);
 
-/// <summary>
-/// ساخت سایدبار داده‌محور برای کاربر جاری: ساختار، عنوان، پیوند و آیتم فعال از ردیف‌های منو، و اینکه چه چیزی دیده می‌شود از <see cref="MenuVisibility"/>.
-/// Hidden ≠ Unauthorized: این کلاس هیچ درخواستی را رد نمی‌کند.
-/// </summary>
+/// <summary>ساخت سایدبار داده‌محور برای کاربر جاری: ساختار، عنوان، پیوند و آیتم فعال از ردیف‌های منو، و اینکه چه چیزی دیده می‌شود از <see
+/// cref="MenuVisibility"/>. Hidden ≠ Unauthorized: این کلاس هیچ درخواستی را رد نمی‌کند.</summary>
 public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility visibility, PEMS.Application.Definitions.HydrationCache? cache = null,
     PEMS.Application.Definitions.ModuleSwitch? modules = null)
 {
-    /// <summary>SCRUM-575: how long the visible items of a permission set are shared; a change of the menu clears them at once, a change of a role or an
-    /// administrator override shows within this delay.</summary>
+    /// <summary>How long the visible items of a permission set are shared; a change of the menu clears them at once, a change of a role or an administrator
+    /// override shows within this delay.</summary>
     public const int MenuCacheSeconds = 60;
 
     public async Task<List<SidebarNode>> BuildAsync(IReadOnlyList<string> roles, SidebarRouteContext route,
         Func<NavigationMenuItemDto, string?> href, Func<string, string> localize)
     {
         var items = await menu.GetMenuAsync();
-        // SCRUM-575: what is visible is worked out once per permission set (roles) and shared; the structure, the titles, the links and the active item are
-        // still made for this request
+        // What is visible is worked out once per permission set (roles) and shared; the structure, the titles, the links and the active item are still made
+        // for this request
         var visible = cache is null
             ? await visibility.KeysAsync(items, roles)
             : await cache.GetOrAddAsync(PEMS.Application.Definitions.HydrationCache.Key("menu", roles, "-", "sidebar:" + items.Count),
@@ -65,8 +63,8 @@ public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility v
             foreach (var item in byParent[parentKey])
             {
                 if (!visible.Contains(item.Key)) continue;
-                // SCRUM-1023: an item of a switched-off module (by its key, or by a link to one of its definitions) is not shown, even when it was synced
-                // before the module was switched off
+                // An item of a switched-off module (by its key, or by a link to one of its definitions) is not shown, even when it was synced before the
+                // module was switched off
                 if (modules is { Any: true } && (modules.IsDisabled(item.Key)
                     || (item.Kind == NavigationMenuItemKinds.Link && modules.IsDisabledPath(href(item))))) continue;
 
@@ -106,7 +104,6 @@ public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility v
         return !string.IsNullOrWhiteSpace(custom) ? custom! : localize(item.TitleKey);
     }
 
-    /// <summary>The links the request is on and everything above them are active.</summary>
     private static void MarkActive(List<SidebarNode> roots, IReadOnlyList<NavigationMenuItemDto> items, SidebarRouteContext route)
     {
         var visible = roots.SelectMany(r => new[] { r }.Concat(r.Descendants())).Where(n => n.Kind == NavigationMenuItemKinds.Link)
@@ -116,10 +113,8 @@ public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility v
         foreach (var r in roots) Visit(r);
     }
 
-    /// <summary>
-    /// SCRUM-1387: the open entry is found by its page: the link whose path is the longest beginning of the request's path. A link an administrator added
-    /// to a route (controller and action) is active on that route.
-    /// </summary>
+    /// <summary>The open entry is found by its page: the link whose path is the longest beginning of the request's path. A link an administrator added to a
+    /// route (controller and action) is active on that route.</summary>
     public static HashSet<string> ActiveLinkKeys(IReadOnlyList<NavigationMenuItemDto> links, SidebarRouteContext route)
     {
         var keys = links.Where(l => l.Controller != null && Eq(l.Controller, route.Controller) && Eq(l.Area, route.Area)

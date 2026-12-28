@@ -1,94 +1,98 @@
-// PEMS Organization Chart: pure, DOM-free helpers (staffing summary, vacancy filter, discipline search), for the team tree and for flat rows.
-// Kept separate from pems-org-chart.js so they can be unit-tested under Node and reused without the page.
-// Tree shape (Team/OrganizationTree): groups[] -> { children: group[], teams: team[] };
-//                                      team       -> { children: team[], positions: position[] }.
-(function (root, factory) {
-    if (typeof module === "object" && module.exports) module.exports = factory();
-    else root.PemsOrgChartLogic = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+// The rules of the organization chart that need no page (pems-org-chart.js draws it): the nodes of flat rows, the rows of a nested tree of teams and
+// positions, the staffing summary, and the filters that keep a connected tree. The script tests load it after pems-dom.js.
+(function () {
     "use strict";
 
-    // ---- walking ----
+    var Dom = window.PemsDom, text = Dom.text, normalize = Dom.normalize;
 
-    function walkTeams(team, onPosition) {
-        (team.positions || []).forEach(onPosition);
-        (team.children || []).forEach(function (child) { walkTeams(child, onPosition); });
-    }
+    // ---- where the rows come from ----
+    // A source names the fields of its rows: id, parent, title, subtitle, badge, kindField or one kind for all, filter, summary; linkOf gives the
+    // page of a node.
 
-    function walkGroups(groups, onPosition) {
-        (groups || []).forEach(function (group) {
-            walkGroups(group.children, onPosition);
-            (group.teams || []).forEach(function (team) { walkTeams(team, onPosition); });
+    function rowsSource(rows, url) {
+        return Object.assign({}, rows, {
+            url: url,
+            linkOf: function (node) { return rows.itemUrl ? rows.itemUrl.split("{id}").join(encodeURIComponent(node.id)) : null; }
         });
     }
 
-    // ---- staffing summary ----
-    // Only ACTIVE positions are counted (inactive ones are drawn dimmed and are neither filled nor vacant).
-    // A position that is reachable through more than one path is counted once (by PositionId when present).
-
-    function summarize(tree) {
-        var seen = Object.create(null);
-        var total = 0, vacant = 0;
-        walkGroups(tree, function (position) {
-            if (!position || position.isActive === false) return;
-            if (position.positionId != null) {
-                if (seen[position.positionId]) return;
-                seen[position.positionId] = true;
-            }
-            total++;
-            if (position.isVacant) vacant++;
-        });
-        var filled = total - vacant;
+    /** The source of the nested tree: its rows are the ones rowsOfTree makes. */
+    function treeSource(url, detailsUrl) {
         return {
-            total: total,
-            filled: filled,
-            vacant: vacant,
-            occupancyPercent: total === 0 ? 0 : Math.round((filled * 100) / total)
+            url: url, tree: true, id: "id", parent: "parent", title: "title", subtitle: "subtitle", badge: "badge", kindField: "kind", countId: "countId",
+            summary: { vacant: "holder", active: "active", where: { type: "position" } },
+            linkOf: function (node) { return node.row.teamId && detailsUrl ? detailsUrl + "?teamId=" + encodeURIComponent(node.row.teamId) : null; }
         };
     }
 
-    // ---- vacancy filter ----
-    // mode: "all" | "filled" | "vacant". Returns a pruned COPY: positions that do not match (and inactive ones) are
-    // dropped, and teams/groups that end up with no matching position anywhere below them are dropped too, so the
-    // existing renderer draws a correct tree (connectors depend on real first/last children, so nodes are removed
-    // from the data instead of being hidden with CSS).
+    /**
+     * The nested tree as flat rows. Its shape: groups [{ children: groups, teams: [{ children: teams, positions }] }]. words: { positions, vacant }.
+     * A position has an id for every place it stands in, and countId so that the summary counts it once.
+     */
+    function rowsOfTree(tree, words) {
+        var rows = [];
+        function add(item, id, parent, more) {
+            rows.push(Object.assign({ id: id, parent: parent, teamId: text(item.teamId) }, more));
+            return id;
+        }
+        function group(g, parent) {
+            var id = add(g, "group-" + g.maintenanceGroupId, parent, {
+                title: text(g.name), subtitle: text(g.code), badge: text(g.disciplineName), kind: "Group"
+            });
+            (g.children || []).forEach(function (child) { group(child, id); });
+            (g.teams || []).forEach(function (child) { team(child, id); });
+        }
+        function team(t, parent) {
+            var badge = text(t.positionCount || 0) + " " + words.positions;
+            var id = add(t, "team-" + t.teamId, parent, {
+                title: text(t.name), subtitle: text(t.supervisorName), badge: badge, kind: text(t.nodeKind || "Team")
+            });
+            (t.children || []).forEach(function (child) { team(child, id); });
+            (t.positions || []).forEach(function (child, at) { position(child, id, at); });
+        }
+        function position(p, parent, at) {
+            add(p, "position-" + parent + "-" + at, parent, {
+                type: "position", countId: text(p.positionId), active: p.isActive !== false, holder: p.isVacant ? "" : "yes", title: text(p.title),
+                subtitle: p.isVacant ? "" : text(p.employeeName), badge: p.isVacant ? words.vacant : "",
+                kind: p.isVacant ? "Position-Vacant" : "Position-Occupied"
+            });
+        }
+        (tree || []).forEach(function (g) { group(g, ""); });
+        return rows;
+    }
 
-    function pruneTeam(team, wantVacant) {
-        var children = (team.children || []).map(function (c) { return pruneTeam(c, wantVacant); }).filter(Boolean);
-        var positions = (team.positions || []).filter(function (p) {
-            return p && p.isActive !== false && (wantVacant ? !!p.isVacant : !p.isVacant);
+    // ---- the nodes ----
+
+    function kindOf(source, row, subtitle) {
+        if (source.kindField) return field(row, source.kindField);
+        if (source.kind) return source.kind;
+        if (!source.subtitle) return "Team";
+        return subtitle ? "Position-Occupied" : "Position-Vacant";
+    }
+
+    /** One node per row id. A row whose parent is empty, unknown, itself or part of a circle stands under the root. */
+    function nodes(rows, source, rootId) {
+        var byId = Object.create(null), order = [];
+        (rows || []).forEach(function (row, at) {
+            var id = field(row, source.id) || "row-" + at;
+            if (!byId[id]) { byId[id] = row; order.push(id); }
         });
-        if (!children.length && !positions.length) return null;
-        return Object.assign({}, team, { children: children, positions: positions });
+        function parentOf(id) { return field(byId[id], source.parent); }
+        function hangsUnder(id) {
+            var seen = Object.create(null), parent = parentOf(id);
+            for (var up = parent; up && byId[up] && !seen[up]; up = parentOf(up)) seen[up] = true;
+            return parent && byId[parent] && !seen[id] ? parent : rootId;
+        }
+        return order.map(function (id) {
+            var row = byId[id], subtitle = field(row, source.subtitle);
+            return {
+                id: id, parentId: hangsUnder(id), title: field(row, source.title), subtitle: subtitle, badge: field(row, source.badge),
+                kind: kindOf(source, row, subtitle), row: row
+            };
+        });
     }
 
-    function pruneGroup(group, wantVacant) {
-        var children = (group.children || []).map(function (c) { return pruneGroup(c, wantVacant); }).filter(Boolean);
-        var teams = (group.teams || []).map(function (t) { return pruneTeam(t, wantVacant); }).filter(Boolean);
-        if (!children.length && !teams.length) return null;
-        return Object.assign({}, group, { children: children, teams: teams });
-    }
-
-    function filterTree(tree, mode) {
-        if (mode !== "filled" && mode !== "vacant") return tree || [];
-        var wantVacant = mode === "vacant";
-        return (tree || []).map(function (g) { return pruneGroup(g, wantVacant); }).filter(Boolean);
-    }
-
-    // ---- discipline search ----
-    // Persian text is typed with either Arabic or Persian letter forms and sometimes with ZWNJ; compare on a
-    // normalised form so "کنترل" finds "كنترل" and "ابزاردقیق" finds "ابزار‌دقیق".
-
-    function normalize(text) {
-        return String(text == null ? "" : text)
-            .replace(/ي|ى/g, "ی")   // Arabic yeh / alef maksura -> Persian yeh
-            .replace(/ك/g, "ک")          // Arabic kaf -> Persian kaf
-            .replace(/[‌​‍ـ]/g, "")   // ZWNJ, ZWSP, ZWJ, tatweel
-            .replace(/\s+/g, " ")
-            .trim()
-            .toLowerCase();
-    }
-
+    // ---- the search in the choices of the filter ----
     // options: [{ value, text }] (without the "all" placeholder). The currently selected option is always kept so the
     // select never silently changes its value while the user types.
     function filterOptions(options, query, selectedValue) {
@@ -99,11 +103,8 @@
         });
     }
 
-    // ---- rows mode (SCRUM-1299, E2 IB8a) ----
-    // A rows chart draws flat rows with an id and a parent field. keys = { id, parent }: the row fields of the tree. Field names match in any case,
-    // as the chart's own field reading does. The helpers mirror the team-tree ones above, so rows mode gets the same filter and summary.
-
-    function text(value) { return value === null || value === undefined ? "" : String(value); }
+    // ---- rows ----
+    // keys = { id, parent }: the fields of the tree. The name of a field matches in any case.
 
     function field(row, name) {
         if (!row || !name) return "";
@@ -126,7 +127,7 @@
 
     function isVacantRow(row, summary) { return !field(row, summary.vacant).trim(); }
 
-    // Each row id is counted once (rows without an id are each counted); the shape is the one of summarize.
+    // Each row id is counted once; rows without an id are each counted.
     function summarizeRows(rows, keys, summary) {
         var seen = Object.create(null), total = 0, vacant = 0;
         (rows || []).forEach(function (row) {
@@ -161,7 +162,7 @@
         return keepWithAncestors(rows, keys, function (row) { return field(row, name) === text(value); });
     }
 
-    // mode: "all" | "filled" | "vacant", as filterTree: the counted rows of that kind stay with their ancestors; "all" or no summary keeps the rows.
+    // mode: "all" | "filled" | "vacant": the counted rows of that kind stay with their ancestors; "all" or no summary keeps the rows.
     function filterRowsByVacancy(rows, keys, summary, mode) {
         if (!summary || !summary.vacant || (mode !== "filled" && mode !== "vacant")) return rows || [];
         var wantVacant = mode === "vacant";
@@ -176,8 +177,8 @@
         return values.sort(function (a, b) { return a.localeCompare(b); }).map(function (v) { return { value: v, text: v }; });
     }
 
-    return {
-        summarize: summarize, filterTree: filterTree, normalize: normalize, filterOptions: filterOptions,
+    window.PemsOrgChartLogic = {
+        rowsSource: rowsSource, treeSource: treeSource, rowsOfTree: rowsOfTree, nodes: nodes, normalize: normalize, filterOptions: filterOptions,
         summarizeRows: summarizeRows, filterRowsByField: filterRowsByField, filterRowsByVacancy: filterRowsByVacancy, rowOptions: rowOptions, field: field
     };
-});
+})();

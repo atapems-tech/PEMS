@@ -3,11 +3,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, batch B; P22): a row that links two records of one model (source, target) shown from either side. A record grid takes
-//   "other": { "name": "other", "of": ["source", "target"], "self": "param:id" }
-// and gives each row the id of the side that is not self in the column "other" and "direction": "out" (self is the first field) or "in" (self is the second). The column reads as a
-// lookup of the first field's target, so one entry of "lookups" ({ "name": "otherTitle", "field": "other", "label": "title", "visibleAs": "otherVisible" }) labels the other record.
-// A row neither side of which is self reads other and direction empty. Without the input the grid is unchanged.
+// A row that links two records of one model (source, target) shown from either side. The column reads as a lookup of the first field's target, so one entry of
+// "lookups" ({ "name": "otherTitle", "field": "other", "label": "title", "visibleAs": "otherVisible" }) labels the other record.
 
 public static class RecordOtherSide
 {
@@ -23,24 +20,26 @@ public static class RecordOtherSide
     {
         if (parameters?[Parameter] is not { } node) return;
         var of = node is JsonObject o ? EntityJson.Names(o["of"]) : [];
-        if (node is not JsonObject other || other.Count != 3 || Str(other["name"]) is not { } name || !RecordLookups.ColumnName.IsMatch(name) || fields.Contains(name) || name == Direction
-            || of.Count != 2 || of[0] == of[1] || of.Any(f => !fields.Contains(f)) || Str(other["self"]) is not { } self || !self.StartsWith("param:", StringComparison.Ordinal) || self.Length <= 6)
-            errors.WrongType("/" + Parameter, "other is { name (a new column), of (two lookup fields among the fields, to the same model), self (\"param:name\": the id of this side) }.");
+        if (node is not JsonObject other || other.Count != 3 || Str(other["name"]) is not { } name || !RecordLookups.ColumnName.IsMatch(name)
+            || fields.Contains(name) || name == Direction
+            || of.Count != 2 || of[0] == of[1] || of.Any(f => !fields.Contains(f)) || Str(other["self"]) is not { } self
+                || !self.StartsWith("param:", StringComparison.Ordinal) || self.Length <= 6)
+            errors.WrongType("/" + Parameter,
+                "other is { name (a new column), of (two lookup fields among the fields, to the same model), self (\"param:name\": the id of this side) }.");
     }
 
     /// <summary>The side of a row that is not <paramref name="self"/> and its direction; (null, null) when neither side is self.</summary>
     public static (int? Other, string? Direction) Of(int? first, int? second, int? self)
         => self is null ? (null, null) : first == self ? (second, "out") : second == self ? (first, "in") : (null, null);
 
-    /// <summary>
-    /// Fills the two columns of <paramref name="rows"/> and returns the type the lookups read with: <paramref name="type"/> with the other column as a lookup of the first field's
-    /// target. Without the input, or when the two fields are not lookups to one target, the type comes back as it is.
-    /// </summary>
+    /// <summary>Fills the two columns of <paramref name="rows"/> and returns the type the lookups read with: <paramref name="type"/> with the other column as a
+    /// lookup of the first field's target.</summary>
     public static RecordType Apply(RecordType type, IReadOnlyList<Dictionary<string, object?>> rows, string? otherJson, Func<string, string?> parameter)
     {
         if (otherJson is null || JsonNode.Parse(otherJson) is not JsonObject other || Str(other["name"]) is not { } name) return type;
         var of = EntityJson.Names(other["of"]);
-        if (of.Count != 2 || type.Field(of[0]) is not { Type: "lookup" } first || type.Field(of[1]) is not { Type: "lookup" } second || first.Target != second.Target)
+        if (of.Count != 2 || type.Field(of[0]) is not { Type: "lookup" } first || type.Field(of[1]) is not { Type: "lookup" } second
+            || first.Target != second.Target)
             return type;
         var self = RecordLookups.Id(parameter((Str(other["self"]) ?? "")[Math.Min(6, (Str(other["self"]) ?? "").Length)..]));
         foreach (var row in rows)

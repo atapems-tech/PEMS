@@ -1,9 +1,7 @@
 ﻿namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// تاریخچه‌ی تغییرناپذیر هر اقدام گردش‌کار. طبق سند Baseline: "Nothing may ever be deleted."
-/// این جدول هرگز UPDATE/DELETE نمی‌شود - فقط INSERT.
-/// </summary>
+/// <summary>تاریخچه‌ی تغییرناپذیر هر اقدام گردش‌کار. طبق سند Baseline: "Nothing may ever be deleted." این جدول هرگز UPDATE/DELETE نمی‌شود - فقط
+/// INSERT.</summary>
 public class WorkflowHistory
 {
     public int WorkflowHistoryId { get; set; }
@@ -19,7 +17,6 @@ public class WorkflowHistory
     public string? Comment { get; set; }
     public string? Reason { get; set; }
 
-    // اگر این گذار توسط یک قانون (فاز B) فعال شده باشد، شناسه/نام قانون اینجا ثبت می‌شود
     public string? RuleApplied { get; set; }
 
     public int? UserId { get; set; }

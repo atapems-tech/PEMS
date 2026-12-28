@@ -13,25 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "StorageProviders", "key": "StorageProviderId" },
-        "same": [
-          "name",
-          "code",
-          "provider-type",
-          "host",
-          "port",
-          "username",
-          "root-path",
-          "base-url",
-          "use-ssl",
-          "use-passive-mode",
-          "allow-read",
-          "allow-write",
-          "allow-delete",
-          "is-enabled",
-          "is-default",
-          "last-health-status",
-          "last-health-check-at"
-        ],
         "write": false,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -39,7 +20,18 @@
     "fields": [
       { "slug": "name", "multiline": true, "required": true },
       { "slug": "code", "multiline": true, "required": true },
-      { "slug": "provider-type", "title": { "en": "Type", "fa": "نوع" }, "multiline": true, "required": true },
+      {
+        "slug": "provider-type",
+        "title": { "en": "Type", "fa": "نوع" },
+        "multiline": true,
+        "required": true,
+        "choices": [
+          { "slug": "local", "value": "Local" },
+          { "slug": "network-share", "value": "NetworkShare" },
+          { "slug": "ftp", "value": "Ftp" },
+          { "slug": "sftp", "value": "Sftp" }
+        ]
+      },
       { "slug": "host", "title": { "en": "Host", "fa": "میزبان" }, "multiline": true },
       { "slug": "port", "type": "number", "title": { "en": "Port", "fa": "درگاه" } },
       { "slug": "username", "title": { "en": "User name", "fa": "نام کاربری" }, "multiline": true },
@@ -55,7 +47,151 @@
       { "slug": "last-health-status", "title": { "en": "Last check", "fa": "آخرین بررسی" }, "multiline": true, "required": true },
       { "slug": "last-health-check-at", "type": "datetime", "title": { "en": "Last checked at", "fa": "زمان آخرین بررسی" } }
     ],
-    "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"] } },
+    "access": { "everyone": ["read"], "fixed": { "read": ["SystemAdmin"] }, "derived": "none" },
+    "list": {
+      "storage-providers": {
+        "title": { "en": "Storage providers", "fa": "ارائه‌دهندگان ذخیره‌سازی" },
+        "description": { "en": "Storage providers list (page definition)", "fa": "فهرست ارائه‌دهندگان ذخیره‌سازی (تعریف صفحه)" },
+        "columns": [
+          { "key": "name", "width": 200 },
+          { "key": "code" },
+          "providerType",
+          { "key": "rootPath", "width": 260 },
+          { "key": "activeRouteCount", "width": 90, "header": { "en": "Routes", "fa": "مسیرها" }, "type": "number" },
+          { "key": "isEnabled", "width": 100 },
+          { "key": "isDefault", "width": 100 },
+          { "key": "lastHealthStatus", "header": { "en": "Health", "fa": "وضعیت سلامت" } },
+          { "key": "lastHealthCheckAt", "width": 170, "header": { "en": "Checked", "fa": "آخرین بررسی" } }
+        ],
+        "width": 120,
+        "buttons": [
+          "edit",
+          { "key": "delete", "label": { "en": "Remove", "fa": "حذف" }, "confirm": { "en": "Remove this record?", "fa": "این رکورد حذف شود؟" } },
+          {
+            "key": "test",
+            "method": "post",
+            "label": { "en": "Test connection", "fa": "آزمون اتصال" },
+            "url": "/a/storage-providers-test",
+            "confirm": { "en": "Test the connection now?", "fa": "اتصال همین حالا آزموده شود؟" }
+          },
+          {
+            "key": "set-default",
+            "method": "post",
+            "label": { "en": "Set as default", "fa": "تنظیم به‌عنوان پیش‌فرض" },
+            "url": "/a/storage-providers-set-default",
+            "confirm": { "en": "Make this the default provider?", "fa": "این ارائه‌دهنده پیش‌فرض شود؟" },
+            "showWhen": "row.isDefault == false"
+          },
+          {
+            "key": "enable",
+            "method": "post",
+            "label": { "en": "Enable", "fa": "فعال‌سازی" },
+            "url": "/a/storage-providers-enable",
+            "confirm": { "en": "Enable this provider?", "fa": "این ارائه‌دهنده فعال شود؟" },
+            "showWhen": "row.isEnabled == false"
+          },
+          {
+            "key": "disable",
+            "method": "post",
+            "label": { "en": "Disable", "fa": "غیرفعال‌سازی" },
+            "url": "/a/storage-providers-disable",
+            "confirm": { "en": "Disable this provider?", "fa": "این ارائه‌دهنده غیرفعال شود؟" },
+            "showWhen": "row.isEnabled == true"
+          }
+        ],
+        "buttonsWidth": 280,
+        "new": { "en": "New storage provider", "fa": "ارائه‌دهنده‌ی ذخیره‌سازی جدید" },
+        "args": { "idField": "storageProviderId", "texts": { "empty": { "en": "No storage providers configured yet.", "fa": "هنوز محل ذخیره‌سازی تعریف نشده است." } } },
+        "parts": {
+          "header": [
+            {
+              "id": "storage-providers-intro",
+              "blocks": [
+                {
+                  "type": "alert",
+                  "tone": "warning",
+                  "text": {
+                    "en": "Uploads do not use these providers yet: every file is kept in the application's own file folder. What is saved here has no effect on files today; only the connection test works.",
+                    "fa": "فایل‌های بارگذاری‌شده هنوز از این محل‌ها استفاده نمی‌کنند: همه‌ی فایل‌ها در پوشه‌ی فایل خود برنامه نگه‌داری می‌شوند. آنچه این‌جا ذخیره شود امروز اثری روی فایل‌ها ندارد؛ فقط آزمایش اتصال کار می‌کند."
+                  }
+                },
+                {
+                  "css": "text-muted small",
+                  "text": {
+                    "en": "Local, network share, FTP and SFTP storage destinations that the administrator configures.",
+                    "fa": "محل‌های ذخیره‌سازی محلی، اشتراک شبکه، FTP و SFTP که مدیر سیستم تعریف می‌کند."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rows": {
+          "title": { "en": "Storage providers rows", "fa": "ردیف‌های ارائه‌دهندگان ذخیره‌سازی" },
+          "description": { "en": "The rows of the storage providers grid", "fa": "ردیف‌های جدول ارائه‌دهندگان ذخیره‌سازی" },
+          "fields": ["name", "code", "provider-type", "root-path", "is-enabled", "is-default", "last-health-status", "last-health-check-at"],
+          "as": {
+            "providerType": "provider-type",
+            "rootPath": "root-path",
+            "isEnabled": "is-enabled",
+            "isDefault": "is-default",
+            "lastHealthStatus": "last-health-status",
+            "lastHealthCheckAt": "last-health-check-at",
+            "storageProviderId": "id"
+          },
+          "search": ["name", "code", "root-path"],
+          "sort": ["name"],
+          "counts": [{ "name": "activeRouteCount", "recordType": "core.storage-route", "parent": "storage-provider", "where": { "is-active": true } }]
+        },
+        "actions": {
+          "storage-providers-delete": {
+            "title": { "en": "Remove", "fa": "حذف" },
+            "success": { "en": "Storage provider deleted.", "fa": "ارائه‌دهنده‌ی ذخیره‌سازی حذف شد." },
+            "redirect": "/p/storage-providers",
+            "handler": "operation.invoke",
+            "model": "StorageProvider",
+            "action": "Delete",
+            "args": { "id": "field:id" }
+          },
+          "storage-providers-disable": {
+            "title": { "en": "Disable", "fa": "غیرفعال‌سازی" },
+            "success": { "en": "Provider disabled.", "fa": "ارائه‌دهنده غیرفعال شد." },
+            "redirect": "/p/storage-providers",
+            "handler": "operation.invoke",
+            "model": "StorageProvider",
+            "action": "SetEnabled",
+            "args": { "id": "field:id", "enabled": "literal:false", "modifiedBy": "context:userName" }
+          },
+          "storage-providers-enable": {
+            "title": { "en": "Enable", "fa": "فعال‌سازی" },
+            "success": { "en": "Provider enabled.", "fa": "ارائه‌دهنده فعال شد." },
+            "redirect": "/p/storage-providers",
+            "handler": "operation.invoke",
+            "model": "StorageProvider",
+            "action": "SetEnabled",
+            "args": { "id": "field:id", "enabled": "literal:true", "modifiedBy": "context:userName" }
+          },
+          "storage-providers-set-default": {
+            "title": { "en": "Set as default", "fa": "تنظیم به‌عنوان پیش‌فرض" },
+            "success": { "en": "Default provider updated.", "fa": "ارائه‌دهنده‌ی پیش‌فرض به‌روز شد." },
+            "redirect": "/p/storage-providers",
+            "handler": "operation.invoke",
+            "model": "StorageProvider",
+            "action": "SetDefault",
+            "args": { "id": "field:id", "modifiedBy": "context:userName" }
+          },
+          "storage-providers-test": {
+            "title": { "en": "Test connection", "fa": "آزمون اتصال" },
+            "success": { "en": "Connection tested.", "fa": "اتصال آزموده شد." },
+            "redirect": "/p/storage-providers",
+            "handler": "operation.invoke",
+            "model": "StorageProvider",
+            "action": "TestConnection",
+            "args": { "id": "field:id" }
+          }
+        }
+      }
+    },
     "form": {
       "storage-providers": {
         "warnOnLeave": true,
@@ -152,13 +288,7 @@
         "fields": [
           { "field": "name", "kind": "text", "maxLength": 200, "span": null },
           { "field": "code", "label": { "en": "Code (unique, used in routing)", "fa": "کد (یکتا، برای مسیریابی)" }, "kind": "text", "maxLength": 50, "span": null },
-          {
-            "field": "provider-type",
-            "label": { "en": "Provider type", "fa": "نوع ارائه‌دهنده" },
-            "kind": "select",
-            "options": [{ "value": "Local" }, { "value": "NetworkShare" }, { "value": "Ftp" }, { "value": "Sftp" }],
-            "span": null
-          },
+          { "field": "provider-type", "label": { "en": "Provider type", "fa": "نوع ارائه‌دهنده" } },
           { "field": "host", "kind": "text", "maxLength": 300, "visible": "values.providerType in ['NetworkShare', 'Ftp', 'Sftp']", "span": null },
           { "field": "port", "min": 1, "max": 65535, "visible": "values.providerType in ['Ftp', 'Sftp']" },
           { "field": "username", "kind": "text", "maxLength": 200, "visible": "values.providerType in ['NetworkShare', 'Ftp', 'Sftp']", "span": null },
@@ -182,6 +312,32 @@
           { "field": "allow-delete", "label": { "en": "Allow delete", "fa": "اجازه‌ی حذف" }, "kind": "switch" },
           { "field": "is-enabled", "kind": "switch" }
         ]
+      }
+    },
+    "detail": {
+      "storage-providers-details": {
+        "title": { "en": "Storage providers details", "fa": "جزئیات ارائه‌دهندگان ذخیره‌سازی" },
+        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
+        "template": "entity-details",
+        "args": {
+          "id": "storage-providers-record",
+          "url": "/d/storage-providers-grid",
+          "idField": "storageProviderId",
+          "fields": [
+            "name",
+            "code",
+            "providerType",
+            "rootPath",
+            { "key": "isEnabled", "type": "bool" },
+            { "key": "isDefault", "type": "bool" },
+            { "key": "lastHealthStatus", "label": { "en": "Health", "fa": "وضعیت سلامت" } },
+            { "key": "lastHealthCheckAt", "label": { "en": "Checked", "fa": "آخرین بررسی" }, "type": "datetime" }
+          ],
+          "backUrl": "/p/storage-providers",
+          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+          "editUrl": "/f/storage-providers",
+          "editLabel": { "en": "Edit", "fa": "ویرایش" }
+        }
       }
     }
   }

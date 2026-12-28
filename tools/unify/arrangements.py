@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCRUM-1424: the screens at the slug addresses of a model (`/m/x`), written in the model itself (docs/guidelines/14-four-kinds-structure.md, section 2a).
+"""The screens at the slug addresses of a model (`/m/x`), written in the model itself (docs/guidelines/14-four-kinds-structure.md, section 2a).
 
     python tools/unify/arrangements.py --convert services survey    # the list, form and detail screens of these modules move into their model
     python tools/unify/arrangements.py --compare <git revision>     # every screen and its actions now against that revision; answers 1 on a difference
@@ -23,11 +23,10 @@ import readable
 PURPOSES = ["list", "form", "detail"]
 OWN = {"title", "description", "version", "actions", "save", "fields", "new"}   # what an entry says itself
 OF_SCREEN = {"purpose", "afterSave", "modes"}   # what the screen says beside its own form
-DOCUMENT = ("module", "slug", "origin")   # what a file says and the screen itself does not
-LIST = {"variant": "minimal", "fit": "viewport", "density": "compact"}
-TOGGLE = {"fa": "وضعیت تغییر کند؟", "en": "Change the status?"}
-FILLER = re.compile(r"^List of .+ \(page definition\)\.?$|\(one form, create and edit modes\)\.?$|^Details of an? ")   # a description that says nothing the title does not
-HEADERS = json.loads((cv.ROOT / "PEMS.UI.Abstractions/default-texts.json").read_text(encoding="utf-8-sig"))["columns"]
+DOCUMENT = ("module", "slug")   # what a file says and the screen itself does not
+# a description that says nothing the title does not
+FILLER = re.compile(r"^List of .+ \(page definition\)\.?$|\(one form, create and edit modes\)\.?$|^Details of an? ")
+HEADERS = ms.STANDARD
 
 
 def key_of(payload: dict) -> str | None:
@@ -66,15 +65,15 @@ class Lines:
 
     def button(self, name) -> dict:
         given = {"open": {"url": self.address + "/{id}", "method": "get"}, "edit": {"url": self.address + "/{id}/edit", "method": "get"},
-                 "toggle": {"url": f"/a/{self.model}.toggle", "method": "post", "confirm": TOGGLE}}
+                 "toggle": {"url": f"/a/{self.model}.toggle", "method": "post", "confirm": ms.WORDS["page.toggleQuestion"]}}
         given["details"] = given["open"]
         return {"key": name, **given.get(name, {"url": f"/f/{self.model}.{name}/{{id}}", "method": "get"})}
 
 
 # ---------------------------------------------------------------------------------------------------------------------- what an entry gives
 def screen_of(x: Lines, key: str, section: str, e: dict) -> tuple[dict, dict]:
-    """The screen of an entry, and its actions."""
-    actions = dict(e.get("actions") or {})
+    """The screen of an entry, and its actions, each with the fields it saves when it says none."""
+    actions = {k: (a, []) for k, a in (e.get("actions") or {}).items()}
     screen = ms.over({"purpose": section}, {k: v for k, v in e.items() if k in OF_SCREEN})
     if isinstance(e.get("screen"), dict):
         screen = e["screen"]
@@ -83,7 +82,7 @@ def screen_of(x: Lines, key: str, section: str, e: dict) -> tuple[dict, dict]:
             return arrange(e, "columns", "key", screen), actions
         page = {"layout": section + "-page"}
         if "parts" in e:
-            page["regions"] = ms.shown_parts(part_shapes.whole_regions(e["parts"]), lambda fields: [ms.line(f, x.detail, "key") for f in fields])
+            page["regions"] = ms.shown_parts(part_shapes.whole_regions(e["parts"]), lambda fields, _: [ms.line(f, x.detail, "key") for f in fields])
         else:
             page |= {"template": "entity-list", "args": list_of(x, e)}
         screen["page"] = ms.over(page, e.get("page") or {})
@@ -98,7 +97,7 @@ def list_of(x: Lines, e: dict) -> dict:
     columns = [ms.line(c, lambda n: x.column(n, e.get("width")), "key") for c in e["columns"]]
     if "buttons" in e:
         columns.append({**ms.BUTTONS_COLUMN, "width": e.get("buttonsWidth", 220), "actions": [ms.line(b, x.button, "key") for b in e["buttons"]]})
-    args = {"url": "/d/" + x.model, "viewsKey": x.model, "columns": columns, **LIST}
+    args = {"url": "/d/" + x.model, "viewsKey": x.model, "columns": columns}
     if "new" in e:
         args |= {"newUrl": x.address + "/new", "newLabel": e["new"]}
     return ms.over(args, e.get("args") or {})
@@ -120,11 +119,13 @@ def arrange(e: dict, shown: str, name: str, screen: dict) -> dict:
 
 def form_of(x: Lines, key: str, e: dict, actions: dict) -> dict:
     out = {"openIn": "dialog", "columns": 2}
+    lines = [(f, ms.line(f, x.field, "name")) for f in e.get("fields") or []]
+    asked = [ms.Asked(d["name"], x.m.field_of(f), bool(d.get("readOnly"))) for f, d in lines if x.m.field_of(f)]
 
     def way(written: dict, name: str) -> dict:
         block = ms.over({"actionKey": name if "save" in written else x.model + ".save"}, {k: v for k, v in written.items() if k != "save"})
         if "save" in written:
-            actions[block["actionKey"]] = written["save"]
+            actions[block["actionKey"]] = written["save"], ms.asked_in(asked, written.get("fields") or {})
         return block
 
     if "create" in e or "edit" in e:
@@ -132,7 +133,7 @@ def form_of(x: Lines, key: str, e: dict, actions: dict) -> dict:
     else:
         out |= way({k: e[k] for k in ("actionKey", "save") if k in e}, key) | {"title": e["title"]}   # a form of one way is headed by its title
     out = ms.over(out, {k: v for k, v in e.items() if k not in OWN | OF_SCREEN | set(ms.MODES)})
-    return {**out, "fields": [ms.line(f, x.field, "name") for f in e.get("fields") or []]}
+    return {**out, "fields": [line for _, line in lines]}
 
 
 def expand(doc: dict) -> list[tuple[str, str, dict, str]]:
@@ -146,7 +147,7 @@ def expand(doc: dict) -> list[tuple[str, str, dict, str]]:
                 screen, actions = screen_of(x, key, section, e)
                 title = e.get("title") or e["create"]["title"]
                 out.append(("screen", key, ms.member({**e, "title": title}, screen, title), f"/{section}/{key}"))
-                out += [("actions", k, ms.member(a, ms.action(x.m, a), title), f"/{section}/{key}") for k, a in actions.items()]
+                out += [("actions", k, ms.member(a, ms.action(x.m, a, asked=asked), title), f"/{section}/{key}") for k, (a, asked) in actions.items()]
     return out
 
 
@@ -207,13 +208,13 @@ def fold_list(x: Lines, page: dict) -> dict:
     if width is not None and widths.count(width) > 1 and widths.count(width) > len(columns) - len(widths):
         out["width"] = width
     out["columns"] = [readable.fold_line(header(c), lambda n: header(x.column(n, out.get("width"))), "key") for c in columns]
-    if more := readable.without({"url": "/d/" + x.model, "viewsKey": x.model, **LIST}, args):
+    if more := readable.without({"url": "/d/" + x.model, "viewsKey": x.model}, args):
         out["args"] = more
     return out | {"page": readable.without({"layout": "list-page"}, page)}
 
 
 def fold_parts(x: Lines, section: str, page: dict) -> dict:
-    parts = ms.shown_parts(page.pop("regions"), lambda fields: [readable.fold_line(f, x.detail, "key") for f in fields])
+    parts = ms.shown_parts(page.pop("regions"), lambda fields, _: [readable.fold_line(f, x.detail, "key") for f in fields])
     more = readable.without({"layout": section + "-page"}, page)
     return ({"page": more} if more else {}) | {"parts": parts}
 
@@ -239,7 +240,8 @@ def like(field: dict) -> dict:
 
 
 def settled(member: dict) -> dict:
-    """A screen as the engine sees it: a header the grid gives itself is written out, a kind is in one case, a description that says nothing the title does not is left out."""
+    """A screen as the engine sees it: a header the grid gives itself is written out, a kind is in one case, a description that says nothing the title does
+    not is left out."""
     member = json.loads(json.dumps(member))
     if ms.same(member.get("description"), member["title"]) or FILLER.search((member.get("description") or {}).get("en", "")):
         member.pop("description", None)
@@ -303,9 +305,10 @@ def served(containers: dict[str, dict]) -> dict[tuple[str, str], dict]:
         app = doc.get("appKey", "core")
         if doc["kind"] == "screen":
             head = doc["payload"]["screen"]
-            if cv.origin_of(doc).get("kind") != "screen":
+            if not cv.head_of(doc):
                 continue
-            add("screen", doc["key"], {**{k: doc[k] for k in ("version", "title", "description") if k in doc}, "payload": {k: v for k, v in head.items() if k not in DOCUMENT}}, app)
+            add("screen", doc["key"],
+                {**{k: doc[k] for k in ("version", "title", "description") if k in doc}, "payload": {k: v for k, v in head.items() if k not in DOCUMENT}}, app)
             for key, member in (doc["payload"].get("actions") or {}).items():
                 add("actions", key, member, app)
         elif doc["kind"] == "model":

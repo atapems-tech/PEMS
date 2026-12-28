@@ -123,8 +123,6 @@ public sealed class FlowLifecycleInputsTests
               "missing": { "code": "Missing", "text": { "fa": "یافت نشد.", "en": "Missing." } }, "noRecord": { "code": "NotNamed", "text": { "fa": "مشخص نیست.", "en": "Not named." } } } } }
         """;
 
-    private static readonly EntityCatalog Catalog = new EntityCatalog().Add<Project>("ProjectId", b => b.Read("Desk.Read").Readable("ProjectCode", "ProjectName", "Status", "IsActive", "CreatedDate"));
-
     private sealed class Position(RecordPosition? position) : IRecordFlowPosition
     {
         public Task<RecordPosition?> ReadAsync(RecordType type, int id, CancellationToken ct) => Task.FromResult(position);
@@ -144,7 +142,7 @@ public sealed class FlowLifecycleInputsTests
         db.Projects.Add(new Project { ProjectId = 1, ProjectCode = "T-1", ProjectName = "Ticket", Status = stored, IsActive = true });
         await db.SaveChangesAsync();
         var types = new RecordTypeRegistry(new StubDefinitionStore(new PublishedDefinition("model", "desk.ticket", "core", 1, Phased, "h", """{ "en": "Ticket", "fa": "تیکت" }""")));
-        return await new RecordPhaseAccessService(db, new Everything(), types, Catalog, new Position(position)).AuthorizeAsync("desk.ticket", 1, "Lines", "Edit", new PhaseCaller(7, "ana", 70, ["Clerk"], null));
+        return await new RecordPhaseAccessService(db, new Everything(), types, new Position(position)).AuthorizeAsync("desk.ticket", 1, "Lines", "Edit", new PhaseCaller(7, "ana", 70, ["Clerk"], null));
     }
 
     [Fact]

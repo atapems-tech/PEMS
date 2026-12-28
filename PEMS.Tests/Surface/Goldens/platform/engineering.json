@@ -42,6 +42,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -357,6 +358,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -523,6 +525,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -751,18 +754,10 @@
         "Instance \"t-rejected\": the record cannot be read here.": true,
         "Instance \"t-total\": the record cannot be read here.": true
       },
-      "route": "engineering-dashboard",
       "title": {
         "en": "Engineering Dashboard",
         "fa": "داشبورد مهندسی"
       }
-    },
-    "redirect /engineering-dashboard": {
-      "declared": "/p/engineering-dashboard",
-      "definition": "engineering-dashboard",
-      "goesTo": "/p/engineering-dashboard",
-      "kind": "redirect",
-      "sample": "/engineering-dashboard"
     }
   },
   "appliers": {},

@@ -5,23 +5,7 @@
   "version": 1,
   "title": { "fa": "سطح معامله", "en": "Deal level" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "deal-level",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "supply-deal-level",
-        "columns": {
-          "titleFa": "title-fa",
-          "upperLimit": "upper-limit",
-          "minQuotations": "min-quotations",
-          "sealedOpening": "sealed-opening",
-          "routeFa": "route-fa",
-          "leadTimeDays": "lead-time-days",
-          "sortOrder": "sort-order"
-        }
-      }
-    },
+    "model": { "module": "supply", "slug": "deal-level", "titleField": "title" },
     "menu": { "in": "sourcing", "order": 16 },
     "fields": [
       { "slug": "code", "maxLength": 20, "required": true, "unique": true },
@@ -35,13 +19,12 @@
       { "slug": "lead-time-days", "type": "number", "title": { "fa": "زمان تدارک از درخواست تا سفارش (روز)", "en": "Lead time, request to order (days)" }, "min": 0 },
       { "slug": "sort-order", "type": "number" }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" }, "derived": "read" },
     "list": {
       "page": "/p/supply-deal-levels",
       "supply-deal-levels": {
+        "use": "supply.code-list",
+        "with": { "page": "supply-deal-level", "en": "Deal level", "fa": "سطح معامله" },
         "title": { "fa": "سطوح معامله", "en": "Deal levels" },
-        "description": null,
-        "permission": "Supply.View",
         "columns": [
           { "key": "code" },
           { "key": "title" },
@@ -55,32 +38,11 @@
           { "key": "sortOrder", "width": 160 },
           { "key": "isActive", "width": 90 }
         ],
-        "width": 200,
-        "buttons": [{ "key": "edit", "url": "/f/supply-deal-level/{id}" }, { "key": "toggle", "url": "/a/supply-deal-level-toggle" }],
-        "buttonsWidth": 240,
-        "args": { "newUrl": "/f/supply-deal-level", "newLabel": { "fa": "جدید", "en": "New" } },
-        "rows": {
-          "key": "supply-deal-level-grid",
-          "title": { "fa": "فهرست سطح معامله", "en": "Deal level list" },
-          "description": null,
-          "search": ["code", "title", "title-fa"],
-          "sort": ["-code"],
-          "as": {
-            "titleFa": "title-fa",
-            "upperLimit": "upper-limit",
-            "minQuotations": "min-quotations",
-            "sealedOpening": "sealed-opening",
-            "routeFa": "route-fa",
-            "leadTimeDays": "lead-time-days",
-            "sortOrder": "sort-order",
-            "isActive": "is-active"
-          }
-        }
+        "rows": { "search": ["code", "title", "title-fa"], "as": ["titleFa", "upperLimit", "minQuotations", "sealedOpening", "routeFa", "leadTimeDays", "sortOrder", "isActive"] }
       }
     },
     "form": {
       "supply-deal-level": {
-        "description": { "en": "New deal level / Edit deal level (one form, create and edit modes)", "fa": "سطح معامله جدید / ویرایش سطح معامله (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "سطح معامله جدید", "en": "New deal level" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش سطح معامله", "en": "Edit deal level" }, "warnOnLeave": true },

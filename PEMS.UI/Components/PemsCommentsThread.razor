@@ -3,15 +3,18 @@
 @inject IPemsLocale Locale
 @if (Options.Comments.Count == 0)
 {
-    <div @attributes="Options.Attributes" class="@Join("pems-thread pems-thread--empty text-muted", Options.Css)" id="@Options.Id">@Locale.Text(Options.Empty)</div>
+    <div @attributes="Options.Attributes" class="@Join("pems-thread pems-thread--empty text-muted", Options.Css)"
+        id="@Options.Id">@Locale.Text(Options.Empty)</div>
 }
 else if (Options.Collapsible)
 {
     @* R2 of the Typed Baseline: the conversation folds message by message; the buttons are the generic open-all page action *@
     <div @attributes="Options.Attributes" class="@Join("pems-thread-wrap", Options.Css)" id="@ThreadId">
         <div class="pems-thread__tools d-flex gap-2 mb-2 d-print-none">
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-pems-click="open-all" data-pems-target="@("#" + ThreadId + " details")" data-pems-open="true">@Locale.Text(Options.ExpandAll)</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-pems-click="open-all" data-pems-target="@("#" + ThreadId + " details")" data-pems-open="false">@Locale.Text(Options.CollapseAll)</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-pems-click="open-all" data-pems-target="@("#" + ThreadId + " details")"
+                data-pems-open="true">@Locale.Text(ExpandAll)</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-pems-click="open-all" data-pems-target="@("#" + ThreadId + " details")"
+                data-pems-open="false">@Locale.Text(CollapseAll)</button>
         </div>
         <ul class="pems-thread">
             @foreach (var c in Options.Comments.OrderBy(x => x.When)) { @Folded(c, false) }
@@ -25,6 +28,8 @@ else
     </ul>
 }
 @code {
+    private static readonly TranslatableText ExpandAll = TranslatableText.Of(("en", "Expand all"), ("fa", "باز کردن همه"));
+    private static readonly TranslatableText CollapseAll = TranslatableText.Of(("en", "Collapse all"), ("fa", "بستن همه"));
     [Parameter, EditorRequired] public CommentsThreadOptions Options { get; set; } = default!;
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
     private readonly string _fallbackId = "thread-" + Guid.NewGuid().ToString("N")[..8];
@@ -39,7 +44,8 @@ else
                 @if (!string.IsNullOrWhiteSpace(c.Status)) { <span class="@("pems-thread__status pems-thread__status--" + c.StatusTone)">@c.Status</span> }
             </summary>
             <div class="pems-thread__text">@c.Text</div>
-            @if (!string.IsNullOrWhiteSpace(c.ActionUrl) && !string.IsNullOrWhiteSpace(c.ActionLabel)) { <a class="pems-thread__action" href="@c.ActionUrl">@c.ActionLabel</a> }
+            @if (!string.IsNullOrWhiteSpace(c.ActionUrl) && !string.IsNullOrWhiteSpace(c.ActionLabel)) { <a class="pems-thread__action"
+                href="@c.ActionUrl">@c.ActionLabel</a> }
             @if (c.Replies.Count > 0) { <ul class="pems-thread__replies">@foreach (var r in c.Replies.OrderBy(x => x.When)) { @Folded(r, true) }</ul> }
         </details>
     </li>;
@@ -51,7 +57,8 @@ else
             @if (!string.IsNullOrWhiteSpace(c.Status)) { <span class="@("pems-thread__status pems-thread__status--" + c.StatusTone)">@c.Status</span> }
         </div>
         <div class="pems-thread__text">@c.Text</div>
-        @if (!string.IsNullOrWhiteSpace(c.ActionUrl) && !string.IsNullOrWhiteSpace(c.ActionLabel)) { <a class="pems-thread__action" href="@c.ActionUrl">@c.ActionLabel</a> }
+        @if (!string.IsNullOrWhiteSpace(c.ActionUrl) && !string.IsNullOrWhiteSpace(c.ActionLabel)) { <a class="pems-thread__action"
+            href="@c.ActionUrl">@c.ActionLabel</a> }
         @if (c.Replies.Count > 0) { <ul class="pems-thread__replies">@foreach (var r in c.Replies.OrderBy(x => x.When)) { @Comment(r, true) }</ul> }
     </li>;
 }

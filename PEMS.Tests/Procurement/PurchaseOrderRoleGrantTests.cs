@@ -1,51 +1,35 @@
-using Microsoft.EntityFrameworkCore;
-using PEMS.Domain.Entities;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Procurement;
 
 /// <summary>
 /// SCRUM-470, owner decision 2026-10-30: Procurement Manager issues approved purchase orders (PurchaseOrder Approve).
-/// The rows of a new role reach only a role that did not exist, so databases where the procurement roles already exist
-/// must get the PO rows from the default rows of the module (supply-defaults), without overwriting a row an admin already set.
+/// A database where the procurement roles already exist gets these rights too, without a change to one an administrator set.
 /// </summary>
 public class PurchaseOrderRoleGrantTests
 {
     [Fact]
-    public async Task ExistingProcurementRoles_GetPurchaseOrderRows()
+    public async Task ExistingProcurementRoles_GetPurchaseOrderRights()
     {
-        var ctx = PemsDbContextFactory.CreateInMemory(nameof(ExistingProcurementRoles_GetPurchaseOrderRows));
-        // the PurchaseOrder module already has rows for other roles (an earlier seeding), but none for the procurement roles
-        ctx.RolePermissions.Add(new RolePermission { RoleName = SystemRoles.ContractManager, ModuleName = "PurchaseOrder", CanView = true, CanCreate = true, CanEdit = true, CreatedDate = DateTime.Now });
-        await ctx.SaveChangesAsync();
+        var ctx = PemsDbContextFactory.CreateInMemory(nameof(ExistingProcurementRoles_GetPurchaseOrderRights));
+        // another role already has rights of purchase orders, the procurement roles have none
+        await StoredRights.SetAsync(ctx, SystemRoles.ContractManager, held: true, "PurchaseOrder.View", "PurchaseOrder.Create", "PurchaseOrder.Edit");
 
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
+        await ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
-        var manager = await ctx.RolePermissions.SingleAsync(x => x.RoleName == BaseRoles.ProcurementManager && x.ModuleName == "PurchaseOrder");
-        Assert.True(manager.CanView);
-        Assert.True(manager.CanApprove);
-        Assert.False(manager.CanCreate);
-        Assert.False(manager.CanDelete);
-
-        var buyer = await ctx.RolePermissions.SingleAsync(x => x.RoleName == BaseRoles.ProcurementBuyer && x.ModuleName == "PurchaseOrder");
-        Assert.True(buyer.CanCreate);
-        Assert.True(buyer.CanEdit);
-        Assert.False(buyer.CanApprove);
+        Assert.Equal(["Approve", "View"], await StoredRights.HeldAsync(ctx, BaseRoles.ProcurementManager, "PurchaseOrder"));
+        Assert.Equal(["Create", "Edit", "View"], await StoredRights.HeldAsync(ctx, BaseRoles.ProcurementBuyer, "PurchaseOrder"));
     }
 
     [Fact]
-    public async Task AdminSetRow_IsKept()
+    public async Task ARightAnAdministratorSwitchedOff_IsKeptOff()
     {
-        var ctx = PemsDbContextFactory.CreateInMemory(nameof(AdminSetRow_IsKept));
-        ctx.RolePermissions.Add(new RolePermission { RoleName = BaseRoles.ProcurementManager, ModuleName = "PurchaseOrder", CanView = true, CanApprove = false, CreatedDate = DateTime.Now });
-        await ctx.SaveChangesAsync();
+        var ctx = PemsDbContextFactory.CreateInMemory(nameof(ARightAnAdministratorSwitchedOff_IsKeptOff));
+        await StoredRights.SetAsync(ctx, BaseRoles.ProcurementManager, held: false, "PurchaseOrder.Approve");
 
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
+        await ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
-        var rows = await ctx.RolePermissions.Where(x => x.RoleName == BaseRoles.ProcurementManager && x.ModuleName == "PurchaseOrder").ToListAsync();
-        Assert.Single(rows);
-        Assert.False(rows[0].CanApprove);
+        Assert.Equal(["View"], await StoredRights.HeldAsync(ctx, BaseRoles.ProcurementManager, "PurchaseOrder"));
     }
 }

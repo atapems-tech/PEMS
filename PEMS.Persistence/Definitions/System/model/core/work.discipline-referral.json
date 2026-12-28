@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "WorkOrderDisciplineReferrals", "key": "WorkOrderDisciplineReferralId" },
-        "same": ["work-order", "discipline"],
         "columns": { "cycle": "CycleNumber", "requested-by": "CreatedById", "requested-date": "CreatedDate" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
@@ -21,9 +20,16 @@
     },
     "fields": [
       { "slug": "work-order", "type": "lookup", "target": "work.work-order", "required": true },
-      { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model", "required": true },
       { "slug": "cycle", "type": "number", "title": { "en": "Cycle", "fa": "چرخه" }, "default": 1 },
-      { "slug": "requested-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "default": "$employee" },
+      {
+        "slug": "requested-by",
+        "type": "lookup",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
+        "labelWith": "model",
+        "default": "$employee"
+      },
       { "slug": "requested-date", "type": "datetime", "title": { "en": "Requested on", "fa": "تاریخ درخواست" }, "default": "$now" }
     ],
     "rules": {
@@ -59,7 +65,7 @@
           "fields": [{ "name": "discipline", "hidden": true }],
           "where": { "work-order": "param:id" },
           "sort": ["id"],
-          "lookups": [{ "name": "disciplineName", "field": "discipline", "label": "Name", "labelAccess": "grid" }],
+          "lookups": [{ "name": "disciplineName", "field": "discipline", "label": "name", "labelAccess": "grid" }],
           "counts": [
             {
               "name": "decision",

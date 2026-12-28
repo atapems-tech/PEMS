@@ -75,12 +75,9 @@ public sealed partial class InMemoryRecordSteps
         return rows;
     }
 
-    /// <summary>The rows a lookup points to, by id: the columns of an entity by their property names, the ones of a model by their slugs.</summary>
+    /// <summary>The rows a lookup points to, by id: by the slugs of the model.</summary>
     private static Dictionary<string, Dictionary<string, object?>> Labelled(PEMSDbContext db, string target)
     {
-        if (target.StartsWith("entity:", StringComparison.Ordinal))
-            return Entities(db, target[7..], out var type, out var key).ToDictionary(e => Word(type.GetProperty(key)!.GetValue(e))!,
-                e => type.GetProperties().Where(x => x.GetIndexParameters().Length == 0).ToDictionary(x => x.Name, x => x.GetValue(e), StringComparer.Ordinal));
         var other = new Model(db, target);
         return other.Rows(db).Select(other.Row).ToDictionary(r => Word(r["id"])!);
     }

@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "FMEAItems", "key": "FMEAItemId" },
-        "same": ["functional-failure", "failure-mode", "detection-method", "existing-control", "recommended-action", "severity", "occurrence", "detectability"],
         "columns": {
           "analysis": "FMEAAnalysisId",
           "cause": "FailureCauseId",
@@ -33,8 +32,8 @@
         "slug": "functional-failure",
         "type": "lookup",
         "title": { "en": "Functional failure", "fa": "خرابی کارکردی" },
-        "target": "entity:FunctionalFailure",
-        "targetLabel": "Title",
+        "target": "reliability.functional-failure",
+        "targetLabel": "title",
         "labelWith": "model"
       },
       { "slug": "failure-mode", "type": "lookup", "target": "maintenance.failure-mode", "required": true },
@@ -53,9 +52,9 @@
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
-      "gates": { "create": { "permission": "RCMFMEA.Edit" } }
+      "gates": { "create": { "permission": "RCMFMEA.Edit" } },
+      "derived": "read"
     },
     "form": {
       "rcm-fmea-add-item": {
@@ -85,25 +84,22 @@
             {
               "as": "open",
               "handler": "values.compute",
-              "compute": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" },
+              "compute": { "status": "if(values.state == 'draft', 'DRAFT', values.state == 'under-review', 'UNDER_REVIEW', upper(values.state))" },
               "values": { "state": "step:analysis.state" }
             },
             {
               "as": "draft",
               "handler": "values.compute",
-              "values": { "state": "step:analysis.state", "status": "step:open.status" },
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.state != 'draft'",
-                    "message": {
-                      "en": "Cannot add items to an FMEA analysis with status '{status}'. Only DRAFT analyses are editable.",
-                      "fa": "به تحلیل FMEA با وضعیت «{status}» نمی‌توان مورد افزود؛ فقط تحلیل پیش‌نویس قابل ویرایش است."
-                    }
+              "refuse": [
+                {
+                  "when": "values.state != 'draft'",
+                  "message": {
+                    "en": "Cannot add items to an FMEA analysis with status '{status}'. Only DRAFT analyses are editable.",
+                    "fa": "به تحلیل FMEA با وضعیت «{status}» نمی‌توان مورد افزود؛ فقط تحلیل پیش‌نویس قابل ویرایش است."
                   }
-                ],
-                "values": { "ok": "'true'" }
-              }
+                }
+              ],
+              "values": { "state": "step:analysis.state", "status": "step:open.status" }
             },
             {
               "as": "first",
@@ -128,42 +124,16 @@
             {
               "as": "new",
               "handler": "record.create",
-              "writes": [
-                "failure-mode",
-                "functional-failure",
-                "detection-method",
-                "existing-control",
-                "recommended-action",
-                "severity",
-                "occurrence",
-                "detectability",
-                "strategy-type"
-              ],
               "parameters": {
                 "gate": "create",
-                "map": {
-                  "fmeaAnalysisId": "analysis",
-                  "standardReferenceId": "standard-reference",
-                  "cause": "cause",
-                  "mechanism": "mechanism",
-                  "effect": "effect",
-                  "consequence": "consequence"
-                }
+                "map": ["*", "cause", "mechanism", "effect", "consequence", { "fmeaAnalysisId": "analysis", "standardReferenceId": "standard-reference" }]
               },
-              "values": {
-                "id": "literal:",
-                "fmeaAnalysisId": "field:fmeaAnalysisId",
-                "standardReferenceId": "field:standardReferenceId",
-                "cause": "step:first.cause",
-                "mechanism": "step:way.mechanism",
-                "effect": "step:mode.effect",
-                "consequence": "step:mode.consequence"
-              }
+              "values": { "id": "literal:", "cause": "step:first.cause", "mechanism": "step:way.mechanism", "effect": "step:mode.effect", "consequence": "step:mode.consequence" }
             }
           ]
         },
+        "record": "equipmentClassId",
         "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
           {
             "name": "fmeaAnalysisId",
             "kind": "select",
@@ -179,7 +149,7 @@
             "optionsFrom": "rcm-functional-failure-options",
             "optionsArgs": { "equipmentClassId": "equipmentClassId" }
           },
-          { "field": "detection-method", "label": { "en": "Detection method", "fa": "روش تشخیص" }, "kind": "text", "maxLength": 500, "span": null },
+          { "field": "detection-method", "kind": "text", "maxLength": 500, "span": null },
           { "field": "existing-control", "kind": "text", "maxLength": 500, "span": null },
           { "field": "recommended-action", "kind": "text", "maxLength": 500, "span": null },
           { "field": "severity", "label": { "en": "Severity (1-10)", "fa": "شدت (۱ تا ۱۰)" }, "min": 1, "max": 10 },
@@ -215,20 +185,6 @@
           { "name": "strategyTypeName", "field": "strategy-type", "label": "name", "permission": "RCMFMEA.View" }
         ],
         "as": { "fmeaItemId": "id" }
-      },
-      "rcm-fmea-items": {
-        "title": { "fa": "موردهای FMEA یک کلاس تجهیز", "en": "FMEA items of an equipment class" },
-        "permission": "RCMFMEA.View",
-        "source": "rcm-fmea-item-rows",
-        "args": { "id": "param:id" },
-        "stages": [
-          {
-            "compute": {
-              "analysisStatus": "if(row.analysisState == 'draft', 'DRAFT', if(row.analysisState == 'under-review', 'UNDER_REVIEW', upper(row.analysisState)))",
-              "riskPriorityNumber": "if(row.severity == null or row.occurrence == null or row.detectability == null, null, row.severity * row.occurrence * row.detectability)"
-            }
-          }
-        ]
       },
       "rcm-approved-fmea-item-options": {
         "title": { "fa": "موردهای FMEA تأییدشده (گزینه‌ها)", "en": "Approved FMEA items (choices)" },

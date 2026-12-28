@@ -18,7 +18,23 @@
         "computed": [
           {
             "expression": "'AI_SUGGESTED'",
-            "name": "provenance"
+            "name": "provenance",
+            "texts": {
+              "AI_SUGGESTED": {
+                "en": "Suggested by AI",
+                "fa": "پیشنهاد هوش مصنوعی"
+              }
+            }
+          },
+          {
+            "expression": "row.status",
+            "name": "reviewStatusText",
+            "texts": "reliability.ai-insight.status"
+          },
+          {
+            "expression": "row.type",
+            "name": "insightTypeText",
+            "texts": "reliability.ai-insight.type"
           }
         ],
         "fields": [
@@ -74,7 +90,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentTagNumber"
           },
           {
@@ -85,10 +101,10 @@
           },
           {
             "columns": {
-              "reviewerLastName": "LastName"
+              "reviewerLastName": "last-name"
             },
             "field": "reviewer",
-            "label": "FirstName",
+            "label": "first-name",
             "name": "reviewerFirstName"
           }
         ],
@@ -146,7 +162,7 @@
             }
           },
           {
-            "where": "row.place <= if(isEmpty(param.top), 20, number(param.top))"
+            "where": "row.place <= if(isEmpty(param.top), settings['reliability.settings']['bad-actors-top'], number(param.top))"
           },
           {
             "join": {
@@ -248,7 +264,7 @@
           {
             "compute": {
               "evaluationStatus": "row.lastStatus",
-              "severity": "if(row.lastStatus == 'Critical', 1, if(row.lastStatus == 'Alarm', 2, if(row.lastStatus == 'Warning', 4, 3)))"
+              "severity": "pick(row.lastStatus, 'Critical', 1, 'Alarm', 2, 'Warning', 4, 3)"
             }
           },
           {
@@ -259,6 +275,18 @@
           },
           {
             "limit": 50
+          },
+          {
+            "texts": {
+              "evaluationStatusText": {
+                "of": "evaluationStatus",
+                "texts": "reliability.condition-reading.evaluation-status"
+              },
+              "variableTypeText": {
+                "of": "variableType",
+                "texts": "reliability.condition-point.variable-type"
+              }
+            }
           }
         ]
       },
@@ -381,6 +409,14 @@
                 "to": "now"
               },
               "now": "now()"
+            }
+          },
+          {
+            "texts": {
+              "variableTypeText": {
+                "of": "variableType",
+                "texts": "reliability.condition-point.variable-type"
+              }
             }
           }
         ]
@@ -653,8 +689,20 @@
           {
             "compute": {
               "conditionMonitoringPointId": "row.id",
-              "lastReadingEvaluationStatus": "if(isEmpty(row.lastStatus), 'NotEvaluated', row.lastStatus)",
+              "lastReadingEvaluationStatus": "given(row.lastStatus, 'NotEvaluated')",
               "lastReadingIsAlarm": "coalesce(row.lastIsAlarm, false)"
+            }
+          },
+          {
+            "texts": {
+              "evaluationStatusText": {
+                "of": "lastReadingEvaluationStatus",
+                "texts": "reliability.condition-reading.evaluation-status"
+              },
+              "variableTypeText": {
+                "of": "variableType",
+                "texts": "reliability.condition-point.variable-type"
+              }
             }
           }
         ]
@@ -996,30 +1044,30 @@
                 "currentPeriodAverageMTTRHours": {
                   "calc": "avg",
                   "of": "repairHours",
-                  "when": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()"
+                  "when": "(row.failureDate >= addHours(now(), -24 * (settings['reliability.settings']['window-days'])) and row.failureDate <= now())"
                 },
                 "currentPeriodDowntimeHours": {
                   "calc": "sum",
                   "of": "downtimeHours",
-                  "when": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()"
+                  "when": "(row.failureDate >= addHours(now(), -24 * (settings['reliability.settings']['window-days'])) and row.failureDate <= now())"
                 },
                 "currentPeriodFailureCount": {
                   "calc": "count",
-                  "when": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()"
+                  "when": "(row.failureDate >= addHours(now(), -24 * (settings['reliability.settings']['window-days'])) and row.failureDate <= now())"
                 },
                 "priorPeriodAverageMTTRHours": {
                   "calc": "avg",
                   "of": "repairHours",
-                  "when": "row.failureDate >= addHours(now(), -4320) and row.failureDate < addHours(now(), -2160)"
+                  "when": "(row.failureDate >= addHours(now(), -48 * (settings['reliability.settings']['window-days'])) and row.failureDate < addHours(now(), -24 * (settings['reliability.settings']['window-days'])))"
                 },
                 "priorPeriodDowntimeHours": {
                   "calc": "sum",
                   "of": "downtimeHours",
-                  "when": "row.failureDate >= addHours(now(), -4320) and row.failureDate < addHours(now(), -2160)"
+                  "when": "(row.failureDate >= addHours(now(), -48 * (settings['reliability.settings']['window-days'])) and row.failureDate < addHours(now(), -24 * (settings['reliability.settings']['window-days'])))"
                 },
                 "priorPeriodFailureCount": {
                   "calc": "count",
-                  "when": "row.failureDate >= addHours(now(), -4320) and row.failureDate < addHours(now(), -2160)"
+                  "when": "(row.failureDate >= addHours(now(), -48 * (settings['reliability.settings']['window-days'])) and row.failureDate < addHours(now(), -24 * (settings['reliability.settings']['window-days'])))"
                 }
               }
             }
@@ -1052,10 +1100,13 @@
           },
           {
             "compute": {
-              "downtimeTrend": "if(isEmpty(row.currentPeriodDowntimeHours) or isEmpty(row.priorPeriodDowntimeHours), 'INSUFFICIENT_DATA', if(row.priorPeriodDowntimeHours == 0, 'INSUFFICIENT_DATA', if(abs((row.currentPeriodDowntimeHours - row.priorPeriodDowntimeHours) / row.priorPeriodDowntimeHours * 100) < 10, 'STABLE', if(row.currentPeriodDowntimeHours > row.priorPeriodDowntimeHours, 'WORSENING', 'IMPROVING'))))",
-              "failureFrequencyTrend": "if(isEmpty(row.currentPeriodFailureCount) or isEmpty(row.priorPeriodFailureCount), 'INSUFFICIENT_DATA', if(row.priorPeriodFailureCount == 0, 'INSUFFICIENT_DATA', if(abs((row.currentPeriodFailureCount - row.priorPeriodFailureCount) / row.priorPeriodFailureCount * 100) < 10, 'STABLE', if(row.currentPeriodFailureCount > row.priorPeriodFailureCount, 'WORSENING', 'IMPROVING'))))",
-              "mttrTrend": "if(isEmpty(row.currentPeriodAverageMTTRHours) or isEmpty(row.priorPeriodAverageMTTRHours), 'INSUFFICIENT_DATA', if(row.priorPeriodAverageMTTRHours == 0, 'INSUFFICIENT_DATA', if(abs((row.currentPeriodAverageMTTRHours - row.priorPeriodAverageMTTRHours) / row.priorPeriodAverageMTTRHours * 100) < 10, 'STABLE', if(row.currentPeriodAverageMTTRHours > row.priorPeriodAverageMTTRHours, 'WORSENING', 'IMPROVING'))))",
-              "windowDays": "90"
+              "downtimeChange": "if(isEmpty((row.currentPeriodDowntimeHours)) or coalesce((row.priorPeriodDowntimeHours), 0) == 0, null, ((row.currentPeriodDowntimeHours) - (row.priorPeriodDowntimeHours)) / (row.priorPeriodDowntimeHours) * 100)",
+              "downtimeTrend": "if(isEmpty(row.downtimeChange), 'INSUFFICIENT_DATA', abs(row.downtimeChange) < (settings['reliability.settings']['trend-change-percent']), 'STABLE', row.downtimeChange > 0, 'WORSENING', 'IMPROVING')",
+              "failureChange": "if(isEmpty((row.currentPeriodFailureCount)) or coalesce((row.priorPeriodFailureCount), 0) == 0, null, ((row.currentPeriodFailureCount) - (row.priorPeriodFailureCount)) / (row.priorPeriodFailureCount) * 100)",
+              "failureFrequencyTrend": "if(isEmpty(row.failureChange), 'INSUFFICIENT_DATA', abs(row.failureChange) < (settings['reliability.settings']['trend-change-percent']), 'STABLE', row.failureChange > 0, 'WORSENING', 'IMPROVING')",
+              "mttrChange": "if(isEmpty((row.currentPeriodAverageMTTRHours)) or coalesce((row.priorPeriodAverageMTTRHours), 0) == 0, null, ((row.currentPeriodAverageMTTRHours) - (row.priorPeriodAverageMTTRHours)) / (row.priorPeriodAverageMTTRHours) * 100)",
+              "mttrTrend": "if(isEmpty(row.mttrChange), 'INSUFFICIENT_DATA', abs(row.mttrChange) < (settings['reliability.settings']['trend-change-percent']), 'STABLE', row.mttrChange > 0, 'WORSENING', 'IMPROVING')",
+              "windowDays": "settings['reliability.settings']['window-days']"
             }
           }
         ]
@@ -1321,9 +1372,9 @@
               "anyLinkedJobPlanRequiresPermit": "row.permits > 0",
               "conditionMonitoringStatus": "if(row.conditionReadings > 0, 'PARTIAL', 'NOT_READY')",
               "isBadActor": "row.failureCount > 0",
-              "latestAssessmentStatus": "if(isEmpty(row.assessmentState), null, if(row.assessmentState == 'under-review', 'UNDER_REVIEW', upper(row.assessmentState)))",
-              "reliabilityDataStatus": "if(not isEmpty(row.mtbfHours), 'READY', if(row.failureCount > 0, 'INSUFFICIENT_DATA', 'NOT_READY'))",
-              "weibullDataStatus": "if(row.failures >= 5 and row.intervals >= 4, if(row.intervals >= 7, 'READY', 'PARTIAL'), 'INSUFFICIENT_DATA')"
+              "latestAssessmentStatus": "if(isEmpty(row.assessmentState), null, row.assessmentState == 'under-review', 'UNDER_REVIEW', upper(row.assessmentState))",
+              "reliabilityDataStatus": "if(not isEmpty(row.mtbfHours), 'READY', row.failureCount > 0, 'INSUFFICIENT_DATA', 'NOT_READY')",
+              "weibullDataStatus": "if(row.failures >= (settings['reliability.settings']['weibull-failures-min']) and row.intervals >= (settings['reliability.settings']['weibull-intervals-min']), if(row.intervals >= (settings['reliability.settings']['weibull-intervals-ready']), 'READY', 'PARTIAL'), 'INSUFFICIENT_DATA')"
             }
           }
         ]
@@ -1341,7 +1392,15 @@
         "source": "failure-rows",
         "stages": [
           {
-            "where": "not isEmpty(row.causeName) and (isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
+            "where": "not isEmpty(row.causeName)"
+          },
+          {
+            "compute": {
+              "rowDate": "row.failureDate"
+            }
+          },
+          {
+            "stages": "reliability-in-dates"
           },
           {
             "group": {
@@ -1378,7 +1437,7 @@
             }
           },
           {
-            "where": "row.place <= if(isEmpty(param.top), 20, number(param.top))"
+            "where": "row.place <= if(isEmpty(param.top), settings['reliability.settings']['bad-actors-top'], number(param.top))"
           },
           {
             "window": {
@@ -1444,7 +1503,15 @@
         "source": "failure-rows",
         "stages": [
           {
-            "where": "not isEmpty(row.modeName) and (isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
+            "where": "not isEmpty(row.modeName)"
+          },
+          {
+            "compute": {
+              "rowDate": "row.failureDate"
+            }
+          },
+          {
+            "stages": "reliability-in-dates"
           },
           {
             "group": {
@@ -1481,7 +1548,7 @@
             }
           },
           {
-            "where": "row.place <= if(isEmpty(param.top), 20, number(param.top))"
+            "where": "row.place <= if(isEmpty(param.top), settings['reliability.settings']['bad-actors-top'], number(param.top))"
           },
           {
             "window": {
@@ -1688,7 +1755,12 @@
         "source": "failure-rows",
         "stages": [
           {
-            "where": "(isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
+            "compute": {
+              "rowDate": "row.failureDate"
+            }
+          },
+          {
+            "stages": "reliability-in-dates"
           },
           {
             "compute": {
@@ -1736,7 +1808,15 @@
         "source": "pm-work-states",
         "stages": [
           {
-            "where": "(isEmpty(param.equipmentClassId) or text(row.equipmentClassId) == param.equipmentClassId) and (isEmpty(param.from) or (not isEmpty(row.dueDate) and row.dueDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.dueDate) and row.dueDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
+            "where": "isEmpty(param.equipmentClassId) or text(row.equipmentClassId) == param.equipmentClassId"
+          },
+          {
+            "compute": {
+              "rowDate": "row.dueDate"
+            }
+          },
+          {
+            "stages": "reliability-in-dates"
           },
           {
             "group": {
@@ -1775,9 +1855,30 @@
           {
             "compute": {
               "compliancePercent": "if(row.determined == 0, null, round(row.compliantCount * 100 / row.determined, 1))",
-              "dataStatus": "if(row.totalQualifyingWorkOrders == 0, 'NOT_READY', if(row.determined == 0, 'INSUFFICIENT_DATA', if(row.determined < 5, 'PARTIAL', 'READY')))",
-              "dataStatusReason": "if(row.totalQualifyingWorkOrders == 0, 'No PM-generated Work Orders exist in scope (no Maintenance Plan has produced a Work Order matching this filter).', if(row.determined == 0, 'All qualifying Work Orders are Not Yet Due, Cancelled, or missing a recorded due/completion date.', if(row.determined < 5, 'Only ' + text(row.determined) + ' Work Order(s) have reached a determinable compliance state - treat the percentage as indicative only.', null)))",
+              "dataStatus": "if(row.totalQualifyingWorkOrders == 0, 'NOT_READY', row.determined == 0, 'INSUFFICIENT_DATA', row.determined < settings['reliability.settings']['compliance-sample-min'], 'PARTIAL', 'READY')",
+              "dataStatusReason": "pick(row.dataStatus, 'NOT_READY', 'none', 'INSUFFICIENT_DATA', 'open', 'PARTIAL', 'few', null)",
               "determined": "(row.compliantCount + row.completedLateCount + row.overdueCount)"
+            }
+          },
+          {
+            "texts": {
+              "dataStatusReason": {
+                "of": "dataStatusReason",
+                "texts": {
+                  "few": {
+                    "en": "Only {determined} Work Order(s) have reached a determinable compliance state - treat the percentage as indicative only.",
+                    "fa": "وضعیت انطباق فقط برای {determined} دستورکار قابل‌تعیین است - درصد را فقط جهت‌نما در نظر بگیرید."
+                  },
+                  "none": {
+                    "en": "No PM-generated Work Orders exist in scope (no Maintenance Plan has produced a Work Order matching this filter).",
+                    "fa": "در این محدوده دستورکار ساخته‌شده از PM وجود ندارد (هیچ برنامه‌ی نگهداری دستورکاری مطابق این فیلتر نساخته است)."
+                  },
+                  "open": {
+                    "en": "All qualifying Work Orders are Not Yet Due, Cancelled, or missing a recorded due/completion date.",
+                    "fa": "همه‌ی دستورکارهای مشمول یا هنوز سررسید نشده‌اند، یا لغو شده‌اند، یا تاریخ سررسید/تکمیل ندارند."
+                  }
+                }
+              }
             }
           }
         ]
@@ -1852,7 +1953,24 @@
             "compute": {
               "engineStatus": "'READY'",
               "productionModelStatus": "if(row.validatedModelCount > 0, 'PARTIAL', 'NOT_READY')",
-              "reason": "if(row.validatedModelCount > 0, text(row.validatedModelCount) + ' مدل با شواهد اعتبارسنجی ثبت شده، اما هنوز برای استفاده‌ی تولیدی کامل تایید نشده.', 'هیچ مدل پیش‌بینانه‌ای هنوز با داده‌ی واقعی خرابی/نگهداری اعتبارسنجی نشده - معماری/زیرساخت آماده است، مدل تولیدی آماده نیست.')"
+              "reason": "if(row.validatedModelCount > 0, 'some', 'none')"
+            }
+          },
+          {
+            "texts": {
+              "reason": {
+                "of": "reason",
+                "texts": {
+                  "none": {
+                    "en": "No predictive model is validated with real failure or maintenance data yet: the structure is ready, a production model is not.",
+                    "fa": "هیچ مدل پیش‌بینانه‌ای هنوز با داده‌ی واقعی خرابی/نگهداری اعتبارسنجی نشده - معماری/زیرساخت آماده است، مدل تولیدی آماده نیست."
+                  },
+                  "some": {
+                    "en": "{validatedModelCount} model(s) with validation evidence are recorded, but not yet approved for full production use.",
+                    "fa": "{validatedModelCount} مدل با شواهد اعتبارسنجی ثبت شده، اما هنوز برای استفاده‌ی تولیدی کامل تایید نشده."
+                  }
+                }
+              }
             }
           }
         ]
@@ -1900,14 +2018,14 @@
           {
             "compute": {
               "calendarWindowHoursConsidered": "if(row.inWindow, row.sinceFirst, null)",
-              "failureRateLambdaPerHour": "if(isEmpty(row.mtbfHours), null, if(row.mtbfHours > 0, 1 / row.mtbfHours, null))",
+              "failureRateLambdaPerHour": "if(isEmpty(row.mtbfHours), null, row.mtbfHours > 0, 1 / row.mtbfHours)",
               "failureSampleSize": "coalesce(row.failureCount, 0)",
               "inWindow": "not isEmpty(row.sinceFirst) and coalesce(row.totalDowntimeHours, 0) > 0 and coalesce(row.sinceFirst, 0) > 0",
               "inherentAvailabilityDataStatus": "if(isEmpty(row.availabilityPercent), 'INSUFFICIENT_DATA', 'READY')",
               "inherentAvailabilityPercent": "row.availabilityPercent",
               "maintainabilityDataStatus": "if(isEmpty(row.mttrHours), 'INSUFFICIENT_DATA', 'READY')",
               "now": "now()",
-              "operationalAvailabilityDataStatus": "if(row.inWindow, 'READY', if(row.failureSampleSize == 0, 'NOT_READY', 'INSUFFICIENT_DATA'))",
+              "operationalAvailabilityDataStatus": "if(row.inWindow, 'READY', row.failureSampleSize == 0, 'NOT_READY', 'INSUFFICIENT_DATA')",
               "operationalAvailabilityPercent": "if(row.inWindow, max(0, 100 * (1 - row.totalDowntimeHours / row.sinceFirst)), null)",
               "provenance": "'CALCULATED'",
               "reliabilityDataStatus": "if(isEmpty(row.mtbfHours), if(row.failureSampleSize == 0, 'NOT_READY', 'INSUFFICIENT_DATA'), 'READY')",
@@ -1942,6 +2060,18 @@
           "triggerReason": "reason",
           "windowDays": "window-days"
         },
+        "computed": [
+          {
+            "expression": "row.status",
+            "name": "statusText",
+            "texts": "reliability.rcm-recommendation.status"
+          },
+          {
+            "expression": "row.reason",
+            "name": "reasonText",
+            "texts": "reliability.rcm-recommendation.reason"
+          }
+        ],
         "fields": [
           "evidence",
           "status",
@@ -1990,7 +2120,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentTagNumber"
           },
           {
@@ -2098,11 +2228,11 @@
               "inputBeta": "if(row.ready, row.beta, null)",
               "inputEta": "if(row.ready, row.eta, null)",
               "inputMTTRHours": "if(row.ready, row.mttr, null)",
-              "iterations": "if(isEmpty(param.iterations), 1000, number(param.iterations))",
+              "iterations": "if(isEmpty(param.iterations), settings['reliability.settings']['simulation-runs'], number(param.iterations))",
               "ready": "row.fitted and row.repair",
               "repair": "not isEmpty(row.mttr) and coalesce(row.mttr, 0) > 0",
               "seed": "row.equipmentId * 397 + row.iterations",
-              "simulatedHorizonHours": "if(isEmpty(param.horizonHours), 8760, number(param.horizonHours))",
+              "simulatedHorizonHours": "if(isEmpty(param.horizonHours), settings['reliability.settings']['simulation-hours'], number(param.horizonHours))",
               "why": "row.reason"
             }
           },
@@ -2126,9 +2256,39 @@
           {
             "compute": {
               "dataStatus": "if(row.ready, 'READY', 'NOT_READY')",
-              "methodologyNote": "'زمان بین خرابی از Weibull(β,η) برازش‌شده و زمان تعمیر از توزیع نمایی با میانگین MTTR واقعی نمونه‌برداری می‌شود - یک ساده‌سازی مستندشده، نه ادعای یک توزیع تعمیر واقعی اندازه‌گیری‌شده.'",
+              "methodologyNote": "'method'",
               "provenance": "'SIMULATED'",
-              "reason": "if(row.ready, null, if(row.fitted, 'MTTR واقعی هنوز از داده‌ی کافی محاسبه نشده - شبیه‌سازی بدون آن معنادار نیست.', 'پارامترهای Weibull (β/η) هنوز از داده‌ی واقعی برازش نشده‌اند - ' + if(isEmpty(row.why), 'داده‌ی خرابی کافی نیست.', row.why)))"
+              "reason": "if(row.ready, null, row.fitted, 'repair', isEmpty(row.why), 'nothing', 'fit')"
+            }
+          },
+          {
+            "texts": {
+              "methodologyNote": {
+                "of": "methodologyNote",
+                "texts": {
+                  "method": {
+                    "en": "The time between failures is drawn from the fitted Weibull(β,η) and the repair time from an exponential distribution with the real mean MTTR: a documented simplification, not a claim of a measured repair distribution.",
+                    "fa": "زمان بین خرابی از Weibull(β,η) برازش‌شده و زمان تعمیر از توزیع نمایی با میانگین MTTR واقعی نمونه‌برداری می‌شود - یک ساده‌سازی مستندشده، نه ادعای یک توزیع تعمیر واقعی اندازه‌گیری‌شده."
+                  }
+                }
+              },
+              "reason": {
+                "of": "reason",
+                "texts": {
+                  "fit": {
+                    "en": "The Weibull parameters (β/η) are not fitted from real data yet - {why}",
+                    "fa": "پارامترهای Weibull (β/η) هنوز از داده‌ی واقعی برازش نشده‌اند - {why}"
+                  },
+                  "nothing": {
+                    "en": "The Weibull parameters (β/η) are not fitted from real data yet - there is not enough failure data.",
+                    "fa": "پارامترهای Weibull (β/η) هنوز از داده‌ی واقعی برازش نشده‌اند - داده‌ی خرابی کافی نیست."
+                  },
+                  "repair": {
+                    "en": "The real MTTR is not worked out from enough data yet; a simulation has no meaning without it.",
+                    "fa": "MTTR واقعی هنوز از داده‌ی کافی محاسبه نشده - شبیه‌سازی بدون آن معنادار نیست."
+                  }
+                }
+              }
             }
           }
         ]
@@ -2169,6 +2329,14 @@
             "compute": {
               "truncated": "row.totalInRange > 2000"
             }
+          },
+          {
+            "texts": {
+              "variableTypeText": {
+                "of": "variableType",
+                "texts": "reliability.condition-point.variable-type"
+              }
+            }
           }
         ]
       },
@@ -2206,6 +2374,14 @@
           },
           {
             "limit": 2000
+          },
+          {
+            "texts": {
+              "evaluationStatusText": {
+                "of": "evaluationStatus",
+                "texts": "reliability.condition-reading.evaluation-status"
+              }
+            }
           }
         ]
       },
@@ -2247,16 +2423,55 @@
           {
             "compute": {
               "beta": "if(row.enough, row.fitBeta, null)",
-              "betaInterpretation": "if(row.enough, if(isEmpty(row.beta), 'N/A', if(row.beta < 0.9, 'Decreasing failure rate (infant mortality / early-life pattern)', if(row.beta <= 1.1, 'Approximately constant failure rate (random failures)', 'Increasing failure rate (wear-out pattern)'))), null)",
-              "dataStatus": "if(row.enough, if(row.intervals >= 7, 'READY', 'PARTIAL'), 'INSUFFICIENT_DATA')",
-              "enough": "row.failures >= 5 and row.intervals >= 4",
+              "betaInterpretation": "if(row.enough, if(isEmpty(row.beta), 'N/A', row.beta < (settings['reliability.settings']['weibull-early-below']), 'early', row.beta <= (settings['reliability.settings']['weibull-wear-above']), 'random', 'wear'), null)",
+              "dataStatus": "if(row.enough, if(row.intervals >= (settings['reliability.settings']['weibull-intervals-ready']), 'READY', 'PARTIAL'), 'INSUFFICIENT_DATA')",
+              "enough": "row.failures >= (settings['reliability.settings']['weibull-failures-min']) and row.intervals >= (settings['reliability.settings']['weibull-intervals-min'])",
               "eta": "if(row.enough, row.fitEta, null)",
               "methodologyVersion": "'PEMS-WEIBULL-1.0 (Median Rank Regression, Bernard\\'s approximation)'",
               "provenance": "'CALCULATED'",
               "rSquared": "if(row.enough, row.fitRSquared, null)",
-              "reason": "if(row.failures < 5, 'حداقل 5 رکورد خرابی واقعی برای برازش Weibull لازم است (فعلاً ' + text(row.failures) + ' رکورد موجود است).', if(row.intervals < 4, 'پس از حذف فاصله‌های نامعتبر (تاریخ تکراری/معکوس)، تعداد فاصله‌های معتبر (' + text(row.intervals) + ') کمتر از حداقل لازم است.', if(row.intervals < 7, 'نمونه کوچک است (' + text(row.intervals) + ' فاصله) - پارامترها را فقط جهت‌نما در نظر بگیرید، نه قطعی.', null)))",
-              "requiredMinimumSample": "5",
-              "sampleSize": "if(row.failures < 5, max(0, row.failures - 1), row.intervals)"
+              "reason": "if(row.failures < (settings['reliability.settings']['weibull-failures-min']), 'failures', row.intervals < (settings['reliability.settings']['weibull-intervals-min']), 'intervals', row.intervals < (settings['reliability.settings']['weibull-intervals-ready']), 'small')",
+              "requiredIntervals": "(settings['reliability.settings']['weibull-intervals-min'])",
+              "requiredMinimumSample": "(settings['reliability.settings']['weibull-failures-min'])",
+              "sampleSize": "if(row.failures < (settings['reliability.settings']['weibull-failures-min']), max(0, row.failures - 1), row.intervals)"
+            }
+          },
+          {
+            "texts": {
+              "betaInterpretation": {
+                "of": "betaInterpretation",
+                "texts": {
+                  "early": {
+                    "en": "Decreasing failure rate (infant mortality / early-life pattern)",
+                    "fa": "نرخ خرابی کاهنده (خرابی زودرس / ابتدای عمر)"
+                  },
+                  "random": {
+                    "en": "Approximately constant failure rate (random failures)",
+                    "fa": "نرخ خرابی تقریباً ثابت (خرابی تصادفی)"
+                  },
+                  "wear": {
+                    "en": "Increasing failure rate (wear-out pattern)",
+                    "fa": "نرخ خرابی افزاینده (الگوی فرسودگی)"
+                  }
+                }
+              },
+              "reason": {
+                "of": "reason",
+                "texts": {
+                  "failures": {
+                    "en": "A Weibull fit needs at least {requiredMinimumSample} real failure records ({failures} so far).",
+                    "fa": "حداقل {requiredMinimumSample} رکورد خرابی واقعی برای برازش Weibull لازم است (فعلاً {failures} رکورد موجود است)."
+                  },
+                  "intervals": {
+                    "en": "Without the invalid intervals (same or reversed dates), the valid intervals ({intervals}) are fewer than the {requiredIntervals} needed.",
+                    "fa": "پس از حذف فاصله‌های نامعتبر (تاریخ تکراری/معکوس)، تعداد فاصله‌های معتبر ({intervals}) کمتر از حداقل لازم است."
+                  },
+                  "small": {
+                    "en": "The sample is small ({intervals} intervals): treat the parameters as indicative only.",
+                    "fa": "نمونه کوچک است ({intervals} فاصله) - پارامترها را فقط جهت‌نما در نظر بگیرید، نه قطعی."
+                  }
+                }
+              }
             }
           }
         ]
@@ -2269,6 +2484,10 @@
   },
   "appliers": {},
   "definitions": {
+    "component": [
+      "rel-condition-points",
+      "rel-predictive-models"
+    ],
     "data-source": [
       "rel-ai-insights",
       "rel-bad-actors",
@@ -2322,9 +2541,6 @@
         "/d/rel-cbm-attention": true,
         "/d/rel-cbm-dashboard": true,
         "/d/rel-cbm-overdue": true,
-        "/d/rel-class-intelligence": true,
-        "/d/rel-class-one": true,
-        "/d/rel-class-reliability": true,
         "/d/rel-condition-foundation": true,
         "/d/rel-condition-points": true,
         "/d/rel-critical-coverage": true,
@@ -2334,7 +2550,6 @@
         "/d/rel-effectiveness": true,
         "/d/rel-emergency-work": true,
         "/d/rel-equipment": true,
-        "/d/rel-equipment-intelligence": true,
         "/d/rel-failure-cause-pareto": true,
         "/d/rel-failure-history": true,
         "/d/rel-failure-mode-pareto": true,
@@ -2364,9 +2579,6 @@
         "/d/rel-cbm-attention": true,
         "/d/rel-cbm-dashboard": true,
         "/d/rel-cbm-overdue": true,
-        "/d/rel-class-intelligence": true,
-        "/d/rel-class-one": true,
-        "/d/rel-class-reliability": true,
         "/d/rel-condition-foundation": true,
         "/d/rel-condition-points": true,
         "/d/rel-critical-coverage": true,
@@ -2376,7 +2588,6 @@
         "/d/rel-effectiveness": true,
         "/d/rel-emergency-work": true,
         "/d/rel-equipment": true,
-        "/d/rel-equipment-intelligence": true,
         "/d/rel-failure-cause-pareto": true,
         "/d/rel-failure-history": true,
         "/d/rel-failure-mode-pareto": true,
@@ -2406,9 +2617,6 @@
         "/d/rel-cbm-attention": true,
         "/d/rel-cbm-dashboard": true,
         "/d/rel-cbm-overdue": true,
-        "/d/rel-class-intelligence": true,
-        "/d/rel-class-one": true,
-        "/d/rel-class-reliability": true,
         "/d/rel-condition-foundation": true,
         "/d/rel-condition-points": true,
         "/d/rel-critical-coverage": true,
@@ -2418,7 +2626,6 @@
         "/d/rel-effectiveness": true,
         "/d/rel-emergency-work": true,
         "/d/rel-equipment": true,
-        "/d/rel-equipment-intelligence": true,
         "/d/rel-failure-cause-pareto": true,
         "/d/rel-failure-history": true,
         "/d/rel-failure-mode-pareto": true,
@@ -2448,9 +2655,6 @@
         "/d/rel-cbm-attention": true,
         "/d/rel-cbm-dashboard": true,
         "/d/rel-cbm-overdue": true,
-        "/d/rel-class-intelligence": true,
-        "/d/rel-class-one": true,
-        "/d/rel-class-reliability": true,
         "/d/rel-condition-foundation": true,
         "/d/rel-condition-points": true,
         "/d/rel-critical-coverage": true,
@@ -2460,7 +2664,6 @@
         "/d/rel-effectiveness": true,
         "/d/rel-emergency-work": true,
         "/d/rel-equipment": true,
-        "/d/rel-equipment-intelligence": true,
         "/d/rel-failure-cause-pareto": true,
         "/d/rel-failure-history": true,
         "/d/rel-failure-mode-pareto": true,
@@ -2490,9 +2693,6 @@
         "/d/rel-cbm-attention": true,
         "/d/rel-cbm-dashboard": true,
         "/d/rel-cbm-overdue": true,
-        "/d/rel-class-intelligence": true,
-        "/d/rel-class-one": true,
-        "/d/rel-class-reliability": true,
         "/d/rel-condition-foundation": true,
         "/d/rel-condition-points": true,
         "/d/rel-critical-coverage": true,
@@ -2502,7 +2702,6 @@
         "/d/rel-effectiveness": true,
         "/d/rel-emergency-work": true,
         "/d/rel-equipment": true,
-        "/d/rel-equipment-intelligence": true,
         "/d/rel-failure-cause-pareto": true,
         "/d/rel-failure-history": true,
         "/d/rel-failure-mode-pareto": true,

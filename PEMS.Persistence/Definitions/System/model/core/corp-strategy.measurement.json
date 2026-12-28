@@ -4,26 +4,17 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
-  "description": { "fa": "جدول مقدار شاخص", "en": "Table of indicator value records" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "measurement",
-      "titleField": "indicator-code",
-      "legacy": {
-        "recordType": "corp-strategy-measurement",
-        "columns": {
-          "indicatorCode": "indicator-code",
-          "indicatorId": "indicator",
-          "objectiveId": "objective",
-          "microObjectiveId": "micro-objective",
-          "periodYear": "period-year",
-          "unitId": "unit",
-          "weightedScore": "weighted-score",
-          "resultFa": "result-fa",
-          "needsAction": "needs-action",
-          "recordedBy": "recorded-by"
-        }
+    "model": { "module": "corp-strategy", "slug": "measurement", "titleField": "indicator-code" },
+    "shared": {
+      "scores-of-the-year": {
+        "measures": [{ "name": "achievement", "fn": "avg", "field": "achievement" }, { "name": "score", "fn": "avg", "field": "weighted-score" }],
+        "where": { "is-active": true },
+        "filterable": ["period-year", "quarter"]
+      },
+      "period-filter": {
+        "id": "period",
+        "filters": [{ "name": "periodYear", "kind": "text" }, { "name": "quarter", "kind": "select", "source": "/d/corp-strategy.measurement.quarter.options" }]
       }
     },
     "menu": {
@@ -55,28 +46,33 @@
       { "scale": 4, "slug": "target", "type": "decimal", "title": { "fa": "هدف دوره", "en": "Target of the period" } },
       { "slug": "decreasing", "type": "bool", "title": { "fa": "شاخص کاهشی", "en": "Decreasing indicator" }, "default": false },
       {
-        "precision": 7,
         "slug": "achievement",
+        "let": {
+          "unknown": "values.actual == null or values.target == null or values.actual == 0 or values.target == 0",
+          "achieved": "if(values.decreasing == true, values.target / values.actual, values.actual / values.target)"
+        },
+        "precision": 7,
         "type": "decimal",
         "title": { "fa": "درصد تحقق", "en": "Achievement (%)" },
-        "formula": "values.actual == null or values.target == null or values.actual == 0 or values.target == 0 ? null : min(settings['achievement-up-to'], (values.decreasing == true ? values.target / values.actual : values.actual / values.target) * 100)",
+        "formula": "if(let.unknown, null, min(settings['achievement-up-to'], let.achieved * 100))",
         "settings": "corp-strategy.limits"
       },
-      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department", "targetLabel": "Name" },
+      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "organization.department", "targetLabel": "name" },
       { "precision": 5, "slug": "weight", "type": "decimal", "title": { "fa": "وزن مصوب هدف", "en": "Approved weight of the objective" }, "min": 0, "max": 100 },
       {
         "precision": 9,
         "slug": "weighted-score",
         "type": "decimal",
         "title": { "fa": "امتیاز وزنی (تحقق × وزن)", "en": "Weighted score (achievement × weight)" },
-        "formula": "values.achievement == null or values.weight == null ? null : round(values.achievement * values.weight / 100, 2)"
+        "formula": "if(values.achievement == null or values.weight == null, null, round(values.achievement * values.weight / 100, 2))"
       },
       {
         "slug": "result",
         "title": { "fa": "نتیجه (انگلیسی)", "en": "Result (English)" },
         "maxLength": 40,
         "settings": "corp-strategy.settings",
-        "formula": "values.achievement == null ? null : (values.achievement >= settings['achieved-threshold'] ? 'Achieved' : (values.achievement >= settings['near-threshold'] ? 'Near target' : 'Needs corrective action'))",
+        "let": { "near": "if(values.achievement >= settings['near-threshold'], 'Near target', 'Needs corrective action')" },
+        "formula": "if(values.achievement == null, null, values.achievement >= settings['achieved-threshold'], 'Achieved', let.near)",
         "twin": "result-fa",
         "choices": [
           { "slug": "achieved", "value": "Achieved", "title": { "fa": "محقق", "en": "Achieved" } },
@@ -90,47 +86,34 @@
         "type": "bool",
         "title": { "fa": "پیشنهاد اقدام اصلاحی", "en": "Corrective action proposed" },
         "settings": "corp-strategy.settings",
-        "formula": "values.achievement != null and values.achievement < settings['near-threshold']"
+        "formula": "values.achievement < settings['near-threshold']"
       },
       { "slug": "recorded-by", "type": "user", "title": { "fa": "ثبت‌کننده", "en": "Recorded by" } }
     ],
-    "access": {
-      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
-      "rowAccess": {
-        "default": "all",
-        "rules": [
-          { "roles": ["CorpStrategy.Office", "CorpStrategy.Council", "CorpStrategy.Committee", "CorpStrategy.Viewer", "Admin"] },
-          { "roles": ["CorpStrategy.UnitManager", "CorpStrategy.UnitRep"], "where": { "unit": "$userDepartment" } }
-        ]
-      },
-      "derived": "read"
-    },
     "list": {
       "corp-strategy-measurement": {
-        "description": { "fa": "فهرست مقدار شاخص (تعریف صفحه)", "en": "Indicator value list (page definition)" },
         "columns": ["indicatorCode", "objectiveName", "periodYear", "quarter", "achievement", "weightedScore", "result", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "مقدار شاخص جدید", "en": "New indicator value" },
         "rows": {
           "title": { "fa": "ردیف‌های مقدار شاخص", "en": "Indicator value rows" },
-          "description": { "fa": "خواندن جدول مقدار شاخص", "en": "Reads the indicator value table" },
           "search": ["indicator-code"],
           "sort": ["indicator-code"],
-          "lookups": { "indicatorName": "indicator.name", "objectiveName": "objective.title", "microObjectiveName": "micro-objective.code", "unitName": "unit.Name" },
-          "as": {
-            "indicatorCode": "indicator-code",
-            "indicatorId": "indicator",
-            "objectiveId": "objective",
-            "microObjectiveId": "micro-objective",
-            "periodYear": "period-year",
-            "unitId": "unit",
-            "weightedScore": "weighted-score",
-            "resultFa": "result-fa",
-            "needsAction": "needs-action",
-            "recordedBy": "recorded-by",
-            "isActive": "is-active"
-          }
+          "lookups": { "indicatorName": "indicator.name", "objectiveName": "objective.title", "microObjectiveName": "micro-objective.code", "unitName": "unit.name" },
+          "as": [
+            "indicatorCode",
+            "indicatorId",
+            "objectiveId",
+            "microObjectiveId",
+            "periodYear",
+            "unitId",
+            "weightedScore",
+            "resultFa",
+            "needsAction",
+            "recordedBy",
+            "isActive"
+          ]
         }
       },
       "corp-strategy-scorecard-by-objective": {
@@ -145,11 +128,8 @@
         "width": 130,
         "args": { "idField": "objectiveId", "id": "corp-strategy-by-objective" },
         "rows": {
+          "use": "scores-of-the-year",
           "title": { "fa": "کارت امتیازی به تفکیک هدف و سال", "en": "Scorecard by objective and year" },
-          "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-          "measures": [{ "name": "achievement", "fn": "avg", "field": "achievement" }, { "name": "score", "fn": "avg", "field": "weighted-score" }],
-          "where": { "is-active": true },
-          "filterable": ["period-year", "quarter"],
           "groupBy": ["objective", "period-year"],
           "lookups": { "objectiveCode": "objective.code" },
           "as": { "objectiveId": "objective", "periodYear": "period-year" }
@@ -162,27 +142,18 @@
           { "key": "indicatorCode", "header": { "fa": "شاخص", "en": "Indicator" } },
           { "key": "periodYear", "width": 80 },
           { "key": "quarter", "width": 70 },
-          { "key": "achievement", "header": { "fa": "تحقق (درصد)", "en": "Achievement (%)" } }
+          "achievement"
         ],
         "width": 110,
         "args": { "id": "corp-strategy-proposals" },
         "rows": {
           "title": { "fa": "پیشنهادهای اقدام اصلاحی", "en": "Corrective action proposals" },
           "description": { "fa": "مقادیر شاخص زیر آستانه‌ی نزدیک به هدف", "en": "Indicator values under the near-target threshold" },
-          "fields": ["indicator-code", "objective", "unit", "period-year", "quarter", "achievement", "result", "result-fa", "needs-action", "is-active"],
+          "fields": ["indicatorCode", "objectiveId", "unitId", "periodYear", "quarter", "achievement", "result", "resultFa", "needsAction", "isActive"],
           "search": ["indicator-code"],
           "sort": ["period-year", "quarter"],
           "where": { "is-active": true, "needs-action": true },
-          "lookups": { "objectiveName": "objective.title", "unitName": "unit.Name" },
-          "as": {
-            "indicatorCode": "indicator-code",
-            "objectiveId": "objective",
-            "unitId": "unit",
-            "periodYear": "period-year",
-            "resultFa": "result-fa",
-            "needsAction": "needs-action",
-            "isActive": "is-active"
-          }
+          "lookups": { "objectiveName": "objective.title", "unitName": "unit.name" }
         }
       },
       "corp-strategy-scorecard-by-unit": {
@@ -197,13 +168,10 @@
         "width": 130,
         "args": { "idField": "unitId", "id": "corp-strategy-by-unit" },
         "rows": {
+          "use": "scores-of-the-year",
           "title": { "fa": "کارت امتیازی واحدها به تفکیک سال", "en": "Unit scorecard by year" },
-          "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-          "measures": [{ "name": "achievement", "fn": "avg", "field": "achievement" }, { "name": "score", "fn": "avg", "field": "weighted-score" }],
-          "where": { "is-active": true },
-          "filterable": ["period-year", "quarter"],
           "groupBy": ["unit", "period-year"],
-          "lookups": { "unitName": "unit.Name" },
+          "lookups": { "unitName": "unit.name" },
           "as": { "unitId": "unit", "periodYear": "period-year" }
         }
       },
@@ -211,12 +179,12 @@
         "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
         "table": "def:related-table",
         "columns": [
-          { "key": "indicatorCode" },
+          "indicatorCode",
           { "key": "objectiveName", "header": { "fa": "هدف راهبردی", "en": "Strategic objective" } },
-          { "key": "periodYear", "header": { "fa": "سال", "en": "Year" }, "type": "number" },
+          { "key": "periodYear", "type": "number" },
           "quarter",
           "achievement",
-          { "key": "weightedScore", "header": { "fa": "امتیاز وزنی (تحقق × وزن)", "en": "Weighted score (achievement × weight)" }, "type": "number" },
+          { "key": "weightedScore", "type": "number" },
           "result"
         ],
         "width": 160,
@@ -225,24 +193,13 @@
       "corp-strategy-objective-details-measurement": {
         "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "indicatorCode" },
-          { "key": "periodYear", "header": { "fa": "سال", "en": "Year" }, "type": "number" },
-          "quarter",
-          "achievement",
-          { "key": "weightedScore", "header": { "fa": "امتیاز وزنی (تحقق × وزن)", "en": "Weighted score (achievement × weight)" }, "type": "number" },
-          "result"
-        ],
+        "columns": ["indicatorCode", { "key": "periodYear", "type": "number" }, "quarter", "achievement", { "key": "weightedScore", "type": "number" }, "result"],
         "width": 160,
         "args": { "url": "/d/corp-strategy-measurement-grid", "id": "corp-strategy-objective-measurement" }
       }
     },
     "form": {
       "corp-strategy-measurement": {
-        "description": {
-          "en": "New indicator value / Edit: Indicator value (one form, create and edit modes)",
-          "fa": "مقدار شاخص جدید / ویرایش: مقدار شاخص (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "مقدار شاخص جدید", "en": "New indicator value" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: مقدار شاخص", "en": "Edit: Indicator value" }, "actionKey": "corp-strategy-measurement-update", "warnOnLeave": true },
@@ -265,7 +222,6 @@
     "detail": {
       "corp-strategy-measurement-details": {
         "title": { "fa": "جزئیات مقدار شاخص", "en": "Indicator value: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {
@@ -303,7 +259,7 @@
             { "id": "corrective-action", "component": "def:corp-strategy-corrective-action-grid", "inputs": { "asked": "?f.measurementId={{params.id|url}}" } },
             {
               "id": "corrective-action-new",
-              "blocks": [{ "href": "/f/corp-strategy-corrective-action?measurementId={{params.id|url}}", "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" } }]
+              "blocks": [{ "href": "/f/corp-strategy-corrective-action?measurement={{params.id|url}}", "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" } }]
             }
           ]
         }
@@ -317,17 +273,7 @@
           "en": "Total weighted score per period, achievement and score of each objective, and corrective action proposals"
         },
         "parts": {
-          "header": [
-            {
-              "id": "period",
-              "filters": [
-                { "name": "periodYear", "label": { "fa": "سال", "en": "Year" }, "kind": "text" },
-                { "name": "quarter", "kind": "select", "source": "/d/corp-strategy.measurement.quarter.options" }
-              ],
-              "inputId": "corp-strategy-scorecard-period",
-              "resetUrl": "/p/corp-strategy-scorecard"
-            }
-          ],
+          "header": [{ "use": "period-filter", "inputId": "corp-strategy-scorecard-period", "resetUrl": "/p/corp-strategy-scorecard" }],
           "main": [
             {
               "id": "by-period",
@@ -371,12 +317,11 @@
         "reads": {
           "corp-strategy-scorecard-by-period": {
             "title": { "fa": "امتیاز کارت امتیازی شرکت به تفکیک دوره", "en": "Company scorecard by period" },
-            "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
             "measures": [{ "name": "score", "fn": "sum", "field": "weighted-score" }],
             "where": { "is-active": true },
             "filterable": ["period-year", "quarter"],
             "groupBy": ["period-year", "quarter"],
-            "as": { "periodYear": "period-year" }
+            "as": ["periodYear"]
           }
         }
       },
@@ -384,17 +329,7 @@
         "title": { "fa": "کارت امتیازی واحدها", "en": "Unit scorecards" },
         "description": { "fa": "تحقق و امتیاز وزنی هر واحد در هر سال", "en": "Achievement and weighted score of each unit per year" },
         "parts": {
-          "header": [
-            {
-              "id": "period",
-              "filters": [
-                { "name": "periodYear", "label": { "fa": "سال", "en": "Year" }, "kind": "text" },
-                { "name": "quarter", "kind": "select", "source": "/d/corp-strategy.measurement.quarter.options" }
-              ],
-              "inputId": "corp-strategy-unit-scorecard-period",
-              "resetUrl": "/p/corp-strategy-unit-scorecard"
-            }
-          ],
+          "header": [{ "use": "period-filter", "inputId": "corp-strategy-unit-scorecard-period", "resetUrl": "/p/corp-strategy-unit-scorecard" }],
           "main": [
             {
               "id": "by-unit",
@@ -408,11 +343,10 @@
     "sources": {
       "corp-strategy-achievement-by-indicator": {
         "title": { "fa": "میانگین تحقق به تفکیک شاخص", "en": "Average achievement by indicator" },
-        "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
         "measures": [{ "name": "achievement", "fn": "avg", "field": "achievement" }],
         "where": { "is-active": true },
         "groupBy": ["indicator-code"],
-        "as": { "indicatorCode": "indicator-code" }
+        "as": ["indicatorCode"]
       }
     }
   }

@@ -54,6 +54,6 @@ public sealed class ChangeManifestCoverageTests
     {
         const string manifest = "migration `20261119190301_Scrum591DefinitionGrants`; definitions: page, form";
         Assert.Equal(["20261201000000_Later"], UncoveredMigrations(["20261119190301_Scrum591DefinitionGrants", "20261201000000_Later", "20261028111608_DefinitionStore"], manifest));
-        Assert.Equal(["route"], UncoveredKinds(["page", "form", "route"], manifest));
+        Assert.Equal(["menu"], UncoveredKinds(["page", "form", "menu"], manifest));
     }
 }

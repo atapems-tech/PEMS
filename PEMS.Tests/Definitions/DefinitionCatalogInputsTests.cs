@@ -18,9 +18,9 @@ public sealed partial class DefinitionCatalogInputsTests
     private static readonly HashSet<string> Stays = new(StringComparer.Ordinal)
     {
         "WhereWords.cs:Operators", "WhereWords.cs:Narrowing", "FileActions.cs:Folders", "OperationDefinitions.cs:ContextNames",
-        "LayoutDefinitionKind.cs:Tags", "ModelAttachments.cs:NotLinks", "ModelDefinitionKind.cs:Types", "ModelOpenAccess.cs:None", "ModuleDataAppliers.cs:ApplierKinds",
-        "ModuleDataAppliers.cs:SidebarKinds", "RecordData.cs:WhereOperators", "RecordAggregate.cs:Functions", "RecordAggregate.cs:Derived", "RecordRanks.cs:WhereOperators",
-        "RecordReadColumns.cs:Measures", "RecordRollups.cs:Measures", "RecordShownColumns.cs:Measures", "RecordTypes.cs:FieldTypes", "ModelWorkflowProvider.cs:Parts", "StepsRowProvider.cs:ReadHandlers", "RowsPipelineStages.cs:Names", "RowsPipelineStages.cs:ComputeFunctions", "RowsPipelineStages.cs:MeasureFunctions",
+        "LayoutDefinitionPart.cs:Tags", "ModelAttachments.cs:NotLinks", "ModelDefinitionKind.cs:Types", "ModelOpenAccess.cs:None", "ModuleDataAppliers.cs:ApplierKinds",
+        "ModuleDataAppliers.cs:SidebarKinds", "RecordFilter.cs:WhereOperators", "RecordAggregate.cs:Functions", "RecordAggregate.cs:Derived", "RecordRanks.cs:WhereOperators",
+        "RecordReadColumns.cs:Measures", "RecordRollups.cs:Measures", "RecordShownColumns.cs:Measures", "ModelWorkflowProvider.cs:Parts", "StepsRowProvider.cs:ReadHandlers", "RowsPipelineStages.cs:Names", "RowsPipelineStages.cs:ComputeFunctions", "RowsPipelineStages.cs:MeasureFunctions",
         "RowsPipelineStages.cs:WindowFunctions", "RowsPipelineSeries.cs:Measures", "RowsPipelineBatches.cs:Each", "RowsPipelineBatches.cs:Kept",
     };
 
@@ -130,7 +130,9 @@ public sealed partial class DefinitionCatalogInputsTests
                         if (!DefinitionCatalog.InputKeys.Contains(prefix)) undeclared.Add(prefix);
                         else if (o["parameters"] is JsonObject parameters) foreach (var name in CatalogInputs.Of(prefix).Unknown(parameters)) undeclared.Add($"{prefix}/{name}");
                     }
-                    foreach (var (_, value) in o) Walk(value);
+                    // lookups as an object maps a column to a field path: a column named provider is no data provider
+                    foreach (var (name, value) in o)
+                        if (name != "lookups" || value is not JsonObject) Walk(value);
                     break;
                 case JsonArray a:
                     foreach (var item in a) Walk(item);
@@ -153,7 +155,6 @@ public sealed partial class DefinitionCatalogInputsTests
             var text = File.ReadAllText(file);
             foreach (Match m in NamedSet().Matches(text)) left.Add($"{Path.GetFileName(file)}:{m.Groups[1].Value}");
             inline += Regex.Matches(text, @"\.Key is not \(").Count;
-            Assert.DoesNotMatch(@"UnknownProperties\([^;]*new HashSet<string>", text);
         }
         var added = left.Except(Stays).ToList();
         Assert.True(added.Count == 0, "A list of names is back in an engine; declare the inputs in definition-catalog.json and ask CatalogInputs.Of (a list of values goes to Stays of this test): " + string.Join(", ", added));
@@ -164,19 +165,19 @@ public sealed partial class DefinitionCatalogInputsTests
     public void An_unknown_input_is_still_refused_with_its_name()
     {
         var limits = new DefinitionLimits();
-        var action = new ActionDefinitionKind([]).Validate("""{"kind":"handler","handler":"x","bogus":1}""", limits);
+        var action = new ActionDefinitionPart([]).Validate("""{"kind":"handler","handler":"x","bogus":1}""", limits);
         Assert.Contains(action, e => e is { Code: "unknown-property", Pointer: "/bogus" } && e.Message.Contains("'bogus'", StringComparison.Ordinal));
-        var source = new DataSourceDefinitionKind([]).Validate("""{"kind":"static","items":[{"value":"a","label":{"fa":"آ","en":"a"}}],"bogus":1}""", limits);
+        var source = new DataSourceDefinitionPart([]).Validate("""{"kind":"static","items":[{"value":"a","label":{"fa":"آ","en":"a"}}],"bogus":1}""", limits);
         Assert.Contains(source, e => e is { Code: "unknown-property", Pointer: "/bogus" });
-        Assert.DoesNotContain(new ActionDefinitionKind([]).Validate("""{"kind":"handler","handler":"x","stepUp":{"resource":"Permit","action":"Close"},"redirectBack":true}""", limits), e => e.Code == "unknown-property");
-        Assert.Contains(new ActionDefinitionKind([]).Validate("""{"kind":"handler","handler":"x","stepUp":{"resource":"Permit","action":"Close","more":1}}""", limits), e => e is { Code: "unknown-property", Pointer: "/stepUp/more" });
+        Assert.DoesNotContain(new ActionDefinitionPart([]).Validate("""{"kind":"handler","handler":"x","stepUp":{"resource":"Permit","action":"Close"},"redirectBack":true}""", limits), e => e.Code == "unknown-property");
+        Assert.Contains(new ActionDefinitionPart([]).Validate("""{"kind":"handler","handler":"x","stepUp":{"resource":"Permit","action":"Close","more":1}}""", limits), e => e is { Code: "unknown-property", Pointer: "/stepUp/more" });
     }
 
     [Fact]
     public void The_editor_shows_the_inputs_of_the_handler_and_provider_of_the_edited_part()
     {
         IReadOnlyList<SchemaProperty> At(string kind, JsonObject document, string pointer, string culture = "en")
-            => DefinitionSchemas.FromSchema(DefinitionCatalog.Root, DefinitionCatalog.SchemaFor(kind, document), pointer, culture);
+            => DefinitionSchemas.FromSchema(DefinitionCatalog.Root, DefinitionCatalog.SchemaFor(kind, document, stored: false), pointer, culture);
 
         // an action: its own properties, and under parameters the inputs of its handler with their descriptions
         var upload = new JsonObject { ["kind"] = "handler", ["handler"] = "file.upload", ["parameters"] = new JsonObject { ["field"] = "file" } };

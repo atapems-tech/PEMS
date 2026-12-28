@@ -4,18 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "تنظیمات خدمات", "en": "Services settings" },
-  "description": { "en": "Services settings.", "fa": "تنظیمات خدمات." },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "settings",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "services-settings",
-        "columns": { "titleFa": "title-fa", "flightQuotaPerYear": "flight-quota-per-year" },
-        "views": [{ "key": "services-settings" }]
-      }
-    },
+    "model": { "module": "services", "slug": "settings", "titleField": "title" },
     "menu": { "in": "services", "order": 90, "key": "services-settings", "icon": "bi-sliders" },
     "fields": [
       { "slug": "title", "maxLength": 100, "required": true },

@@ -1029,9 +1029,15 @@
     },
     {
       "kind": "hostedService",
-      "type": "PEMS.Web.Definitions.PermissionSetRolesStart",
+      "type": "PEMS.Web.Definitions.RowCatchUp",
       "status": "static",
-      "reason": "start step (SCRUM-1350): applies the permission sets once more when a role they grant to was missing before the seeders ran; start steps are code by decision"
+      "reason": "background job (SCRUM-1464): after every start, the rows that follow what people write are brought up to date; scheduled work is code by decision"
+    },
+    {
+      "kind": "hostedService",
+      "type": "PEMS.Web.Definitions.BrokenExpressionLog",
+      "status": "static",
+      "reason": "start step (SCRUM-1464): writes the expressions of definitions that fail to the log; start steps are code by decision"
     },
     {
       "kind": "hostedService",

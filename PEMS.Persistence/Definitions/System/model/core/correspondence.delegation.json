@@ -10,13 +10,22 @@
   },
   "payload": {
     "model": { "module": "correspondence", "slug": "delegation" },
+    "shared": {
+      "in-effect": {
+        "key": "isEffectiveNow",
+        "width": 115,
+        "header": { "en": "In effect now", "fa": "فعال اکنون" },
+        "type": "badge",
+        "tones": { "true": "success", "false": "neutral" },
+        "labels": { "true": { "en": "Effective", "fa": "فعال" }, "false": { "en": "No", "fa": "خیر" } }
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "LetterDelegation",
         "table": { "name": "LetterDelegations", "key": "LetterDelegationId" },
-        "same": ["from-date", "to-date", "note"],
         "columns": { "delegator": "DelegatorUserId", "delegate": "DelegateUserId", "active": "IsActive", "revoked-at": "RevokedDate" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "correspondence.system-columns" },
         "write": true
       }
     },
@@ -25,8 +34,8 @@
         "slug": "delegator",
         "type": "lookup",
         "title": { "fa": "تفویض‌کننده", "en": "Delegator" },
-        "target": "entity:ApplicationUser",
-        "targetLabel": "{FullName}",
+        "target": "core.user",
+        "targetLabel": "{full-name}",
         "labelWith": "model",
         "required": true
       },
@@ -34,12 +43,12 @@
         "slug": "delegate",
         "type": "lookup",
         "title": { "fa": "جانشین", "en": "Delegate" },
-        "target": "entity:ApplicationUser",
-        "targetLabel": "{FullName} {EmployeeId.Position}",
+        "target": "core.user",
+        "targetLabel": "{full-name} {employee-id.job-title}",
         "labelWith": "model",
         "required": true,
         "mustExist": {
-          "where": { "IsActive": true },
+          "where": { "is-active": true },
           "message": { "fa": "فرد انتخاب‌شده کارمند فعال دارای حساب کاربری نیست.", "en": "The chosen person is not an active employee with an account." }
         }
       },
@@ -114,21 +123,14 @@
       "cartable-delegations-given": {
         "title": { "en": "Delegations I gave", "fa": "تفویض‌های من" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "height": 300, "density": null },
+        "settings": { "variant": "minimal", "height": 300, "density": "comfortable", "fit": "content" },
         "columns": [
           "delegateName",
           { "key": "delegatePosition", "width": 160, "header": { "en": "Position", "fa": "سمت" } },
-          { "key": "fromDate", "header": { "en": "From", "fa": "از" }, "width": 110 },
-          { "key": "toDate", "header": { "en": "To", "fa": "تا" }, "width": 110 },
+          { "key": "fromDate", "width": 110 },
+          { "key": "toDate", "width": 110 },
           "note",
-          {
-            "key": "isEffectiveNow",
-            "width": 115,
-            "header": { "en": "In effect now", "fa": "فعال اکنون" },
-            "type": "badge",
-            "tones": { "true": "success", "false": "neutral" },
-            "labels": { "true": { "en": "Effective", "fa": "فعال" }, "false": { "en": "No", "fa": "خیر" } }
-          },
+          { "use": "in-effect" },
           {
             "key": "isActive",
             "width": 95,
@@ -152,76 +154,58 @@
           }
         ],
         "buttonsWidth": 120,
-        "args": { "id": "given", "idField": "letterDelegationId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] } },
+        "args": { "id": "given", "idField": "letterDelegationId", "dockLinks": { "from": "new", "icons": ["bi-plus-lg"] } },
         "rows": {
-          "description": { "en": "Delegations I gave (SCRUM-845)", "fa": "تفویض‌های من" },
           "permission": "Correspondence.View",
-          "fields": ["id", "delegate", "from-date", "to-date", "note", "active"],
+          "fields": ["id", "delegate", "fromDate", "toDate", "note", "active"],
           "where": { "delegator": "$userId" },
           "sort": ["-from-date"],
-          "lookups": { "delegateName": "delegate.{FullName}", "delegatePosition": "delegate.{EmployeeId.Position}" },
-          "computed": [{ "name": "isEffectiveNow", "expression": "row.active == true && diffDays(row['from-date'], today()) <= 0 && diffDays(row['to-date'], today()) >= 0" }],
-          "as": { "letterDelegationId": "id", "fromDate": "from-date", "toDate": "to-date", "isActive": "active" }
+          "lookups": { "delegateName": "delegate.{full-name}", "delegatePosition": "delegate.{employee-id.job-title}" },
+          "computed": [{ "name": "isEffectiveNow", "expression": "row.active == true and diffDays(row['from-date'], today()) <= 0 and diffDays(row['to-date'], today()) >= 0" }],
+          "as": { "letterDelegationId": "id", "isActive": "active" }
         },
         "actions": {
           "cartable-delegation-revoke": {
             "title": { "en": "Revoke a delegation", "fa": "لغو تفویض" },
             "success": { "en": "Saved.", "fa": "ذخیره شد." },
-            "steps": [
-              {
-                "handler": "record.update",
-                "gate": "revoke",
-                "defaults": { "revoked-at": "$now" },
-                "map": { "active": "active" },
-                "values": { "active": "literal:false" }
-              }
-            ]
+            "steps": [{ "handler": "record.update", "gate": "revoke", "defaults": { "revoked-at": "$now" }, "map": ["active"], "values": { "active": "literal:false" } }]
           }
         }
       },
       "cartable-delegations-received": {
         "title": { "en": "Delegations to me", "fa": "تفویض‌های دریافتی" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "height": 300, "density": null },
+        "settings": { "variant": "minimal", "height": 300, "density": "comfortable", "fit": "content" },
         "columns": [
           { "key": "delegatorName", "header": { "en": "From colleague", "fa": "از همکار" } },
-          { "key": "fromDate", "header": { "en": "From", "fa": "از" }, "width": 110 },
-          { "key": "toDate", "header": { "en": "To", "fa": "تا" }, "width": 110 },
+          { "key": "fromDate", "width": 110 },
+          { "key": "toDate", "width": 110 },
           "note",
-          {
-            "key": "isEffectiveNow",
-            "width": 115,
-            "header": { "en": "In effect now", "fa": "فعال اکنون" },
-            "type": "badge",
-            "tones": { "true": "success", "false": "neutral" },
-            "labels": { "true": { "en": "Effective", "fa": "فعال" }, "false": { "en": "No", "fa": "خیر" } }
-          }
+          { "use": "in-effect" }
         ],
         "width": 200,
         "args": { "id": "received", "idField": "letterDelegationId" },
         "rows": {
-          "description": { "en": "Delegations to me (SCRUM-845)", "fa": "تفویض‌های دریافتی" },
           "permission": "Correspondence.View",
-          "fields": ["id", "delegator", "from-date", "to-date", "note", "active"],
+          "fields": ["id", "delegator", "fromDate", "toDate", "note", "active"],
           "sort": ["-from-date"],
-          "computed": [{ "name": "isEffectiveNow", "expression": "row.active == true && diffDays(row['from-date'], today()) <= 0 && diffDays(row['to-date'], today()) >= 0" }],
-          "as": { "letterDelegationId": "id", "fromDate": "from-date", "toDate": "to-date", "isActive": "active" },
+          "computed": [{ "name": "isEffectiveNow", "expression": "row.active == true and diffDays(row['from-date'], today()) <= 0 and diffDays(row['to-date'], today()) >= 0" }],
           "where": { "delegate": "$userId" },
-          "lookups": { "delegatorName": "delegator.{FullName}" }
+          "lookups": { "delegatorName": "delegator.{full-name}" },
+          "as": { "letterDelegationId": "id", "isActive": "active" }
         }
       }
     },
     "form": {
       "cartable-delegation-create": {
         "title": { "en": "Delegate my cartable", "fa": "تفویض کارتابل" },
-        "description": { "en": "Give my cartable to a colleague for a period (SCRUM-845)", "fa": "سپردن کارتابل به همکار برای یک بازه" },
+        "description": { "en": "Give my cartable to a colleague for a period", "fa": "سپردن کارتابل به همکار برای یک بازه" },
         "permission": "Correspondence.View",
         "save": {
           "title": { "en": "Delegate the cartable", "fa": "تفویض کارتابل" },
           "success": { "en": "Saved.", "fa": "ذخیره شد." },
           "redirect": "/p/letter-delegations",
           "handler": "record.create",
-          "map": { "delegateUserId": "delegate", "fromDate": "from-date", "toDate": "to-date", "note": "note" },
           "defaults": { "delegator": "$userId", "active": true },
           "after": [
             {
@@ -231,12 +215,13 @@
               "text": { "fa": "{actor}: {from-date} تا {to-date}", "en": "{actor}: {from-date} to {to-date}" },
               "link": "/p/letters?folder=Delegated"
             }
-          ]
+          ],
+          "map": ["fromDate", "toDate", "note", { "delegateUserId": "delegate" }]
         },
         "reads": {
           "cartable-delegate-options": {
             "title": { "en": "Delegate candidates", "fa": "گزینه‌های جانشین" },
-            "description": { "en": "Colleagues the cartable can be delegated to (SCRUM-845)", "fa": "همکارانی که کارتابل به آنان تفویض می‌شود" },
+            "description": { "en": "Colleagues the cartable can be delegated to", "fa": "همکارانی که کارتابل به آنان تفویض می‌شود" },
             "kind": "provider",
             "provider": "user-options",
             "value": "id",
@@ -262,17 +247,12 @@
     },
     "views": {
       "letter-delegations": {
-        "description": { "en": "Give my cartable to a colleague for a period, and revoke it (SCRUM-845)", "fa": "سپردن کارتابل به همکار و لغو آن" },
+        "description": { "en": "Give my cartable to a colleague for a period, and revoke it", "fa": "سپردن کارتابل به همکار و لغو آن" },
         "layout": "mailbox-page",
         "permission": "Correspondence.View",
         "parts": {
           "side": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral", "css": "w-100" },
-              "inputs": { "label": { "en": "Back to correspondence", "fa": "بازگشت به مکاتبات" }, "href": "/p/letters" }
-            },
+            { "use": "correspondence.back-to-letters" },
             {
               "id": "settings",
               "component": "side-panel-nav",
@@ -281,14 +261,7 @@
                 "label": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
                 "showHeading": true,
                 "current": "delegation",
-                "items": [
-                  { "label": { "en": "Display & preferences", "fa": "نمایش و ترجیحات" }, "href": "/p/letter-settings", "key": "display", "icon": "bi-sliders" },
-                  { "label": { "en": "Tags", "fa": "برچسب‌ها" }, "href": "/p/letter-tags", "key": "tags", "icon": "bi-tags" },
-                  { "label": { "en": "Delegation", "fa": "تفویض" }, "href": "/p/letter-delegations", "key": "delegation", "icon": "bi-person-badge" },
-                  { "label": { "en": "Routing rules", "fa": "قوانین مسیریابی" }, "href": "/p/letter-rules", "key": "rules", "icon": "bi-signpost-split" },
-                  { "label": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" }, "href": "/p/letter-contact-groups", "key": "contacts", "icon": "bi-people" },
-                  { "label": { "en": "Reminders", "fa": "یادآورها" }, "href": "/p/letter-reminders", "key": "reminders", "icon": "bi-bell" }
-                ]
+                "items": [{ "use": "correspondence.settings-pages" }]
               }
             }
           ],

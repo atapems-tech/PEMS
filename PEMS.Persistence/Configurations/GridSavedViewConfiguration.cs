@@ -3,7 +3,7 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>SCRUM-793: one view per list, scope and name.</summary>
+/// <summary>One view per list, scope and name.</summary>
 public sealed class GridSavedViewConfiguration() : Mapping<GridSavedView>(builder =>
 {
     builder.HasIndex(x => new { x.ViewsKey, x.ScopeKind, x.ScopeKey, x.Name }).IsUnique();

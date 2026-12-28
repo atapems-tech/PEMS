@@ -12,6 +12,7 @@
         "rail-footer",
         "view-switch",
         "actions",
+        "empty-trash",
         "letters-filters",
         "list",
         "list.grid",
@@ -34,6 +35,13 @@
             "items[0].href": "/f/letter-compose?letterType=Internal",
             "items[1].href": "/f/letter-compose?letterType=Outgoing",
             "items[2].href": "/f/letter-register-incoming"
+          }
+        },
+        "empty-trash": {
+          "component": "action-button",
+          "label": {
+            "en": "Empty trash",
+            "fa": "خالی‌کردن سطل"
           }
         },
         "exports": {
@@ -88,43 +96,6 @@
                 "fa": "محرمانگی"
               },
               "name": "confidentiality",
-              "options": [
-                {
-                  "label": {
-                    "en": "Public",
-                    "fa": "عمومی"
-                  },
-                  "value": "Public"
-                },
-                {
-                  "label": {
-                    "en": "Internal",
-                    "fa": "داخلی"
-                  },
-                  "value": "Internal"
-                },
-                {
-                  "label": {
-                    "en": "Confidential",
-                    "fa": "محرمانه"
-                  },
-                  "value": "Confidential"
-                },
-                {
-                  "label": {
-                    "en": "Restricted",
-                    "fa": "خیلی محرمانه"
-                  },
-                  "value": "Restricted"
-                },
-                {
-                  "label": {
-                    "en": "Highly confidential",
-                    "fa": "سری"
-                  },
-                  "value": "HighlyConfidential"
-                }
-              ],
               "value": "{{params.confidentiality}}"
             },
             "disciplineId": {
@@ -161,29 +132,6 @@
                 "fa": "نوع"
               },
               "name": "letterType",
-              "options": [
-                {
-                  "label": {
-                    "en": "Incoming",
-                    "fa": "وارده"
-                  },
-                  "value": "Incoming"
-                },
-                {
-                  "label": {
-                    "en": "Outgoing",
-                    "fa": "صادره"
-                  },
-                  "value": "Outgoing"
-                },
-                {
-                  "label": {
-                    "en": "Internal",
-                    "fa": "داخلی"
-                  },
-                  "value": "Internal"
-                }
-              ],
               "value": "{{params.letterType}}"
             },
             "priority": {
@@ -193,36 +141,6 @@
                 "fa": "اولویت"
               },
               "name": "priority",
-              "options": [
-                {
-                  "label": {
-                    "en": "Low",
-                    "fa": "عادی (پایین)"
-                  },
-                  "value": "Low"
-                },
-                {
-                  "label": {
-                    "en": "Normal",
-                    "fa": "عادی"
-                  },
-                  "value": "Normal"
-                },
-                {
-                  "label": {
-                    "en": "High",
-                    "fa": "فوری"
-                  },
-                  "value": "High"
-                },
-                {
-                  "label": {
-                    "en": "Urgent",
-                    "fa": "آنی"
-                  },
-                  "value": "Urgent"
-                }
-              ],
               "value": "{{params.priority}}"
             },
             "projectId": {
@@ -268,64 +186,6 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Draft",
-                    "fa": "پیش‌نویس"
-                  },
-                  "value": "Draft"
-                },
-                {
-                  "label": {
-                    "en": "Pending approval",
-                    "fa": "در انتظار تأیید"
-                  },
-                  "value": "PendingApproval"
-                },
-                {
-                  "label": {
-                    "en": "Returned for revision",
-                    "fa": "برگشت برای اصلاح"
-                  },
-                  "value": "ReturnedForRevision"
-                },
-                {
-                  "label": {
-                    "en": "Approved",
-                    "fa": "تأییدشده"
-                  },
-                  "value": "Approved"
-                },
-                {
-                  "label": {
-                    "en": "Issued",
-                    "fa": "صادرشده"
-                  },
-                  "value": "Issued"
-                },
-                {
-                  "label": {
-                    "en": "Sent",
-                    "fa": "ارسال‌شده"
-                  },
-                  "value": "Sent"
-                },
-                {
-                  "label": {
-                    "en": "Closed",
-                    "fa": "بسته‌شده"
-                  },
-                  "value": "Closed"
-                },
-                {
-                  "label": {
-                    "en": "Rejected",
-                    "fa": "ردشده"
-                  },
-                  "value": "Rejected"
-                }
-              ],
               "value": "{{params.status}}"
             },
             "subject": {
@@ -365,11 +225,11 @@
             "starred",
             "subject",
             "number",
-            "type",
+            "typeText",
             "senderReceiver",
-            "myRole",
-            "status",
-            "priority",
+            "myRoleText",
+            "statusText",
+            "priorityText",
             "responseDue",
             "attachments",
             "discipline",
@@ -381,6 +241,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -393,6 +254,7 @@
                 },
                 {
                   "icon": "bi-reply",
+                  "inDialog": false,
                   "key": "reply",
                   "label": {
                     "en": "Reply",
@@ -405,6 +267,7 @@
                 },
                 {
                   "icon": "bi-forward",
+                  "inDialog": false,
                   "key": "refer",
                   "label": {
                     "en": "Refer",
@@ -417,6 +280,7 @@
                 },
                 {
                   "icon": "bi-envelope-open",
+                  "inDialog": false,
                   "key": "read",
                   "label": {
                     "en": "Mark as read",
@@ -430,6 +294,7 @@
                 },
                 {
                   "icon": "bi-star",
+                  "inDialog": false,
                   "key": "star",
                   "label": {
                     "en": "Star",
@@ -442,6 +307,7 @@
                 },
                 {
                   "icon": "bi-bell",
+                  "inDialog": false,
                   "key": "remind",
                   "label": {
                     "en": "Remind me",
@@ -454,6 +320,7 @@
                 },
                 {
                   "icon": "bi-archive",
+                  "inDialog": false,
                   "key": "archiveme",
                   "label": {
                     "en": "Archive for me",
@@ -470,6 +337,7 @@
                     "fa": "این نامه به سطل زباله‌ی شما منتقل شود؟"
                   },
                   "icon": "bi-trash",
+                  "inDialog": false,
                   "key": "trash",
                   "label": {
                     "en": "Move to trash",
@@ -565,9 +433,10 @@
               "type": "datetime",
               "width": 130
             },
-            "myRole": {
+            "myRoleText": {
               "actions": [],
               "filterable": true,
+              "formerKey": "myRole",
               "header": {
                 "en": "Role",
                 "fa": "نقش"
@@ -575,10 +444,11 @@
               "hidden": true,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "myRole",
+              "key": "myRoleText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "myRole",
               "tones": {
                 "Cc": "neutral",
                 "To": "primary"
@@ -603,9 +473,10 @@
               "type": "text",
               "width": 115
             },
-            "priority": {
+            "priorityText": {
               "actions": [],
               "filterable": true,
+              "formerKey": "priority",
               "header": {
                 "en": "Priority",
                 "fa": "اولویت"
@@ -619,28 +490,11 @@
                 "Urgent": "bi-flag-fill"
               },
               "inlineActions": 1,
-              "key": "priority",
-              "labels": {
-                "High": {
-                  "en": "High",
-                  "fa": "فوری"
-                },
-                "Low": {
-                  "en": "Low",
-                  "fa": "پایین"
-                },
-                "Normal": {
-                  "en": "Normal",
-                  "fa": "عادی"
-                },
-                "Urgent": {
-                  "en": "Urgent",
-                  "fa": "آنی"
-                }
-              },
+              "key": "priorityText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "priority",
               "tones": {
                 "High": "warning",
                 "Low": "neutral",
@@ -705,9 +559,10 @@
               "type": "icon",
               "width": 48
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
+              "formerKey": "status",
               "header": {
                 "en": "Status",
                 "fa": "وضعیت"
@@ -725,44 +580,11 @@
                 "Sent": "bi-send-check"
               },
               "inlineActions": 1,
-              "key": "status",
-              "labels": {
-                "Approved": {
-                  "en": "Approved",
-                  "fa": "تأییدشده"
-                },
-                "Closed": {
-                  "en": "Closed",
-                  "fa": "بسته‌شده"
-                },
-                "Draft": {
-                  "en": "Draft",
-                  "fa": "پیش‌نویس"
-                },
-                "Issued": {
-                  "en": "Issued",
-                  "fa": "صادرشده"
-                },
-                "PendingApproval": {
-                  "en": "Pending approval",
-                  "fa": "در انتظار تأیید"
-                },
-                "Rejected": {
-                  "en": "Rejected",
-                  "fa": "ردشده"
-                },
-                "ReturnedForRevision": {
-                  "en": "Returned",
-                  "fa": "برگشت‌خورده"
-                },
-                "Sent": {
-                  "en": "Sent",
-                  "fa": "ارسال‌شده"
-                }
-              },
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "status",
               "tones": {
                 "Approved": "success",
                 "Closed": "neutral",
@@ -771,7 +593,8 @@
                 "PendingApproval": "warning",
                 "Rejected": "danger",
                 "ReturnedForRevision": "danger",
-                "Sent": "info"
+                "Sent": "info",
+                "UnderReview": "warning"
               },
               "type": "badge",
               "width": 120
@@ -795,9 +618,10 @@
               "type": "text",
               "width": 320
             },
-            "type": {
+            "typeText": {
               "actions": [],
               "filterable": true,
+              "formerKey": "type",
               "header": {
                 "en": "Type",
                 "fa": "نوع"
@@ -810,24 +634,11 @@
                 "Outgoing": "bi-send"
               },
               "inlineActions": 1,
-              "key": "type",
-              "labels": {
-                "Incoming": {
-                  "en": "Incoming",
-                  "fa": "وارده"
-                },
-                "Internal": {
-                  "en": "Internal",
-                  "fa": "داخلی"
-                },
-                "Outgoing": {
-                  "en": "Outgoing",
-                  "fa": "صادره"
-                }
-              },
+              "key": "typeText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "type",
               "tones": {
                 "Incoming": "info",
                 "Internal": "neutral",
@@ -861,11 +672,11 @@
             "starred",
             "subject",
             "number",
-            "type",
+            "typeText",
             "senderReceiver",
-            "myRole",
-            "status",
-            "priority",
+            "myRoleText",
+            "statusText",
+            "priorityText",
             "responseDue",
             "attachments",
             "discipline",
@@ -877,6 +688,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -889,6 +701,7 @@
                 },
                 {
                   "icon": "bi-reply",
+                  "inDialog": false,
                   "key": "reply",
                   "label": {
                     "en": "Reply",
@@ -901,6 +714,7 @@
                 },
                 {
                   "icon": "bi-forward",
+                  "inDialog": false,
                   "key": "refer",
                   "label": {
                     "en": "Refer",
@@ -913,6 +727,7 @@
                 },
                 {
                   "icon": "bi-envelope-open",
+                  "inDialog": false,
                   "key": "read",
                   "label": {
                     "en": "Mark as read",
@@ -926,6 +741,7 @@
                 },
                 {
                   "icon": "bi-star",
+                  "inDialog": false,
                   "key": "star",
                   "label": {
                     "en": "Star",
@@ -938,6 +754,7 @@
                 },
                 {
                   "icon": "bi-bell",
+                  "inDialog": false,
                   "key": "remind",
                   "label": {
                     "en": "Remind me",
@@ -950,6 +767,7 @@
                 },
                 {
                   "icon": "bi-archive",
+                  "inDialog": false,
                   "key": "archiveme",
                   "label": {
                     "en": "Archive for me",
@@ -966,6 +784,7 @@
                     "fa": "این نامه به سطل زباله‌ی شما منتقل شود؟"
                   },
                   "icon": "bi-trash",
+                  "inDialog": false,
                   "key": "trash",
                   "label": {
                     "en": "Move to trash",
@@ -1061,9 +880,10 @@
               "type": "datetime",
               "width": 130
             },
-            "myRole": {
+            "myRoleText": {
               "actions": [],
               "filterable": true,
+              "formerKey": "myRole",
               "header": {
                 "en": "Role",
                 "fa": "نقش"
@@ -1071,10 +891,11 @@
               "hidden": true,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "myRole",
+              "key": "myRoleText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "myRole",
               "tones": {
                 "Cc": "neutral",
                 "To": "primary"
@@ -1099,9 +920,10 @@
               "type": "text",
               "width": 115
             },
-            "priority": {
+            "priorityText": {
               "actions": [],
               "filterable": true,
+              "formerKey": "priority",
               "header": {
                 "en": "Priority",
                 "fa": "اولویت"
@@ -1115,28 +937,11 @@
                 "Urgent": "bi-flag-fill"
               },
               "inlineActions": 1,
-              "key": "priority",
-              "labels": {
-                "High": {
-                  "en": "High",
-                  "fa": "فوری"
-                },
-                "Low": {
-                  "en": "Low",
-                  "fa": "پایین"
-                },
-                "Normal": {
-                  "en": "Normal",
-                  "fa": "عادی"
-                },
-                "Urgent": {
-                  "en": "Urgent",
-                  "fa": "آنی"
-                }
-              },
+              "key": "priorityText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "priority",
               "tones": {
                 "High": "warning",
                 "Low": "neutral",
@@ -1201,9 +1006,10 @@
               "type": "icon",
               "width": 48
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
+              "formerKey": "status",
               "header": {
                 "en": "Status",
                 "fa": "وضعیت"
@@ -1221,44 +1027,11 @@
                 "Sent": "bi-send-check"
               },
               "inlineActions": 1,
-              "key": "status",
-              "labels": {
-                "Approved": {
-                  "en": "Approved",
-                  "fa": "تأییدشده"
-                },
-                "Closed": {
-                  "en": "Closed",
-                  "fa": "بسته‌شده"
-                },
-                "Draft": {
-                  "en": "Draft",
-                  "fa": "پیش‌نویس"
-                },
-                "Issued": {
-                  "en": "Issued",
-                  "fa": "صادرشده"
-                },
-                "PendingApproval": {
-                  "en": "Pending approval",
-                  "fa": "در انتظار تأیید"
-                },
-                "Rejected": {
-                  "en": "Rejected",
-                  "fa": "ردشده"
-                },
-                "ReturnedForRevision": {
-                  "en": "Returned",
-                  "fa": "برگشت‌خورده"
-                },
-                "Sent": {
-                  "en": "Sent",
-                  "fa": "ارسال‌شده"
-                }
-              },
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "status",
               "tones": {
                 "Approved": "success",
                 "Closed": "neutral",
@@ -1267,7 +1040,8 @@
                 "PendingApproval": "warning",
                 "Rejected": "danger",
                 "ReturnedForRevision": "danger",
-                "Sent": "info"
+                "Sent": "info",
+                "UnderReview": "warning"
               },
               "type": "badge",
               "width": 120
@@ -1291,9 +1065,10 @@
               "type": "text",
               "width": 320
             },
-            "type": {
+            "typeText": {
               "actions": [],
               "filterable": true,
+              "formerKey": "type",
               "header": {
                 "en": "Type",
                 "fa": "نوع"
@@ -1306,24 +1081,11 @@
                 "Outgoing": "bi-send"
               },
               "inlineActions": 1,
-              "key": "type",
-              "labels": {
-                "Incoming": {
-                  "en": "Incoming",
-                  "fa": "وارده"
-                },
-                "Internal": {
-                  "en": "Internal",
-                  "fa": "داخلی"
-                },
-                "Outgoing": {
-                  "en": "Outgoing",
-                  "fa": "صادره"
-                }
-              },
+              "key": "typeText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "type",
               "tones": {
                 "Incoming": "info",
                 "Internal": "neutral",
@@ -1401,23 +1163,16 @@
       },
       "permission": "Correspondence.View",
       "problems": {
+        "Instance \"empty-trash\": the record cannot be read here.": true,
         "Instance \"folders\": the record cannot be read here.": true,
         "Instance \"letters-filters\": the filter choices cannot be read here.": true,
         "Instance \"tags\": the nav items cannot be read here.": true,
         "Instance \"workflow\": the record cannot be read here.": true
       },
-      "route": "letters",
       "title": {
         "en": "Correspondence",
         "fa": "مکاتبات"
       }
-    },
-    "redirect /letters": {
-      "declared": "/p/letters",
-      "definition": "letters",
-      "goesTo": "/p/letters",
-      "kind": "redirect",
-      "sample": "/letters"
     }
   },
   "appliers": {},
@@ -1457,6 +1212,7 @@
         "/p/letters": {
           "actions": true,
           "compose": true,
+          "empty-trash": true,
           "exports": true,
           "folders": true,
           "letters-filters": true,
@@ -1498,6 +1254,7 @@
         "/p/letters": {
           "actions": true,
           "compose": true,
+          "empty-trash": true,
           "exports": true,
           "folders": true,
           "letters-filters": true,
@@ -1539,6 +1296,7 @@
         "/p/letters": {
           "actions": true,
           "compose": true,
+          "empty-trash": true,
           "exports": true,
           "folders": true,
           "letters-filters": true,
@@ -1580,6 +1338,7 @@
         "/p/letters": {
           "actions": true,
           "compose": true,
+          "empty-trash": true,
           "exports": true,
           "folders": true,
           "letters-filters": true,
@@ -1621,6 +1380,7 @@
         "/p/letters": {
           "actions": true,
           "compose": true,
+          "empty-trash": true,
           "exports": true,
           "folders": true,
           "letters-filters": true,
@@ -1662,6 +1422,7 @@
         "/p/letters": {
           "actions": true,
           "compose": true,
+          "empty-trash": true,
           "exports": true,
           "folders": true,
           "letters-filters": true,

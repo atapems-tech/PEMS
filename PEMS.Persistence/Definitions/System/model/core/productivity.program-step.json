@@ -6,25 +6,7 @@
   "title": { "fa": "گام برنامه", "en": "Program step" },
   "description": { "en": "Kotter steps 4 to 8 of a program.", "fa": "گام‌های ۴ تا ۸ کاتر در برنامه." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "program-step",
-      "titleField": "activity",
-      "legacy": {
-        "recordType": "productivity-program-step",
-        "columns": { "programId": "program", "dueDate": "due-date" },
-        "choices": [
-          { "column": "kotterStep", "field": "kotter-step", "recordType": "productivity-option", "value": "code" },
-          { "column": "stepStatus", "field": "step-status", "recordType": "productivity-option", "value": "code" }
-        ],
-        "views": [
-          {
-            "key": "productivity-program-steps",
-            "columns": { "programIdName": "program", "kotterStepName": "kotter-step", "kotterStep": "kotter-step", "stepStatusName": "step-status", "stepStatus": "step-status" }
-          }
-        ]
-      }
-    },
+    "model": { "module": "productivity", "slug": "program-step", "titleField": "activity" },
     "fields": [
       { "slug": "program", "type": "lookup", "title": { "en": "Program", "fa": "برنامه" }, "required": true, "target": "productivity.program" },
       {

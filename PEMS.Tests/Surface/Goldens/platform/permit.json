@@ -41,12 +41,9 @@
                     "en": "This permit is in a final status.",
                     "fa": "این Permit در وضعیت نهایی است."
                   },
-                  "when": "!(values.state in ['draft', 'approved'])"
+                  "when": "not (values.state in ['draft', 'approved'])"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "state": "step:permit.state"
@@ -80,7 +77,7 @@
           }
         ]
       },
-      "redirect": "/Permit/Details/{id}",
+      "redirect": "/p/permit-details?id={id}",
       "success": {
         "en": "The status was changed.",
         "fa": "وضعیت تغییر کرد."
@@ -109,7 +106,7 @@
         ]
       },
       "permission": "Permit.Cancel",
-      "redirect": "/Permit/Details/{id}",
+      "redirect": "/p/permit-details?id={id}",
       "success": {
         "en": "The permit was cancelled.",
         "fa": "Permit لغو شد."
@@ -160,10 +157,7 @@
                   },
                   "when": "values.failed != '0'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "failed": "step:authority.failed",
@@ -186,7 +180,7 @@
         ]
       },
       "permission": "Permit.Close",
-      "redirect": "/Permit/Details/{id}",
+      "redirect": "/p/permit-details?id={id}",
       "stepUp": true,
       "success": {
         "en": "The permit was closed.",
@@ -217,14 +211,14 @@
                     "en": "The title of the permit is required.",
                     "fa": "عنوان Permit الزامی است."
                   },
-                  "when": "isEmpty(trim(coalesce(values.title, '')))"
+                  "when": "isEmpty(values.title)"
                 },
                 {
                   "message": {
                     "en": "The permit type is not valid.",
                     "fa": "نوع Permit نامعتبره."
                   },
-                  "when": "!(coalesce(values.type, '') in ['Cold Work', 'Hot Work', 'Confined Space', 'Electrical', 'Excavation', 'Working at Height', 'Radiography', 'Line Breaking', 'Other'])"
+                  "when": "not (coalesce(values.type, '') in choices['permits.permit.permit-type'])"
                 }
               ],
               "values": {
@@ -239,19 +233,19 @@
           },
           {
             "as": "requester",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "Employee",
               "match": {
-                "EmployeeId": "employee"
+                "id": "employee"
               },
               "missing": {
                 "en": "The requesting employee is not valid.",
                 "fa": "کارمند درخواست‌دهنده نامعتبره."
               },
               "permission": "Permit.Create",
+              "recordType": "organization.employee",
               "where": {
-                "IsActive": true
+                "is-active": true
               }
             },
             "values": {
@@ -268,12 +262,9 @@
                     "en": "The end of the validity cannot be before its start.",
                     "fa": "تاریخ پایان اعتبار نمی‌تواند قبل از تاریخ شروع باشد."
                   },
-                  "when": "!isEmpty(values.from) && !isEmpty(values.to) && replace(values.to, 'T', ' ') < replace(values.from, 'T', ' ')"
+                  "when": "not isEmpty(values.from) and not isEmpty(values.to) and replace(values.to, 'T', ' ') < replace(values.from, 'T', ' ')"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "from": "field:validFrom",
@@ -338,12 +329,18 @@
                     "en": "The decision is not valid.",
                     "fa": "تصمیم نامعتبره."
                   },
-                  "when": "!(values.decision in ['Approve', 'Reject'])"
+                  "when": "not (values.decision in ['Approve', 'Reject'])"
                 }
               ],
+              "texts": {
+                "rejected": {
+                  "en": "Rejected",
+                  "fa": "رد شد"
+                }
+              },
               "values": {
                 "case": "lower(values.decision)",
-                "comment": "values.decision == 'Reject' && isEmpty(trim(coalesce(values.comment, ''))) ? 'Rejected' : coalesce(values.comment, '')"
+                "comment": "if(values.decision == 'Reject' and isEmpty(values.comment), values.rejected, coalesce(values.comment, ''))"
               }
             },
             "values": {
@@ -389,10 +386,7 @@
                   },
                   "when": "values.failed != '0'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "failed": "step:authority.failed",
@@ -403,9 +397,6 @@
             "as": "permit",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "rowId"
-              },
               "missing": {
                 "en": "The permit was not found.",
                 "fa": "Permit پیدا نشد."
@@ -413,7 +404,7 @@
               "recordType": "permits.permit"
             },
             "values": {
-              "rowId": "field:id"
+              "id": "field:id"
             }
           },
           {
@@ -451,10 +442,7 @@
                   },
                   "when": "values.chain != 'Running'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "chain": "step:chain.status",
@@ -464,16 +452,15 @@
           },
           {
             "as": "answer",
-            "handler": "workflow.execute",
+            "handler": "workflow.transition",
             "parameters": {
-              "objectType": "Permit",
-              "objectTypes": [
-                "Permit"
-              ]
+              "flow": "permits.permit-approval",
+              "recordType": "permits.permit"
             },
             "values": {
               "actionType": "field:decision",
               "comment": "step:decision.comment",
+              "id": "field:id",
               "recordId": "field:id"
             }
           },
@@ -513,6 +500,7 @@
             },
             "values": {
               "comment": "field:comment",
+              "decision": "field:decision",
               "id": "field:id",
               "transition": "literal:reject"
             },
@@ -520,7 +508,7 @@
           }
         ]
       },
-      "redirect": "/Permit/Details/{id}",
+      "redirect": "/p/permit-details?id={id}",
       "stepUp": true,
       "success": {
         "en": "Your response was recorded.",
@@ -538,8 +526,14 @@
             "as": "note",
             "handler": "values.compute",
             "parameters": {
+              "texts": {
+                "none": {
+                  "en": "Returned for rework.",
+                  "fa": "بازگشت برای اصلاح."
+                }
+              },
               "values": {
-                "comment": "isEmpty(trim(coalesce(values.comment, ''))) ? 'بازگشت برای اصلاح.' : values.comment"
+                "comment": "given(values.comment, values.none)"
               }
             },
             "values": {
@@ -550,9 +544,6 @@
             "as": "permit",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "rowId"
-              },
               "missing": {
                 "en": "The permit was not found.",
                 "fa": "Permit پیدا نشد."
@@ -560,7 +551,7 @@
               "recordType": "permits.permit"
             },
             "values": {
-              "rowId": "field:id"
+              "id": "field:id"
             }
           },
           {
@@ -598,10 +589,7 @@
                   },
                   "when": "values.chain != 'Running'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "chain": "step:chain.status",
@@ -611,16 +599,15 @@
           },
           {
             "as": "answer",
-            "handler": "workflow.execute",
+            "handler": "workflow.transition",
             "parameters": {
-              "objectType": "Permit",
-              "objectTypes": [
-                "Permit"
-              ]
+              "flow": "permits.permit-approval",
+              "recordType": "permits.permit"
             },
             "values": {
               "actionType": "literal:Reject",
               "comment": "step:note.comment",
+              "id": "field:id",
               "recordId": "field:id"
             }
           },
@@ -640,7 +627,7 @@
         ]
       },
       "permission": "Permit.Reject",
-      "redirect": "/Permit/Details/{id}",
+      "redirect": "/p/permit-details?id={id}",
       "success": {
         "en": "The permit was returned for rework.",
         "fa": "Permit برای اصلاح بازگردانده شد."
@@ -669,7 +656,7 @@
         ]
       },
       "permission": "Permit.Revoke",
-      "redirect": "/Permit/Details/{id}",
+      "redirect": "/p/permit-details?id={id}",
       "success": {
         "en": "The permit was revoked.",
         "fa": "Permit ابطال شد."
@@ -712,10 +699,7 @@
                   },
                   "when": "values.state != 'submitted'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "state": "step:permit.state",
@@ -738,10 +722,9 @@
             "as": "chain",
             "handler": "workflow.start",
             "parameters": {
-              "objectType": "Permit",
+              "flow": "permits.permit-approval",
               "permission": "Permit.Submit",
-              "recordType": "permits.permit",
-              "workflow": "permits-permit-approval"
+              "recordType": "permits.permit"
             },
             "values": {
               "recordId": "field:id"
@@ -750,7 +733,7 @@
         ]
       },
       "permission": "Permit.Submit",
-      "redirect": "/Permit/Details/{id}",
+      "redirect": "/p/permit-details?id={id}",
       "success": {
         "en": "The approval chain was started.",
         "fa": "زنجیره‌ی تایید شروع شد."
@@ -779,7 +762,7 @@
         ]
       },
       "permission": "Permit.Suspend",
-      "redirect": "/Permit/Details/{id}",
+      "redirect": "/p/permit-details?id={id}",
       "success": {
         "en": "The permit was suspended.",
         "fa": "Permit معلق شد."
@@ -789,7 +772,7 @@
       "key": "permit-approval",
       "kind": "data-source",
       "parameters": {
-        "objectType": "Permit",
+        "flow": "permits.permit-approval",
         "recordType": "permits.permit",
         "rows": "instance"
       },
@@ -802,7 +785,7 @@
       "key": "permit-approval-history",
       "kind": "data-source",
       "parameters": {
-        "objectType": "Permit",
+        "flow": "permits.permit-approval",
         "recordType": "permits.permit",
         "rows": "history"
       },
@@ -821,33 +804,33 @@
             "permission": "Permit.Approve",
             "title": {
               "en": "Approve",
-              "fa": "Approve"
+              "fa": "تأیید"
             },
             "values": {
               "action": "Approve",
               "module": "Permit"
             },
-            "when": "facts.approval != null && facts.approval['mine'] == true"
+            "when": "facts.approval != null and facts.approval['mine'] == true"
           },
           {
             "key": "reject",
             "permission": "Permit.Reject",
             "title": {
               "en": "Reject",
-              "fa": "Reject"
+              "fa": "رد"
             },
             "values": {
               "action": "Reject",
               "module": "Permit"
             },
-            "when": "facts.approval != null && facts.approval['mine'] == true"
+            "when": "facts.approval != null and facts.approval['mine'] == true"
           },
           {
             "key": "close",
             "permission": "Permit.Close",
             "title": {
               "en": "Close",
-              "fa": "Close"
+              "fa": "بستن"
             },
             "values": {
               "action": "Close",
@@ -860,7 +843,7 @@
             "permission": "LOTO.Verify",
             "title": {
               "en": "LOTO verify",
-              "fa": "LOTO verify"
+              "fa": "تأیید LOTO"
             },
             "values": {
               "action": "Verify",
@@ -873,7 +856,7 @@
             "permission": "Simops.Confirm",
             "title": {
               "en": "SIMOPS Confirm",
-              "fa": "SIMOPS Confirm"
+              "fa": "تأیید SIMOPS"
             },
             "values": {
               "action": "Confirm",
@@ -886,7 +869,7 @@
             "permission": "Simops.Resolve",
             "title": {
               "en": "SIMOPS Resolve",
-              "fa": "SIMOPS Resolve"
+              "fa": "رفع تداخل SIMOPS"
             },
             "values": {
               "action": "Resolve",
@@ -899,20 +882,20 @@
             "permission": "Simops.AcceptRisk",
             "title": {
               "en": "SIMOPS accept risk",
-              "fa": "SIMOPS accept risk"
+              "fa": "پذیرش ریسک SIMOPS"
             },
             "values": {
               "action": "AcceptRisk",
               "module": "Simops"
             },
-            "when": "facts.potential > 0 || facts.confirmed > 0"
+            "when": "facts.potential > 0 or facts.confirmed > 0"
           },
           {
             "key": "start",
             "permission": "ExecutionGate.StartWork",
             "title": {
               "en": "Start work",
-              "fa": "Start work"
+              "fa": "شروع کار"
             },
             "values": {
               "action": "StartWork",
@@ -925,7 +908,7 @@
             "permission": "ExecutionGate.EmergencyOverride",
             "title": {
               "en": "Emergency override",
-              "fa": "Emergency override"
+              "fa": "عبور اضطراری"
             },
             "values": {
               "action": "EmergencyOverride",
@@ -954,7 +937,7 @@
             ],
             "name": {
               "en": "User Identity / Active Account",
-              "fa": "User Identity / Active Account"
+              "fa": "هویت کاربر و حساب فعال"
             },
             "pass": "user.active == true",
             "passed": {
@@ -970,7 +953,7 @@
             },
             "name": {
               "en": "Assigned Role / Permit Role Authority",
-              "fa": "Assigned Role / Permit Role Authority"
+              "fa": "نقش کاربر و اختیار مجوز"
             },
             "pass": "case.holds == true",
             "passed": {
@@ -986,7 +969,7 @@
             },
             "name": {
               "en": "Permit",
-              "fa": "Permit"
+              "fa": "مجوز"
             },
             "pass": "false",
             "when": "record['is-active'] != true"
@@ -1017,14 +1000,14 @@
             ],
             "name": {
               "en": "Required Competency / Certification Validity",
-              "fa": "Required Competency / Certification Validity"
+              "fa": "صلاحیت لازم و اعتبار گواهینامه"
             },
-            "pass": "user.employee != null && (facts.requirement['certification'] != null ? facts.certifications > 0 : facts.requirement['qualification'] != null ? facts.qualifications > 0 : true)",
+            "pass": "user.employee != null and if(facts.requirement['certification'] != null, facts.certifications > 0, facts.requirement['qualification'] != null, facts.qualifications > 0, true)",
             "passed": {
               "en": "The required competency is valid.",
               "fa": "صلاحیت لازم معتبر است."
             },
-            "when": "record['is-active'] == true && facts.requirement != null"
+            "when": "record['is-active'] == true and facts.requirement != null"
           }
         ],
         "facts": [
@@ -1033,13 +1016,13 @@
             "lookups": [
               {
                 "field": "certification",
-                "label": "Name",
+                "label": "name",
                 "labelAccess": "grid",
                 "name": "certificationName"
               },
               {
                 "field": "qualification",
-                "label": "Name",
+                "label": "name",
                 "labelAccess": "grid",
                 "name": "qualificationName"
               }
@@ -1190,7 +1173,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "labelAccess": "grid",
             "name": "equipmentTag"
           }
@@ -1241,33 +1224,31 @@
           "permitA": "permit-a",
           "permitB": "permit-b",
           "raisedBy": "raisedByName",
-          "status": "statusText"
+          "status": "statusWord"
         },
         "computed": [
           {
             "expression": "row.state",
-            "name": "statusText",
-            "texts": {
-              "accepted-risk": {
-                "en": "AcceptedRisk",
-                "fa": "AcceptedRisk"
-              },
-              "confirmed": {
-                "en": "Confirmed",
-                "fa": "Confirmed"
-              },
-              "potential": {
-                "en": "Potential",
-                "fa": "Potential"
-              },
-              "resolved": {
-                "en": "Resolved",
-                "fa": "Resolved"
-              }
-            }
+            "name": "statusWord",
+            "texts": "permits.simops-conflict.state.stored"
           },
           {
-            "expression": "row.state == 'resolved' ? coalesce(row['resolution-notes'], '') : row['accepted-date'] != null ? coalesce(row['acceptance-justification'], '') : ''",
+            "expression": "row.state",
+            "name": "statusText",
+            "texts": "permits.simops-conflict.state"
+          },
+          {
+            "expression": "row.basis",
+            "name": "basisText",
+            "texts": "permits.simops-conflict.basis"
+          },
+          {
+            "expression": "row.severity",
+            "name": "severityText",
+            "texts": "permits.simops-conflict.severity"
+          },
+          {
+            "expression": "if(row.state == 'resolved', coalesce(row['resolution-notes'], ''), row['accepted-date'] != null, coalesce(row['acceptance-justification'], ''), '')",
             "name": "notes"
           }
         ],
@@ -1315,7 +1296,7 @@
           },
           {
             "field": "raised-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "labelAccess": "grid",
             "name": "raisedByName"
           }
@@ -1350,7 +1331,7 @@
           "instrument": "instrument-tag",
           "invalidationReason": "invalidation-reason",
           "permitId": "permit",
-          "status": "statusText",
+          "status": "statusWord",
           "testedAt": "tested-at",
           "tester": "testerName",
           "validUntil": "valid-until"
@@ -1358,32 +1339,42 @@
         "computed": [
           {
             "expression": "row.state",
+            "name": "statusWord",
+            "texts": "permits.gas-test.state.stored"
+          },
+          {
+            "expression": "row.state",
             "name": "statusText",
+            "texts": "permits.gas-test.state"
+          },
+          {
+            "expression": "if((row['instrument-calibration-due']) == null, 'Unknown', (row['instrument-calibration-due']) < now(), 'Overdue', (row['instrument-calibration-due']) < (addHours(now(), settings['assets.settings']['calibration-soon-days'] * 24)), 'DueSoon', 'OK')",
+            "name": "calibrationStatus"
+          },
+          {
+            "expression": "row.calibrationStatus",
+            "name": "calibrationText",
             "texts": {
-              "failed": {
-                "en": "Failed",
-                "fa": "Failed"
+              "DueSoon": {
+                "en": "Due soon",
+                "fa": "نزدیک سررسید"
               },
-              "invalidated": {
-                "en": "Invalidated",
-                "fa": "Invalidated"
+              "OK": {
+                "en": "OK",
+                "fa": "معتبر"
               },
-              "passed": {
-                "en": "Passed",
-                "fa": "Passed"
+              "Overdue": {
+                "en": "Overdue",
+                "fa": "سررسید گذشته"
               },
-              "recorded": {
-                "en": "Recorded",
-                "fa": "Recorded"
+              "Unknown": {
+                "en": "Unknown",
+                "fa": "نامعلوم"
               }
             }
           },
           {
-            "expression": "row['instrument-calibration-due'] == null ? 'Unknown' : row['instrument-calibration-due'] < now() ? 'Overdue' : row['instrument-calibration-due'] < addHours(now(), 720) ? 'DueSoon' : 'OK'",
-            "name": "calibrationStatus"
-          },
-          {
-            "expression": "row.state in ['passed', 'failed'] && row['valid-until'] != null && row['valid-until'] < now()",
+            "expression": "row.state in ['passed', 'failed'] and row['valid-until'] < now()",
             "name": "isExpired"
           },
           {
@@ -1429,7 +1420,7 @@
         "lookups": [
           {
             "field": "tester",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "labelAccess": "grid",
             "name": "testerName"
           }
@@ -1477,7 +1468,7 @@
             },
             "name": {
               "en": "Permit",
-              "fa": "Permit"
+              "fa": "مجوز"
             },
             "pass": "false",
             "when": "record['is-active'] != true"
@@ -1490,7 +1481,7 @@
             },
             "name": {
               "en": "Permit Status",
-              "fa": "Permit Status"
+              "fa": "وضعیت مجوز"
             },
             "pass": "record.state in ['issued', 'suspended']",
             "passed": {
@@ -1506,9 +1497,9 @@
             },
             "name": {
               "en": "Permit Not Expired",
-              "fa": "Permit Not Expired"
+              "fa": "منقضی نشدن مجوز"
             },
-            "pass": "record['valid-to'] == null || record['valid-to'] >= now()",
+            "pass": "record['valid-to'] == null or record['valid-to'] >= now()",
             "passed": {
               "en": "Not expired.",
               "fa": "منقضی نشده."
@@ -1522,7 +1513,7 @@
             },
             "name": {
               "en": "No Unresolved High SIMOPS",
-              "fa": "No Unresolved High SIMOPS"
+              "fa": "نبود تعارض شدید حل‌نشده"
             },
             "pass": "facts.high == 0",
             "passed": {
@@ -1549,9 +1540,9 @@
             ],
             "name": {
               "en": "Isolation Verified",
-              "fa": "Isolation Verified"
+              "fa": "تأیید ایزوله‌سازی"
             },
-            "pass": "facts.points > 0 && facts.unverified == 0",
+            "pass": "facts.points > 0 and facts.unverified == 0",
             "passed": {
               "en": "All {= facts.points} isolation points are verified.",
               "fa": "همه‌ی {= facts.points} نقطه‌ی ایزوله‌سازی Verified است."
@@ -1584,9 +1575,9 @@
             ],
             "name": {
               "en": "Valid Gas Test",
-              "fa": "Valid Gas Test"
+              "fa": "تست گاز معتبر"
             },
-            "pass": "facts.test != null && facts.test['state'] == 'passed' && (facts.test['valid-until'] == null || facts.test['valid-until'] >= now())",
+            "pass": "facts.test != null and facts.test['state'] == 'passed' and (facts.test['valid-until'] == null or facts.test['valid-until'] >= now())",
             "passed": {
               "en": "The latest gas test is valid.",
               "fa": "آخرین تست گاز معتبر است."
@@ -1602,7 +1593,7 @@
             },
             "name": {
               "en": "Other Unresolved SIMOPS",
-              "fa": "Other Unresolved SIMOPS"
+              "fa": "سایر تعارض‌های حل‌نشده"
             },
             "pass": "false",
             "when": "facts.other > 0"
@@ -1728,8 +1719,23 @@
         },
         "computed": [
           {
-            "expression": "coalesce(row['is-override'] == true ? row['override-reason'] : row.reasons, '')",
+            "expression": "coalesce(if(row['is-override'] == true, row['override-reason'], row.reasons), '')",
             "name": "reasonText"
+          },
+          {
+            "expression": "row['from-status']",
+            "name": "fromStatusText",
+            "texts": "permits.permit.state"
+          },
+          {
+            "expression": "row['to-status']",
+            "name": "toStatusText",
+            "texts": "permits.permit.state"
+          },
+          {
+            "expression": "row.result",
+            "name": "resultText",
+            "texts": "permits.gate-decision.result"
           }
         ],
         "fields": [
@@ -1755,7 +1761,7 @@
         "lookups": [
           {
             "field": "actor",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "labelAccess": "grid",
             "name": "actorName"
           }
@@ -1902,18 +1908,26 @@
           {
             "compute": {
               "canRespond": "row.mine == true",
-              "canSubmitForApproval": "row.status == 'Submitted' && row.instance == null",
+              "canSubmitForApproval": "row.status == 'Submitted' and row.instance == null",
               "cancellationReason": "coalesce(row.cancellationReason, '')",
               "description": "coalesce(row.description, '')",
               "equipment": "coalesce(row.equipment, '')",
-              "gateEligible": "row.status in ['Issued', 'Suspended'] && row.gatePassed == true",
+              "gateEligible": "row.status in ['Issued', 'Suspended'] and row.gatePassed == true",
               "issuer": "coalesce(row.issuer, '')",
               "location": "coalesce(row.location, '')",
-              "nextStatus": "row.status == 'Draft' ? 'Submitted' : row.status == 'Approved' ? 'Issued' : ''",
+              "nextStatus": "if(row.status == 'Draft', 'Submitted', row.status == 'Approved', 'Issued', '')",
               "notices": "coalesce(row.noticeText, '')",
               "requestedBy": "coalesce(row.requestedBy, '')",
               "revocationReason": "coalesce(row.revocationReason, '')",
               "workOrder": "coalesce(row.workOrder, '')"
+            }
+          },
+          {
+            "texts": {
+              "nextStatusText": {
+                "of": "nextStatus",
+                "texts": "permits.permit.state"
+              }
             }
           },
           {
@@ -1930,14 +1944,18 @@
               "issuer": "issuer",
               "location": "location",
               "nextStatus": "nextStatus",
+              "nextStatusText": "nextStatusText",
               "notices": "notices",
               "permitNumber": "permitNumber",
               "permitType": "permitType",
+              "permitTypeText": "permitTypeText",
               "priority": "priority",
+              "priorityText": "priorityText",
               "receiver": "receiver",
               "requestedBy": "requestedBy",
               "revocationReason": "revocationReason",
               "status": "status",
+              "statusText": "statusText",
               "title": "title",
               "validFrom": "validFrom",
               "validTo": "validTo",
@@ -1966,7 +1984,7 @@
           "receiver": "receiverText",
           "requestedBy": "requestedByName",
           "revocationReason": "revocation-reason",
-          "status": "statusText",
+          "status": "statusWord",
           "validFrom": "valid-from",
           "validTo": "valid-to",
           "workOrder": "workOrderNumber"
@@ -1974,60 +1992,30 @@
         "computed": [
           {
             "expression": "row.state",
-            "name": "statusText",
-            "texts": {
-              "active": {
-                "en": "Active",
-                "fa": "Active"
-              },
-              "approved": {
-                "en": "Approved",
-                "fa": "Approved"
-              },
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "Cancelled"
-              },
-              "closed": {
-                "en": "Closed",
-                "fa": "Closed"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "Draft"
-              },
-              "issued": {
-                "en": "Issued",
-                "fa": "Issued"
-              },
-              "rejected": {
-                "en": "Rejected",
-                "fa": "Rejected"
-              },
-              "revoked": {
-                "en": "Revoked",
-                "fa": "Revoked"
-              },
-              "submitted": {
-                "en": "Submitted",
-                "fa": "Submitted"
-              },
-              "suspended": {
-                "en": "Suspended",
-                "fa": "Suspended"
-              },
-              "under-review": {
-                "en": "UnderReview",
-                "fa": "UnderReview"
-              }
-            }
+            "name": "statusWord",
+            "texts": "permits.permit.state.stored"
           },
           {
-            "expression": "row.receiverName == null ? '' : row.receiverName + (isEmpty(row.receiverType) || row.receiverType == 'Internal' ? '' : ' (' + row.receiverType + (isEmpty(row.receiverVendor) ? '' : ', ' + row.receiverVendor) + ')')",
+            "expression": "row.state",
+            "name": "statusText",
+            "texts": "permits.permit.state"
+          },
+          {
+            "expression": "row['permit-type']",
+            "name": "permitTypeText",
+            "texts": "permits.permit.permit-type"
+          },
+          {
+            "expression": "row.priority",
+            "name": "priorityText",
+            "texts": "permits.permit.priority"
+          },
+          {
+            "expression": "if(row.receiverName == null, '', row.receiverName + if((not (isEmpty(row.receiverType) or row.receiverType == 'Internal')), ' (' + row.receiverType + (if(isEmpty(row.receiverVendor), '', ', ' + row.receiverVendor)) + ')', ''))",
             "name": "receiverText"
           },
           {
-            "expression": "row.state in ['issued', 'suspended'] && hasPermission('ExecutionGate.EmergencyOverride')",
+            "expression": "row.state in ['issued', 'suspended'] and hasPermission('ExecutionGate.EmergencyOverride')",
             "name": "canEmergencyOverride"
           }
         ],
@@ -2075,7 +2063,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "labelAccess": "grid",
             "name": "equipmentTag"
           },
@@ -2094,32 +2082,32 @@
           },
           {
             "field": "requested-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "labelAccess": "grid",
             "name": "requestedByName"
           },
           {
             "field": "issuer",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "labelAccess": "grid",
             "name": "issuerName"
           },
           {
             "columns": {
-              "receiverType": "PersonnelType",
-              "receiverVendorId": "VendorId"
+              "receiverType": "personnel-type",
+              "receiverVendorId": "vendor"
             },
             "field": "receiver",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "labelAccess": "grid",
             "name": "receiverName"
           },
           {
             "from": "receiverVendorId",
-            "label": "Name",
+            "label": "name",
             "labelAccess": "grid",
             "name": "receiverVendor",
-            "target": "entity:Vendor"
+            "target": "supply.vendor"
           }
         ],
         "recordType": "permits.permit",
@@ -2144,7 +2132,7 @@
           "lockNumber": "lock-number",
           "permitId": "permit",
           "requiredState": "required-state",
-          "status": "statusText",
+          "status": "statusWord",
           "tagNumber": "tag-number",
           "verifiedBy": "verifiedByName",
           "verifiedDate": "verified-date"
@@ -2152,29 +2140,18 @@
         "computed": [
           {
             "expression": "row.state",
+            "name": "statusWord",
+            "texts": "permits.isolation-point.state.stored"
+          },
+          {
+            "expression": "row.state",
             "name": "statusText",
-            "texts": {
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "Cancelled"
-              },
-              "deisolated": {
-                "en": "Deisolated",
-                "fa": "Deisolated"
-              },
-              "isolated": {
-                "en": "Isolated",
-                "fa": "Isolated"
-              },
-              "requested": {
-                "en": "Requested",
-                "fa": "Requested"
-              },
-              "verified": {
-                "en": "Verified",
-                "fa": "Verified"
-              }
-            }
+            "texts": "permits.isolation-point.state"
+          },
+          {
+            "expression": "row['energy-type']",
+            "name": "energyTypeText",
+            "texts": "permits.isolation-point.energy-type"
           },
           {
             "expression": "row.openPermits > 0",
@@ -2235,19 +2212,19 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "labelAccess": "grid",
             "name": "equipmentTag"
           },
           {
             "field": "isolated-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "labelAccess": "grid",
             "name": "isolatedByName"
           },
           {
             "field": "verified-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "labelAccess": "grid",
             "name": "verifiedByName"
           }
@@ -2294,9 +2271,12 @@
                 "permitId": "permitId",
                 "permitNumber": "permitNumber",
                 "permitType": "permitType",
+                "permitTypeText": "permitTypeText",
                 "priority": "priority",
+                "priorityText": "priorityText",
                 "receiver": "receiver",
                 "status": "status",
+                "statusText": "statusText",
                 "title": "title",
                 "validFrom": "validFrom",
                 "validTo": "validTo",
@@ -2315,9 +2295,12 @@
               "permitId": "permitId",
               "permitNumber": "permitNumber",
               "permitType": "permitType",
+              "permitTypeText": "permitTypeText",
               "priority": "priority",
+              "priorityText": "priorityText",
               "receiver": "receiver",
               "status": "status",
+              "statusText": "statusText",
               "title": "title",
               "validFrom": "validFrom",
               "validTo": "validTo",
@@ -2358,60 +2341,25 @@
           "locationId": "functional-location",
           "permitNumber": "permit-number",
           "permitType": "permit-type",
-          "status": "statusText",
+          "status": "statusWord",
           "validFrom": "valid-from",
           "validTo": "valid-to"
         },
         "computed": [
           {
             "expression": "row.state",
+            "name": "statusWord",
+            "texts": "permits.permit.state.stored"
+          },
+          {
+            "expression": "row.state",
             "name": "statusText",
-            "texts": {
-              "active": {
-                "en": "Active",
-                "fa": "Active"
-              },
-              "approved": {
-                "en": "Approved",
-                "fa": "Approved"
-              },
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "Cancelled"
-              },
-              "closed": {
-                "en": "Closed",
-                "fa": "Closed"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "Draft"
-              },
-              "issued": {
-                "en": "Issued",
-                "fa": "Issued"
-              },
-              "rejected": {
-                "en": "Rejected",
-                "fa": "Rejected"
-              },
-              "revoked": {
-                "en": "Revoked",
-                "fa": "Revoked"
-              },
-              "submitted": {
-                "en": "Submitted",
-                "fa": "Submitted"
-              },
-              "suspended": {
-                "en": "Suspended",
-                "fa": "Suspended"
-              },
-              "under-review": {
-                "en": "UnderReview",
-                "fa": "UnderReview"
-              }
-            }
+            "texts": "permits.permit.state"
+          },
+          {
+            "expression": "row['permit-type']",
+            "name": "permitTypeText",
+            "texts": "permits.permit.permit-type"
           }
         ],
         "fields": [
@@ -2435,7 +2383,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "labelAccess": "grid",
             "name": "equipmentTag"
           }
@@ -2544,10 +2492,10 @@
         "lookups": [
           {
             "from": "id",
-            "label": "{FirstName} {LastName} ({PersonnelType})",
+            "label": "{first-name} {last-name} ({personnel-type})",
             "labelAccess": "grid",
             "name": "label",
-            "target": "entity:Employee"
+            "target": "organization.employee"
           }
         ],
         "permission": "Permit.Create",
@@ -2591,7 +2539,7 @@
           "permitNumber": "permit-number",
           "permitType": "permit-type",
           "receiver": "receiverName",
-          "status": "statusText",
+          "status": "statusWord",
           "validFrom": "valid-from",
           "validTo": "valid-to",
           "workOrder": "workOrderNumber"
@@ -2599,53 +2547,23 @@
         "computed": [
           {
             "expression": "row.state",
+            "name": "statusWord",
+            "texts": "permits.permit.state.stored"
+          },
+          {
+            "expression": "row.state",
             "name": "statusText",
-            "texts": {
-              "active": {
-                "en": "Active",
-                "fa": "Active"
-              },
-              "approved": {
-                "en": "Approved",
-                "fa": "Approved"
-              },
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "Cancelled"
-              },
-              "closed": {
-                "en": "Closed",
-                "fa": "Closed"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "Draft"
-              },
-              "issued": {
-                "en": "Issued",
-                "fa": "Issued"
-              },
-              "rejected": {
-                "en": "Rejected",
-                "fa": "Rejected"
-              },
-              "revoked": {
-                "en": "Revoked",
-                "fa": "Revoked"
-              },
-              "submitted": {
-                "en": "Submitted",
-                "fa": "Submitted"
-              },
-              "suspended": {
-                "en": "Suspended",
-                "fa": "Suspended"
-              },
-              "under-review": {
-                "en": "UnderReview",
-                "fa": "UnderReview"
-              }
-            }
+            "texts": "permits.permit.state"
+          },
+          {
+            "expression": "row['permit-type']",
+            "name": "permitTypeText",
+            "texts": "permits.permit.permit-type"
+          },
+          {
+            "expression": "row.priority",
+            "name": "priorityText",
+            "texts": "permits.permit.priority"
           }
         ],
         "fields": [
@@ -2681,7 +2599,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "labelAccess": "grid",
             "name": "equipmentTag"
           },
@@ -2693,13 +2611,13 @@
           },
           {
             "field": "issuer",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "labelAccess": "grid",
             "name": "issuerName"
           },
           {
             "field": "receiver",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "labelAccess": "grid",
             "name": "receiverName"
           }
@@ -2725,9 +2643,6 @@
               "Submitted": "submitted",
               "Suspended": "suspended",
               "UnderReview": "under-review"
-            },
-            "other": {
-              "null": true
             }
           }
         }
@@ -2784,15 +2699,40 @@
           },
           {
             "compute": {
-              "sameEquipment": "row.ownEquipment != null && row.ownEquipment == row.equipmentId",
-              "sameLocation": "row.ownLocation != null && row.ownLocation == row.locationId"
+              "sameEquipment": "row.ownEquipment != null and row.ownEquipment == row.equipmentId",
+              "sameLocation": "row.ownLocation != null and row.ownLocation == row.locationId"
             }
           },
           {
             "compute": {
               "hasConflict": "row.conflict != null",
-              "matchBasis": "row.sameEquipment && row.sameLocation ? 'Same Equipment + Same Functional Location' : row.sameEquipment ? 'Same Equipment' : 'Same Functional Location'",
-              "timeWindow": "row.ownFrom == null || row.ownTo == null || row.validFrom == null || row.validTo == null ? 'Unknown' : row.ownFrom <= row.validTo && row.validFrom <= row.ownTo ? 'Overlap confirmed' : 'No overlap'"
+              "matchBasis": "if(row.sameEquipment and row.sameLocation, 'Same Equipment + Same Functional Location', row.sameEquipment, 'Same Equipment', 'Same Functional Location')",
+              "timeWindow": "if((row.ownFrom == null or row.ownTo == null or row.validFrom == null or row.validTo == null), 'Unknown', row.ownFrom <= row.validTo and row.validFrom <= row.ownTo, 'Overlap confirmed', 'No overlap')"
+            }
+          },
+          {
+            "texts": {
+              "matchBasisText": {
+                "of": "matchBasis",
+                "texts": "permits.simops-conflict.basis"
+              },
+              "timeWindowText": {
+                "of": "timeWindow",
+                "texts": {
+                  "No overlap": {
+                    "en": "No overlap",
+                    "fa": "بدون هم‌پوشانی"
+                  },
+                  "Overlap confirmed": {
+                    "en": "Overlap confirmed",
+                    "fa": "هم‌پوشانی دارد"
+                  },
+                  "Unknown": {
+                    "en": "Unknown",
+                    "fa": "نامعلوم"
+                  }
+                }
+              }
             }
           },
           {
@@ -2801,11 +2741,15 @@
               "hasConflict": "hasConflict",
               "id": "id",
               "matchBasis": "matchBasis",
+              "matchBasisText": "matchBasisText",
               "permitId": "permitId",
               "permitNumber": "permitNumber",
               "permitType": "permitType",
+              "permitTypeText": "permitTypeText",
               "status": "status",
+              "statusText": "statusText",
               "timeWindow": "timeWindow",
+              "timeWindowText": "timeWindowText",
               "title": "title"
             }
           }
@@ -2832,13 +2776,14 @@
           },
           {
             "compute": {
-              "otherPermit": "row.permitA == row.permitId ? row.numberB : row.numberA",
-              "otherPermitId": "row.permitA == row.permitId ? row.permitB : row.permitA"
+              "otherPermit": "if(row.permitA == row.permitId, row.numberB, row.numberA)",
+              "otherPermitId": "if(row.permitA == row.permitId, row.permitB, row.permitA)"
             }
           },
           {
             "select": {
               "basis": "basis",
+              "basisText": "basisText",
               "id": "id",
               "notes": "notes",
               "otherPermit": "otherPermit",
@@ -2846,7 +2791,9 @@
               "permitId": "permitId",
               "raisedBy": "raisedBy",
               "severity": "severity",
-              "status": "status"
+              "severityText": "severityText",
+              "status": "status",
+              "statusText": "statusText"
             }
           }
         ]
@@ -2868,6 +2815,18 @@
           "permitStatusHistoryId": "id",
           "toStatus": "to-status"
         },
+        "computed": [
+          {
+            "expression": "row['from-status']",
+            "name": "fromStatusText",
+            "texts": "permits.permit.state"
+          },
+          {
+            "expression": "row['to-status']",
+            "name": "toStatusText",
+            "texts": "permits.permit.state"
+          }
+        ],
         "fields": [
           "id",
           "permit",
@@ -2883,7 +2842,7 @@
         "lookups": [
           {
             "field": "changed-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "labelAccess": "grid",
             "name": "changedByName"
           }
@@ -2906,7 +2865,7 @@
       "key": "permit-tasks",
       "kind": "data-source",
       "parameters": {
-        "objectType": "Permit",
+        "flow": "permits.permit-approval",
         "recordType": "permits.permit",
         "rows": "tasks"
       },
@@ -2914,77 +2873,6 @@
       "provider": "workflow-rows",
       "providerGate": true,
       "serves": "grid"
-    },
-    "/d/permit-types": {
-      "items": [
-        {
-          "label": {
-            "en": "Cold Work",
-            "fa": "Cold Work"
-          },
-          "value": "Cold Work"
-        },
-        {
-          "label": {
-            "en": "Hot Work",
-            "fa": "Hot Work"
-          },
-          "value": "Hot Work"
-        },
-        {
-          "label": {
-            "en": "Confined Space",
-            "fa": "Confined Space"
-          },
-          "value": "Confined Space"
-        },
-        {
-          "label": {
-            "en": "Electrical",
-            "fa": "Electrical"
-          },
-          "value": "Electrical"
-        },
-        {
-          "label": {
-            "en": "Excavation",
-            "fa": "Excavation"
-          },
-          "value": "Excavation"
-        },
-        {
-          "label": {
-            "en": "Working at Height",
-            "fa": "Working at Height"
-          },
-          "value": "Working at Height"
-        },
-        {
-          "label": {
-            "en": "Radiography",
-            "fa": "Radiography"
-          },
-          "value": "Radiography"
-        },
-        {
-          "label": {
-            "en": "Line Breaking",
-            "fa": "Line Breaking"
-          },
-          "value": "Line Breaking"
-        },
-        {
-          "label": {
-            "en": "Other",
-            "fa": "Other"
-          },
-          "value": "Other"
-        }
-      ],
-      "key": "permit-types",
-      "kind": "data-source",
-      "permission": "Permit.Create",
-      "serves": "static"
     },
     "/d/permit-waiting": {
       "key": "permit-waiting",
@@ -3008,9 +2896,12 @@
                 "permitId": "permitId",
                 "permitNumber": "permitNumber",
                 "permitType": "permitType",
+                "permitTypeText": "permitTypeText",
                 "priority": "priority",
+                "priorityText": "priorityText",
                 "receiver": "receiver",
                 "status": "status",
+                "statusText": "statusText",
                 "title": "title",
                 "validFrom": "validFrom",
                 "validTo": "validTo",
@@ -3043,9 +2934,12 @@
               "permitId": "permitId",
               "permitNumber": "permitNumber",
               "permitType": "permitType",
+              "permitTypeText": "permitTypeText",
               "priority": "priority",
+              "priorityText": "priorityText",
               "receiver": "receiver",
               "status": "status",
+              "statusText": "statusText",
               "title": "title",
               "validFrom": "validFrom",
               "validTo": "validTo",
@@ -3072,7 +2966,7 @@
           "permitNumber": "permit-number",
           "permitType": "permit-type",
           "receiver": "receiverName",
-          "status": "statusText",
+          "status": "statusWord",
           "validFrom": "valid-from",
           "validTo": "valid-to",
           "workOrder": "workOrderNumber"
@@ -3080,53 +2974,23 @@
         "computed": [
           {
             "expression": "row.state",
+            "name": "statusWord",
+            "texts": "permits.permit.state.stored"
+          },
+          {
+            "expression": "row.state",
             "name": "statusText",
-            "texts": {
-              "active": {
-                "en": "Active",
-                "fa": "Active"
-              },
-              "approved": {
-                "en": "Approved",
-                "fa": "Approved"
-              },
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "Cancelled"
-              },
-              "closed": {
-                "en": "Closed",
-                "fa": "Closed"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "Draft"
-              },
-              "issued": {
-                "en": "Issued",
-                "fa": "Issued"
-              },
-              "rejected": {
-                "en": "Rejected",
-                "fa": "Rejected"
-              },
-              "revoked": {
-                "en": "Revoked",
-                "fa": "Revoked"
-              },
-              "submitted": {
-                "en": "Submitted",
-                "fa": "Submitted"
-              },
-              "suspended": {
-                "en": "Suspended",
-                "fa": "Suspended"
-              },
-              "under-review": {
-                "en": "UnderReview",
-                "fa": "UnderReview"
-              }
-            }
+            "texts": "permits.permit.state"
+          },
+          {
+            "expression": "row['permit-type']",
+            "name": "permitTypeText",
+            "texts": "permits.permit.permit-type"
+          },
+          {
+            "expression": "row.priority",
+            "name": "priorityText",
+            "texts": "permits.permit.priority"
           }
         ],
         "fields": [
@@ -3162,7 +3026,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "labelAccess": "grid",
             "name": "equipmentTag"
           },
@@ -3174,13 +3038,13 @@
           },
           {
             "field": "issuer",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "labelAccess": "grid",
             "name": "issuerName"
           },
           {
             "field": "receiver",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "labelAccess": "grid",
             "name": "receiverName"
           }
@@ -3205,9 +3069,6 @@
               "Submitted": "submitted",
               "Suspended": "suspended",
               "UnderReview": "under-review"
-            },
-            "other": {
-              "null": true
             }
           }
         }
@@ -3226,17 +3087,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3262,7 +3122,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3293,17 +3152,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3329,7 +3187,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3360,17 +3217,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3396,7 +3252,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3427,17 +3282,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3463,7 +3317,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3506,14 +3359,13 @@
           "kind": "text",
           "label": {
             "en": "Description",
-            "fa": "شرح"
+            "fa": "توضیحات"
           },
           "labelHidden": false,
           "maxLength": 4000,
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3538,7 +3390,6 @@
           "multiple": false,
           "name": "equipmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3557,14 +3408,13 @@
           "kind": "select",
           "label": {
             "en": "Functional location",
-            "fa": "مکان عملکردی"
+            "fa": "محل عملیاتی"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "functionalLocationId",
           "optionsFrom": "permit-locations",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3590,7 +3440,6 @@
           "name": "permitReceiverEmployeeId",
           "optionsFrom": "permit-receivers",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3614,9 +3463,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "permitType",
-          "optionsFrom": "permit-types",
+          "optionsFrom": "permits.permit.permit-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3640,38 +3488,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "priority",
-          "options": [
-            {
-              "label": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "value": "Low"
-            },
-            {
-              "label": {
-                "en": "Medium",
-                "fa": "متوسط"
-              },
-              "value": "Medium"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Urgent",
-                "fa": "فوری"
-              },
-              "value": "Urgent"
-            }
-          ],
+          "optionsFrom": "permits.permit.priority.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3697,7 +3515,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3728,7 +3545,6 @@
           "multiple": false,
           "name": "validFrom",
           "ordered": false,
-          "owner": "application",
           "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
           "placeholder": {
             "en": "YYYY-MM-DD HH:mm",
@@ -3764,7 +3580,6 @@
           "multiple": false,
           "name": "validTo",
           "ordered": false,
-          "owner": "application",
           "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
           "placeholder": {
             "en": "YYYY-MM-DD HH:mm",
@@ -3794,7 +3609,6 @@
           "multiple": false,
           "name": "workOrderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3837,14 +3651,13 @@
           "kind": "text",
           "label": {
             "en": "Description",
-            "fa": "شرح"
+            "fa": "توضیحات"
           },
           "labelHidden": false,
           "maxLength": 4000,
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3869,7 +3682,6 @@
           "multiple": false,
           "name": "equipmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3888,14 +3700,13 @@
           "kind": "select",
           "label": {
             "en": "Functional location",
-            "fa": "مکان عملکردی"
+            "fa": "محل عملیاتی"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "functionalLocationId",
           "optionsFrom": "permit-locations",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3921,7 +3732,6 @@
           "name": "permitReceiverEmployeeId",
           "optionsFrom": "permit-receivers",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3945,9 +3755,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "permitType",
-          "optionsFrom": "permit-types",
+          "optionsFrom": "permits.permit.permit-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3971,38 +3780,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "priority",
-          "options": [
-            {
-              "label": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "value": "Low"
-            },
-            {
-              "label": {
-                "en": "Medium",
-                "fa": "متوسط"
-              },
-              "value": "Medium"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Urgent",
-                "fa": "فوری"
-              },
-              "value": "Urgent"
-            }
-          ],
+          "optionsFrom": "permits.permit.priority.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4028,7 +3807,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4059,7 +3837,6 @@
           "multiple": false,
           "name": "validFrom",
           "ordered": false,
-          "owner": "application",
           "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
           "placeholder": {
             "en": "YYYY-MM-DD HH:mm",
@@ -4095,7 +3872,6 @@
           "multiple": false,
           "name": "validTo",
           "ordered": false,
-          "owner": "application",
           "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
           "placeholder": {
             "en": "YYYY-MM-DD HH:mm",
@@ -4125,7 +3901,6 @@
           "multiple": false,
           "name": "workOrderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4168,7 +3943,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4209,7 +3983,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4224,17 +3997,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4277,7 +4049,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4318,7 +4089,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4333,17 +4103,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4385,7 +4154,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4400,17 +4168,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4452,7 +4219,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4467,17 +4233,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4508,17 +4273,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4544,7 +4308,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4575,17 +4338,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4611,7 +4373,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4642,17 +4403,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4678,7 +4438,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4709,17 +4468,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4745,7 +4503,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4778,22 +4535,31 @@
         "head",
         "actions",
         "gate-checks",
+        "gate-checks.table",
         "gate-decisions",
+        "gate-decisions.table",
         "approval",
+        "approval.table",
         "approval-history",
+        "approval-history.table",
         "isolation",
+        "isolation.table",
         "gas-tests",
+        "gas-tests.table",
         "simops-conflicts",
         "simops-candidates",
         "candidate-work-orders",
+        "candidate-work-orders.table",
         "handovers",
-        "status-history"
+        "handovers.table",
+        "status-history",
+        "status-history.table"
       ],
       "parts": {
         "actions": {
           "columnOrder": [
-            "status",
-            "nextStatus",
+            "statusText",
+            "nextStatusText",
             "notices",
             "_actions"
           ],
@@ -4801,6 +4567,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "advance",
                   "label": {
                     "en": "Advance to the next status",
@@ -4813,6 +4580,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "submit",
                   "label": {
                     "en": "Submit for approval",
@@ -4825,6 +4593,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "respond",
                   "label": {
                     "en": "Respond to the approval step",
@@ -4837,6 +4606,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "rework",
                   "label": {
                     "en": "Return for rework",
@@ -4849,6 +4619,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "start",
                   "label": {
                     "en": "Start work",
@@ -4861,6 +4632,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "override",
                   "label": {
                     "en": "Emergency override",
@@ -4873,6 +4645,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "suspend",
                   "label": {
                     "en": "Suspend",
@@ -4885,6 +4658,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "close",
                   "label": {
                     "en": "Close",
@@ -4897,6 +4671,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "cancel",
                   "label": {
                     "en": "Cancel the permit",
@@ -4909,6 +4684,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "revoke",
                   "label": {
                     "en": "Revoke",
@@ -4936,7 +4712,7 @@
               "type": "actions",
               "width": 360
             },
-            "nextStatus": {
+            "nextStatusText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -4946,7 +4722,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "nextStatus",
+              "key": "nextStatusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -4970,7 +4746,7 @@
               "type": "text",
               "width": 420
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -4980,7 +4756,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -5014,106 +4790,12 @@
           }
         },
         "approval": {
-          "columnOrder": [
-            "stage",
-            "status",
-            "owner",
-            "started",
-            "completed"
-          ],
-          "columns": {
-            "completed": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Completed",
-                "fa": "پایان"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "completed",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "datetime",
-              "width": 170
-            },
-            "owner": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Waiting for",
-                "fa": "در انتظار"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "owner",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 260
-            },
-            "stage": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Current stage",
-                "fa": "مرحله‌ی جاری"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "stage",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 200
-            },
-            "started": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Started",
-                "fa": "شروع"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "started",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "datetime",
-              "width": 170
-            },
-            "status": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Status",
-                "fa": "وضعیت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "status",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 120
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/permit-approval?f.id=eq:{{params.id|url}}"
-          }
+          "component": "def:permit-approval"
         },
         "approval-history": {
+          "component": "def:permit-approval-history"
+        },
+        "approval-history.table": {
           "columnOrder": [
             "actionDate",
             "actionType",
@@ -5249,6 +4931,106 @@
             "url": "/d/permit-approval-history?f.id=eq:{{params.id|url}}"
           }
         },
+        "approval.table": {
+          "columnOrder": [
+            "stage",
+            "status",
+            "owner",
+            "started",
+            "completed"
+          ],
+          "columns": {
+            "completed": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Completed",
+                "fa": "پایان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "completed",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "datetime",
+              "width": 170
+            },
+            "owner": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Waiting for",
+                "fa": "در انتظار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "owner",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 260
+            },
+            "stage": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Current stage",
+                "fa": "مرحله‌ی جاری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "stage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 200
+            },
+            "started": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Started",
+                "fa": "شروع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "started",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "datetime",
+              "width": 170
+            },
+            "status": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/permit-approval?f.id=eq:{{params.id|url}}"
+          }
+        },
         "back": {
           "component": "button",
           "label": "Back to the list",
@@ -5257,6 +5039,9 @@
           }
         },
         "candidate-work-orders": {
+          "component": "def:permit-candidate-work-orders"
+        },
+        "candidate-work-orders.table": {
           "columnOrder": [
             "workOrderNumber",
             "equipment",
@@ -5339,14 +5124,17 @@
           }
         },
         "gas-tests": {
+          "component": "def:permit-gas-tests"
+        },
+        "gas-tests.table": {
           "columnOrder": [
             "location",
             "testedAt",
             "tester",
             "readings",
             "instrument",
-            "calibrationStatus",
-            "status",
+            "calibrationText",
+            "statusText",
             "validUntil",
             "isExpired",
             "invalidationReason",
@@ -5356,6 +5144,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "invalidate",
                   "label": {
                     "en": "Invalidate",
@@ -5383,7 +5172,7 @@
               "type": "actions",
               "width": 360
             },
-            "calibrationStatus": {
+            "calibrationText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -5393,7 +5182,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "calibrationStatus",
+              "key": "calibrationText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -5485,7 +5274,7 @@
               "type": "text",
               "width": 320
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -5495,7 +5284,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -5524,7 +5313,7 @@
               "filterable": false,
               "header": {
                 "en": "Tester",
-                "fa": "آزمونگر"
+                "fa": "تست‌کننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -5560,6 +5349,9 @@
           }
         },
         "gate-checks": {
+          "component": "def:permit-gate-checks"
+        },
+        "gate-checks.table": {
           "columnOrder": [
             "category",
             "name",
@@ -5660,10 +5452,13 @@
           }
         },
         "gate-decisions": {
+          "component": "def:permit-gate-decisions"
+        },
+        "gate-decisions.table": {
           "columnOrder": [
-            "fromStatus",
-            "toStatus",
-            "result",
+            "fromStatusText",
+            "toStatusText",
+            "resultText",
             "actor",
             "decisionDate",
             "isEmergencyOverride",
@@ -5704,7 +5499,7 @@
               "type": "datetime",
               "width": 170
             },
-            "fromStatus": {
+            "fromStatusText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -5714,7 +5509,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "fromStatus",
+              "key": "fromStatusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -5755,7 +5550,7 @@
               "type": "text",
               "width": 320
             },
-            "result": {
+            "resultText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -5765,14 +5560,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "result",
+              "key": "resultText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
               "type": "text",
               "width": 110
             },
-            "toStatus": {
+            "toStatusText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -5782,7 +5577,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "toStatus",
+              "key": "toStatusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -5796,6 +5591,9 @@
           }
         },
         "handovers": {
+          "component": "def:permit-handovers"
+        },
+        "handovers.table": {
           "columnOrder": [
             "handoverId",
             "status",
@@ -5806,6 +5604,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5894,9 +5693,9 @@
           "fieldOrder": [
             "permitNumber",
             "title",
-            "status",
-            "priority",
-            "permitType",
+            "statusText",
+            "priorityText",
+            "permitTypeText",
             "equipment",
             "location",
             "workOrder",
@@ -5963,15 +5762,15 @@
                 "fa": "شماره مجوز"
               }
             },
-            "permitType": {
-              "key": "permitType",
+            "permitTypeText": {
+              "key": "permitTypeText",
               "label": {
                 "en": "Type",
                 "fa": "نوع"
               }
             },
-            "priority": {
-              "key": "priority",
+            "priorityText": {
+              "key": "priorityText",
               "label": {
                 "en": "Priority",
                 "fa": "اولویت"
@@ -5981,7 +5780,7 @@
               "key": "receiver",
               "label": {
                 "en": "Receiver",
-                "fa": "دریافت‌کننده"
+                "fa": "گیرنده"
               }
             },
             "requestedBy": {
@@ -5999,8 +5798,8 @@
               },
               "wide": true
             },
-            "status": {
-              "key": "status",
+            "statusText": {
+              "key": "statusText",
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
@@ -6033,20 +5832,23 @@
               "key": "workOrder",
               "label": {
                 "en": "Work order",
-                "fa": "دستورکار"
+                "fa": "دستور کار"
               }
             }
           }
         },
         "isolation": {
+          "component": "def:permit-isolation"
+        },
+        "isolation.table": {
           "columnOrder": [
-            "energyType",
+            "energyTypeText",
             "location",
             "requiredState",
             "method",
             "lockNumber",
             "tagNumber",
-            "status",
+            "statusText",
             "isolatedBy",
             "verifiedBy",
             "_actions"
@@ -6055,6 +5857,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "isolate",
                   "label": {
                     "en": "Isolate",
@@ -6067,6 +5870,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "cancel",
                   "label": {
                     "en": "Cancel the point",
@@ -6079,6 +5883,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "verify",
                   "label": {
                     "en": "Verify",
@@ -6091,6 +5896,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "deisolate",
                   "label": {
                     "en": "De-isolate",
@@ -6118,7 +5924,7 @@
               "type": "actions",
               "width": 360
             },
-            "energyType": {
+            "energyTypeText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -6128,7 +5934,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "energyType",
+              "key": "energyTypeText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -6220,7 +6026,7 @@
               "type": "text",
               "width": 160
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -6230,7 +6036,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -6281,17 +6087,18 @@
           "columnOrder": [
             "permitNumber",
             "title",
-            "permitType",
-            "status",
+            "permitTypeText",
+            "statusText",
             "equipment",
-            "matchBasis",
-            "timeWindow",
+            "matchBasisText",
+            "timeWindowText",
             "_actions"
           ],
           "columns": {
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "raise",
                   "label": {
                     "en": "Raise a conflict",
@@ -6336,7 +6143,7 @@
               "type": "text",
               "width": 130
             },
-            "matchBasis": {
+            "matchBasisText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -6346,7 +6153,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "matchBasis",
+              "key": "matchBasisText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -6370,7 +6177,7 @@
               "type": "text",
               "width": 130
             },
-            "permitType": {
+            "permitTypeText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -6380,14 +6187,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "permitType",
+              "key": "permitTypeText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
               "type": "text",
               "width": 120
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -6397,14 +6204,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
               "type": "text",
               "width": 110
             },
-            "timeWindow": {
+            "timeWindowText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -6414,7 +6221,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "timeWindow",
+              "key": "timeWindowText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -6447,9 +6254,9 @@
         "simops-conflicts": {
           "columnOrder": [
             "otherPermit",
-            "basis",
-            "severity",
-            "status",
+            "basisText",
+            "severityText",
+            "statusText",
             "raisedBy",
             "notes",
             "_actions"
@@ -6458,6 +6265,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "confirm",
                   "label": {
                     "en": "Confirm",
@@ -6470,6 +6278,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "accept",
                   "label": {
                     "en": "Accept the risk",
@@ -6482,6 +6291,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "resolve",
                   "label": {
                     "en": "Resolve",
@@ -6509,7 +6319,7 @@
               "type": "actions",
               "width": 360
             },
-            "basis": {
+            "basisText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -6519,7 +6329,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "basis",
+              "key": "basisText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -6577,7 +6387,7 @@
               "type": "text",
               "width": 150
             },
-            "severity": {
+            "severityText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -6587,14 +6397,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "severity",
+              "key": "severityText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
               "type": "text",
               "width": 100
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -6604,7 +6414,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -6618,9 +6428,12 @@
           }
         },
         "status-history": {
+          "component": "def:permit-status-history"
+        },
+        "status-history.table": {
           "columnOrder": [
-            "fromStatus",
-            "toStatus",
+            "fromStatusText",
+            "toStatusText",
             "changedBy",
             "changedDate",
             "reason"
@@ -6660,7 +6473,7 @@
               "type": "datetime",
               "width": 170
             },
-            "fromStatus": {
+            "fromStatusText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -6670,7 +6483,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "fromStatus",
+              "key": "fromStatusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -6694,7 +6507,7 @@
               "type": "text",
               "width": 320
             },
-            "toStatus": {
+            "toStatusText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -6704,7 +6517,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "toStatus",
+              "key": "toStatusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -6721,18 +6534,10 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "permit-details",
       "title": {
         "en": "Permit",
         "fa": "مجوز کار"
       }
-    },
-    "redirect /permit-details": {
-      "declared": "/p/permit-details",
-      "definition": "permit-details",
-      "goesTo": "/p/permit-details",
-      "kind": "redirect",
-      "sample": "/permit-details"
     }
   },
   "appliers": {},
@@ -6747,6 +6552,17 @@
       "permit-revoke",
       "permit-submit-for-approval",
       "permit-suspend"
+    ],
+    "component": [
+      "permit-approval",
+      "permit-approval-history",
+      "permit-candidate-work-orders",
+      "permit-gas-tests",
+      "permit-gate-checks",
+      "permit-gate-decisions",
+      "permit-handovers",
+      "permit-isolation",
+      "permit-status-history"
     ],
     "data-source": [
       "permit-approval",
@@ -6777,7 +6593,6 @@
       "permit-simops-conflicts",
       "permit-status-history",
       "permit-tasks",
-      "permit-types",
       "permit-waiting",
       "permit-waiting-rows"
     ],
@@ -6844,18 +6659,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -6869,7 +6692,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -6913,18 +6737,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -6938,7 +6770,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -6982,18 +6815,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -7007,7 +6848,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -7051,18 +6893,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -7076,7 +6926,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -7120,18 +6971,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -7145,7 +7004,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -7189,18 +7049,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -7214,7 +7082,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -7258,18 +7127,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -7283,7 +7160,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -7327,18 +7205,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -7352,7 +7238,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -7396,18 +7283,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -7421,7 +7316,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -7465,18 +7361,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -7490,7 +7394,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -7534,18 +7439,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -7559,7 +7472,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -7603,18 +7517,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -7628,7 +7550,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -7672,18 +7595,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -7697,7 +7628,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -7741,18 +7673,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -7766,7 +7706,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -7810,18 +7751,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -7835,7 +7784,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -7877,7 +7827,6 @@
         "/d/permit-simops-conflicts": true,
         "/d/permit-status-history": true,
         "/d/permit-tasks": true,
-        "/d/permit-types": true,
         "/d/permit-waiting": true,
         "/d/permit-waiting-rows": true,
         "/f/permit-cancel": true,
@@ -7915,18 +7864,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -7940,7 +7897,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -7949,8 +7907,6 @@
         "/a/permit-advance": true,
         "/a/permit-cancel": true,
         "/a/permit-create": true,
-        "/a/permit-respond-approval": true,
-        "/a/permit-return-for-rework": true,
         "/a/permit-submit-for-approval": true,
         "/a/permit-suspend": true,
         "/d/permit-approval": true,
@@ -7980,7 +7936,6 @@
         "/d/permit-simops-conflicts": true,
         "/d/permit-status-history": true,
         "/d/permit-tasks": true,
-        "/d/permit-types": true,
         "/d/permit-waiting": true,
         "/d/permit-waiting-rows": true,
         "/f/permit-cancel": true,
@@ -8018,18 +7973,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -8043,7 +8006,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -8087,18 +8051,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -8112,7 +8084,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -8156,18 +8129,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -8181,7 +8162,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -8225,18 +8207,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -8250,7 +8240,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -8294,18 +8285,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -8319,7 +8318,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -8363,18 +8363,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -8388,7 +8396,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -8432,18 +8441,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -8457,7 +8474,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -8501,18 +8519,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -8526,7 +8552,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -8570,18 +8597,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -8595,7 +8630,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -8639,18 +8675,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -8664,7 +8708,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -8708,18 +8753,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -8733,7 +8786,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -8777,18 +8831,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -8802,7 +8864,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -8846,18 +8909,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -8871,7 +8942,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -8915,18 +8987,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -8940,7 +9020,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -8984,18 +9065,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -9009,7 +9098,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -9053,18 +9143,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -9078,7 +9176,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -9122,18 +9221,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -9147,7 +9254,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -9191,18 +9299,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -9216,7 +9332,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -9260,18 +9377,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -9285,7 +9410,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -9329,18 +9455,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -9354,7 +9488,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -9398,18 +9533,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -9423,7 +9566,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -9467,18 +9611,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -9492,7 +9644,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -9536,18 +9689,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -9561,7 +9722,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -9605,18 +9767,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -9630,7 +9800,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -9674,18 +9845,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -9699,7 +9878,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -9743,18 +9923,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -9768,7 +9956,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -9806,7 +9995,6 @@
         "/d/permit-simops-conflicts": true,
         "/d/permit-status-history": true,
         "/d/permit-tasks": true,
-        "/d/permit-types": true,
         "/d/permit-waiting": true,
         "/d/permit-waiting-rows": true,
         "/f/permit-cancel": true,
@@ -9844,18 +10032,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -9869,7 +10065,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -9913,18 +10110,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -9938,7 +10143,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -9982,18 +10188,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -10007,7 +10221,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -10051,18 +10266,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -10076,7 +10299,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -10120,18 +10344,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -10145,7 +10377,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -10189,18 +10422,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -10214,7 +10455,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -10258,18 +10500,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -10283,7 +10533,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -10327,18 +10578,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -10352,7 +10611,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -10396,18 +10656,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -10421,7 +10689,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -10465,18 +10734,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -10490,7 +10767,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -10534,18 +10812,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -10559,7 +10845,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -10603,18 +10890,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -10628,7 +10923,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -10672,18 +10968,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -10697,7 +11001,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -10766,18 +11071,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -10791,7 +11104,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -10835,18 +11149,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -10860,7 +11182,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -10904,18 +11227,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -10929,7 +11260,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -10973,18 +11305,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -10998,7 +11338,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -11042,18 +11383,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -11067,7 +11416,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -11111,18 +11461,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -11136,7 +11494,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -11180,18 +11539,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -11205,7 +11572,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -11249,18 +11617,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -11274,7 +11650,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -11318,18 +11695,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -11343,7 +11728,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -11387,18 +11773,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -11412,7 +11806,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -11456,18 +11851,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -11481,7 +11884,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -11525,18 +11929,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -11550,7 +11962,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -11594,18 +12007,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -11619,7 +12040,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -11663,18 +12085,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -11688,7 +12118,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -11732,18 +12163,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -11757,7 +12196,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -11801,18 +12241,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -11826,7 +12274,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -11870,18 +12319,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -11895,7 +12352,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -11939,18 +12397,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -11964,7 +12430,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -12008,18 +12475,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -12033,7 +12508,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -12077,18 +12553,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -12102,7 +12586,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -12146,18 +12631,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -12171,7 +12664,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -12215,18 +12709,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -12240,7 +12742,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -12284,18 +12787,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -12309,7 +12820,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -12353,18 +12865,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -12378,7 +12898,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -12420,7 +12941,6 @@
         "/d/permit-simops-conflicts": true,
         "/d/permit-status-history": true,
         "/d/permit-tasks": true,
-        "/d/permit-types": true,
         "/d/permit-waiting": true,
         "/d/permit-waiting-rows": true,
         "/f/permit-cancel": true,
@@ -12458,18 +12978,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -12483,14 +13011,14 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
     "Viewer": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
         "/d/permit-approval": true,
         "/d/permit-approval-history": true,
         "/d/permit-authority": true,
@@ -12551,18 +13079,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -12576,7 +13112,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -12620,18 +13157,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -12645,7 +13190,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     },
@@ -12689,18 +13235,26 @@
           "add-isolation": true,
           "approval": true,
           "approval-history": true,
+          "approval-history.table": true,
+          "approval.table": true,
           "back": true,
           "candidate-work-orders": true,
-          "gas-tests": {
+          "candidate-work-orders.table": true,
+          "gas-tests": true,
+          "gas-tests.table": {
             "invalidate": true
           },
           "gate-checks": true,
+          "gate-checks.table": true,
           "gate-decisions": true,
-          "handovers": {
+          "gate-decisions.table": true,
+          "handovers": true,
+          "handovers.table": {
             "open": true
           },
           "head": true,
-          "isolation": {
+          "isolation": true,
+          "isolation.table": {
             "cancel": true,
             "deisolate": true,
             "isolate": true,
@@ -12714,7 +13268,8 @@
             "confirm": true,
             "resolve": true
           },
-          "status-history": true
+          "status-history": true,
+          "status-history.table": true
         }
       }
     }

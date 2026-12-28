@@ -8,7 +8,7 @@ namespace PEMS.Tests.Definitions;
 /// <summary>SCRUM-590: the menu as a definition: the feed is validated when it is loaded and becomes the records the sidebar sync takes; no code and no controller for a new page in the menu.</summary>
 public sealed class MenuDefinitionsTests
 {
-    private static readonly MenuDefinitionKind Kind = new();
+    private static readonly MenuDefinitionPart Kind = new();
 
     private const string Feed = """
         { "items": [
@@ -200,6 +200,12 @@ public sealed class MenuDefinitionsTests
         Assert.Empty(await SidebarMenuSync.ItemsAsync(new Store(model), null));
         var link = Assert.Single(await SidebarMenuSync.ItemsAsync(new Store(model, menu), null));
         Assert.Equal(("q", "/survey/question", "Question", "Porsesh"), (link.Key, link.ExternalPath, link.TitleEn, link.TitleFa));
+
+        // SCRUM-1455: the items before a publish: the old menu, with the old title of a target whose title it changed
+        var was = new ChangedDefinition("model", "survey.question", new("model", "survey.question", "{}", """{ "fa": "Ghadim", "en": "Old" }""", null, 1, ""), new("model", "survey.question", "{}", model.TitleJson, null, 2, ""));
+        Assert.Equal(("Old", "Ghadim"), Assert.Single(await SidebarMenuSync.ItemsAsync(new Store(model, menu), null, undo: [was])) is var old ? (old.TitleEn, old.TitleFa) : default);
+        var added = new ChangedDefinition("menu", menu.Key, null, new("menu", menu.Key, menu.PayloadJson, null, null, 1, ""));
+        Assert.Empty(await SidebarMenuSync.ItemsAsync(new Store(model, menu), null, undo: [added]));
     }
 
     /// <summary>The JSON with every object's properties in name order (the order is not part of the menu).</summary>

@@ -5,27 +5,7 @@
   "version": 1,
   "title": { "fa": "بسته‌ی برنامه‌ی تأمین", "en": "Plan package" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "plan-package",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "supply-plan-package",
-        "columns": {
-          "planId": "plan",
-          "titleFa": "title-fa",
-          "purchaseModelId": "purchase-model",
-          "dealLevelId": "deal-level",
-          "estimatedValue": "estimated-value",
-          "needDate": "need-date",
-          "leadTimeDays": "lead-time-days",
-          "safetyMarginDays": "safety-margin-days",
-          "plannedStart": "planned-start",
-          "unitName": "unit-name",
-          "stateId": "state"
-        }
-      }
-    },
+    "model": { "module": "supply", "slug": "plan-package", "titleField": "title" },
     "menu": { "in": "sourcing", "order": 14 },
     "fields": [
       { "slug": "plan", "type": "lookup", "title": { "fa": "برنامه", "en": "Plan" }, "target": "supply.annual-plan", "required": true },
@@ -80,20 +60,20 @@
           "description": null,
           "search": ["title", "title-fa", "unit-name"],
           "lookups": { "planIdName": "plan.title", "purchaseModelIdName": "purchase-model.title", "dealLevelIdName": "deal-level.title", "stateIdName": "state.title" },
-          "as": {
-            "planId": "plan",
-            "titleFa": "title-fa",
-            "purchaseModelId": "purchase-model",
-            "dealLevelId": "deal-level",
-            "estimatedValue": "estimated-value",
-            "needDate": "need-date",
-            "leadTimeDays": "lead-time-days",
-            "safetyMarginDays": "safety-margin-days",
-            "plannedStart": "planned-start",
-            "unitName": "unit-name",
-            "stateId": "state",
-            "isActive": "is-active"
-          }
+          "as": [
+            "planId",
+            "titleFa",
+            "purchaseModelId",
+            "dealLevelId",
+            "estimatedValue",
+            "needDate",
+            "leadTimeDays",
+            "safetyMarginDays",
+            "plannedStart",
+            "unitName",
+            "stateId",
+            "isActive"
+          ]
         }
       },
       "supply-plan-package-grid": {
@@ -102,13 +82,13 @@
         "settings": { "pageSize": 25, "height": 360 },
         "columns": [
           "title",
-          { "key": "titleFa", "header": { "fa": "بسته (فارسی)", "en": "Package (fa)" } },
+          { "key": "titleFa", "header": { "en": "Package (fa)", "fa": "بسته (فارسی)" } },
           { "key": "purchaseModelIdName", "header": { "fa": "مدل خرید", "en": "Purchase model" } },
           { "key": "dealLevelIdName", "header": { "fa": "سطح معامله", "en": "Deal level" } },
           { "key": "estimatedValue", "type": "number" },
-          { "key": "needDate", "header": { "fa": "تاریخ نیاز", "en": "Need date" }, "type": "date" },
-          { "key": "leadTimeDays", "header": { "fa": "زمان تدارک (روز)", "en": "Lead time (days)" }, "type": "number" },
-          { "key": "safetyMarginDays", "header": { "fa": "حاشیه‌ی اطمینان (روز)", "en": "Safety margin (days)" }, "type": "number" }
+          { "key": "needDate", "type": "date" },
+          { "key": "leadTimeDays", "type": "number" },
+          { "key": "safetyMarginDays", "type": "number" }
         ],
         "width": 160,
         "args": { "id": "supply-packages" }
@@ -116,10 +96,6 @@
     },
     "form": {
       "supply-plan-package": {
-        "description": {
-          "en": "New plan package / Edit plan package (one form, create and edit modes)",
-          "fa": "بسته‌ی برنامه‌ی تأمین جدید / ویرایش بسته‌ی برنامه‌ی تأمین (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "بسته‌ی برنامه‌ی تأمین جدید", "en": "New plan package" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش بسته‌ی برنامه‌ی تأمین", "en": "Edit plan package" }, "warnOnLeave": true },

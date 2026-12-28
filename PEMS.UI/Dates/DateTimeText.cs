@@ -18,5 +18,6 @@ public static class DateTimeText
         : "";
 
     private static DateTime? Parse(string? text)
-        => !string.IsNullOrWhiteSpace(text) && DateTime.TryParseExact(text.Trim(), Formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null;
+        => !string.IsNullOrWhiteSpace(text) && DateTime.TryParseExact(text.Trim(), Formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d
+            : null;
 }

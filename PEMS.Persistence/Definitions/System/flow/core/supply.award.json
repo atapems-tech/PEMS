@@ -22,7 +22,7 @@
         "action": "Approve",
         "roles": ["Supply.Committee"]
       },
-      { "slug": "reject-proposed", "title": { "fa": "رد", "en": "Reject" }, "from": ["proposed"], "to": "rejected", "action": "Reject", "roles": ["Supply.Committee"] },
+      { "use": "supply.reject-draft", "with": { "from": "proposed" }, "roles": ["Supply.Committee"] },
       {
         "slug": "approve-approval",
         "title": { "fa": "تأیید", "en": "Approve" },
@@ -31,7 +31,7 @@
         "action": "Approve",
         "roles": ["Supply.Manager"]
       },
-      { "slug": "reject-approval", "title": { "fa": "رد", "en": "Reject" }, "from": ["approval"], "to": "rejected", "action": "Reject", "roles": ["Supply.Manager"] },
+      { "use": "supply.reject-draft", "with": { "from": "approval" }, "roles": ["Supply.Manager"] },
       {
         "slug": "approve-notification",
         "title": { "fa": "تأیید", "en": "Approve" },
@@ -40,21 +40,13 @@
         "action": "Approve",
         "roles": ["Supply.Buyer"]
       },
-      {
-        "slug": "reject-notification",
-        "title": { "fa": "رد", "en": "Reject" },
-        "from": ["notification"],
-        "to": "rejected",
-        "action": "Reject",
-        "roles": ["Supply.Buyer"]
-      }
+      { "use": "supply.reject-draft", "with": { "from": "notification" }, "roles": ["Supply.Buyer"] }
     ],
     "legacy": {
       "workflow": "supply-award-approval",
       "module": "Supply",
       "context": "Award",
-      "recordType": "supply-award",
-      "stages": { "proposed": "proposed", "approval": "approval", "notification": "notification" },
+      "stages": ["proposed", "approval", "notification"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "proposed",

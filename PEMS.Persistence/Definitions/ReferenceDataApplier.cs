@@ -8,74 +8,20 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Definitions;
 
-// SCRUM-803: the applier of shipped reference data. It writes the rows of a reference-data definition into the lookup table of its list, by the rule of
-// ReferenceDataSync.Plan (SCRUM-516): the product's rows are inserted and, while nobody edited them, updated; a row the customer owns or edited is never
-// written (a difference is reported); a row the product stopped shipping is retired (inactive), never deleted. What the product wrote is remembered per row
-// in ReferenceDataRowStates (stable key and the fingerprint of the values), so "edited" is a fact and not a guess. A lookup row that already exists with
-// exactly the shipped values (an install made by the old C# seeder) is adopted: from then on it is the product's row.
-
-/// <summary>
-/// Where a list lives: the lookup entity, the property that holds the stable row key, the active flag (retire) and what a new row gets besides its values.
-/// SCRUM-1147: a table with no key column gives <paramref name="MatchBy"/> instead of a key property: the values (one or more, such as Name and LetterType)
-/// that find a row's table row, compared without case. The stable key then lives only in ReferenceDataRowStates. Such a list only adds: a row whose table
-/// row is gone or no longer matches (the customer deleted it or edited its natural key) is not brought back once the product wrote or adopted it, and a row
-/// the product stops shipping is left as it is.
-/// </summary>
-/// <remarks>SCRUM-1192: <paramref name="Lookups"/> lets a value name a row of another table by its code (<c>"disciplineId": "MECH"</c>); it is written as
-/// that row's key.</remarks>
-public sealed record ReferenceListBinding<T>(string ListKey, string? KeyProperty, string? ActiveProperty = null, Action<T>? OnCreate = null,
-    IReadOnlyList<string>? MatchBy = null,
-    IReadOnlyList<ReferenceLookup>? Lookups = null) where T : class, new()
-{
-    /// <summary>SCRUM-1348: a missing row is added; a stored one is never compared, changed, retired or remembered.</summary>
-    public bool AddOnly { get; init; }
-
-    /// <summary>SCRUM-1348: with <see cref="AddOnly"/>, a row is added only while the table had no row with its value of this property.</summary>
-    public string? WhenNone { get; init; }
-
-    /// <summary>SCRUM-766: with <see cref="AddOnly"/>, rows are added only while the table has no row at all.</summary>
-    public bool OnlyEmpty { get; init; }
-
-    /// <summary>SCRUM-766: with <see cref="AddOnly"/>, the properties a stored row gets from the list while they are empty (a parent in the same
-    /// table).</summary>
-    public IReadOnlyList<string> FillEmpty { get; init; } = [];
-
-    /// <summary>SCRUM-766: with <see cref="AddOnly"/>, the property with the name of a row and the one with its other codes: a row whose key or name a
-    /// stored row already goes by is there already.</summary>
-    public string? Name { get; init; }
-
-    /// <inheritdoc cref="Name"/>
-    public string? Aliases { get; init; }
-
-    /// <summary>SCRUM-1348: the collections the links of a new row fill, by the codes of their targets (an unknown code is left out).</summary>
-    public IReadOnlyList<ReferenceLookup> Links { get; init; } = [];
-}
-
-/// <summary>
-/// SCRUM-1192: the value <paramref name="Value"/> of a list holds the <paramref name="CodeProperty"/> of a row of <paramref name="Entity"/> (compared
-/// without case) and is written as its <paramref name="KeyProperty"/>. A row whose code resolves to nothing is skipped and reported
-/// (<see cref="ReferenceDataApplyResult.Unresolved"/>): never written with a null key, never retired.
-/// </summary>
-public sealed record ReferenceLookup(string Value, Type Entity, string CodeProperty, string KeyProperty)
-{
-    /// <summary>SCRUM-1348: a property with more codes of the row, separated by commas; a row's own code goes first.</summary>
-    public string? Aliases { get; init; }
-
-    /// <summary>SCRUM-1348: active rows only.</summary>
-    public bool Active { get; init; }
-
-    /// <summary>SCRUM-1348: a code that resolves to nothing is written as nothing instead of leaving the row out.</summary>
-    public bool Optional { get; init; }
-}
+// The applier of shipped reference data. It writes the rows of a reference-data definition into the lookup table of its list, by the rule of
+// ReferenceDataSync.Plan: the product's rows are inserted and, while nobody edited them, updated; a row the customer owns or edited is never written (a
+// difference is reported); a row the product stopped shipping is retired (inactive), never deleted. What the product wrote is remembered per row in
+// ReferenceDataRowStates (stable key and the fingerprint of the values), so "edited" is a fact and not a guess. A lookup row that already exists with exactly
+// the shipped values (an install made by the old C# seeder) is adopted: from then on it is the product's row.
 
 public sealed record ReferenceDataApplyResult(int Inserted, int Updated, int Adopted, int Retired, IReadOnlyList<string> UpstreamChanged)
 {
     public int Unchanged { get; init; }
 
-    /// <summary>SCRUM-1192: the rows skipped because a code they name is not in its table ("row: value 'code'").</summary>
+    /// <summary>The rows skipped because a code they name is not in its table ("row: value 'code'").</summary>
     public IReadOnlyList<string> Unresolved { get; init; } = [];
 
-    /// <summary>SCRUM-1420: the list only offers rows to what the customer has; one it cannot offer is a note, not an open part of the install.</summary>
+    /// <summary>The list only offers rows to what the customer has; one it cannot offer is a note, not an open part of the install.</summary>
     public bool AddOnly { get; init; }
 }
 
@@ -86,11 +32,11 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     public async Task<ReferenceDataApplyResult> ApplyAsync<T>(string payloadJson, ReferenceListBinding<T> binding, CancellationToken ct = default) where T
         : class, new()
     {
-        var errors = new ReferenceDataKind().Validate(payloadJson, new DefinitionLimits());
+        var errors = new ReferenceDataPart().Validate(payloadJson, new DefinitionLimits());
         if (errors.Count > 0) throw new InvalidOperationException($"The reference data list '{binding.ListKey}' is not valid: "
             + string.Join("; ", errors.Select(e => $"{e.Pointer} {e.Message}")));
 
-        var rows = ReferenceDataKind.Rows(payloadJson);
+        var rows = ReferenceDataPart.Rows(payloadJson);
         var names = rows.SelectMany(r => r.Values.Keys).Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal).ToList();
         var table = ListTable<T>.Of(binding, names);
         var (shippedRaw, unresolved, skipped) = await ResolveAsync(rows, names, binding.ListKey, binding.Lookups ?? [], ct);
@@ -110,19 +56,17 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
             .ToDictionary(s => s.RowKey, StringComparer.Ordinal);
 
         var entities = await EntitiesByRowAsync(shipped, table, ct);
-        // SCRUM-1147: a row the product wrote or adopted whose table row is gone or renamed is the customer's decision: it is neither inserted again nor
-        // planned
+        // A row the product wrote or adopted whose table row is gone or renamed is the customer's decision: it is neither inserted again nor planned
         if (!table.HasKey) shipped = shipped.Where(r => entities.ContainsKey(r.Key) || !states.ContainsKey(r.Key)).ToList();
 
-        // an unresolved row is left as it is, not retired
         var plan = ReferenceDataSync.Plan(shipped, Stored(entities, names, table, states)).Where(s => !skipped.Contains(s.Key));
         var result = CarryOut(plan, shipped.ToDictionary(r => r.Key, StringComparer.Ordinal), entities, table, states);
         if (db.ChangeTracker.HasChanges()) await db.SaveChangesAsync(ct);
         return result with { Unresolved = unresolved };
     }
 
-    /// <summary>Carries the plan out on the tracked rows; the caller saves.</summary>
-    private ReferenceDataApplyResult CarryOut<T>(IEnumerable<RowPlan> plan, Dictionary<string, ShippedRow> shipped, Dictionary<string, T> entities, ListTable<T> table,
+    private ReferenceDataApplyResult CarryOut<T>(IEnumerable<RowPlan> plan, Dictionary<string, ShippedRow> shipped, Dictionary<string, T> entities,
+        ListTable<T> table,
         Dictionary<string, ReferenceDataRowState> states) where T : class, new()
     {
         int inserted = 0, updated = 0, adopted = 0, retired = 0, unchanged = 0;
@@ -163,7 +107,8 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     }
 
     /// <summary>The rows of the table as the plan compares them: each value as text, with the owner and the hash the last run kept.</summary>
-    private static List<StoredRow> Stored<T>(Dictionary<string, T> entities, List<string> names, ListTable<T> table, Dictionary<string, ReferenceDataRowState> states) where T : class, new()
+    private static List<StoredRow> Stored<T>(Dictionary<string, T> entities, List<string> names, ListTable<T> table,
+        Dictionary<string, ReferenceDataRowState> states) where T : class, new()
     {
         return entities.Select(kv =>
         {
@@ -190,8 +135,8 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         return entities;
     }
 
-    /// <summary>SCRUM-1192: a value that names another table's row by its code becomes that row's key; a row naming a code that is not there is skipped and
-    /// reported, never written with a null key.</summary>
+    /// <summary>A value that names another table's row by its code becomes that row's key; a row naming a code that is not there is skipped and reported,
+    /// never written with a null key.</summary>
     private async Task<(IReadOnlyList<ShippedRow> Rows, List<string> Unresolved, HashSet<string> Skipped)> ResolveAsync(
         IReadOnlyList<ShippedRow> rows, List<string> names, string list, IReadOnlyList<ReferenceLookup> lookups, CancellationToken ct)
     {
@@ -217,7 +162,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         return (resolved, unresolved, skipped);
     }
 
-    /// <summary>SCRUM-1348: adds the rows the table does not have; nothing stored is touched or remembered. Returns the number added.</summary>
+    /// <summary>Adds the rows the table does not have; nothing stored is touched or remembered. Returns the number added.</summary>
     private async Task<int> AddMissingAsync<T>(IReadOnlyList<ShippedRow> rows, ListTable<T> table, CancellationToken ct) where T : class, new()
     {
         var stored = await db.Set<T>().AsNoTracking().ToListAsync(ct);
@@ -240,8 +185,8 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         return added;
     }
 
-    /// <summary>SCRUM-766: gives a stored row the values of the list for the properties of <c>FillEmpty</c> that are empty; a value somebody set stays.
-    /// Returns the number of rows filled.</summary>
+    /// <summary>Gives a stored row the values of the list for the properties of <c>FillEmpty</c> that are empty; a value somebody set stays. Returns the
+    /// number of rows filled.</summary>
     private async Task<int> FillEmptyAsync<T>(IReadOnlyList<ShippedRow> rows, ListTable<T> table, CancellationToken ct) where T : class, new()
     {
         var stored = await db.Set<T>().ToListAsync(ct);
@@ -261,8 +206,8 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         return filled;
     }
 
-    /// <summary>The table of a list: how a row is made, and by what a stored row is recognized.</summary>
-    private sealed class ListTable<T>(ReferenceListBinding<T> binding, Dictionary<string, PropertyInfo> props, PropertyInfo? keyProp, IReadOnlyList<string> matchBy) where T : class, new()
+    private sealed class ListTable<T>(ReferenceListBinding<T> binding, Dictionary<string, PropertyInfo> props, PropertyInfo? keyProp,
+        IReadOnlyList<string> matchBy) where T : class, new()
     {
         private readonly PropertyInfo? _whenNone = binding.WhenNone is null ? null : PropertyOf<T>(binding.WhenNone);
         private readonly PropertyInfo? _name = binding.Name is null ? null : PropertyOf<T>(binding.Name);
@@ -278,7 +223,8 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         {
             var natural = binding.MatchBy is { Count: > 0 };
             if (natural == binding.KeyProperty is not null)
-                throw new InvalidOperationException($"The list '{binding.ListKey}' has either a key property or the values it is matched by, not both or neither.");
+                throw new InvalidOperationException($"The list '{binding.ListKey}' has either a key property or the values it is matched by, "
+                    + "not both or neither.");
             var matchBy = (binding.MatchBy ?? []).Select(m => names.FirstOrDefault(n => string.Equals(n, m, StringComparison.OrdinalIgnoreCase))
                 ?? throw new InvalidOperationException($"'{m}' is not a value of the list '{binding.ListKey}' (MatchBy).")).ToList();
             return new(binding, names.ToDictionary(n => n, n => PropertyOf<T>(n), StringComparer.Ordinal),
@@ -308,12 +254,9 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
 
         public bool IsCalled(T e, HashSet<string> called) => called.Contains(Identity(e)) || called.Contains(Name(e));
 
-        /// <summary>The name by its letters and digits, so "Fire &amp; Gas" is "Fire/Gas".</summary>
         private string Name(T e) => new((Format(_name?.GetValue(e)) ?? "").Where(char.IsLetterOrDigit).ToArray());
     }
 
-    /// <summary>Adds one link row per known code to the collection <paramref name="link"/> names; the link row's foreign key to the target comes from the
-    /// EF model.</summary>
     private void Link(object entity, ReferenceLookup link, IReadOnlyList<string> codes, Dictionary<string, string> keys)
     {
         var collection = entity.GetType().GetProperty(link.Value, Flags)
@@ -334,7 +277,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         => (Task<Dictionary<string, string>>)typeof(ReferenceDataApplier)
             .GetMethod(nameof(CodesAsync), BindingFlags.NonPublic | BindingFlags.Instance)!.MakeGenericMethod(lookup.Entity).Invoke(this, [lookup, ct])!;
 
-    /// <summary>SCRUM-1192: the key of each row of <typeparamref name="TTarget"/> by its code (codes compared without case; the first row of a code wins),
+    /// <summary>The key of each row of <typeparamref name="TTarget"/> by its code (codes compared without case; the first row of a code wins),
     /// then by its aliases.</summary>
     private async Task<Dictionary<string, string>> CodesAsync<TTarget>(ReferenceLookup lookup, CancellationToken ct) where TTarget : class
     {
@@ -353,10 +296,9 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     private static PropertyInfo PropertyOf<T>(string name) => typeof(T).GetProperty(name, Flags)
         ?? throw new InvalidOperationException($"{name} is not a property of {typeof(T).Name}.");
 
-    /// <summary>The codes of a text that holds several, separated by commas.</summary>
     private static string[] Codes(object? text) => (text as string ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-    /// <summary>SCRUM-1147: the natural key of a row as one text (the values in order, null as empty).</summary>
+    /// <summary>The natural key of a row as one text (the values in order, null as empty).</summary>
     private static string NaturalKey(IEnumerable<string?> values) => string.Join("\u001f", values.Select(v => v ?? ""));
 
     /// <summary>Remembers what the product wrote for a row of <paramref name="list"/>. A row that was deleted in its table and is written again is still
@@ -383,7 +325,6 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         return Convert.ChangeType(text, underlying, CultureInfo.InvariantCulture);
     }
 
-    /// <summary>A value as the text the comparison uses: booleans in lower case, numbers and dates in the invariant culture.</summary>
     internal static string? Format(object? value) => value switch
     {
         null => null,

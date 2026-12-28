@@ -2,12 +2,12 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
+using PEMS.Persistence.Definitions;
 using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>The designer operations (SCRUM-439, 604, 606, 607, 608); see <see cref="IDefinitionDesigner"/>. Edits are made on the open draft; nothing is
-/// published here.</summary>
+/// <summary>The designer operations (608); see <see cref="IDefinitionDesigner"/>. Edits are made on the open draft; nothing is published here.</summary>
 public sealed partial class DefinitionDesigner(IDefinitionService definitions, IDefinitionWorkbench workbench) : IDefinitionDesigner
 {
     public Task<(bool Success, string? Error)> SetValueAsync(string reference, string pointer, string valueJson, string actor)
@@ -86,18 +86,6 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             : ("", "", "", T("این ردیف از فهرست‌های طراح نیست.", "The row is not one of a designer list."));
     }
 
-    public Task<(bool Success, string? Error)> AddFormFieldAsync(string reference, string name, string kind, string titleEn, string titleFa,
-        string required, string actor)
-    {
-        var field = new JsonObject
-        {
-            ["name"] = name.Trim(), ["kind"] = string.IsNullOrWhiteSpace(kind) ? "text" : kind.Trim(),
-            ["label"] = new JsonObject { ["en"] = titleEn.Trim(), ["fa"] = titleFa.Trim() }
-        };
-        if (bool.TryParse(required, out var r) && r) field["required"] = true;
-        return AddItemAsync(reference, "/fields", field.ToJsonString(), actor);
-    }
-
     public Task<(bool Success, string? Error)> AddPageInstanceAsync(string reference, string region, string id, string component,
         string? optionsJson, string actor)
     {
@@ -106,20 +94,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         var parsed = ParseJson(options, out var error);
         if (error != null) return Task.FromResult((false, (string?)error));
         instance["options"] = parsed;
-        PEMS.UI.Abstractions.ComponentSettings.Split(instance);   // SCRUM-1217: a rendered component is name + settings + inputs
+        PEMS.UI.Abstractions.ComponentSettings.Split(instance);   // a rendered component is name + settings + inputs
         return AddItemAsync(reference, "/regions/" + Escape(region.Trim()), instance.ToJsonString(), actor);
-    }
-
-    public Task<(bool Success, string? Error)> AddMenuItemAsync(string reference, string itemKey, string? parent, string titleEn, string titleFa,
-        string page, int order, string actor)
-    {
-        var item = new JsonObject
-        {
-            ["key"] = itemKey.Trim(), ["kind"] = "link", ["order"] = order, ["page"] = page.Trim(),
-            ["title"] = new JsonObject { ["en"] = titleEn.Trim(), ["fa"] = titleFa.Trim() }
-        };
-        if (!string.IsNullOrWhiteSpace(parent)) item["parent"] = parent.Trim();
-        return AddItemAsync(reference, "/items", item.ToJsonString(), actor);
     }
 
     public async Task<(bool Success, string? Error)> CreateActionAsync(string key, string? appKey, string model, string action, string? argsJson,
@@ -128,7 +104,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         var args = ParseJson(string.IsNullOrWhiteSpace(argsJson) ? "{}" : argsJson, out var error);
         if (error != null || args is not JsonObject)
             return (false, error ??
-                T("آرگومان‌ها یک شیء JSON از منبع‌های field:name، literal:text یا context:name است.", "The arguments are a JSON object of field:name, literal:text or context:name sources."));
+                T("آرگومان‌ها یک شیء JSON از منبع‌های ", "The arguments are a JSON object of ")
+                    + T("field:name، literal:text یا context:name است.", "field:name, literal:text or context:name sources."));
         var payload = new JsonObject
         {
             ["kind"] = "handler", ["handler"] = "operation.invoke",
@@ -139,40 +116,6 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         return await workbench.CreateAsync("action", key.Trim(), appKey, $"{model} {action}", $"{model} {action}", payload.ToJsonString(),
             "Designer: action", actor);
     }
-
-    // ------------------------------------------------------------------ typed editors
-
-    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-
-    public Task<(bool Success, string? Error)> MoveMenuItemAsync(string reference, string itemKey, string? parent, int order, string actor)
-        => EditAsync(reference, actor, "Designer: move menu item " + itemKey, root =>
-        {
-            if (root["items"] is not JsonArray items) return T("منو هیچ موردی ندارد.", "The menu has no items.");
-            var item = items.OfType<JsonObject>().FirstOrDefault(i => string.Equals((string?)i["key"], itemKey?.Trim(), StringComparison.Ordinal));
-            if (item is null) return T($"منو مورد «{itemKey}» را ندارد.", $"The menu has no item '{itemKey}'.");
-            var newParent = Clean(parent);
-            if (newParent is not null)
-            {
-                if (string.Equals(newParent, itemKey.Trim(), StringComparison.Ordinal))
-                    return T("یک مورد نمی‌تواند بالاسر خودش باشد.", "An item cannot be its own parent.");
-                var target = items.OfType<JsonObject>().FirstOrDefault(i => string.Equals((string?)i["key"], newParent, StringComparison.Ordinal));
-                if (target is null) return T($"منو مورد «{newParent}» را ندارد تا زیر آن برود.", $"The menu has no item '{newParent}' to move under.");
-                // the new parent may not be a descendant of the item (a loop)
-                for (var cursor = target; cursor is not null;)
-                {
-                    var up = (string?)cursor["parent"];
-                    if (string.Equals(up, itemKey.Trim(), StringComparison.Ordinal))
-                        return T("یک مورد نمی‌تواند زیر زیرمجموعه‌ی خودش برود.", "An item cannot be moved under its own descendant.");
-                    cursor = up is null ? null : items.OfType<JsonObject>().FirstOrDefault(i => string.Equals((string?)i["key"], up, StringComparison.Ordinal));
-                }
-                item["parent"] = newParent;
-            }
-            else item.Remove("parent");
-            item["order"] = order;
-            return null;
-        });
-
-    // ------------------------------------------------------------------ SCRUM-809: component instances by id
 
     private static (JsonArray? List, JsonObject? Instance) FindInstance(JsonNode root, string instanceId)
     {
@@ -191,8 +134,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             if (instance is null) return T($"صفحه مؤلفه‌ای با شناسه‌ی «{instanceId}» ندارد.", $"The page has no component with the id '{instanceId}'.");
             if (string.IsNullOrWhiteSpace(option) || option.Contains('/'))
                 return T("گزینه باید نام یکی از گزینه‌های مؤلفه باشد.", "The option is the name of one option of the component.");
-            // SCRUM-1217: the option goes into its group, settings or inputs; an empty group is left out
-            var component = instance["component"] is JsonValue cv && cv.TryGetValue<string>(out var c) ? c : "";
+            // The option goes into its group, settings or inputs; an empty group is left out
+            var component = Str(instance["component"]) ?? "";
             var group = !component.StartsWith(PEMS.UI.Abstractions.ComponentSettings.DefinitionRefPrefix, StringComparison.Ordinal)
                 && PEMS.UI.Abstractions.ComponentSettings.IsSetting(component, option.Trim())
                 ? PEMS.UI.Abstractions.ComponentSettings.SettingsKey : PEMS.UI.Abstractions.ComponentSettings.InputsKey;
@@ -202,7 +145,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             {
                 var value = ParseJson(valueJson, out var error);
                 if (error != null) return
-                    T("مقدار باید JSON باشد: متن در گیومه، عدد، true یا false، یا یک شیء.", "The value is JSON: text in quotes, a number, true or false, or an object.");
+                    T("مقدار باید JSON باشد: ", "The value is JSON: ")
+                        + T("متن در گیومه، عدد، true یا false، یا یک شیء.", "text in quotes, a number, true or false, or an object.");
                 values[option.Trim()] = value;
             }
             if (values.Count == 0) instance.Remove(group);
@@ -224,21 +168,20 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             return null;
         });
 
-    // ---- SCRUM-1201: the generic definition editor
-
     public async Task<List<DefinitionValueRow>> ValueAsync(string reference, string pointer)
     {
         var at = string.IsNullOrWhiteSpace(pointer) ? "/" : pointer.Trim();
-        // SCRUM-767: the document EditAsync changes, so the form opens with the value it will replace
+        // The document EditAsync changes, so the form opens with the value it will replace
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served
-            || ServedDefinitions.Parse((await ServedDefinitions.CurrentAsync(definitions, served))?.OwnJson) is not { } root) return [];
+            || await ServedDefinitions.CurrentAsync(definitions, served) is not { Root: { } root } shown) return [];
 
+        var places = ReadOnlyPlaces.Of(served, shown);
         var node = JsonPointer.Resolve(root, at);
         var type = DefinitionValueTypes.Of(node);
         var texts = type == DefinitionValueTypes.Texts ? (JsonObject)node! : null;
         var text = node is JsonValue value ? (value.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : value.ToJsonString()) : "";
         return [new DefinitionValueRow(reference!, at, JsonPointer.Parent(at), type, node?.ToJsonString() ?? "", text,
-            texts?["en"]?.GetValue<string>() ?? "", texts?["fa"]?.GetValue<string>() ?? "")];
+            texts?["en"]?.GetValue<string>() ?? "", texts?["fa"]?.GetValue<string>() ?? "", places.Told(root, at), places.At(at) is null ? "" : "true")];
     }
 
     public Task<(bool Success, string? Error)> SetScalarAsync(string reference, string pointer, string? value, string type, string actor)
@@ -298,13 +241,9 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         });
     }
 
-    // ------------------------------------------------------------------ the draft edit
-
-    // SCRUM-1315: an old key held by a stored container (model, flow, screen, module) is edited in its container, at its place there
+    // a part is edited in the definition that holds it, at its place there
     private Task<(bool Success, string? Error)> EditAsync(string reference, string actor, string summary, Func<JsonNode, string?> change)
         => ServedDefinitions.EditAsync(definitions, reference, actor, summary, (root, _) => change(root));
-
-    // ------------------------------------------------------------------ JSON Pointer helpers
 
     private static string Escape(string segment) => segment.Replace("~", "~0").Replace("/", "~1");
     private static string Unescape(string segment) => segment.Replace("~1", "/").Replace("~0", "~");
@@ -318,8 +257,6 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         catch (JsonException) { error = T("مقدار JSON معتبری نیست.", "The value is not valid JSON."); return null; }
     }
 
-    /// <summary>The container that holds the last segment of a pointer, and that segment. With <paramref name="createMissing"/> missing objects on the way
-    /// are created.</summary>
     private static (JsonNode? Parent, string? Last) Locate(JsonNode root, string pointer, bool createMissing, out string? error)
     {
         error = null;

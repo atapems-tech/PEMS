@@ -147,5 +147,5 @@ public sealed class ModelFieldRuntimeTests
     }
 
     private static JsonObject EntityDetails()
-        => JsonNode.Parse(RegisteredDefinitions.Get("component", "entity-details")!.PayloadJson)!.AsObject();
+        => JsonNode.Parse(ShippedComponents.Payload("entity-details"))!.AsObject();
 }

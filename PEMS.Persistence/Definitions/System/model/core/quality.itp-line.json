@@ -9,12 +9,11 @@
     "en": "The line items of an ITP on the ITPLineItems table: the activity, the hold point, its notice and the recorded inspection."
   },
   "payload": {
-    "model": { "module": "quality", "slug": "itp-line", "titleField": "activity", "workflow": "itp-line" },
+    "model": { "module": "quality", "slug": "itp-line", "titleField": "activity" },
     "storage": {
       "adopt": {
         "entity": "ITPLineItem",
         "table": { "name": "ITPLineItems", "key": "ITPLineItemId" },
-        "same": ["sequence-no", "activity", "acceptance-criteria", "responsible-party", "notified-date", "notified-by"],
         "columns": {
           "itp": "InspectionTestPlanId",
           "discipline": "QCDisciplineId",
@@ -30,7 +29,7 @@
       { "slug": "itp", "type": "lookup", "title": { "fa": "ITP", "en": "ITP" }, "target": "quality.itp", "required": true },
       { "slug": "sequence-no", "type": "number", "title": { "fa": "ردیف", "en": "Sequence" }, "default": { "next": { "scope": ["itp"] } } },
       { "slug": "activity", "maxLength": 500, "required": true },
-      { "slug": "discipline", "type": "lookup", "target": "entity:QCDiscipline", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "discipline", "type": "lookup", "target": "quality.discipline", "targetLabel": "name", "labelWith": "model", "required": true },
       {
         "slug": "inspection-category",
         "type": "choice",
@@ -53,20 +52,20 @@
         "slug": "notified-by",
         "type": "lookup",
         "title": { "fa": "اعلان‌کننده", "en": "Notified by" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
+        "target": "organization.employee",
+        "targetLabel": "last-name",
         "labelWith": "model"
       }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derived": "none",
       "gates": {
         "work": {
           "permission": "Inspection.Create",
           "message": { "en": "You need the right to record inspections for this step.", "fa": "برای این گام حق ثبت بازرسی لازم است." }
         }
-      }
+      },
+      "derived": "none"
     },
     "list": {
       "qc-itp-line-items": {
@@ -80,7 +79,7 @@
           { "key": "acceptanceCriteria", "width": 220 },
           { "key": "responsibleParty", "header": { "en": "Responsible", "fa": "مسئول" } },
           { "key": "status", "width": 100 },
-          { "key": "notifiedDate", "header": { "en": "Notified", "fa": "اعلان" }, "width": 110, "type": "date" }
+          { "key": "notifiedDate", "width": 110, "type": "date" }
         ],
         "buttons": [
           {
@@ -104,24 +103,15 @@
           "title": { "fa": "ردیف‌های ITP", "en": "ITP line items" },
           "description": { "fa": "ردیف‌های یک ITP به ترتیب شماره‌ی ردیف.", "en": "The line items of one ITP in the order of their sequence number." },
           "permission": "Inspection.View",
-          "fields": ["sequence-no", "activity", "discipline", "inspection-category", "acceptance-criteria", "reference-standard", "responsible-party", "status", "notified-date"],
+          "fields": ["sequenceNo", "activity", "discipline", "inspection-category", "acceptanceCriteria", "reference-standard", "responsibleParty", "status", "notifiedDate"],
           "where": { "itp": "param:id" },
           "sort": ["sequence-no"],
           "lookups": [
-            { "name": "disciplineName", "field": "discipline", "label": "Name" },
+            { "name": "disciplineName", "field": "discipline", "label": "name" },
             { "name": "categoryName", "field": "inspection-category" },
             { "name": "statusName", "field": "status" }
           ],
-          "as": {
-            "sequenceNo": "sequence-no",
-            "discipline": "disciplineName",
-            "inspectionCategory": "categoryName",
-            "acceptanceCriteria": "acceptance-criteria",
-            "referenceCodeStandard": "reference-standard",
-            "responsibleParty": "responsible-party",
-            "status": "statusName",
-            "notifiedDate": "notified-date"
-          }
+          "as": { "discipline": "disciplineName", "inspectionCategory": "categoryName", "referenceCodeStandard": "reference-standard", "status": "statusName" }
         },
         "actions": {
           "qc-itp-notify-hold-point": {
@@ -136,17 +126,11 @@
                 "as": "notice",
                 "handler": "record.update",
                 "id": "field:lineItemId",
-                "map": { "notifiedDate": "notified-date", "notifiedBy": "notified-by" },
+                "map": ["notifiedDate", "notifiedBy"],
                 "values": { "notifiedDate": "literal:$now", "notifiedBy": "context:employeeId" }
-              },
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "when": "steps.line.status == 'pending'",
-                "id": "field:lineItemId",
-                "values": { "transition": "literal:notify" }
               }
-            ]
+            ],
+            "step": { "take": "notify", "id": "lineItemId", "when": "steps.line.status == 'pending'" }
           }
         }
       }
@@ -161,36 +145,13 @@
           "permission": "Inspection.Create",
           "success": { "fa": "ردیف اضافه شد.", "en": "Line item added." },
           "redirect": "/p/qc-itp-details?id={itpId}",
-          "steps": [
-            {
-              "as": "new",
-              "handler": "record.create",
-              "id": "literal:",
-              "parameters": {
-                "map": {
-                  "itpId": "itp",
-                  "activity": "activity",
-                  "qcDisciplineId": "discipline",
-                  "inspectionCategory": "inspection-category",
-                  "acceptanceCriteria": "acceptance-criteria",
-                  "referenceCodeStandard": "reference-standard",
-                  "responsibleParty": "responsible-party"
-                }
-              }
-            }
-          ]
+          "steps": [{ "as": "new", "handler": "record.create", "id": "literal:", "map": ["*", { "qcDisciplineId": "discipline" }] }]
         },
         "fields": [
           { "field": "itp", "label": { "en": "ITP id", "fa": "شناسه ITP" }, "kind": "number", "optionsFrom": null },
           "activity",
-          {
-            "name": "qcDisciplineId",
-            "kind": "select",
-            "label": { "en": "QC discipline", "fa": "دیسیپلین QC" },
-            "required": true,
-            "optionsFrom": "qc-discipline-options"
-          },
-          { "field": "inspection-category", "label": { "en": "Inspection category", "fa": "دسته بازرسی" } },
+          { "use": "quality.qc-discipline" },
+          { "field": "inspection-category", "label": { "en": "Inspection category", "fa": "نوع بازرسی" } },
           { "field": "acceptance-criteria" },
           { "field": "reference-standard", "name": "referenceCodeStandard" },
           { "field": "responsible-party" }

@@ -45,10 +45,7 @@
                   },
                   "when": "values.failed != '0'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "failed": "step:authority.failed",
@@ -56,76 +53,32 @@
             }
           },
           {
-            "as": "given",
-            "handler": "values.compute",
+            "as": "move",
+            "handler": "workflow.transition",
             "parameters": {
-              "refuse": [
+              "deny": [
                 {
                   "message": {
                     "en": "The justification of the accepted risk is required.",
                     "fa": "دلیل پذیرش ریسک الزامی است."
                   },
-                  "when": "isEmpty(trim(coalesce(values.text, '')))"
-                }
-              ],
-              "values": {
-                "ok": "true"
-              }
-            },
-            "values": {
-              "text": "field:justification"
-            }
-          },
-          {
-            "as": "conflict",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "rowId"
-              },
-              "missing": {
-                "en": "The conflict was not found.",
-                "fa": "تعارض پیدا نشد."
-              },
-              "permission": "Simops.AcceptRisk",
-              "recordType": "permits.simops-conflict"
-            },
-            "values": {
-              "rowId": "field:id"
-            }
-          },
-          {
-            "as": "own",
-            "handler": "values.compute",
-            "parameters": {
-              "refuse": [
+                  "when": "isEmpty(values.reason)"
+                },
                 {
                   "message": {
                     "en": "This conflict does not belong to this permit.",
                     "fa": "این تعارض متعلق به این Permit نیست."
                   },
-                  "when": "number(values.a) != number(values.posted) && number(values.b) != number(values.posted)"
+                  "when": "number(row['permit-a']) != number(values.permitId) and number(row['permit-b']) != number(values.permitId)"
                 }
               ],
-              "values": {
-                "ok": "true"
-              }
-            },
-            "values": {
-              "a": "step:conflict.permit-a",
-              "b": "step:conflict.permit-b",
-              "posted": "field:permitId"
-            }
-          },
-          {
-            "as": "move",
-            "handler": "workflow.transition",
-            "parameters": {
               "permission": "Simops.AcceptRisk",
               "recordType": "permits.simops-conflict"
             },
             "values": {
               "id": "field:id",
+              "justification": "field:justification",
+              "permitId": "field:permitId",
               "reason": "field:justification",
               "transition": "literal:accept-risk"
             }
@@ -133,7 +86,7 @@
         ]
       },
       "permission": "Simops.AcceptRisk",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "stepUp": true,
       "success": {
         "en": "The risk was accepted.",
@@ -185,10 +138,7 @@
                   },
                   "when": "values.failed != '0'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "failed": "step:authority.failed",
@@ -196,55 +146,24 @@
             }
           },
           {
-            "as": "conflict",
-            "handler": "record.read",
+            "as": "move",
+            "handler": "workflow.transition",
             "parameters": {
-              "match": {
-                "id": "rowId"
-              },
-              "missing": {
-                "en": "The conflict was not found.",
-                "fa": "تعارض پیدا نشد."
-              },
-              "permission": "Simops.Confirm",
-              "recordType": "permits.simops-conflict"
-            },
-            "values": {
-              "rowId": "field:id"
-            }
-          },
-          {
-            "as": "own",
-            "handler": "values.compute",
-            "parameters": {
-              "refuse": [
+              "deny": [
                 {
                   "message": {
                     "en": "This conflict does not belong to this permit.",
                     "fa": "این تعارض متعلق به این Permit نیست."
                   },
-                  "when": "number(values.a) != number(values.posted) && number(values.b) != number(values.posted)"
+                  "when": "number(row['permit-a']) != number(values.permitId) and number(row['permit-b']) != number(values.permitId)"
                 }
               ],
-              "values": {
-                "ok": "true"
-              }
-            },
-            "values": {
-              "a": "step:conflict.permit-a",
-              "b": "step:conflict.permit-b",
-              "posted": "field:permitId"
-            }
-          },
-          {
-            "as": "move",
-            "handler": "workflow.transition",
-            "parameters": {
               "permission": "Simops.Confirm",
               "recordType": "permits.simops-conflict"
             },
             "values": {
               "id": "field:id",
+              "permitId": "field:permitId",
               "reason": "field:reason",
               "transition": "literal:confirm"
             }
@@ -252,7 +171,7 @@
         ]
       },
       "permission": "Simops.Confirm",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "stepUp": true,
       "success": {
         "en": "The conflict was confirmed.",
@@ -278,10 +197,7 @@
                   },
                   "when": "number(values.a) == number(values.b)"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "a": "field:permitId",
@@ -372,21 +288,35 @@
             "when": "steps.rule.found != 'true'"
           },
           {
-            "as": "basis",
+            "as": "same",
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "basis": "!isEmpty(values.equipment) && values.equipment == values.otherequipment ? (!isEmpty(values.place) && values.place == values.otherplace ? 'Same Equipment + Same Functional Location' : 'Same Equipment') : !isEmpty(values.place) && values.place == values.otherplace ? 'Same Functional Location' : 'Manually raised'",
-                "severity": "coalesce(values.rule, values.reversed, 'Unknown')"
+                "place": "not isEmpty(values.place) and values.place == values.otherplace",
+                "unit": "not isEmpty(values.equipment) and values.equipment == values.otherequipment"
               }
             },
             "values": {
               "equipment": "step:first.equipment",
               "otherequipment": "step:second.equipment",
               "otherplace": "step:second.functional-location",
-              "place": "step:first.functional-location",
+              "place": "step:first.functional-location"
+            }
+          },
+          {
+            "as": "basis",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "basis": "if(values.unit == 'true', if(values.place == 'true', 'Same Equipment + Same Functional Location', 'Same Equipment'), values.place == 'true', 'Same Functional Location', 'Manually raised')",
+                "severity": "coalesce(values.rule, values.reversed, 'Unknown')"
+              }
+            },
+            "values": {
+              "place": "step:same.place",
               "reversed": "step:reversed.severity",
-              "rule": "step:rule.severity"
+              "rule": "step:rule.severity",
+              "unit": "step:same.unit"
             }
           },
           {
@@ -426,6 +356,18 @@
             }
           },
           {
+            "as": "words",
+            "handler": "values.compute",
+            "parameters": {
+              "texts": {
+                "first": {
+                  "en": "First record of the conflict",
+                  "fa": "ثبت اولیه‌ی تعارض"
+                }
+              }
+            }
+          },
+          {
             "as": "history",
             "handler": "record.create",
             "parameters": {
@@ -444,14 +386,14 @@
             "values": {
               "by": "context:employeeId",
               "conflict": "step:made.id",
-              "reason": "literal:ثبت اولیه‌ی تعارض",
+              "reason": "step:words.first",
               "to": "literal:Potential"
             }
           }
         ]
       },
       "permission": "Simops.Create",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "success": {
         "en": "The conflict was recorded.",
         "fa": "تعارض ثبت شد."
@@ -502,10 +444,7 @@
                   },
                   "when": "values.failed != '0'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "failed": "step:authority.failed",
@@ -513,84 +452,40 @@
             }
           },
           {
-            "as": "given",
-            "handler": "values.compute",
+            "as": "move",
+            "handler": "workflow.transition",
             "parameters": {
-              "refuse": [
+              "deny": [
                 {
                   "message": {
                     "en": "The resolution notes are required.",
                     "fa": "توضیح رفع تعارض الزامی است."
                   },
-                  "when": "isEmpty(trim(coalesce(values.text, '')))"
-                }
-              ],
-              "values": {
-                "ok": "true"
-              }
-            },
-            "values": {
-              "text": "field:resolutionNotes"
-            }
-          },
-          {
-            "as": "conflict",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "rowId"
-              },
-              "missing": {
-                "en": "The conflict was not found.",
-                "fa": "تعارض پیدا نشد."
-              },
-              "permission": "Simops.Resolve",
-              "recordType": "permits.simops-conflict"
-            },
-            "values": {
-              "rowId": "field:id"
-            }
-          },
-          {
-            "as": "own",
-            "handler": "values.compute",
-            "parameters": {
-              "refuse": [
+                  "when": "isEmpty(values.reason)"
+                },
                 {
                   "message": {
                     "en": "This conflict does not belong to this permit.",
                     "fa": "این تعارض متعلق به این Permit نیست."
                   },
-                  "when": "number(values.a) != number(values.posted) && number(values.b) != number(values.posted)"
+                  "when": "number(row['permit-a']) != number(values.permitId) and number(row['permit-b']) != number(values.permitId)"
                 }
               ],
-              "values": {
-                "ok": "true"
-              }
-            },
-            "values": {
-              "a": "step:conflict.permit-a",
-              "b": "step:conflict.permit-b",
-              "posted": "field:permitId"
-            }
-          },
-          {
-            "as": "move",
-            "handler": "workflow.transition",
-            "parameters": {
               "permission": "Simops.Resolve",
               "recordType": "permits.simops-conflict"
             },
             "values": {
               "id": "field:id",
+              "permitId": "field:permitId",
               "reason": "field:resolutionNotes",
+              "resolutionNotes": "field:resolutionNotes",
               "transition": "literal:resolve"
             }
           }
         ]
       },
       "permission": "Simops.Resolve",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "stepUp": true,
       "success": {
         "en": "The conflict was resolved.",
@@ -599,25 +494,24 @@
     },
     "/f/simops-accept-risk": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "justification"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Conflict id",
-            "fa": "شناسه‌ی تعارض"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -643,7 +537,6 @@
           "multiple": false,
           "name": "justification",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -658,17 +551,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -692,25 +584,24 @@
     },
     "/f/simops-accept-risk/{id}": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "justification"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Conflict id",
-            "fa": "شناسه‌ی تعارض"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -736,7 +627,6 @@
           "multiple": false,
           "name": "justification",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -751,17 +641,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -785,25 +674,24 @@
     },
     "/f/simops-confirm": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Conflict id",
-            "fa": "شناسه‌ی تعارض"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -818,17 +706,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -854,7 +741,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -878,25 +764,24 @@
     },
     "/f/simops-confirm/{id}": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Conflict id",
-            "fa": "شناسه‌ی تعارض"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -911,17 +796,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -947,7 +831,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -978,17 +861,16 @@
         "otherPermitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "The other permit id",
-            "fa": "شناسه‌ی مجوز دیگر"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "otherPermitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1003,17 +885,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1044,17 +925,16 @@
         "otherPermitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "The other permit id",
-            "fa": "شناسه‌ی مجوز دیگر"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "otherPermitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1069,17 +949,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1103,25 +982,24 @@
     },
     "/f/simops-resolve": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "resolutionNotes"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Conflict id",
-            "fa": "شناسه‌ی تعارض"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1136,17 +1014,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1165,14 +1042,13 @@
           "kind": "textArea",
           "label": {
             "en": "Resolution notes",
-            "fa": "شرح رفع"
+            "fa": "توضیح رفع"
           },
           "labelHidden": false,
           "maxLength": 2000,
           "multiple": false,
           "name": "resolutionNotes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1196,25 +1072,24 @@
     },
     "/f/simops-resolve/{id}": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "resolutionNotes"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Conflict id",
-            "fa": "شناسه‌ی تعارض"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1229,17 +1104,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1258,14 +1132,13 @@
           "kind": "textArea",
           "label": {
             "en": "Resolution notes",
-            "fa": "شرح رفع"
+            "fa": "توضیح رفع"
           },
           "labelHidden": false,
           "maxLength": 2000,
           "multiple": false,
           "name": "resolutionNotes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,

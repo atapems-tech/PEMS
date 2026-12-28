@@ -16,7 +16,7 @@ public sealed class RecordViewTests : IDisposable
 {
     private readonly FileDefinitionStore _files;
     private readonly PageRenderer _renderer;
-    private readonly PageDefinitionKind _pageKind;
+    private readonly PageDefinitionPart _pageKind;
     private readonly Dictionary<string, string> _store = new();
     private readonly FakeRows _rows = new();
 
@@ -93,8 +93,8 @@ public sealed class RecordViewTests : IDisposable
         var registry = provider.GetRequiredService<IPemsComponentRegistry>();
         var catalog = provider.GetRequiredService<ComponentManifestCatalog>();
         var kinds = ShippedKinds.Build(registry, catalog);
-        _pageKind = new PageDefinitionKind(registry, catalog);
-        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false }, FilesOwnership.For(kinds));
+        _pageKind = new PageDefinitionPart(registry, catalog);
+        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false });
         var overlay = new Overlay(_files, _store);
         _store["component/entity-details"] = ShippedComponents.Payload("entity-details");
         _store["data-source/things-grid"] = "{\"kind\":\"grid\",\"provider\":\"fake\",\"parameters\":{}}";
@@ -204,7 +204,7 @@ public sealed class RecordViewTests : IDisposable
         Assert.Empty(_pageKind.Validate(page, new DefinitionLimits()));
         Assert.Contains(_pageKind.References(page), r => r is { ToKind: "data-source", ToKey: "things-grid" });
 
-        const string bad = "{\"layout\":\"detail-page\",\"regions\":{\"content\":[{\"id\":\"r\",\"component\":\"record-view\",\"inputs\":{\"fields\":[]},\"bindings\":{\"record\":{\"source\":\"http://x/y\"},\"other\":{}}}]}}";
+        const string bad = "{\"layout\":\"detail-page\",\"regions\":{\"content\":[{\"id\":\"r\",\"component\":\"record-view\",\"inputs\":{\"fields\":[]},\"bindings\":{\"record\":{\"idField\":7,\"source\":\"http://x/y\"},\"other\":{}}}]}}";
         var errors = _pageKind.Validate(bad, new DefinitionLimits());
         Assert.Contains(errors, e => e.Pointer.EndsWith("/bindings/record/source"));
         Assert.Contains(errors, e => e.Pointer.EndsWith("/bindings/record/idField"));

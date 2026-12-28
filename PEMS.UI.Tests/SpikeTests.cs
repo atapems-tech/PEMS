@@ -93,7 +93,7 @@ public sealed class SpikeTests(SpikeHost host, ITestOutputHelper output) : IClas
         Assert.DoesNotContain("http://", html);
         Assert.DoesNotContain("https://", html);
 
-        var css = await File.ReadAllTextAsync(FindFile("PEMS.UI/wwwroot/pems-ui.css"));
+        var css = UiScripts.Sheets("pems-ui");
         Assert.DoesNotMatch(@"(margin|padding|border)-(left|right)|(^|[\s;{])(left|right)\s*:|text-align\s*:\s*(left|right)|float\s*:", css);
         Assert.DoesNotContain("url(", css);
         Assert.DoesNotContain("http", css);
@@ -116,10 +116,10 @@ public sealed class SpikeTests(SpikeHost host, ITestOutputHelper output) : IClas
     [Fact]
     public void Component_state_is_plain_csharp_and_testable_without_rendering()
     {
-        var button = ButtonState.From(new ButtonOptions { Label = "Save", Tone = Tone.Danger, Size = Size.Small, Href = "/x", Skin = ComponentSkin.Pems });
-        Assert.Equal("pems-btn pems-btn--danger pems-btn--small", button.Css);
+        var button = ButtonState.From(new ButtonOptions { Label = "Save", Tone = Tone.Danger, Size = Size.Small, Href = "/x" });
+        Assert.Equal("btn btn-sm btn-danger", button.Css);
         Assert.True(button.AsLink);
-        Assert.False(ButtonState.From(new ButtonOptions { Label = "Save", Href = "/x", Disabled = true, Skin = ComponentSkin.Pems }).AsLink);
+        Assert.False(ButtonState.From(new ButtonOptions { Label = "Save", Href = "/x", Disabled = true }).AsLink);
 
         var field = FieldState.From(new FieldDescriptor { Name = "Items[0].Name", Label = "Name", HelpText = "h" }, hasError: true);
         Assert.Equal("f-Items-0--Name", field.Id);

@@ -6,11 +6,9 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1370: the definitions that ship inside the program: the JSON files of <c>PEMS.Web/AcceptedPages</c>, in the envelope and the schema of every other definition file (a screen with its
-/// <c>pages</c>, a layout). They are resources of the assembly, so they need no database, no folder on the server and no setting, and nothing a user stores or posts can stand in the place of one:
-/// this store asks no other store, and no host finds a definition here by an address. A page of it is drawn by <see cref="CodePages"/>.
-/// </summary>
+/// <summary>The definitions that ship inside the program: the JSON files of <c>PEMS.Web/AcceptedPages</c>, in the envelope and the schema of every other
+/// definition file (a screen with its <c>pages</c>, a layout). They are resources of the assembly, so they need no database, no folder on the server and no
+/// setting, and nothing a user stores or posts can stand in the place of one.</summary>
 public sealed class CodeDefinitions : IDefinitionStore
 {
     private const string Prefix = "code-definitions/";
@@ -26,9 +24,9 @@ public sealed class CodeDefinitions : IDefinitionStore
 
     public IReadOnlyCollection<PublishedDefinition> All => _all.Values;
 
-    public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default) => Task.FromResult(_all.GetValueOrDefault((kind, key)));
+    public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+        => Task.FromResult(_all.GetValueOrDefault((kind, key)));
 
-    /// <summary>The files of the folder: name and content.</summary>
     public static IEnumerable<(string Name, string Json)> Files()
     {
         var assembly = typeof(CodeDefinitions).Assembly;

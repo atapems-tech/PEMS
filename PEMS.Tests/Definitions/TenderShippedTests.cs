@@ -20,7 +20,7 @@ public sealed class TenderShippedTests
 
     private static readonly string[] Sources = ["tender-list", "tender-head", "tender-bids", "tender-invitation-log", "tender-clarifications"];
 
-    private static RecordType Type(string slug) => ModelRecords.Parse("core", slug, ShippedDefinitions.Payload("model", "core." + slug).ToJsonString());
+    private static RecordType Type(string slug) => ModelRecords.Parse("supply", slug, ShippedDefinitions.Payload("model", "supply." + slug).ToJsonString());
 
     private static JsonArray Steps(string action) => ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]!.AsArray();
 
@@ -97,13 +97,13 @@ public sealed class TenderShippedTests
     {
         JsonObject Field(string model, string slug) => ShippedDefinitions.Payload("model", model)["fields"]!.AsArray().Single(f => f!["slug"]!.GetValue<string>() == slug)!.AsObject();
 
-        Assert.Equal("TND-{yyyy}-{counter:Tender:{yyyy}:4}", Field("core.tender", "tender-number")["numbering"]!.GetValue<string>());
-        Assert.Equal("BID-{yyyy}-{counter:Bid:{yyyy}:4}", Field("core.bid", "bid-number")["numbering"]!.GetValue<string>());
-        Assert.Equal("Draft", Field("core.tender", "tender-status")["default"]!.GetValue<string>());
-        Assert.True(Field("core.tender", "requires-vendor-qualification")["default"]!.GetValue<bool>());
-        Assert.Equal("Submitted", Field("core.bid", "bid-status")["default"]!.GetValue<string>());
-        Assert.Equal("USD", Field("core.bid", "currency")["default"]!.GetValue<string>());
-        Assert.Equal("Proposed", Field("core.bid-negotiation", "negotiation-status")["default"]!.GetValue<string>());
+        Assert.Equal("TND-{yyyy}-{counter:Tender:{yyyy}:4}", Field("supply.tender", "tender-number")["numbering"]!.GetValue<string>());
+        Assert.Equal("BID-{yyyy}-{counter:Bid:{yyyy}:4}", Field("supply.bid", "bid-number")["numbering"]!.GetValue<string>());
+        Assert.Equal("Draft", Field("supply.tender", "tender-status")["default"]!.GetValue<string>());
+        Assert.True(Field("supply.tender", "requires-vendor-qualification")["default"]!.GetValue<bool>());
+        Assert.Equal("Submitted", Field("supply.bid", "bid-status")["default"]!.GetValue<string>());
+        Assert.Equal("USD", Field("supply.bid", "currency")["default"]!.GetValue<string>());
+        Assert.Equal("Proposed", Field("supply.bid-negotiation", "negotiation-status")["default"]!.GetValue<string>());
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public sealed class TenderShippedTests
         var refuse = Refusals(Named("tender-invite-vendor", "v"));
         Assert.Equal(new[]
         {
-            "values.status != 'Draft' and values.status != 'Issued'", "values.vendor == '0'", "values.invited != '0'", "values.requires == 'true' and values.qualified == '0'"
+            "values.status != 'Draft' and values.status != 'Issued'", "values.vendor == '0'", "values.requires == 'true' and values.qualified == '0'"
         }, refuse);
         // qualified now: the status, and an expiry date that is empty or not passed; the answer is frozen on the invitation
         var qualified = Named("tender-invite-vendor", "m")["parameters"]!["measures"]!.AsArray().Single(m => m!["name"]!.GetValue<string>() == "qualified")!["where"]!;
@@ -135,18 +135,18 @@ public sealed class TenderShippedTests
         Assert.Equal(2, rules.Count);
         Assert.All(rules, r => Assert.Equal("update", r.On));
         Assert.Contains("counts.invited == 0", rules[0].When);
-        Assert.Equal("core.tender-invited-vendor", rules[0].Counts.Single().RecordType);
+        Assert.Equal("supply.tender-invited-vendor", rules[0].Counts.Single().RecordType);
         Assert.Contains("counts.bids == 0", rules[1].When);
-        Assert.Equal("core.bid", rules[1].Counts.Single().RecordType);
+        Assert.Equal("supply.bid", rules[1].Counts.Single().RecordType);
     }
 
     [Fact]
     public void A_bid_needs_an_open_tender_an_invited_and_confirmed_vendor_and_no_earlier_bid_of_that_vendor()
     {
         Assert.Equal(new[] { "record.read", "record.measure", "values.compute", "record.create" }, Handlers("tender-submit-bid"));
-        Assert.Equal(new[] { "values.status != 'Open'", "values.invited == '0'", "values.requires == 'true' and values.confirmed == '0'", "values.bids != '0'" }, Refusals(Named("tender-submit-bid", "v")));
+        Assert.Equal(new[] { "values.status != 'Open'", "values.invited == '0'", "values.requires == 'true' and values.confirmed == '0'" }, Refusals(Named("tender-submit-bid", "v")));
         Assert.Equal("original-value", Named("tender-submit-bid", "bid")["parameters"]!["map"]!["originalValue"]!.GetValue<string>());
-        Assert.Equal(new[] { "tender", "vendor" }, ShippedDefinitions.Payload("model", "core.bid")["unique"]![0]!["fields"]!.AsArray().Select(f => f!.GetValue<string>()).ToArray());
+        Assert.Equal(new[] { "tender", "vendor" }, ShippedDefinitions.Payload("model", "supply.bid")["unique"]![0]!["fields"]!.AsArray().Select(f => f!.GetValue<string>()).ToArray());
     }
 
     [Fact]

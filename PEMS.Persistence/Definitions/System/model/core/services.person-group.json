@@ -4,18 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "گروه پرسنلی (سهمیه)", "en": "Person groups (quota)" },
-  "description": { "en": "Person groups (quota).", "fa": "گروه پرسنلی (سهمیه)." },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "person-group",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "services-person-group",
-        "columns": { "titleFa": "title-fa", "displayOrder": "display-order", "flightQuotaPerYear": "flight-quota-per-year" },
-        "views": [{ "key": "services-person-group" }]
-      }
-    },
+    "model": { "module": "services", "slug": "person-group", "titleField": "title" },
     "menu": {
       "in": "services",
       "order": 91,

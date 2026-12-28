@@ -1,5 +1,133 @@
 {
   "addresses": {
+    "/a/documents.settings.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "documents.settings.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "documents.settings"
+      },
+      "permission": "documents.settings.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/documents.settings.export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "documents.settings.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "mdb-index-days",
+            "header": {
+              "en": "Data book index due before the final issue (days)",
+              "fa": "فهرست دیتابوک: چند روز پیش از صدور نهایی"
+            }
+          },
+          {
+            "field": "health-approved-weight",
+            "header": {
+              "en": "Health score: weight of approved documents",
+              "fa": "امتیاز سلامت: وزن مدارک تأییدشده"
+            }
+          },
+          {
+            "field": "health-pending-weight",
+            "header": {
+              "en": "Health score: weight of no pending documents",
+              "fa": "امتیاز سلامت: وزن نبود مدرک در انتظار"
+            }
+          },
+          {
+            "field": "health-overdue-weight",
+            "header": {
+              "en": "Health score: weight of no overdue documents",
+              "fa": "امتیاز سلامت: وزن نبود تأخیر"
+            }
+          },
+          {
+            "field": "health-at-risk-weight",
+            "header": {
+              "en": "Health score: weight of no documents at risk",
+              "fa": "امتیاز سلامت: وزن نبود مدرک در خطر"
+            }
+          },
+          {
+            "field": "quality-revisions-from",
+            "header": {
+              "en": "Quality list from (revisions)",
+              "fa": "فهرست کیفیت: از چند رویژن"
+            }
+          },
+          {
+            "field": "critical-rejections-over",
+            "header": {
+              "en": "Critical when rejected more than (times)",
+              "fa": "بحرانی: بیش از چند رد"
+            }
+          },
+          {
+            "field": "critical-revisions-from",
+            "header": {
+              "en": "Critical from (revisions)",
+              "fa": "بحرانی: از چند رویژن"
+            }
+          },
+          {
+            "field": "risk-rejected-weight",
+            "header": {
+              "en": "Discipline risk: weight of rejected documents",
+              "fa": "ریسک دیسیپلین: وزن مدارک ردشده"
+            }
+          },
+          {
+            "field": "risk-revisions-weight",
+            "header": {
+              "en": "Discipline risk: weight of revisions",
+              "fa": "ریسک دیسیپلین: وزن ویرایش‌ها"
+            }
+          }
+        ],
+        "dataSource": "documents.settings",
+        "fileName": "documents-settings",
+        "format": "xlsx",
+        "title": {
+          "en": "Engineering document settings",
+          "fa": "تنظیمات مدارک مهندسی"
+        }
+      },
+      "permission": "documents.settings.read"
+    },
+    "/a/documents.settings.save": {
+      "handler": "record.save",
+      "key": "documents.settings.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "critical-rejections-over": "critical-rejections-over",
+          "critical-revisions-from": "critical-revisions-from",
+          "health-approved-weight": "health-approved-weight",
+          "health-at-risk-weight": "health-at-risk-weight",
+          "health-overdue-weight": "health-overdue-weight",
+          "health-pending-weight": "health-pending-weight",
+          "mdb-index-days": "mdb-index-days",
+          "quality-revisions-from": "quality-revisions-from",
+          "risk-rejected-weight": "risk-rejected-weight",
+          "risk-revisions-weight": "risk-revisions-weight"
+        },
+        "recordType": "documents.settings"
+      },
+      "permission": "documents.settings.write",
+      "redirect": "/documents/settings/{id}",
+      "success": {
+        "en": "Engineering document settings saved.",
+        "fa": "تنظیمات مدارک مهندسی ذخیره شد."
+      }
+    },
     "/d/documents.mdb": {
       "key": "documents.mdb",
       "kind": "data-source",
@@ -22,22 +150,22 @@
         "lookups": [
           {
             "field": "equipment-id",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment-id_label"
           },
           {
             "field": "vendor-id",
-            "label": "Name",
+            "label": "name",
             "name": "vendor-id_label"
           },
           {
             "field": "po-id",
-            "label": "PoNumber",
+            "label": "po-number",
             "name": "po-id_label"
           },
           {
             "field": "project-id",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "project-id_label"
           },
           {
@@ -84,7 +212,7 @@
           },
           {
             "field": "document",
-            "label": "DocumentNo",
+            "label": "document-no",
             "name": "document_label"
           }
         ],
@@ -133,6 +261,46 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/documents.settings": {
+      "key": "documents.settings",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "mdb-index-days",
+          "health-approved-weight",
+          "health-pending-weight",
+          "health-overdue-weight",
+          "health-at-risk-weight",
+          "quality-revisions-from",
+          "critical-rejections-over",
+          "critical-revisions-from",
+          "risk-rejected-weight",
+          "risk-revisions-weight",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "documents.settings",
+        "search": [],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "documents.settings.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/documents.settings.options": {
+      "key": "documents.settings.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "documents.settings"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/documents.transmittal": {
       "key": "documents.transmittal",
       "kind": "data-source",
@@ -162,7 +330,7 @@
         "lookups": [
           {
             "field": "project-id",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "project-id_label"
           },
           {
@@ -171,12 +339,12 @@
           },
           {
             "field": "sent-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "sent-by_label"
           },
           {
             "field": "cancelled-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "cancelled-by_label"
           },
           {
@@ -228,7 +396,7 @@
           },
           {
             "field": "document",
-            "label": "DocumentNo",
+            "label": "document-no",
             "name": "document_label"
           }
         ],
@@ -282,7 +450,7 @@
           },
           {
             "field": "acknowledged-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "acknowledged-by_label"
           }
         ],
@@ -332,6 +500,22 @@
       "provider": "model-workflow",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/documents/document": {
+      "kind": "slug",
+      "target": "/p/documents.document"
+    },
+    "/documents/document/new": {
+      "kind": "slug",
+      "target": "/f/documents.document"
+    },
+    "/documents/document/{id}": {
+      "kind": "slug",
+      "target": "/p/documents.document._detail?id={id}"
+    },
+    "/documents/document/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/documents.document/{id}"
     },
     "/documents/idc-referral": {
       "kind": "slug",
@@ -429,6 +613,22 @@
       "kind": "slug",
       "target": "/f/documents.revision/{id}"
     },
+    "/documents/settings": {
+      "kind": "slug",
+      "target": "/p/documents.settings"
+    },
+    "/documents/settings/new": {
+      "kind": "slug",
+      "target": "/f/documents.settings"
+    },
+    "/documents/settings/{id}": {
+      "kind": "slug",
+      "target": "/p/documents.settings._detail?id={id}"
+    },
+    "/documents/settings/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/documents.settings/{id}"
+    },
     "/documents/tag-link": {
       "kind": "slug",
       "target": "/p/documents.tag-link"
@@ -509,6 +709,14 @@
       "kind": "slug",
       "target": "/f/documents.transmittal/{id}"
     },
+    "/f/documents.document": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/documents.document/{id}": {
+      "found": false,
+      "kind": "form"
+    },
     "/f/documents.idc-referral": {
       "found": false,
       "kind": "form"
@@ -557,6 +765,596 @@
       "found": false,
       "kind": "form"
     },
+    "/f/documents.settings": {
+      "fieldOrder": [
+        "mdb-index-days",
+        "health-approved-weight",
+        "health-pending-weight",
+        "health-overdue-weight",
+        "health-at-risk-weight",
+        "quality-revisions-from",
+        "critical-rejections-over",
+        "critical-revisions-from",
+        "risk-rejected-weight",
+        "risk-revisions-weight"
+      ],
+      "fields": {
+        "critical-rejections-over": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "2",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Critical when rejected more than (times)",
+            "fa": "بحرانی: بیش از چند رد"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0,
+          "multiple": false,
+          "name": "critical-rejections-over",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "critical-revisions-from": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "4",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Critical from (revisions)",
+            "fa": "بحرانی: از چند رویژن"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 1,
+          "multiple": false,
+          "name": "critical-revisions-from",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "health-approved-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "45",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Health score: weight of approved documents",
+            "fa": "امتیاز سلامت: وزن مدارک تأییدشده"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0,
+          "multiple": false,
+          "name": "health-approved-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "health-at-risk-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "15",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Health score: weight of no documents at risk",
+            "fa": "امتیاز سلامت: وزن نبود مدرک در خطر"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0,
+          "multiple": false,
+          "name": "health-at-risk-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "health-overdue-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "20",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Health score: weight of no overdue documents",
+            "fa": "امتیاز سلامت: وزن نبود تأخیر"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0,
+          "multiple": false,
+          "name": "health-overdue-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "health-pending-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "20",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Health score: weight of no pending documents",
+            "fa": "امتیاز سلامت: وزن نبود مدرک در انتظار"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0,
+          "multiple": false,
+          "name": "health-pending-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "mdb-index-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "28",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Data book index due before the final issue (days)",
+            "fa": "فهرست دیتابوک: چند روز پیش از صدور نهایی"
+          },
+          "labelHidden": false,
+          "max": 366,
+          "min": 0,
+          "multiple": false,
+          "name": "mdb-index-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "quality-revisions-from": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "2",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quality list from (revisions)",
+            "fa": "فهرست کیفیت: از چند رویژن"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 1,
+          "multiple": false,
+          "name": "quality-revisions-from",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "risk-rejected-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "55",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Discipline risk: weight of rejected documents",
+            "fa": "ریسک دیسیپلین: وزن مدارک ردشده"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0,
+          "multiple": false,
+          "name": "risk-rejected-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "risk-revisions-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "10",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Discipline risk: weight of revisions",
+            "fa": "ریسک دیسیپلین: وزن ویرایش‌ها"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0,
+          "multiple": false,
+          "name": "risk-revisions-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "documents.settings",
+      "kind": "form",
+      "mode": "create",
+      "permission": "documents.settings.write",
+      "submits": "/a/documents.settings.save",
+      "title": {
+        "en": "New Engineering document settings",
+        "fa": "ثبت تنظیمات مدارک مهندسی"
+      }
+    },
+    "/f/documents.settings/{id}": {
+      "fieldOrder": [
+        "mdb-index-days",
+        "health-approved-weight",
+        "health-pending-weight",
+        "health-overdue-weight",
+        "health-at-risk-weight",
+        "quality-revisions-from",
+        "critical-rejections-over",
+        "critical-revisions-from",
+        "risk-rejected-weight",
+        "risk-revisions-weight"
+      ],
+      "fields": {
+        "critical-rejections-over": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "2",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Critical when rejected more than (times)",
+            "fa": "بحرانی: بیش از چند رد"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0,
+          "multiple": false,
+          "name": "critical-rejections-over",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "critical-revisions-from": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "4",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Critical from (revisions)",
+            "fa": "بحرانی: از چند رویژن"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 1,
+          "multiple": false,
+          "name": "critical-revisions-from",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "health-approved-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "45",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Health score: weight of approved documents",
+            "fa": "امتیاز سلامت: وزن مدارک تأییدشده"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0,
+          "multiple": false,
+          "name": "health-approved-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "health-at-risk-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "15",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Health score: weight of no documents at risk",
+            "fa": "امتیاز سلامت: وزن نبود مدرک در خطر"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0,
+          "multiple": false,
+          "name": "health-at-risk-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "health-overdue-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "20",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Health score: weight of no overdue documents",
+            "fa": "امتیاز سلامت: وزن نبود تأخیر"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0,
+          "multiple": false,
+          "name": "health-overdue-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "health-pending-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "20",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Health score: weight of no pending documents",
+            "fa": "امتیاز سلامت: وزن نبود مدرک در انتظار"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0,
+          "multiple": false,
+          "name": "health-pending-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "mdb-index-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "28",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Data book index due before the final issue (days)",
+            "fa": "فهرست دیتابوک: چند روز پیش از صدور نهایی"
+          },
+          "labelHidden": false,
+          "max": 366,
+          "min": 0,
+          "multiple": false,
+          "name": "mdb-index-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "quality-revisions-from": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "2",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quality list from (revisions)",
+            "fa": "فهرست کیفیت: از چند رویژن"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 1,
+          "multiple": false,
+          "name": "quality-revisions-from",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "risk-rejected-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "55",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Discipline risk: weight of rejected documents",
+            "fa": "ریسک دیسیپلین: وزن مدارک ردشده"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0,
+          "multiple": false,
+          "name": "risk-rejected-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "risk-revisions-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "10",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Discipline risk: weight of revisions",
+            "fa": "ریسک دیسیپلین: وزن ویرایش‌ها"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0,
+          "multiple": false,
+          "name": "risk-revisions-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "documents.settings",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "documents.settings.write",
+      "submits": "/a/documents.settings.save",
+      "title": {
+        "en": "Edit Engineering document settings",
+        "fa": "ویرایش تنظیمات مدارک مهندسی"
+      }
+    },
     "/f/documents.tag-link": {
       "found": false,
       "kind": "form"
@@ -596,6 +1394,14 @@
     "/f/documents.transmittal/{id}": {
       "found": false,
       "kind": "form"
+    },
+    "/p/documents.document": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/documents.document._detail": {
+      "found": false,
+      "kind": "page"
     },
     "/p/documents.idc-referral": {
       "found": false,
@@ -647,6 +1453,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -878,6 +1685,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -1284,6 +2092,426 @@
       "found": false,
       "kind": "page"
     },
+    "/p/documents.settings": {
+      "key": "documents.settings",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "mdb-index-days",
+            "health-approved-weight",
+            "health-pending-weight",
+            "health-overdue-weight",
+            "health-at-risk-weight",
+            "quality-revisions-from",
+            "critical-rejections-over",
+            "critical-revisions-from",
+            "risk-rejected-weight",
+            "risk-revisions-weight",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "documents.settings.read",
+                  "tone": "secondary",
+                  "url": "/documents/settings/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "documents.settings.write",
+                  "tone": "secondary",
+                  "url": "/documents/settings/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Engineering document settings row?",
+                    "fa": "این ردیف «تنظیمات مدارک مهندسی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "documents.settings.delete",
+                  "tone": "danger",
+                  "url": "/a/documents.settings.delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "critical-rejections-over": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Critical when rejected more than (times)",
+                "fa": "بحرانی: بیش از چند رد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "critical-rejections-over",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "critical-revisions-from": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Critical from (revisions)",
+                "fa": "بحرانی: از چند رویژن"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "critical-revisions-from",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "health-approved-weight": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Health score: weight of approved documents",
+                "fa": "امتیاز سلامت: وزن مدارک تأییدشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "health-approved-weight",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "health-at-risk-weight": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Health score: weight of no documents at risk",
+                "fa": "امتیاز سلامت: وزن نبود مدرک در خطر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "health-at-risk-weight",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "health-overdue-weight": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Health score: weight of no overdue documents",
+                "fa": "امتیاز سلامت: وزن نبود تأخیر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "health-overdue-weight",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "health-pending-weight": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Health score: weight of no pending documents",
+                "fa": "امتیاز سلامت: وزن نبود مدرک در انتظار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "health-pending-weight",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "mdb-index-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Data book index due before the final issue (days)",
+                "fa": "فهرست دیتابوک: چند روز پیش از صدور نهایی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mdb-index-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "quality-revisions-from": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Quality list from (revisions)",
+                "fa": "فهرست کیفیت: از چند رویژن"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "quality-revisions-from",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "risk-rejected-weight": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline risk: weight of rejected documents",
+                "fa": "ریسک دیسیپلین: وزن مدارک ردشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "risk-rejected-weight",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "risk-revisions-weight": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline risk: weight of revisions",
+                "fa": "ریسک دیسیپلین: وزن ویرایش‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "risk-revisions-weight",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/documents/settings/export",
+            "url": "/d/documents.settings"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/documents/settings/new"
+          },
+          "permission": "documents.settings.write"
+        }
+      },
+      "permission": "documents.settings.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Engineering document settings",
+        "fa": "تنظیمات مدارک مهندسی"
+      }
+    },
+    "/p/documents.settings._detail": {
+      "key": "documents.settings._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/documents/settings"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/documents/settings/{{params.id|url}}/edit"
+          },
+          "permission": "documents.settings.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "mdb-index-days",
+            "health-approved-weight",
+            "health-pending-weight",
+            "health-overdue-weight",
+            "health-at-risk-weight",
+            "quality-revisions-from",
+            "critical-rejections-over",
+            "critical-revisions-from",
+            "risk-rejected-weight",
+            "risk-revisions-weight"
+          ],
+          "fields": {
+            "critical-rejections-over": {
+              "key": "critical-rejections-over",
+              "label": {
+                "en": "Critical when rejected more than (times)",
+                "fa": "بحرانی: بیش از چند رد"
+              },
+              "type": "number"
+            },
+            "critical-revisions-from": {
+              "key": "critical-revisions-from",
+              "label": {
+                "en": "Critical from (revisions)",
+                "fa": "بحرانی: از چند رویژن"
+              },
+              "type": "number"
+            },
+            "health-approved-weight": {
+              "key": "health-approved-weight",
+              "label": {
+                "en": "Health score: weight of approved documents",
+                "fa": "امتیاز سلامت: وزن مدارک تأییدشده"
+              },
+              "type": "number"
+            },
+            "health-at-risk-weight": {
+              "key": "health-at-risk-weight",
+              "label": {
+                "en": "Health score: weight of no documents at risk",
+                "fa": "امتیاز سلامت: وزن نبود مدرک در خطر"
+              },
+              "type": "number"
+            },
+            "health-overdue-weight": {
+              "key": "health-overdue-weight",
+              "label": {
+                "en": "Health score: weight of no overdue documents",
+                "fa": "امتیاز سلامت: وزن نبود تأخیر"
+              },
+              "type": "number"
+            },
+            "health-pending-weight": {
+              "key": "health-pending-weight",
+              "label": {
+                "en": "Health score: weight of no pending documents",
+                "fa": "امتیاز سلامت: وزن نبود مدرک در انتظار"
+              },
+              "type": "number"
+            },
+            "mdb-index-days": {
+              "key": "mdb-index-days",
+              "label": {
+                "en": "Data book index due before the final issue (days)",
+                "fa": "فهرست دیتابوک: چند روز پیش از صدور نهایی"
+              },
+              "type": "number"
+            },
+            "quality-revisions-from": {
+              "key": "quality-revisions-from",
+              "label": {
+                "en": "Quality list from (revisions)",
+                "fa": "فهرست کیفیت: از چند رویژن"
+              },
+              "type": "number"
+            },
+            "risk-rejected-weight": {
+              "key": "risk-rejected-weight",
+              "label": {
+                "en": "Discipline risk: weight of rejected documents",
+                "fa": "ریسک دیسیپلین: وزن مدارک ردشده"
+              },
+              "type": "number"
+            },
+            "risk-revisions-weight": {
+              "key": "risk-revisions-weight",
+              "label": {
+                "en": "Discipline risk: weight of revisions",
+                "fa": "ریسک دیسیپلین: وزن ویرایش‌ها"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "documents.settings.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Engineering document settings",
+        "fa": "تنظیمات مدارک مهندسی"
+      }
+    },
     "/p/documents.tag-link": {
       "found": false,
       "kind": "page"
@@ -1331,6 +2559,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -1649,6 +2878,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -1965,6 +3195,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2454,6 +3685,10 @@
         "fa": "ترنسمیتال"
       }
     },
+    "DELETE /api/documents/settings/{id}": {
+      "kind": "api",
+      "runs": "/a/documents.settings.delete"
+    },
     "GET /api/documents/mdb": {
       "kind": "api",
       "runs": "/d/documents.mdb"
@@ -2469,6 +3704,18 @@
     "GET /api/documents/mdb/{id}": {
       "kind": "api",
       "runs": "/d/documents.mdb"
+    },
+    "GET /api/documents/settings": {
+      "kind": "api",
+      "runs": "/d/documents.settings"
+    },
+    "GET /api/documents/settings/export": {
+      "kind": "api",
+      "runs": "/a/documents.settings.export"
+    },
+    "GET /api/documents/settings/{id}": {
+      "kind": "api",
+      "runs": "/d/documents.settings"
     },
     "GET /api/documents/transmittal": {
       "kind": "api",
@@ -2493,22 +3740,35 @@
     "GET /api/documents/transmittal/{id}": {
       "kind": "api",
       "runs": "/d/documents.transmittal"
+    },
+    "POST /api/documents/settings": {
+      "kind": "api",
+      "runs": "/a/documents.settings.save"
+    },
+    "PUT /api/documents/settings/{id}": {
+      "kind": "api",
+      "runs": "/a/documents.settings.save"
     }
   },
   "appliers": {},
   "definitions": {
     "menu": [
+      "documents.item-model-menu",
       "documents.mdb-model-menu",
+      "documents.revision-model-menu",
+      "documents.settings-model-menu",
       "documents.technical-query-model-menu",
       "documents.transmittal-model-menu"
     ],
     "model": [
+      "documents.document",
       "documents.idc-referral",
       "documents.import-step",
       "documents.item",
       "documents.mdb",
       "documents.mdb-document",
       "documents.revision",
+      "documents.settings",
       "documents.tag-link",
       "documents.technical-query",
       "documents.transmittal",
@@ -2523,9 +3783,9 @@
       "documents-entities"
     ],
     "workflow": [
-      "documents-technical-query-response",
       "documents.item",
       "documents.mdb",
+      "documents.technical-query-response",
       "documents.transmittal"
     ]
   },
@@ -2863,6 +4123,25 @@
       }
     },
     "records": {
+      "documents.document": {
+        "fields": {
+          "document-no": {},
+          "title": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          }
+        ],
+        "write": {
+          "create": "documents.document.write",
+          "delete": "documents.document.delete",
+          "edit": "documents.document.write"
+        }
+      },
       "documents.idc-referral": {
         "fields": {
           "comment": {},
@@ -2870,7 +4149,14 @@
           "document": {},
           "responded-by": {},
           "responded-date": {},
-          "status": {}
+          "status": {
+            "choices": [
+              "approve",
+              "comment",
+              "pending",
+              "reject"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -2918,23 +4204,53 @@
           "checked-date": {},
           "client-comment": {},
           "client-response-date": {},
-          "client-status": {},
+          "client-status": {
+            "choices": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ]
+          },
           "comment-status": {},
           "contract": {},
           "deleted-date": {},
           "description": {},
           "discipline": {},
-          "document-kind": {},
-          "document-no": {
-            "numbering": "{field:project.ProjectCode:else:PRJ}-{field:discipline.Code:else:GEN}-{code:document-type:document-type:letters:3:DOC}-{counter:EngineeringDocument:{field:project}:{field:discipline:else:none}:{field:document-type}:4}"
+          "document-kind": {
+            "choices": [
+              "engineering",
+              "vendor"
+            ]
           },
-          "document-type": {},
+          "document-no": {
+            "numbering": "{field:project.project-code:else:PRJ}-{field:discipline.code:else:GEN}-{code:document-type:document-type:letters:3:DOC}-{counter:EngineeringDocument:{field:project}:{field:discipline:else:none}:{field:document-type}:4}"
+          },
+          "document-type": {
+            "choices": [
+              "calculation",
+              "datasheet",
+              "drawing",
+              "specification"
+            ]
+          },
           "equipment": {},
           "freeze-reason": {},
           "frozen": {},
           "frozen-by": {},
           "frozen-date": {},
-          "issue-purpose": {},
+          "issue-purpose": {
+            "choices": [
+              "fi",
+              "for-approval",
+              "for-construction",
+              "for-information",
+              "for-review",
+              "ifa",
+              "ifi",
+              "ifr"
+            ]
+          },
           "on-hold": {},
           "planned-date": {},
           "prepared-by": {},
@@ -2970,7 +4286,7 @@
           "subLabel": "title",
           "subLabels": [
             "title",
-            "discipline.Name",
+            "discipline.name",
             "status"
           ],
           "title": {
@@ -2986,10 +4302,10 @@
             "pick": true,
             "type": "EngineeringDocument",
             "urls": [
-              "/EngineeringDocuments/Details/{id}"
+              "/p/eng-doc-details?id={id}"
             ]
           },
-          "url": "/EngineeringDocuments/Details/{id}",
+          "url": "/p/eng-doc-details?id={id}",
           "weights": [
             1,
             0.8,
@@ -3092,7 +4408,14 @@
           "client-review-comment": {},
           "client-review-date": {},
           "client-review-letter": {},
-          "client-review-status": {},
+          "client-review-status": {
+            "choices": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ]
+          },
           "comment": {},
           "created-by-employee": {},
           "document": {},
@@ -3101,7 +4424,16 @@
           "issued-date": {},
           "prepared-by": {},
           "previous-revision-no": {},
-          "reason": {},
+          "reason": {
+            "choices": [
+              "client-comment",
+              "design-change",
+              "internal-review",
+              "other",
+              "regulatory-requirement",
+              "vendor-update"
+            ]
+          },
           "reviewer": {},
           "revision-date": {},
           "revision-no": {},
@@ -3143,10 +4475,10 @@
             "pick": false,
             "type": "DocumentRevision",
             "urls": [
-              "/EngineeringDocuments/Details/{document}"
+              "/p/eng-doc-details?id={document}"
             ]
           },
-          "url": "/EngineeringDocuments/Details/{document}",
+          "url": "/p/eng-doc-details?id={document}",
           "weights": [
             1,
             0.8,
@@ -3172,12 +4504,83 @@
           "delete": "documents.revision.delete"
         }
       },
+      "documents.settings": {
+        "afterSave": "detail",
+        "fields": {
+          "critical-rejections-over": {
+            "default": 2
+          },
+          "critical-revisions-from": {
+            "default": 4
+          },
+          "health-approved-weight": {
+            "default": 45
+          },
+          "health-at-risk-weight": {
+            "default": 15
+          },
+          "health-overdue-weight": {
+            "default": 20
+          },
+          "health-pending-weight": {
+            "default": 20
+          },
+          "mdb-index-days": {
+            "default": 28
+          },
+          "quality-revisions-from": {
+            "default": 2
+          },
+          "risk-rejected-weight": {
+            "default": 55
+          },
+          "risk-revisions-weight": {
+            "default": 10
+          }
+        },
+        "read": {
+          "permission": "documents.settings.read"
+        },
+        "rules": [
+          {
+            "counts": [
+              {
+                "name": "active",
+                "recordType": "documents.settings",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "These settings have one active row; edit it instead of adding another.",
+              "fa": "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.active > 0"
+          }
+        ],
+        "write": {
+          "create": "documents.settings.write",
+          "delete": "documents.settings.delete",
+          "edit": "documents.settings.write"
+        }
+      },
       "documents.tag-link": {
         "fields": {
           "ai-proposed": {},
           "confidence": {},
           "document": {},
-          "review-status": {},
+          "review-status": {
+            "choices": [
+              "approved",
+              "draft",
+              "rejected"
+            ]
+          },
           "tag": {}
         },
         "read": {},
@@ -3190,13 +4593,25 @@
           "description": {},
           "discipline": {},
           "priority": {
-            "default": "Normal"
+            "choices": [
+              "high",
+              "low",
+              "normal",
+              "urgent"
+            ],
+            "default": "normal"
           },
           "project": {},
           "query-number": {
             "numbering": "{field:query-type}-{field:project}-{counter:TechnicalQuery:{field:query-type}:{field:project}:4}"
           },
-          "query-type": {},
+          "query-type": {
+            "choices": [
+              "rfi",
+              "tq",
+              "tsr"
+            ]
+          },
           "raised-by": {
             "default": "$employee"
           },
@@ -3210,7 +4625,13 @@
           "responded-date": {},
           "response-text": {},
           "status": {
-            "default": "Open"
+            "choices": [
+              "closed",
+              "open",
+              "pending-confirmation",
+              "reopened"
+            ],
+            "default": "open"
           },
           "subject": {}
         },
@@ -3227,7 +4648,7 @@
           "subLabel": "subject",
           "subLabels": [
             "subject",
-            "discipline.Name",
+            "discipline.name",
             "status"
           ],
           "title": {
@@ -3244,10 +4665,10 @@
             "pick": false,
             "type": "TechnicalQuery",
             "urls": [
-              "/TechnicalQuery/Details/{id}"
+              "/p/technical-query-details?id={id}"
             ]
           },
-          "url": "/TechnicalQuery/Details/{id}",
+          "url": "/p/technical-query-details?id={id}",
           "weights": [
             1,
             0.8,
@@ -3350,7 +4771,13 @@
           "name": {},
           "organization": {},
           "recipient-type": {
-            "default": "External"
+            "choices": [
+              "client",
+              "external",
+              "internal",
+              "vendor"
+            ],
+            "default": "external"
           },
           "response-required": {
             "default": false
@@ -3371,7 +4798,20 @@
     }
   },
   "group": "documents",
-  "menus": {},
+  "menus": {
+    "documents.settings": {
+      "kind": "Link",
+      "order": 110,
+      "parent": "admin.sub.settings",
+      "rule": "Always",
+      "title": {
+        "en": "Engineering document settings",
+        "fa": "تنظیمات مدارک مهندسی"
+      },
+      "titleKey": "Engineering document settings",
+      "url": "/documents/settings"
+    }
+  },
   "roles": {
     "(nothing)": {
       "may": {
@@ -12392,11 +13832,16 @@
     },
     "SystemAdmin": {
       "may": {
+        "/a/documents.settings.delete": true,
+        "/a/documents.settings.export": true,
+        "/a/documents.settings.save": true,
         "/d/documents.mdb": true,
         "/d/documents.mdb-document": true,
         "/d/documents.mdb-document.options": true,
         "/d/documents.mdb.options": true,
         "/d/documents.mdb.workflow": true,
+        "/d/documents.settings": true,
+        "/d/documents.settings.options": true,
         "/d/documents.transmittal": true,
         "/d/documents.transmittal-item": true,
         "/d/documents.transmittal-item.options": true,
@@ -12408,34 +13853,50 @@
         "/documents/mdb-document": true,
         "/documents/mdb-document/{id}": true,
         "/documents/mdb/{id}": true,
+        "/documents/settings": true,
+        "/documents/settings/new": true,
+        "/documents/settings/{id}": true,
+        "/documents/settings/{id}/edit": true,
         "/documents/transmittal": true,
         "/documents/transmittal-item": true,
         "/documents/transmittal-item/{id}": true,
         "/documents/transmittal-recipient": true,
         "/documents/transmittal-recipient/{id}": true,
         "/documents/transmittal/{id}": true,
+        "/f/documents.settings": true,
+        "/f/documents.settings/{id}": true,
         "/p/documents.mdb": true,
         "/p/documents.mdb-document": true,
         "/p/documents.mdb-document._detail": true,
         "/p/documents.mdb._detail": true,
+        "/p/documents.settings": true,
+        "/p/documents.settings._detail": true,
         "/p/documents.transmittal": true,
         "/p/documents.transmittal-item": true,
         "/p/documents.transmittal-item._detail": true,
         "/p/documents.transmittal-recipient": true,
         "/p/documents.transmittal-recipient._detail": true,
         "/p/documents.transmittal._detail": true,
+        "DELETE /api/documents/settings/{id}": true,
         "GET /api/documents/mdb": true,
         "GET /api/documents/mdb-document": true,
         "GET /api/documents/mdb-document/{id}": true,
         "GET /api/documents/mdb/{id}": true,
+        "GET /api/documents/settings": true,
+        "GET /api/documents/settings/export": true,
+        "GET /api/documents/settings/{id}": true,
         "GET /api/documents/transmittal": true,
         "GET /api/documents/transmittal-item": true,
         "GET /api/documents/transmittal-item/{id}": true,
         "GET /api/documents/transmittal-recipient": true,
         "GET /api/documents/transmittal-recipient/{id}": true,
-        "GET /api/documents/transmittal/{id}": true
+        "GET /api/documents/transmittal/{id}": true,
+        "POST /api/documents/settings": true,
+        "PUT /api/documents/settings/{id}": true
       },
-      "menu": {},
+      "menu": {
+        "documents.settings": true
+      },
       "shows": {
         "/p/documents.mdb": {
           "grid": {
@@ -12457,6 +13918,19 @@
           "workflow": true,
           "workflow.history": true,
           "workflow.stages": true
+        },
+        "/p/documents.settings": {
+          "grid": {
+            "delete": true,
+            "edit": true,
+            "open": true
+          },
+          "new": true
+        },
+        "/p/documents.settings._detail": {
+          "back": true,
+          "edit-at": true,
+          "record": true
         },
         "/p/documents.transmittal": {
           "grid": {
@@ -12855,38 +14329,6 @@
     }
   },
   "workflows": {
-    "documents-technical-query-response": {
-      "context": "Response",
-      "kind": "platform",
-      "module": "TechnicalQuery",
-      "name": "پاسخ‌دهی TQ/TSR/RFI",
-      "statuses": {
-        "pending-confirmation": {
-          "approval": "AllApprovalsRequired",
-          "order": 2,
-          "title": {
-            "en": "PendingConfirmation",
-            "fa": "در انتظار تأیید ثبت‌کننده"
-          },
-          "type": "Sequential"
-        },
-        "pending-response": {
-          "approval": "AllApprovalsRequired",
-          "order": 1,
-          "title": {
-            "en": "PendingResponse",
-            "fa": "در انتظار پاسخ"
-          },
-          "type": "Sequential"
-        }
-      },
-      "transitions": {
-        "(start) > pending-response : Start": {},
-        "pending-confirmation > (end) : Confirm": {},
-        "pending-confirmation > pending-response : Reopen": {},
-        "pending-response > pending-confirmation : Respond": {}
-      }
-    },
     "documents.item": {
       "kind": "model",
       "model": "documents.item",
@@ -12944,7 +14386,7 @@
         },
         "revise": {
           "title": {
-            "en": "Revise & Resubmit",
+            "en": "Revise & resubmit",
             "fa": "اصلاح و ارسال مجدد"
           }
         },
@@ -13286,6 +14728,73 @@
             "fa": "ارسال فهرست محتوا"
           },
           "to": "index-submitted"
+        }
+      }
+    },
+    "documents.technical-query-response": {
+      "kind": "model",
+      "model": "documents.technical-query-response",
+      "statuses": {
+        "completed": {
+          "final": true,
+          "title": {
+            "en": "Completed",
+            "fa": "تکمیل‌شده"
+          }
+        },
+        "pending-confirmation": {
+          "title": {
+            "en": "PendingConfirmation",
+            "fa": "در انتظار تأیید ثبت‌کننده"
+          }
+        },
+        "pending-response": {
+          "initial": true,
+          "title": {
+            "en": "PendingResponse",
+            "fa": "در انتظار پاسخ"
+          }
+        }
+      },
+      "transitions": {
+        "confirm": {
+          "effects": [],
+          "from": [
+            "pending-confirmation"
+          ],
+          "permission": "documents.technical-query-response.confirm",
+          "roles": [],
+          "title": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "to": "completed"
+        },
+        "reopen": {
+          "effects": [],
+          "from": [
+            "pending-confirmation"
+          ],
+          "permission": "documents.technical-query-response.reopen",
+          "roles": [],
+          "title": {
+            "en": "Reopen",
+            "fa": "بازگشایی"
+          },
+          "to": "pending-response"
+        },
+        "respond": {
+          "effects": [],
+          "from": [
+            "pending-response"
+          ],
+          "permission": "documents.technical-query-response.respond",
+          "roles": [],
+          "title": {
+            "en": "Respond",
+            "fa": "پاسخ"
+          },
+          "to": "pending-confirmation"
         }
       }
     },

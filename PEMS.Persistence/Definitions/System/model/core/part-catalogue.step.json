@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueWorkflowStep",
         "table": { "name": "PartCatalogueWorkflowSteps", "key": "WorkflowStepId" },
-        "same": ["step-key", "step-order", "name-en", "name-fa", "kind", "approver-source", "condition-key", "needs-confirmation"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -24,10 +23,27 @@
       { "slug": "step-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" }, "required": true },
       { "slug": "name-en", "title": { "fa": "نام", "en": "Name" }, "maxLength": 100, "required": true },
       { "slug": "name-fa", "maxLength": 100 },
-      { "slug": "kind", "maxLength": 20 },
-      { "slug": "approver-source", "title": { "fa": "منبع تأییدکننده", "en": "Approver source" }, "maxLength": 20 },
+      {
+        "slug": "kind",
+        "maxLength": 20,
+        "choices": [
+          { "slug": "approval", "value": "Approval", "title": { "fa": "تأیید", "en": "Approval" } },
+          { "slug": "review", "value": "Review", "title": { "fa": "بررسی", "en": "Review" } },
+          { "slug": "registration", "value": "Registration", "title": { "fa": "ثبت", "en": "Registration" } }
+        ]
+      },
+      {
+        "slug": "approver-source",
+        "title": { "fa": "منبع تأییدکننده", "en": "Approver source" },
+        "maxLength": 20,
+        "choices": [
+          { "slug": "direct-manager", "value": "DirectManager", "title": { "fa": "مدیر مستقیم", "en": "Direct manager" } },
+          { "slug": "superior-manager", "value": "SuperiorManager", "title": { "fa": "مدیر بالاتر", "en": "Superior manager" } },
+          { "slug": "assigned-pool", "value": "AssignedPool", "title": { "fa": "سمت‌های منتسب", "en": "Assigned positions" } }
+        ]
+      },
       { "slug": "condition-key", "title": { "fa": "شرط", "en": "Condition" }, "maxLength": 40 },
-      { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
+      { "slug": "needs-confirmation", "type": "bool", "title": { "en": "Needs confirmation", "fa": "نیازمند تأیید" }, "default": false }
     ],
     "access": { "everyone": ["read", "edit"], "derived": "none" },
     "list": {
@@ -44,7 +60,7 @@
           { "key": "approverSource", "header": { "en": "Source", "fa": "منبع" }, "width": 140 },
           "conditionKey",
           { "key": "isActive", "width": 90 },
-          { "key": "needsConfirmation", "header": { "en": "Needs confirmation", "fa": "نیازمند تأیید" }, "width": 140 }
+          { "key": "needsConfirmation", "width": 140 }
         ],
         "width": 160,
         "buttons": [
@@ -55,19 +71,9 @@
         "args": { "id": "steps", "idField": "workflowStepId" },
         "rows": {
           "permission": "PartCatalogue.Admin",
-          "fields": ["step-order", "step-key", "name-en", "name-fa", "kind", "approver-source", "condition-key", "is-active", "needs-confirmation"],
+          "fields": ["stepOrder", "stepKey", "nameEn", "nameFa", "kind", "approverSource", "conditionKey", "isActive", "needsConfirmation"],
           "sort": ["step-order"],
-          "as": {
-            "workflowStepId": "id",
-            "stepOrder": "step-order",
-            "stepKey": "step-key",
-            "nameEn": "name-en",
-            "nameFa": "name-fa",
-            "approverSource": "approver-source",
-            "conditionKey": "condition-key",
-            "isActive": "is-active",
-            "needsConfirmation": "needs-confirmation"
-          }
+          "as": { "workflowStepId": "id" }
         }
       }
     },
@@ -83,30 +89,33 @@
             {
               "handler": "record.update",
               "writes": ["step-order", "is-active", "condition-key"],
-              "parameters": {
-                "deny": [
-                  {
-                    "when": "not (values.conditionKey in ['Always', 'CriticalOrCapital', 'SectionNeedsSpareReview', 'NewManufacturer', 'PlanningMethodNotA'])",
-                    "message": { "en": "Invalid selection.", "fa": "انتخاب نامعتبر است." }
-                  },
-                  {
-                    "when": "number(values.order) == null or number(values.order) < 1 or number(values.order) > 1000",
-                    "message": { "en": "The order is a whole number from 1 to 1000.", "fa": "ترتیب عددی صحیح از ۱ تا ۱۰۰۰ است." }
-                  }
-                ],
-                "map": { "confirm": "needs-confirmation" }
-              },
+              "deny": [
+                {
+                  "when": "not (values.conditionKey in ['Always', 'CriticalOrCapital', 'SectionNeedsSpareReview', 'NewManufacturer', 'PlanningMethodNotA'])",
+                  "message": { "en": "Invalid selection.", "fa": "انتخاب نامعتبر است." }
+                },
+                {
+                  "when": "number(values.order) == null or number(values.order) < 1 or number(values.order) > 1000",
+                  "message": { "en": "The order is a whole number from 1 to 1000.", "fa": "ترتیب عددی صحیح از ۱ تا ۱۰۰۰ است." }
+                }
+              ],
+              "map": { "confirm": "needs-confirmation" },
               "values": { "confirm": "literal:false" }
             }
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Step id", "fa": "شناسه‌ی گام" }, "required": true, "hidden": true },
-          { "field": "step-order", "name": "order" },
-          { "name": "isActive", "kind": "checkbox" },
-          { "field": "condition-key", "maxLength": 100 }
-        ]
+        "record": "id",
+        "fields": [{ "field": "step-order", "name": "order" }, { "name": "isActive", "kind": "checkbox" }, { "field": "condition-key", "maxLength": 100 }]
+      }
+    },
+    "sources": {
+      "pc-step-kinds": {
+        "title": { "en": "Steps of the approval route", "fa": "گام‌های مسیر تأیید" },
+        "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
+        "fields": ["stepKey", "kind", "nameEn", "nameFa", "step-order"],
+        "sort": ["step-order"],
+        "as": { "order": "step-order" }
       }
     }
   }

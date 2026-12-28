@@ -4,20 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "هزینه‌ی ایاب‌وذهاب", "en": "Travel cost claim" },
-  "description": { "en": "Travel cost claim.", "fa": "هزینه‌ی ایاب‌وذهاب." },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "travel-cost-claim",
-      "titleField": "number",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "services-travel-cost-claim",
-        "columns": { "claimDate": "claim-date" },
-        "choices": [{ "column": "travelKindId", "field": "travel-kind", "recordType": "services-travel-kind", "value": "code" }],
-        "views": [{ "key": "services-travel-cost-claim", "columns": { "travelKindName": "travel-kind" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "travel-cost-claim", "titleField": "number" },
     "menu": { "in": "services", "order": 16, "key": "services-travel-cost-claim" },
     "fields": [
       { "slug": "number", "maxLength": 30, "unique": true, "numbering": "TC-{jyyyy}-{seq:4}" },
@@ -35,7 +23,6 @@
       { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "$or": [{ "requester": "$user" }, { "candidate": true }] } }] } },
     "list": {
       "services.travel-cost-claim.list": {
         "title": { "fa": "هزینه‌ی ایاب‌وذهاب", "en": "Travel cost claim" },
@@ -63,17 +50,7 @@
             "title": { "fa": "ثبت: هزینه‌ی ایاب‌وذهاب", "en": "Create: travel cost claim" },
             "success": { "fa": "ثبت شد. ردیف‌ها را از جزئیات آن اضافه کنید.", "en": "Saved. Add the rows from the claim's details." },
             "redirect": "/services/travel-cost-claim",
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.create",
-                "parameters": {
-                  "map": { "unit": "unit", "travel-kind": "travel-kind", "payee": "payee", "notes": "notes" },
-                  "required": ["unit", "travel-kind"],
-                  "defaults": { "claim-date": "$now", "requester": "$user" }
-                }
-              }
-            ]
+            "steps": [{ "as": "row", "handler": "record.create", "defaults": { "claim-date": "$now", "requester": "$user" } }]
           }
         },
         "edit": { "title": { "fa": "ویرایش: هزینه‌ی ایاب‌وذهاب", "en": "Edit: travel cost claim" }, "actionKey": "services.travel-cost-claim.edit" },

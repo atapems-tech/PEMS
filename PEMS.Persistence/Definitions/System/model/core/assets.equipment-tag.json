@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "EquipmentTags", "key": "TagId" },
-        "same": ["equipment", "tag-number", "area", "service", "loop-number", "description"],
         "columns": { "tag-type": { "column": "TagType", "empty": "" } },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
@@ -58,20 +57,11 @@
             {
               "as": "tag",
               "handler": "record.save",
-              "parameters": {
-                "key": ["tag-number"],
-                "keyWhere": { "is-active": true },
-                "onExisting": "keep",
-                "map": { "tagNumber": "tag-number", "equipment": "equipment", "tagType": "tag-type", "area": "area", "service": "service", "description": "description" }
-              },
-              "values": {
-                "tagNumber": "step:t.tag-number",
-                "equipment": "field:equipmentId",
-                "tagType": "step:t.tag-type",
-                "area": "step:t.area",
-                "service": "step:t.service",
-                "description": "step:t.description"
-              }
+              "key": ["tag-number"],
+              "keyWhere": { "is-active": true },
+              "onExisting": "keep",
+              "map": ["tagNumber", "equipment", "tagType", "area", "service", "description"],
+              "values": { "step:t": ["area", "service", "description"], "tagNumber": "step:t.tag-number", "equipment": "field:equipmentId", "tagType": "step:t.tag-type" }
             },
             {
               "handler": "record.update-where",
@@ -117,7 +107,7 @@
       "fields": ["tag-number", "tag-type", "loop-number", "service", "area"],
       "weights": [1, 0.8, 0.7, 0.6, 0.5],
       "label": "tag-number",
-      "subLabel": ["tag-type", "service", "equipment.TagNumber"],
+      "subLabel": ["tag-type", "service", "equipment.tag-number"],
       "url": ["/p/equipment-passport?id={equipment}"],
       "near": true
     }

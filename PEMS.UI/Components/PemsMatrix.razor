@@ -7,7 +7,8 @@
 }
 else
 {
-    <div class="@Join("pems-matrix", Heatmap ? "pems-matrix--heatmap" : null, Options.Css)" id="@Options.Id" data-pems-matrix="@(Heatmap ? "" : Options.ActionUrl ?? "")" @attributes="Options.Attributes">
+    <div class="@Join("pems-matrix", Heatmap ? "pems-matrix--heatmap" : null, Options.Css)" id="@Options.Id"
+        data-pems-matrix="@(Heatmap ? "" : Options.ActionUrl ?? "")" @attributes="Options.Attributes">
         <div class="pems-matrix__scroll">
             <table class="table table-sm pems-matrix__table">
                 <thead>
@@ -33,7 +34,8 @@ else
                 </tbody>
             </table>
         </div>
-        <span class="pems-matrix__status visually-hidden" role="status" aria-live="polite" data-saving="@Locale.Text(Options.Texts.Saving)" data-saved="@Locale.Text(Options.Texts.Saved)" data-error="@Locale.Text(Options.Texts.Error)"></span>
+        <span class="pems-matrix__status visually-hidden" role="status" aria-live="polite" data-saving="@Locale.Text(Options.Texts.Saving)"
+            data-saved="@Locale.Text(Options.Texts.Saved)" data-error="@Locale.Text(Options.Texts.Error)"></span>
     </div>
 }
 @code {
@@ -44,9 +46,11 @@ else
     private MatrixCell? Get(MatrixAxis r, MatrixAxis c) => Options.Cells.GetValueOrDefault(r.Key + "|" + c.Key);
 
     private bool Heatmap => Options.Variant == "heatmap";
-    private static readonly HashSet<string> Tones = new(StringComparer.Ordinal) { "success", "info", "warning", "danger", "primary", "secondary", "light", "dark" };
+    private static readonly HashSet<string> Tones = new(StringComparer.Ordinal) { "success", "info", "warning", "danger", "primary", "secondary", "light",
+        "dark" };
 
-    private static decimal? Number(string? text) => decimal.TryParse(text, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
+    private static decimal? Number(string? text) => decimal.TryParse(text, System.Globalization.NumberStyles.Number,
+        System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
 
     /// <summary>The tone class of a heat-map cell: the first band that holds the cell value (or row key times column key); none outside every band.</summary>
     private string? CellClass(MatrixAxis r, MatrixAxis c)
@@ -66,7 +70,8 @@ else
         {
             b.OpenElement(30, "a");
             b.AddAttribute(31, "class", "pems-matrix__link d-block text-reset");
-            b.AddAttribute(32, "href", url.Replace("{row}", Uri.EscapeDataString(r.Key), StringComparison.Ordinal).Replace("{column}", Uri.EscapeDataString(c.Key), StringComparison.Ordinal));
+            b.AddAttribute(32, "href", url.Replace("{row}", Uri.EscapeDataString(r.Key), StringComparison.Ordinal).Replace("{column}",
+                Uri.EscapeDataString(c.Key), StringComparison.Ordinal));
             b.AddAttribute(33, "aria-label", label + ": " + value);
             b.AddContent(34, value);
             b.CloseElement();
@@ -87,7 +92,8 @@ else
             b.OpenElement(7, "option"); b.AddAttribute(8, "value", ""); b.AddAttribute(9, "selected", value == ""); b.CloseElement();
             foreach (var o in Options.Choices)
             {
-                b.OpenElement(10, "option"); b.AddAttribute(11, "value", o.Value); b.AddAttribute(12, "selected", o.Value == value); b.AddContent(13, Locale.Text(o.Label)); b.CloseElement();
+                b.OpenElement(10, "option"); b.AddAttribute(11, "value", o.Value); b.AddAttribute(12, "selected", o.Value == value);
+                    b.AddContent(13, Locale.Text(o.Label)); b.CloseElement();
             }
             b.CloseElement();
             return;

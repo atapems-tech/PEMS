@@ -60,7 +60,7 @@ public sealed class RecordLabelTemplatesTests
     {
         var lookups = JsonNode.Parse("""
             [ { "name": "employee", "field": "worker", "label": "{FirstName} {LastName}" }, { "name": "team", "field": "team", "label": "Name" },
-              { "name": "position", "field": "worker", "label": "{EmployeeId.Position} {Name}" }, { "name": "chained", "from": "employee", "target": "entity:Team", "label": "{Name} {Code}" } ]
+              { "name": "position", "field": "worker", "label": "{employee-id.job-title} {name}" }, { "name": "chained", "from": "employee", "target": "organization.team", "label": "{name} {code}" } ]
             """)!.AsArray();
         Assert.Equal(("worker", "{FirstName} {LastName}"), RecordLabelTemplates.Of(lookups, "Employee", "en") is { } found ? (found.Field, found.Label) : default);
         Assert.Null(RecordLabelTemplates.Of(lookups, "team", "en"));   // one plain label: RecordLabelColumns
@@ -96,7 +96,7 @@ public sealed class RecordLabelTemplatesTests
         var found = RecordLabelTemplates.Of(lookups, column, "fa");
         Assert.NotNull(found);
         var type = ModelRecords.Parse("work", model["work.".Length..], ShippedDefinitions.Payload("model", model).ToJsonString());
-        Assert.Equal(("lookup", "entity:Employee"), (type.Field(found!.Value.Field)!.Type, type.Field(found.Value.Field)!.Target));
+        Assert.Equal(("lookup", "organization.employee"), (type.Field(found!.Value.Field)!.Type, type.Field(found.Value.Field)!.Target));
         Assert.True(RecordLookups.UnderGrid(found.Value.Lookup));   // the column shows the name to every reader of the list, so its order tells nothing new
     }
 

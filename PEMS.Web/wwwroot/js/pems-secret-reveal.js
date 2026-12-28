@@ -4,7 +4,7 @@
 (function () {
     'use strict';
 
-    function init(root) {
+    function initReveal(root) {
         if (root.dataset.pemsInit === '1') return;
         root.dataset.pemsInit = '1';
 
@@ -15,12 +15,12 @@
         if (copy && value) {
             copy.addEventListener('click', function () {
                 var text = value.textContent.trim();
-                var done = function () {
+                var markCopied = function () {
                     var copied = copy.getAttribute('data-copied-text');
                     if (copied) { copy.textContent = copied; }
                 };
                 if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(text).then(done, function () { /* the value stays selectable (user-select-all) */ });
+                    navigator.clipboard.writeText(text).then(markCopied, function () { /* the value stays selectable (user-select-all) */ });
                 }
             });
         }
@@ -46,10 +46,10 @@
         }
     }
 
-    function boot() {
-        document.querySelectorAll('[data-pems-secret-reveal]').forEach(init);
+    function startReveals() {
+        document.querySelectorAll('[data-pems-secret-reveal]').forEach(initReveal);
     }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-    else boot();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startReveals);
+    else startReveals();
 })();

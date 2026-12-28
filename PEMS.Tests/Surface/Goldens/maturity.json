@@ -21,11 +21,7 @@
                 "period": "period",
                 "process": "process"
               },
-              "recordType": "maturity.assessment",
-              "required": [
-                "process",
-                "period"
-              ]
+              "recordType": "maturity.assessment"
             }
           },
           {
@@ -431,7 +427,6 @@
           "multiple": false,
           "name": "approver",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -456,7 +451,6 @@
           "multiple": false,
           "name": "assess-date",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -482,7 +476,6 @@
           "multiple": false,
           "name": "assessor",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -508,7 +501,6 @@
           "multiple": false,
           "name": "period",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -534,7 +526,6 @@
           "multiple": false,
           "name": "process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -580,7 +571,6 @@
           "multiple": false,
           "name": "approver",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -605,7 +595,6 @@
           "multiple": false,
           "name": "assess-date",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -631,7 +620,6 @@
           "multiple": false,
           "name": "assessor",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -657,7 +645,6 @@
           "multiple": false,
           "name": "period",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -683,7 +670,6 @@
           "multiple": false,
           "name": "process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -729,7 +715,6 @@
           "multiple": false,
           "name": "approver",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -754,7 +739,6 @@
           "multiple": false,
           "name": "assess-date",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -780,7 +764,6 @@
           "multiple": false,
           "name": "assessor",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -806,7 +789,6 @@
           "multiple": false,
           "name": "period",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -832,7 +814,6 @@
           "multiple": false,
           "name": "process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -878,7 +859,6 @@
           "multiple": false,
           "name": "approver",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -903,7 +883,6 @@
           "multiple": false,
           "name": "assess-date",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -929,7 +908,6 @@
           "multiple": false,
           "name": "assessor",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -955,7 +933,6 @@
           "multiple": false,
           "name": "period",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -981,7 +958,6 @@
           "multiple": false,
           "name": "process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1027,7 +1003,6 @@
           "multiple": false,
           "name": "criterion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1053,7 +1028,6 @@
           "multiple": false,
           "name": "criterion-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1080,7 +1054,6 @@
           "multiple": false,
           "name": "level",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1106,7 +1079,6 @@
           "multiple": false,
           "name": "process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1132,7 +1104,6 @@
           "multiple": false,
           "name": "sub-process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1178,7 +1149,6 @@
           "multiple": false,
           "name": "criterion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1204,7 +1174,6 @@
           "multiple": false,
           "name": "criterion-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1231,7 +1200,6 @@
           "multiple": false,
           "name": "level",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1257,7 +1225,6 @@
           "multiple": false,
           "name": "process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1283,7 +1250,6 @@
           "multiple": false,
           "name": "sub-process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1329,7 +1295,6 @@
           "multiple": false,
           "name": "criterion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1355,7 +1320,6 @@
           "multiple": false,
           "name": "criterion-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1382,7 +1346,6 @@
           "multiple": false,
           "name": "level",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1408,7 +1371,6 @@
           "multiple": false,
           "name": "process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1434,7 +1396,6 @@
           "multiple": false,
           "name": "sub-process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1480,7 +1441,6 @@
           "multiple": false,
           "name": "criterion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1506,7 +1466,6 @@
           "multiple": false,
           "name": "criterion-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1533,7 +1492,6 @@
           "multiple": false,
           "name": "level",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1559,7 +1517,6 @@
           "multiple": false,
           "name": "process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1585,7 +1542,6 @@
           "multiple": false,
           "name": "sub-process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1631,7 +1587,6 @@
           "multiple": false,
           "name": "action",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1658,7 +1613,6 @@
           "name": "assessment",
           "optionsFrom": "maturity.assessment.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1685,7 +1639,6 @@
           "multiple": false,
           "name": "current-level",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1710,7 +1663,6 @@
           "multiple": false,
           "name": "evidence",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1737,7 +1689,6 @@
           "multiple": false,
           "name": "sub-process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1764,7 +1715,6 @@
           "multiple": false,
           "name": "target-level",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1810,7 +1760,6 @@
           "multiple": false,
           "name": "action",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1837,7 +1786,6 @@
           "name": "assessment",
           "optionsFrom": "maturity.assessment.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1864,7 +1812,6 @@
           "multiple": false,
           "name": "current-level",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1889,7 +1836,6 @@
           "multiple": false,
           "name": "evidence",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1916,7 +1862,6 @@
           "multiple": false,
           "name": "sub-process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1943,7 +1888,6 @@
           "multiple": false,
           "name": "target-level",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1989,7 +1933,6 @@
           "multiple": false,
           "name": "action",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2016,7 +1959,6 @@
           "name": "assessment",
           "optionsFrom": "maturity.assessment.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2043,7 +1985,6 @@
           "multiple": false,
           "name": "current-level",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2068,7 +2009,6 @@
           "multiple": false,
           "name": "evidence",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2095,7 +2035,6 @@
           "multiple": false,
           "name": "sub-process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2122,7 +2061,6 @@
           "multiple": false,
           "name": "target-level",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2168,7 +2106,6 @@
           "multiple": false,
           "name": "action",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2195,7 +2132,6 @@
           "name": "assessment",
           "optionsFrom": "maturity.assessment.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2222,7 +2158,6 @@
           "multiple": false,
           "name": "current-level",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2247,7 +2182,6 @@
           "multiple": false,
           "name": "evidence",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2274,7 +2208,6 @@
           "multiple": false,
           "name": "sub-process",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2301,7 +2234,6 @@
           "multiple": false,
           "name": "target-level",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2424,6 +2356,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2436,6 +2369,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -2452,6 +2386,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -3296,6 +3231,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3308,6 +3244,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -3324,6 +3261,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -3516,6 +3454,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -3532,6 +3471,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -3784,6 +3724,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -3800,6 +3741,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -3958,6 +3900,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -3974,6 +3917,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -4237,6 +4181,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -4253,6 +4198,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -4440,104 +4386,6 @@
     "PUT /api/maturity/row/{id}": {
       "kind": "api",
       "runs": "/a/maturity.row.save"
-    },
-    "redirect /f/maturity-assessment": {
-      "declared": "/maturity/assessment/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/assessment/new",
-      "kind": "redirect",
-      "sample": "/f/maturity-assessment"
-    },
-    "redirect /f/maturity-assessment/{id}": {
-      "declared": "/maturity/assessment/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/assessment/1/edit",
-      "kind": "redirect",
-      "sample": "/f/maturity-assessment/1"
-    },
-    "redirect /f/maturity-criterion": {
-      "declared": "/maturity/criterion/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/criterion/new",
-      "kind": "redirect",
-      "sample": "/f/maturity-criterion"
-    },
-    "redirect /f/maturity-criterion/{id}": {
-      "declared": "/maturity/criterion/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/criterion/1/edit",
-      "kind": "redirect",
-      "sample": "/f/maturity-criterion/1"
-    },
-    "redirect /f/maturity-row": {
-      "declared": "/maturity/row/new",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/row/new",
-      "kind": "redirect",
-      "sample": "/f/maturity-row"
-    },
-    "redirect /f/maturity-row/{id}": {
-      "declared": "/maturity/row/{id}/edit",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/row/1/edit",
-      "kind": "redirect",
-      "sample": "/f/maturity-row/1"
-    },
-    "redirect /maturity-assessment-details?id={id}": {
-      "declared": "/maturity/assessment/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/assessment/1",
-      "kind": "redirect",
-      "sample": "/maturity-assessment-details?id=1"
-    },
-    "redirect /maturity-assessments": {
-      "declared": "/maturity/assessment",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/assessment",
-      "kind": "redirect",
-      "sample": "/maturity-assessments"
-    },
-    "redirect /maturity-criteria": {
-      "declared": "/maturity/criterion",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/criterion",
-      "kind": "redirect",
-      "sample": "/maturity-criteria"
-    },
-    "redirect /maturity-rows": {
-      "declared": "/maturity/row",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/row",
-      "kind": "redirect",
-      "sample": "/maturity-rows"
-    },
-    "redirect /p/maturity-assessment-details?id={id}": {
-      "declared": "/maturity/assessment/{id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/assessment/1",
-      "kind": "redirect",
-      "sample": "/p/maturity-assessment-details?id=1"
-    },
-    "redirect /p/maturity-assessments": {
-      "declared": "/maturity/assessment",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/assessment",
-      "kind": "redirect",
-      "sample": "/p/maturity-assessments"
-    },
-    "redirect /p/maturity-criteria": {
-      "declared": "/maturity/criterion",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/criterion",
-      "kind": "redirect",
-      "sample": "/p/maturity-criteria"
-    },
-    "redirect /p/maturity-rows": {
-      "declared": "/maturity/row",
-      "definition": "legacy-redirects",
-      "goesTo": "/maturity/row",
-      "kind": "redirect",
-      "sample": "/p/maturity-rows"
     }
   },
   "appliers": {},
@@ -4577,7 +4425,6 @@
       "maturity.row.list"
     ],
     "workflow": [
-      "maturity-assessment",
       "maturity.assessment"
     ]
   },
@@ -4616,55 +4463,21 @@
             "to": "(rejected)"
           }
         }
-      },
-      "maturity-assessment#2": {
-        "statuses": {
-          "approval": {
-            "actors": {
-              "roles": [
-                "Maturity.ProcessOwner"
-              ]
-            }
-          }
-        },
-        "transitions": {
-          "(start) > approval": {
-            "from": "(start)",
-            "roles": [],
-            "to": "approval"
-          },
-          "approval > (completed)": {
-            "forbidInitiator": true,
-            "from": "approval",
-            "permission": true,
-            "roles": [
-              "Maturity.ProcessOwner"
-            ],
-            "to": "(completed)"
-          },
-          "approval > (rejected)": {
-            "from": "approval",
-            "roles": [
-              "Maturity.ProcessOwner"
-            ],
-            "to": "(rejected)"
-          }
-        }
       }
     },
     "records": {
-      "maturity-assessment": {
+      "maturity.assessment": {
         "afterSave": "list",
         "fields": {
           "approver": {},
-          "assessDate": {},
+          "assess-date": {},
           "assessor": {
             "default": "$user"
           },
           "code": {
             "numbering": "MA-{jyyyy}-{seq:2}"
           },
-          "overallLevel": {
+          "overall-level": {
             "rollup": {
               "field": "current-level",
               "measure": "min",
@@ -4688,14 +4501,14 @@
           "edit": "maturity.assessment.write"
         }
       },
-      "maturity-criterion": {
+      "maturity.criterion": {
         "afterSave": "list",
         "fields": {
           "criterion": {},
-          "criterionFa": {},
+          "criterion-fa": {},
           "level": {},
           "process": {},
-          "subProcess": {}
+          "sub-process": {}
         },
         "read": {
           "permission": "maturity.criterion.read"
@@ -4706,19 +4519,19 @@
           "edit": "maturity.criterion.write"
         }
       },
-      "maturity-row": {
+      "maturity.row": {
         "afterSave": "list",
         "fields": {
           "action": {},
-          "assessmentId": {
+          "assessment": {
             "choices": [
               "km-demo-ma-01"
             ]
           },
-          "currentLevel": {},
+          "current-level": {},
           "evidence": {},
-          "subProcess": {},
-          "targetLevel": {}
+          "sub-process": {},
+          "target-level": {}
         },
         "read": {
           "permission": "maturity.row.read"
@@ -5244,41 +5057,6 @@
     }
   },
   "workflows": {
-    "maturity-assessment": {
-      "context": "MaturityAssessment",
-      "kind": "platform",
-      "module": "Maturity",
-      "name": "Maturity assessment",
-      "statuses": {
-        "approval": {
-          "approval": "FirstResponse",
-          "order": 1,
-          "role": "Maturity.ProcessOwner",
-          "title": {
-            "en": "Process owner approval",
-            "fa": "تأیید متولی فرآیند"
-          },
-          "type": "Sequential"
-        }
-      },
-      "transitions": {
-        "(start) > approval : Start": {},
-        "approval > (end) : Approve": {
-          "forbidInitiator": true,
-          "permission": "Maturity.Approve",
-          "title": {
-            "en": "Approve",
-            "fa": "تأیید"
-          }
-        },
-        "approval > (end) : Reject": {
-          "title": {
-            "en": "Return to the assessor",
-            "fa": "بازگشت به ارزیاب"
-          }
-        }
-      }
-    },
     "maturity.assessment": {
       "kind": "model",
       "model": "maturity.assessment",

@@ -1,10 +1,5 @@
 namespace PEMS.Application.Exceptions;
 
-/// <summary>
-/// طبق «PEMS — Enterprise File Storage Management» بند ۲۸: خطاهای معنادار سطح-Application
-/// برای زیرساخت ذخیره‌سازی - پیام هرگز نباید اعتبارنامه/جزئیات داخلی زیرساخت را افشا کند
-/// (بند ۱۵/۲۸: هرگز Stack Trace یا رمز عبور به کاربر نهایی نمایش داده نشود).
-/// </summary>
 public class StorageException : Exception
 {
     public string Code { get; }

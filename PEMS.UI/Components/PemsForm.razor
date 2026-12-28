@@ -1,9 +1,13 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("form", Category = "forms", Icon = "bi-ui-checks")]
 @inject IPemsLocale Locale
-<form method="post" action="@Definition.Action" enctype="multipart/form-data" id="@Definition.Id" class="pems-form" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Definition.Variant)" data-pems-size="@Definition.Size" data-pems-dirty-guard="@(Definition.WarnOnLeave ? "" : null)" data-pems-rules="@RulesJson"
-      data-pems-autosave="@Definition.AutoSave?.Submit" data-pems-autosave-seconds="@Definition.AutoSave?.Seconds" data-pems-autosave-flag="@Definition.AutoSave?.Flag" data-pems-autosave-change="@(Definition.AutoSave is { OnChange: true } ? "" : null)"
-      data-pems-autosave-saved="@(Definition.AutoSave is { } a1 ? Locale.Text(a1.Saved) : null)" data-pems-autosave-failed="@(Definition.AutoSave is { } a2 ? Locale.Text(a2.Failed) : null)">
+<form method="post" action="@Definition.Action" enctype="multipart/form-data" id="@Definition.Id" class="pems-form"
+    data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Definition.Variant)" data-pems-size="@Definition.Size"
+    data-pems-dirty-guard="@(Definition.WarnOnLeave ? "" : null)" data-pems-rules="@RulesJson"
+      data-pems-autosave="@Definition.AutoSave?.Submit" data-pems-autosave-seconds="@Definition.AutoSave?.Seconds"
+      data-pems-autosave-flag="@Definition.AutoSave?.Flag" data-pems-autosave-change="@(Definition.AutoSave is { OnChange: true } ? "" : null)"
+      data-pems-autosave-saved="@(Definition.AutoSave is { } a1 ? Locale.Text(a1.Saved) : null)"
+      data-pems-autosave-failed="@(Definition.AutoSave is { } a2 ? Locale.Text(a2.Failed) : null)">
     @if (RequestToken is not null)
     {
         <input type="hidden" name="@RequestTokenName" value="@RequestToken" />
@@ -15,7 +19,7 @@
     @if (State.FormErrors.Count > 0)
     {
         <div class="pems-form__errors" role="alert">
-            @foreach (var e in State.FormErrors) { <div class="pems-pre-line">@Locale.Text(e)</div> }
+            @foreach (var e in State.FormErrors) { <div class="pems-pre-line">@Locale.Stored(e)</div> }
         </div>
     }
     @if (HasSections)
@@ -76,7 +80,8 @@
         <PemsButton Options="@MainSubmit" />
         @foreach (var other in Definition.SubmitActions ?? [])
         {
-            <PemsButton Options="@(new ButtonOptions { Label = other.Label, Type = "submit", Name = "__submit", Value = other.Key, Outline = true, Css = "ms-2" })" />
+            <PemsButton Options="@(new ButtonOptions { Label = other.Label, Type = "submit", Name = "__submit", Value = other.Key, Outline = true,
+                Css = "ms-2" })" />
         }
         @foreach (var link in Definition.Links ?? [])
         {
@@ -94,7 +99,8 @@
     private HashSet<string> Sectioned => (Definition.Sections ?? []).SelectMany(x => x.Fields).ToHashSet(StringComparer.Ordinal);
     private IReadOnlyList<FieldDescriptor> SectionFields(FormSectionDefinition section)
         => section.Fields.Select(name => Definition.Fields.First(f => f.Name == name)).ToList();
-    /// <summary>SCRUM-1015: the sections in order; a run of consecutive <c>tab</c> sections becomes one tab strip, every other section is drawn as before.</summary>
+    /// <summary>SCRUM-1015: the sections in order; a run of consecutive <c>tab</c> sections becomes one tab strip, every other section is drawn
+    /// as before.</summary>
     private RenderFragment RenderSections(IEnumerable<FormSectionDefinition> sections) => @<text>
     @foreach (var run in Runs(sections))
     {
@@ -120,27 +126,33 @@
         if (tabs.Count > 0) yield return tabs;
     }
     private string SectionId(FormSectionDefinition section) => Definition.Id + "-section-" + section.Key;
-    /// <summary>SCRUM-1015: one tab per section (nav, tab, tab content and tab pane components); the first section with a field error is the open tab, else the first.</summary>
+    /// <summary>SCRUM-1015: one tab per section (nav, tab, tab content and tab pane components); the first section with a field error is the
+    /// open tab, else the first.</summary>
     private RenderFragment SectionTabs(IReadOnlyList<FormSectionDefinition> run) => @<text>
     @{ var open = Math.Max(0, run.ToList().FindIndex(s => s.Fields.Any(f => State.ErrorOf(f) is not null))); }
     <div class="pems-form-tabs" data-pems-section-tabs>
         <PemsNav Options="@(new NavOptions { Css = "pems-form-tabs__nav", Attributes = Attrs(("role", "tablist")) })">
         @foreach (var (section, n) in run.Select((x, n) => (x, n)))
         {
-            <PemsTab Options="@(new TabOptions { Target = SectionId(section), Active = n == open, Attributes = Attrs(("role", "tab"), ("id", SectionId(section) + "-tab"), ("aria-controls", SectionId(section)), ("aria-selected", n == open ? "true" : "false")) })">@Locale.Text(section.Title)</PemsTab>
+            <PemsTab Options="@(new TabOptions { Target = SectionId(section), Active = n == open,
+                Attributes = Attrs(("role", "tab"), ("id", SectionId(section) + "-tab"), ("aria-controls", SectionId(section)),
+                ("aria-selected", n == open ? "true" : "false")) })">@Locale.Text(section.Title)</PemsTab>
         }
         </PemsNav>
         <PemsTabContent Options="@(new TabContentOptions { Css = "pems-form-tabs__panes" })">
         @foreach (var (section, n) in run.Select((x, n) => (x, n)))
         {
-            <PemsTabPane Options="@(new TabPaneOptions { Active = n == open, Attributes = Attrs(("id", SectionId(section)), ("role", "tabpanel"), ("aria-labelledby", SectionId(section) + "-tab")) })">
+            <PemsTabPane Options="@(new TabPaneOptions { Active = n == open,
+                Attributes = Attrs(("id", SectionId(section)), ("role", "tabpanel"), ("aria-labelledby", SectionId(section) + "-tab")) })">
                 @RenderSection(section)
             </PemsTabPane>
         }
         </PemsTabContent>
     </div>
     </text>;
-    private RenderFragment RenderSection(FormSectionDefinition section) => @<PemsFormSection Options="@(new FormSectionOptions { Title = section.Title, Description = section.Description, Fields = SectionFields(section), Columns = section.Columns ?? Definition.Columns, Presentation = section.Presentation })" State="State" />;
+    private RenderFragment RenderSection(FormSectionDefinition section) => @<PemsFormSection
+        Options="@(new FormSectionOptions { Title = section.Title, Description = section.Description, Fields = SectionFields(section),
+        Columns = section.Columns ?? Definition.Columns, Presentation = section.Presentation })" State="State" />;
     private static ColOptions RegionOptions(FormRegionDefinition region, string breakpoint)
     {
         var span = region.Span.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -154,23 +166,30 @@
         };
     }
     /// <summary>SCRUM-995: the panels go into their layout region (the side column) when the form has one; otherwise after the fields.</summary>
-    private bool PanelsInRegion => HasSections && Definition.Panels is { Count: > 0 } && Definition.Layout is { } l && l.Regions.Any(r => r.Key == Definition.PanelsRegion);
+    private bool PanelsInRegion => HasSections && Definition.Panels is { Count: > 0 } && Definition.Layout is { } l
+        && l.Regions.Any(r => r.Key == Definition.PanelsRegion);
     private string PanelId(FormPanel panel) => Definition.Id + "-panel-" + panel.Key;
     private static Dictionary<string, object> Attrs(params (string Name, string? Value)[] pairs)
         => pairs.Where(p => p.Value is not null).ToDictionary(p => p.Name, p => (object)p.Value!, StringComparer.Ordinal);
-    /// <summary>SCRUM-995: the side panel as tabs (nav, tab, tab content and tab pane components); pems-form-panels.js fills each pane from the value of its field.</summary>
+    /// <summary>SCRUM-995: the side panel as tabs (nav, tab, tab content and tab pane components); pems-form-panels.js fills each pane from the
+    /// value of its field.</summary>
     private RenderFragment Panels => @<text>
     <div class="pems-form-panels" data-pems-form-panels>
         <PemsNav Options="@(new NavOptions { Css = "pems-form-panels__tabs", Attributes = Attrs(("role", "tablist")) })">
         @foreach (var (panel, n) in (Definition.Panels ?? []).Select((x, n) => (x, n)))
         {
-            <PemsTab Options="@(new TabOptions { Target = PanelId(panel), Active = n == 0, Attributes = Attrs(("role", "tab"), ("id", PanelId(panel) + "-tab"), ("aria-controls", PanelId(panel)), ("aria-selected", n == 0 ? "true" : "false")) })">@Locale.Text(panel.Title)</PemsTab>
+            <PemsTab Options="@(new TabOptions { Target = PanelId(panel), Active = n == 0,
+                Attributes = Attrs(("role", "tab"), ("id", PanelId(panel) + "-tab"), ("aria-controls", PanelId(panel)),
+                ("aria-selected", n == 0 ? "true" : "false")) })">@Locale.Text(panel.Title)</PemsTab>
         }
         </PemsNav>
         <PemsTabContent Options="@(new TabContentOptions { Css = "pems-form-panels__panes" })">
         @foreach (var (panel, n) in (Definition.Panels ?? []).Select((x, n) => (x, n)))
         {
-            <PemsTabPane Options="@(new TabPaneOptions { Active = n == 0, Attributes = Attrs(("id", PanelId(panel)), ("role", "tabpanel"), ("aria-labelledby", PanelId(panel) + "-tab"), ("data-pems-panel", panel.Kind), ("data-pems-panel-field", panel.Field), ("data-pems-panel-source", panel.Source), ("data-pems-panel-label", panel.LabelField), ("data-pems-panel-sub", panel.SubField), ("data-pems-panel-href", panel.Href)) })">
+            <PemsTabPane Options="@(new TabPaneOptions { Active = n == 0,
+                Attributes = Attrs(("id", PanelId(panel)), ("role", "tabpanel"), ("aria-labelledby", PanelId(panel) + "-tab"), ("data-pems-panel", panel.Kind),
+                ("data-pems-panel-field", panel.Field), ("data-pems-panel-source", panel.Source), ("data-pems-panel-label", panel.LabelField),
+                ("data-pems-panel-sub", panel.SubField), ("data-pems-panel-href", panel.Href)) })">
                 <div class="pems-form-panels__list" data-pems-panel-list aria-live="polite"></div>
                 <p class="pems-form-panels__empty" data-pems-panel-empty>@(panel.Empty is { } empty ? Locale.Text(empty) : null)</p>
             </PemsTabPane>
@@ -188,7 +207,8 @@
         <div class="@(Definition.Columns > 1 ? "pems-form__grid" : null)">
         @foreach (var f in fields)
         {
-            <div class="@(f.Span is > 1 ? "pems-form__cell pems-form__cell--span" : "pems-form__cell")" data-field="@f.Name" hidden="@State.Hidden.Contains(f.Name)">
+            <div class="@(f.Span is > 1 ? "pems-form__cell pems-form__cell--span" : "pems-form__cell")" data-field="@f.Name"
+                hidden="@State.Hidden.Contains(f.Name)">
                 <PemsField Descriptor="f" Value="@State.ValueOf(f.Name)" Error="@State.ErrorOf(f.Name)" />
             </div>
         }
@@ -205,7 +225,8 @@
     {
         @if (Definition.Columns > 1 || !string.IsNullOrEmpty(f.Visible) || f.Span is > 1)
         {
-            <div class="@(f.Span is > 1 ? "pems-form__cell pems-form__cell--span" : "pems-form__cell")" data-field="@f.Name" hidden="@State.Hidden.Contains(f.Name)">
+            <div class="@(f.Span is > 1 ? "pems-form__cell pems-form__cell--span" : "pems-form__cell")" data-field="@f.Name"
+                hidden="@State.Hidden.Contains(f.Name)">
                 <PemsField Descriptor="f" Value="@State.ValueOf(f.Name)" Error="@State.ErrorOf(f.Name)" />
             </div>
         }

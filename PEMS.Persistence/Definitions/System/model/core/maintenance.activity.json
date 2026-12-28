@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "MaintenanceActivities", "key": "MaintenanceActivityId" },
-        "same": ["code", "name", "description", "display-order", "is-system-default", "maintenance-type", "name-fa"],
         "columns": {
           "classes": { "links": "MaintenanceActivityEquipmentClass", "key": "MaintenanceActivityId", "value": "EquipmentClassId", "table": "MaintenanceActivityEquipmentClasses" },
           "standards": {
@@ -43,12 +42,12 @@
       {
         "slug": "group",
         "type": "lookup",
-        "target": "entity:MaintenanceGroup",
-        "targetLabel": "Name",
+        "target": "organization.maintenance-group",
+        "targetLabel": "name",
         "labelWith": "model",
         "required": true,
         "mustExist": {
-          "where": { "IsActive": true },
+          "where": { "is-active": true },
           "message": { "en": "The selected maintenance group is not valid or not active.", "fa": "گروه تعمیراتی انتخاب‌شده معتبر یا فعال نیست." }
         }
       },
@@ -69,9 +68,9 @@
     },
     "list": {
       "mmd-activities": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "maintenance-activity", "tab": "activities", "id": "maintenanceActivityId" },
         "title": { "en": "Maintenance activities", "fa": "فعالیت‌های نگهداری" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": [
           { "key": "code", "width": 130 },
           { "key": "name", "width": 260 },
@@ -80,31 +79,14 @@
           { "key": "isActive", "width": 80 }
         ],
         "width": 150,
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-maintenance-activity-active?id={maintenanceActivityId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-activities", "idField": "maintenanceActivityId" },
         "rows": {
-          "fields": ["code", "name", "group", "maintenance-type", "is-active", "display-order"],
-          "as": {
-            "maintenanceGroupId": "group",
-            "maintenanceTypeId": "maintenance-type",
-            "isActive": "is-active",
-            "displayOrder": "display-order",
-            "maintenanceActivityId": "id"
-          },
+          "fields": ["code", "name", "group", "maintenanceTypeId", "isActive", "displayOrder"],
           "search": ["code", "name"],
           "sort": ["group", "display-order", "name"],
           "where": { "is-active": true },
-          "lookups": { "maintenanceGroup": "group.Name", "maintenanceType": "maintenance-type.name" },
-          "asStored": true
+          "lookups": { "maintenanceGroup": "group.name", "maintenanceType": "maintenance-type.name" },
+          "asStored": true,
+          "as": { "maintenanceGroupId": "group", "maintenanceActivityId": "id" }
         }
       }
     },
@@ -118,8 +100,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": { "code": "code", "name": "name", "nameFa": "name-fa", "maintenanceGroupId": "group", "maintenanceTypeId": "maintenance-type", "description": "description" },
-          "required": ["group"],
+          "map": ["*", { "maintenanceGroupId": "group" }],
           "deny": [
             {
               "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
@@ -141,28 +122,21 @@
           },
           { "field": "maintenance-type", "optionsFrom": "mmd-maintenance-types-choices" },
           { "field": "description", "kind": "text", "maxLength": 500, "span": null }
-        ]
+        ],
+        "reads": {
+          "mmd-maintenance-types-choices": {
+            "title": { "en": "MaintenanceTypes", "fa": "انواع نگهداری" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "maintenance.type",
+            "label": "name"
+          }
+        }
       },
       "mmd-toggle-maintenance-activity-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate maintenance activity", "fa": "فعال یا غیرفعال کردن فعالیت تعمیراتی" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Maintenance activity status updated.", "fa": "وضعیت فعالیت تعمیراتی به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
-      }
-    },
-    "sources": {
-      "mmd-maintenance-types-choices": {
-        "title": { "en": "MaintenanceTypes", "fa": "انواع نگهداری" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "maintenance.type",
-        "label": "name"
+        "save": { "success": { "en": "Maintenance activity status updated.", "fa": "وضعیت فعالیت تعمیراتی به‌روزرسانی شد." } }
       }
     }
   }

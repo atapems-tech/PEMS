@@ -3,11 +3,8 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1250 (G7, wave 2): <c>"rowsFrom": { "columns": ["a", "b"], "name": "column", "value": "value", "skipEmpty": true }</c> on a record grid turns each record row into one row per named column
-/// (an unpivot): the row keeps its other columns and gets <c>name</c> (the column's field name) and <c>value</c> (its value). The columns are fields of the source. The page and the total count
-/// record rows; the page then holds up to as many rows as columns per record. <c>skipEmpty</c> leaves out the columns that are empty.
-/// </summary>
+/// <summary><c>"rowsFrom": { "columns": ["a", "b"], "name": "column", "value": "value", "skipEmpty": true }</c> on a record grid turns each record row into one
+/// row per named column (an unpivot).</summary>
 public static class RecordRowsFrom
 {
     public const string Parameter = "rowsFrom";
@@ -16,10 +13,14 @@ public static class RecordRowsFrom
     {
         if (parameters?[Parameter] is not { } node) return;
         if (node is not JsonObject o || EntityJson.Names(o["columns"]) is not { Count: > 0 and <= 30 } columns || columns.Any(c => !fields.Contains(c))
-            || (o["name"] is { } n && !(Str(n) is { } nn && RecordLookups.Label.IsMatch(nn))) || (o["value"] is { } v && !(Str(v) is { } vn && RecordLookups.Label.IsMatch(vn)))
+            || (o["name"] is { } n && !(Str(n) is { } nn && RecordLookups.Label.IsMatch(nn)))
+                || (o["value"] is { } v && !(Str(v) is { } vn && RecordLookups.Label.IsMatch(vn)))
             || (o["skipEmpty"] is { } s && !IsYesNo(s)))
-            errors.WrongType("/" + Parameter, "rowsFrom is { columns: [1 to 30 of the fields], name?, value?, skipEmpty?, with? }: one row per column of each record.");
-        else if (node["with"] is { } with && !(with is JsonObject wo && wo.All(w => RecordLookups.Label.IsMatch(w.Key) && EntityJson.Names(w.Value) is { } list && list.Count == EntityJson.Names(node["columns"]).Count && list.All(RecordLookups.Label.IsMatch))))
+            errors.WrongType("/" + Parameter,
+                "rowsFrom is { columns: [1 to 30 of the fields], name?, value?, skipEmpty?, with? }: one row per column of each record.");
+        else if (node["with"] is { } with
+            && !(with is JsonObject wo && wo.All(w => RecordLookups.Label.IsMatch(w.Key) && EntityJson.Names(w.Value) is { } list
+            && list.Count == EntityJson.Names(node["columns"]).Count && list.All(RecordLookups.Label.IsMatch))))
             errors.WrongType("/" + Parameter + "/with", "rowsFrom.with is { name: [one read column for each of the columns] }.");
     }
 

@@ -12,8 +12,7 @@ using PEMS.Web.Api.V1;
 
 namespace PEMS.Web.Services;
 
-/// <summary>The one service of definition packages (SCRUM-1272); see <see cref="IDefinitionPackages"/>. Scoped: it shares the request's database
-/// context.</summary>
+/// <summary>The one service of definition packages; see <see cref="IDefinitionPackages"/>. Scoped: it shares the request's database context.</summary>
 public sealed class DefinitionPackages(IConfiguration configuration, IDefinitionService definitions, PEMSDbContext db, TimeProvider? clock = null)
     : IDefinitionPackages
 {
@@ -38,13 +37,18 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
     public async Task<DefinitionItems> CollectAsync(IReadOnlyList<DefinitionVersionRef> versions, CancellationToken ct = default)
     {
         var items = new List<DefinitionPackageItem>();
+        var rows = new Dictionary<int, int?>();
         foreach (var v in versions)
         {
-            // SCRUM-767: a definition a stored container holds leaves as an item of its old kind, as before the containers
+            // a part leaves as the definition that holds it, once: only a whole definition can come in
             if (await ServedDefinitions.FindAsync(definitions, v.Reference, drafts: false, ct) is not { } served)
                 return new(items, new($"The definition {v.Reference} does not exist.", $"تعریف {v.Reference} وجود ندارد."));
-            var exported = served.IsMember ? await definitions.ExportHeldAsync(served.Held!, v.Version, ct)
-                : await definitions.ExportAsync(served.Row.Id, v.Version, ct);
+            if (!rows.TryAdd(served.Row.Id, v.Version))
+            {
+                if (rows[served.Row.Id] == v.Version) continue;
+                return new(items, new($"{v.Reference} is asked in two versions; a package holds one.", $"از {v.Reference} دو نسخه خواسته شده؛ بسته یکی را دارد."));
+            }
+            var exported = await definitions.ExportAsync(served.Row.Id, v.Version, ct);
             if (!exported.Success || exported.Value!.Items.Count == 0)
                 return new(items, v.Version is { } n
                     ? new($"Version {n} of {v.Reference} no longer exists.", $"نسخهٔ {n} از {v.Reference} دیگر نیست.")
@@ -57,8 +61,11 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
     public IReadOnlyDictionary<string, byte[]> Files(IReadOnlyList<DefinitionPackageItem> items)
     {
         var files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-        for (var i = 0; i < items.Count; i++)
-            files[$"{MigrationPackage.DefinitionsFolder}{(i + 1).ToString("D4", CultureInfo.InvariantCulture)}-{items[i].AppKey}.{items[i].Kind}.{items[i].Key}.json"] = JsonSerializer.SerializeToUtf8Bytes(items[i], Json);
+        foreach (var item in items)
+        {
+            var number = (files.Count + 1).ToString("D4", CultureInfo.InvariantCulture);
+            files[$"{MigrationPackage.DefinitionsFolder}{number}-{item.AppKey}.{item.Kind}.{item.Key}.json"] = JsonSerializer.SerializeToUtf8Bytes(item, Json);
+        }
         return files;
     }
 
@@ -83,8 +90,6 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
 
     private static bool IsZip(byte[] b) => b.Length >= 4 && b[0] == 0x50 && b[1] == 0x4B && ((b[2] == 0x03 && b[3] == 0x04) || (b[2] == 0x05 && b[3] == 0x06));
 
-    /// <summary>A migrator package of any kind: verified by <see cref="MigrationPackage.Read"/>; its definitions are the items of <c>definitions/*.json</c>
-    /// in the order of their names.</summary>
     private DefinitionPackageFile ReadPackage(byte[] package)
     {
         try
@@ -109,12 +114,12 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         }
         catch (PackageRefusedException e)
         {
-            var refused = DefaultTexts.Format("package.refused", e.Message);   // SCRUM-1279: the texts are in default-texts.json
+            var refused = DefaultTexts.Format("package.refused", e.Message);   // the texts are in default-texts.json
             return DefinitionPackageFile.Refused(DefaultTexts.In(refused, "en"), DefaultTexts.In(refused, "fa"));
         }
     }
 
-    /// <summary>The older definition package, a <c>pems.definitions/1</c> JSON file (the REST export, and the export of the pages before SCRUM-1272).</summary>
+    /// <summary>The older definition package, a <c>pems.definitions/1</c> JSON file (the REST export, and the export of the pages before).</summary>
     private static DefinitionPackageFile ReadOlderJson(byte[] package)
     {
         ReadOnlySpan<byte> json = package;
@@ -123,7 +128,8 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         try { resource = JsonSerializer.Deserialize<DefinitionPackageResource>(json, Json); }
         catch (JsonException) { resource = null; }
         if (resource is null || resource.Format != DefinitionPackage.CurrentFormat)
-            return DefinitionPackageFile.Refused("The file is neither a migrator package (.zip) nor a definition package (pems.definitions/1).", "این فایل نه بستهٔ مهاجرت (‎.zip) است و نه بستهٔ تعریف (pems.definitions/1).");
+            return DefinitionPackageFile.Refused("The file is neither a migrator package (.zip) "
+                + "nor a definition package (pems.definitions/1).", "این فایل نه بستهٔ مهاجرت (‎.zip) است و نه بستهٔ تعریف (pems.definitions/1).");
         return new(null, null, new Dictionary<string, byte[]>(), resource.ToPackage().Items, null);
     }
 
@@ -142,7 +148,6 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         var result = imported.Value!;
         if (result.DefinitionIds.Count == 0) return new(true, Both(DefaultTexts.Text("package.nothingNew")));
         var set = await OpenChangeSetAsync(items, actor, ct);
-        // SCRUM-1279: the texts are in default-texts.json
         var parts = new List<TranslatableText> { DefaultTexts.Format("package.imported", result.Created, result.Updated) };
         if (result.Unchanged > 0) parts.Add(DefaultTexts.Format("package.unchanged", result.Unchanged));
         if (set is { } id) parts.Add(DefaultTexts.Format("package.checkChangeSet", id));
@@ -153,9 +158,9 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
 
     private static PackageText Both(TranslatableText text) => new(DefaultTexts.In(text, "en"), DefaultTexts.In(text, "fa"));
 
-    /// <summary>A draft of a module, model, screen or workflow of the core app joins its author's open change set (<see cref="ChangeSetDraftTracker"/>);
-    /// other drafts are published one by one.</summary>
-    private static bool InChangeSet(DefinitionPackageItem item) => item.AppKey == "core" && AdminDefinitionTables.Holds(item.Kind);
+    /// <summary>A draft of the core app with a slug address joins its author's open change set (<see cref="ChangeSetTracker"/>); other drafts are published
+    /// one by one.</summary>
+    private static bool InChangeSet(DefinitionPackageItem item) => item.AppKey == "core" && Slug.TryParseKey(item.Kind, item.Key, out _, out _, out _);
 
     /// <summary>The open change set the imported drafts joined, or null when none did (no draft of the four kinds, or no change set tables on this
     /// database).</summary>

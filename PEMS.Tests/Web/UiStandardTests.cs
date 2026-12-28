@@ -35,7 +35,7 @@ public class UiStandardTests
     [Fact]
     public void Layout_LoadsBootstrapBundle_BeforePemsUi()
     {
-        var layout = Web("Views", "Shared", "_Layout.cshtml");
+        var layout = StyleSheets.Layout;
 
         var bootstrap = layout.IndexOf("bootstrap.bundle.min.js", StringComparison.Ordinal);
         var pemsUi = layout.IndexOf("~/js/pems-ui.js", StringComparison.Ordinal);
@@ -58,7 +58,7 @@ public class UiStandardTests
     [Fact]
     public void Layout_RendersContextDrawerOutsideTheTopbarHeader_AndOnlyTheButtonInside()
     {
-        var layout = Web("Views", "Shared", "_Layout.cshtml");
+        var layout = StyleSheets.Layout;
         var open = layout.IndexOf("<header class=\"pems-topbar\">", StringComparison.Ordinal);
         var close = layout.IndexOf("</header>", open, StringComparison.Ordinal);
         Assert.True(open >= 0 && close > open);
@@ -72,7 +72,7 @@ public class UiStandardTests
     [Fact]
     public void TopbarHeader_ContainsNoOffcanvasOrModalMarkup()
     {
-        var layout = Web("Views", "Shared", "_Layout.cshtml");
+        var layout = StyleSheets.Layout;
         var open = layout.IndexOf("<header class=\"pems-topbar\">", StringComparison.Ordinal);
         var header = layout.Substring(open, layout.IndexOf("</header>", open, StringComparison.Ordinal) - open);
 
@@ -86,14 +86,16 @@ public class UiStandardTests
     {
         Assert.False(File.Exists(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_ContextualHelpDrawer.cshtml")));
         Assert.False(File.Exists(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_ContextualHelpButton.cshtml")));
-        var layout = Web("Views", "Shared", "_Layout.cshtml");
+        var layout = StyleSheets.Layout;
         // SCRUM-1250 (wave 2f): the addresses, icon and texts of both components come from the settings.context of a module definition (ModuleSettings), so the tags carry those inputs
         // and show only when a module has the settings; the layout names no module and no address of one.
         Assert.Contains("<pems-context-button context-key=\"@(ViewData[\"ContextKey\"] as string)\" icon=\"@contextButtonIcon\" texts=\"@contextTexts\" />", layout);
-        Assert.Contains("<pems-context-drawer context-url=\"@contextUrl\" article-url=\"@contextArticleUrl\" index-url=\"@contextIndexUrl\" icon=\"@contextIcon\" texts=\"@contextTexts\" />", layout);
+        Assert.Contains("<pems-context-drawer context-url=\"@contextUrl\" article-url=\"@contextArticleUrl\" index-url=\"@contextIndexUrl\" icon=\"@contextIcon\" texts=\"@contextTexts\" />", OneLine(layout));
         Assert.Contains("@if (contextSettings is not null)", layout);
         Assert.DoesNotContain("/Help/", layout);
     }
+
+    private static string OneLine(string text) => System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ");
 
     // ---------------------------------------------------------------- D3: content inserted after load is enhanced
 
@@ -105,7 +107,7 @@ public class UiStandardTests
         Assert.Contains("new MutationObserver", js);
         Assert.Contains("dataset.pemsAuto", js);                // nodes created by pems-ui are ignored (no feedback loop)
         Assert.Contains("setTimeout(flush", js);                // debounced
-        Assert.Contains("window.PemsUi = { refresh: run }", js);
+        Assert.Contains("window.PemsUi = { refresh: enhancePage }", js);
     }
 
     // ---------------------------------------------------------------- D6: tab state survives a POST -> redirect
@@ -130,7 +132,7 @@ public class UiStandardTests
     [Fact]
     public void WorkspaceCss_CapsDropdownMenusToTheViewport_AndDefinesTheNotificationsMenuWidth()
     {
-        var css = Web("wwwroot", "css", "pems-workspace.css");
+        var css = StyleSheets.Main;
 
         Assert.Contains(".dropdown-menu { max-width: calc(100vw - 16px); }", css);
         Assert.Contains("#notifDropdownBody { width: min(360px, calc(100vw - 16px)); }", css);
@@ -142,7 +144,7 @@ public class UiStandardTests
     [Fact]
     public void Topbar_ShowsTheUserNameBlockOnlyFromMd_SoItCannotOverflowAt576To767()
     {
-        var layout = Web("Views", "Shared", "_Layout.cshtml");
+        var layout = StyleSheets.Layout;
 
         Assert.Contains("d-none d-md-flex flex-column text-start", layout);
         Assert.DoesNotContain("d-none d-sm-flex flex-column text-start", layout);

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""SCRUM-1446: one grant for every permission the same roles get, the same rule as PEMS.Application/Definitions/GrantShapes.cs.
+"""One grant for every permission the same roles get, the same rule as PEMS.Application/Definitions/GrantShapes.cs.
 
     python tools/unify/grant_shapes.py --write [module ...]    # writes the grants of the permission sets short (of every module when none is named)
     python tools/unify/grant_shapes.py --check [module ...]    # answers 1 when grants could be shorter
 
-`{ "roles": [...], "permissions": ["a", "b"] }` is a grant of each of the permissions. The order of the grants of a set says nothing, so here they stand by permission. Standard library only.
+`{ "roles": [...], "permissions": ["a", "b"] }` is a grant of each of the permissions. The order of the grants of a set says nothing, so here they stand by
+permission. Standard library only.
 """
 from __future__ import annotations
 
@@ -45,7 +46,8 @@ def changed(doc: dict, change) -> dict:
     sets = doc["payload"].get("permissions")
     if not isinstance(sets, dict) or not any(isinstance((s.get("payload") or {}).get(GRANTS), list) for s in sets.values()):
         return doc
-    new = {k: {**s, "payload": {**s["payload"], GRANTS: change(s["payload"][GRANTS])}} if isinstance((s.get("payload") or {}).get(GRANTS), list) else s for k, s in sets.items()}
+    new = {k: {**s, "payload": {**s["payload"], GRANTS: change(s["payload"][GRANTS])}} if isinstance((s.get("payload") or {}).get(GRANTS), list) else s
+        for k, s in sets.items()}
     return {**doc, "payload": {**doc["payload"], "permissions": new}}
 
 

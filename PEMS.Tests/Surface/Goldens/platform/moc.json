@@ -243,6 +243,7 @@
             },
             "values": {
               "id": "field:mocId",
+              "implementationPlan": "field:implementationPlan",
               "transition": "literal:implement"
             }
           }
@@ -374,14 +375,12 @@
       "key": "moc-disciplines",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Discipline",
         "field": "discipline",
-        "label": "Name",
+        "label": "name",
         "model": "moc.change",
-        "value": "DisciplineId"
+        "recordType": "organization.discipline"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -422,22 +421,22 @@
         "lookups": [
           {
             "field": "project",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "projectName"
           },
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           },
           {
             "field": "related-document",
-            "label": "DocumentNo",
+            "label": "document-no",
             "name": "relatedDocumentName"
           },
           {
             "field": "related-equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "relatedEquipmentName"
           },
           {
@@ -483,7 +482,7 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           },
           {
@@ -516,6 +515,55 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/moc.change.change-type.options": {
+      "items": [
+        {
+          "label": {
+            "en": "Permanent",
+            "fa": "دائمی"
+          },
+          "value": "permanent"
+        },
+        {
+          "label": {
+            "en": "Temporary",
+            "fa": "موقت"
+          },
+          "value": "temporary"
+        }
+      ],
+      "key": "moc.change.change-type.options",
+      "kind": "data-source",
+      "serves": "static"
+    },
+    "/d/moc.change.risk-level.options": {
+      "items": [
+        {
+          "label": {
+            "en": "Low",
+            "fa": "کم"
+          },
+          "value": "low"
+        },
+        {
+          "label": {
+            "en": "Medium",
+            "fa": "متوسط"
+          },
+          "value": "medium"
+        },
+        {
+          "label": {
+            "en": "High",
+            "fa": "زیاد"
+          },
+          "value": "high"
+        }
+      ],
+      "key": "moc.change.risk-level.options",
+      "kind": "data-source",
+      "serves": "static"
+    },
     "/f/moc-approve": {
       "fieldOrder": [
         "mocId"
@@ -524,17 +572,16 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "mocId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -564,17 +611,16 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "mocId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -605,17 +651,16 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "mocId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -641,7 +686,6 @@
           "multiple": false,
           "name": "riskAssessmentText",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -672,17 +716,16 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "mocId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -708,7 +751,6 @@
           "multiple": false,
           "name": "riskAssessmentText",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -738,17 +780,16 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "mocId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -778,17 +819,16 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "mocId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -819,17 +859,16 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "mocId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -855,7 +894,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -886,17 +924,16 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "mocId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -922,7 +959,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -952,17 +988,16 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "mocId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -992,17 +1027,16 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "mocId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1037,14 +1071,13 @@
           "kind": "text",
           "label": {
             "en": "Implementation",
-            "fa": "شرح اجرا"
+            "fa": "اجرا"
           },
           "labelHidden": false,
           "maxLength": 4000,
           "multiple": false,
           "name": "implementationPlan",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1059,17 +1092,16 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "mocId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1104,14 +1136,13 @@
           "kind": "text",
           "label": {
             "en": "Implementation",
-            "fa": "شرح اجرا"
+            "fa": "اجرا"
           },
           "labelHidden": false,
           "maxLength": 4000,
           "multiple": false,
           "name": "implementationPlan",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1126,17 +1157,16 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "mocId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1167,17 +1197,16 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "mocId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1203,7 +1232,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1234,17 +1262,16 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "mocId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1270,7 +1297,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1312,7 +1338,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1338,7 +1363,6 @@
           "multiple": false,
           "name": "fileName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1353,17 +1377,16 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "mocId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1405,7 +1428,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1431,7 +1453,6 @@
           "multiple": false,
           "name": "fileName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1446,17 +1467,16 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "mocId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1505,24 +1525,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "changeType",
-          "options": [
-            {
-              "label": {
-                "en": "Permanent",
-                "fa": "دائمی"
-              },
-              "value": "permanent"
-            },
-            {
-              "label": {
-                "en": "Temporary",
-                "fa": "موقت"
-              },
-              "value": "temporary"
-            }
-          ],
+          "optionsFrom": "moc.change.change-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1548,7 +1552,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1574,7 +1577,6 @@
           "name": "disciplineId",
           "optionsFrom": "moc-disciplines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1600,7 +1602,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1626,7 +1627,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1651,7 +1651,6 @@
           "multiple": false,
           "name": "relatedDocumentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1676,7 +1675,6 @@
           "multiple": false,
           "name": "relatedEquipmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1700,31 +1698,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "riskLevel",
-          "options": [
-            {
-              "label": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "value": "low"
-            },
-            {
-              "label": {
-                "en": "Medium",
-                "fa": "متوسط"
-              },
-              "value": "medium"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "value": "high"
-            }
-          ],
+          "optionsFrom": "moc.change.risk-level.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1749,7 +1724,6 @@
           "multiple": false,
           "name": "temporaryExpiryDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1775,7 +1749,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1794,13 +1767,12 @@
           "kind": "checkbox",
           "label": {
             "en": "Training required",
-            "fa": "نیازمند آموزش"
+            "fa": "نیاز به آموزش"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "trainingRequired",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1880,29 +1852,7 @@
                 "fa": "ریسک"
               },
               "name": "riskLevel",
-              "options": [
-                {
-                  "label": {
-                    "en": "Low",
-                    "fa": "Low"
-                  },
-                  "value": "low"
-                },
-                {
-                  "label": {
-                    "en": "Medium",
-                    "fa": "Medium"
-                  },
-                  "value": "medium"
-                },
-                {
-                  "label": {
-                    "en": "High",
-                    "fa": "High"
-                  },
-                  "value": "high"
-                }
-              ],
+              "options": [],
               "value": "{{params.riskLevel}}"
             },
             "status": {
@@ -1912,36 +1862,7 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "PendingApproval",
-                    "fa": "در انتظار تأیید"
-                  },
-                  "value": "pending-approval"
-                },
-                {
-                  "label": {
-                    "en": "Approved",
-                    "fa": "تأییدشده"
-                  },
-                  "value": "approved"
-                },
-                {
-                  "label": {
-                    "en": "Closed",
-                    "fa": "بسته"
-                  },
-                  "value": "closed"
-                },
-                {
-                  "label": {
-                    "en": "Rejected",
-                    "fa": "ردشده"
-                  },
-                  "value": "rejected"
-                }
-              ],
+              "options": [],
               "value": "{{params.status}}"
             }
           },
@@ -1984,6 +1905,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2144,8 +2066,9 @@
         "record",
         "actions",
         "attachments",
-        "attachments.title",
-        "attachments.grid"
+        "attachments.table",
+        "attachments.table.title",
+        "attachments.table.grid"
       ],
       "parts": {
         "actions": {
@@ -2163,6 +2086,9 @@
           }
         },
         "attachments": {
+          "component": "def:moc-attachments"
+        },
+        "attachments.table": {
           "columnOrder": [
             "fileName",
             "fileSize",
@@ -2173,6 +2099,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "download",
                   "label": {
                     "en": "Download",
@@ -2260,7 +2187,7 @@
             "url": "/d/moc-attachments?f.id={{params.id|url}}"
           }
         },
-        "attachments.grid": {
+        "attachments.table.grid": {
           "columnOrder": [
             "fileName",
             "fileSize",
@@ -2271,6 +2198,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "download",
                   "label": {
                     "en": "Download",
@@ -2354,7 +2282,7 @@
             "url": "/d/moc-attachments?f.id={{params.id|url}}"
           }
         },
-        "attachments.title": {
+        "attachments.table.title": {
           "component": "content-blocks"
         },
         "record": {
@@ -2586,69 +2514,6 @@
     "/p/moc.change._detail": {
       "found": false,
       "kind": "page"
-    },
-    "redirect /MOC": {
-      "declared": "/moc/change",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change",
-      "kind": "redirect",
-      "sample": "/MOC"
-    },
-    "redirect /MOC/Details/{id}": {
-      "declared": "/moc/change/{id}",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change/1",
-      "kind": "redirect",
-      "sample": "/MOC/Details/1"
-    },
-    "redirect /MOC/Index": {
-      "declared": "/moc/change",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change",
-      "kind": "redirect",
-      "sample": "/MOC/Index"
-    },
-    "redirect /MOC/Raise": {
-      "declared": "/moc/change/new",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change/new",
-      "kind": "redirect",
-      "sample": "/MOC/Raise"
-    },
-    "redirect /f/moc-raise": {
-      "declared": "/moc/change/new",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change/new",
-      "kind": "redirect",
-      "sample": "/f/moc-raise"
-    },
-    "redirect /moc-details?id={id}": {
-      "declared": "/moc/change/{id}",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change/1",
-      "kind": "redirect",
-      "sample": "/moc-details?id=1"
-    },
-    "redirect /mocs": {
-      "declared": "/moc/change",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change",
-      "kind": "redirect",
-      "sample": "/mocs"
-    },
-    "redirect /p/moc-details?id={id}": {
-      "declared": "/moc/change/{id}",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change/1",
-      "kind": "redirect",
-      "sample": "/p/moc-details?id=1"
-    },
-    "redirect /p/mocs": {
-      "declared": "/moc/change",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change",
-      "kind": "redirect",
-      "sample": "/p/mocs"
     }
   },
   "appliers": {},
@@ -2663,6 +2528,9 @@
       "moc-record-implementation",
       "moc-reject",
       "moc-upload-attachment"
+    ],
+    "component": [
+      "moc-attachments"
     ],
     "data-source": [
       "moc-attachments",
@@ -2691,12 +2559,6 @@
     "page": [
       "moc.change",
       "moc.change-details"
-    ],
-    "permission-set": [
-      "moc-entities"
-    ],
-    "route": [
-      "moc-old-addresses"
     ],
     "workflow": [
       "moc.change"
@@ -2971,7 +2833,7 @@
         "fa": "MOC"
       },
       "titleKey": "MOC",
-      "url": "/moc/change"
+      "url": "/p/moc.change"
     }
   },
   "roles": {
@@ -2991,6 +2853,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3027,13 +2891,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -3058,6 +2923,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3094,13 +2961,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -3125,6 +2993,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3161,13 +3031,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -3192,6 +3063,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3228,13 +3101,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -3259,6 +3133,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3295,13 +3171,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -3326,6 +3203,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3364,13 +3243,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -3395,6 +3275,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3431,13 +3313,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -3462,6 +3345,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3498,13 +3383,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -3529,6 +3415,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3565,13 +3453,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -3596,6 +3485,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3632,13 +3523,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -3663,6 +3555,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3699,13 +3593,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -3730,6 +3625,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3766,13 +3663,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -3797,6 +3695,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3833,13 +3733,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -3864,6 +3765,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3900,13 +3803,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -3931,6 +3835,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3967,13 +3873,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -3998,6 +3905,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4036,13 +3945,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -4074,6 +3984,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4112,13 +4024,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -4146,6 +4059,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4182,13 +4097,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -4213,6 +4129,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4249,13 +4167,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -4280,6 +4199,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4316,13 +4237,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -4347,6 +4269,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4383,13 +4307,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -4414,6 +4339,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4450,13 +4377,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -4481,6 +4409,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4517,13 +4447,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -4548,6 +4479,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4584,13 +4517,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -4615,6 +4549,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4651,13 +4587,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -4682,6 +4619,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4718,13 +4657,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -4749,6 +4689,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4785,13 +4727,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -4816,6 +4759,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4852,13 +4797,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -4883,6 +4829,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4919,13 +4867,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -4950,6 +4899,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4986,13 +4937,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -5017,6 +4969,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5053,13 +5007,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -5084,6 +5039,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5120,13 +5077,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -5151,6 +5109,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5187,13 +5147,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -5218,6 +5179,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5254,13 +5217,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -5285,6 +5249,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5321,13 +5287,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -5352,6 +5319,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5388,13 +5357,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -5419,6 +5389,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5455,13 +5427,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -5486,6 +5459,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5522,13 +5497,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -5553,6 +5529,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5589,13 +5567,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -5620,6 +5599,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5656,13 +5637,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -5687,6 +5669,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5723,13 +5707,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -5754,6 +5739,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5790,13 +5777,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -5821,6 +5809,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5857,13 +5847,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -5888,6 +5879,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5924,13 +5917,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -5955,6 +5949,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5991,13 +5987,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -6022,6 +6019,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6058,13 +6057,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -6089,6 +6089,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6125,13 +6127,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -6156,6 +6159,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6192,13 +6197,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -6223,6 +6229,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6259,13 +6267,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -6290,6 +6299,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6326,13 +6337,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -6357,6 +6369,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6393,13 +6407,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -6424,6 +6439,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6460,13 +6477,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -6491,6 +6509,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6527,13 +6547,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -6558,6 +6579,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6594,13 +6617,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -6625,6 +6649,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6661,13 +6687,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -6692,6 +6719,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6730,13 +6759,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -6762,6 +6792,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6798,13 +6830,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -6829,6 +6862,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6865,13 +6900,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -6896,6 +6932,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6932,13 +6970,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -6963,6 +7002,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6999,13 +7040,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -7030,6 +7072,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7066,13 +7110,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -7097,6 +7142,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7133,13 +7180,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -7164,6 +7212,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7200,13 +7250,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -7231,6 +7282,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7267,13 +7320,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -7298,6 +7352,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7334,13 +7390,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -7365,6 +7422,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7401,13 +7460,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -7432,6 +7492,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7468,13 +7530,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -7499,6 +7562,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7535,13 +7600,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -7566,6 +7632,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7602,13 +7670,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -7633,6 +7702,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7669,13 +7740,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -7700,6 +7772,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7736,13 +7810,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -7767,6 +7842,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7803,13 +7880,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -7834,6 +7912,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7870,13 +7950,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -7901,6 +7982,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7937,13 +8020,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -7968,6 +8052,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8004,13 +8090,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -8035,6 +8122,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8071,13 +8160,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -8102,6 +8192,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8138,13 +8230,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -8169,6 +8262,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8205,13 +8300,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -8236,6 +8332,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8272,13 +8370,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -8303,6 +8402,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8341,13 +8442,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -8379,6 +8481,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8415,13 +8519,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -8446,6 +8551,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8482,13 +8589,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },
@@ -8513,6 +8621,8 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
+        "/d/moc.change.change-type.options": true,
+        "/d/moc.change.risk-level.options": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8549,13 +8659,14 @@
         },
         "/p/moc.change-details": {
           "actions": true,
-          "attachments": {
+          "attachments": true,
+          "attachments.table": {
             "download": true
           },
-          "attachments.grid": {
+          "attachments.table.grid": {
             "download": true
           },
-          "attachments.title": true,
+          "attachments.table.title": true,
           "record": true
         }
       },

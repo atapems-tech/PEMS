@@ -1,105 +1,58 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Authorization;
 
-/// <summary>
-/// طبق سند RBAC-ABAC Authorization Architecture (فاز ۱): این تست‌ها ثابت می‌کنند
-/// AccessControlService رفتار PermissionService/RoleModuleActionService موجود را عیناً بازتولید
-/// می‌کند - نه با مقایسه‌ی HasPermissionAsync با خودش (که چون HasPermissionAsync اکنون به همین
-/// AccessControlService واگذار شده، بی‌معنی می‌شد)، بلکه با محاسبه‌ی مستقل «مقدار انتظار» از
-/// روی ستون‌های خام RolePermission/RoleModuleAction (منطقی که خودِ HasPermissionAsync قدیمی قبل
-/// از این تغییر داشت). داده‌ی Seed واقعی مصرف می‌شود (نه Fixture دستی) تا هر افزوده‌ی آینده به
-/// RolePermission/RoleModuleAction خودکار پوشش داده شود.
-/// </summary>
+/// <summary>The access decision of a role agrees with the stored rights: what is held is allowed, everything else is refused. On the shipped default rights, so every later one is covered.</summary>
 public class AccessControlParityTests
 {
-    private static readonly string[] FixedActions =
-        { "View", "Create", "Edit", "Delete", "Approve", "ManualNumber", "Freeze", "Unfreeze", "Hold", "ReleaseHold" };
-
     private static async Task<(PEMS.Persistence.Context.PEMSDbContext ctx, AccessControlService accessControl,
-        PermissionService permissionService, RoleModuleActionService roleModuleActionService)> SeedAsync(string dbName)
+        PermissionService permissionService)> SeedAsync(string dbName)
     {
         var ctx = PemsDbContextFactory.CreateInMemory(dbName);
 
-        // نقش‌های کاتالوگ (MNT.* / OPS.* / WH.*) هم در سیستم واقعی وجود دارند؛ ردیف‌های RoleModuleAction آن‌ها (مثلاً PartCatalogue) باید Grant شوند
         foreach (var roleName in BaseRoles.Names)
             ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
         await ctx.SaveChangesAsync();
 
         var accessControl = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, accessControl);
-        var roleModuleActionService = new RoleModuleActionService(accessControl);
 
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
+        await ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
-        var services = new ServiceCollection();
-        services.AddSingleton(ctx);
-        await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
-
-        return (ctx, accessControl, permissionService, roleModuleActionService);
+        return (ctx, accessControl, permissionService);
     }
 
     [Fact]
-    public async Task RolePermissions_EveryRoleModuleActionCombo_AccessControlAgreesWithRawBooleanGrid()
+    public async Task Every_right_a_role_holds_is_allowed()
     {
-        var (ctx, accessControl, _, _) = await SeedAsync(
-            nameof(RolePermissions_EveryRoleModuleActionCombo_AccessControlAgreesWithRawBooleanGrid));
-
-        var rows = await ctx.RolePermissions.ToListAsync();
+        var (ctx, accessControl, _) = await SeedAsync(nameof(Every_right_a_role_holds_is_allowed));
+        var rows = await StoredRights.RowsAsync(ctx);
         Assert.NotEmpty(rows);
-
         foreach (var row in rows)
-        {
-            foreach (var action in FixedActions)
-            {
-                // «مقدار انتظار» عیناً همون Switch قدیمی HasPermissionAsync، مستقل از پیاده‌سازی جدید
-                var expected = action switch
-                {
-                    "View" => row.CanView,
-                    "Create" => row.CanCreate,
-                    "Edit" => row.CanEdit,
-                    "Delete" => row.CanDelete,
-                    "Approve" => row.CanApprove,
-                    "ManualNumber" => row.CanManualNumber,
-                    "Freeze" => row.CanFreeze,
-                    "Unfreeze" => row.CanUnfreeze,
-                    "Hold" => row.CanHold,
-                    "ReleaseHold" => row.CanReleaseHold,
-                    _ => false
-                };
-
-                var actual = (await accessControl.AuthorizeForRolesAsync(new[] { row.RoleName }, row.ModuleName, action)).Allowed;
-
-                Assert.True(expected == actual,
-                    $"Parity mismatch: Role={row.RoleName} Module={row.ModuleName} Action={action} expected={expected} actual={actual}");
-            }
-        }
+            Assert.True((await accessControl.AuthorizeForRolesAsync([row.Role], row.Resource, row.Action)).Allowed, row.ToString());
     }
 
-    [Fact]
-    public async Task RoleModuleActions_EveryRow_AccessControlAgreesWithRawTable()
+    [Theory]
+    [InlineData(SystemRoles.Viewer)]
+    [InlineData(SystemRoles.QAManager)]
+    [InlineData(BaseRoles.WarehouseStorekeeper)]
+    public async Task A_right_a_role_does_not_hold_or_that_is_switched_off_is_refused(string role)
     {
-        var (ctx, accessControl, _, _) = await SeedAsync(nameof(RoleModuleActions_EveryRow_AccessControlAgreesWithRawTable));
-
-        var rows = await ctx.RoleModuleActions.ToListAsync();
-        Assert.NotEmpty(rows);
-
-        foreach (var row in rows)
-        {
-            var actual = (await accessControl.AuthorizeForRolesAsync(new[] { row.RoleName }, row.Module, row.Action)).Allowed;
-            Assert.True(actual, $"Expected Allow for seeded row Role={row.RoleName} Module={row.Module} Action={row.Action} but got Deny");
-        }
+        var (ctx, accessControl, _) = await SeedAsync(nameof(A_right_a_role_does_not_hold_or_that_is_switched_off_is_refused) + role);
+        await StoredRights.SetAsync(ctx, role, held: false, "StoreRequisition.View");
+        var held = (await StoredRights.RowsAsync(ctx)).Where(r => r.Role == role && r.Held).Select(r => r.Resource + "." + r.Action).ToHashSet();
+        foreach (var permission in await ctx.Permissions.AsNoTracking().ToListAsync())
+            Assert.Equal((permission.Name, held.Contains(permission.Name)),
+                (permission.Name, (await accessControl.AuthorizeForRolesAsync([role], permission.ResourceName, permission.ActionName)).Allowed));
     }
 
     [Fact]
     public async Task SystemAdmin_BypassesEveryModuleAction_ExceptExecutionGateEmergencyOverride()
     {
-        var (_, _, permissionService, roleModuleActionService) = await SeedAsync(
+        var (_, _, permissionService) = await SeedAsync(
             nameof(SystemAdmin_BypassesEveryModuleAction_ExceptExecutionGateEmergencyOverride));
 
         // یک ماژول/اکشن دلخواه که SystemAdmin برایش Grant صریح ندارد - Bypass عمومی باید کار کند
@@ -107,14 +60,14 @@ public class AccessControlParityTests
         Assert.True(allowed);
 
         // طبق سند PEMS-SEC-PERMIT-AUTH-001 بند ۱۲: این یکی استثنای عمدی است - نباید Bypass شود
-        var breakGlass = await roleModuleActionService.HasActionAsync(new[] { SystemRoles.SystemAdmin }, "ExecutionGate", "EmergencyOverride");
+        var breakGlass = await permissionService.HasPermissionAsync(new[] { SystemRoles.SystemAdmin }, "ExecutionGate", "EmergencyOverride");
         Assert.False(breakGlass);
     }
 
     [Fact]
     public async Task NoOrphanGrants_EveryGrantedCombinationResolvesToARealPermission()
     {
-        var (ctx, _, _, _) = await SeedAsync(nameof(NoOrphanGrants_EveryGrantedCombinationResolvesToARealPermission));
+        var (ctx, _, _) = await SeedAsync(nameof(NoOrphanGrants_EveryGrantedCombinationResolvesToARealPermission));
 
         var grants = await ctx.RolePermissionGrants.Include(g => g.Permission).ToListAsync();
         Assert.NotEmpty(grants);
@@ -124,7 +77,7 @@ public class AccessControlParityTests
     [Fact]
     public async Task AuthorizeAsync_WritesAuthorizationAuditLogRow()
     {
-        var (ctx, accessControl, _, _) = await SeedAsync(nameof(AuthorizeAsync_WritesAuthorizationAuditLogRow));
+        var (ctx, accessControl, _) = await SeedAsync(nameof(AuthorizeAsync_WritesAuthorizationAuditLogRow));
 
         var role = ctx.Roles.First(r => r.Name == SystemRoles.Viewer);
         var user = new ApplicationUser { UserName = "audit.test", Email = "audit.test@pems.local", FullName = "Audit Test" };

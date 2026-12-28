@@ -1,5 +1,18 @@
 {
   "addresses": {
+    "/a/packager-definitions": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "packager-definitions",
+      "kind": "action",
+      "parameters": {
+        "action": "BuildDefinitions",
+        "args": {
+          "definitionRefs": "field:definitions"
+        },
+        "model": "Packager"
+      }
+    },
     "/a/packager-feed": {
       "handler": "operation.invoke",
       "handlerGate": true,
@@ -69,6 +82,102 @@
         "model": "Packager"
       }
     },
+    "/f/packager-definitions": {
+      "fieldOrder": [
+        "definitions"
+      ],
+      "fields": {
+        "definitions": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Definitions (appKey:kind:key, one per line or comma separated)",
+            "fa": "تعریف‌ها (appKey:kind:key، هر کدام در یک خط یا جدا با ویرگول)"
+          },
+          "labelHidden": false,
+          "maxLength": 20000,
+          "messages": {
+            "required": {
+              "en": "Name at least one definition.",
+              "fa": "دست‌کم یک تعریف را نام ببرید."
+            }
+          },
+          "multiple": false,
+          "name": "definitions",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "span": 2
+        }
+      },
+      "key": "packager-definitions",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Definitions.Create",
+      "submits": "/a/packager-definitions",
+      "title": {
+        "en": "Vendor: build a package of definitions",
+        "fa": "فروشنده: ساخت بستهٔ تعریف‌ها"
+      }
+    },
+    "/f/packager-definitions/{id}": {
+      "fieldOrder": [
+        "definitions"
+      ],
+      "fields": {
+        "definitions": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Definitions (appKey:kind:key, one per line or comma separated)",
+            "fa": "تعریف‌ها (appKey:kind:key، هر کدام در یک خط یا جدا با ویرگول)"
+          },
+          "labelHidden": false,
+          "maxLength": 20000,
+          "messages": {
+            "required": {
+              "en": "Name at least one definition.",
+              "fa": "دست‌کم یک تعریف را نام ببرید."
+            }
+          },
+          "multiple": false,
+          "name": "definitions",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "span": 2
+        }
+      },
+      "key": "packager-definitions",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Definitions.Create",
+      "submits": "/a/packager-definitions",
+      "title": {
+        "en": "Vendor: build a package of definitions",
+        "fa": "فروشنده: ساخت بستهٔ تعریف‌ها"
+      }
+    },
     "/f/packager-feed": {
       "fieldOrder": [
         "toVersion",
@@ -98,7 +207,6 @@
           "multiple": false,
           "name": "entity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -124,7 +232,6 @@
           "multiple": false,
           "name": "keyFields",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -156,7 +263,6 @@
           "multiple": false,
           "name": "mode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -188,7 +294,6 @@
           "multiple": false,
           "name": "rows",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -221,7 +326,6 @@
           "multiple": false,
           "name": "toVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -273,7 +377,6 @@
           "multiple": false,
           "name": "entity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -299,7 +402,6 @@
           "multiple": false,
           "name": "keyFields",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -331,7 +433,6 @@
           "multiple": false,
           "name": "mode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -363,7 +464,6 @@
           "multiple": false,
           "name": "rows",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -396,7 +496,6 @@
           "multiple": false,
           "name": "toVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -448,7 +547,6 @@
           "multiple": false,
           "name": "entity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -474,7 +572,6 @@
           "multiple": false,
           "name": "keyFields",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -506,7 +603,6 @@
           "multiple": false,
           "name": "mode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -538,7 +634,6 @@
           "multiple": false,
           "name": "rows",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -571,7 +666,6 @@
           "multiple": false,
           "name": "toVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -623,7 +717,6 @@
           "multiple": false,
           "name": "entity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -649,7 +742,6 @@
           "multiple": false,
           "name": "keyFields",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -681,7 +773,6 @@
           "multiple": false,
           "name": "mode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -713,7 +804,6 @@
           "multiple": false,
           "name": "rows",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -746,7 +836,6 @@
           "multiple": false,
           "name": "toVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -790,7 +879,6 @@
           "multiple": false,
           "name": "definitions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -823,7 +911,6 @@
           "multiple": false,
           "name": "schemaLevel",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -855,7 +942,6 @@
           "multiple": false,
           "name": "toVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -899,7 +985,6 @@
           "multiple": false,
           "name": "definitions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -932,7 +1017,6 @@
           "multiple": false,
           "name": "schemaLevel",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -964,7 +1048,6 @@
           "multiple": false,
           "name": "toVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1009,7 +1092,6 @@
           "multiple": false,
           "name": "definitions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1042,7 +1124,6 @@
           "multiple": false,
           "name": "fromVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1074,7 +1155,6 @@
           "multiple": false,
           "name": "schemaLevel",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1106,7 +1186,6 @@
           "multiple": false,
           "name": "toVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1151,7 +1230,6 @@
           "multiple": false,
           "name": "definitions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1184,7 +1262,6 @@
           "multiple": false,
           "name": "fromVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1216,7 +1293,6 @@
           "multiple": false,
           "name": "schemaLevel",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1248,7 +1324,6 @@
           "multiple": false,
           "name": "toVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1275,12 +1350,14 @@
   "appliers": {},
   "definitions": {
     "action": [
+      "packager-definitions",
       "packager-feed",
       "packager-feed-preview",
       "packager-install",
       "packager-update"
     ],
     "form": [
+      "packager-definitions",
       "packager-feed",
       "packager-feed-preview",
       "packager-install",
@@ -1296,6 +1373,8 @@
   "roles": {
     "Definitions.Editor": {
       "may": {
+        "/f/packager-definitions": true,
+        "/f/packager-definitions/{id}": true,
         "/f/packager-feed": true,
         "/f/packager-feed-preview": true,
         "/f/packager-feed-preview/{id}": true,
@@ -1310,10 +1389,13 @@
     },
     "SystemAdmin": {
       "may": {
+        "/a/packager-definitions": true,
         "/a/packager-feed": true,
         "/a/packager-feed-preview": true,
         "/a/packager-install": true,
         "/a/packager-update": true,
+        "/f/packager-definitions": true,
+        "/f/packager-definitions/{id}": true,
         "/f/packager-feed": true,
         "/f/packager-feed-preview": true,
         "/f/packager-feed-preview/{id}": true,

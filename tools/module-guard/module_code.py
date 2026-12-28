@@ -166,7 +166,7 @@ JS_EXT = {".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"}
 
 # Classes found by a name at run time (GetServices<...>() and a Name or Key).
 NAMED = {"INamedFunction", "INamedQuery", "INamedDownload", "IImportStep", "IRowGrantSource",
-         "IActionHandler", "IGridDataProvider", "IDataSourceProvider", "IDefinitionKind", "IDefinitionOpenGate"}
+         "IActionHandler", "IGridDataProvider", "IDataSourceProvider", "IDefinitionPart", "IDefinitionOpenGate"}
 ATTRS = {"PemsOperation", "PemsOperationAttribute"}
 
 # Where a definition names C# (string values; each {model, action} pair anywhere is a target as well).

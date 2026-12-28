@@ -9,17 +9,17 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): the purchase-order authority table is the model core.po-authority-rule (its list, form, rules and actions); the save, the list of rules and the list of approver
+/// SCRUM-1250 (ERP round 1): the purchase-order authority table is the model supply.po-authority-rule (its list, form, rules and actions); the save, the list of rules and the list of approver
 /// roles of the old service are gone. Spec tests on the shipped definition and on the generic inputs it uses: the rule root <c>holds</c>, a rule count whose where reads the saved record
 /// (<c>param:field</c>) and the options provider <c>role-options</c>.
 /// </summary>
 public sealed class PoAuthorityRuleShippedTests
 {
-    private const string Model = "core.po-authority-rule";
+    private const string Model = "supply.po-authority-rule";
 
     private static JsonObject Flat() => ShippedDefinitions.Payload("model", Model);   // the flat payload the engines read
 
-    private static RecordType Type() => ModelRecords.Parse("core", "po-authority-rule", Flat());
+    private static RecordType Type() => ModelRecords.Parse("supply", "po-authority-rule", Flat());
 
     private static Dictionary<string, object?> Row(string? currency = "IRR", string? role = "PRC.Manager", decimal min = 0, decimal? max = 1000, bool active = true)
         => new() { ["level"] = 1, ["currency"] = currency, ["approver-role"] = role, ["min-amount"] = min, ["max-amount"] = max, ["is-active"] = active };

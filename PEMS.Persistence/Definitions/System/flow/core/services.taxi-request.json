@@ -29,8 +29,7 @@
     ],
     "legacy": {
       "workflow": "services-taxi-request-approval",
-      "recordType": "services-taxi-request",
-      "stages": { "manager-approval": "manager-approval", "head-approval": "head-approval" },
+      "stages": ["manager-approval", "head-approval"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "manager-approval",

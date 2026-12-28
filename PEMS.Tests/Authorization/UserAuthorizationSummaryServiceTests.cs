@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
@@ -29,13 +28,8 @@ public class UserAuthorizationSummaryServiceTests
 
         var access = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, access);
-        PEMS.Tests.TestSupport.ShippedPermissionSets.AddWorkOrderRows(ctx);
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
-
-        var services = new ServiceCollection();
-        services.AddSingleton(ctx);
-        var provider = services.BuildServiceProvider();
-        await AccessControlSeeder.SeedFromLegacyAsync(provider);
+        await ShippedPermissionSets.AddWorkOrderRowsAsync(ctx);
+        await ShippedPermissionSets.ApplyDefaultsAsync(ctx);
         await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlGrants);   // SCRUM-1150: was AccessControlSeeder phase 3
 
         var summary = new UserAuthorizationSummaryService(ctx, access);

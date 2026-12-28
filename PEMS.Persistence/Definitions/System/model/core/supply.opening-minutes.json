@@ -5,13 +5,7 @@
   "version": 1,
   "title": { "fa": "صورتجلسه‌ی بازگشایی", "en": "Opening minutes" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "opening-minutes",
-      "titleField": "code",
-      "workflow": "approval",
-      "legacy": { "recordType": "supply-opening-minutes", "columns": { "tenderReference": "tender-reference", "routeId": "route", "openingDate": "opening-date" } }
-    },
+    "model": { "module": "supply", "slug": "opening-minutes", "titleField": "code" },
     "menu": { "in": "sourcing", "order": 3, "page": "supply-openings" },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "OM-{jyyyy}-{seq:4}" },
@@ -23,7 +17,6 @@
       { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Tender", "edit": "Supply.Tender", "delete": "Supply.Approve" }, "derived": "read" },
     "list": {
       "page": "/p/supply-openings",
       "supply-openings": {
@@ -43,20 +36,15 @@
           "key": "supply-opening-minutes-grid",
           "title": { "fa": "فهرست صورتجلسه‌ی بازگشایی", "en": "Opening minutes list" },
           "description": null,
-          "fields": ["code", "tender-reference", "route", "opening-date", "secretary", "status", "is-active"],
+          "fields": ["code", "tenderReference", "routeId", "openingDate", "secretary", "status", "isActive"],
           "search": ["code", "tender-reference"],
           "sort": ["-code"],
-          "lookups": { "routeIdName": "route.code" },
-          "as": { "tenderReference": "tender-reference", "routeId": "route", "openingDate": "opening-date", "isActive": "is-active" }
+          "lookups": { "routeIdName": "route.code" }
         }
       }
     },
     "form": {
       "supply-opening-minutes": {
-        "description": {
-          "en": "New opening minutes / Edit opening minutes (one form, create and edit modes)",
-          "fa": "صورتجلسه‌ی بازگشایی جدید / ویرایش صورتجلسه‌ی بازگشایی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "صورتجلسه‌ی بازگشایی جدید", "en": "New opening minutes" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش صورتجلسه‌ی بازگشایی", "en": "Edit opening minutes" }, "warnOnLeave": true },

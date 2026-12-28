@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,7 +12,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-767, heavy: the whole way of one edit on a throwaway SQL Server database, for each kind of container: edit by the old key, validate, check the change set, publish, the store serves it,
+/// SCRUM-767, heavy: the whole way of one edit on a throwaway SQL Server database, for each kind of container: edit by the key of its part, validate, check the change set, publish, the store serves it,
 /// undo, the store serves the old one, publish again, export. With the product's own admin tables, change sets, schema applier and execution strategy (EnableRetryOnFailure). Written now, run with
 /// the heavy tier. Synthetic data only.
 /// </summary>
@@ -21,24 +20,17 @@ public sealed class ChangeSetPublishSqlTests
 {
     private const string User = HeldMemberWorld.User;
 
-    /// <summary>What follows a publish in the product, here only the tables of the record types, on its own connection as the product does it: it would wait for ever inside the transaction of a set.</summary>
-    private sealed class RecordTables(DisposableSqlDatabase sql) : IDefinitionsChanged
+    /// <summary>What follows a publish in the product runs on its own connection: inside the transaction of a set it would wait for ever.</summary>
+    private sealed class OutsideTheSet : IDefinitionsChanged
     {
-        public int Runs { get; private set; }
-
-        public async Task ChangedAsync(IReadOnlyList<ChangedDefinition> changed, string actor, CancellationToken ct = default)
+        public Task ChangedAsync(IReadOnlyList<ChangedDefinition> changed, string actor, CancellationToken ct = default)
         {
             Assert.Null(DefinitionPublishScope.Current);
-            if (changed.All(c => c.Kind != "record-type")) return;
-            Runs++;
-            await using var db = sql.NewContext();
-            var store = new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions()));
-            var services = new ServiceCollection().AddSingleton(db).AddSingleton(store).AddSingleton<IDefinitionStore>(store).BuildServiceProvider();
-            Assert.Empty(await RecordSchemaApplier.ApplyAsync(services, ct));
+            return Task.CompletedTask;
         }
     }
 
-    private sealed record Request(PEMSDbContext Db, DefinitionStore Store, DefinitionService Definitions, ChangeSetService Sets, DefinitionWorkbench Workbench, DefinitionDesigner Designer, IServiceProvider Services)
+    private sealed record Request(PEMSDbContext Db, DefinitionStore Store, DefinitionService Definitions, ChangeSetService Sets, DefinitionWorkbench Workbench, DefinitionDesigner Designer)
         : IAsyncDisposable
     {
         public ValueTask DisposeAsync() => Db.DisposeAsync();
@@ -49,18 +41,18 @@ public sealed class ChangeSetPublishSqlTests
         var db = sql.NewContext();
         var store = new DefinitionStore(db, cache);
         var services = new ServiceCollection().AddSingleton(db).AddSingleton(store).AddSingleton<IDefinitionStore>(store).AddSingleton(follows).BuildServiceProvider();
-        var definitions = new DefinitionService(db, HeldMemberWorld.Kinds, new DefinitionLimits(), store, [new AdminDefinitionWriter(db, store), new ModelSchemaOnPublish(services)], [new ChangeSetDraftTracker(db)],
+        var definitions = new DefinitionService(db, HeldMemberWorld.Kinds, new DefinitionLimits(), store, [new ModelSchemaOnPublish(services), new ChangeSetTracker(db)], [new ChangeSetTracker(db)],
             changed: [follows]);
         var impact = new DefinitionImpactService(db, HeldMemberWorld.Kinds);
         var sets = new ChangeSetService(services, db, definitions, impact, store, NullLogger<ChangeSetService>.Instance);
         var workbench = new DefinitionWorkbench(definitions, impact, null, sets);
-        return new Request(db, store, definitions, sets, workbench, new DefinitionDesigner(definitions, workbench), services);
+        return new Request(db, store, definitions, sets, workbench, new DefinitionDesigner(definitions, workbench));
     }
 
-    private static async Task<(DisposableSqlDatabase Sql, IMemoryCache Cache, RecordTables Follows)> ShippedAsync()
+    private static async Task<(DisposableSqlDatabase Sql, IMemoryCache Cache, OutsideTheSet Follows)> ShippedAsync()
     {
         var sql = await DisposableSqlDatabase.CreateAsync();
-        var (cache, follows) = (new MemoryCache(new MemoryCacheOptions()), new RecordTables(sql));
+        var (cache, follows) = (new MemoryCache(new MemoryCacheOptions()), new OutsideTheSet());
         await using var r = New(sql, cache, follows);
         await r.Db.Database.ExecuteSqlRawAsync(ModelSql.EnsureSchema("admin"));
         foreach (var table in AdminModule.ShippedModels().Select(ModelTable.From).OfType<ModelTable>())
@@ -68,8 +60,6 @@ public sealed class ChangeSetPublishSqlTests
                 await r.Db.Database.ExecuteSqlRawAsync(ModelSql.CreateTable(table));
         var shipped = await r.Definitions.ShipAsync(HeldMemberWorld.Package(), "system");
         Assert.True(shipped.Ok, string.Join(" | ", shipped.Problems));
-        Assert.Empty(await AdminDefinitionSync.SyncAsync(r.Services));
-        Assert.Empty(await RecordSchemaApplier.ApplyAsync(r.Services));
         return (sql, cache, follows);
     }
 
@@ -108,26 +98,21 @@ public sealed class ChangeSetPublishSqlTests
 
     [Theory]
     [InlineData("screen", "desk.board", "form", "board.new", "/fields/0/label")]
-    [InlineData("model", "desk.item", "record-type", "desk-item", "/fields/0/title")]
     [InlineData("model", "desk.task", "model", "desk.task", "/fields/0/title")]
     [InlineData("module", "desk", "form", "desk.new", "/fields/0/label")]
-    public async Task A_container_is_published_undone_and_published_again_through_its_change_set(string kind, string key, string oldKind, string oldKey, string pointer)
+    [InlineData("flow", "desk.item", "workflow", "desk.item", "/statuses/0/label")]
+    public async Task A_container_is_published_undone_and_published_again_through_its_change_set(string kind, string key, string partKind, string partKey, string pointer)
     {
         var (sql, cache, follows) = await ShippedAsync();
         await using var _ = sql;
-        var reference = $"core:{oldKind}:{oldKey}";
-        var before = await ServedAsync(sql, cache, follows, oldKind, oldKey);
+        var reference = $"core:{partKind}:{partKey}";
+        var before = await ServedAsync(sql, cache, follows, partKind, partKey);
 
         int set;
         await using (var r = New(sql, cache, follows))
         {
             var edited = await r.Designer.SetTextAsync(reference, pointer, "Edited", "ویرایش‌شده", User);
             Assert.True(edited.Success, edited.Error);
-            if (oldKind == "record-type")
-            {
-                var added = await r.Designer.SetValueAsync(reference, "/fields/1", """{"name":"note","type":"text","maxLength":60,"title":{"en":"Note","fa":"یادداشت"}}""", User);
-                Assert.True(added.Success, added.Error);
-            }
             var valid = await r.Workbench.ValidateAsync(reference, User);
             Assert.True(valid.Success, valid.Error);
             set = await ChangeSetTables.OpenSetOfAsync(r.Db, User, default);
@@ -136,24 +121,15 @@ public sealed class ChangeSetPublishSqlTests
             var published = await r.Sets.PublishAsync(set, User);
             Assert.True(published.Ok, published.Message.En);
         }
-        Assert.Contains("Edited", await ServedAsync(sql, cache, follows, oldKind, oldKey));
+        Assert.Contains("Edited", await ServedAsync(sql, cache, follows, partKind, partKey));
         Assert.Equal(1, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [admin].[definition-version] WHERE [kind] = @k AND [module] = N'desk' AND [status] = N'published' AND [version] = 2", ("@k", kind)));
-        // a container that is not served as itself has its history only: a row in its kind's table would be served
-        if (reference != "core:model:desk.task")
-            Assert.Equal(0, await sql.ScalarIntAsync($"SELECT COUNT(*) FROM [admin].[{kind}] WHERE [module] = N'desk' AND [slug] = @s AND [is-active] = 1", ("@s", key[(key.IndexOf('.') + 1)..])));
-        if (oldKind == "record-type")
-        {
-            Assert.Equal(1, follows.Runs);
-            Assert.Equal(1, await sql.ScalarIntAsync("SELECT COUNT(*) FROM sys.columns WHERE [object_id] = OBJECT_ID(@t) AND [name] = N'note'", ("@t", RecordSql.Schema + "." + RecordSql.TableName("desk-item"))));
-        }
-        else Assert.Equal(0, follows.Runs);
 
         await using (var r = New(sql, cache, follows))
         {
             var undone = await r.Sets.UndoAsync(set, User);
             Assert.True(undone.Ok, undone.Message.En);
         }
-        Assert.Equal(before, await ServedAsync(sql, cache, follows, oldKind, oldKey));
+        Assert.Equal(before, await ServedAsync(sql, cache, follows, partKind, partKey));
 
         await using (var r = New(sql, cache, follows))
         {
@@ -161,37 +137,11 @@ public sealed class ChangeSetPublishSqlTests
             var published = await r.Workbench.PublishAsync(reference, User);   // one definition on its own goes through its change set too
             Assert.True(published.Success, published.Error);
         }
-        Assert.Contains("Again", await ServedAsync(sql, cache, follows, oldKind, oldKey));
+        Assert.Contains("Again", await ServedAsync(sql, cache, follows, partKind, partKey));
 
         await using var reader = New(sql, cache, follows);
-        var held = (await reader.Definitions.HolderAsync("core", oldKind, oldKey))!;
-        var exported = await reader.Definitions.ExportHeldAsync(held, null);
-        Assert.Contains("Again", Assert.Single(exported.Value!.Items).PayloadJson);
         var row = (await reader.Definitions.FindAsync("core", kind, key))!;
         Assert.Contains("Again", Assert.Single((await reader.Definitions.ExportAsync(row.Id, null)).Value!.Items).PayloadJson);
     }
 
-    [Fact]
-    public async Task A_flow_is_published_on_its_own_and_rolled_back()
-    {
-        var (sql, cache, follows) = await ShippedAsync();
-        await using var _ = sql;
-        const string reference = "core:workflow:desk-item-flow";
-        var before = await ServedAsync(sql, cache, follows, "workflow", "desk-item-flow");
-        await using (var r = New(sql, cache, follows))
-        {
-            Assert.True((await r.Designer.SetTextAsync(reference, "/stages/0/label", "Edited", "ویرایش‌شده", User)).Success);
-            Assert.True((await r.Workbench.ValidateAsync(reference, User)).Success);
-            Assert.Equal(0, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [admin].[change-set]"));   // a flow is outside the change sets
-            var published = await r.Workbench.PublishAsync(reference, User);
-            Assert.True(published.Success, published.Error);
-        }
-        Assert.Contains("Edited", await ServedAsync(sql, cache, follows, "workflow", "desk-item-flow"));
-        await using (var r = New(sql, cache, follows))
-        {
-            var back = await r.Workbench.RollbackAsync(reference, 1, User);
-            Assert.True(back.Success, back.Error);
-        }
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(before), JsonNode.Parse(await ServedAsync(sql, cache, follows, "workflow", "desk-item-flow"))));
-    }
 }

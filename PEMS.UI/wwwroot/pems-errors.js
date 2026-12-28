@@ -17,7 +17,7 @@
     var areaNode = null;
     var recent = Object.create(null);
 
-    function text(name, fallback) {
+    function errorText(name, fallback) {
         var body = document.body;
         return (body && body.getAttribute('data-pems-error-' + name)) || fallback || '';
     }
@@ -34,17 +34,20 @@
     }
 
     function messageFor(err) {
-        if (err.kind === 'offline') return text('offline', 'No connection.');
-        if (err.kind === 'timeout') return text('timeout', 'The server took too long to answer.');
+        if (err.kind === 'offline') return errorText('offline', 'No connection.');
+        if (err.kind === 'timeout') return errorText('timeout', 'The server took too long to answer.');
         switch (err.status) {
-            case 401: return text('signin', 'Sign in again to continue.');
-            case 403: return text('forbidden', 'You are not allowed to do this.');
-            case 404: return text('notfound', 'The record was not found.');
-            case 409: case 412: return text('conflict', 'The record was changed by someone else.');
-            case 400: case 422: return text('invalid', 'The data is not valid.');
-            case 429: return text('toomany', 'Too many requests, wait a moment.');
-            case 503: return text('unavailable', 'The service is not available, try again.');
-            default: return err.status >= 500 ? text('server', 'The server could not complete the request.') : text('generic', 'Something went wrong.');
+            case 401: return errorText('signin', 'Sign in again to continue.');
+            case 403: return errorText('forbidden', 'You are not allowed to do this.');
+            case 404: return errorText('notfound', 'The record was not found.');
+            case 409: case 412: return errorText('conflict', 'The record was changed by someone else.');
+            case 400: case 422: return errorText('invalid', 'The data is not valid.');
+            case 429: return errorText('toomany', 'Too many requests, wait a moment.');
+            case 503: return errorText('unavailable', 'The service is not available, try again.');
+            default:
+                return err.status >= 500
+                    ? errorText('server', 'The server could not complete the request.')
+                    : errorText('generic', 'Something went wrong.');
         }
     }
 
@@ -56,16 +59,16 @@
     }
 
     function copy(value, button) {
-        function done() { button.textContent = text('copied', 'Copied'); }
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(value).then(done, function () { });
+        function showCopied() { button.textContent = errorText('copied', 'Copied'); }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(value).then(showCopied, function () { });
         else {
             var tmp = window.PemsTemplate.clone('pems-copy-buffer'); tmp.value = value; document.body.appendChild(tmp); tmp.select();
-            try { document.execCommand('copy'); done(); } catch (e) { /* not copied */ }
+            try { document.execCommand('copy'); showCopied(); } catch (e) { /* not copied */ }
             document.body.removeChild(tmp);
         }
     }
 
-    function show(message, traceId) {
+    function showToast(message, traceId) {
         if (!document.body) return;
         var key = message + '|' + (traceId || '');
         var now = Date.now();
@@ -75,10 +78,10 @@
         var toast = window.PemsTemplate.fill(window.PemsTemplate.clone('pems-error-toast'), {
             message: message,
             ref: traceId ? {} : null,
-            label: text('reference', 'Reference') + ': ',
+            label: errorText('reference', 'Reference') + ': ',
             code: traceId || '',
-            copy: text('copy', 'Copy'),
-            close: { text: '×', attrs: { 'aria-label': text('close', 'Close') } }
+            copy: errorText('copy', 'Copy'),
+            close: { text: '×', attrs: { 'aria-label': errorText('close', 'Close') } }
         });
         var copyBtn = toast.querySelector('[data-slot=copy]');
         if (copyBtn) copyBtn.addEventListener('click', function () { copy(traceId, copyBtn); });
@@ -90,7 +93,7 @@
     function toast(err) {
         if (!err || err.reported) return;
         err.reported = true;
-        show(messageFor(err), err.traceId);
+        showToast(messageFor(err), err.traceId);
     }
 
     function antiforgery() {
@@ -102,7 +105,7 @@
 
     function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-    function once(url, options, timeout) {
+    function fetchOnce(url, options, timeout) {
         var controller = new AbortController();
         var timedOut = false;
         var timer = setTimeout(function () { timedOut = true; controller.abort(); }, timeout);
@@ -142,12 +145,14 @@
         var tries = /^(GET|HEAD)$/.test(method) ? (options.retry == null ? 2 : options.retry) : 0;
 
         function attempt(n) {
-            return once(url, opts, timeout).then(function (res) {
+            return fetchOnce(url, opts, timeout).then(function (res) {
                 if (res.ok) return res;
                 var retryable = tries > n && (res.status === 502 || res.status === 503 || res.status === 504);
                 if (retryable) return sleep(300 * Math.pow(2, n)).then(function () { return attempt(n + 1); });
                 return readProblem(res).then(function (problem) {
-                    throw PemsFetchError('http ' + res.status, { status: res.status, traceId: res.headers.get('X-Trace-Id') || (problem && problem.traceId) || '', problem: problem });
+                    throw PemsFetchError('http ' + res.status, {
+                        status: res.status, traceId: res.headers.get('X-Trace-Id') || (problem && problem.traceId) || '', problem: problem
+                    });
                 });
             }, function (e) {
                 if (e.kind === 'offline' && tries > n) return sleep(300 * Math.pow(2, n)).then(function () { return attempt(n + 1); });
@@ -175,15 +180,15 @@
         if (r && r.name === 'PemsFetchError') { toast(r); return; }
         if (r && r.name === 'AbortError') return;
         if (window.console) console.error(r);
-        show(text('generic', 'Something went wrong.'));
+        showToast(errorText('generic', 'Something went wrong.'));
     });
     window.addEventListener('error', function (e) {
         if (e.target && e.target !== window) return;                       // a missing image or script is not a script error
         if (/ResizeObserver loop/.test(e.message || '')) return;
         if (window.console) console.error(e.error || e.message);
-        show(text('generic', 'Something went wrong.'));
+        showToast(errorText('generic', 'Something went wrong.'));
     });
 
     window.PemsFetch = { request: request, json: json, toast: toast };
-    window.PemsErrors = { show: show };
+    window.PemsErrors = { show: showToast };
 })();

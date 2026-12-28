@@ -10,10 +10,10 @@
   },
   "payload": {
     "model": { "module": "core", "slug": "authorization-audit", "titleField": "resource-name" },
+    "menu": { "in": "admin.sub.monitoring", "order": 20, "key": "admin.authaudit", "title": { "en": "Authorization Audit", "fa": "گزارش مجوزدهی" }, "icon": "bi-journal-check" },
     "storage": {
       "adopt": {
         "table": { "name": "AuthorizationAuditLogs", "key": "AuthorizationAuditLogId" },
-        "same": ["user", "resource-name", "action-name", "resource-id", "scope-type", "scope-value", "decision", "reason", "timestamp", "ip-address"],
         "write": false,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -30,6 +30,66 @@
       { "slug": "timestamp", "type": "datetime", "title": { "en": "Time", "fa": "زمان" } },
       { "slug": "ip-address", "maxLength": 64 }
     ],
-    "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"] } }
+    "access": { "everyone": ["read"], "fixed": { "read": ["SystemAdmin"] }, "derived": "none" },
+    "list": {
+      "authorization-audit": {
+        "description": { "en": "Authorization audit list (page definition)", "fa": "فهرست ممیزی دسترسی (تعریف صفحه)" },
+        "columns": [
+          { "key": "authorizationAuditLogId", "width": 80, "header": { "en": "Id", "fa": "شناسه" }, "type": "number" },
+          { "key": "timestamp", "header": { "en": "When", "fa": "زمان" } },
+          { "key": "user", "width": 150 },
+          "resourceName",
+          { "key": "actionName", "width": 120, "header": { "en": "Action", "fa": "عملیات" } },
+          { "key": "resourceId", "width": 120, "header": { "en": "Resource id", "fa": "شناسه‌ی منبع" } },
+          { "key": "decision", "width": 100 },
+          { "key": "reason", "width": 320 },
+          { "key": "ipAddress", "width": 130 }
+        ],
+        "width": 170,
+        "args": { "idField": "authorizationAuditLogId" },
+        "rows": {
+          "title": { "en": "Authorization audit rows", "fa": "ردیف‌های ممیزی دسترسی" },
+          "description": { "en": "The rows of the authorization audit grid", "fa": "ردیف‌های جدول ممیزی دسترسی" },
+          "fields": ["timestamp", "resource-name", "action-name", "resource-id", "decision", "reason", "ip-address", "user"],
+          "as": {
+            "user": "userText",
+            "resourceName": "resource-name",
+            "actionName": "action-name",
+            "resourceId": "resource-id",
+            "ipAddress": "ip-address",
+            "userId": "user",
+            "authorizationAuditLogId": "id"
+          },
+          "search": ["resource-name", "action-name", "resource-id"],
+          "sort": ["-timestamp", "-id"],
+          "lookups": { "userText": "user.user-name" }
+        }
+      }
+    },
+    "detail": {
+      "authorization-audit-details": {
+        "title": { "en": "Authorization audit details", "fa": "جزئیات ممیزی دسترسی" },
+        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
+        "template": "entity-details",
+        "args": {
+          "id": "authorization-audit-record",
+          "url": "/d/authorization-audit-grid",
+          "idField": "authorizationAuditLogId",
+          "fields": [
+            { "key": "authorizationAuditLogId", "label": { "en": "Id", "fa": "شناسه" }, "type": "number" },
+            { "key": "timestamp", "label": { "en": "When", "fa": "زمان" }, "type": "datetime" },
+            "user",
+            "resourceName",
+            { "key": "actionName", "label": { "en": "Action", "fa": "عملیات" } },
+            { "key": "resourceId", "label": { "en": "Resource id", "fa": "شناسه‌ی منبع" } },
+            "decision",
+            "reason",
+            "ipAddress"
+          ],
+          "backUrl": "/p/authorization-audit",
+          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" }
+        }
+      }
+    }
   }
 }

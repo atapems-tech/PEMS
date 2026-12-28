@@ -47,6 +47,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -112,7 +113,7 @@
               "filterable": true,
               "header": {
                 "en": "Issued",
-                "fa": "انتشار"
+                "fa": "تاریخ انتشار"
               },
               "hidden": false,
               "hideZero": false,
@@ -239,6 +240,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -304,7 +306,7 @@
               "filterable": true,
               "header": {
                 "en": "Issued",
-                "fa": "انتشار"
+                "fa": "تاریخ انتشار"
               },
               "hidden": false,
               "hideZero": false,
@@ -426,18 +428,10 @@
         }
       },
       "permission": "Tender.View",
-      "route": "tenders",
       "title": {
         "en": "Tenders",
         "fa": "مناقصه‌ها"
       }
-    },
-    "redirect /tenders": {
-      "declared": "/p/tenders",
-      "definition": "tenders",
-      "goesTo": "/p/tenders",
-      "kind": "redirect",
-      "sample": "/tenders"
     }
   },
   "appliers": {},

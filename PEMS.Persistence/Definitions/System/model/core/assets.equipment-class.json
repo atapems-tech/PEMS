@@ -7,11 +7,42 @@
   "description": { "en": "The classes equipment is grouped in, on the EquipmentClasses table.", "fa": "کلاس‌هایی که تجهیزات در آن‌ها گروه‌بندی می‌شوند، روی جدول EquipmentClasses." },
   "payload": {
     "model": { "module": "assets", "slug": "equipment-class", "titleField": "name" },
+    "shared": {
+      "nearest": { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } },
+      "offered": {
+        "permission": "Equipment.View",
+        "parameters": {
+          "source": "equipment-class-line",
+          "args": { "id": "param:id" },
+          "maxRows": 50000,
+          "stages": [
+            { "join": { "source": "{items}", "many": true, "match": { "overId": "classId" }, "columns": ["itemId"] } },
+            { "use": "nearest" },
+            { "where": "row.place == 1" },
+            { "join": { "source": "{rows}", "match": { "itemId": "id" }, "columns": "{columns}" } },
+            { "compute": { "{id}": "row.itemId", "source": "if(row.level == 0, 'exact', 'inherited')" } },
+            {
+              "texts": {
+                "source": {
+                  "of": "source",
+                  "texts": {
+                    "exact": { "en": "Exact match on {overName}", "fa": "دقیقاً روی {overName}" },
+                    "inherited": { "en": "Inherited from {overName}", "fa": "ارث‌برده از {overName}" }
+                  }
+                }
+              }
+            },
+            { "sort": ["name"] },
+            { "select": "{shown}" }
+          ],
+          "permission": "Equipment.View"
+        }
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "EquipmentClass",
         "table": { "name": "EquipmentClasses", "key": "EquipmentClassId" },
-        "same": ["code", "name", "name-fa", "description", "display-order", "is-system-default"],
         "columns": { "parent": "ParentEquipmentClassId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
@@ -40,63 +71,30 @@
     },
     "list": {
       "mmd-equipment-classes": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "equipment-class", "tab": "equipment-classes", "id": "equipmentClassId" },
         "title": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": [{ "key": "code", "width": 130 }, { "key": "name", "width": 260 }, { "key": "nameFa", "width": 300 }, { "key": "isActive", "width": 80 }],
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-equipment-class-active?id={equipmentClassId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-equipment-classes", "idField": "equipmentClassId" },
         "rows": {
-          "fields": ["code", "name", "name-fa", "is-active", "display-order"],
-          "as": { "nameFa": "name-fa", "isActive": "is-active", "displayOrder": "display-order", "equipmentClassId": "id" },
+          "fields": ["code", "name", "nameFa", "isActive", "displayOrder"],
           "search": ["code", "name", "name-fa"],
           "sort": ["display-order", "name"],
           "where": { "is-active": true },
-          "asStored": true
+          "asStored": true,
+          "as": { "equipmentClassId": "id" }
         }
       }
     },
     "form": {
       "mmd-create-equipment-class": {
+        "use": "maintenance.new-code",
         "title": { "en": "Create equipment class", "fa": "ایجاد کلاس تجهیز" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Equipment class created.", "fa": "کلاس تجهیز ساخته شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.create",
-          "gate": "create",
-          "map": { "code": "code", "name": "name", "nameFa": "name-fa", "description": "description" },
-          "required": ["code", "name"]
-        },
-        "columns": 1,
-        "fields": [
-          { "field": "code", "maxLength": 500 },
-          { "field": "name", "maxLength": 500 },
-          { "field": "name-fa", "maxLength": 500 },
-          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
-        ]
+        "save": { "success": { "en": "Equipment class created.", "fa": "کلاس تجهیز ساخته شد." } }
       },
       "mmd-toggle-equipment-class-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate equipment class", "fa": "فعال یا غیرفعال کردن کلاس تجهیز" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Equipment class status updated.", "fa": "وضعیت کلاس تجهیز به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "Equipment class status updated.", "fa": "وضعیت کلاس تجهیز به‌روزرسانی شد." } }
       }
     },
     "views": {
@@ -135,7 +133,6 @@
               "id": "classes",
               "grid": "/d/classification-coverage-classes",
               "settings": { "pageSize": 50, "height": 560 },
-              "idField": "id",
               "columns": [
                 { "key": "code", "width": 110 },
                 { "key": "name", "header": { "en": "Class", "fa": "کلاس" }, "width": 200 },
@@ -143,7 +140,7 @@
                 { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 90, "type": "number" },
                 { "key": "activities", "header": { "en": "Activities", "fa": "فعالیت" }, "width": 90, "type": "number" },
                 { "key": "pmTemplates", "header": { "en": "PM templates", "fa": "PM" }, "width": 90, "type": "number" },
-                { "key": "jobPlans", "header": { "en": "Job plans", "fa": "Job Plan" }, "width": 90, "type": "number" },
+                { "key": "jobPlans", "header": { "en": "Job plans", "fa": "برنامه کار" }, "width": 90, "type": "number" },
                 { "key": "failureModes", "header": { "en": "Failure modes", "fa": "حالت خرابی" }, "width": 110, "type": "number" },
                 { "key": "standardReferences", "header": { "en": "Standards", "fa": "استاندارد" }, "width": 100, "type": "number" },
                 { "key": "strategyTypes", "header": { "en": "Strategy types", "fa": "انواع استراتژی" }, "width": 120, "type": "number" },
@@ -200,9 +197,8 @@
       "class-rows": { "title": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" }, "fields": ["code", "name"], "sort": ["name"], "asStored": true, "where": { "is-active": true } },
       "class-all-rows": {
         "title": { "en": "Equipment classes, also the inactive ones", "fa": "کلاس‌های تجهیز، همراه غیرفعال‌ها" },
-        "fields": ["code", "name", { "name": "parent", "hidden": true }],
-        "asStored": true,
-        "as": { "parentId": "parent" }
+        "fields": ["code", "name", { "name": "parentId", "hidden": true }],
+        "asStored": true
       },
       "class-line": {
         "title": { "en": "Each class with itself and every class above it", "fa": "هر کلاس با خودش و همه‌ی کلاس‌های بالاتر" },
@@ -247,11 +243,11 @@
         "title": { "en": "PM templates per class", "fa": "قالب‌های PM هر کلاس" },
         "parameters": {
           "recordType": "maintenance.pm-template",
-          "fields": ["equipment-class", "code", "name", "trigger-type", "interval-days"],
+          "fields": ["equipment-class", "code", "name", "triggerType", "intervalDays"],
           "permission": "Reliability.View",
-          "as": { "equipmentClassId": "equipment-class", "triggerType": "trigger-type", "intervalDays": "interval-days", "pMTemplateId": "id" },
           "where": { "is-active": true, "equipment-class": { "null": false } },
-          "asStored": true
+          "asStored": true,
+          "as": { "equipmentClassId": "equipment-class", "pMTemplateId": "id" }
         }
       },
       "class-pm-template-items": {
@@ -264,10 +260,10 @@
         "title": { "en": "Job plans per class", "fa": "برنامه‌های کار هر کلاس" },
         "parameters": {
           "recordType": "work.job-plan",
-          "fields": ["equipment-class", "job-plan-number", "title"],
+          "fields": ["equipment-class", "jobPlanNumber", "title"],
           "permission": "Reliability.View",
-          "as": { "equipmentClassId": "equipment-class", "jobPlanNumber": "job-plan-number", "jobPlanId": "id" },
-          "where": { "is-active": true, "equipment-class": { "null": false } }
+          "where": { "is-active": true, "equipment-class": { "null": false } },
+          "as": { "equipmentClassId": "equipment-class", "jobPlanId": "id" }
         }
       },
       "class-job-plan-items": {
@@ -287,11 +283,11 @@
         "source": "class-activity-items",
         "maxRows": 50000,
         "stages": [
-          { "union": { "source": "class-standard-items", "columns": { "classId": "classId", "itemId": "itemId", "kind": "kind" } } },
-          { "union": { "source": "class-strategy-type-items", "columns": { "classId": "classId", "itemId": "itemId", "kind": "kind" } } },
-          { "union": { "source": "class-pm-template-items", "columns": { "classId": "classId", "itemId": "itemId", "kind": "kind" } } },
-          { "union": { "source": "class-job-plan-items", "columns": { "classId": "classId", "itemId": "itemId", "kind": "kind" } } },
-          { "union": { "source": "class-failure-mode-items", "columns": { "classId": "classId", "itemId": "itemId", "kind": "kind" } } },
+          { "union": { "source": "class-standard-items", "columns": ["classId", "itemId", "kind"] } },
+          { "union": { "source": "class-strategy-type-items", "columns": ["classId", "itemId", "kind"] } },
+          { "union": { "source": "class-pm-template-items", "columns": ["classId", "itemId", "kind"] } },
+          { "union": { "source": "class-job-plan-items", "columns": ["classId", "itemId", "kind"] } },
+          { "union": { "source": "class-failure-mode-items", "columns": ["classId", "itemId", "kind"] } },
           { "join": { "source": "class-line", "many": true, "match": { "classId": "overId" }, "columns": { "forClass": "id" } } },
           {
             "group": {
@@ -313,27 +309,72 @@
         "source": "class-rows",
         "maxRows": 50000,
         "stages": [
-          { "join": { "source": "class-all-rows", "match": { "id": "id" }, "columns": { "parentId": "parentId" } } },
+          { "join": { "source": "class-all-rows", "match": { "id": "id" }, "columns": ["parentId"] } },
           { "join": { "source": "class-rows", "match": { "parentId": "id" }, "columns": { "parentClass": "name" }, "default": "" } },
           { "join": { "source": "rcm-class-equipment", "match": { "id": "equipmentClassId" }, "columns": { "equipmentCount": "count" }, "default": 0 } },
           {
             "join": {
               "source": "class-item-totals",
               "match": { "id": "forClass" },
-              "columns": {
-                "activities": "activities",
-                "pmTemplates": "pmTemplates",
-                "jobPlans": "jobPlans",
-                "failureModes": "failureModes",
-                "standardReferences": "standardReferences",
-                "strategyTypes": "strategyTypes"
-              },
+              "columns": ["activities", "pmTemplates", "jobPlans", "failureModes", "standardReferences", "strategyTypes"],
               "default": 0
             }
           },
           {
             "compute": {
-              "gapList": "if(row.equipmentCount > 0 and row.activities == 0, 'Missing applicability: equipment exists on this class but no Maintenance Activity is mapped (direct or inherited). | ', '') + if(row.equipmentCount > 0 and row.pmTemplates == 0, 'Missing PM template: equipment exists but no PMTemplate covers this class (direct or inherited). | ', '') + if(row.equipmentCount > 0 and row.failureModes == 0, 'Missing failure taxonomy: equipment exists but no FailureMode is defined for this class (direct or inherited). | ', '') + if(row.equipmentCount == 0 and row.activities == 0 and row.pmTemplates == 0 and row.failureModes == 0, 'Intentional: no equipment currently assigned to this class and no master data defined yet. | ', '')",
+              "noActivity": "if(row.equipmentCount > 0 and row.activities == 0, 'yes', '')",
+              "noTemplate": "if(row.equipmentCount > 0 and row.pmTemplates == 0, 'yes', '')",
+              "noFailureMode": "if(row.equipmentCount > 0 and row.failureModes == 0, 'yes', '')",
+              "intentional": "if(row.equipmentCount == 0 and row.activities == 0 and row.pmTemplates == 0 and row.failureModes == 0, 'yes', '')"
+            }
+          },
+          {
+            "texts": {
+              "noActivity": {
+                "of": "noActivity",
+                "texts": {
+                  "yes": {
+                    "en": "Missing applicability: equipment exists on this class but no Maintenance Activity is mapped (direct or inherited).",
+                    "fa": "نبود کاربرد: این کلاس تجهیز دارد ولی هیچ فعالیت نگهداری به آن وصل نیست (مستقیم یا ارثی)."
+                  }
+                }
+              },
+              "noTemplate": {
+                "of": "noTemplate",
+                "texts": {
+                  "yes": {
+                    "en": "Missing PM template: equipment exists but no PMTemplate covers this class (direct or inherited).",
+                    "fa": "نبود الگوی PM: تجهیز وجود دارد ولی هیچ الگوی PM این کلاس را پوشش نمی‌دهد (مستقیم یا ارثی)."
+                  }
+                }
+              },
+              "noFailureMode": {
+                "of": "noFailureMode",
+                "texts": {
+                  "yes": {
+                    "en": "Missing failure taxonomy: equipment exists but no FailureMode is defined for this class (direct or inherited).",
+                    "fa": "نبود طبقه‌بندی خرابی: تجهیز وجود دارد ولی هیچ حالت خرابی برای این کلاس تعریف نشده است (مستقیم یا ارثی)."
+                  }
+                }
+              },
+              "intentional": {
+                "of": "intentional",
+                "texts": {
+                  "yes": {
+                    "en": "Intentional: no equipment currently assigned to this class and no master data defined yet.",
+                    "fa": "آگاهانه: اکنون تجهیزی در این کلاس نیست و داده‌ی پایه‌ای هم تعریف نشده است."
+                  }
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "let": {
+                "first": "if(row.noActivity == '', '', row.noActivity + ' | ') + if(row.noTemplate == '', '', row.noTemplate + ' | ')",
+                "last": "if(row.noFailureMode == '', '', row.noFailureMode + ' | ') + if(row.intentional == '', '', row.intentional + ' | ')"
+              },
+              "gapList": "let.first + let.last",
               "gaps": "if(len(row.gapList) > 3, left(row.gapList, len(row.gapList) - 3), '')"
             }
           },
@@ -346,7 +387,7 @@
         "args": { "id": "param:id" },
         "maxRows": 50000,
         "stages": [
-          { "join": { "source": "class-line", "many": true, "match": { "equipmentClassId": "id" }, "columns": { "overId": "overId", "level": "level" } } },
+          { "join": { "source": "class-line", "many": true, "match": { "equipmentClassId": "id" }, "columns": ["overId", "level"] } },
           { "join": { "source": "class-all-rows", "match": { "overId": "id" }, "columns": { "overName": "name" } } },
           { "select": { "overId": "overId", "level": "level", "overName": "overName" } }
         ]
@@ -356,97 +397,47 @@
         "recordType": "maintenance.activity",
         "fields": ["code", "name", { "name": "group", "hidden": true }],
         "where": { "is-active": true },
-        "lookups": { "maintenanceGroupName": "group.Name" }
+        "lookups": { "maintenanceGroupName": "group.name" }
       },
       "failure-mode-names": { "title": { "en": "Failure modes", "fa": "مدهای خرابی" }, "recordType": "maintenance.failure-mode", "fields": ["code", "name"], "where": { "is-active": true } },
       "standard-names": {
         "title": { "en": "Standard references", "fa": "مراجع استاندارد" },
         "recordType": "maintenance.standard-reference",
         "fields": ["code", "title"],
-        "as": { "standardReferenceId": "id" },
-        "asStored": true
-      },
-      "equipment-maintenance-intelligence": {
-        "title": { "en": "Classification of one equipment", "fa": "طبقه‌بندی یک تجهیز" },
-        "permission": "Equipment.View",
-        "parameters": {
-          "source": "equipment-one",
-          "args": { "id": "param:id" },
-          "maxRows": 50000,
-          "stages": [
-            { "compute": { "equipmentId": "row.id" } },
-            { "join": { "source": "class-all-rows", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClassCode": "code", "equipmentClassName": "name" } } }
-          ],
-          "permission": "Equipment.View"
-        }
+        "asStored": true,
+        "as": { "standardReferenceId": "id" }
       },
       "equipment-intel-activities": {
         "title": { "en": "Activities the class of an equipment offers", "fa": "فعالیت‌هایی که کلاس تجهیز پیشنهاد می‌دهد" },
-        "permission": "Equipment.View",
-        "parameters": {
-          "source": "equipment-class-line",
-          "args": { "id": "param:id" },
-          "maxRows": 50000,
-          "stages": [
-            { "join": { "source": "class-activity-items", "many": true, "match": { "overId": "classId" }, "columns": { "itemId": "itemId" } } },
-            { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } },
-            { "where": "row.place == 1" },
-            {
-              "join": { "source": "activity-names", "match": { "itemId": "id" }, "columns": { "code": "code", "name": "name", "maintenanceGroupName": "maintenanceGroupName" } }
-            },
-            { "compute": { "maintenanceActivityId": "row.itemId", "source": "if(row.level == 0, 'Exact match on ', 'Inherited from ') + row.overName" } },
-            { "sort": ["name"] },
-            {
-              "select": { "maintenanceActivityId": "maintenanceActivityId", "code": "code", "name": "name", "maintenanceGroupName": "maintenanceGroupName", "source": "source" }
-            }
-          ],
-          "permission": "Equipment.View"
+        "use": "offered",
+        "with": {
+          "items": "class-activity-items",
+          "rows": "activity-names",
+          "columns": ["code", "name", "maintenanceGroupName"],
+          "id": "maintenanceActivityId",
+          "shown": { "maintenanceActivityId": "maintenanceActivityId", "code": "code", "name": "name", "maintenanceGroupName": "maintenanceGroupName", "source": "source" }
         }
       },
       "equipment-intel-pm-templates": {
         "title": { "en": "PM templates the class of an equipment offers", "fa": "قالب‌های PM که کلاس تجهیز پیشنهاد می‌دهد" },
-        "permission": "Equipment.View",
-        "parameters": {
-          "source": "equipment-class-line",
-          "args": { "id": "param:id" },
-          "maxRows": 50000,
-          "stages": [
-            { "join": { "source": "class-pm-template-items", "many": true, "match": { "overId": "classId" }, "columns": { "itemId": "itemId" } } },
-            { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } },
-            { "where": "row.place == 1" },
-            {
-              "join": {
-                "source": "class-pm-template-rows",
-                "match": { "itemId": "id" },
-                "columns": { "code": "code", "name": "name", "triggerType": "triggerType", "intervalDays": "intervalDays" }
-              }
-            },
-            { "compute": { "pmTemplateId": "row.itemId", "source": "if(row.level == 0, 'Exact match on ', 'Inherited from ') + row.overName" } },
-            { "sort": ["name"] },
-            {
-              "select": { "pmTemplateId": "pmTemplateId", "code": "code", "name": "name", "triggerType": "triggerType", "intervalDays": "intervalDays", "source": "source" }
-            }
-          ],
-          "permission": "Equipment.View"
+        "use": "offered",
+        "with": {
+          "items": "class-pm-template-items",
+          "rows": "class-pm-template-rows",
+          "columns": ["code", "name", "triggerType", "intervalDays"],
+          "id": "pmTemplateId",
+          "shown": { "pmTemplateId": "pmTemplateId", "code": "code", "name": "name", "triggerType": "triggerType", "intervalDays": "intervalDays", "source": "source" }
         }
       },
       "equipment-intel-failure-modes": {
         "title": { "en": "Failure modes the class of an equipment offers", "fa": "مدهای خرابی که کلاس تجهیز پیشنهاد می‌دهد" },
-        "permission": "Equipment.View",
-        "parameters": {
-          "source": "equipment-class-line",
-          "args": { "id": "param:id" },
-          "maxRows": 50000,
-          "stages": [
-            { "join": { "source": "class-failure-mode-items", "many": true, "match": { "overId": "classId" }, "columns": { "itemId": "itemId" } } },
-            { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } },
-            { "where": "row.place == 1" },
-            { "join": { "source": "failure-mode-names", "match": { "itemId": "id" }, "columns": { "code": "code", "name": "name" } } },
-            { "compute": { "id": "row.itemId", "source": "if(row.level == 0, 'Exact match on ', 'Inherited from ') + row.overName" } },
-            { "sort": ["name"] },
-            { "select": { "id": "id", "code": "code", "name": "name", "source": "source" } }
-          ],
-          "permission": "Equipment.View"
+        "use": "offered",
+        "with": {
+          "items": "class-failure-mode-items",
+          "rows": "failure-mode-names",
+          "columns": ["code", "name"],
+          "id": "id",
+          "shown": { "id": "id", "code": "code", "name": "name", "source": "source" }
         }
       },
       "equipment-intel-standard-refs": {
@@ -457,62 +448,16 @@
           "args": { "id": "param:id" },
           "maxRows": 50000,
           "stages": [
-            { "join": { "source": "class-standard-items", "many": true, "match": { "overId": "classId" }, "columns": { "itemId": "itemId" } } },
-            { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } },
+            { "join": { "source": "class-standard-items", "many": true, "match": { "overId": "classId" }, "columns": ["itemId"] } },
+            { "use": "nearest" },
             { "where": "row.place == 1" },
             { "join": { "source": "standard-names", "match": { "itemId": "id" }, "columns": { "code": "code", "name": "title" } } },
-            { "compute": { "id": "row.itemId", "source": "'Derived from applicable Activities'" } },
+            { "compute": { "id": "row.itemId", "source": "'activities'" } },
+            { "texts": { "source": { "of": "source", "texts": { "activities": { "en": "Derived from applicable Activities", "fa": "برگرفته از فعالیت‌های مربوط" } } } } },
             { "sort": ["name"] },
             { "select": { "id": "id", "code": "code", "name": "name", "source": "source" } }
           ],
           "permission": "Equipment.View"
-        }
-      },
-      "cmms-readiness-classes": {
-        "title": { "en": "Class activation backlog", "fa": "بک‌لاگ فعال‌سازی کلاس‌ها" },
-        "permission": "MaintenanceMasterData.View",
-        "parameters": {
-          "source": "class-coverage",
-          "permission": "MaintenanceMasterData.View",
-          "maxRows": 50000,
-          "stages": [
-            { "where": "row.equipmentCount > 0" },
-            {
-              "join": {
-                "source": "class-readiness",
-                "match": { "id": "equipmentClassId" },
-                "columns": {
-                  "criticalityReadyCount": "criticalityReadyCount",
-                  "strategyReadyCount": "strategyReadyCount",
-                  "pmPlanReadyCount": "pmPlanReadyCount",
-                  "executionReadyCount": "executionReadyCount"
-                },
-                "default": 0
-              }
-            },
-            {
-              "compute": {
-                "equipmentClassId": "row.id",
-                "basis": "if(row.pmTemplates > 0 or row.failureModes > 0, 1, 0)",
-                "missingList": "if(row.criticalityReadyCount == 0, 'CRITICALITY ASSESSMENT REQUIRED; ', '') + if(row.basis == 0, 'No defensible basis yet (no PM Template or Failure Mode defined for this class); ', '') + if(row.strategyReadyCount == 0 and row.basis == 1, 'STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet; ', '') + if(row.jobPlans == 0, 'JOB_PLAN_REQUIRED; ', '')",
-                "missing": "if(len(row.missingList) > 2, left(row.missingList, len(row.missingList) - 2), '')"
-              }
-            },
-            { "sort": ["-basis", "-equipmentCount", "name"] },
-            {
-              "select": {
-                "equipmentClassId": "equipmentClassId",
-                "code": "code",
-                "name": "name",
-                "equipmentCount": "equipmentCount",
-                "criticalityReadyCount": "criticalityReadyCount",
-                "strategyReadyCount": "strategyReadyCount",
-                "pmPlanReadyCount": "pmPlanReadyCount",
-                "executionReadyCount": "executionReadyCount",
-                "missing": "missing"
-              }
-            }
-          ]
         }
       }
     }

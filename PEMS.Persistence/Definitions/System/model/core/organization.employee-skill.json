@@ -14,22 +14,13 @@
       "adopt": {
         "entity": "EmployeeSkill",
         "table": { "name": "EmployeeSkills", "key": "EmployeeSkillId" },
-        "same": ["employee", "skill", "proficiency-level", "certified-date"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "required": true },
-      {
-        "slug": "skill",
-        "type": "lookup",
-        "title": { "fa": "مهارت", "en": "Skill" },
-        "target": "entity:Skill",
-        "targetLabel": "Name",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model", "required": true },
+      { "slug": "skill", "use": "maintenance.skill" },
       {
         "slug": "proficiency-level",
         "type": "choice",
@@ -45,7 +36,6 @@
       },
       { "slug": "certified-date", "type": "date", "title": { "fa": "تاریخ گواهی", "en": "Certified on" } }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] } },
     "list": {
       "employee-skills": {
         "title": { "en": "Employee skills", "fa": "مهارت‌های کارمند" },
@@ -58,8 +48,8 @@
         "rows": {
           "fields": ["skill", "proficiency-level", "certified-date"],
           "where": { "employee": "param:id", "is-active": true },
-          "sort": ["skill.Name"],
-          "lookups": { "skillName": "skill.Name" },
+          "sort": ["skill.name"],
+          "lookups": { "skillName": "skill.name" },
           "computed": [{ "name": "certifiedDate", "expression": "row['certified-date'] == null ? '' : left(text(row['certified-date']), 10)" }],
           "as": { "skill": "skillName", "proficiency": "proficiency-level" }
         },
@@ -67,20 +57,7 @@
           "employee-skill-remove": {
             "title": { "en": "Remove a skill", "fa": "حذف مهارت" },
             "success": { "fa": "مهارت حذف شد.", "en": "Skill removed." },
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.update",
-                "deny": [
-                  {
-                    "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                    "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                  }
-                ],
-                "map": { "isActive": "is-active" },
-                "values": { "isActive": "literal:false" }
-              }
-            ]
+            "steps": { "use": "organization.remove-from-employee" }
           }
         }
       }
@@ -97,53 +74,35 @@
           "redirect": "/p/employee-details?id={employeeId}",
           "steps": [
             {
-              "as": "m",
-              "handler": "record.measure",
-              "measures": [
-                {
-                  "name": "active",
-                  "recordType": "organization.employee-skill",
-                  "where": { "employee": "param:employeeId", "skill": "param:skillId", "is-active": true }
-                }
-              ],
-              "values": { "employeeId": "field:employeeId", "skillId": "field:skillId" }
-            },
-            {
               "as": "skill",
               "handler": "record.save",
               "id": "literal:",
               "writes": ["employee", "skill", "proficiency-level", "certified-date"],
-              "parameters": {
-                "key": ["employee", "skill"],
-                "onExisting": "update",
-                "deny": [
-                  {
-                    "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                    "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                  },
-                  {
-                    "when": "number(values.active) > 0",
-                    "message": { "fa": "این مهارت از قبل به این کارمند تخصیص داده شده.", "en": "This skill is already assigned to this employee." }
-                  }
-                ],
-                "map": { "isActive": "is-active" }
-              },
-              "values": { "isActive": "literal:true", "active": "step:m.active" }
+              "key": ["employee", "skill"],
+              "keyWhere": { "is-active": false },
+              "onExisting": "update",
+              "deny": [{ "use": "organization.not-an-engineering-manager" }],
+              "map": ["isActive"],
+              "values": { "isActive": "literal:true" }
             }
           ]
         },
         "fields": [
-          {
-            "field": "employee",
-            "kind": "number",
-            "label": { "en": "Employee id", "fa": "شناسه کارمند" },
-            "messages": { "required": { "en": "Employee id is required.", "fa": "شناسه کارمند الزامی است." } }
-          },
+          { "use": "organization.employee-of-the-form", "messages": { "required": { "en": "Employee id is required.", "fa": "شناسه کارمند الزامی است." } } },
           { "field": "skill", "optionsFrom": "job-plan-skills", "messages": { "required": { "en": "Skill is required.", "fa": "مهارت الزامی است." } } },
-          { "field": "proficiency-level", "label": { "en": "Proficiency", "fa": "سطح تسلط" } },
+          { "field": "proficiency-level", "label": { "en": "Proficiency", "fa": "سطح" } },
           { "field": "certified-date" }
         ]
       }
+    },
+    "rules": {
+      "unique": [
+        {
+          "fields": ["employee", "skill"],
+          "where": { "is-active": true },
+          "message": { "fa": "این مهارت از قبل به این کارمند تخصیص داده شده.", "en": "This skill is already assigned to this employee." }
+        }
+      ]
     }
   }
 }

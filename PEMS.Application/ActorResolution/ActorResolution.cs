@@ -1,6 +1,6 @@
 namespace PEMS.Application.ActorResolution;
 
-/// <summary>وضعیت‌های تشخیصیِ حل بازیگر (جایگزین پیام عمومی «No approver»). A source of persons may add one of its own (<see cref="PersonSource"/>, the word otherState).</summary>
+/// <summary>وضعیت‌های تشخیصیِ حل بازیگر (جایگزین پیام عمومی «No approver»).</summary>
 public static class ActorResolutionStates
 {
     public const string Resolved = "RESOLVED";
@@ -12,10 +12,8 @@ public static class ActorResolutionStates
     public const string WrongOrganizationScope = "WRONG_ORGANIZATION_SCOPE";
     public const string MissingPermission = "MISSING_PERMISSION";
 
-    /// <summary>داده‌ی ساختار سازمانی ناقص/نامعتبر است و مدیر مستقیم قابل‌تعیین نیست (Organization Resolution Required). جزئیات: ActorResolutionResult.OrganizationIssue.</summary>
     public const string OrganizationResolutionRequired = "ORGANIZATION_RESOLUTION_REQUIRED";
 
-    /// <summary>مسئولیت برای این درخواست لازم نیست (مثلاً مدیر مستقیم، مدیرعامل است) و مرحله Skip می‌شود.</summary>
     public const string NotApplicable = "NOT_APPLICABLE";
 
     public static bool IsUsable(string state) => state is Resolved or MultipleEligibleActors;
@@ -43,7 +41,6 @@ public sealed class ActorResolutionResult
     /// <summary>برای NOT_APPLICABLE: دلیل Skip (مثل RequesterIsCEO).</summary>
     public string? SkipReason { get; set; }
 
-    /// <summary>جزئیات فنی برای مدیر (نه کاربر عادی).</summary>
     public string? Detail { get; set; }
 
     // --- توضیح‌پذیری حل مدیر (ساختار سازمانی) ---
@@ -57,10 +54,12 @@ public sealed class ActorResolutionResult
 
     public bool IsUsable => ActorResolutionStates.IsUsable(State);
 
-    /// <summary>The snapshot an open task keeps of this answer: who was found, who was left out and why, over which path. An open task is never resolved again.</summary>
+    /// <summary>The snapshot an open task keeps of this answer: who was found, who was left out and why, over which path. An open task is never resolved
+    /// again.</summary>
     public string ToJson() => System.Text.Json.JsonSerializer.Serialize(new
     {
-        ResponsibilityKey, State, Strategy, SkipReason, Detail, OrganizationIssue, RequesterPositionId, ResolvedPositionId, ResolutionPath, ResolvedAt = Clock.Now,
+        ResponsibilityKey, State, Strategy, SkipReason, Detail, OrganizationIssue, RequesterPositionId, ResolvedPositionId, ResolutionPath,
+            ResolvedAt = Clock.Now,
         Candidates = Candidates.Select(c => new { c.EmployeeId, c.EmployeeName, c.Reason }),
         Selected = SelectedEmployeeIds,
         Excluded = Excluded.Select(e => new { e.EmployeeId, e.EmployeeName, e.Code, e.Detail }),
@@ -69,14 +68,10 @@ public sealed class ActorResolutionResult
 
 public sealed record ActorDataQualityFinding(string Severity, string Code, string ResponsibilityKey, string Message);
 
-/// <summary>
-/// Enterprise Actor Resolution: «چه کسی برای این مرحله و این موجودیت واجد شرایط اقدام است؟». موتور گردش‌کار نیست و
-/// گردش‌کار را اجرا نمی‌کند؛ فقط توسط گردش‌کار مدل‌ها و ابزار مدیریتی/تشخیصی مصرف می‌شود.
-/// </summary>
+/// <summary>Enterprise Actor Resolution: «چه کسی برای این مرحله و این موجودیت واجد شرایط اقدام است؟».</summary>
 public interface IEnterpriseActorResolver
 {
     Task<ActorResolutionResult> ResolveAsync(ActorResolutionRequest request, CancellationToken ct = default);
 
-    /// <summary>بررسی‌های کیفیت داده پیش از فعال‌سازی مسیر (مسئولیت بدون Position، Position بدون اشغال‌کننده، ...).</summary>
     Task<IReadOnlyList<ActorDataQualityFinding>> GetDataQualityAsync(CancellationToken ct = default);
 }

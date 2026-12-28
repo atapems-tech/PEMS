@@ -30,7 +30,7 @@ public sealed class ComponentManifestTests : IAsyncLifetime
     private static string SnapshotDir => Path.Combine(Path.GetDirectoryName(Here())!, "Manifests");
 
     public static IEnumerable<object[]> Keys() =>
-        new[] { "matrix", "layered-diagram", "state-bar", "side-panel", "card-list", "step-diagram", "record-view", "button", "badge", "skeleton", "field", "table", "form", "empty-state", "error-state", "loading-state", "form-section", "action-bar", "alert", "modal", "drawer", "confirm-dialog", "tabs", "breadcrumb", "stepper", "workflow-history", "comments-thread", "audit-trail", "action-button", "workflow-action-bar", "menu", "side-panel-nav", "card", "progress", "spinner", "kpi-tile", "chart", "date", "button-frame", "dropdown-menu", "nav", "toast", "script-templates", "input", "icon", "row", "col", "data-grid", "data-view", "pager", "content-card", "flex", "tab-content", "tab-pane", "tab", "nav-link", "heading", "text", "link", "bullet", "divider", "stage-diagram", "form-frame" }.Select(k => new object[] { k });
+        new[] { "matrix", "layered-diagram", "state-bar", "side-panel", "card-list", "step-diagram", "record-view", "button", "badge", "skeleton", "field", "table", "form", "form-section", "alert", "drawer", "breadcrumb", "stepper", "workflow-history", "comments-thread", "action-button", "workflow-action-bar", "menu", "side-panel-nav", "card", "kpi-tile", "chart", "date", "button-frame", "dropdown-menu", "nav", "toast", "script-templates", "input", "icon", "row", "col", "data-grid", "data-view", "content-card", "flex", "tab-content", "tab-pane", "tab", "nav-link", "heading", "text", "link", "bullet", "divider", "form-frame" }.Select(k => new object[] { k });
 
     [Fact]
     public void Every_registered_component_has_a_manifest_and_the_expected_keys_exist()
@@ -52,6 +52,17 @@ public sealed class ComponentManifestTests : IAsyncLifetime
     {
         var ex = Assert.Throws<InvalidOperationException>(() => ComponentManifestGenerator.Generate("plain", typeof(Unannotated)));
         Assert.Contains("[PemsComponent]", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("button", """{"label":"Go","opens":"d1"}""", "/opens")]
+    [InlineData("data-grid", """{"id":"g","url":"/d/x","columns":[{"key":"a"}],"dockLinks":{"from":"actions","to":"toolbar"}}""", "/dockLinks/to")]
+    [InlineData("record-view", """{"fields":[{"key":"a","label":"A"},{"key":"b","label":"B","itemLabelKey":"x"}]}""", "/fields/1/itemLabelKey")]
+    public void An_input_a_component_no_longer_has_is_left_out_when_drawn_and_named_when_the_definition_is_checked(string key, string options, string pointer)
+    {
+        Assert.NotEmpty(_catalog.ToParameters(key, options));
+        var error = Assert.Single(_catalog.Validate(key, options).Errors);
+        Assert.Equal((pointer, "unknown-property"), (error.Pointer, error.Code));
     }
 
     private sealed class Unannotated : Microsoft.AspNetCore.Components.ComponentBase { }

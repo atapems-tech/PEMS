@@ -11,19 +11,18 @@
       "adopt": {
         "entity": "EmployeeQualification",
         "table": { "name": "EmployeeQualifications", "key": "EmployeeQualificationId" },
-        "same": ["employee", "qualification", "issuer", "issue-date", "expiry-date", "evidence-document-path"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "required": true },
+      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model", "required": true },
       {
         "slug": "qualification",
         "type": "lookup",
         "title": { "fa": "صلاحیت", "en": "Qualification" },
-        "target": "entity:Qualification",
-        "targetLabel": "Name",
+        "target": "maintenance.qualification",
+        "targetLabel": "name",
         "labelWith": "model",
         "required": true
       },
@@ -32,103 +31,41 @@
       { "slug": "expiry-date", "type": "date", "title": { "fa": "تاریخ انقضا", "en": "Expiry date" } },
       { "slug": "evidence-document-path", "title": { "fa": "سند مدرک", "en": "Evidence document" } }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] } },
     "list": {
       "employee-qualifications": {
-        "title": { "en": "Employee qualifications", "fa": "صلاحیت‌های کارمند" },
-        "table": "data-grid",
-        "settings": { "pageSize": 10, "height": 260 },
+        "use": "organization.certificate-list",
+        "with": { "kind": "qualification", "en": "Qualification", "fa": "صلاحیت" },
         "columns": [
           { "key": "qualification", "width": 240 },
           { "key": "issuer", "width": 180 },
           { "key": "issueDate", "header": { "en": "Issued", "fa": "صدور" } },
           { "key": "expiryDate", "header": { "en": "Expires", "fa": "انقضا" } },
-          { "key": "expiry", "header": { "en": "Expiry status", "fa": "وضعیت انقضا" }, "width": 130 }
+          { "use": "organization.expiry-column" }
         ],
-        "width": 120,
-        "buttons": [{ "key": "remove", "url": "/a/employee-qualification-remove", "method": "post", "confirm": { "en": "Remove this item?", "fa": "این مورد حذف شود؟" } }],
-        "buttonsWidth": 110,
-        "args": { "id": "qualifications" },
-        "rows": {
-          "fields": ["qualification", "issuer", "issue-date", "expiry-date"],
-          "where": { "employee": "param:id", "is-active": true },
-          "sort": ["-issue-date"],
-          "lookups": { "qualificationName": "qualification.Name" },
-          "computed": [
-            { "name": "issueDate", "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)" },
-            { "name": "expiryDate", "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)" },
-            {
-              "name": "expiry",
-              "expression": "row['expiry-date'] == null ? 'Unknown' : (left(text(row['expiry-date']), 10) < today() ? 'Overdue' : (left(text(row['expiry-date']), 10) <= addDays(today(), settings['organization.settings']['certificate-soon-days']) ? 'Due soon' : 'OK'))"
-            }
-          ],
-          "as": { "qualification": "qualificationName" }
-        },
-        "actions": {
-          "employee-qualification-remove": {
-            "title": { "en": "Remove a qualification", "fa": "حذف صلاحیت" },
-            "success": { "fa": "صلاحیت حذف شد.", "en": "Qualification removed." },
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.update",
-                "deny": [
-                  {
-                    "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                    "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                  }
-                ],
-                "map": { "isActive": "is-active" },
-                "values": { "isActive": "literal:false" }
-              }
-            ]
-          }
-        }
+        "rows": { "fields": ["qualification", "issuer", "issue-date", "expiry-date"] }
       }
     },
     "form": {
       "employee-qualification-add": {
-        "title": { "en": "Qualification", "fa": "صلاحیت" },
-        "name": { "en": "Add a qualification", "fa": "افزودن صلاحیت" },
-        "description": { "en": "Add a qualification to an employee", "fa": "افزودن صلاحیت به کارمند" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "use": "organization.certificate-form",
+        "with": { "kind": "qualification", "en": "Qualification", "fa": "صلاحیت" },
         "save": {
-          "success": { "fa": "صلاحیت ثبت شد.", "en": "Qualification added." },
-          "redirect": "/p/employee-details?id={employeeId}",
           "steps": [
             {
               "as": "qualification",
               "handler": "record.create",
               "writes": ["employee", "qualification", "issuer", "issue-date", "expiry-date"],
-              "parameters": {
-                "deny": [
-                  {
-                    "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                    "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                  }
-                ]
-              }
+              "parameters": { "use": "organization.engineering-managers-only" }
             }
           ]
         },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "field": "employee", "label": { "en": "Employee id", "fa": "شناسه کارمند" }, "kind": "number" },
+          { "use": "organization.employee-of-the-form" },
           { "field": "qualification", "optionsFrom": "employee-qualification-choices" },
           { "field": "issuer", "maxLength": 200 },
           { "field": "issue-date" },
           { "field": "expiry-date" }
         ]
-      }
-    },
-    "sources": {
-      "employee-qualification-choices": {
-        "title": { "en": "Qualifications", "fa": "صلاحیت‌ها" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "maintenance.qualification",
-        "label": "name"
       }
     }
   }

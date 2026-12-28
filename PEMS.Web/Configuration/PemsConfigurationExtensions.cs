@@ -4,13 +4,10 @@ namespace PEMS.Web.Configuration;
 
 public static class PemsConfigurationExtensions
 {
-    /// <summary>
-    /// Adds env/&lt;name&gt;.env and env/&lt;name&gt;.secrets.env as a configuration source. Precedence (low to high):
-    /// appsettings.json &lt; env file &lt; secrets file &lt; real environment variables &lt; command line, so a server
-    /// can still override any value with an environment variable.
-    /// Returns null when no environment is selected (non-development host without PEMS_ENV): configuration then
-    /// comes from real environment variables only.
-    /// </summary>
+    /// <summary>Adds env/&lt;name&gt;.env and env/&lt;name&gt;.secrets.env as a configuration source. Precedence (low to high): appsettings.json &lt; env
+    /// file &lt; secrets file &lt; real environment variables &lt; command line, so a server can still override any value with an environment variable.
+    /// Returns null when no environment is selected (non-development host without PEMS_ENV): configuration then comes from real environment variables
+    /// only.</summary>
     public static EnvFileSet? AddPemsEnvFiles(this ConfigurationManager configuration, string hostEnvironmentName, string contentRoot)
     {
         var name = EnvFiles.ResolveName(Environment.GetEnvironmentVariable(EnvFiles.EnvNameVariable), hostEnvironmentName);

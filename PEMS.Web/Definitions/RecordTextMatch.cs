@@ -1,35 +1,22 @@
-using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
-using PEMS.Persistence.Context;
+using PEMS.Application.Validation;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): record-text-match, the rows of a model that a typed free text names. A coded reference list (a class, a category, a commodity) has a code and a standard
-// name; a user types a description that starts with the name or carries the code. The source answers the one row the text names for certain, or the rows it may mean, never a guess.
-//   { "kind": "grid", "provider": "record-text-match", "parameters": {
-//       "recordType": "example.class", "where": { "is-active": true }, "code": "code", "name": "description",
-//       "text": "text", "codePattern": "IR\\d{3,}", "label": "{code} - {name}", "max": 10 } }
-//   "text" names the request parameter that carries the typed text (default "text"); it is cut to MaxText characters. No text, no row.
-//   Rules, in this order (TextRowMatcher):
-//     1. a code: a token that fits "codePattern" anywhere in the text (no letter or digit on either side), or any code of the list written in brackets "NAME(CODE)". A bare numeric or
-//        mixed code without brackets is never read (it may be a size). One code: that row. Several: all of them, to pick from. A code that disagrees with the name at the start: both.
-//     2. the longest name that starts the text, ending at a word boundary; a comma and a space are the same. Names that differ only by the separator: the separator as typed decides,
-//        else all of them. A longer name of the list that the text begins but does not finish ("PIPE BENT ..." against "PIPE,BENT METALLIC"): the row and those, to pick from.
-//     3. every word of a name of two words or more stands in the text: suggestions only, never the one row.
-//   Rows: id, code, name, label (the template over {code} and {name}), status ("resolved" for the one row, else "candidate") and reason (Code, NamePrefix, CodeAmbiguous,
-//   CodeNameConflict, NameAmbiguous, PartialChild, Keywords). At most "max" rows (1 to 50, default 10). The rows are read under the model's read right and row access; a field hidden
-//   from the reader reads empty, so nothing is matched on it.
+// Record-text-match, the rows of a model that a typed free text names. The source answers the one row the text names for certain, or the rows it may mean,
+// never a guess.
 
 /// <summary>One row of a coded reference list: its id, its code and its standard name.</summary>
 public sealed record TextRow(int Id, string Code, string Name);
 
 public enum TextMatchStatus { None, Resolved, Ambiguous }
 
-/// <summary>What a text names: the one row (<see cref="Resolved"/>), or the rows it may mean (<see cref="Candidates"/>), with the rule that decided (<see cref="Reason"/>).</summary>
+/// <summary>What a text names: the one row (<see cref="Resolved"/>), or the rows it may mean (<see cref="Candidates"/>), with the rule that decided
+/// (<see cref="Reason"/>).</summary>
 public sealed class TextMatch
 {
     public TextMatchStatus Status { get; init; }
@@ -56,11 +43,13 @@ public sealed class TextRowMatcher
     private readonly Regex? _freeCode;
     private readonly int _max;
 
-    /// <param name="codePattern">The form of a code that is read anywhere in the text (a regular expression over the upper-case text); null: only codes in brackets are read.</param>
+    /// <param name="codePattern">The form of a code that is read anywhere in the text (a regular expression over the upper-case text); null: only codes in
+    /// brackets are read.</param>
     public TextRowMatcher(IEnumerable<TextRow> rows, string? codePattern = null, int max = MaxCandidates)
     {
         _max = Math.Clamp(max, 1, 50);
-        _freeCode = string.IsNullOrEmpty(codePattern) ? null : new Regex("(?<![A-Z0-9])(?:" + codePattern + ")(?![A-Z0-9])", RegexOptions.CultureInvariant, PatternTime);
+        _freeCode = string.IsNullOrEmpty(codePattern) ? null
+            : new Regex("(?<![A-Z0-9])(?:" + codePattern + ")(?![A-Z0-9])", RegexOptions.CultureInvariant, PatternTime);
         foreach (var row in rows)
         {
             var code = Normalize(row.Code);
@@ -78,17 +67,16 @@ public sealed class TextRowMatcher
         catch (ArgumentException) { return false; }
     }
 
-    /// <summary>The text as it is compared: upper case, Persian and Arabic digits as Latin ones, one space for any white space, no space around a comma, no joiner or direction mark.</summary>
+    /// <summary>The text as it is compared: upper case, Persian and Arabic digits as Latin ones, one space for any white space, no space around a comma, no
+    /// joiner or direction mark.</summary>
     public static string Normalize(string? s)
     {
         if (string.IsNullOrWhiteSpace(s)) return string.Empty;
         var sb = new StringBuilder(s.Length);
         foreach (var raw in s)
         {
-            var ch = raw;
-            if (ch >= '۰' && ch <= '۹') ch = (char)('0' + (ch - '۰'));
-            else if (ch >= '٠' && ch <= '٩') ch = (char)('0' + (ch - '٠'));
-            else if (ch == '،' || ch == '，') ch = ',';
+            var ch = FieldValidator.Digit(raw);
+            if (ch == '،' || ch == '，') ch = ',';
             else if (ch is '‌' or '‍' or '‎' or '‏' or '­') continue;
             else if (ch == 'ي') ch = 'ی';
             else if (ch == 'ك') ch = 'ک';
@@ -99,7 +87,6 @@ public sealed class TextRowMatcher
         return Regex.Replace(t, @"\s+", " ").Trim();
     }
 
-    /// <summary>A comma and a space are the same (the list writes "ELBOW,GENERIC", the user "ELBOW GENERIC").</summary>
     private static string Flat(string normalized) => Regex.Replace(normalized.Replace(',', ' '), @"\s+", " ").Trim();
 
     public TextMatch Resolve(string? typed)
@@ -107,53 +94,28 @@ public sealed class TextRowMatcher
         var text = Normalize(typed);
         if (text.Length == 0) return None();
         if (text.Length > MaxTextLength) text = text[..MaxTextLength];
+        var found = CodedRows(text);
+        var flatText = Flat(text);
+        var (name, several) = NameAtStart(text, flatText);
 
         // 1) a code
-        var coded = BracketCode.Matches(text).Select(x => (x.Index, Code: x.Groups[1].Value));
-        if (_freeCode is not null)
-        {
-            try { coded = _freeCode.Matches(text).Select(x => (x.Index, Code: x.Value)).ToList().Concat(coded); }
-            catch (RegexMatchTimeoutException) { }   // a pattern that runs too long reads no free code
-        }
-        var found = new List<TextRow>();
-        foreach (var m in coded.OrderBy(x => x.Index))
-            if (_byCode.TryGetValue(m.Code, out var hit) && found.All(f => f.Id != hit.Id)) found.Add(hit);
-
-        // the name at the start of the text (the longest, at a word boundary)
-        var flatText = Flat(text);
-        var flatPrefix = _entries.Where(e => StartsWithWord(flatText, e.Flat)).ToList();
-        List<Entry>? nameGroup = null;
-        List<Entry>? nameAmbiguous = null;
-        if (flatPrefix.Count > 0)
-        {
-            var longest = flatPrefix.Max(e => e.Flat.Length);
-            var f = flatPrefix.Where(e => e.Flat.Length == longest).ToList();
-            if (f.Count == 1) nameGroup = f;
-            else
-            {
-                var exact = f.Where(e => StartsWithWord(text, e.Name)).ToList();
-                if (exact.Count == 1) nameGroup = exact; else nameAmbiguous = f;
-            }
-        }
-
         if (found.Count > 1) return Ambiguous("CodeAmbiguous", found);
         if (found.Count == 1)
         {
             // the code and the name at the start must agree; when they do not, the user picks
-            var named = nameGroup ?? nameAmbiguous;
-            if (named != null && named.All(e => e.Row.Id != found[0].Id))
+            var named = name is null ? several : [name];
+            if (named.Count > 0 && named.All(e => e.Row.Id != found[0].Id))
                 return Ambiguous("CodeNameConflict", new[] { found[0] }.Concat(named.Select(e => e.Row)).ToList());
             return new TextMatch { Status = TextMatchStatus.Resolved, Reason = "Code", Resolved = found[0] };
         }
 
         // 2) the name
-        if (nameAmbiguous != null) return Ambiguous("NameAmbiguous", nameAmbiguous.Select(e => e.Row).ToList());
-        if (nameGroup != null)
+        if (several.Count > 0) return Ambiguous("NameAmbiguous", several.Select(e => e.Row).ToList());
+        if (name is not null)
         {
-            var matched = nameGroup[0];
-            var children = PartialChildren(flatText, matched);
-            if (children.Count > 0) return Ambiguous("PartialChild", new[] { matched.Row }.Concat(children).ToList());
-            return new TextMatch { Status = TextMatchStatus.Resolved, Reason = "NamePrefix", Resolved = matched.Row };
+            var children = PartialChildren(flatText, name);
+            if (children.Count > 0) return Ambiguous("PartialChild", new[] { name.Row }.Concat(children).ToList());
+            return new TextMatch { Status = TextMatchStatus.Resolved, Reason = "NamePrefix", Resolved = name.Row };
         }
 
         // 3) the words of a name: suggestions only
@@ -164,11 +126,34 @@ public sealed class TextRowMatcher
         return keyword.Count > 0 ? Ambiguous("Keywords", keyword) : None();
     }
 
-    /// <summary>The text starts with the name and the next character is no letter or digit.</summary>
+    private List<TextRow> CodedRows(string text)
+    {
+        var coded = BracketCode.Matches(text).Select(x => (x.Index, Code: x.Groups[1].Value));
+        if (_freeCode is not null)
+        {
+            try { coded = _freeCode.Matches(text).Select(x => (x.Index, Code: x.Value)).ToList().Concat(coded); }
+            catch (RegexMatchTimeoutException) { }   // a pattern that runs too long reads no free code
+        }
+        var found = new List<TextRow>();
+        foreach (var m in coded.OrderBy(x => x.Index))
+            if (_byCode.TryGetValue(m.Code, out var hit) && found.All(f => f.Id != hit.Id)) found.Add(hit);
+        return found;
+    }
+
+    private (Entry? One, List<Entry> Several) NameAtStart(string text, string flatText)
+    {
+        var prefixes = _entries.Where(e => StartsWithWord(flatText, e.Flat)).ToList();
+        if (prefixes.Count == 0) return (null, []);
+        var longest = prefixes.Max(e => e.Flat.Length);
+        var fits = prefixes.Where(e => e.Flat.Length == longest).ToList();
+        if (fits.Count == 1) return (fits[0], []);
+        var exact = fits.Where(e => StartsWithWord(text, e.Name)).ToList();
+        return exact.Count == 1 ? (exact[0], []) : (null, fits);
+    }
+
     private static bool StartsWithWord(string text, string name)
         => text.StartsWith(name, StringComparison.Ordinal) && (text.Length == name.Length || !char.IsLetterOrDigit(text[name.Length]));
 
-    /// <summary>The longer names "NAME xxx" whose next word is the next word of the text, while the text does not hold the whole of them.</summary>
     private List<TextRow> PartialChildren(string flatText, Entry matched)
     {
         var rest = flatText[matched.Flat.Length..];
@@ -187,28 +172,25 @@ public sealed class TextRowMatcher
 }
 
 /// <summary>The rows of a model that a typed text names (see the head of the file).</summary>
-public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-text-match"), IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : TypedTextSource(scopes, "record-text-match")
 {
-    public const int MaxRows = 20000;
     public const string DefaultLabel = "{code} - {name}";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-text-match");
 
-    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
+    protected override IReadOnlyDictionary<string, bool> Fields { get;
+        } = new Dictionary<string, bool>(StringComparer.Ordinal) { ["code"] = true, ["name"] = true };
+    protected override int MaxRows => 20000;
+
+    protected override void CheckMore(JsonObject parameters, List<DefinitionFieldError> errors)
     {
-        RecordFields.CheckKey(parameters, errors);
-        if (parameters is null) return;
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-text-match");
-        errors.ExpectWhere(parameters["where"], "/where");
-        foreach (var k in new[] { "code", "name" })
-            if (!RecordSql.IsName(Str(parameters[k]))) errors.Required("/" + k, $"{k} names the field that holds the {k} of a row.");
-        if (parameters["text"] is { } text && !(Str(text) is { } textName && RecordLookups.ColumnName.IsMatch(textName)))
-            errors.WrongType("/text", "text names the request parameter that carries the typed text (letters and digits).");
         if (parameters["codePattern"] is { } pattern && !TextRowMatcher.IsPattern(Str(pattern)))
-            errors.WrongType("/codePattern", "codePattern is a regular expression of at most 200 characters: the form of a code that is read anywhere in the text.");
+            errors.WrongType("/codePattern",
+                "codePattern is a regular expression of at most 200 characters: the form of a code that is read anywhere in the text.");
         if (parameters["label"] is { } label && Str(label) is not { Length: > 0 and <= 100 })
             errors.WrongType("/label", "label is a template over {code} and {name}.");
-        errors.ExpectRange(parameters["max"], 1, 50, "/max", "max is a whole number from 1 to 50.");
     }
+
+    protected override string? Typed(GridDataRequest request, string? text)
+        => string.IsNullOrWhiteSpace(text) ? null : text.Length > TextRowMatcher.MaxTextLength ? text[..TextRowMatcher.MaxTextLength] : text;
 
     /// <summary>The rows of a match: the one row as "resolved", else every candidate; the label is the template with {code} and {name} filled.</summary>
     public static List<Dictionary<string, object?>> Rows(TextMatch match, string? label)
@@ -216,39 +198,18 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : Defin
         var template = string.IsNullOrEmpty(label) ? DefaultLabel : label;
         Dictionary<string, object?> Row(TextRow r, string status) => new(StringComparer.Ordinal)
         {
-            ["id"] = r.Id, ["code"] = r.Code, ["name"] = r.Name, ["label"] = template.Replace("{code}", r.Code, StringComparison.Ordinal).Replace("{name}", r.Name, StringComparison.Ordinal),
+            ["id"] = r.Id, ["code"] = r.Code, ["name"] = r.Name,
+                ["label"] = template.Replace("{code}", r.Code, StringComparison.Ordinal).Replace("{name}", r.Name, StringComparison.Ordinal),
             ["status"] = status, ["reason"] = match.Reason,
         };
         return match.Resolved is { } one ? [Row(one, "resolved")] : match.Candidates.Select(c => Row(c, "candidate")).ToList();
     }
 
-    public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => await RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
-
-    public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
+    protected override List<Dictionary<string, object?>> Matches(GridDataRequest request, string typed, List<Dictionary<string, object?>> rows)
     {
-        using var scope = ActionScope.Open(scopes);
-        var services = scope.ServiceProvider;
-        var type = (await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct)).Readable();
-        var typed = request.Asked(request.Parameters.GetValueOrDefault("text") ?? "text");
-        if (string.IsNullOrWhiteSpace(typed)) return ([], 0);
-        if (typed.Length > TextRowMatcher.MaxTextLength) typed = typed[..TextRowMatcher.MaxTextLength];
-        var code = request.Parameters.GetValueOrDefault("code") ?? "";
-        var name = request.Parameters.GetValueOrDefault("name") ?? "";
-        if (RecordFields.Of(type, code) is null || RecordFields.Of(type, name) is null) throw new GridQueryException("unknown code or name field");
-        var hidden = type.HiddenFrom(request.Roles);
-        if (hidden.Contains(code) || hidden.Contains(name)) return ([], 0);
-
-        var parameters = new List<object?>();
-        var filter = new RecordFilter(type, parameters);
-        RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-        var where = request.Parameters.Json("where") as JsonObject;
-        await filter.WhereAsync(services, where, request.Asked, request.UserName, ct);
-        var sql = $"SELECT TOP ({MaxRows.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, code)}, {RecordSql.Column(type, name)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";
-        var list = (await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, ["id", "code", "name"], ct))
-            .Select(r => (Id: RecordLookups.Id(r["id"]), Code: EntityJson.Show(RecordValues.Shown(r["code"])), Name: EntityJson.Show(RecordValues.Shown(r["name"]))))
-            .Where(r => r.Id is not null).Select(r => new TextRow(r.Id!.Value, r.Code, r.Name));
-        var max = RecordLookups.Id(request.Parameters.GetValueOrDefault("max")) ?? TextRowMatcher.MaxCandidates;
-        var rows = Rows(new TextRowMatcher(list, request.Parameters.GetValueOrDefault("codePattern"), max).Resolve(typed), request.Parameters.GetValueOrDefault("label"));
-        return (rows.Cast<object>().ToList(), rows.Count);
+        var list = rows.Select(r => new TextRow(RecordLookups.Id(r["id"])!.Value, MatchedRows.Text(r, request.Parameters["code"]!),
+            MatchedRows.Text(r, request.Parameters["name"]!)));
+        var matcher = new TextRowMatcher(list, request.Parameters.GetValueOrDefault("codePattern"), Number(request, "max", TextRowMatcher.MaxCandidates));
+        return Rows(matcher.Resolve(typed), request.Parameters.GetValueOrDefault("label"));
     }
 }

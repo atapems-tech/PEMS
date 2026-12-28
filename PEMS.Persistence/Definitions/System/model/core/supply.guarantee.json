@@ -5,24 +5,7 @@
   "version": 1,
   "title": { "fa": "ضمانت‌نامه", "en": "Guarantee" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "guarantee",
-      "titleField": "code",
-      "legacy": {
-        "recordType": "supply-guarantee",
-        "columns": {
-          "typeId": "type",
-          "vendorId": "vendor-id",
-          "purchaseOrderId": "purchase-order-id",
-          "routeId": "route",
-          "guaranteeNumber": "guarantee-number",
-          "issueDate": "issue-date",
-          "expiryDate": "expiry-date",
-          "stateId": "state"
-        }
-      }
-    },
+    "model": { "module": "supply", "slug": "guarantee", "titleField": "code" },
     "menu": { "in": "sourcing", "order": 6 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "GR-{jyyyy}-{seq:4}" },
@@ -68,27 +51,15 @@
           "key": "supply-guarantee-grid",
           "title": { "fa": "فهرست ضمانت‌نامه", "en": "Guarantee list" },
           "description": null,
-          "fields": ["code", "type", "vendor-id", "purchase-order-id", "route", "issuer", "guarantee-number", "amount", "issue-date", "expiry-date", "state", "is-active"],
+          "fields": ["code", "typeId", "vendorId", "purchaseOrderId", "routeId", "issuer", "guaranteeNumber", "amount", "issueDate", "expiryDate", "stateId", "isActive"],
           "search": ["code", "issuer", "guarantee-number"],
           "sort": ["-code"],
-          "lookups": { "typeIdName": "type.title", "routeIdName": "route.code", "stateIdName": "state.title" },
-          "as": {
-            "typeId": "type",
-            "vendorId": "vendor-id",
-            "purchaseOrderId": "purchase-order-id",
-            "routeId": "route",
-            "guaranteeNumber": "guarantee-number",
-            "issueDate": "issue-date",
-            "expiryDate": "expiry-date",
-            "stateId": "state",
-            "isActive": "is-active"
-          }
+          "lookups": { "typeIdName": "type.title", "routeIdName": "route.code", "stateIdName": "state.title" }
         }
       }
     },
     "form": {
       "supply-guarantee": {
-        "description": { "en": "New guarantee / Edit guarantee (one form, create and edit modes)", "fa": "ضمانت‌نامه جدید / ویرایش ضمانت‌نامه (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "ضمانت‌نامه جدید", "en": "New guarantee" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش ضمانت‌نامه", "en": "Edit guarantee" }, "warnOnLeave": true, "fields": { "document": null } },

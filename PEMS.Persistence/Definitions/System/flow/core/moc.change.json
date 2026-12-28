@@ -10,6 +10,36 @@
   },
   "payload": {
     "flow": { "slug": "change", "model": "change" },
+    "shared": {
+      "approval": {
+        "title": { "fa": "تأیید", "en": "Approve" },
+        "from": ["pending-approval"],
+        "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"],
+        "effects": [{ "use": "approved-now" }]
+      },
+      "closing": {
+        "title": { "fa": "بستن", "en": "Close" },
+        "to": "closed",
+        "guards": [
+          {
+            "when": "values['documents-updated'] == false",
+            "message": {
+              "fa": "قبل از بستن MOC باید مدارک متاثر به‌روزرسانی و علامت‌گذاری بشن.",
+              "en": "Before the MOC is closed, the affected documents must be updated and marked."
+            }
+          },
+          {
+            "when": "values['training-required'] == true and values['training-completed'] == false",
+            "message": {
+              "fa": "این MOC نیاز به آموزش دارد و هنوز تکمیل نشده - قبل از بستن باید آموزش انجام بشه.",
+              "en": "This MOC needs training that is not completed yet; the training must be done before it is closed."
+            }
+          }
+        ],
+        "effects": [{ "kind": "set-field", "field": "closed-by", "value": "employee" }, { "kind": "set-field", "field": "closed-date", "value": "now" }]
+      },
+      "approved-now": [{ "kind": "set-field", "field": "approved-by", "value": "employee" }, { "kind": "set-field", "field": "approved-date", "value": "now" }]
+    },
     "statuses": [
       { "slug": "pending-risk-assessment", "title": { "fa": "در انتظار ارزیابی ریسک", "en": "Pending risk assessment" }, "initial": true },
       { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید", "en": "Pending approval" } },
@@ -43,24 +73,8 @@
         "inbox": false,
         "effects": [{ "kind": "set-field", "field": "risk-assessed-by", "value": "employee" }, { "kind": "set-field", "field": "risk-assessed-date", "value": "now" }]
       },
-      {
-        "slug": "approve",
-        "title": { "fa": "تأیید", "en": "Approve" },
-        "from": ["pending-approval"],
-        "to": "approved",
-        "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"],
-        "condition": "record['risk-level'] != 'high'",
-        "effects": [{ "kind": "set-field", "field": "approved-by", "value": "employee" }, { "kind": "set-field", "field": "approved-date", "value": "now" }]
-      },
-      {
-        "slug": "approve-high",
-        "title": { "fa": "تأیید", "en": "Approve" },
-        "from": ["pending-approval"],
-        "to": "pending-senior-approval",
-        "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"],
-        "condition": "record['risk-level'] == 'high'",
-        "effects": [{ "kind": "set-field", "field": "approved-by", "value": "employee" }, { "kind": "set-field", "field": "approved-date", "value": "now" }]
-      },
+      { "slug": "approve", "use": "approval", "to": "approved", "condition": "record['risk-level'] != 'high'" },
+      { "slug": "approve-high", "use": "approval", "to": "pending-senior-approval", "condition": "record['risk-level'] == 'high'" },
       {
         "slug": "reject",
         "title": { "fa": "رد", "en": "Reject" },
@@ -74,7 +88,7 @@
         "from": ["pending-senior-approval"],
         "to": "senior-approved",
         "roles": ["SystemAdmin", "EngineeringManager"],
-        "effects": [{ "kind": "set-field", "field": "approved-by", "value": "employee" }, { "kind": "set-field", "field": "approved-date", "value": "now" }]
+        "effects": [{ "use": "approved-now" }]
       },
       {
         "slug": "senior-reject",
@@ -91,54 +105,8 @@
         "inbox": false,
         "effects": [{ "kind": "set-field", "field": "implemented-by", "value": "employee" }, { "kind": "set-field", "field": "implemented-date", "value": "now" }]
       },
-      {
-        "slug": "close",
-        "title": { "fa": "بستن", "en": "Close" },
-        "from": ["approved", "implementing", "pending-closure"],
-        "to": "closed",
-        "roles": ["SystemAdmin", "EngineeringManager", "QAManager"],
-        "guards": [
-          {
-            "when": "values['documents-updated'] == false",
-            "message": {
-              "fa": "قبل از بستن MOC باید مدارک متاثر به‌روزرسانی و علامت‌گذاری بشن.",
-              "en": "Before the MOC is closed, the affected documents must be updated and marked."
-            }
-          },
-          {
-            "when": "values['training-required'] == true and values['training-completed'] == false",
-            "message": {
-              "fa": "این MOC نیاز به آموزش دارد و هنوز تکمیل نشده - قبل از بستن باید آموزش انجام بشه.",
-              "en": "This MOC needs training that is not completed yet; the training must be done before it is closed."
-            }
-          }
-        ],
-        "effects": [{ "kind": "set-field", "field": "closed-by", "value": "employee" }, { "kind": "set-field", "field": "closed-date", "value": "now" }]
-      },
-      {
-        "slug": "close-high",
-        "title": { "fa": "بستن", "en": "Close" },
-        "from": ["senior-approved"],
-        "to": "closed",
-        "roles": ["SystemAdmin", "EngineeringManager"],
-        "guards": [
-          {
-            "when": "values['documents-updated'] == false",
-            "message": {
-              "fa": "قبل از بستن MOC باید مدارک متاثر به‌روزرسانی و علامت‌گذاری بشن.",
-              "en": "Before the MOC is closed, the affected documents must be updated and marked."
-            }
-          },
-          {
-            "when": "values['training-required'] == true and values['training-completed'] == false",
-            "message": {
-              "fa": "این MOC نیاز به آموزش دارد و هنوز تکمیل نشده - قبل از بستن باید آموزش انجام بشه.",
-              "en": "This MOC needs training that is not completed yet; the training must be done before it is closed."
-            }
-          }
-        ],
-        "effects": [{ "kind": "set-field", "field": "closed-by", "value": "employee" }, { "kind": "set-field", "field": "closed-date", "value": "now" }]
-      }
+      { "slug": "close", "use": "closing", "from": ["approved", "implementing", "pending-closure"], "roles": ["SystemAdmin", "EngineeringManager", "QAManager"] },
+      { "slug": "close-high", "use": "closing", "from": ["senior-approved"], "roles": ["SystemAdmin", "EngineeringManager"] }
     ],
     "legacy": {
       "entity": "MOC",

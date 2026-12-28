@@ -4,165 +4,105 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Organization and people", "fa": "سازمان و کارکنان" },
-  "description": {
-    "en": "The definitions of organization and people, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های سازمان و کارکنان، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
-  },
   "payload": {
-    "module": { "slug": "organization" },
-    "contents": {
-      "models": [
-        "organization.assignment",
-        "organization.blocked-request",
-        "organization.crew",
-        "organization.crew-member",
-        "organization.department",
-        "organization.discipline",
-        "organization.employee",
-        "organization.employee-certification",
-        "organization.employee-labor-rate",
-        "organization.employee-qualification",
-        "organization.employee-skill",
-        "organization.maintenance-group",
-        "organization.position",
-        "organization.settings",
-        "organization.team",
-        "organization.team-member"
+    "module": { "slug": "organization", "enabled": true },
+    "shared": {
+      "engineering-managers-only": { "deny": [{ "use": "organization.not-an-engineering-manager" }] },
+      "remove-from-employee": [
+        {
+          "as": "row",
+          "handler": "record.update",
+          "deny": [{ "use": "organization.not-an-engineering-manager" }],
+          "map": { "isActive": "is-active" },
+          "values": { "isActive": "literal:false" }
+        }
       ],
-      "screens": ["core.organization-import", "core.organization-issues"]
+      "expiry-column": {
+        "key": "expiry",
+        "header": { "en": "Expiry status", "fa": "وضعیت انقضا" },
+        "width": 130,
+        "labels": {
+          "Unknown": { "en": "Unknown", "fa": "نامشخص" },
+          "Overdue": { "en": "Overdue", "fa": "منقضی" },
+          "Due soon": { "en": "Due soon", "fa": "رو به پایان" },
+          "OK": { "en": "OK", "fa": "معتبر" }
+        }
+      },
+      "expiry-values": [
+        { "name": "issueDate", "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)" },
+        { "name": "expiryDate", "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)" },
+        {
+          "let": { "day": "left(text(row['expiry-date']), 10)", "soon-until": "addDays(today(), settings['organization.settings']['certificate-soon-days'])" },
+          "name": "expiry",
+          "expression": "row['expiry-date'] == null ? 'Unknown' : (let.day < today() ? 'Overdue' : (let.day <= let.soon-until ? 'Due soon' : 'OK'))"
+        }
+      ],
+      "employee": {
+        "slug": "employee",
+        "type": "lookup",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
+        "labelWith": "model",
+        "required": true,
+        "mustExist": { "message": { "en": "Employee not found.", "fa": "کارمند یافت نشد." } }
+      },
+      "certificate-list": {
+        "title": { "en": "Employee {kind}s", "fa": "{fa}‌های کارمند" },
+        "table": "data-grid",
+        "settings": { "pageSize": 10, "height": 260 },
+        "width": 120,
+        "buttons": [{ "key": "remove", "url": "/a/employee-{kind}-remove", "method": "post", "confirm": { "en": "Remove this item?", "fa": "این مورد حذف شود؟" } }],
+        "buttonsWidth": 110,
+        "args": { "id": "{kind}s" },
+        "rows": {
+          "where": { "employee": "param:id", "is-active": true },
+          "sort": ["-issue-date"],
+          "lookups": { "{kind}Name": "{kind}.name" },
+          "computed": { "use": "organization.expiry-values" },
+          "as": { "{kind}": "{kind}Name" }
+        },
+        "actions": {
+          "employee-{kind}-remove": {
+            "title": { "en": "Remove a {kind}", "fa": "حذف {fa}" },
+            "success": { "fa": "{fa} حذف شد.", "en": "{en} removed." },
+            "steps": { "use": "organization.remove-from-employee" }
+          }
+        }
+      },
+      "certificate-form": {
+        "title": { "en": "{en}", "fa": "{fa}" },
+        "name": { "en": "Add a {kind}", "fa": "افزودن {fa}" },
+        "description": { "en": "Add a {kind} to an employee", "fa": "افزودن {fa} به کارمند" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "save": { "success": { "fa": "{fa} ثبت شد.", "en": "{en} added." }, "redirect": "/p/employee-details?id={employeeId}" },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "reads": {
+          "employee-{kind}-choices": { "title": { "en": "{en}s", "fa": "{fa}‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "maintenance.{kind}", "label": "name" }
+        }
+      },
+      "not-an-engineering-manager": {
+        "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
+        "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
+      },
+      "held-now-by": {
+        "model": "organization.assignment",
+        "match": { "position": "id" },
+        "where": { "is-active": true },
+        "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+      },
+      "employee-of-the-form": { "field": "employee", "label": { "en": "Employee id", "fa": "شناسه کارمند" }, "kind": "number" }
     },
-    "seed": {
-      "organization-departments": {
-        "version": 1,
-        "title": { "en": "Departments", "fa": "دپارتمان‌ها" },
-        "payload": {
-          "list": "organization-departments",
-          "owner": "application",
-          "table": { "entity": "Department", "key": "Code", "addOnly": true, "onlyEmpty": true },
-          "rows": [
-            { "key": "ENG", "values": { "name": "Engineering", "organizationDomain": "Engineering" } },
-            { "key": "PROC", "values": { "name": "Procurement" } },
-            { "key": "CONST", "values": { "name": "Construction" } },
-            { "key": "QAQC", "values": { "name": "QA/QC" } },
-            { "key": "HSE", "values": { "name": "HSE" } },
-            { "key": "DCC", "values": { "name": "Document Control" } },
-            { "key": "PM", "values": { "name": "Project Management" } },
-            { "key": "PLAN", "values": { "name": "Planning & Control" } },
-            { "key": "CMMS", "values": { "name": "Maintenance", "organizationDomain": "Maintenance" } },
-            { "key": "FIN", "values": { "name": "Finance" } },
-            { "key": "HR", "values": { "name": "Human Resources" } },
-            { "key": "IT", "values": { "name": "IT" } }
-          ]
-        }
-      },
-      "organization-operations": {
-        "version": 1,
-        "title": { "en": "The operations department", "fa": "دپارتمان بهره‌برداری" },
-        "payload": {
-          "list": "organization-operations",
-          "owner": "application",
-          "table": { "entity": "Department", "matchBy": ["name"], "addOnly": true, "whenNone": "organizationDomain", "fillEmpty": ["organizationDomain"] },
-          "rows": [{ "key": "OPS", "values": { "code": "OPS", "name": "Operations", "organizationDomain": "Operations" } }]
-        }
-      },
-      "organization-disciplines": {
-        "version": 1,
-        "title": { "en": "Engineering disciplines", "fa": "دیسیپلین‌های مهندسی" },
-        "payload": {
-          "list": "organization-disciplines",
-          "owner": "platform",
-          "table": { "entity": "Discipline", "key": "Code", "addOnly": true, "name": "Name", "aliases": "ImportAliases" },
-          "rows": [
-            {
-              "key": "MECH",
-              "values": { "name": "Mechanical", "description": "Mechanical engineering discipline", "importAliases": "ME, MEC, MECH ENG, Mechanical Engineering" }
-            },
-            {
-              "key": "ELEC",
-              "values": { "name": "Electrical", "description": "Electrical engineering discipline", "importAliases": "EL, ELEC, E&I, Electrical Engineering" }
-            },
-            {
-              "key": "INST",
-              "values": { "name": "Instrumentation", "description": "Instrumentation and controls discipline", "importAliases": "IN, INS, I&C, Instrumentation" }
-            },
-            { "key": "PROC", "values": { "name": "Process", "description": "Process engineering discipline", "importAliases": "PR, PRO, PROCESS, Process Engineering" } },
-            { "key": "PIP", "values": { "name": "Piping", "description": "Piping engineering discipline", "importAliases": "PI, PIPING, Pipe, Piping Engineering" } },
-            {
-              "key": "CIV",
-              "values": { "name": "Civil", "description": "Civil and structural engineering discipline", "importAliases": "CV, CIVIL, Structural, Civil Engineering" }
-            },
-            {
-              "key": "STR",
-              "values": { "name": "Structural", "description": "Structural engineering discipline", "importAliases": "ST, STRUCT, Structural Engineering" }
-            },
-            { "key": "HSE", "values": { "name": "HSE", "description": "Health, safety and environment discipline", "importAliases": "HS, SHE, SAFETY, HSE Engineering" } },
-            {
-              "key": "ARCH",
-              "values": { "name": "Architecture", "description": "Architectural engineering discipline", "importAliases": "AR, ARCHITECTURE, Architectural" }
-            },
-            {
-              "key": "UTIL",
-              "values": { "name": "Utilities", "description": "Utilities maintenance domain (steam, air, water, HVAC)", "importAliases": "UTIL, Utility, Utilities Engineering" }
-            },
-            {
-              "key": "FIRE",
-              "values": { "name": "Fire & Gas", "description": "Fire protection and fire & gas detection domain", "importAliases": "FIRE, F&G, Fire Protection, Fire and Gas" }
-            },
-            {
-              "key": "INSP",
-              "values": {
-                "name": "Inspection",
-                "description": "Inspection / Mechanical Integrity domain",
-                "importAliases": "INSP, MI, Mechanical Integrity, Inspection Engineering"
-              }
-            },
-            {
-              "key": "CORR",
-              "values": { "name": "Corrosion", "description": "Corrosion management domain", "importAliases": "CORR, Corrosion Management, Corrosion Engineering" }
-            },
-            { "key": "REL", "values": { "name": "Reliability", "description": "Reliability engineering domain", "importAliases": "REL, RCM, Reliability Engineering" } }
-          ]
-        }
-      }
-    },
-    "sources": {
-      "organization-departments": {
-        "title": { "en": "Departments", "fa": "دپارتمان‌ها" },
-        "roles": ["SystemAdmin"],
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "organization.department",
-        "label": "name"
-      },
-      "organization-employees": {
-        "title": { "en": "Employees", "fa": "کارکنان" },
-        "roles": ["SystemAdmin"],
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "organization.employee",
-        "label": "{first-name} {last-name} · {personnel-code}",
-        "order": ["last-name", "first-name"]
-      },
-      "skills-discipline-id-options": {
-        "title": { "en": "Discipline options", "fa": "گزینه‌های دیسیپلین" },
-        "description": { "en": "Choices for discipline", "fa": "گزینه‌ها برای دیسیپلین" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "organization.discipline",
-        "label": "name"
-      },
-      "team-employees": {
-        "title": { "en": "Employees", "fa": "کارکنان" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "organization.employee",
-        "label": "{first-name} {last-name}",
-        "order": ["first-name", "last-name"]
+    "access": {
+      "proofs-of-an-employee": {
+        "models": ["organization.employee-certification", "organization.employee-labor-rate", "organization.employee-qualification", "organization.employee-skill"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] }
       }
     },
     "permissions": {
       "organization-defaults": {
-        "version": 1,
         "title": { "en": "Organization default access", "fa": "دسترسی پیش‌فرض سازمان" },
         "description": {
           "en": "The default rows of the permission matrix of the team pages. Added only for a role that has no row of that module. The positions, the chart, the import and the employees go by role, not by the matrix.",
@@ -170,17 +110,14 @@
         },
         "payload": {
           "module": "Organization",
-          "matrix": [
-            { "role": "MaintenanceEngineer", "module": "Team", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "Team", "create": true, "edit": true },
-            { "role": "EngineeringManager", "module": "Team", "create": true, "edit": true },
-            { "role": "DisciplineEngineer", "module": "Team" },
-            { "role": "Viewer", "module": "Team" }
+          "resources": ["Team"],
+          "grants": [
+            { "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"], "permissions": ["Team.Create", "Team.Edit"] },
+            { "permission": "Team.View", "roles": ["DisciplineEngineer", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer"] }
           ]
         }
       },
       "organization-entities": {
-        "version": 1,
         "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Organization",
@@ -275,24 +212,72 @@
                 "CreatedDate": "read-write"
               },
               "grants": [{ "permission": "Team.View", "fields": ["Name", "IsActive", "DisciplineId"] }]
-            },
-            "Team": {
-              "key": "TeamId",
-              "permissions": { "read": "Team.View", "create": "Team.Create", "edit": "Team.Edit" },
-              "fields": {
-                "Code": "read",
-                "Name": "read",
-                "MaintenanceGroupId": "read",
-                "SupervisorEmployeeId": "read",
-                "Shift": "read",
-                "ParentTeamId": "read",
-                "NodeKind": "read",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              },
-              "grants": [{ "permission": "WorkOrder.View", "fields": ["Name", "IsActive"] }]
             }
           }
+        }
+      }
+    },
+    "settings": {
+      "codeMatchers": {
+        "discipline": { "entity": "Discipline", "code": "Code", "name": "Name", "aliases": "ImportAliases", "active": "IsActive", "steps": ["code", "alias", "name", "near"] }
+      }
+    },
+    "seed": {
+      "organization-departments": {
+        "title": { "en": "Departments", "fa": "دپارتمان‌ها" },
+        "payload": {
+          "list": "organization-departments",
+          "owner": "application",
+          "table": { "entity": "Department", "key": "Code", "addOnly": true, "onlyEmpty": true },
+          "columns": ["key", "name", "organizationDomain"],
+          "rows": [
+            ["ENG", "Engineering", "Engineering"],
+            ["PROC", "Procurement", null],
+            ["CONST", "Construction", null],
+            ["QAQC", "QA/QC", null],
+            ["HSE", "HSE", null],
+            ["DCC", "Document Control", null],
+            ["PM", "Project Management", null],
+            ["PLAN", "Planning & Control", null],
+            ["CMMS", "Maintenance", "Maintenance"],
+            ["FIN", "Finance", null],
+            ["HR", "Human Resources", null],
+            ["IT", "IT", null]
+          ]
+        }
+      },
+      "organization-operations": {
+        "title": { "en": "The operations department", "fa": "دپارتمان بهره‌برداری" },
+        "payload": {
+          "list": "organization-operations",
+          "owner": "application",
+          "table": { "entity": "Department", "matchBy": ["name"], "addOnly": true, "whenNone": "organizationDomain", "fillEmpty": ["organizationDomain"] },
+          "rows": [{ "key": "OPS", "values": { "code": "OPS", "name": "Operations", "organizationDomain": "Operations" } }]
+        }
+      },
+      "organization-disciplines": {
+        "title": { "en": "Engineering disciplines", "fa": "دیسیپلین‌های مهندسی" },
+        "payload": {
+          "list": "organization-disciplines",
+          "owner": "platform",
+          "table": { "entity": "Discipline", "key": "Code", "addOnly": true, "name": "Name", "aliases": "ImportAliases" },
+          "columns": ["key", "name", "description", "importAliases"],
+          "rows": [
+            ["MECH", "Mechanical", "Mechanical engineering discipline", "ME, MEC, MECH ENG, Mechanical Engineering"],
+            ["ELEC", "Electrical", "Electrical engineering discipline", "EL, ELEC, E&I, Electrical Engineering"],
+            ["INST", "Instrumentation", "Instrumentation and controls discipline", "IN, INS, I&C, Instrumentation"],
+            ["PROC", "Process", "Process engineering discipline", "PR, PRO, PROCESS, Process Engineering"],
+            ["PIP", "Piping", "Piping engineering discipline", "PI, PIPING, Pipe, Piping Engineering"],
+            ["CIV", "Civil", "Civil and structural engineering discipline", "CV, CIVIL, Structural, Civil Engineering"],
+            ["STR", "Structural", "Structural engineering discipline", "ST, STRUCT, Structural Engineering"],
+            ["HSE", "HSE", "Health, safety and environment discipline", "HS, SHE, SAFETY, HSE Engineering"],
+            ["ARCH", "Architecture", "Architectural engineering discipline", "AR, ARCHITECTURE, Architectural"],
+            ["UTIL", "Utilities", "Utilities maintenance domain (steam, air, water, HVAC)", "UTIL, Utility, Utilities Engineering"],
+            ["FIRE", "Fire & Gas", "Fire protection and fire & gas detection domain", "FIRE, F&G, Fire Protection, Fire and Gas"],
+            ["INSP", "Inspection", "Inspection / Mechanical Integrity domain", "INSP, MI, Mechanical Integrity, Inspection Engineering"],
+            ["CORR", "Corrosion", "Corrosion management domain", "CORR, Corrosion Management, Corrosion Engineering"],
+            ["REL", "Reliability", "Reliability engineering domain", "REL, RCM, Reliability Engineering"]
+          ]
         }
       }
     }

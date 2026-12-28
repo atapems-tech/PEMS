@@ -9,27 +9,11 @@
     "en": "Initiatives per maturity dimension from the yearly assessment, with target level, dates and progress (the roadmap)."
   },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "initiative",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "erm-initiative",
-        "columns": {
-          "titleFa": "title-fa",
-          "unitId": "unit",
-          "fromLevel": "from-level",
-          "toLevel": "to-level",
-          "startOn": "start-on",
-          "endOn": "end-on",
-          "initiativeState": "initiative-state"
-        }
-      }
-    },
+    "model": { "module": "erm", "slug": "initiative", "titleField": "title" },
     "menu": { "in": "erm", "order": 23, "key": "erm-initiative-link" },
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "INI-{jyyyy}-{seq:3}" },
-      { "slug": "dimension", "type": "choice", "list": "erm-dimension", "title": { "fa": "بُعد", "en": "Dimension" }, "required": true },
+      { "slug": "dimension", "type": "choice", "list": "erm.dimension", "title": { "fa": "بُعد", "en": "Dimension" }, "required": true },
       { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
       { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "unit", "type": "lookup", "target": "erm.unit", "title": { "fa": "واحد مسئول", "en": "Responsible unit" } },
@@ -39,40 +23,25 @@
       { "slug": "start-on", "type": "date", "title": { "fa": "شروع", "en": "Start" } },
       { "slug": "end-on", "type": "date", "title": { "fa": "پایان", "en": "End" } },
       { "slug": "progress", "type": "number", "title": { "fa": "پیشرفت ٪", "en": "Progress %" }, "min": 0, "max": 100, "default": 0 },
-      { "slug": "initiative-state", "type": "choice", "list": "erm-action-state", "title": { "fa": "وضعیت", "en": "State" }, "default": "PLANNED" }
+      { "slug": "initiative-state", "type": "choice", "list": "erm.action-state", "title": { "fa": "وضعیت", "en": "State" }, "default": "PLANNED" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-initiative": {
-        "columns": [{ "key": "code" }, "dimension", { "key": "title", "width": 280 }, "toLevel", "endOn", "progress", "initiativeState"],
+        "columns": ["code", "dimension", { "key": "title", "width": 280 }, "toLevel", "endOn", "progress", "initiativeState"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: اقدام‌های ارتقای بلوغ", "en": "New: Maturity improvement initiatives" },
         "rows": {
           "title": { "fa": "فهرست اقدام‌های ارتقای بلوغ", "en": "Maturity improvement initiatives list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["code", "title", "title-fa"],
           "sort": ["code"],
           "lookups": { "unitName": "unit.title" },
-          "as": {
-            "titleFa": "title-fa",
-            "unitId": "unit",
-            "fromLevel": "from-level",
-            "toLevel": "to-level",
-            "startOn": "start-on",
-            "endOn": "end-on",
-            "initiativeState": "initiative-state",
-            "isActive": "is-active"
-          }
+          "as": ["titleFa", "unitId", "fromLevel", "toLevel", "startOn", "endOn", "initiativeState", "isActive"]
         }
       }
     },
     "form": {
       "erm-initiative": {
-        "description": {
-          "en": "New: Maturity improvement initiatives / Edit: Maturity improvement initiatives (one form, create and edit modes)",
-          "fa": "جدید: اقدام‌های ارتقای بلوغ / ویرایش: اقدام‌های ارتقای بلوغ (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: اقدام‌های ارتقای بلوغ", "en": "New: Maturity improvement initiatives" } },

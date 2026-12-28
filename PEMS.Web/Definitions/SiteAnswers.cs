@@ -2,46 +2,30 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
-using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1087: two answers of GET /x/{key} (FileHostController) that need no operation.
-//
-// rows-json: the rows of a grid data source as JSON, for the scripts of a page.
-//   { "kind": "provider", "provider": "rows-json", "parameters": {
-//       "source": "orders-newest", "args": { "state": "param:state?" }, "maxRows": 15,      args as in rows-pipeline; at most MaxRows rows (50 when left out), the first ones of the source
-//       "first": true,                                                                       the first row as one object instead of a list (404 without a row)
-//       "texts": { "openUrl": "/p/order?id={id}" } } }                                       more columns: a text with {column} in it, each value escaped for an address
-//   The source is read as the signed-in user, with its own permission, gate and row access; a refused source is a 403.
-//
-// link-to: leads the browser on to the page of something, a path of this site only.
-//   { "kind": "provider", "provider": "link-to", "parameters": { "target": "notification", "id": "param:id", "else": "/p/notifications" } }
-//   target: the key of a registered ILinkTarget, which finds the page of the thing with that id for the signed-in user.
-//   else: where to go when there is no such page (404 when left out). The page it leads to asks its own rights.
-public sealed class RowsJsonProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
+// Two answers of GET /x/{key} (FileHostController). rows-json: the rows of a grid data source as JSON, for the scripts of a page.
+public sealed class RowsJsonProvider() : DefinitionHandler(ProviderKey), IFileSource
 {
     public const string ProviderKey = "rows-json";
     public const int DefaultRows = 50, MaxRows = 500;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:rows-json");
-    private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_-]{0,60}$", RegexOptions.Compiled), Slot = new(@"\{([A-Za-z][A-Za-z0-9_-]*)\}", RegexOptions.Compiled);
+    private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_-]{0,60}$", RegexOptions.Compiled),
+        Slot = new(@"\{([A-Za-z][A-Za-z0-9_-]*)\}", RegexOptions.Compiled);
 
-    /// <summary>It has no choices; it is read through <c>GET /x/{key}</c>.</summary>
-    public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
-
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         var p = parameters ?? [];
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(p, Properties, "", "a parameter of rows-json");
         if (!IsSlug(p["source"])) errors.Required("/source", "source is the key of a grid data source.");
-        if (p["args"] is { } args && (args is not JsonObject map || map.Any(a => Str(a.Value) is not { } text || !text.StartsWith("param:", StringComparison.Ordinal) && !text.StartsWith("literal:", StringComparison.Ordinal))))
+        if (p["args"] is { } args && (args is not JsonObject map
+            || map.Any(a => Str(a.Value) is not { } text || !text.StartsWith("param:", StringComparison.Ordinal)
+            && !text.StartsWith("literal:", StringComparison.Ordinal))))
             errors.WrongType("/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
-        if (p["maxRows"] is { } max && WholeNumber(max) is not (>= 1 and <= MaxRows)) errors.WrongType("/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");
-        errors.Expect(p["first"], IsYesNo, "/first", "first is true or false.");
-        if (p["texts"] is { } texts && (texts is not JsonObject named || named.Any(t => !Name.IsMatch(t.Key) || Str(t.Value) is not { Length: > 0 and <= 300 })))
+        errors.Expect(p["maxRows"], n => WholeNumber(n) is >= 1 and <= MaxRows, "/maxRows",
+            $"maxRows is a whole number from 1 to {MaxRows}.");
+        if (p["texts"] is { } texts && (texts is not JsonObject named
+            || named.Any(t => !Name.IsMatch(t.Key) || Str(t.Value) is not { Length: > 0 and <= 300 })))
             errors.WrongType("/texts", "texts maps a new column to a text with {column} in it.");
-        return errors;
     }
 
     /// <summary>The rows with the columns of <paramref name="texts"/> added; a value in a text is escaped for an address. Pure.</summary>
@@ -49,23 +33,26 @@ public sealed class RowsJsonProvider() : DefinitionHandler(ProviderKey), IDataSo
         => rows.Select(GridRows.Of).Select(row =>
         {
             foreach (var (name, template) in texts ?? [])
-                row[name] = Slot.Replace(Str(template) ?? "", m => Uri.EscapeDataString(Convert.ToString(row.GetValueOrDefault(m.Groups[1].Value), CultureInfo.InvariantCulture) ?? ""));
+                row[name] = Slot.Replace(Str(template)
+                    ?? "", m => Uri.EscapeDataString(Convert.ToString(row.GetValueOrDefault(m.Groups[1].Value), CultureInfo.InvariantCulture) ?? ""));
             return row;
         }).ToList();
 
-    /// <summary>The answer (null: nothing to answer, a 404), or that the source refuses this reader.</summary>
-    public static async Task<(object? Answer, bool Refused)> ReadAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
+    public Task<FileReply> ReplyAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
+        => ReadAsync(services, parameters, request, ct);
+
+    public static async Task<FileReply> ReadAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
     {
         var given = new Dictionary<string, string?>(request.Query ?? new Dictionary<string, string?>(), StringComparer.OrdinalIgnoreCase);
-        if (RowsPipelineProvider.Filters(parameters["args"] as JsonObject, given) is not { } filters) return (null, false);
+        if (RowsPipelineProvider.Filters(parameters["args"] as JsonObject, given) is not { } filters) return FileReply.Missing;
         var first = On(parameters["first"]);
         var max = first ? 1 : WholeNumber(parameters["maxRows"]) ?? DefaultRows;
         filters.Add(new("pageSize", max.ToString(CultureInfo.InvariantCulture)));
-        var result = await services.GetRequiredService<DataSourceExecutor>().QueryAsync(Str(parameters["source"])!, filters, request.Culture, request.Roles, request.UserName, "core", ct);
-        if (result.Status == DataStatus.Forbidden) return (null, true);
-        if (result.Status != DataStatus.Ok) return (null, false);
+        var result = await services.GetRequiredService<DataSourceExecutor>()
+            .QueryAsync(Str(parameters["source"])!, filters, request.Culture, request.Roles, request.UserName, "core", ct);
+        if (result.Status != DataStatus.Ok) return result.Status == DataStatus.Forbidden ? FileReply.Refused : FileReply.Missing;
         var rows = WithTexts((result.Items ?? []).Take(max), parameters["texts"] as JsonObject);
-        return (first ? rows.FirstOrDefault() : rows, false);
+        return !first ? new() { Json = rows } : rows.Count > 0 ? new() { Json = rows[0] } : FileReply.Missing;
     }
 }
 
@@ -79,28 +66,28 @@ public interface ILinkTarget
 }
 
 /// <summary>Leads on to the page of a registered <see cref="ILinkTarget"/> (see the head of the file).</summary>
-public sealed class LinkToProvider(IEnumerable<ILinkTarget> targets) : DefinitionHandler(ProviderKey), IDataSourceProvider
+public sealed class LinkToProvider(IEnumerable<ILinkTarget> targets) : DefinitionHandler(ProviderKey), IFileSource
 {
     public const string ProviderKey = "link-to";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:link-to");
 
-    /// <summary>It has no choices; it is read through <c>GET /x/{key}</c>.</summary>
-    public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
-
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         var p = parameters ?? [];
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(p, Properties, "", "a parameter of link-to");
         if (Str(p["target"]) is not { } target) errors.Required("/target", "target names what to lead to.");
-        else if (targets.All(t => t.Key != target)) errors.Add(new("/target", "unknown-target", "Def_Err_Required", $"'{target}' is not a target of link-to; there is: {string.Join(", ", targets.Select(t => t.Key).Order(StringComparer.Ordinal))}."));
-        if (Str(p["id"]) is not { } id || !id.StartsWith("param:", StringComparison.Ordinal) || id.Length == 6) errors.Required("/id", "id is param:name, the request value that holds the id.");
+        else if (targets.All(t => t.Key != target))
+            errors.Add(new("/target", "unknown-target", "Def_Err_Required",
+                $"'{target}' is not a target of link-to; there is: {string.Join(", ", targets.Select(t => t.Key).Order(StringComparer.Ordinal))}."));
+        if (Str(p["id"]) is not { } id || !id.StartsWith("param:", StringComparison.Ordinal) || id.Length == 6)
+            errors.Required("/id", "id is param:name, the request value that holds the id.");
         if (p["else"] is { } other && Local(Str(other)) is null) errors.WrongType("/else", "else is a path of this site.");
-        return errors;
     }
 
     /// <summary>The path when it stays on this site (no open redirect), else null. Pure.</summary>
-    public static string? Local(string? path) => !string.IsNullOrWhiteSpace(path) && path.StartsWith('/') && !path.StartsWith("//", StringComparison.Ordinal) && !path.Contains('\\') ? path : null;
+    public static string? Local(string? path) => !string.IsNullOrWhiteSpace(path) && path.StartsWith('/') && !path.StartsWith("//", StringComparison.Ordinal)
+        && !path.Contains('\\') ? path : null;
+
+    public async Task<FileReply> ReplyAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
+        => await PathAsync(services, parameters, request, ct) is { } path ? new() { Path = path } : FileReply.Missing;
 
     /// <summary>The path to go to; null when there is none.</summary>
     public static async Task<string?> PathAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)

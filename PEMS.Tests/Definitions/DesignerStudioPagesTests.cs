@@ -18,15 +18,15 @@ public sealed class DesignerStudioPagesTests : IDisposable
     private readonly FileDefinitionStore _files;
     private readonly IServiceProvider _ui = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
     private readonly ComponentManifestCatalog _catalog;
-    private readonly PageDefinitionKind _pages;
+    private readonly PageDefinitionPart _pages;
 
     public DesignerStudioPagesTests()
     {
         var registry = _ui.GetRequiredService<IPemsComponentRegistry>();
         _catalog = _ui.GetRequiredService<ComponentManifestCatalog>();
-        _pages = new PageDefinitionKind(registry, _catalog);
+        _pages = new PageDefinitionPart(registry, _catalog);
         var kinds = ShippedKinds.Build(registry, _catalog);
-        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false }, FilesOwnership.For(kinds));
+        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false });
     }
 
     public void Dispose() => _files.Dispose();
@@ -42,7 +42,7 @@ public sealed class DesignerStudioPagesTests : IDisposable
         """;
 
     private const string Life = """
-        { "slug": "order-life", "model": "order", "title": { "en": "Order life", "fa": "چرخه" },
+        { "flow": { "slug": "order-life", "model": "order" },
           "statuses": [ { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true }, { "slug": "done", "title": { "en": "Done", "fa": "انجام‌شده" }, "final": true } ],
           "transitions": [ { "slug": "finish", "title": { "en": "Finish", "fa": "پایان" }, "from": [ "draft" ], "to": "done" } ] }
         """;
@@ -50,7 +50,8 @@ public sealed class DesignerStudioPagesTests : IDisposable
     private async Task<string> DrawAsync(string page, Dictionary<string, string> asked, params (string Kind, string Payload)[] definitions)
     {
         var world = await DefinitionStudioTests.NewAsync(definitions);
-        IGridDataProvider[] providers = [new DefinitionStateProvider(world.Scopes), new FlowDiagramProvider(world.Scopes), new DefinitionCardsProvider(world.Scopes), new DefinitionLinesProvider(world.Scopes)];
+        IGridDataProvider[] providers = [new DefinitionStateProvider(world.Scopes), new FlowDiagramProvider(world.Scopes), new DefinitionCardsProvider(world.Scopes), new DefinitionLinesProvider(world.Scopes),
+            new OperationGridProvider(new OperationReader(world.Scopes, OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly)))];
         var renderer = new PageRenderer(_ui.GetRequiredService<IPemsComponentRenderer>(), _catalog, _files, new DataSourceExecutor(_files, new Allow(), providers), access: new Allow());
         var published = (await _files.GetPublishedAsync("page", page))!;
         var drawn = await renderer.RenderAsync(new(published, JsonNode.Parse(published.PayloadJson)!), new PipelineRequest("page", page, "core", "en", ["SystemAdmin"], "tester", asked), En);
@@ -68,14 +69,25 @@ public sealed class DesignerStudioPagesTests : IDisposable
     [Fact]
     public async Task The_workflow_page_is_the_picture_with_a_panel_beside_it()
     {
-        var html = await DrawAsync("designer-workflow", Asked(), ("model", Model), ("workflow", Life));
+        var html = await DrawAsync("designer-workflow", Asked(), ("model", Model), ("flow", Life));
         Assert.Contains("/f/designer-workflow-status?ref=core%3Aworkflow%3Ashop.order&slug=draft", html);
         Assert.Contains("/f/designer-workflow-transition?ref=core%3Aworkflow%3Ashop.order&slug=finish", html);
         Assert.Contains("/f/designer-next-status?ref=core%3Aworkflow%3Ashop.order&after=draft", html);
         Assert.Contains("data-pems-side-panel=", html);
         Assert.Contains("Not published yet", html);
         Assert.DoesNotContain("Everything the workflow is made of", html);                       // stands behind Advanced
-        Assert.Contains("Everything the workflow is made of", await DrawAsync("designer-workflow", Asked("advanced"), ("model", Model), ("workflow", Life)));
+        Assert.Contains("Everything the workflow is made of", await DrawAsync("designer-workflow", Asked("advanced"), ("model", Model), ("flow", Life)));
+    }
+
+    [Fact]
+    public async Task The_model_page_has_the_basic_fields_closed_with_a_lock_and_the_model_its_access_comes_from()
+    {
+        var fields = await DrawAsync("designer-model", Asked(), ("model", Model));
+        Assert.Matches("<details class=\"pems-cards__group\">\\s*<summary class=\"pems-cards__heading\">Basic fields</summary>", fields);
+        Assert.Equal(Slug.SystemColumns.Count, Regex.Matches(fields, "bi bi-lock\"").Count);
+        Assert.DoesNotContain("Access of another model", await DrawAsync("designer-model", Asked("access"), ("model", Model)));
+        var borrowed = Model.Replace("{ \"fields\"", "{ \"access\": { \"of\": \"shop.customer\" }, \"fields\"", StringComparison.Ordinal);
+        Assert.Matches("href=\"/p/designer-model\\?key=shop.customer&module=shop&part=access\"", await DrawAsync("designer-model", Asked("access"), ("model", borrowed)));
     }
 
     [Fact]

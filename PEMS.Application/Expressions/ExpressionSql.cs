@@ -4,7 +4,7 @@ namespace PEMS.Application.Expressions;
 
 public static partial class ExpressionCompiler
 {
-    /// <summary>SCRUM-1250 (G6): the translation of an expression into T-SQL (see <see cref="CompiledExpression.ToSql"/>).</summary>
+    /// <summary>The translation of an expression into T-SQL (see <see cref="CompiledExpression.ToSql"/>).</summary>
     internal static class Sql
     {
         internal readonly record struct Part(string Sql, bool Cond);
@@ -59,8 +59,9 @@ public static partial class ExpressionCompiler
             throw No($"The operator {b.Op}");
         }
 
-        // SCRUM-1364: the place of the fixed text (the second argument) in the text of the first
-        private static string FixedText(Call c) => c.Args[1] is Literal { Value: string { Length: > 0 } text } ? text : throw No($"The second text of {c.Name} when it is not a fixed text");
+        // the place of the fixed text (the second argument) in the text of the first
+        private static string FixedText(Call c) => c.Args[1] is Literal { Value: string { Length: > 0 } text } ? text
+            : throw No($"The second text of {c.Name} when it is not a fixed text");
         private static string FixedLength(Call c) => FixedText(c).Length.ToString(CultureInfo.InvariantCulture);
         private static string At(Call c, List<Part> a) => $"CHARINDEX({Text(FixedText(c))} COLLATE Latin1_General_BIN2, {Value(a[0])})";
 
@@ -75,36 +76,43 @@ public static partial class ExpressionCompiler
                 case "len": return V($"ISNULL(LEN({Value(a[0])}), 0)");
                 case "lower": return V($"LOWER({Value(a[0])})");
                 case "upper": return V($"UPPER({Value(a[0])})");
-                // SCRUM-1364: the text functions over a fixed text (case counts, as in Evaluate; the text itself may be empty)
+                // the text functions over a fixed text (case counts, as in Evaluate; the text itself may be empty)
                 case "trim": return V($"LTRIM(RTRIM({Value(a[0])}))");
                 case "contains": return C($"ISNULL({At(c, a)}, 0) > 0");
                 case "startsWith": return C($"ISNULL({At(c, a)}, 0) = 1");
                 case "before": return V($"(CASE WHEN {At(c, a)} > 0 THEN LEFT({Value(a[0])}, {At(c, a)} - 1) ELSE {Value(a[0])} END)");
-                case "after": return V($"(CASE WHEN {At(c, a)} > 0 THEN SUBSTRING({Value(a[0])}, {At(c, a)} + {FixedLength(c)}, LEN({Value(a[0])})) WHEN {Value(a[0])} IS NOT NULL THEN N'' END)");
-                case "number": return V($"TRY_CAST(NULLIF(LTRIM(RTRIM({Value(a[0])})), N'') AS float)");   // SCRUM-1133: null for a text that is no number
+                case "after": return V($"(CASE WHEN {At(c, a)} > 0 THEN SUBSTRING({Value(a[0])}, {At(c, a)} + {FixedLength(c)}, LEN({Value(a[0])})) "
+                    + $"WHEN {Value(a[0])} IS NOT NULL THEN N'' END)");
+                case "number": return V($"TRY_CAST(NULLIF(LTRIM(RTRIM({Value(a[0])})), N'') AS float)");   // null for a text that is no number
                 case "abs": return V($"ABS({Value(a[0])})");
                 case "year": return V($"YEAR({Value(a[0])})");
                 case "month": return V($"MONTH({Value(a[0])})");
                 case "day": return V($"DAY({Value(a[0])})");
                 case "addDays": return V($"DATEADD(day, {Value(a[1])}, {Value(a[0])})");
-                case "addWorkingDays":   // SCRUM-1250 (wave 2c): the C# form in T-SQL; the day off is a fixed day name (Monday = 0 counting from 1900-01-01), six working days per week
-                {
-                    var off = 4;
-                    if (c.Args.Count > 2)
-                    {
-                        if (c.Args[2] is not Literal { Value: string day } || day.Any(char.IsDigit) || !Enum.TryParse<DayOfWeek>(day, true, out var dow) || !Enum.IsDefined(dow)) throw No("A day off that is not a fixed day name");
-                        off = ((int)dow + 6) % 7;
-                    }
-                    var date = Value(a[0]); var count = $"CAST({Value(a[1])} AS int)";
-                    var gap = $"(({off} - (DATEDIFF(day, '19000101', {date}) % 7) + 7) % 7)";
-                    var next = $"(CASE WHEN {gap} = 0 THEN 7 ELSE {gap} END)";
-                    var rest = $"((({count} - 1) % 6) + 1)";   // 1 to 6: the n-th working day is in the week of the (n-1)/6 full weeks plus this many working days
-                    return V($"(CASE WHEN {count} < 0 THEN NULL WHEN {count} = 0 THEN {date} ELSE DATEADD(day, 7 * (({count} - 1) / 6) + (CASE WHEN {rest} < {next} THEN {rest} ELSE {rest} + 1 END), {date}) END)");
-                }
+                case "addWorkingDays": return WorkingDays(c, a);
                 case "coalesce": return V($"COALESCE({string.Join(", ", a.Select(Value))})");
                 case "if": return V($"(CASE WHEN {Cond(a[0])} THEN {Value(a[1])} ELSE {Value(a[2])} END)");
             }
             throw No($"The function {c.Name}");
+        }
+
+        // the C# form in T-SQL; the day off is a fixed day name (Monday = 0 counting from 1900-01-01), six working days per week
+        private static Part WorkingDays(Call c, List<Part> a)
+        {
+            var off = 4;
+            if (c.Args.Count > 2)
+            {
+                if (c.Args[2] is not Literal { Value: string day } || day.Any(char.IsDigit) || !Enum.TryParse<DayOfWeek>(day, true, out var dow)
+                    || !Enum.IsDefined(dow)) throw No("A day off that is not a fixed day name");
+                off = ((int)dow + 6) % 7;
+            }
+            var date = Value(a[0]); var count = $"CAST({Value(a[1])} AS int)";
+            var gap = $"(({off} - (DATEDIFF(day, '19000101', {date}) % 7) + 7) % 7)";
+            var next = $"(CASE WHEN {gap} = 0 THEN 7 ELSE {gap} END)";
+            // 1 to 6: the n-th working day is in the week of the (n-1)/6 full weeks plus this many working days
+            var rest = $"((({count} - 1) % 6) + 1)";
+            return V($"(CASE WHEN {count} < 0 THEN NULL WHEN {count} = 0 THEN {date} ELSE DATEADD(day, 7 * (({count} - 1) / 6) + (CASE WHEN {rest} < "
+                + $"{next} THEN {rest} ELSE {rest} + 1 END), {date}) END)");
         }
     }
 }

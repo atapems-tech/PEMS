@@ -59,64 +59,83 @@
       "key": "inspection-fleet",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "equipmentId": "equipment",
+          "inspectionDate": "inspection-date",
+          "inspectionRecordId": "id",
+          "inspectionType": "inspection-type",
+          "lowerLimit": "lower-limit",
+          "measurementUnit": "measurement-unit",
+          "measurementValue": "measurement-value",
+          "nextInspectionDate": "next-inspection-date",
+          "upperLimit": "upper-limit"
+        },
+        "byGrant": true,
         "computed": [
           {
-            "expression": "MeasurementValue < LowerLimit or MeasurementValue > UpperLimit",
-            "name": "isAlert",
-            "sortable": true
+            "expression": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']",
+            "name": "isAlert"
           },
           {
-            "expression": "NextInspectionDate < today()",
-            "name": "isOverdue",
-            "sortable": true
+            "expression": "row['next-inspection-date'] < today()",
+            "name": "isOverdue"
           },
           {
-            "expression": "NextInspectionDate <= addDays(today(), 30)",
-            "name": "isDueSoon",
-            "sortable": true
+            "expression": "row['next-inspection-date'] <= addDays(today(), settings['assets.settings']['inspection-soon-days'])",
+            "name": "isDueSoon"
           },
           {
-            "expression": "if(isEmpty(MeasurementValue), \"Unknown\", if(isEmpty(LowerLimit) and isEmpty(UpperLimit), \"Unknown\", if(MeasurementValue < LowerLimit or MeasurementValue > UpperLimit, \"Alert\", \"Normal\")))",
+            "expression": "if(isEmpty(row['measurement-value']), \"Unknown\", if((isEmpty(row['lower-limit']) and isEmpty(row['upper-limit'])), \"Unknown\", if((row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']), \"Alert\", \"Normal\")))",
             "name": "conditionStatus"
           },
           {
-            "expression": "if(isEmpty(NextInspectionDate), \"Unknown\", if(diffDays(today(), NextInspectionDate) > 0, \"Overdue\", if(diffDays(addDays(today(), 31), NextInspectionDate) > 0, \"DueSoon\", \"OK\")))",
+            "expression": "if(isEmpty(row['next-inspection-date']), \"Unknown\", if((diffDays(today(), row['next-inspection-date']) > 0), \"Overdue\", if((diffDays(addDays(today(), settings['assets.settings']['inspection-soon-days'] + 1), row['next-inspection-date']) > 0), \"DueSoon\", \"OK\")))",
             "name": "dueStatus"
           }
         ],
-        "entity": "InspectionRecord",
         "fields": [
-          "EquipmentId",
-          "InspectionType",
-          "InspectionDate",
-          "Inspector",
-          "MeasurementValue",
-          "MeasurementUnit",
-          "LowerLimit",
-          "UpperLimit",
-          "NextInspectionDate",
-          "Recommendation",
-          "Description"
+          "equipment",
+          "inspection-type",
+          "inspection-date",
+          "inspector",
+          "measurement-value",
+          "measurement-unit",
+          "lower-limit",
+          "upper-limit",
+          "next-inspection-date",
+          "recommendation",
+          "description"
         ],
         "lookups": [
           {
-            "entity": "Equipment",
-            "foreignKey": "EquipmentId",
-            "label": "TagNumber",
+            "field": "equipment",
+            "label": "tag-number",
             "name": "tagNumber"
           }
         ],
+        "orderBy": [
+          {
+            "desc": true,
+            "expression": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']"
+          },
+          {
+            "desc": true,
+            "expression": "row['next-inspection-date'] < today()"
+          },
+          {
+            "desc": true,
+            "expression": "row['next-inspection-date'] <= addDays(today(), settings['assets.settings']['inspection-soon-days'])"
+          }
+        ],
+        "recordType": "assets.inspection",
         "sort": [
-          "-isAlert",
-          "-isOverdue",
-          "-isDueSoon",
-          "-InspectionDate"
+          "-inspection-date"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -148,7 +167,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -174,7 +192,6 @@
           "multiple": false,
           "name": "equipmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -199,7 +216,6 @@
           "multiple": false,
           "name": "inspectionDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -224,7 +240,6 @@
           "multiple": false,
           "name": "inspectionType",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "Vibration, Thickness, Visual...",
             "fa": "ارتعاش، ضخامت، چشمی..."
@@ -254,7 +269,6 @@
           "multiple": false,
           "name": "inspector",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -279,7 +293,6 @@
           "multiple": false,
           "name": "lowerLimit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -305,7 +318,6 @@
           "multiple": false,
           "name": "measurementUnit",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "mm/s, mm, °C...",
             "fa": "mm/s، mm، °C..."
@@ -334,7 +346,6 @@
           "multiple": false,
           "name": "measurementValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -360,7 +371,6 @@
           "multiple": false,
           "name": "nextInspectionDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -385,7 +395,6 @@
           "multiple": false,
           "name": "recommendation",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -411,7 +420,6 @@
           "multiple": false,
           "name": "upperLimit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -462,7 +470,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -488,7 +495,6 @@
           "multiple": false,
           "name": "equipmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -513,7 +519,6 @@
           "multiple": false,
           "name": "inspectionDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -538,7 +543,6 @@
           "multiple": false,
           "name": "inspectionType",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "Vibration, Thickness, Visual...",
             "fa": "ارتعاش، ضخامت، چشمی..."
@@ -568,7 +572,6 @@
           "multiple": false,
           "name": "inspector",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -593,7 +596,6 @@
           "multiple": false,
           "name": "lowerLimit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -619,7 +621,6 @@
           "multiple": false,
           "name": "measurementUnit",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "mm/s, mm, °C...",
             "fa": "mm/s، mm، °C..."
@@ -648,7 +649,6 @@
           "multiple": false,
           "name": "measurementValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -674,7 +674,6 @@
           "multiple": false,
           "name": "nextInspectionDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -699,7 +698,6 @@
           "multiple": false,
           "name": "recommendation",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -725,7 +723,6 @@
           "multiple": false,
           "name": "upperLimit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -894,7 +891,6 @@
       "may": {
         "/a/inspection-create": true,
         "/a/inspection-raise-work-request": true,
-        "/d/inspection-fleet": true,
         "/f/inspection-create": true,
         "/f/inspection-create/{id}": true
       },
@@ -905,7 +901,6 @@
       "may": {
         "/a/inspection-create": true,
         "/a/inspection-raise-work-request": true,
-        "/d/inspection-fleet": true,
         "/f/inspection-create": true,
         "/f/inspection-create/{id}": true
       },
@@ -1116,7 +1111,6 @@
       "may": {
         "/a/inspection-create": true,
         "/a/inspection-raise-work-request": true,
-        "/d/inspection-fleet": true,
         "/f/inspection-create": true,
         "/f/inspection-create/{id}": true
       },
@@ -1222,7 +1216,6 @@
     "QAManager": {
       "may": {
         "/a/inspection-create": true,
-        "/d/inspection-fleet": true,
         "/f/inspection-create": true,
         "/f/inspection-create/{id}": true
       },
@@ -1417,7 +1410,6 @@
       "may": {
         "/a/inspection-create": true,
         "/a/inspection-raise-work-request": true,
-        "/d/inspection-fleet": true,
         "/f/inspection-create": true,
         "/f/inspection-create/{id}": true
       },
@@ -1426,7 +1418,6 @@
     },
     "Viewer": {
       "may": {
-        "/d/inspection-fleet": true,
         "/f/inspection-create": true,
         "/f/inspection-create/{id}": true
       },

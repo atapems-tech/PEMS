@@ -4,30 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "قلم بانک دانش", "en": "Knowledge bank item" },
-  "description": { "fa": "قلم بانک دانش (مدیریت دانش، SCRUM-963).", "en": "Knowledge bank item (knowledge management, SCRUM-963)." },
   "payload": {
-    "model": {
-      "module": "km",
-      "slug": "bank-item",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "km-bank-item",
-        "columns": {
-          "titleFa": "title-fa",
-          "categoryId": "category",
-          "itemKind": "item-kind",
-          "itemKindFa": "item-kind-fa",
-          "unitFa": "unit-fa",
-          "itemDate": "item-date",
-          "itemVersion": "item-version",
-          "accessLevel": "access-level",
-          "accessLevelFa": "access-level-fa",
-          "nextReviewDate": "next-review-date",
-          "itemStatus": "item-status",
-          "itemStatusFa": "item-status-fa"
-        }
-      }
-    },
+    "model": { "module": "km", "slug": "bank-item", "titleField": "title" },
     "menu": {
       "links": [
         { "in": "km", "order": 100, "title": { "en": "Bank review dates", "fa": "بازنگری بانک دانش" }, "icon": "bi-clock-history", "page": "km-bank-review" },
@@ -91,7 +69,7 @@
       },
       { "slug": "item-status-fa", "maxLength": 60, "title": { "fa": "وضعیت (فارسی)", "en": "Status (Persian)" }, "formula": "choices['item-status'].fa" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
+    "rules": { "unique": [{ "use": "km.unique-code" }] },
     "access": {
       "permissions": { "read": "Knowledge.View", "create": "Knowledge.Publish", "edit": "Knowledge.Publish", "delete": "Knowledge.Admin" },
       "rowAccess": [
@@ -121,29 +99,19 @@
         "rows": {
           "title": { "fa": "بانک دانش به ترتیب بازنگری", "en": "Knowledge bank by review date" },
           "description": { "fa": "اقلام بانک دانش با نزدیک‌ترین تاریخ بازنگری در ابتدا.", "en": "Bank items with the nearest review date first." },
-          "fields": ["code", "title", "title-fa", "item-status", "item-status-fa", "access-level", "access-level-fa", "next-review-date", "is-active"],
+          "fields": ["code", "title", "titleFa", "itemStatus", "itemStatusFa", "accessLevel", "accessLevelFa", "nextReviewDate", "isActive"],
           "search": ["code", "title"],
-          "sort": ["next-review-date"],
-          "as": {
-            "titleFa": "title-fa",
-            "itemStatus": "item-status",
-            "itemStatusFa": "item-status-fa",
-            "accessLevel": "access-level",
-            "accessLevelFa": "access-level-fa",
-            "nextReviewDate": "next-review-date",
-            "isActive": "is-active"
-          }
+          "sort": ["next-review-date"]
         }
       },
       "km-bank": {
         "title": { "fa": "بانک دانش", "en": "Knowledge bank" },
-        "description": { "fa": "بانک دانش (مدیریت دانش).", "en": "Knowledge bank (knowledge management)." },
         "columns": [
-          { "key": "code" },
+          "code",
           { "key": "title", "width": 220 },
           { "key": "categoryLabel", "width": 200 },
           "itemKind",
-          { "key": "unit" },
+          "unit",
           { "key": "itemDate", "width": 130 },
           "itemVersion",
           "accessLevel",
@@ -163,44 +131,29 @@
         "rows": {
           "key": "km-bank-item-grid",
           "title": { "fa": "ردیف‌های قلم بانک دانش", "en": "Knowledge bank item rows" },
-          "description": { "fa": "ردیف‌های جدول قلم بانک دانش.", "en": "Grid rows of knowledge bank item." },
           "fields": [
             "code",
             "title",
-            "category",
-            "item-kind",
+            "categoryId",
+            "itemKind",
             "unit",
-            "item-date",
-            "item-version",
-            "access-level",
+            "itemDate",
+            "itemVersion",
+            "accessLevel",
             "origin",
             "keywords",
-            "next-review-date",
-            "item-status",
-            "is-active"
+            "nextReviewDate",
+            "itemStatus",
+            "isActive"
           ],
           "search": ["code", "title", "unit"],
           "sort": ["-code"],
-          "lookups": { "categoryLabel": "category.title" },
-          "as": {
-            "categoryId": "category",
-            "itemKind": "item-kind",
-            "itemDate": "item-date",
-            "itemVersion": "item-version",
-            "accessLevel": "access-level",
-            "nextReviewDate": "next-review-date",
-            "itemStatus": "item-status",
-            "isActive": "is-active"
-          }
+          "lookups": { "categoryLabel": "category.title" }
         }
       }
     },
     "form": {
       "km-bank-item": {
-        "description": {
-          "en": "New knowledge bank item / Edit knowledge bank item (one form, create and edit modes)",
-          "fa": "ثبت قلم بانک دانش / ویرایش قلم بانک دانش (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت قلم بانک دانش", "en": "New knowledge bank item" } },
@@ -270,11 +223,10 @@
     "sources": {
       "km-total-bank": {
         "title": { "fa": "اقلام بانک دانش", "en": "Knowledge bank items" },
-        "description": { "fa": "اقلام بانک دانش (داشبورد).", "en": "Knowledge bank items (dashboard)." },
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true },
-        "as": { "isActive": "is-active" }
+        "as": ["isActive"]
       }
     }
   }

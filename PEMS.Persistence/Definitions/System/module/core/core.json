@@ -10,92 +10,38 @@
   },
   "payload": {
     "module": { "slug": "core", "enabled": true },
-    "contents": {
-      "models": [
-        "core.audit-log",
-        "core.authorization-audit",
-        "core.definition-grant",
-        "core.permission",
-        "core.project",
-        "core.role",
-        "core.role-permission",
-        "core.role-permission-grant",
-        "core.security-event",
-        "core.sod-policy",
-        "core.staged-import-batch",
-        "core.staged-import-row",
-        "core.storage-provider",
-        "core.storage-route",
-        "core.user",
-        "core.user-role"
-      ],
-      "screens": [
-        "core.audit-log",
-        "core.authorization-audit",
-        "core.authorization-effective-role",
-        "core.authorization-effective-user",
-        "core.authorization-simulate",
-        "core.authorization-user-assignments",
-        "core.change-set",
-        "core.change-set-queue",
-        "core.change-sets",
-        "core.coming-soon",
-        "core.component-catalog",
-        "core.dashboard-settings",
-        "core.database-update",
-        "core.database-update-pending",
-        "core.definition-details",
-        "core.definition-editor",
-        "core.definition-grants",
-        "core.definition-history",
-        "core.definition-kinds",
-        "core.definition-sod",
-        "core.definition-storage",
-        "core.definition-translations",
-        "core.definition-workbench",
-        "core.designer",
-        "core.designer-actions",
-        "core.designer-form",
-        "core.designer-menu",
-        "core.designer-menu-tree",
-        "core.designer-model",
-        "core.designer-model-choices",
-        "core.designer-module",
-        "core.designer-modules",
-        "core.designer-operation-arguments",
-        "core.designer-page",
-        "core.designer-workflow",
-        "core.designer-workflow-effects",
-        "core.executive-dashboard",
-        "core.global-search",
-        "core.home",
-        "core.import-center",
-        "core.kpi-executive",
-        "core.license",
-        "core.migrator-history",
-        "core.my-profile",
-        "core.my-work",
-        "core.navigation-menu",
-        "core.navigation-visibility",
-        "core.navigation-visibility-role",
-        "core.navigation-visibility-user",
-        "core.notifications",
-        "core.numbering",
-        "core.numbering-preview",
-        "core.performance",
-        "core.permission-matrix",
-        "core.privacy",
-        "core.quick-setup",
-        "core.roles",
-        "core.security-events",
-        "core.settings",
-        "core.shared-people",
-        "core.shared-platform",
-        "core.sod-policies",
-        "core.staged-import-review",
-        "core.storage-providers",
-        "core.storage-routing",
-        "core.users"
+    "shared": {
+      "report-links": {
+        "id": "report-nav",
+        "settings": { "variant": "buttons" },
+        "blocks": [
+          { "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
+          { "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
+          { "href": "/p/report-vdr", "text": { "en": "Vendor Document Register (VDR)", "fa": "رجیستر مدارک فروشنده (VDR)" } },
+          { "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
+          { "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
+          { "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
+          { "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
+        ]
+      },
+      "feed-fields": [
+        { "name": "toVersion", "label": { "en": "Product version", "fa": "نسخه محصول" }, "required": true, "maxLength": 30 },
+        { "name": "entity", "required": true, "maxLength": 100 },
+        { "name": "mode", "label": { "en": "Mode (append, overwrite or merge)", "fa": "حالت (append، overwrite یا merge)" }, "required": true, "maxLength": 20 },
+        {
+          "name": "keyFields",
+          "label": { "en": "Key fields (comma separated; default Code, else Name)", "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)" },
+          "maxLength": 200
+        },
+        {
+          "name": "rows",
+          "kind": "textArea",
+          "label": { "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)", "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)" },
+          "required": true,
+          "messages": { "required": { "en": "Rows (JSON array of objects) is required.", "fa": "ردیف‌ها (آرایه JSON) الزامی است." } },
+          "maxLength": 2000000,
+          "span": 2
+        }
       ]
     },
     "menu": {
@@ -116,24 +62,6 @@
         { "key": "proc.sub.avl", "parent": "sec.procurement", "kind": "subheading", "order": 15, "title": { "en": "Oil & Gas AVL", "fa": "AVL صنعت نفت و گاز" } },
         { "key": "proc.sub.purchasing", "parent": "sec.procurement", "kind": "subheading", "order": 20, "title": { "en": "Purchasing", "fa": "خرید" } },
         { "key": "proc.sub.contracts", "parent": "sec.procurement", "kind": "subheading", "order": 30, "title": { "en": "Contracts", "fa": "قراردادها" } },
-        {
-          "key": "proc.milestones",
-          "parent": "proc.sub.contracts",
-          "order": 20,
-          "title": { "en": "Contract Milestones", "fa": "نقاط عطف قرارداد" },
-          "icon": "bi-flag",
-          "url": "/ComingSoon?title=Contract%20Milestones&section=Contract%20Management",
-          "roles": ["SystemAdmin", "EngineeringManager", "ContractManager"]
-        },
-        {
-          "key": "proc.claims",
-          "parent": "proc.sub.contracts",
-          "order": 30,
-          "title": { "en": "Claims", "fa": "ادعاها" },
-          "icon": "bi-exclamation-diamond",
-          "url": "/ComingSoon?title=Claims&section=Contract%20Management",
-          "roles": ["SystemAdmin", "EngineeringManager", "ContractManager"]
-        },
         { "key": "proc.sub.warehouse", "parent": "sec.procurement", "kind": "subheading", "order": 40, "title": { "en": "Warehouse", "fa": "انبار" } },
         { "key": "sec.projctrl", "kind": "section", "order": 600, "title": { "en": "Project Controls", "fa": "کنترل پروژه" }, "icon": "bi-sliders" },
         { "key": "sec.cmms", "kind": "section", "order": 700, "title": { "en": "CMMS Integration", "fa": "نگهداری و تعمیرات (CMMS)" }, "icon": "bi-tools" },
@@ -158,249 +86,7 @@
       ]
     },
     "permissions": {
-      "avl-access": {
-        "version": 1,
-        "title": { "fa": "دسترسی‌های فهرست تأمین‌کنندگان مجاز (AVL)", "en": "Approved Vendor List (AVL) access" },
-        "description": { "fa": "مجوزها، نقش‌ها و واگذاری‌های پیش‌فرض بخش AVL صنعت نفت و گاز", "en": "Permissions, roles and default grants of the Oil & Gas AVL register" },
-        "payload": {
-          "module": "Avl",
-          "permissions": [
-            { "name": "Avl.View", "title": { "fa": "مشاهده‌ی فهرست تأمین‌کنندگان مجاز (AVL)", "en": "View Approved Vendor List (AVL)" } },
-            { "name": "Avl.Manage", "title": { "fa": "مدیریت نسخه‌ها و ردیف‌های AVL", "en": "Manage AVL versions and entries" } },
-            { "name": "Avl.Import", "title": { "fa": "ایمپورت مرحله‌ای و ثبت نهایی AVL", "en": "Stage, review and commit AVL imports" } }
-          ],
-          "roles": [
-            { "name": "Avl.Manager", "title": { "fa": "مدیر AVL", "en": "AVL manager" } },
-            { "name": "Avl.Specialist", "title": { "fa": "کارشناس AVL", "en": "AVL specialist" } },
-            { "name": "Avl.Viewer", "title": { "fa": "مشاهده‌گر AVL", "en": "AVL viewer" } }
-          ],
-          "grants": [
-            { "roles": ["Avl.Manager", "Avl.Specialist", "SystemAdmin"], "permissions": ["Avl.Import", "Avl.Manage"] },
-            { "permission": "Avl.View", "roles": ["Avl.Manager", "Avl.Specialist", "Avl.Viewer", "SystemAdmin"] }
-          ]
-        }
-      },
-      "contracts-governance": {
-        "version": 1,
-        "title": { "fa": "قرارداد: تفکیک وظایف", "en": "Contracts: separation of duties" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
-        "payload": {
-          "module": "Contracts",
-          "matrix": [
-            { "role": "ContractManager", "module": "Contracts", "create": true, "edit": true, "approve": true },
-            { "role": "EngineeringManager", "module": "Contracts", "approve": true },
-            { "role": "QAManager", "module": "Contracts", "edit": true },
-            { "role": "Legal", "module": "Contracts", "edit": true },
-            { "role": "Finance", "module": "Contracts", "edit": true },
-            { "role": "HSE", "module": "Contracts", "edit": true }
-          ],
-          "permissions": [
-            { "name": "Contracts.Create", "title": { "fa": "ایجاد قرارداد", "en": "Create contracts" }, "destructive": false },
-            { "name": "Contracts.Approve", "title": { "fa": "تأیید قرارداد", "en": "Approve contracts" }, "destructive": true },
-            { "name": "Contracts.Edit", "title": { "fa": "ویرایش قرارداد", "en": "Edit contracts" }, "destructive": false }
-          ],
-          "separationOfDuties": [
-            {
-              "first": "Contracts.Create",
-              "second": "Contracts.Approve",
-              "description": { "fa": "کاربر نمی‌تواند قراردادی را که خودش ایجاد کرده، خودش تایید کند.", "en": "A user cannot approve a contract they created." }
-            },
-            {
-              "first": "Contracts.Edit",
-              "second": "Contracts.Approve",
-              "description": { "fa": "کاربر نمی‌تواند قراردادی را که خودش ویرایش کرده، خودش تایید کند.", "en": "A user cannot approve a contract they edited." }
-            }
-          ]
-        }
-      },
-      "document-client-response-access": {
-        "version": 1,
-        "title": { "fa": "مدارک: ثبت پاسخ کارفرما", "en": "Documents: recording the client response" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۳) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 3) to a definition." },
-        "payload": {
-          "module": "Document",
-          "permissions": [
-            {
-              "name": "Document.RecordClientResponse",
-              "title": { "fa": "ثبت پاسخ کارفرما به مدرک", "en": "Record the client response to a document" },
-              "destructive": false
-            }
-          ],
-          "grants": [{ "permission": "Document.RecordClientResponse", "roles": ["EngineeringManager", "DocumentController"], "keepActive": true }]
-        }
-      },
-      "engineering-documents-discipline-access": {
-        "version": 1,
-        "title": { "fa": "مدارک مهندسی: دسترسی به همه‌ی دیسیپلین‌ها", "en": "Engineering documents: access to all disciplines" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۳) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 3) to a definition." },
-        "payload": {
-          "module": "EngineeringDocuments",
-          "permissions": [
-            {
-              "name": "EngineeringDocuments.ViewAllDisciplines",
-              "title": { "fa": "مشاهده‌ی مدارک همه‌ی دیسیپلین‌ها", "en": "View the documents of all disciplines" },
-              "destructive": false
-            },
-            {
-              "name": "EngineeringDocuments.ApproveAllDisciplines",
-              "title": { "fa": "تأیید مدارک هر دیسیپلین", "en": "Approve the documents of any discipline" },
-              "destructive": false
-            }
-          ],
-          "grants": [
-            { "permission": "EngineeringDocuments.ApproveAllDisciplines", "roles": ["EngineeringManager"], "keepActive": true },
-            {
-              "permission": "EngineeringDocuments.ViewAllDisciplines",
-              "roles": ["EngineeringManager", "EngineeringSupervisor", "DocumentController"],
-              "keepActive": true
-            }
-          ]
-        }
-      },
-      "engineering-documents-governance": {
-        "version": 1,
-        "title": { "fa": "مدارک مهندسی: تفکیک وظایف", "en": "Engineering documents: separation of duties" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
-        "payload": {
-          "module": "EngineeringDocuments",
-          "permissions": [
-            { "name": "EngineeringDocuments.Create", "title": { "fa": "ایجاد مدرک مهندسی", "en": "Create engineering documents" }, "destructive": false },
-            { "name": "EngineeringDocuments.Approve", "title": { "fa": "تأیید مدرک مهندسی", "en": "Approve engineering documents" }, "destructive": true },
-            { "name": "EngineeringDocuments.Edit", "title": { "fa": "ویرایش مدرک مهندسی", "en": "Edit engineering documents" }, "destructive": false }
-          ],
-          "separationOfDuties": [
-            {
-              "first": "EngineeringDocuments.Create",
-              "second": "EngineeringDocuments.Approve",
-              "description": { "fa": "کاربر نمی‌تواند مدرک را خودش ایجاد و سپس همان رکورد را تایید کند.", "en": "A user cannot create a document and then approve the same record." }
-            },
-            {
-              "first": "EngineeringDocuments.Edit",
-              "second": "EngineeringDocuments.Approve",
-              "description": { "fa": "کاربر نمی‌تواند همان مدرک را ویرایش و سپس تأیید کند.", "en": "A user cannot edit a document and then approve the same document." }
-            }
-          ]
-        }
-      },
-      "permit-governance": {
-        "version": 1,
-        "title": { "fa": "مجوز کار: تفکیک وظایف", "en": "Permits to work: separation of duties" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
-        "payload": {
-          "module": "Permit",
-          "permissions": [
-            { "name": "Permit.Create", "title": { "fa": "ایجاد مجوز کار", "en": "Create permits to work" }, "destructive": false },
-            { "name": "Permit.Issue", "title": { "fa": "صدور مجوز کار", "en": "Issue permits to work" }, "destructive": true }
-          ],
-          "separationOfDuties": [
-            {
-              "first": "Permit.Create",
-              "second": "Permit.Issue",
-              "description": { "fa": "نمی‌توان یک Permit را ایجاد و در همان لحظه صادر کرد.", "en": "A permit cannot be created and issued at the same moment." }
-            }
-          ]
-        }
-      },
-      "procurement-package-governance": {
-        "version": 1,
-        "title": { "fa": "Procurement Package: تفکیک وظایف", "en": "Procurement packages: separation of duties" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
-        "payload": {
-          "module": "ProcurementPackage",
-          "permissions": [
-            { "name": "ProcurementPackage.Create", "title": { "fa": "ایجاد Procurement Package", "en": "Create procurement packages" }, "destructive": false },
-            { "name": "ProcurementPackage.Approve", "title": { "fa": "تأیید Procurement Package", "en": "Approve procurement packages" }, "destructive": true }
-          ],
-          "separationOfDuties": [
-            {
-              "first": "ProcurementPackage.Create",
-              "second": "ProcurementPackage.Approve",
-              "description": { "fa": "کاربر نمی‌تواند Procurement Package ای را که خودش ایجاد کرده، خودش تایید کند.", "en": "A user cannot approve a procurement package they created." }
-            }
-          ]
-        }
-      },
-      "production-governance": {
-        "version": 1,
-        "title": { "fa": "تولید: تفکیک وظایف", "en": "Production: separation of duties" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
-        "payload": {
-          "module": "Production",
-          "permissions": [
-            { "name": "Production.Create", "title": { "fa": "ایجاد سفارش و بچ تولید", "en": "Create production orders and batches" }, "destructive": false },
-            {
-              "name": "Production.Approve",
-              "title": { "fa": "Release، تکمیل و تأیید کیفیت تولید", "en": "Release, complete and quality-approve production" },
-              "destructive": true
-            },
-            { "name": "Production.Edit", "title": { "fa": "ویرایش و برنامه‌ریزی سفارش تولید", "en": "Edit and plan production orders" }, "destructive": false }
-          ],
-          "separationOfDuties": [
-            {
-              "first": "Production.Create",
-              "second": "Production.Approve",
-              "description": {
-                "fa": "کاربر نمی‌تواند سفارش/بچ تولیدی را که خودش ایجاد کرده، خودش Release/تایید کیفیت کند.",
-                "en": "A user cannot release or quality-approve a production order or batch they created."
-              }
-            },
-            {
-              "first": "Production.Edit",
-              "second": "Production.Approve",
-              "description": {
-                "fa": "کاربر نمی‌تواند سفارش تولیدی را که خودش برنامه‌ریزی (Plan) کرده، خودش Release/Close کند.",
-                "en": "A user cannot release or close a production order they planned."
-              }
-            }
-          ]
-        }
-      },
-      "purchase-order-governance": {
-        "version": 1,
-        "title": { "fa": "Purchase Order: تفکیک وظایف", "en": "Purchase orders: separation of duties" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
-        "payload": {
-          "module": "PurchaseOrder",
-          "permissions": [
-            { "name": "PurchaseOrder.Create", "title": { "fa": "ایجاد Purchase Order", "en": "Create purchase orders" }, "destructive": false },
-            { "name": "PurchaseOrder.Approve", "title": { "fa": "تأیید و صدور Purchase Order", "en": "Approve and issue purchase orders" }, "destructive": true }
-          ],
-          "separationOfDuties": [
-            {
-              "first": "PurchaseOrder.Create",
-              "second": "PurchaseOrder.Approve",
-              "description": { "fa": "کاربر نمی‌تواند Purchase Order ای را که خودش ایجاد کرده، خودش صادر (Issue) کند.", "en": "A user cannot issue a purchase order they created." }
-            }
-          ]
-        }
-      },
-      "work-order-governance": {
-        "version": 1,
-        "title": { "fa": "دستور کار: تفکیک وظایف", "en": "Work orders: separation of duties" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
-        "payload": {
-          "module": "WorkOrder",
-          "permissions": [
-            { "name": "WorkOrder.Create", "title": { "fa": "ایجاد دستور کار", "en": "Create work orders" }, "destructive": false },
-            { "name": "WorkOrder.Close", "title": { "fa": "بستن دستور کار", "en": "Close work orders" }, "destructive": true },
-            { "name": "WorkOrder.Edit", "title": { "fa": "ویرایش دستور کار", "en": "Edit work orders" }, "destructive": false }
-          ],
-          "separationOfDuties": [
-            {
-              "first": "WorkOrder.Create",
-              "second": "WorkOrder.Close",
-              "description": { "fa": "ایجاد و بستن همان WorkOrder توسط یک نفر ممنوع است.", "en": "The same person may not create and close the same work order." }
-            },
-            {
-              "first": "WorkOrder.Edit",
-              "second": "WorkOrder.Close",
-              "description": { "fa": "ویرایش و بستن همان WorkOrder توسط یک نفر ممنوع است.", "en": "The same person may not edit and close the same work order." }
-            }
-          ]
-        }
-      },
       "core-entities": {
-        "version": 1,
         "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Core",
@@ -421,789 +107,13 @@
                 "UnitCode": "read-write",
                 "JobNumber": "read-write"
               }
-            },
-            "Vendor": {
-              "key": "VendorId",
-              "permissions": { "read": "Vendors.View", "create": "Vendors.Create", "edit": "Vendors.Edit" },
-              "fields": {
-                "Name": "read-write",
-                "VendorCode": "read-write",
-                "Country": "read-write",
-                "ContactName": "read-write",
-                "ContactEmail": "read-write",
-                "ContactPhone": "read-write",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write",
-                "RiskLevel": "read-write",
-                "RiskScore": "read-write",
-                "RiskAssessedDate": "read-write",
-                "QualificationStatus": "read",
-                "QualificationCategory": "read",
-                "QualificationEffectiveDate": "read",
-                "QualificationExpiryDate": "read",
-                "QualificationEvidenceReference": "read",
-                "QualificationNotes": "read"
-              },
-              "grants": [
-                { "permission": "PurchaseOrder.Create", "fields": ["Name", "IsActive"] },
-                { "permission": "IRN.Create", "fields": ["Name", "IsActive"] },
-                { "permission": "ProcurementPackage.Edit", "fields": ["Name", "IsActive"] },
-                { "permission": "Tender.Edit", "fields": ["Name", "IsActive"] },
-                { "permission": "Tender.View", "fields": ["Name"] },
-                { "permission": "MDB.View", "fields": ["Name", "IsActive"] },
-                { "permission": "VDR.View", "fields": ["Name"] },
-                { "permission": "MaterialItem.View", "fields": ["Name"] },
-                { "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["Name", "IsActive"] }
-              ]
-            },
-            "QCDiscipline": { "key": "QCDisciplineId", "fields": { "Code": "read", "Name": "read", "IsActive": "read" } },
-            "PurchaseOrder": {
-              "key": "PoId",
-              "permissions": { "read": "PurchaseOrder.View" },
-              "fields": {
-                "PoNumber": "read-write",
-                "ProjectId": "read-write",
-                "VendorId": "read-write",
-                "ContractId": "read",
-                "Description": "read",
-                "Value": "read",
-                "Currency": "read",
-                "Status": "read-write",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              },
-              "grants": [{ "permission": "Relationship.View", "fields": ["PoNumber"] }, { "permission": "IRN.Create", "fields": ["PoNumber", "VendorId", "Status", "IsActive"] }]
-            },
-            "ProcurementPackage": {
-              "key": "ProcurementPackageId",
-              "permissions": { "read": "ProcurementPackage.View" },
-              "fields": {
-                "PackageNumber": "read",
-                "ProjectId": "read",
-                "DisciplineId": "read",
-                "Title": "read",
-                "Stage": "read",
-                "Status": "read",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              }
-            },
-            "ProcurementApproval": {
-              "key": "ProcurementApprovalId",
-              "permissions": { "read": "ProcurementPackage.View" },
-              "fields": { "ProcurementPackageId": "read", "ApproverName": "read", "Decision": "read", "Comment": "read", "ApprovalDate": "read" }
-            },
-            "Tender": {
-              "key": "TenderId",
-              "permissions": { "read": "Tender.View" },
-              "fields": {
-                "TenderNumber": "read",
-                "ProcurementPackageId": "read",
-                "Title": "read",
-                "IssueDate": "read",
-                "ResponseDeadline": "read",
-                "RequiresVendorQualification": "read",
-                "Status": "read",
-                "AwardedBidId": "read",
-                "AwardedDate": "read",
-                "ContractId": "read",
-                "IsActive": "read"
-              },
-              "grants": [
-                {
-                  "permission": "ProcurementPackage.View",
-                  "fields": ["TenderNumber", "ProcurementPackageId", "Title", "Status", "AwardedBidId", "AwardedDate", "ContractId"]
-                }
-              ]
-            },
-            "TenderInvitedVendor": {
-              "key": "TenderInvitedVendorId",
-              "permissions": { "read": "Tender.View" },
-              "fields": { "TenderId": "read", "VendorId": "read", "InvitedDate": "read", "QualificationConfirmed": "read", "IsActive": "read" }
-            },
-            "Bid": {
-              "key": "BidId",
-              "permissions": { "read": "Tender.View" },
-              "fields": {
-                "BidNumber": "read",
-                "TenderId": "read",
-                "VendorId": "read",
-                "SubmittedDate": "read",
-                "OriginalValue": "read",
-                "Currency": "read",
-                "NegotiatedValue": "read",
-                "FinalValue": "read",
-                "Status": "read",
-                "IsActive": "read"
-              },
-              "grants": [{ "permission": "ProcurementPackage.View", "fields": ["BidNumber"] }]
-            },
-            "BidEvaluation": {
-              "key": "BidEvaluationId",
-              "permissions": { "read": "Tender.View" },
-              "fields": { "BidId": "read", "EvaluationType": "read", "DisciplineRole": "read", "Decision": "read", "EvaluationDate": "read", "IsActive": "read" }
             }
           }
         }
       }
     },
-    "routes": {
-      "legacy-redirects": {
-        "version": 1,
-        "title": { "en": "Old addresses", "fa": "نشانی‌های قدیمی" },
-        "description": {
-          "en": "Old addresses that do not follow the naming rule, each redirected to its screen. Addresses that follow the rule (Name, Name/Index, Name/Details/{id}, Name/Create, Name/Edit/{id}) are worked out from the page and form names.",
-          "fa": "نشانی‌های قدیمی که از قاعدهٔ نام‌گذاری پیروی نمی‌کنند، هر کدام به صفحهٔ خود هدایت می‌شود. نشانی‌های تابع قاعده (Name، Name/Index، Name/Details/{id}، Name/Create، Name/Edit/{id}) از نام صفحه‌ها و فرم‌ها به دست می‌آیند."
-        },
-        "payload": {
-          "routes": [
-            { "pattern": "Admin/AuditLog/{*rest}", "target": "/p/audit-log" },
-            { "pattern": "Admin/AuthorizationAudit/{*rest}", "target": "/p/authorization-audit" },
-            { "pattern": "Admin/Authorization/EffectiveRole/{*rest}", "target": "/p/authorization-effective-role" },
-            { "pattern": "Admin/Authorization/EffectiveUser/{*rest}", "target": "/p/authorization-effective-user" },
-            { "pattern": "Admin/Authorization/Simulate/{*rest}", "target": "/p/authorization-simulate" },
-            { "pattern": "Admin/ContractApprovalAuthority/{*rest}", "target": "/p/contract-approval-authority" },
-            { "pattern": "Admin/NavigationMenu/{*rest}", "target": "/p/navigation-menu" },
-            { "pattern": "Admin/NavigationVisibility/{*rest}", "target": "/p/navigation-visibility" },
-            { "pattern": "Admin/Numbering/{*rest}", "target": "/p/numbering" },
-            { "pattern": "Admin/Organization/{*rest}", "target": "/p/organization-positions" },
-            { "pattern": "Admin/Organization/Chart/{*rest}", "target": "/p/organization-chart" },
-            { "pattern": "Admin/Organization/Diagnostics/{*rest}", "target": "/p/organization-issues" },
-            { "pattern": "Admin/OrganizationImport/{*rest}", "target": "/p/organization-import" },
-            { "pattern": "Admin/Organization/Positions/{*rest}", "target": "/p/organization-positions" },
-            { "pattern": "Admin/PermissionMatrix/{*rest}", "target": "/p/permission-matrix" },
-            { "pattern": "Admin/PurchaseOrderAuthority/{*rest}", "target": "/p/po-authority" },
-            { "pattern": "Admin/Roles/{*rest}", "target": "/p/roles" },
-            { "pattern": "Admin/RoutingRules/{*rest}", "target": "/p/routing-rules" },
-            { "pattern": "Admin/SecurityEvents/{*rest}", "target": "/p/security-events" },
-            { "pattern": "Admin/StorageProviders/{*rest}", "target": "/p/storage-providers" },
-            { "pattern": "Admin/StorageRouting/{*rest}", "target": "/p/storage-routing" },
-            { "pattern": "Admin/Users/{*rest}", "target": "/p/users" },
-            { "pattern": "Admin/WorkflowManagement/{*rest}", "target": "/p/designer-modules" },
-            { "pattern": "AIExtraction/Review", "target": "/p/ai-extraction-review" },
-            { "pattern": "Barcode/BulkGenerate", "target": "/p/barcode-bulk" },
-            { "pattern": "Barcode/LabelPdf/{id}", "target": "/x/barcode-label-pdf?id={id}" },
-            { "pattern": "Barcode/BulkLabelSheet", "target": "/x/barcode-label-sheet" },
-            { "pattern": "Barcode/Png/{id}", "target": "/x/barcode-png?id={id}" },
-            { "pattern": "Barcode/ResolveJson", "target": "/x/barcode-resolve-json" },
-            { "pattern": "Barcode/Resolve", "target": "/p/barcode-scan" },
-            { "pattern": "Barcode/Svg/{id}", "target": "/x/barcode-svg?id={id}" },
-            { "pattern": "Barcode/Verify", "target": "/p/barcode-verify" },
-            { "pattern": "MaintenanceCalendar/MyWork", "target": "/p/calendar-my-work" },
-            { "pattern": "CmmsOperations/Backlog", "target": "/p/maintenance-backlog" },
-            { "pattern": "CmmsReadiness/ClassDetail/{*rest}", "target": "/p/cmms-readiness-equipment" },
-            { "pattern": "CriticalityAssessment/Dashboard", "target": "/p/criticality-assessment-dashboard" },
-            { "pattern": "DCC/RegisterIncoming", "target": "/f/dcc-register-incoming" },
-            { "pattern": "Discipline/Details/{id}", "target": "/p/discipline-workspace?id={id}" },
-            { "pattern": "Discipline", "target": "/p/discipline-workspaces" },
-            { "pattern": "DocumentRegister/ExportExcel", "target": "/a/document-register-export" },
-            { "pattern": "DocumentRegister/Open/{id}", "target": "/x/document-open?id={id}" },
-            { "pattern": "DocumentUpload", "target": "/f/document-upload" },
-            { "pattern": "DocumentUpload/Index", "target": "/f/document-upload" },
-            { "pattern": "EquipmentFunctionalLocationAssignment", "target": "/p/efla" },
-            { "pattern": "EquipmentFunctionalLocationAssignment/Index", "target": "/p/efla" },
-            { "pattern": "EquipmentFunctionalLocationAssignment/Review", "target": "/p/staged-import-review?import=efla" },
-            { "pattern": "p/efla-review", "fromQuery": ["batchId"], "target": "/p/staged-import-review?batchId={batchId}&import=efla" },
-            { "pattern": "p/efla-review", "target": "/p/staged-import-review?import=efla" },
-            { "pattern": "EquipmentFunctionalLocationAssignment/Upload", "target": "/p/efla" },
-            { "pattern": "EngineeringDocuments/Create", "target": "/f/eng-doc-create" },
-            { "pattern": "EngineeringDocuments/Details/{id}", "target": "/p/eng-doc-details?id={id}" },
-            { "pattern": "EngineeringDocuments/DownloadAttachment/{id}", "target": "/Files/Download/{id}" },
-            { "pattern": "EngineeringDocuments/Edit/{id}", "target": "/f/eng-doc-edit?id={id}" },
-            { "pattern": "EngineeringDocuments/UploadAttachment/{id}", "target": "/f/eng-doc-upload-attachment?documentId={id}" },
-            { "pattern": "EngineeringDocuments", "target": "/p/eng-docs" },
-            { "pattern": "EngineeringDocuments/Export", "target": "/a/eng-docs-export" },
-            { "pattern": "EngineeringDocuments/Index", "target": "/p/eng-docs" },
-            { "pattern": "EngineeringDocumentIntelligence", "target": "/p/eng-intel" },
-            { "pattern": "EngineeringDocumentIntelligence/Index", "target": "/p/eng-intel" },
-            { "pattern": "EngineeringDocumentIntelligence/Review/{id}", "target": "/p/eng-intel-review?id={id}" },
-            { "pattern": "EquipmentClassification/Coverage", "target": "/p/classification-coverage" },
-            { "pattern": "EquipmentClassification/Index", "target": "/p/classification-dashboard" },
-            { "pattern": "EquipmentClassification/ReviewQueue", "target": "/p/classification-review-queue" },
-            { "pattern": "EquipmentClassification", "target": "/p/classification-dashboard" },
-            { "pattern": "Equipment/Details/{id}", "target": "/p/equipment-passport?id={id}" },
-            { "pattern": "EquipmentImport/Review", "target": "/p/staged-import-review?import=equipment-import" },
-            { "pattern": "p/equipment-import-review", "fromQuery": ["batchId"], "target": "/p/staged-import-review?batchId={batchId}&import=equipment-import" },
-            { "pattern": "p/equipment-import-review", "target": "/p/staged-import-review?import=equipment-import" },
-            { "pattern": "EquipmentImport/ScanPdfForm", "target": "/f/equipment-scan-pdf" },
-            { "pattern": "FailureModeCatalog/Edit", "target": "/f/failure-mode" },
-            { "pattern": "FailureModeCatalog/Edit/{id}", "target": "/f/failure-mode/{id}" },
-            { "pattern": "FunctionalLocationImport", "target": "/p/fl-import" },
-            { "pattern": "FunctionalLocationImport/Index", "target": "/p/fl-import" },
-            { "pattern": "FunctionalLocationImport/Review", "target": "/p/staged-import-review?import=fl-import" },
-            { "pattern": "p/fl-import-review", "fromQuery": ["batchId"], "target": "/p/staged-import-review?batchId={batchId}&import=fl-import" },
-            { "pattern": "p/fl-import-review", "target": "/p/staged-import-review?import=fl-import" },
-            { "pattern": "FunctionalLocationImport/Upload", "target": "/p/fl-import" },
-            { "pattern": "MaintenanceHistoryImport", "target": "/p/history-import" },
-            { "pattern": "MaintenanceHistoryImport/Index", "target": "/p/history-import" },
-            { "pattern": "MaintenanceHistoryImport/Review", "target": "/p/staged-import-review?import=history-import" },
-            { "pattern": "p/history-import-review", "fromQuery": ["batchId"], "target": "/p/staged-import-review?batchId={batchId}&import=history-import" },
-            { "pattern": "p/history-import-review", "target": "/p/staged-import-review?import=history-import" },
-            { "pattern": "Instrument/Passport/{id}", "target": "/p/instrument-passport?id={id}" },
-            { "pattern": "Intake/Review/{id}", "target": "/p/intake-review?id={id}" },
-            { "pattern": "Warehouse/InventoryTransaction/{*rest}", "target": "/p/inventory-ledger" },
-            { "pattern": "Warehouse/IrnReceipt/Details/{id}", "target": "/p/irn-details?id={id}" },
-            { "pattern": "Warehouse/IrnReceipt/Osd/{id}", "target": "/p/irn-osd?id={id}" },
-            { "pattern": "Kpi/Executive", "target": "/p/kpi-executive" },
-            { "pattern": "LetterCartable/Report", "target": "/p/letter-cartable-report" },
-            { "pattern": "LetterCompose/ComplianceExport", "fromQuery": ["id"], "target": "/a/letter-compliance-csv?f.id={id}" },
-            { "pattern": "LetterCompose/Compose", "target": "/f/letter-compose" },
-            { "pattern": "Letter/Create", "target": "/f/letter-register-incoming" },
-            { "pattern": "Letter/Dashboard", "target": "/p/letter-dashboard" },
-            { "pattern": "Letter/ExportPdf/{id}", "target": "/x/letter-pdf?id={id}" },
-            { "pattern": "LetterCompose/History/{id}", "target": "/p/letter-history?id={id}" },
-            { "pattern": "Letter/MyReferrals", "target": "/p/letter-my-referrals" },
-            { "pattern": "Letter/Reply/{id}", "target": "/f/letter-compose?replyTo={id}" },
-            { "pattern": "LetterTemplate/Edit", "target": "/f/letter-template" },
-            { "pattern": "LetterTemplate/Preview/{id}", "target": "/p/letter-template-preview?id={id}" },
-            { "pattern": "Letter/Export", "target": "/a/letter-export-xlsx", "filters": true },
-            { "pattern": "MaintenancePlan/Create", "target": "/p/maintenance-plan-assignments" },
-            { "pattern": "MaintenanceStrategy/Coverage", "target": "/p/strategy-coverage" },
-            { "pattern": "MaintenanceStrategy/Details/{id}", "target": "/p/strategy-details?id={id}" },
-            { "pattern": "MaintenanceStrategy/ExportUncovered", "target": "/a/strategy-uncovered-csv" },
-            { "pattern": "MaintenanceStrategy/FailureModes", "target": "/d/strategy-form-modes" },
-            { "pattern": "MaintenanceStrategy", "target": "/p/strategy-list" },
-            { "pattern": "MaintenanceStrategy/Index", "target": "/p/strategy-list" },
-            { "pattern": "MaintenanceStrategy/Tag", "target": "/p/strategy-tag" },
-            { "pattern": "Warehouse/MaterialItem/Details/{id}", "target": "/p/material-item-details?id={id}" },
-            { "pattern": "Warehouse/MaterialItem/{*rest}", "target": "/p/material-items" },
-            { "pattern": "MDRImport/Review", "target": "/p/staged-import-review?import=mdr-import" },
-            { "pattern": "p/mdr-import-review", "fromQuery": ["batchId"], "target": "/p/staged-import-review?batchId={batchId}&import=mdr-import" },
-            { "pattern": "p/mdr-import-review", "target": "/p/staged-import-review?import=mdr-import" },
-            { "pattern": "MechanicalEquipment/Passport/{id}", "target": "/p/mechanical-equipment-passport?id={id}" },
-            { "pattern": "MaterialRequisition/Create", "target": "/f/mr-create" },
-            { "pattern": "MaterialRequisition/Details/{id}", "target": "/p/mr-details?id={id}" },
-            { "pattern": "MaterialRequisition/Quotations", "target": "/p/mr-quotations" },
-            { "pattern": "Warehouse/MrsImport/Review", "target": "/p/mrs-import" },
-            { "pattern": "p/mrs-import-review", "fromQuery": ["batchId"], "target": "/p/staged-import-review?batchId={batchId}&import=mrs-import" },
-            { "pattern": "p/mrs-import-review", "target": "/p/staged-import-review?import=mrs-import" },
-            { "pattern": "Notification/Open", "target": "/x/notification-open" },
-            { "pattern": "Warehouse/PartCatalogueAdmin", "target": "/p/pc-admin" },
-            { "pattern": "Warehouse/PartCatalogueAdmin/Employees", "target": "/p/pc-admin" },
-            { "pattern": "Warehouse/PartCatalogueAdmin/Index", "target": "/p/pc-admin" },
-            { "pattern": "Warehouse/PartCatalogueAdmin/Preview", "target": "/p/pc-admin-diagnose" },
-            { "pattern": "Warehouse/PartCatalogueReport", "target": "/p/pc-report" },
-            { "pattern": "Warehouse/PartCatalogueReport/ExportXlsx", "target": "/x/pc-report-export" },
-            { "pattern": "Warehouse/PartCatalogueReport/Index", "target": "/p/pc-report" },
-            { "pattern": "Warehouse/PartCatalogueRequest/Details/{id}", "target": "/p/pc-request-details?id={id}" },
-            { "pattern": "Warehouse/PartCatalogueRequest/Download/{id}", "target": "/p/pc-request-details?id={id}" },
-            { "pattern": "Warehouse/PartCatalogueRequest/Edit", "target": "/f/pc-request-edit" },
-            { "pattern": "Warehouse/PartCatalogueRequest/Edit/{id}", "target": "/f/pc-request-edit?id={id}" },
-            { "pattern": "Warehouse/PartCatalogueRequest/ExportPdf/{id}", "target": "/x/pc-request-pdf?id={id}" },
-            { "pattern": "Warehouse/PartCatalogueRequest/ExportXlsx/{id}", "target": "/x/pc-request-xlsx?id={id}" },
-            { "pattern": "Warehouse/PartCatalogueRequest", "target": "/p/pc-requests" },
-            { "pattern": "Warehouse/PartCatalogueRequest/Index", "target": "/p/pc-requests" },
-            { "pattern": "ProductionRun/BatchDetails/{id}", "target": "/p/production-batch-details?id={id}" },
-            { "pattern": "Production/Dashboard", "target": "/p/production-dashboard" },
-            { "pattern": "Production", "target": "/p/production-dashboard" },
-            { "pattern": "Projects/{*rest}", "target": "/p/projects" },
-            { "pattern": "PurchaseOrder/Create", "target": "/f/po-create" },
-            { "pattern": "QC/ItpCreate", "target": "/f/qc-itp-create" },
-            { "pattern": "QC/ItpDetails/{id}", "target": "/p/qc-itp-details?id={id}" },
-            { "pattern": "QC/ItpIndex", "target": "/p/qc-itps" },
-            { "pattern": "QC/Kpi", "target": "/p/qc-kpi" },
-            { "pattern": "QC/NcrCreate", "target": "/f/qc-ncr-create" },
-            { "pattern": "QC/NcrDetails/{id}", "target": "/p/qc-ncr-details?id={id}" },
-            { "pattern": "QC/NcrIndex", "target": "/p/qc-ncrs" },
-            { "pattern": "RcmFmea/ClassDetail/{id}", "target": "/p/rcm-fmea-class?id={id}" },
-            { "pattern": "ConditionReadingImport", "target": "/p/reading-import" },
-            { "pattern": "ConditionReadingImport/Index", "target": "/p/reading-import" },
-            { "pattern": "ConditionReadingImport/Review", "target": "/p/staged-import-review?import=reading-import" },
-            { "pattern": "p/reading-import-review", "fromQuery": ["batchId"], "target": "/p/staged-import-review?batchId={batchId}&import=reading-import" },
-            { "pattern": "p/reading-import-review", "target": "/p/staged-import-review?import=reading-import" },
-            { "pattern": "Relationship/BulkSuggestions", "target": "/f/relationship-bulk-confirm" },
-            { "pattern": "Relationship/Contract/{id}", "target": "/p/relationship-explorer?kind=contract&id={id}" },
-            { "pattern": "Relationship/Document/{id}", "target": "/p/relationship-explorer?kind=document&id={id}" },
-            { "pattern": "Relationship/Equipment/{id}", "target": "/p/relationship-explorer?kind=equipment&id={id}" },
-            { "pattern": "Relationship/GapReport", "target": "/p/relationship-gap-report" },
-            { "pattern": "Relationship/Index", "target": "/p/relationship-explorer" },
-            { "pattern": "Relationship/ProcurementPackage/{id}", "target": "/p/relationship-explorer?kind=package&id={id}" },
-            { "pattern": "Relationship", "target": "/p/relationship-explorer" },
-            { "pattern": "Relationship/Search", "target": "/p/relationship-explorer?kind=search" },
-            { "pattern": "Relationship/Vendor/{id}", "target": "/p/relationship-explorer?kind=vendor&id={id}" },
-            { "pattern": "Reliability/AiInsights", "target": "/p/reliability-ai-insights" },
-            { "pattern": "Reliability/CBMDashboard", "target": "/p/reliability-cbm-dashboard" },
-            { "pattern": "Reliability/ClassDetail/{id}", "target": "/p/reliability-class?id={id}" },
-            { "pattern": "Reliability/ClassIntelligence/{id}", "target": "/p/reliability-class-intelligence?id={id}" },
-            { "pattern": "Reliability/ConditionMonitoring", "target": "/p/reliability-condition-monitoring" },
-            { "pattern": "Reliability/Dashboard", "target": "/p/reliability-dashboard" },
-            { "pattern": "Reliability/DataQuality", "target": "/p/reliability-data-quality" },
-            { "pattern": "Reliability/Details/{id}", "target": "/p/reliability-equipment?id={id}" },
-            { "pattern": "Reliability/EquipmentProfile/{id}", "target": "/p/reliability-equipment-profile?id={id}" },
-            { "pattern": "Reliability/Intelligence", "target": "/p/reliability-intelligence" },
-            { "pattern": "Reliability/PredictiveMaintenance", "target": "/p/reliability-predictive" },
-            { "pattern": "Reliability/Ram/{id}", "target": "/p/reliability-ram?id={id}" },
-            { "pattern": "Reliability/RcmFeedback", "target": "/p/reliability-rcm-feedback" },
-            { "pattern": "Reliability/Trend", "target": "/p/reliability-trend" },
-            { "pattern": "Report", "target": "/p/report-correspondence" },
-            { "pattern": "Report/Cmms", "target": "/p/report-cmms" },
-            { "pattern": "Report/Engineering", "target": "/p/report-engineering" },
-            { "pattern": "Report/Operations", "target": "/p/report-operations" },
-            { "pattern": "Report/Procurement", "target": "/p/report-procurement" },
-            { "pattern": "Report/Vdr", "target": "/p/report-vdr" },
-            { "pattern": "MaintenanceStrategy/BulkCreate", "target": "/p/strategy-bulk-assign" },
-            { "pattern": "MaintenanceStrategy/Create", "target": "/f/strategy" },
-            { "pattern": "MaintenanceStrategy/Edit/{id}", "target": "/f/strategy?formMode=edit&id={id}" },
-            { "pattern": "TableExtraction/Review", "target": "/p/table-extraction-review" },
-            { "pattern": "Tag/{*rest}", "target": "/p/tags" },
-            { "pattern": "Task", "target": "/p/task-actions" },
-            { "pattern": "Task/Index", "target": "/p/task-actions" },
-            { "pattern": "TaskManager/Admin", "target": "/p/task-admin" },
-            { "pattern": "TaskManager/AdminSpace/{id}", "target": "/p/task-admin-space?id={id}" },
-            { "pattern": "TaskManager/AllWork", "target": "/p/task-all-work" },
-            { "pattern": "TaskManager/Space", "target": "/p/task-backlog" },
-            { "pattern": "Team/OrganizationChart", "target": "/p/team-org-chart" },
-            { "pattern": "TechnicalQuery/Raise", "target": "/f/tq-raise" },
-            { "pattern": "VDR/Export", "target": "/a/vdr-export" },
-            { "pattern": "VDRImport/Review", "target": "/p/staged-import-review?import=vdr-import" },
-            { "pattern": "p/vdr-import-review", "fromQuery": ["batchId"], "target": "/p/staged-import-review?batchId={batchId}&import=vdr-import" },
-            { "pattern": "p/vdr-import-review", "target": "/p/staged-import-review?import=vdr-import" },
-            { "pattern": "Warehouse/WarehouseIntake/Details/{id}", "target": "/p/warehouse-intake?id={id}" },
-            { "pattern": "p/indicators-dashboard", "target": "/indicators/dashboard" },
-            { "pattern": "indicators-dashboard", "target": "/indicators/dashboard" },
-            { "pattern": "p/indicators-indicators", "target": "/indicators/indicator" },
-            { "pattern": "indicators-indicators", "target": "/indicators/indicator" },
-            { "pattern": "p/indicators-indicator-details", "fromQuery": ["id"], "target": "/indicators/indicator/{id}" },
-            { "pattern": "indicators-indicator-details", "fromQuery": ["id"], "target": "/indicators/indicator/{id}" },
-            { "pattern": "f/indicators-indicator", "target": "/indicators/indicator/new" },
-            { "pattern": "f/indicators-indicator/{id}", "target": "/indicators/indicator/{id}/edit" },
-            { "pattern": "p/indicators-values", "target": "/indicators/value" },
-            { "pattern": "indicators-values", "target": "/indicators/value" },
-            { "pattern": "f/indicators-value", "target": "/indicators/value/new" },
-            { "pattern": "f/indicators-value/{id}", "target": "/indicators/value/{id}/edit" },
-            { "pattern": "p/maturity-assessments", "target": "/maturity/assessment" },
-            { "pattern": "maturity-assessments", "target": "/maturity/assessment" },
-            { "pattern": "p/maturity-assessment-details", "fromQuery": ["id"], "target": "/maturity/assessment/{id}" },
-            { "pattern": "maturity-assessment-details", "fromQuery": ["id"], "target": "/maturity/assessment/{id}" },
-            { "pattern": "f/maturity-assessment", "target": "/maturity/assessment/new" },
-            { "pattern": "f/maturity-assessment/{id}", "target": "/maturity/assessment/{id}/edit" },
-            { "pattern": "p/maturity-criteria", "target": "/maturity/criterion" },
-            { "pattern": "maturity-criteria", "target": "/maturity/criterion" },
-            { "pattern": "f/maturity-criterion", "target": "/maturity/criterion/new" },
-            { "pattern": "f/maturity-criterion/{id}", "target": "/maturity/criterion/{id}/edit" },
-            { "pattern": "p/maturity-rows", "target": "/maturity/row" },
-            { "pattern": "maturity-rows", "target": "/maturity/row" },
-            { "pattern": "f/maturity-row", "target": "/maturity/row/new" },
-            { "pattern": "f/maturity-row/{id}", "target": "/maturity/row/{id}/edit" },
-            { "pattern": "p/survey-campaign", "target": "/survey/campaign" },
-            { "pattern": "survey-campaign", "target": "/survey/campaign" },
-            { "pattern": "p/survey-questionnaire", "target": "/survey/questionnaire" },
-            { "pattern": "survey-questionnaire", "target": "/survey/questionnaire" },
-            { "pattern": "p/survey-response", "target": "/survey/response" },
-            { "pattern": "survey-response", "target": "/survey/response" },
-            { "pattern": "p/survey-results", "target": "/survey/results" },
-            { "pattern": "survey-results", "target": "/survey/results" },
-            { "pattern": "p/survey-campaign-details", "fromQuery": ["id"], "target": "/survey/campaign/{id}" },
-            { "pattern": "survey-campaign-details", "fromQuery": ["id"], "target": "/survey/campaign/{id}" },
-            { "pattern": "p/survey-questionnaire-details", "fromQuery": ["id"], "target": "/survey/questionnaire/{id}" },
-            { "pattern": "survey-questionnaire-details", "fromQuery": ["id"], "target": "/survey/questionnaire/{id}" },
-            { "pattern": "p/survey-response-details", "fromQuery": ["id"], "target": "/survey/response/{id}" },
-            { "pattern": "survey-response-details", "fromQuery": ["id"], "target": "/survey/response/{id}" },
-            { "pattern": "f/survey-campaign", "target": "/survey/campaign/new" },
-            { "pattern": "f/survey-campaign/{id}", "target": "/survey/campaign/{id}/edit" },
-            { "pattern": "f/survey-questionnaire", "target": "/survey/questionnaire/new" },
-            { "pattern": "f/survey-questionnaire/{id}", "target": "/survey/questionnaire/{id}/edit" },
-            { "pattern": "f/survey-question", "fromQuery": ["questionnaireId"], "target": "/survey/question/new?questionnaire={questionnaireId}" },
-            { "pattern": "f/survey-question", "target": "/survey/question/new" },
-            { "pattern": "f/survey-question/{id}", "target": "/survey/question/{id}/edit" },
-            { "pattern": "f/survey-response-create", "target": "/survey/response/new" },
-            { "pattern": "f/survey-answer-edit/{id}", "target": "/survey/answer/{id}/edit" },
-            { "pattern": "p/productivity-adherences", "target": "/productivity/adherence" },
-            { "pattern": "productivity-adherences", "target": "/productivity/adherence" },
-            { "pattern": "p/productivity-assessment-details", "fromQuery": ["id"], "target": "/productivity/assessment/{id}" },
-            { "pattern": "productivity-assessment-details", "fromQuery": ["id"], "target": "/productivity/assessment/{id}" },
-            { "pattern": "p/productivity-assessment-services", "target": "/productivity/assessment-service" },
-            { "pattern": "productivity-assessment-services", "target": "/productivity/assessment-service" },
-            { "pattern": "p/productivity-assessments", "target": "/productivity/assessment" },
-            { "pattern": "productivity-assessments", "target": "/productivity/assessment" },
-            { "pattern": "p/productivity-award-decisions", "target": "/productivity/award-decision" },
-            { "pattern": "productivity-award-decisions", "target": "/productivity/award-decision" },
-            { "pattern": "p/productivity-behaviour-codes", "target": "/productivity/behaviour-code" },
-            { "pattern": "productivity-behaviour-codes", "target": "/productivity/behaviour-code" },
-            { "pattern": "p/productivity-benchmark-details", "fromQuery": ["id"], "target": "/productivity/benchmark/{id}" },
-            { "pattern": "productivity-benchmark-details", "fromQuery": ["id"], "target": "/productivity/benchmark/{id}" },
-            { "pattern": "p/productivity-benchmarks", "target": "/productivity/benchmark" },
-            { "pattern": "productivity-benchmarks", "target": "/productivity/benchmark" },
-            { "pattern": "p/productivity-change-need-details", "fromQuery": ["id"], "target": "/productivity/change-need/{id}" },
-            { "pattern": "productivity-change-need-details", "fromQuery": ["id"], "target": "/productivity/change-need/{id}" },
-            { "pattern": "p/productivity-change-needs", "target": "/productivity/change-need" },
-            { "pattern": "productivity-change-needs", "target": "/productivity/change-need" },
-            { "pattern": "p/productivity-dashboard", "target": "/productivity/dashboard" },
-            { "pattern": "productivity-dashboard", "target": "/productivity/dashboard" },
-            { "pattern": "p/productivity-evidence-questions", "target": "/productivity/evidence-question" },
-            { "pattern": "productivity-evidence-questions", "target": "/productivity/evidence-question" },
-            { "pattern": "p/productivity-findings", "target": "/productivity/finding" },
-            { "pattern": "productivity-findings", "target": "/productivity/finding" },
-            { "pattern": "p/productivity-inputs", "target": "/productivity/input" },
-            { "pattern": "productivity-inputs", "target": "/productivity/input" },
-            { "pattern": "p/productivity-program-details", "fromQuery": ["id"], "target": "/productivity/program/{id}" },
-            { "pattern": "productivity-program-details", "fromQuery": ["id"], "target": "/productivity/program/{id}" },
-            { "pattern": "p/productivity-program-indicators", "target": "/productivity/program-indicator" },
-            { "pattern": "productivity-program-indicators", "target": "/productivity/program-indicator" },
-            { "pattern": "p/productivity-program-steps", "target": "/productivity/program-step" },
-            { "pattern": "productivity-program-steps", "target": "/productivity/program-step" },
-            { "pattern": "p/productivity-programs", "target": "/productivity/program" },
-            { "pattern": "productivity-programs", "target": "/productivity/program" },
-            { "pattern": "p/productivity-project-details", "fromQuery": ["id"], "target": "/productivity/project/{id}" },
-            { "pattern": "productivity-project-details", "fromQuery": ["id"], "target": "/productivity/project/{id}" },
-            { "pattern": "p/productivity-project-members", "target": "/productivity/project-member" },
-            { "pattern": "productivity-project-members", "target": "/productivity/project-member" },
-            { "pattern": "p/productivity-project-steps", "target": "/productivity/project-step" },
-            { "pattern": "productivity-project-steps", "target": "/productivity/project-step" },
-            { "pattern": "p/productivity-projects", "target": "/productivity/project" },
-            { "pattern": "productivity-projects", "target": "/productivity/project" },
-            { "pattern": "p/productivity-readiness", "target": "/productivity/readiness" },
-            { "pattern": "productivity-readiness", "target": "/productivity/readiness" },
-            { "pattern": "p/productivity-readiness-details", "fromQuery": ["id"], "target": "/productivity/readiness/{id}" },
-            { "pattern": "productivity-readiness-details", "fromQuery": ["id"], "target": "/productivity/readiness/{id}" },
-            { "pattern": "p/productivity-readiness-actions", "target": "/productivity/readiness-action" },
-            { "pattern": "productivity-readiness-actions", "target": "/productivity/readiness-action" },
-            { "pattern": "p/productivity-redesigns", "target": "/productivity/redesign" },
-            { "pattern": "productivity-redesigns", "target": "/productivity/redesign" },
-            { "pattern": "p/productivity-saving-details", "fromQuery": ["id"], "target": "/productivity/saving/{id}" },
-            { "pattern": "productivity-saving-details", "fromQuery": ["id"], "target": "/productivity/saving/{id}" },
-            { "pattern": "p/productivity-savings", "target": "/productivity/saving" },
-            { "pattern": "productivity-savings", "target": "/productivity/saving" },
-            { "pattern": "p/productivity-settings", "target": "/productivity/settings" },
-            { "pattern": "productivity-settings", "target": "/productivity/settings" },
-            { "pattern": "p/productivity-stages", "target": "/productivity/stage" },
-            { "pattern": "productivity-stages", "target": "/productivity/stage" },
-            { "pattern": "p/productivity-standardizations", "target": "/productivity/standardization" },
-            { "pattern": "productivity-standardizations", "target": "/productivity/standardization" },
-            { "pattern": "p/productivity-value-details", "fromQuery": ["id"], "target": "/productivity/value/{id}" },
-            { "pattern": "productivity-value-details", "fromQuery": ["id"], "target": "/productivity/value/{id}" },
-            { "pattern": "p/productivity-values", "target": "/productivity/value" },
-            { "pattern": "productivity-values", "target": "/productivity/value" },
-            { "pattern": "p/productivity-working-groups", "target": "/productivity/working-group" },
-            { "pattern": "productivity-working-groups", "target": "/productivity/working-group" },
-            { "pattern": "f/productivity-adherence", "target": "/productivity/adherence/new" },
-            { "pattern": "f/productivity-adherence/{id}", "target": "/productivity/adherence/{id}/edit" },
-            { "pattern": "f/productivity-assessment", "target": "/productivity/assessment/new" },
-            { "pattern": "f/productivity-assessment/{id}", "target": "/productivity/assessment/{id}/edit" },
-            { "pattern": "f/productivity-assessment-service", "target": "/productivity/assessment-service/new" },
-            { "pattern": "f/productivity-assessment-service/{id}", "target": "/productivity/assessment-service/{id}/edit" },
-            { "pattern": "f/productivity-award-decision", "target": "/productivity/award-decision/new" },
-            { "pattern": "f/productivity-award-decision/{id}", "target": "/productivity/award-decision/{id}/edit" },
-            { "pattern": "f/productivity-behaviour-code", "target": "/productivity/behaviour-code/new" },
-            { "pattern": "f/productivity-behaviour-code/{id}", "target": "/productivity/behaviour-code/{id}/edit" },
-            { "pattern": "f/productivity-benchmark", "target": "/productivity/benchmark/new" },
-            { "pattern": "f/productivity-benchmark/{id}", "target": "/productivity/benchmark/{id}/edit" },
-            { "pattern": "f/productivity-change-need", "target": "/productivity/change-need/new" },
-            { "pattern": "f/productivity-change-need/{id}", "target": "/productivity/change-need/{id}/edit" },
-            { "pattern": "f/productivity-evidence-question", "target": "/productivity/evidence-question/new" },
-            { "pattern": "f/productivity-evidence-question/{id}", "target": "/productivity/evidence-question/{id}/edit" },
-            { "pattern": "f/productivity-finding", "target": "/productivity/finding/new" },
-            { "pattern": "f/productivity-finding/{id}", "target": "/productivity/finding/{id}/edit" },
-            { "pattern": "f/productivity-input", "target": "/productivity/input/new" },
-            { "pattern": "f/productivity-input/{id}", "target": "/productivity/input/{id}/edit" },
-            { "pattern": "f/productivity-program", "target": "/productivity/program/new" },
-            { "pattern": "f/productivity-program/{id}", "target": "/productivity/program/{id}/edit" },
-            { "pattern": "f/productivity-program-indicator", "target": "/productivity/program-indicator/new" },
-            { "pattern": "f/productivity-program-indicator/{id}", "target": "/productivity/program-indicator/{id}/edit" },
-            { "pattern": "f/productivity-program-step", "target": "/productivity/program-step/new" },
-            { "pattern": "f/productivity-program-step/{id}", "target": "/productivity/program-step/{id}/edit" },
-            { "pattern": "f/productivity-project", "target": "/productivity/project/new" },
-            { "pattern": "f/productivity-project/{id}", "target": "/productivity/project/{id}/edit" },
-            { "pattern": "f/productivity-project-member", "target": "/productivity/project-member/new" },
-            { "pattern": "f/productivity-project-member/{id}", "target": "/productivity/project-member/{id}/edit" },
-            { "pattern": "f/productivity-project-step", "target": "/productivity/project-step/new" },
-            { "pattern": "f/productivity-project-step/{id}", "target": "/productivity/project-step/{id}/edit" },
-            { "pattern": "f/productivity-readiness", "target": "/productivity/readiness/new" },
-            { "pattern": "f/productivity-readiness/{id}", "target": "/productivity/readiness/{id}/edit" },
-            { "pattern": "f/productivity-readiness-action", "target": "/productivity/readiness-action/new" },
-            { "pattern": "f/productivity-readiness-action/{id}", "target": "/productivity/readiness-action/{id}/edit" },
-            { "pattern": "f/productivity-redesign", "target": "/productivity/redesign/new" },
-            { "pattern": "f/productivity-redesign/{id}", "target": "/productivity/redesign/{id}/edit" },
-            { "pattern": "f/productivity-saving", "target": "/productivity/saving/new" },
-            { "pattern": "f/productivity-saving/{id}", "target": "/productivity/saving/{id}/edit" },
-            { "pattern": "f/productivity-saving-finance/{id}", "target": "/f/productivity.saving.finance/{id}" },
-            { "pattern": "f/productivity-settings", "target": "/productivity/settings/new" },
-            { "pattern": "f/productivity-settings/{id}", "target": "/productivity/settings/{id}/edit" },
-            { "pattern": "f/productivity-stage", "target": "/productivity/stage/new" },
-            { "pattern": "f/productivity-stage/{id}", "target": "/productivity/stage/{id}/edit" },
-            { "pattern": "f/productivity-standardization", "target": "/productivity/standardization/new" },
-            { "pattern": "f/productivity-standardization/{id}", "target": "/productivity/standardization/{id}/edit" },
-            { "pattern": "f/productivity-value", "target": "/productivity/value/new" },
-            { "pattern": "f/productivity-value/{id}", "target": "/productivity/value/{id}/edit" },
-            { "pattern": "f/productivity-working-group", "target": "/productivity/working-group/new" },
-            { "pattern": "f/productivity-working-group/{id}", "target": "/productivity/working-group/{id}/edit" },
-            { "pattern": "p/services-accommodation-inspection", "target": "/services/accommodation-inspection" },
-            { "pattern": "services-accommodation-inspection", "target": "/services/accommodation-inspection" },
-            { "pattern": "p/services-accommodation-inspection-details", "fromQuery": ["id"], "target": "/services/accommodation-inspection/{id}" },
-            { "pattern": "services-accommodation-inspection-details", "fromQuery": ["id"], "target": "/services/accommodation-inspection/{id}" },
-            { "pattern": "p/services-cleaning-checklist", "target": "/services/cleaning-checklist" },
-            { "pattern": "services-cleaning-checklist", "target": "/services/cleaning-checklist" },
-            { "pattern": "p/services-cleaning-checklist-details", "fromQuery": ["id"], "target": "/services/cleaning-checklist/{id}" },
-            { "pattern": "services-cleaning-checklist-details", "fromQuery": ["id"], "target": "/services/cleaning-checklist/{id}" },
-            { "pattern": "p/services-flight-request", "target": "/services/flight-request" },
-            { "pattern": "services-flight-request", "target": "/services/flight-request" },
-            { "pattern": "p/services-grounds-log", "target": "/services/grounds-log" },
-            { "pattern": "services-grounds-log", "target": "/services/grounds-log" },
-            { "pattern": "p/services-kitchen-inspection", "target": "/services/kitchen-inspection" },
-            { "pattern": "services-kitchen-inspection", "target": "/services/kitchen-inspection" },
-            { "pattern": "p/services-kitchen-inspection-details", "fromQuery": ["id"], "target": "/services/kitchen-inspection/{id}" },
-            { "pattern": "services-kitchen-inspection-details", "fromQuery": ["id"], "target": "/services/kitchen-inspection/{id}" },
-            { "pattern": "p/services-meal-count", "target": "/services/meal-count" },
-            { "pattern": "services-meal-count", "target": "/services/meal-count" },
-            { "pattern": "p/services-meal-count-details", "fromQuery": ["id"], "target": "/services/meal-count/{id}" },
-            { "pattern": "services-meal-count-details", "fromQuery": ["id"], "target": "/services/meal-count/{id}" },
-            { "pattern": "p/services-menu-plan", "target": "/services/menu-plan" },
-            { "pattern": "services-menu-plan", "target": "/services/menu-plan" },
-            { "pattern": "p/services-pantry-checklist", "target": "/services/pantry-checklist" },
-            { "pattern": "services-pantry-checklist", "target": "/services/pantry-checklist" },
-            { "pattern": "p/services-pantry-checklist-details", "fromQuery": ["id"], "target": "/services/pantry-checklist/{id}" },
-            { "pattern": "services-pantry-checklist-details", "fromQuery": ["id"], "target": "/services/pantry-checklist/{id}" },
-            { "pattern": "p/services-person-group", "target": "/services/person-group" },
-            { "pattern": "services-person-group", "target": "/services/person-group" },
-            { "pattern": "p/services-settings", "target": "/services/settings" },
-            { "pattern": "services-settings", "target": "/services/settings" },
-            { "pattern": "p/services-shuttle-log", "target": "/services/shuttle-log" },
-            { "pattern": "services-shuttle-log", "target": "/services/shuttle-log" },
-            { "pattern": "p/services-vehicle-handover", "target": "/services/vehicle-handover" },
-            { "pattern": "services-vehicle-handover", "target": "/services/vehicle-handover" },
-            { "pattern": "f/services-accommodation-inspection", "target": "/services/accommodation-inspection/new" },
-            { "pattern": "f/services-accommodation-inspection/{id}", "target": "/services/accommodation-inspection/{id}/edit" },
-            {
-              "pattern": "f/services-accommodation-inspection-line",
-              "fromQuery": ["inspectionId"],
-              "target": "/services/accommodation-inspection-line/new?inspection={inspectionId}"
-            },
-            { "pattern": "f/services-accommodation-inspection-line", "target": "/services/accommodation-inspection-line/new" },
-            { "pattern": "f/services-accommodation-inspection-line/{id}", "target": "/services/accommodation-inspection-line/{id}/edit" },
-            { "pattern": "f/services-cleaning-checklist", "target": "/services/cleaning-checklist/new" },
-            { "pattern": "f/services-cleaning-checklist/{id}", "target": "/services/cleaning-checklist/{id}/edit" },
-            { "pattern": "f/services-cleaning-checklist-line", "fromQuery": ["checklistId"], "target": "/services/cleaning-checklist-line/new?checklist={checklistId}" },
-            { "pattern": "f/services-cleaning-checklist-line", "target": "/services/cleaning-checklist-line/new" },
-            { "pattern": "f/services-cleaning-checklist-line/{id}", "target": "/services/cleaning-checklist-line/{id}/edit" },
-            { "pattern": "f/services-flight-request", "target": "/services/flight-request/new" },
-            { "pattern": "f/services-flight-request/{id}", "target": "/services/flight-request/{id}/edit" },
-            { "pattern": "f/services-grounds-log", "target": "/services/grounds-log/new" },
-            { "pattern": "f/services-grounds-log/{id}", "target": "/services/grounds-log/{id}/edit" },
-            { "pattern": "f/services-kitchen-inspection", "target": "/services/kitchen-inspection/new" },
-            { "pattern": "f/services-kitchen-inspection/{id}", "target": "/services/kitchen-inspection/{id}/edit" },
-            {
-              "pattern": "f/services-kitchen-inspection-line",
-              "fromQuery": ["inspectionId"],
-              "target": "/services/kitchen-inspection-line/new?inspection={inspectionId}"
-            },
-            { "pattern": "f/services-kitchen-inspection-line", "target": "/services/kitchen-inspection-line/new" },
-            { "pattern": "f/services-kitchen-inspection-line/{id}", "target": "/services/kitchen-inspection-line/{id}/edit" },
-            { "pattern": "f/services-meal-count", "target": "/services/meal-count/new" },
-            { "pattern": "f/services-meal-count/{id}", "target": "/services/meal-count/{id}/edit" },
-            { "pattern": "f/services-meal-count-line", "fromQuery": ["countId"], "target": "/services/meal-count-line/new?count={countId}" },
-            { "pattern": "f/services-meal-count-line", "target": "/services/meal-count-line/new" },
-            { "pattern": "f/services-meal-count-line/{id}", "target": "/services/meal-count-line/{id}/edit" },
-            { "pattern": "f/services-menu-plan", "target": "/services/menu-plan/new" },
-            { "pattern": "f/services-menu-plan/{id}", "target": "/services/menu-plan/{id}/edit" },
-            { "pattern": "f/services-menu-plan-approve/{id}", "target": "/f/services.menu-plan.approve/{id}" },
-            { "pattern": "f/services-pantry-checklist", "target": "/services/pantry-checklist/new" },
-            { "pattern": "f/services-pantry-checklist/{id}", "target": "/services/pantry-checklist/{id}/edit" },
-            { "pattern": "f/services-pantry-checklist-line", "fromQuery": ["checklistId"], "target": "/services/pantry-checklist-line/new?checklist={checklistId}" },
-            { "pattern": "f/services-pantry-checklist-line", "target": "/services/pantry-checklist-line/new" },
-            { "pattern": "f/services-pantry-checklist-line/{id}", "target": "/services/pantry-checklist-line/{id}/edit" },
-            { "pattern": "f/services-person-group", "target": "/services/person-group/new" },
-            { "pattern": "f/services-person-group/{id}", "target": "/services/person-group/{id}/edit" },
-            { "pattern": "f/services-settings", "target": "/services/settings/new" },
-            { "pattern": "f/services-settings/{id}", "target": "/services/settings/{id}/edit" },
-            { "pattern": "f/services-shuttle-log", "target": "/services/shuttle-log/new" },
-            { "pattern": "f/services-shuttle-log/{id}", "target": "/services/shuttle-log/{id}/edit" },
-            { "pattern": "f/services-vehicle-handover", "target": "/services/vehicle-handover/new" },
-            { "pattern": "f/services-vehicle-handover/{id}", "target": "/services/vehicle-handover/{id}/edit" },
-            { "pattern": "p/services-day-labour-request", "target": "/services/day-labour-request" },
-            { "pattern": "services-day-labour-request", "target": "/services/day-labour-request" },
-            { "pattern": "p/services-day-labour-request-details", "fromQuery": ["id"], "target": "/services/day-labour-request/{id}" },
-            { "pattern": "services-day-labour-request-details", "fromQuery": ["id"], "target": "/services/day-labour-request/{id}" },
-            { "pattern": "p/services-quota-delivery", "target": "/services/quota-delivery" },
-            { "pattern": "services-quota-delivery", "target": "/services/quota-delivery" },
-            { "pattern": "p/services-quota-delivery-details", "fromQuery": ["id"], "target": "/services/quota-delivery/{id}" },
-            { "pattern": "services-quota-delivery-details", "fromQuery": ["id"], "target": "/services/quota-delivery/{id}" },
-            { "pattern": "p/services-sport-activity-plan", "target": "/services/sport-activity-plan" },
-            { "pattern": "services-sport-activity-plan", "target": "/services/sport-activity-plan" },
-            { "pattern": "p/services-sport-activity-plan-details", "fromQuery": ["id"], "target": "/services/sport-activity-plan/{id}" },
-            { "pattern": "services-sport-activity-plan-details", "fromQuery": ["id"], "target": "/services/sport-activity-plan/{id}" },
-            { "pattern": "p/services-staff-evaluation", "target": "/services/staff-evaluation" },
-            { "pattern": "services-staff-evaluation", "target": "/services/staff-evaluation" },
-            { "pattern": "p/services-staff-evaluation-details", "fromQuery": ["id"], "target": "/services/staff-evaluation/{id}" },
-            { "pattern": "services-staff-evaluation-details", "fromQuery": ["id"], "target": "/services/staff-evaluation/{id}" },
-            { "pattern": "p/services-taxi-request", "target": "/services/taxi-request" },
-            { "pattern": "services-taxi-request", "target": "/services/taxi-request" },
-            { "pattern": "p/services-taxi-request-details", "fromQuery": ["id"], "target": "/services/taxi-request/{id}" },
-            { "pattern": "services-taxi-request-details", "fromQuery": ["id"], "target": "/services/taxi-request/{id}" },
-            { "pattern": "p/services-travel-cost-claim", "target": "/services/travel-cost-claim" },
-            { "pattern": "services-travel-cost-claim", "target": "/services/travel-cost-claim" },
-            { "pattern": "p/services-travel-cost-claim-details", "fromQuery": ["id"], "target": "/services/travel-cost-claim/{id}" },
-            { "pattern": "services-travel-cost-claim-details", "fromQuery": ["id"], "target": "/services/travel-cost-claim/{id}" },
-            { "pattern": "p/services-vehicle-request", "target": "/services/vehicle-request" },
-            { "pattern": "services-vehicle-request", "target": "/services/vehicle-request" },
-            { "pattern": "f/services-day-labour-request", "target": "/services/day-labour-request/new" },
-            { "pattern": "f/services-day-labour-request/{id}", "target": "/services/day-labour-request/{id}/edit" },
-            { "pattern": "f/services-day-labour-worker", "fromQuery": ["requestId"], "target": "/services/day-labour-worker/new?request={requestId}" },
-            { "pattern": "f/services-day-labour-worker", "target": "/services/day-labour-worker/new" },
-            { "pattern": "f/services-day-labour-worker/{id}", "target": "/services/day-labour-worker/{id}/edit" },
-            { "pattern": "f/services-quota-delivery", "target": "/services/quota-delivery/new" },
-            { "pattern": "f/services-quota-delivery/{id}", "target": "/services/quota-delivery/{id}/edit" },
-            { "pattern": "f/services-quota-delivery-line", "fromQuery": ["deliveryId"], "target": "/services/quota-delivery-line/new?delivery={deliveryId}" },
-            { "pattern": "f/services-quota-delivery-line", "target": "/services/quota-delivery-line/new" },
-            { "pattern": "f/services-quota-delivery-line/{id}", "target": "/services/quota-delivery-line/{id}/edit" },
-            { "pattern": "f/services-sport-activity-plan", "target": "/services/sport-activity-plan/new" },
-            { "pattern": "f/services-sport-activity-plan/{id}", "target": "/services/sport-activity-plan/{id}/edit" },
-            { "pattern": "f/services-sport-activity-plan-log/{id}", "target": "/f/services.sport-activity-plan.log/{id}" },
-            { "pattern": "f/services-sport-registration", "fromQuery": ["activityId"], "target": "/services/sport-registration/new?activity={activityId}" },
-            { "pattern": "f/services-sport-registration", "target": "/services/sport-registration/new" },
-            { "pattern": "f/services-sport-registration/{id}", "target": "/services/sport-registration/{id}/edit" },
-            { "pattern": "f/services-sport-registration-accept/{id}", "target": "/f/services.sport-registration.accept/{id}" },
-            { "pattern": "f/services-staff-evaluation", "target": "/services/staff-evaluation/new" },
-            { "pattern": "f/services-staff-evaluation/{id}", "target": "/services/staff-evaluation/{id}/edit" },
-            { "pattern": "f/services-staff-evaluation-line", "fromQuery": ["evaluationId"], "target": "/services/staff-evaluation-line/new?evaluation={evaluationId}" },
-            { "pattern": "f/services-staff-evaluation-line", "target": "/services/staff-evaluation-line/new" },
-            { "pattern": "f/services-staff-evaluation-line/{id}", "target": "/services/staff-evaluation-line/{id}/edit" },
-            { "pattern": "f/services-taxi-leg", "fromQuery": ["taxiRequestId"], "target": "/services/taxi-leg/new?taxi-request={taxiRequestId}" },
-            { "pattern": "f/services-taxi-leg", "target": "/services/taxi-leg/new" },
-            { "pattern": "f/services-taxi-leg/{id}", "target": "/services/taxi-leg/{id}/edit" },
-            { "pattern": "f/services-taxi-request", "target": "/services/taxi-request/new" },
-            { "pattern": "f/services-taxi-request/{id}", "target": "/services/taxi-request/{id}/edit" },
-            { "pattern": "f/services-travel-cost-claim", "target": "/services/travel-cost-claim/new" },
-            { "pattern": "f/services-travel-cost-claim/{id}", "target": "/services/travel-cost-claim/{id}/edit" },
-            { "pattern": "f/services-travel-cost-line", "fromQuery": ["claimId"], "target": "/services/travel-cost-line/new?claim={claimId}" },
-            { "pattern": "f/services-travel-cost-line", "target": "/services/travel-cost-line/new" },
-            { "pattern": "f/services-travel-cost-line/{id}", "target": "/services/travel-cost-line/{id}/edit" },
-            { "pattern": "f/services-vehicle-request-allocate/{id}", "target": "/f/services.vehicle-request.allocate/{id}" },
-            { "pattern": "f/services-vehicle-request-create", "target": "/f/services.vehicle-request.create" },
-            { "pattern": "p/services-general-dashboard", "target": "/services/general-dashboard" },
-            { "pattern": "services-general-dashboard", "target": "/services/general-dashboard" },
-            { "pattern": "p/services-travel-dashboard", "target": "/services/travel-dashboard" },
-            { "pattern": "services-travel-dashboard", "target": "/services/travel-dashboard" },
-            { "pattern": "p/services-sport-dashboard", "target": "/services/sport-dashboard" },
-            { "pattern": "services-sport-dashboard", "target": "/services/sport-dashboard" },
-            { "pattern": "p/services-report", "target": "/services/report" },
-            { "pattern": "services-report", "target": "/services/report" },
-            { "pattern": "StoreRequisition", "target": "/Warehouse/StoreRequisition", "permanent": true, "oldAddress": true },
-            { "pattern": "StoreRequisition/{action}", "target": "/Warehouse/StoreRequisition/{action}", "permanent": true, "oldAddress": true },
-            { "pattern": "StoreRequisition/{action}/{id}", "target": "/Warehouse/StoreRequisition/{action}/{id}", "permanent": true, "oldAddress": true },
-            { "pattern": "MaterialItem", "target": "/Warehouse/MaterialItem", "permanent": true, "oldAddress": true },
-            { "pattern": "MaterialItem/{action}", "target": "/Warehouse/MaterialItem/{action}", "permanent": true, "oldAddress": true },
-            { "pattern": "MaterialItem/{action}/{id}", "target": "/Warehouse/MaterialItem/{action}/{id}", "permanent": true, "oldAddress": true },
-            { "pattern": "IrnReceipt", "target": "/Warehouse/IrnReceipt", "permanent": true, "oldAddress": true },
-            { "pattern": "IrnReceipt/{action}", "target": "/Warehouse/IrnReceipt/{action}", "permanent": true, "oldAddress": true },
-            { "pattern": "IrnReceipt/{action}/{id}", "target": "/Warehouse/IrnReceipt/{action}/{id}", "permanent": true, "oldAddress": true },
-            { "pattern": "Inventory", "target": "/Warehouse/Inventory", "permanent": true, "oldAddress": true },
-            { "pattern": "Inventory/{action}", "target": "/Warehouse/Inventory/{action}", "permanent": true, "oldAddress": true },
-            { "pattern": "Inventory/{action}/{id}", "target": "/Warehouse/Inventory/{action}/{id}", "permanent": true, "oldAddress": true },
-            { "pattern": "InventoryTransaction", "target": "/Warehouse/InventoryTransaction", "permanent": true, "oldAddress": true },
-            { "pattern": "InventoryTransaction/{action}", "target": "/Warehouse/InventoryTransaction/{action}", "permanent": true, "oldAddress": true },
-            { "pattern": "InventoryTransaction/{action}/{id}", "target": "/Warehouse/InventoryTransaction/{action}/{id}", "permanent": true, "oldAddress": true },
-            { "pattern": "InventoryMasterData", "target": "/Warehouse/InventoryMasterData", "permanent": true, "oldAddress": true },
-            { "pattern": "InventoryMasterData/{action}", "target": "/Warehouse/InventoryMasterData/{action}", "permanent": true, "oldAddress": true },
-            { "pattern": "InventoryMasterData/{action}/{id}", "target": "/Warehouse/InventoryMasterData/{action}/{id}", "permanent": true, "oldAddress": true },
-            { "pattern": "MrsImport", "target": "/Warehouse/MrsImport", "permanent": true, "oldAddress": true },
-            { "pattern": "MrsImport/{action}", "target": "/Warehouse/MrsImport/{action}", "permanent": true, "oldAddress": true },
-            { "pattern": "MrsImport/{action}/{id}", "target": "/Warehouse/MrsImport/{action}/{id}", "permanent": true, "oldAddress": true }
-          ]
-        }
-      }
-    },
     "seed": {
-      "letter-template": {
-        "version": 1,
-        "title": { "en": "Letter templates", "fa": "قالب‌های نامه" },
-        "description": {
-          "en": "The ready internal letter templates, added once when missing (matched by name and letter type); the customer owns every template after that, so an edited, switched-off or deleted one is never brought back.",
-          "fa": "قالب‌های آماده‌ی نامه‌ی داخلی؛ فقط اگر نباشد یک بار افزوده می‌شود (با نام و نوع نامه شناخته می‌شود) و از آن پس متعلق به مشتری است، پس قالب ویرایش‌شده، غیرفعال یا حذف‌شده برنمی‌گردد."
-        },
-        "payload": {
-          "list": "letter-template",
-          "owner": "application",
-          "table": { "entity": "LetterTemplate", "matchBy": ["name", "letterType"] },
-          "rows": [
-            {
-              "key": "request",
-              "values": {
-                "name": "Request / درخواست",
-                "letterType": "Internal",
-                "subject": "درخواست: ",
-                "body": "<p>با سلام و احترام،</p><p>بدین‌وسیله از شما درخواست می‌شود در خصوص ................ اقدام لازم را تا تاریخ ................ انجام دهید.</p><p><strong>توضیحات:</strong></p><ul><li>................</li></ul><p>پیشاپیش از همکاری شما سپاسگزارم.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
-                "priority": "Normal",
-                "confidentialityLevel": "Internal",
-                "isActive": true
-              }
-            },
-            {
-              "key": "information-bulletin",
-              "values": {
-                "name": "Information Bulletin / اطلاع‌رسانی",
-                "letterType": "Internal",
-                "subject": "اطلاع‌رسانی: ",
-                "body": "<p>با سلام و احترام،</p><p>به اطلاع می‌رساند که ................</p><p><strong>نکات کلیدی:</strong></p><ul><li>................</li><li>................</li></ul><p>این نامه صرفاً جهت اطلاع است و نیاز به پاسخ ندارد.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
-                "priority": "Normal",
-                "confidentialityLevel": "Internal",
-                "isActive": true
-              }
-            },
-            {
-              "key": "policy-notice",
-              "values": {
-                "name": "Policy Notice / ابلاغ سیاست",
-                "letterType": "Internal",
-                "subject": "ابلاغ سیاست: ",
-                "body": "<p>با سلام و احترام،</p><p>سیاست/دستورالعمل «................» از تاریخ ................ لازم‌الاجرا است.</p><p><strong>دامنه‌ی اجرا:</strong> ................</p><p><strong>الزامات:</strong></p><ol><li>................</li><li>................</li></ol><p>خواهشمند است همکاران در واحد خود اطلاع‌رسانی و اجرای آن را پیگیری کنند.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
-                "priority": "High",
-                "confidentialityLevel": "Internal",
-                "isActive": true
-              }
-            },
-            {
-              "key": "approval",
-              "values": {
-                "name": "Approval / درخواست تایید",
-                "letterType": "Internal",
-                "subject": "درخواست تایید: ",
-                "body": "<p>با سلام و احترام،</p><p>خواهشمند است نسبت به بررسی و تایید ................ اقدام فرمایید.</p><p><strong>خلاصه:</strong> ................</p><p><strong>پیوست‌ها:</strong> ................</p><p>منتظر اعلام نظر شما تا تاریخ ................ هستم.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
-                "priority": "High",
-                "confidentialityLevel": "Internal",
-                "isActive": true
-              }
-            },
-            {
-              "key": "recommendation",
-              "values": {
-                "name": "Recommendation / پیشنهاد",
-                "letterType": "Internal",
-                "subject": "پیشنهاد: ",
-                "body": "<p>با سلام و احترام،</p><p><strong>وضع موجود:</strong> ................</p><p><strong>پیشنهاد:</strong> ................</p><p><strong>مزایا:</strong></p><ul><li>................</li></ul><p><strong>هزینه/زمان تقریبی:</strong> ................</p><p>در صورت موافقت، اقدامات بعدی هماهنگ خواهد شد.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
-                "priority": "Normal",
-                "confidentialityLevel": "Internal",
-                "isActive": true
-              }
-            },
-            {
-              "key": "formal-notice",
-              "values": {
-                "name": "Formal Notice / ابلاغیه‌ی رسمی",
-                "letterType": "Internal",
-                "subject": "ابلاغیه: ",
-                "body": "<p>به: همکاران محترم</p><p>ابلاغیه‌ی شماره‌ی ................ به شرح زیر ابلاغ می‌شود:</p><ol><li>................</li><li>................</li></ol><p>این ابلاغیه از تاریخ ................ لازم‌الاجرا است و دریافت آن باید تایید شود.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
-                "priority": "High",
-                "confidentialityLevel": "Confidential",
-                "isActive": true
-              }
-            },
-            {
-              "key": "status-report",
-              "values": {
-                "name": "Status Report / گزارش وضعیت",
-                "letterType": "Internal",
-                "subject": "گزارش وضعیت: ",
-                "body": "<p>با سلام و احترام،</p><p><strong>دوره‌ی گزارش:</strong> ................</p><p><strong>اقدامات انجام‌شده:</strong></p><ul><li>................</li></ul><p><strong>اقدامات در دست انجام:</strong></p><ul><li>................</li></ul><p><strong>مسائل و ریسک‌ها:</strong> ................</p><p><strong>برنامه‌ی دوره‌ی بعد:</strong> ................</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
-                "priority": "Normal",
-                "confidentialityLevel": "Internal",
-                "isActive": true
-              }
-            }
-          ]
-        }
-      },
       "platform-reference-data": {
-        "version": 1,
         "title": { "fa": "داده‌های مرجع پلتفرم", "en": "Platform reference data" },
         "description": {
           "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
@@ -1216,23 +126,24 @@
               "list": "failure-mechanism",
               "owner": "platform",
               "table": { "entity": "FailureMechanism", "key": "Code" },
+              "columns": ["key", "name", "nameFa", "displayOrder"],
               "rows": [
-                { "key": "GENERAL_CORROSION", "values": { "name": "General Corrosion", "nameFa": "خوردگی عمومی", "displayOrder": 10 } },
-                { "key": "LOCALIZED_CORROSION", "values": { "name": "Localized Corrosion", "nameFa": "خوردگی موضعی", "displayOrder": 20 } },
-                { "key": "PITTING", "values": { "name": "Pitting", "nameFa": "خوردگی حفره‌ای", "displayOrder": 30 } },
-                { "key": "EROSION", "values": { "name": "Erosion", "nameFa": "فرسایش سایشی", "displayOrder": 40 } },
-                { "key": "EROSION_CORROSION", "values": { "name": "Erosion-Corrosion", "nameFa": "خوردگی-فرسایشی", "displayOrder": 50 } },
-                { "key": "CAVITATION", "values": { "name": "Cavitation", "nameFa": "کاویتاسیون", "displayOrder": 60 } },
-                { "key": "FATIGUE", "values": { "name": "Mechanical Fatigue", "nameFa": "خستگی مکانیکی", "displayOrder": 70 } },
-                { "key": "THERMAL_FATIGUE", "values": { "name": "Thermal Fatigue", "nameFa": "خستگی حرارتی", "displayOrder": 80 } },
-                { "key": "CREEP", "values": { "name": "Creep", "nameFa": "خزش", "displayOrder": 90 } },
-                { "key": "BRITTLE_FRACTURE", "values": { "name": "Brittle Fracture", "nameFa": "شکست ترد", "displayOrder": 100 } },
-                { "key": "STRESS_CORROSION_CRACKING", "values": { "name": "Stress Corrosion Cracking", "nameFa": "ترک خوردگی تنشی", "displayOrder": 110 } },
-                { "key": "HYDROGEN_DAMAGE", "values": { "name": "Hydrogen Damage", "nameFa": "آسیب هیدروژنی", "displayOrder": 120 } },
-                { "key": "WEAR", "values": { "name": "Mechanical Wear", "nameFa": "سایش مکانیکی", "displayOrder": 130 } },
-                { "key": "FRETTING", "values": { "name": "Fretting", "nameFa": "فرتینگ (سایش لرزشی)", "displayOrder": 140 } },
-                { "key": "OVERHEATING", "values": { "name": "Overheating Damage", "nameFa": "آسیب ناشی از حرارت بیش‌ازحد", "displayOrder": 150 } },
-                { "key": "ELECTRICAL_BREAKDOWN", "values": { "name": "Electrical Breakdown", "nameFa": "شکست عایقی/الکتریکی", "displayOrder": 160 } }
+                ["GENERAL_CORROSION", "General Corrosion", "خوردگی عمومی", 10],
+                ["LOCALIZED_CORROSION", "Localized Corrosion", "خوردگی موضعی", 20],
+                ["PITTING", "Pitting", "خوردگی حفره‌ای", 30],
+                ["EROSION", "Erosion", "فرسایش سایشی", 40],
+                ["EROSION_CORROSION", "Erosion-Corrosion", "خوردگی-فرسایشی", 50],
+                ["CAVITATION", "Cavitation", "کاویتاسیون", 60],
+                ["FATIGUE", "Mechanical Fatigue", "خستگی مکانیکی", 70],
+                ["THERMAL_FATIGUE", "Thermal Fatigue", "خستگی حرارتی", 80],
+                ["CREEP", "Creep", "خزش", 90],
+                ["BRITTLE_FRACTURE", "Brittle Fracture", "شکست ترد", 100],
+                ["STRESS_CORROSION_CRACKING", "Stress Corrosion Cracking", "ترک خوردگی تنشی", 110],
+                ["HYDROGEN_DAMAGE", "Hydrogen Damage", "آسیب هیدروژنی", 120],
+                ["WEAR", "Mechanical Wear", "سایش مکانیکی", 130],
+                ["FRETTING", "Fretting", "فرتینگ (سایش لرزشی)", 140],
+                ["OVERHEATING", "Overheating Damage", "آسیب ناشی از حرارت بیش‌ازحد", 150],
+                ["ELECTRICAL_BREAKDOWN", "Electrical Breakdown", "شکست عایقی/الکتریکی", 160]
               ]
             },
             {
@@ -1240,25 +151,26 @@
               "list": "maintenance-type",
               "owner": "platform",
               "table": { "entity": "MaintenanceType", "key": "Code" },
+              "columns": ["key", "name", "nameFa", "displayOrder"],
               "rows": [
-                { "key": "CORRECTIVE", "values": { "name": "Corrective", "nameFa": "اصلاحی", "displayOrder": 10 } },
-                { "key": "PREVENTIVE", "values": { "name": "Preventive", "nameFa": "پیشگیرانه", "displayOrder": 20 } },
-                { "key": "PREDICTIVE", "values": { "name": "Predictive", "nameFa": "پیش‌بینانه", "displayOrder": 30 } },
-                { "key": "CONDITION_BASED", "values": { "name": "Condition Based", "nameFa": "مبتنی بر وضعیت", "displayOrder": 40 } },
-                { "key": "EMERGENCY", "values": { "name": "Emergency", "nameFa": "اضطراری", "displayOrder": 50 } },
-                { "key": "BREAKDOWN", "values": { "name": "Breakdown", "nameFa": "خرابی ناگهانی", "displayOrder": 60 } },
-                { "key": "OPPORTUNITY", "values": { "name": "Opportunity", "nameFa": "فرصت‌طلبانه", "displayOrder": 70 } },
-                { "key": "SHUTDOWN", "values": { "name": "Shutdown", "nameFa": "توقف کامل", "displayOrder": 80 } },
-                { "key": "TURNAROUND", "values": { "name": "Turnaround", "nameFa": "توقف دوره‌ای (Turnaround)", "displayOrder": 90 } },
-                { "key": "OVERHAUL", "values": { "name": "Overhaul", "nameFa": "بازسازی کامل", "displayOrder": 100 } },
-                { "key": "MODIFICATION", "values": { "name": "Modification", "nameFa": "اصلاح/تغییر", "displayOrder": 110 } },
-                { "key": "INSPECTION", "values": { "name": "Inspection", "nameFa": "بازرسی", "displayOrder": 120 } },
-                { "key": "TESTING", "values": { "name": "Testing", "nameFa": "تست", "displayOrder": 130 } },
-                { "key": "CALIBRATION", "values": { "name": "Calibration", "nameFa": "کالیبراسیون", "displayOrder": 140 } },
-                { "key": "LUBRICATION", "values": { "name": "Lubrication", "nameFa": "روانکاری", "displayOrder": 150 } },
-                { "key": "CLEANING", "values": { "name": "Cleaning", "nameFa": "نظافت/شست‌وشو", "displayOrder": 160 } },
-                { "key": "ALIGNMENT", "values": { "name": "Alignment", "nameFa": "هم‌راستاسازی", "displayOrder": 170 } },
-                { "key": "FUNCTIONAL_TEST", "values": { "name": "Functional Test", "nameFa": "تست عملکردی", "displayOrder": 180 } }
+                ["CORRECTIVE", "Corrective", "اصلاحی", 10],
+                ["PREVENTIVE", "Preventive", "پیشگیرانه", 20],
+                ["PREDICTIVE", "Predictive", "پیش‌بینانه", 30],
+                ["CONDITION_BASED", "Condition Based", "مبتنی بر وضعیت", 40],
+                ["EMERGENCY", "Emergency", "اضطراری", 50],
+                ["BREAKDOWN", "Breakdown", "خرابی ناگهانی", 60],
+                ["OPPORTUNITY", "Opportunity", "فرصت‌طلبانه", 70],
+                ["SHUTDOWN", "Shutdown", "توقف کامل", 80],
+                ["TURNAROUND", "Turnaround", "توقف دوره‌ای (Turnaround)", 90],
+                ["OVERHAUL", "Overhaul", "بازسازی کامل", 100],
+                ["MODIFICATION", "Modification", "اصلاح/تغییر", 110],
+                ["INSPECTION", "Inspection", "بازرسی", 120],
+                ["TESTING", "Testing", "تست", 130],
+                ["CALIBRATION", "Calibration", "کالیبراسیون", 140],
+                ["LUBRICATION", "Lubrication", "روانکاری", 150],
+                ["CLEANING", "Cleaning", "نظافت/شست‌وشو", 160],
+                ["ALIGNMENT", "Alignment", "هم‌راستاسازی", 170],
+                ["FUNCTIONAL_TEST", "Functional Test", "تست عملکردی", 180]
               ]
             },
             {
@@ -1266,19 +178,20 @@
               "list": "material-uom",
               "owner": "platform",
               "table": { "entity": "MaterialUOM", "key": "Code" },
+              "columns": ["key", "name"],
               "rows": [
-                { "key": "PCS", "values": { "name": "Piece" } },
-                { "key": "SET", "values": { "name": "Set" } },
-                { "key": "KG", "values": { "name": "Kilogram" } },
-                { "key": "MT", "values": { "name": "Metric Ton" } },
-                { "key": "LT", "values": { "name": "Liter" } },
-                { "key": "MTR", "values": { "name": "Meter" } },
-                { "key": "ROLL", "values": { "name": "Roll" } },
-                { "key": "BOX", "values": { "name": "Box" } },
-                { "key": "PAIR", "values": { "name": "Pair" } },
-                { "key": "NO", "values": { "name": "Number" } },
-                { "key": "DRUM", "values": { "name": "Drum" } },
-                { "key": "BAG", "values": { "name": "Bag" } }
+                ["PCS", "Piece"],
+                ["SET", "Set"],
+                ["KG", "Kilogram"],
+                ["MT", "Metric Ton"],
+                ["LT", "Liter"],
+                ["MTR", "Meter"],
+                ["ROLL", "Roll"],
+                ["BOX", "Box"],
+                ["PAIR", "Pair"],
+                ["NO", "Number"],
+                ["DRUM", "Drum"],
+                ["BAG", "Bag"]
               ]
             },
             {
@@ -1286,31 +199,14 @@
               "list": "numbering-scheme",
               "owner": "application",
               "table": { "entity": "NumberingScheme", "key": "DocumentType", "defaults": { "createdBy": "system" } },
+              "columns": ["key", "pattern", "padWidth", "calendar", "resetPeriod", "isActive", "allowManualEntry"],
               "rows": [
-                {
-                  "key": "MaterialRequisition",
-                  "values": { "pattern": "MR-{YYYY}-{SEQ}", "padWidth": 4, "calendar": "Jalali", "resetPeriod": "Yearly", "isActive": true, "allowManualEntry": false }
-                },
-                {
-                  "key": "ProcurementPackage",
-                  "values": { "pattern": "PP-{YYYY}-{SEQ}", "padWidth": 4, "calendar": "Jalali", "resetPeriod": "Yearly", "isActive": true, "allowManualEntry": false }
-                },
-                {
-                  "key": "Tender",
-                  "values": { "pattern": "TND-{YYYY}-{SEQ}", "padWidth": 4, "calendar": "Jalali", "resetPeriod": "Yearly", "isActive": true, "allowManualEntry": false }
-                },
-                {
-                  "key": "Bid",
-                  "values": { "pattern": "BID-{YYYY}-{SEQ}", "padWidth": 4, "calendar": "Jalali", "resetPeriod": "Yearly", "isActive": true, "allowManualEntry": false }
-                },
-                {
-                  "key": "PurchaseOrder",
-                  "values": { "pattern": "PO-{YYYY}-{SEQ}", "padWidth": 4, "calendar": "Jalali", "resetPeriod": "Yearly", "isActive": true, "allowManualEntry": false }
-                },
-                {
-                  "key": "Contract",
-                  "values": { "pattern": "CT-{YYYY}-{SEQ}", "padWidth": 4, "calendar": "Jalali", "resetPeriod": "Yearly", "isActive": true, "allowManualEntry": false }
-                }
+                ["MaterialRequisition", "MR-{YYYY}-{SEQ}", 4, "Jalali", "Yearly", true, false],
+                ["ProcurementPackage", "PP-{YYYY}-{SEQ}", 4, "Jalali", "Yearly", true, false],
+                ["Tender", "TND-{YYYY}-{SEQ}", 4, "Jalali", "Yearly", true, false],
+                ["Bid", "BID-{YYYY}-{SEQ}", 4, "Jalali", "Yearly", true, false],
+                ["PurchaseOrder", "PO-{YYYY}-{SEQ}", 4, "Jalali", "Yearly", true, false],
+                ["Contract", "CT-{YYYY}-{SEQ}", 4, "Jalali", "Yearly", true, false]
               ]
             },
             {
@@ -1318,15 +214,16 @@
               "list": "qc-discipline",
               "owner": "platform",
               "table": { "entity": "QCDiscipline", "key": "Code" },
+              "columns": ["key", "name"],
               "rows": [
-                { "key": "NDT", "values": { "name": "Non-Destructive Testing (RT/UT/PT/MT)" } },
-                { "key": "WLD", "values": { "name": "Welding Inspection" } },
-                { "key": "COAT", "values": { "name": "Coating & Painting Inspection" } },
-                { "key": "DIM", "values": { "name": "Dimensional & Mechanical Inspection" } },
-                { "key": "EI", "values": { "name": "Electrical & Instrument Testing" } },
-                { "key": "CIV", "values": { "name": "Civil & Structural QC" } },
-                { "key": "HSE", "values": { "name": "HSE / Safety Inspection" } },
-                { "key": "MAT", "values": { "name": "Material & Receiving Inspection" } }
+                ["NDT", "Non-Destructive Testing (RT/UT/PT/MT)"],
+                ["WLD", "Welding Inspection"],
+                ["COAT", "Coating & Painting Inspection"],
+                ["DIM", "Dimensional & Mechanical Inspection"],
+                ["EI", "Electrical & Instrument Testing"],
+                ["CIV", "Civil & Structural QC"],
+                ["HSE", "HSE / Safety Inspection"],
+                ["MAT", "Material & Receiving Inspection"]
               ]
             },
             {
@@ -1334,255 +231,682 @@
               "list": "standard-reference",
               "owner": "platform",
               "table": { "entity": "StandardReference", "key": "Code" },
+              "columns": ["key", "organization", "standardNumber", "title", "category", "description", "status", "edition"],
               "rows": [
-                {
-                  "key": "ISO-14224",
-                  "values": {
-                    "organization": "ISO",
-                    "standardNumber": "14224",
-                    "title": "Collection and exchange of reliability and maintenance data for equipment",
-                    "category": "Reliability Data",
-                    "description": "مرجع طبقه‌بندی Failure Mode/Cause و ساختار جمع‌آوری داده‌ی نگهداری - همون واژگانی که WorkOrder.FailureModeCode/FailureCauseCode در PEMS استفاده می‌کنند.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "IEC-60300",
-                  "values": {
-                    "organization": "IEC",
-                    "standardNumber": "60300",
-                    "title": "Dependability management",
-                    "category": "Dependability Management",
-                    "description": "چارچوب مدیریت Dependability (قابلیت اطمینان/نت‌پذیری/پشتیبان‌پذیری) - مرجع مفهومی برای طراحی استراتژی نگهداری.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "API-580",
-                  "values": {
-                    "organization": "API",
-                    "standardNumber": "RP 580",
-                    "title": "Risk-Based Inspection",
-                    "category": "Inspection / RBI",
-                    "description": "چارچوب کلی برنامه‌ریزی بازرسی مبتنی بر ریسک (RBI) برای تجهیزات ثابت.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "API-581",
-                  "values": {
-                    "organization": "API",
-                    "standardNumber": "RP 581",
-                    "title": "Risk-Based Inspection Methodology",
-                    "category": "Inspection / RBI",
-                    "description": "روش‌شناسی محاسباتی RBI (احتمال و پیامد خرابی) - مکمل API RP 580.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "API-510",
-                  "values": {
-                    "organization": "API",
-                    "standardNumber": "510",
-                    "title": "Pressure Vessel Inspection Code",
-                    "category": "Inspection / Static Equipment",
-                    "description": "مرجع بازرسی، تعمیر، تغییر و ارزیابی مجدد مخازن تحت فشار.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "API-570",
-                  "values": {
-                    "organization": "API",
-                    "standardNumber": "570",
-                    "title": "Piping Inspection Code",
-                    "category": "Inspection / Piping",
-                    "description": "مرجع بازرسی، تعمیر، تغییر و ارزیابی مجدد سیستم‌های لوله‌کشی در سرویس.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "API-653",
-                  "values": {
-                    "organization": "API",
-                    "standardNumber": "653",
-                    "title": "Tank Inspection, Repair, Alteration, and Reconstruction",
-                    "category": "Inspection / Storage Tanks",
-                    "description": "مرجع بازرسی و تعمیر تانک‌های ذخیره‌ی اتمسفریک فولادی.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "API-576",
-                  "values": {
-                    "organization": "API",
-                    "standardNumber": "576",
-                    "title": "Inspection of Pressure-Relieving Devices",
-                    "category": "Inspection / Relief Devices",
-                    "description": "مرجع بازرسی و تست دوره‌ای شیرهای اطمینان فشار (PSV/PRV).",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "API-571",
-                  "values": {
-                    "organization": "API",
-                    "standardNumber": "571",
-                    "title": "Damage Mechanisms Affecting Fixed Equipment in the Refining Industry",
-                    "category": "Damage Mechanisms",
-                    "description": "مرجع طبقه‌بندی مکانیزم‌های آسیب (خوردگی، ترک، خزش و ...) برای تجهیزات ثابت - ورودی مهم برای RBI.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "ASME",
-                  "values": {
-                    "organization": "ASME",
-                    "standardNumber": "General",
-                    "title": "American Society of Mechanical Engineers codes and standards",
-                    "category": "Mechanical / Pressure Equipment",
-                    "description": "خانواده‌ی استانداردهای مکانیکی/تجهیزات تحت فشار (مثلاً ASME Section VIII برای مخازن، B31.3 برای Piping) - به‌عنوان دسته‌ی کلی مرجع، نه یک سند واحد.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "IEC",
-                  "values": {
-                    "organization": "IEC",
-                    "standardNumber": "General",
-                    "title": "International Electrotechnical Commission standards",
-                    "category": "Electrical / Instrumentation",
-                    "description": "خانواده‌ی استانداردهای الکتریکی/کنترل (مثلاً IEC 61508 برای SIS) - به‌عنوان دسته‌ی کلی مرجع.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "ISA",
-                  "values": {
-                    "organization": "ISA",
-                    "standardNumber": "General",
-                    "title": "International Society of Automation standards",
-                    "category": "Instrumentation & Control",
-                    "description": "خانواده‌ی استانداردهای ابزاردقیق/اتوماسیون (مثلاً ISA-5.1 نمادگذاری) - به‌عنوان دسته‌ی کلی مرجع.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "NFPA",
-                  "values": {
-                    "organization": "NFPA",
-                    "standardNumber": "General",
-                    "title": "National Fire Protection Association standards",
-                    "category": "Fire Protection",
-                    "description": "خانواده‌ی استانداردهای حفاظت حریق (مثلاً NFPA 25 برای سیستم‌های آب‌آتش‌نشانی) - به‌عنوان دسته‌ی کلی مرجع.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "SMRP",
-                  "values": {
-                    "organization": "SMRP",
-                    "standardNumber": "Best Practices",
-                    "title": "Society for Maintenance & Reliability Professionals best practices",
-                    "category": "Reliability / Best Practice",
-                    "description": "بهترین‌روش‌های صنعتی نگهداری و قابلیت‌اطمینان (KPI ها و طبقه‌بندی نگهداری) - مرجع مفهومی، نه یک کد اجباری.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "AMPP",
-                  "values": {
-                    "organization": "AMPP",
-                    "standardNumber": "Best Practices",
-                    "title": "Association for Materials Protection and Performance practices",
-                    "category": "Corrosion",
-                    "description": "بهترین‌روش‌های مدیریت خوردگی و حفاظت مواد (ادغام NACE/SSPC سابق) - مرجع مفهومی برای گروه Corrosion Management.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "SAE-JA1011",
-                  "values": {
-                    "organization": "SAE",
-                    "standardNumber": "JA1011",
-                    "title": "Evaluation Criteria for Reliability-Centered Maintenance (RCM) Processes",
-                    "category": "Reliability / RCM",
-                    "description": "معیارهای ارزیابی یک فرآیند RCM معتبر - چارچوب مفهومی پایه‌ی ماژول RCM در PEMS (نه یک متن اجباری کپی‌شده).",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "SAE-JA1012",
-                  "values": {
-                    "organization": "SAE",
-                    "standardNumber": "JA1012",
-                    "title": "A Guide to the Reliability-Centered Maintenance (RCM) Standard",
-                    "category": "Reliability / RCM",
-                    "description": "راهنمای تفسیری SAE JA1011 - مرجع مفهومی برای واژگان و گردش‌کار RCM (Functional Failure/Failure Mode/Consequence) استفاده‌شده در PEMS.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "ISO-17359",
-                  "values": {
-                    "organization": "ISO",
-                    "standardNumber": "17359",
-                    "title": "Condition monitoring and diagnostics of machines — General guidelines",
-                    "edition": "2018",
-                    "category": "Condition Monitoring",
-                    "description": "چارچوب کلی برنامه‌ریزی یک برنامه‌ی Condition Monitoring (از انتخاب پارامتر تا تصمیم‌گیری) - مرجع مفهومی برای ساختار ماژول CM در PEMS، نه یک متن کپی‌شده.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "ISO-20816-1",
-                  "values": {
-                    "organization": "ISO",
-                    "standardNumber": "20816-1",
-                    "title": "Mechanical vibration — Measurement and evaluation of machine vibration — Part 1: General guidelines",
-                    "edition": "2016",
-                    "category": "Condition Monitoring / Vibration",
-                    "description": "چارچوب کلی اندازه‌گیری و ارزیابی ارتعاش ماشین‌آلات - مرجع مفهومی برای EvaluationProfile های نوع Vibration؛ مقادیر آستانه‌ی واقعی فقط با تأیید مهندسی در EvaluationLimit ثبت می‌شوند، نه از این سند.",
-                    "status": "Current"
-                  }
-                },
-                {
-                  "key": "ISO-18436-2",
-                  "values": {
-                    "organization": "ISO",
-                    "standardNumber": "18436-2",
-                    "title": "Condition monitoring and diagnostics of machines — Requirements for qualification and assessment of personnel — Part 2: Vibration condition monitoring and diagnostics",
-                    "edition": "2014",
-                    "category": "Condition Monitoring / Personnel Competence",
-                    "description": "الزامات صلاحیت پرسنل اندازه‌گیری/تفسیر ارتعاش - حداقل نیاز PEMS همان ثبت مسئول قرائت (Employee) در ConditionReading.RecordedBy است، نه یک پلتفرم گواهی‌نامه‌ی جدید.",
-                    "status": "Current"
-                  }
-                }
+                [
+                  "ISO-14224",
+                  "ISO",
+                  "14224",
+                  "Collection and exchange of reliability and maintenance data for equipment",
+                  "Reliability Data",
+                  "مرجع طبقه‌بندی Failure Mode/Cause و ساختار جمع‌آوری داده‌ی نگهداری - همون واژگانی که WorkOrder.FailureModeCode/FailureCauseCode در PEMS استفاده می‌کنند.",
+                  "Current",
+                  null
+                ],
+                [
+                  "IEC-60300",
+                  "IEC",
+                  "60300",
+                  "Dependability management",
+                  "Dependability Management",
+                  "چارچوب مدیریت Dependability (قابلیت اطمینان/نت‌پذیری/پشتیبان‌پذیری) - مرجع مفهومی برای طراحی استراتژی نگهداری.",
+                  "Current",
+                  null
+                ],
+                [
+                  "API-580",
+                  "API",
+                  "RP 580",
+                  "Risk-Based Inspection",
+                  "Inspection / RBI",
+                  "چارچوب کلی برنامه‌ریزی بازرسی مبتنی بر ریسک (RBI) برای تجهیزات ثابت.",
+                  "Current",
+                  null
+                ],
+                [
+                  "API-581",
+                  "API",
+                  "RP 581",
+                  "Risk-Based Inspection Methodology",
+                  "Inspection / RBI",
+                  "روش‌شناسی محاسباتی RBI (احتمال و پیامد خرابی) - مکمل API RP 580.",
+                  "Current",
+                  null
+                ],
+                [
+                  "API-510",
+                  "API",
+                  "510",
+                  "Pressure Vessel Inspection Code",
+                  "Inspection / Static Equipment",
+                  "مرجع بازرسی، تعمیر، تغییر و ارزیابی مجدد مخازن تحت فشار.",
+                  "Current",
+                  null
+                ],
+                [
+                  "API-570",
+                  "API",
+                  "570",
+                  "Piping Inspection Code",
+                  "Inspection / Piping",
+                  "مرجع بازرسی، تعمیر، تغییر و ارزیابی مجدد سیستم‌های لوله‌کشی در سرویس.",
+                  "Current",
+                  null
+                ],
+                [
+                  "API-653",
+                  "API",
+                  "653",
+                  "Tank Inspection, Repair, Alteration, and Reconstruction",
+                  "Inspection / Storage Tanks",
+                  "مرجع بازرسی و تعمیر تانک‌های ذخیره‌ی اتمسفریک فولادی.",
+                  "Current",
+                  null
+                ],
+                [
+                  "API-576",
+                  "API",
+                  "576",
+                  "Inspection of Pressure-Relieving Devices",
+                  "Inspection / Relief Devices",
+                  "مرجع بازرسی و تست دوره‌ای شیرهای اطمینان فشار (PSV/PRV).",
+                  "Current",
+                  null
+                ],
+                [
+                  "API-571",
+                  "API",
+                  "571",
+                  "Damage Mechanisms Affecting Fixed Equipment in the Refining Industry",
+                  "Damage Mechanisms",
+                  "مرجع طبقه‌بندی مکانیزم‌های آسیب (خوردگی، ترک، خزش و ...) برای تجهیزات ثابت - ورودی مهم برای RBI.",
+                  "Current",
+                  null
+                ],
+                [
+                  "ASME",
+                  "ASME",
+                  "General",
+                  "American Society of Mechanical Engineers codes and standards",
+                  "Mechanical / Pressure Equipment",
+                  "خانواده‌ی استانداردهای مکانیکی/تجهیزات تحت فشار (مثلاً ASME Section VIII برای مخازن، B31.3 برای Piping) - به‌عنوان دسته‌ی کلی مرجع، نه یک سند واحد.",
+                  "Current",
+                  null
+                ],
+                [
+                  "IEC",
+                  "IEC",
+                  "General",
+                  "International Electrotechnical Commission standards",
+                  "Electrical / Instrumentation",
+                  "خانواده‌ی استانداردهای الکتریکی/کنترل (مثلاً IEC 61508 برای SIS) - به‌عنوان دسته‌ی کلی مرجع.",
+                  "Current",
+                  null
+                ],
+                [
+                  "ISA",
+                  "ISA",
+                  "General",
+                  "International Society of Automation standards",
+                  "Instrumentation & Control",
+                  "خانواده‌ی استانداردهای ابزاردقیق/اتوماسیون (مثلاً ISA-5.1 نمادگذاری) - به‌عنوان دسته‌ی کلی مرجع.",
+                  "Current",
+                  null
+                ],
+                [
+                  "NFPA",
+                  "NFPA",
+                  "General",
+                  "National Fire Protection Association standards",
+                  "Fire Protection",
+                  "خانواده‌ی استانداردهای حفاظت حریق (مثلاً NFPA 25 برای سیستم‌های آب‌آتش‌نشانی) - به‌عنوان دسته‌ی کلی مرجع.",
+                  "Current",
+                  null
+                ],
+                [
+                  "SMRP",
+                  "SMRP",
+                  "Best Practices",
+                  "Society for Maintenance & Reliability Professionals best practices",
+                  "Reliability / Best Practice",
+                  "بهترین‌روش‌های صنعتی نگهداری و قابلیت‌اطمینان (KPI ها و طبقه‌بندی نگهداری) - مرجع مفهومی، نه یک کد اجباری.",
+                  "Current",
+                  null
+                ],
+                [
+                  "AMPP",
+                  "AMPP",
+                  "Best Practices",
+                  "Association for Materials Protection and Performance practices",
+                  "Corrosion",
+                  "بهترین‌روش‌های مدیریت خوردگی و حفاظت مواد (ادغام NACE/SSPC سابق) - مرجع مفهومی برای گروه Corrosion Management.",
+                  "Current",
+                  null
+                ],
+                [
+                  "SAE-JA1011",
+                  "SAE",
+                  "JA1011",
+                  "Evaluation Criteria for Reliability-Centered Maintenance (RCM) Processes",
+                  "Reliability / RCM",
+                  "معیارهای ارزیابی یک فرآیند RCM معتبر - چارچوب مفهومی پایه‌ی ماژول RCM در PEMS (نه یک متن اجباری کپی‌شده).",
+                  "Current",
+                  null
+                ],
+                [
+                  "SAE-JA1012",
+                  "SAE",
+                  "JA1012",
+                  "A Guide to the Reliability-Centered Maintenance (RCM) Standard",
+                  "Reliability / RCM",
+                  "راهنمای تفسیری SAE JA1011 - مرجع مفهومی برای واژگان و گردش‌کار RCM (Functional Failure/Failure Mode/Consequence) استفاده‌شده در PEMS.",
+                  "Current",
+                  null
+                ],
+                [
+                  "ISO-17359",
+                  "ISO",
+                  "17359",
+                  "Condition monitoring and diagnostics of machines — General guidelines",
+                  "Condition Monitoring",
+                  "چارچوب کلی برنامه‌ریزی یک برنامه‌ی Condition Monitoring (از انتخاب پارامتر تا تصمیم‌گیری) - مرجع مفهومی برای ساختار ماژول CM در PEMS، نه یک متن کپی‌شده.",
+                  "Current",
+                  "2018"
+                ],
+                [
+                  "ISO-20816-1",
+                  "ISO",
+                  "20816-1",
+                  "Mechanical vibration — Measurement and evaluation of machine vibration — Part 1: General guidelines",
+                  "Condition Monitoring / Vibration",
+                  "چارچوب کلی اندازه‌گیری و ارزیابی ارتعاش ماشین‌آلات - مرجع مفهومی برای EvaluationProfile های نوع Vibration؛ مقادیر آستانه‌ی واقعی فقط با تأیید مهندسی در EvaluationLimit ثبت می‌شوند، نه از این سند.",
+                  "Current",
+                  "2016"
+                ],
+                [
+                  "ISO-18436-2",
+                  "ISO",
+                  "18436-2",
+                  "Condition monitoring and diagnostics of machines — Requirements for qualification and assessment of personnel — Part 2: Vibration condition monitoring and diagnostics",
+                  "Condition Monitoring / Personnel Competence",
+                  "الزامات صلاحیت پرسنل اندازه‌گیری/تفسیر ارتعاش - حداقل نیاز PEMS همان ثبت مسئول قرائت (Employee) در ConditionReading.RecordedBy است، نه یک پلتفرم گواهی‌نامه‌ی جدید.",
+                  "Current",
+                  "2014"
+                ]
               ]
             }
           ]
         }
       }
     },
-    "settings": {
-      "linkTargets": {
-        "permits.permit-approval": "/Permit/Details/{id}",
-        "documents.technical-query-response": "/p/technical-query-details?id={id}",
-        "warehouse.irn-hold-resolution": "/Warehouse/IrnReceipt/Details/{id}",
-        "work.work-order-review": "/WorkOrder/Details/{id}",
-        "warehouse.warehouse-intake": "/p/warehouse-intake?id={id}",
-        "supply.pre-procurement": "/p/pre-procurement-details?id={id}",
-        "supply.purchase-order-approval": "/p/purchase-order-details?id={id}",
-        "supply.contract-finalization": "/p/contract-details?id={id}"
+    "forms": {
+      "designer-publish": {
+        "columns": 1,
+        "title": { "en": "Publish", "fa": "انتشار" },
+        "submitLabel": { "en": "Publish", "fa": "انتشار" },
+        "permission": "Definitions.Approve",
+        "load": { "model": "Designer", "action": "PublishSummary", "args": { "reference": "param:ref", "culture": "context:culture" } },
+        "name": { "en": "Publish a draft", "fa": "انتشار یک پیش‌نویس" },
+        "description": {
+          "en": "What the draft changes, in sentences, before it is published (designer pages)",
+          "fa": "آنچه پیش‌نویس تغییر می‌دهد، به‌صورت جمله، پیش از انتشار (صفحه‌های طراح)"
+        },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "model", "hidden": true, "maxLength": 120 },
+          { "name": "back", "label": { "en": "Page", "fa": "صفحه" }, "hidden": true, "maxLength": 60 },
+          { "name": "count", "label": { "en": "Changes", "fa": "تغییرها" }, "hidden": true, "maxLength": 10 },
+          {
+            "name": "changes",
+            "kind": "textArea",
+            "label": { "en": "What changes", "fa": "چه چیز تغییر می‌کند" },
+            "helpText": { "en": "The users see these changes at once.", "fa": "کاربران این تغییرها را بی‌درنگ می‌بینند." },
+            "readOnly": true,
+            "maxLength": 20000,
+            "visible": "values.count != '0'"
+          },
+          {
+            "name": "nothing",
+            "label": { "en": "What changes", "fa": "چه چیز تغییر می‌کند" },
+            "readOnly": true,
+            "visible": "values.count == '0'",
+            "placeholder": { "en": "Nothing: there is no draft with a change.", "fa": "هیچ: پیش‌نویسی با تغییر وجود ندارد." }
+          }
+        ]
       },
-      "codeMatchers": {
-        "discipline": { "entity": "Discipline", "code": "Code", "name": "Name", "aliases": "ImportAliases", "active": "IsActive", "steps": ["code", "alias", "name", "near"] },
-        "document-type": { "entity": "DocumentTypeCode", "code": "Code", "name": "Name", "aliases": "ImportAliases", "active": "IsActive", "steps": ["code", "alias", "name", "near"] },
-        "typology": { "entity": "VendorDocumentTypologyCode", "code": "Code", "name": "Description", "active": "IsActive", "steps": ["code", "contains"] }
+      "designer-remove": {
+        "columns": 1,
+        "title": { "en": "Take it out, or bring it back", "fa": "برداشتن یا بازگرداندن" },
+        "submitLabel": { "en": "Take out or bring back", "fa": "برداشتن یا بازگرداندن" },
+        "permission": "Definitions.Edit",
+        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "param:list", "slug": "param:slug" } },
+        "name": { "en": "Take an item out", "fa": "برداشتن یک مورد" },
+        "description": {
+          "en": "Take a field, a status or a step out of a draft, or bring a published one back (designer pages)",
+          "fa": "برداشتن فیلد، وضعیت یا گام از پیش‌نویس، یا بازگرداندن موردی منتشرشده (صفحه‌های طراح)"
+        },
+        "actionKey": "designer-remove-item",
+        "save": {
+          "title": { "en": "Take an item out of a draft", "fa": "برداشتن مورد از پیش‌نویس" },
+          "description": { "en": "Remove or retire a field, a status or a step", "fa": "حذف یا کنار گذاشتن فیلد، وضعیت یا گام" },
+          "success": { "en": "Saved in the draft.", "fa": "در پیش‌نویس ذخیره شد." },
+          "redirect": "/p/{back}?key={module}.{model}&module={module}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "RemoveItem",
+          "args": { "reference": "field:ref", "list": "field:list", "slug": "field:self", "actor": "context:userName" }
+        },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "model", "hidden": true, "maxLength": 120 },
+          { "name": "list", "label": { "en": "List", "fa": "فهرست" }, "hidden": true, "maxLength": 60 },
+          { "name": "back", "label": { "en": "Page", "fa": "صفحه" }, "hidden": true, "maxLength": 60 },
+          { "name": "self", "label": { "en": "Item", "fa": "مورد" }, "hidden": true, "maxLength": 60 },
+          { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "readOnly": true },
+          {
+            "name": "titleFa",
+            "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" },
+            "readOnly": true,
+            "helpText": {
+              "en": "What users already have in use is kept: it is only no longer offered, and the same button brings it back. What was never published goes away; with a status go the steps that only lead from or to it.",
+              "fa": "آنچه کاربران به کار برده‌اند می‌ماند: فقط دیگر عرضه نمی‌شود و همین دکمه آن را بازمی‌گرداند. آنچه هرگز منتشر نشده حذف می‌شود؛ همراه وضعیت، گام‌هایی که فقط از آن یا به آن می‌روند نیز حذف می‌شوند."
+            }
+          }
+        ]
       },
-      "documentTargets": {
-        "ContractDocument": { "address": "/Contract/Details/{id}", "id": "ContractId" },
-        "MaintenanceDocument": [{ "address": "/WorkOrder/Details/{id}", "id": "WorkOrderId", "when": "WorkOrderId" }, { "address": "/Equipment/Details/{id}", "id": "EquipmentId" }]
+      "designer-set-scalar": {
+        "title": { "en": "Set a single value", "fa": "تنظیم یک مقدار" },
+        "submitLabel": { "en": "Set", "fa": "تنظیم" },
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "Value", "args": { "reference": "param:ref", "pointer": "param:pointer" } },
+        "save": {
+          "success": { "en": "The value was set in the draft.", "fa": "مقدار در پیش‌نویس تنظیم شد." },
+          "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "SetScalar",
+          "args": { "reference": "field:ref", "pointer": "field:pointer", "value": "field:text", "type": "field:type", "actor": "context:userName" }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "pointer", "hidden": true, "maxLength": 300 },
+          { "name": "back", "label": { "en": "Back to", "fa": "بازگشت به" }, "hidden": true, "maxLength": 300 },
+          {
+            "name": "type",
+            "kind": "select",
+            "required": true,
+            "options": [
+              { "value": "text", "label": { "en": "Text", "fa": "متن" } },
+              { "value": "number", "label": { "en": "Number", "fa": "عدد" } },
+              { "value": "yes-no", "label": { "en": "Yes or no", "fa": "بله یا خیر" } },
+              { "value": "empty", "label": { "en": "Empty (remove)", "fa": "خالی (حذف)" } }
+            ]
+          },
+          {
+            "name": "text",
+            "label": { "en": "Value", "fa": "مقدار" },
+            "maxLength": 4000,
+            "placeholder": { "en": "A number uses digits and a dot; yes or no is true or false", "fa": "عدد با رقم و نقطه؛ بله یا خیر با true یا false" }
+          }
+        ]
+      },
+      "designer-set-text": {
+        "title": { "en": "Set a text in English and Persian", "fa": "تنظیم متن به انگلیسی و فارسی" },
+        "submitLabel": { "en": "Set", "fa": "تنظیم" },
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "Value", "args": { "reference": "param:ref", "pointer": "param:pointer" } },
+        "save": {
+          "success": { "en": "The text was set in the draft.", "fa": "متن در پیش‌نویس تنظیم شد." },
+          "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "SetText",
+          "args": { "reference": "field:ref", "pointer": "field:pointer", "textEn": "field:textEn", "textFa": "field:textFa", "actor": "context:userName" }
+        },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "pointer", "hidden": true, "maxLength": 300 },
+          { "name": "back", "label": { "en": "Back to", "fa": "بازگشت به" }, "hidden": true, "maxLength": 300 },
+          {
+            "name": "textEn",
+            "kind": "textArea",
+            "label": { "en": "English", "fa": "انگلیسی" },
+            "required": true,
+            "maxLength": 4000,
+            "messages": { "required": { "en": "English is required.", "fa": "متن انگلیسی الزامی است." } }
+          },
+          {
+            "name": "textFa",
+            "kind": "textArea",
+            "label": { "en": "Persian", "fa": "فارسی" },
+            "required": true,
+            "maxLength": 4000,
+            "messages": { "required": { "en": "Persian is required.", "fa": "متن فارسی الزامی است." } }
+          }
+        ]
+      },
+      "migrator-inspect": {
+        "title": { "en": "Migrator center: inspect a package", "fa": "مرکز مهاجرت: بررسی بسته" },
+        "submitLabel": { "en": "Inspect", "fa": "بررسی" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Inspect a migration package", "fa": "بررسی بسته مهاجرت" },
+          "description": {
+            "en": "Verifies the signature (a definitions package may be unsigned) and the checksums, and shows what the migrator would do",
+            "fa": "امضا (بستهٔ تعریف می‌تواند بی‌امضا باشد) و چکیده‌ها را بررسی و کار مهاجرت‌گر را نشان می‌دهد"
+          },
+          "success": { "en": "The package was read.", "fa": "بسته خوانده شد." },
+          "redirect": "/f/migrator-inspect",
+          "handler": "operation.invoke",
+          "model": "Migrator",
+          "action": "Inspect",
+          "args": { "package": "file:file", "actor": "context:userName" },
+          "upload": { "profile": "migrationPackage", "maxFileMb": 100 }
+        },
+        "fields": [{ "name": "file", "label": { "en": "Package (.zip)", "fa": "بسته (‎.zip)" }, "kind": "file", "required": true }]
+      },
+      "migrator-run": {
+        "columns": 1,
+        "title": { "en": "Run a package (inspect it first; the run changes the database)", "fa": "اجرای بسته (نخست بررسی کنید؛ اجرا پایگاه داده را تغییر می‌دهد)" },
+        "submitLabel": { "en": "Run", "fa": "اجرا" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "name": { "en": "Migrator center: run a package", "fa": "مرکز مهاجرت: اجرای بسته" },
+        "description": { "en": "Run a signed package, or a definitions package, on this installation", "fa": "اجرای بستهٔ امضاشده یا بستهٔ تعریف روی این نصب" },
+        "save": {
+          "title": { "en": "Run a package", "fa": "اجرای بسته" },
+          "description": {
+            "en": "Runs an install, update, feed or definitions package after the confirmation; its definitions become drafts in your open change set",
+            "fa": "بستهٔ نصب، به‌روزرسانی، تغذیهٔ داده یا تعریف را پس از تأیید اجرا می‌کند؛ تعریف‌های آن پیش‌نویس‌هایی در بستهٔ تغییر باز شما می‌شوند"
+          },
+          "success": { "en": "The package was run.", "fa": "بسته اجرا شد." },
+          "redirect": "/p/migrator-history",
+          "handler": "operation.invoke",
+          "model": "Migrator",
+          "action": "Run",
+          "args": { "package": "file:file", "confirm": "field:confirm", "actor": "context:userName" },
+          "upload": { "profile": "migrationPackage", "maxFileMb": 100 }
+        },
+        "fields": [
+          { "name": "file", "label": { "en": "Package (.zip)", "fa": "بسته (‎.zip)" }, "kind": "file", "required": true },
+          {
+            "name": "confirm",
+            "kind": "switch",
+            "label": {
+              "en": "I confirm that this run changes the database (a backup is taken first when it is configured)",
+              "fa": "تأیید می‌کنم که این اجرا پایگاه داده را تغییر می‌دهد"
+            }
+          }
+        ]
+      },
+      "packager-definitions": {
+        "title": { "en": "Vendor: build a package of definitions", "fa": "فروشنده: ساخت بستهٔ تعریف‌ها" },
+        "submitLabel": { "en": "Build and download", "fa": "ساخت و دریافت" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "description": {
+          "en": "A signed package that brings only definitions: no version step, no data, safe to run again",
+          "fa": "بستهٔ امضاشده‌ای که فقط تعریف می‌آورد: بدون گام نسخه و بدون داده، و اجرای دوبارهٔ آن بی‌خطر است"
+        },
+        "save": {
+          "title": { "en": "Build a package of definitions", "fa": "ساخت بستهٔ تعریف‌ها" },
+          "handler": "operation.invoke",
+          "model": "Packager",
+          "action": "BuildDefinitions",
+          "args": { "definitionRefs": "field:definitions" }
+        },
+        "fields": [
+          {
+            "name": "definitions",
+            "kind": "textArea",
+            "label": { "en": "Definitions (appKey:kind:key, one per line or comma separated)", "fa": "تعریف‌ها (appKey:kind:key، هر کدام در یک خط یا جدا با ویرگول)" },
+            "required": true,
+            "messages": { "required": { "en": "Name at least one definition.", "fa": "دست‌کم یک تعریف را نام ببرید." } },
+            "maxLength": 20000,
+            "span": 2
+          }
+        ]
+      },
+      "packager-feed": {
+        "title": { "en": "Vendor: build a feed package", "fa": "فروشنده: ساخت بسته داده" },
+        "submitLabel": { "en": "Build and download", "fa": "ساخت و دریافت" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Build a feed package", "fa": "ساخت بسته داده" },
+          "handler": "operation.invoke",
+          "model": "Packager",
+          "action": "BuildFeed",
+          "args": { "toVersion": "field:toVersion", "entity": "field:entity", "mode": "field:mode", "rowsJson": "field:rows", "keyFields": "field:keyFields" }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": { "use": "feed-fields" }
+      },
+      "packager-feed-preview": {
+        "title": { "en": "Preview what the feed package would contain (nothing is signed)", "fa": "پیش‌نمایش محتوای بسته (چیزی امضا نمی‌شود)" },
+        "submitLabel": { "en": "Preview", "fa": "پیش‌نمایش" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "name": { "en": "Vendor panel: preview a feed package", "fa": "پنل فروشنده: پیش‌نمایش بسته تغذیه داده" },
+        "description": { "en": "Vendor: build a feed package", "fa": "فروشنده: ساخت بسته داده" },
+        "save": {
+          "title": { "en": "Preview a feed package", "fa": "پیش‌نمایش بسته تغذیه داده" },
+          "description": { "en": "What the feed package would contain, before it is signed and downloaded", "fa": "محتوای بسته پیش از امضا و دریافت" },
+          "success": { "en": "The preview was made.", "fa": "پیش‌نمایش ساخته شد." },
+          "handler": "operation.invoke",
+          "model": "Packager",
+          "action": "PreviewFeed",
+          "args": { "toVersion": "field:toVersion", "entity": "field:entity", "mode": "field:mode", "rowsJson": "field:rows", "keyFields": "field:keyFields" }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": { "use": "feed-fields" }
+      },
+      "packager-install": {
+        "title": { "en": "Vendor: build an install package", "fa": "فروشنده: ساخت بسته نصب" },
+        "submitLabel": { "en": "Build and download", "fa": "ساخت و دریافت" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Build an install package", "fa": "ساخت بسته نصب" },
+          "handler": "operation.invoke",
+          "model": "Packager",
+          "action": "BuildInstall",
+          "args": { "toVersion": "field:toVersion", "schemaLevel": "field:schemaLevel", "definitionRefs": "field:definitions" }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "name": "toVersion", "label": { "en": "Product version", "fa": "نسخه محصول" }, "required": true, "maxLength": 30 },
+          { "name": "schemaLevel", "label": { "en": "Schema level (last migration id)", "fa": "سطح شما" }, "required": true, "maxLength": 200 },
+          {
+            "name": "definitions",
+            "kind": "textArea",
+            "label": { "en": "Definitions (appKey:kind:key, comma separated)", "fa": "تعریف‌ها (appKey:kind:key)" },
+            "maxLength": 20000,
+            "span": 2
+          }
+        ]
+      },
+      "packager-update": {
+        "title": { "en": "Vendor: build an update package", "fa": "فروشنده: ساخت بسته به‌روزرسانی" },
+        "submitLabel": { "en": "Build and download", "fa": "ساخت و دریافت" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Build an update package", "fa": "ساخت بسته به‌روزرسانی" },
+          "handler": "operation.invoke",
+          "model": "Packager",
+          "action": "BuildUpdate",
+          "args": { "fromVersion": "field:fromVersion", "toVersion": "field:toVersion", "schemaLevel": "field:schemaLevel", "definitionRefs": "field:definitions" }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "name": "fromVersion", "label": { "en": "From version", "fa": "از نسخه" }, "required": true, "maxLength": 30 },
+          { "name": "toVersion", "label": { "en": "To version", "fa": "به نسخه" }, "required": true, "maxLength": 30 },
+          { "name": "schemaLevel", "label": { "en": "Schema level (last migration id)", "fa": "سطح شما" }, "required": true, "maxLength": 200 },
+          {
+            "name": "definitions",
+            "kind": "textArea",
+            "label": { "en": "Definitions (appKey:kind:key, comma separated)", "fa": "تعریف‌ها (appKey:kind:key)" },
+            "maxLength": 20000,
+            "span": 2
+          }
+        ]
+      }
+    },
+    "sources": {
+      "definition-payload-grid": {
+        "title": { "en": "Parts of a definition", "fa": "اجزای تعریف" },
+        "description": { "en": "One row per part of the content of a definition", "fa": "یک ردیف برای هر جزء از محتوای یک تعریف" },
+        "payload": { "kind": "grid", "provider": "definition-payload", "permission": "Definitions.View", "parameters": {} }
+      },
+      "definition-problems-grid": {
+        "title": { "en": "Problems of a definition", "fa": "مشکلات یک تعریف" },
+        "description": {
+          "en": "Every finding of the kind's validator for the draft of a definition, with the JSON pointer where it is",
+          "fa": "همه یافته‌های اعتبارسنج نوع برای پیش‌نویس یک تعریف، با اشاره‌گر JSON محل آن"
+        },
+        "payload": { "kind": "grid", "provider": "definition-problems", "permission": "Definitions.View", "parameters": {} }
+      },
+      "definitions-grid": {
+        "title": { "en": "Definitions", "fa": "تعریف‌ها" },
+        "description": { "en": "One row per definition of any kind, with its state", "fa": "یک ردیف برای هر تعریف از هر نوع، با وضعیت آن" },
+        "payload": { "kind": "grid", "provider": "definitions", "permission": "Definitions.View", "parameters": {} }
+      },
+      "designer-model-options": {
+        "title": { "en": "Designer: models", "fa": "طراح: مدل‌ها" },
+        "description": { "en": "Every model as a choice for a lookup (value: its address module.model).", "fa": "همه‌ی مدل‌ها به‌عنوان گزینه‌ی یک ارجاع (مقدار: نشانی ماژول.مدل)." },
+        "kind": "provider",
+        "provider": "operation-options",
+        "model": "Designer",
+        "action": "ModelOptions",
+        "args": { "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-modules": {
+        "title": { "en": "Designer: modules", "fa": "طراح: ماژول‌ها" },
+        "description": {
+          "en": "The modules with their settings (draft first) and how many models, workflows and screens they hold; f.module=eq:slug keeps one.",
+          "fa": "ماژول‌ها با تنظیماتشان (نخست پیش‌نویس) و شمار مدل‌ها، گردش‌کارها و صفحه‌هایشان؛ f.module=eq:slug یکی را نگه می‌دارد."
+        },
+        "permission": "Definitions.View",
+        "provider": "operation",
+        "model": "Designer",
+        "action": "Modules",
+        "args": { "module": "param:module", "culture": "context:culture" }
+      },
+      "designer-state": {
+        "title": { "en": "Designer: state of a definition", "fa": "طراح: وضع یک تعریف" },
+        "description": {
+          "en": "Published or not, the changes and problems of the draft, for the bar over a designer page (f.ref; f.done=published after a publish).",
+          "fa": "منتشرشده یا نه، تغییرها و اشکال‌های پیش‌نویس، برای نوار بالای صفحه‌ی طراح (f.ref؛ پس از انتشار f.done=published)."
+        },
+        "permission": "Definitions.View",
+        "provider": "definition-state",
+        "problemsUrl": "/p/definition-editor?ref={ref}&pointer=%2F"
+      },
+      "grid-views": {
+        "title": { "en": "Saved views of a list", "fa": "نماهای ذخیره‌شده یک فهرست" },
+        "description": { "en": "The views of the signed-in user and of the roles they hold, and the roles they may share a view with", "fa": "نماهای کاربر و نقش‌های او" },
+        "payload": { "kind": "grid", "provider": "grid-views", "parameters": {} }
+      },
+      "slug-available": {
+        "title": { "en": "Slug available", "fa": "شناسهٔ آزاد" },
+        "description": {
+          "en": "Whether a slug is free among its siblings, and the first free slug (GET /d/slug-available with f.kind, f.module, f.model, f.parent, f.slug, f.name, f.self, f.taken).",
+          "fa": "آیا شناسه در میان هم‌سطح‌هایش آزاد است، و نخستین شناسهٔ آزاد (GET /d/slug-available با f.kind، f.module، f.model، f.parent، f.slug، f.name، f.self، f.taken)."
+        },
+        "payload": { "kind": "grid", "provider": "slug-available", "permission": "Definitions.Edit", "parameters": {} }
+      },
+      "notification-count": {
+        "title": { "en": "Number of unread notifications", "fa": "شمار اعلان‌های خوانده‌نشده" },
+        "description": { "en": "How many notifications of the signed-in user are not read", "fa": "شمار اعلان‌های خوانده‌نشده کاربر" },
+        "provider": "notifications",
+        "count": true
+      }
+    },
+    "actions": {
+      "definition-editor-validate": {
+        "title": { "en": "Validate the draft (editor)", "fa": "اعتبارسنجی پیش‌نویس (ویرایشگر)" },
+        "success": { "en": "The draft is valid.", "fa": "پیش‌نویس معتبر است." },
+        "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
+        "handler": "operation.invoke",
+        "model": "Definition",
+        "action": "Validate",
+        "args": { "reference": "field:id", "actor": "context:userName" }
+      },
+      "designer-move-down": {
+        "title": { "en": "Move down", "fa": "انتقال به پایین" },
+        "success": { "en": "The part moved down in the draft.", "fa": "بخش در پیش‌نویس پایین رفت." },
+        "redirect": "/p/definition-workbench",
+        "handler": "operation.invoke",
+        "model": "Designer",
+        "action": "MoveRow",
+        "args": { "rowId": "field:id", "direction": "literal:down", "actor": "context:userName" }
+      },
+      "designer-move-to": {
+        "title": { "en": "Move an item to a place", "fa": "بردن مورد به یک جا" },
+        "description": { "en": "Put an item of a list at another place in the draft", "fa": "گذاشتن مورد یک فهرست در جایی دیگر در پیش‌نویس" },
+        "success": { "en": "The order was saved in the draft.", "fa": "ترتیب در پیش‌نویس ذخیره شد." },
+        "redirect": "/p/definition-workbench",
+        "handler": "operation.invoke",
+        "model": "Designer",
+        "action": "MoveTo",
+        "args": { "rowId": "field:rowId", "to": "field:to", "actor": "context:userName" }
+      },
+      "designer-move-up": {
+        "title": { "en": "Move up", "fa": "انتقال به بالا" },
+        "success": { "en": "The part moved up in the draft.", "fa": "بخش در پیش‌نویس بالا رفت." },
+        "redirect": "/p/definition-workbench",
+        "handler": "operation.invoke",
+        "model": "Designer",
+        "action": "MoveRow",
+        "args": { "rowId": "field:id", "direction": "literal:up", "actor": "context:userName" }
+      },
+      "designer-publish": {
+        "title": { "en": "Publish from a designer page", "fa": "انتشار از صفحه‌ی طراح" },
+        "description": { "en": "Publish the draft and go back to the designer page", "fa": "انتشار پیش‌نویس و بازگشت به صفحه‌ی طراح" },
+        "success": { "en": "Published.", "fa": "منتشر شد." },
+        "redirect": "/p/{back}?key={module}.{model}&module={module}&ref={ref}&done=published",
+        "handler": "operation.invoke",
+        "model": "Definition",
+        "action": "Publish",
+        "args": { "reference": "field:ref", "actor": "context:userName" }
+      },
+      "designer-remove-row": {
+        "title": { "en": "Remove a part", "fa": "حذف بخش" },
+        "success": { "en": "The part was removed from the draft.", "fa": "بخش از پیش‌نویس حذف شد." },
+        "redirect": "/p/definition-workbench",
+        "handler": "operation.invoke",
+        "model": "Designer",
+        "action": "RemoveRow",
+        "args": { "rowId": "field:id", "actor": "context:userName" }
+      },
+      "designer-undo": {
+        "title": { "en": "Undo the last step of a draft", "fa": "واگرد آخرین گام پیش‌نویس" },
+        "description": { "en": "Take the last save of a draft back", "fa": "بازگرداندن آخرین ذخیره‌ی پیش‌نویس" },
+        "success": { "en": "The last step was undone.", "fa": "آخرین گام بازگردانده شد." },
+        "redirect": "/p/{back}?key={key}&module={module}",
+        "handler": "operation.invoke",
+        "model": "Designer",
+        "action": "UndoDraft",
+        "args": { "reference": "field:id", "actor": "context:userName" }
+      },
+      "grid-view-delete": {
+        "title": { "en": "Delete a saved view", "fa": "حذف نمای ذخیره‌شده" },
+        "description": { "en": "Deletes the user's own view or a view of a role the user holds", "fa": "نمای خود کاربر یا نقشی که دارد را حذف می‌کند" },
+        "payload": { "kind": "handler", "handler": "grid.view.delete", "parameters": {} }
+      },
+      "grid-view-save": {
+        "title": { "en": "Save a view of a list", "fa": "ذخیره نمای یک فهرست" },
+        "description": { "en": "Saves the view for the user or for a role the user holds", "fa": "نما را برای کاربر یا نقشی که دارد ذخیره می‌کند" },
+        "payload": { "kind": "handler", "handler": "grid.view.save", "parameters": {} }
       }
     }
   }

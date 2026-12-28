@@ -14,6 +14,9 @@ public sealed class EngineeringDocumentAccessShippedTests
 {
     private const string AllDisciplines = "EngineeringDocuments.ViewAllDisciplines";
 
+    /// <summary>The branch of a reader who is no employee: such a user was never narrowed to a discipline.</summary>
+    internal const string NoEmployee = """{"notExists":{"model":"organization.employee","employee":"id","where":{"id":{"ne":0}}}}""";
+
     private static JsonObject Source(string key) => ShippedDefinitions.Payload("data-source", key);
 
     private static JsonObject Action(string key) => ShippedDefinitions.Payload("action", key);
@@ -44,7 +47,7 @@ public sealed class EngineeringDocumentAccessShippedTests
 
         var scope = narrow["$or"]!.AsArray().Select(b => b!.AsObject()).ToArray();
         Assert.Equal([$$"""{"{{field}}":"$userDisciplines"}""", $$"""{"{{field}}":null}"""], scope.Take(2).Select(b => b.ToJsonString()));
-        Assert.Equal("Employee", (string?)scope[2]["notExists"]!["entity"]);   // a user who is no employee was never narrowed
+        Assert.Equal(NoEmployee, scope[2].ToJsonString());
         Assert.Equal(3, scope.Length);
         Assert.False(all.ContainsKey("$or"));
         Assert.True((bool)narrow["is-active"]!);
@@ -54,7 +57,6 @@ public sealed class EngineeringDocumentAccessShippedTests
     [Fact]
     public void The_answers_and_the_history_of_a_document_follow_the_document()
     {
-        const string NoEmployee = """{"notExists":{"entity":"Employee","employee":"EmployeeId","where":{"EmployeeId":{"ne":0}}}}""";
         const string OfRecord = "\"exists\":{\"model\":\"documents.item\",\"match\":{\"id\":\"record\"},\"where\":{\"is-active\":true}}";
         const string OwnRecord = """{"exists":{"model":"documents.item","match":{"id":"record"},"where":{"discipline":"$userDisciplines"}}}""";
         const string NoneRecord = """{"exists":{"model":"documents.item","match":{"id":"record"},"where":{"discipline":null}}}""";

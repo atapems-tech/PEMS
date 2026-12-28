@@ -245,7 +245,7 @@ public sealed class ContractOnDefinitionsShippedTests
         var rules = payload["rules"]!["validation"]!.AsArray();
 
         Assert.Equal(3, rules.Count);   // the role is known, the range is in order, no second active rule with the same range and class
-        Assert.Equal("ApplicationRole", rules[0]!["counts"]!["role"]!["entity"]!.GetValue<string>());
+        Assert.Equal("core.role", rules[0]!["counts"]!["role"]!["recordType"]!.GetValue<string>());
         Assert.Equal("SystemAdmin", payload["access"]!["rowAccess"]!["rules"]![0]!["roles"]![0]!.GetValue<string>());
         // a new row has no row access yet, so the model's own write right (held by the administrator only) guards the create
         var everyone = payload["access"]!["everyone"]!.AsArray().Select(v => v!.GetValue<string>());
@@ -285,8 +285,8 @@ public sealed class ContractOnDefinitionsShippedTests
         Assert.Equal("supply.contract", head["recordType"]!.GetValue<string>());
         // the flags the page shows its commands by, the purchase order count and the tender the contract came from
         Assert.Equal(new[] { "canSubmit", "canDecide", "canSign", "canMarkEffective", "canComplete", "canTerminate", "canExecute" }, head["computed"]!.AsArray().Select(c => c!["name"]!.GetValue<string>()).Skip(1).ToArray());
-        Assert.Equal("core.purchase-order", head["counts"]![0]!["recordType"]!.GetValue<string>());
-        Assert.All(head["counts"]!.AsArray().Skip(1), t => Assert.Equal(("core.tender", "contract"), (t!["recordType"]!.GetValue<string>(), t["parent"]!.GetValue<string>())));
+        Assert.Equal("supply.purchase-order", head["counts"]![0]!["recordType"]!.GetValue<string>());
+        Assert.All(head["counts"]!.AsArray().Skip(1), t => Assert.Equal(("supply.tender", "contract"), (t!["recordType"]!.GetValue<string>(), t["parent"]!.GetValue<string>())));
         // a contract document: the contract is read, the document row is written, the editor event is kept
         var add = ShippedDefinitions.Payload("action", "contract-add-document")["parameters"]!["steps"]!.AsArray();
         Assert.Equal(new[] { "record.read", "record.create", "access.record" }, add.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
@@ -309,7 +309,7 @@ public sealed class ContractOnDefinitionsShippedTests
     private const string Orders = """
         { "model": { "module": "shop", "slug": "order" },
           "fields": [ { "slug": "order-no", "type": "text", "required": true, "numberingScheme": { "type": "Order", "project": "project" } },
-                      { "slug": "project", "type": "lookup", "target": "entity:Project" } ] }
+                      { "slug": "project", "type": "lookup", "target": "core.project" } ] }
         """;
 
     [Theory]
@@ -346,13 +346,13 @@ public sealed class ContractOnDefinitionsShippedTests
     }
 
     [Fact]
-    public void The_role_rows_of_the_contract_module_are_the_matrix_of_its_permission_set()
+    public void The_roles_of_the_contract_module_have_the_grants_of_its_permission_set()
     {
-        var rows = ((JsonArray)ShippedDefinitions.Payload("permission-set", "contracts-governance")["matrix"]!).OfType<JsonObject>().ToList();
+        var grants = ((JsonArray)ShippedDefinitions.Payload("permission-set", "contracts-governance")["grants"]!).OfType<JsonObject>()
+            .ToDictionary(g => (string)g["permission"]!, g => ((JsonArray)g["roles"]!).Select(r => (string)r!).Order(StringComparer.Ordinal).ToArray());
 
-        Assert.Equal(new[] { "ContractManager", "EngineeringManager", "QAManager", "Legal", "Finance", "HSE" }, rows.Select(r => r["role"]!.GetValue<string>()));
-        Assert.All(rows, r => Assert.Equal("Contracts", r["module"]!.GetValue<string>()));
-        Assert.Equal(new[] { "ContractManager", "EngineeringManager" }, rows.Where(r => r["approve"]?.GetValue<bool>() == true).Select(r => r["role"]!.GetValue<string>()));
-        Assert.Equal(new[] { "ContractManager" }, rows.Where(r => r["create"]?.GetValue<bool>() == true).Select(r => r["role"]!.GetValue<string>()));
+        Assert.Equal(["ContractManager", "EngineeringManager", "Finance", "HSE", "Legal", "QAManager"], grants["Contracts.View"]);
+        Assert.Equal(["ContractManager", "EngineeringManager"], grants["Contracts.Approve"]);
+        Assert.Equal(["ContractManager"], grants["Contracts.Create"]);
     }
 }

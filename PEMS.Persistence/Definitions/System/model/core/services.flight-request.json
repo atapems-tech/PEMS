@@ -4,28 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "ثبت پرواز", "en": "Flight register" },
-  "description": { "en": "Flight register.", "fa": "ثبت پرواز." },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "flight-request",
-      "titleField": "person",
-      "legacy": {
-        "recordType": "services-flight-request",
-        "columns": {
-          "registerDate": "register-date",
-          "personGroupId": "person-group",
-          "flightDate": "flight-date",
-          "externalRequestNo": "external-request-no",
-          "quotaPeriod": "quota-period"
-        },
-        "choices": [
-          { "column": "travellerId", "field": "traveller", "recordType": "services-traveller", "value": "code" },
-          { "column": "resultId", "field": "result", "recordType": "services-flight-result", "value": "code" }
-        ],
-        "views": [{ "key": "services-flight-request", "columns": { "personGroupName": "person-group", "travellerName": "traveller", "resultName": "result" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "flight-request", "titleField": "person" },
     "menu": { "in": "services", "order": 14, "key": "services-flight-request" },
     "fields": [
       { "slug": "register-date", "type": "date", "title": { "fa": "تاریخ ثبت", "en": "Register date" }, "default": "$now" },
@@ -65,7 +45,7 @@
     "rules": {
       "validation": [
         {
-          "when": "values.result == 'approved' && lookups.group['flight-quota-per-year'] != null && counts.used >= lookups.group['flight-quota-per-year']",
+          "when": "values.result == 'approved' and counts.used >= lookups.group['flight-quota-per-year']",
           "field": "result",
           "lookups": { "group": "person-group" },
           "counts": { "used": { "recordType": "services.flight-request", "match": { "person": "person", "quota-period": "quota-period" }, "where": { "result": "approved" } } },
@@ -75,7 +55,7 @@
           }
         },
         {
-          "when": "values.result == 'approved' && lookups.group['flight-quota-per-year'] == null && settings['flight-quota-per-year'] != null && counts.used >= settings['flight-quota-per-year']",
+          "when": "values.result == 'approved' and lookups.group['flight-quota-per-year'] == null and counts.used >= settings['flight-quota-per-year']",
           "field": "result",
           "settings": "services.settings",
           "lookups": { "group": "person-group" },

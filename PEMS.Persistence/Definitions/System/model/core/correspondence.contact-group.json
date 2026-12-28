@@ -15,7 +15,6 @@
         "entity": "LetterContactGroup",
         "table": { "name": "LetterContactGroups", "key": "LetterContactGroupId" },
         "columns": {
-          "name": "Name",
           "owner": "OwnerUserId",
           "employees": {
             "links": "LetterContactGroupMember",
@@ -23,8 +22,8 @@
             "key": "LetterContactGroupId",
             "value": "EmployeeId",
             "set": { "CreatedDate": "{now}" },
-            "target": "entity:Employee",
-            "targetLabel": "{FirstName} {LastName}",
+            "target": "organization.employee",
+            "targetLabel": "{first-name} {last-name}",
             "max": 200
           },
           "parties": {
@@ -33,8 +32,8 @@
             "key": "LetterContactGroupId",
             "value": "CorrespondentPartyId",
             "set": { "CreatedDate": "{now}" },
-            "target": "entity:CorrespondentParty",
-            "targetLabel": "Name",
+            "target": "correspondence.party",
+            "targetLabel": "name",
             "max": 200
           }
         },
@@ -88,20 +87,13 @@
     "list": {
       "letter-contact-groups": {
         "title": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" },
-        "description": { "en": "Groups of employees and external parties for addressing letters (SCRUM-845)", "fa": "گروه‌های کارکنان و طرف‌های خارجی برای نشانی‌دهی نامه" },
+        "description": { "en": "Groups of employees and external parties for addressing letters", "fa": "گروه‌های کارکنان و طرف‌های خارجی برای نشانی‌دهی نامه" },
         "layout": "mailbox-page",
         "permission": "Correspondence.View",
         "columns": [
           { "key": "name", "width": 220, "header": { "en": "Group", "fa": "گروه" } },
           { "key": "memberNames", "width": 360, "header": { "en": "Members", "fa": "اعضا" } },
-          {
-            "key": "isPersonal",
-            "width": 105,
-            "header": { "en": "Scope", "fa": "محدوده" },
-            "type": "badge",
-            "tones": { "true": "info", "false": "neutral" },
-            "labels": { "true": { "en": "Personal", "fa": "شخصی" }, "false": { "en": "Shared", "fa": "اشتراکی" } }
-          }
+          { "use": "correspondence.column-personal-or-shared" }
         ],
         "buttons": [
           { "key": "edit", "url": "/f/cartable-group-create/{id}", "icon": "bi-pencil", "showWhen": "row.canEdit == true" },
@@ -114,15 +106,10 @@
           }
         ],
         "buttonsWidth": 120,
-        "args": { "idField": "letterContactGroupId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] } },
+        "args": { "idField": "letterContactGroupId", "dockLinks": { "from": "new", "icons": ["bi-plus-lg"] } },
         "parts": {
           "side": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral", "css": "w-100" },
-              "inputs": { "label": { "en": "Back to correspondence", "fa": "بازگشت به مکاتبات" }, "href": "/p/letters" }
-            },
+            { "use": "correspondence.back-to-letters" },
             {
               "id": "settings",
               "component": "side-panel-nav",
@@ -131,25 +118,17 @@
                 "label": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
                 "showHeading": true,
                 "current": "contacts",
-                "items": [
-                  { "label": { "en": "Display & preferences", "fa": "نمایش و ترجیحات" }, "href": "/p/letter-settings", "key": "display", "icon": "bi-sliders" },
-                  { "label": { "en": "Tags", "fa": "برچسب‌ها" }, "href": "/p/letter-tags", "key": "tags", "icon": "bi-tags" },
-                  { "label": { "en": "Delegation", "fa": "تفویض" }, "href": "/p/letter-delegations", "key": "delegation", "icon": "bi-person-badge" },
-                  { "label": { "en": "Routing rules", "fa": "قوانین مسیریابی" }, "href": "/p/letter-rules", "key": "rules", "icon": "bi-signpost-split" },
-                  { "label": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" }, "href": "/p/letter-contact-groups", "key": "contacts", "icon": "bi-people" },
-                  { "label": { "en": "Reminders", "fa": "یادآورها" }, "href": "/p/letter-reminders", "key": "reminders", "icon": "bi-bell" }
-                ]
+                "items": [{ "use": "correspondence.settings-pages" }]
               }
             }
           ],
           "content": [
             { "id": "new", "blocks": [{ "href": "/f/cartable-group-create", "text": { "en": "New group", "fa": "گروه جدید" } }] },
-            { "id": "groups", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "height": 520 } }
+            { "id": "groups", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "height": 520 } }
           ]
         },
         "rows": {
           "key": "cartable-group-list",
-          "description": { "en": "Contact groups (SCRUM-845)", "fa": "گروه‌های مخاطبین" },
           "permission": "Correspondence.View",
           "fields": ["id", "name", "owner", "employees", "parties"],
           "where": { "is-active": true },
@@ -174,7 +153,7 @@
     "form": {
       "cartable-group-create": {
         "title": { "en": "Contact group", "fa": "گروه مخاطبین" },
-        "description": { "en": "Add a contact group for addressing letters (SCRUM-845)", "fa": "افزودن گروه مخاطبین برای نشانی‌دهی نامه" },
+        "description": { "en": "Add a contact group for addressing letters", "fa": "افزودن گروه مخاطبین برای نشانی‌دهی نامه" },
         "permission": "Correspondence.View",
         "load": { "source": "cartable-group-row", "args": { "id": "param:id" } },
         "actionKey": "cartable-group-save",
@@ -187,28 +166,28 @@
               "as": "personal",
               "handler": "record.create",
               "when": "isEmpty(values.id) and values.personal == 'true'",
-              "parameters": { "defaults": { "owner": "$userId" }, "map": { "name": "name", "employeeIds": "employees", "partyIds": "parties" } }
+              "defaults": { "owner": "$userId" },
+              "map": { "name": "name", "employeeIds": "employees", "partyIds": "parties" }
             },
             {
               "as": "shared",
               "handler": "record.create",
               "when": "isEmpty(values.id) and values.personal != 'true'",
-              "parameters": {
-                "defaults": {},
-                "deny": [
-                  {
-                    "when": "!hasPermission('Correspondence.Approve')",
-                    "message": { "fa": "اجازه‌ی تغییر این گروه را ندارید.", "en": "You are not allowed to change this group." }
-                  }
-                ],
-                "map": { "name": "name", "employeeIds": "employees", "partyIds": "parties" }
-              }
+              "defaults": {},
+              "deny": [
+                {
+                  "when": "not hasPermission('Correspondence.Approve')",
+                  "message": { "fa": "اجازه‌ی تغییر این گروه را ندارید.", "en": "You are not allowed to change this group." }
+                }
+              ],
+              "map": { "name": "name", "employeeIds": "employees", "partyIds": "parties" }
             },
             {
               "as": "changed",
               "handler": "record.update",
-              "when": "!isEmpty(values.id)",
-              "parameters": { "gate": "edit", "map": { "name": "name", "employeeIds": "employees", "partyIds": "parties" } }
+              "when": "not isEmpty(values.id)",
+              "gate": "edit",
+              "map": { "name": "name", "employeeIds": "employees", "partyIds": "parties" }
             }
           ]
         },
@@ -255,12 +234,6 @@
         "value": "id",
         "label": "name",
         "order": "owner"
-      },
-      "letter-compose-parties-opts": {
-        "title": { "en": "Correspondents (letter compose)", "fa": "طرف‌های مکاتبه (نگارش نامه)" },
-        "kind": "provider",
-        "provider": "record-options",
-        "parameters": { "recordType": "correspondence.party", "label": "name", "permission": "Correspondence.Create" }
       }
     }
   }

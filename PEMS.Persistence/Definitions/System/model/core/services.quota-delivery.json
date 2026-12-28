@@ -4,19 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "تحویل سهمیه‌ی ماهانه", "en": "Monthly quota delivery" },
-  "description": { "en": "Monthly quota delivery.", "fa": "تحویل سهمیه‌ی ماهانه." },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "quota-delivery",
-      "titleField": "number",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "services-quota-delivery",
-        "columns": { "deliveryDate": "delivery-date", "receiverName": "receiver-name" },
-        "views": [{ "key": "services-quota-delivery" }]
-      }
-    },
+    "model": { "module": "services", "slug": "quota-delivery", "titleField": "number" },
     "menu": { "in": "services", "order": 41, "key": "services-quota-delivery" },
     "fields": [
       { "slug": "number", "maxLength": 30, "numbering": "QD-{jyyyy}-{seq:4}" },
@@ -56,24 +45,7 @@
             "title": { "fa": "ثبت: تحویل سهمیه‌ی ماهانه", "en": "Create: monthly quota delivery" },
             "success": { "fa": "ثبت شد. اقلام را از ردیف‌های آن اضافه کنید.", "en": "Saved. Add the items from the delivery's rows." },
             "redirect": "/services/quota-delivery",
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.create",
-                "parameters": {
-                  "map": {
-                    "period": "period",
-                    "delivery-date": "delivery-date",
-                    "location": "location",
-                    "receiver-name": "receiver-name",
-                    "note": "note",
-                    "receiver": "receiver"
-                  },
-                  "required": ["period", "delivery-date", "location", "receiver-name", "receiver"],
-                  "defaults": { "officer": "$user" }
-                }
-              }
-            ]
+            "steps": [{ "as": "row", "handler": "record.create", "required": ["receiver"], "defaults": { "officer": "$user" } }]
           }
         },
         "edit": { "title": { "fa": "ویرایش: تحویل سهمیه‌ی ماهانه", "en": "Edit: monthly quota delivery" }, "actionKey": "services.quota-delivery.edit" },

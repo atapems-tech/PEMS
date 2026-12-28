@@ -66,6 +66,53 @@ public sealed class DefaultTextsTests
         Assert.Throws<KeyNotFoundException>(() => DefaultTexts.Text("no.such.text"));
     }
 
+    /// <summary>A text two places share is written at one of them; the other says where it stands, and both give the same.</summary>
+    [Fact]
+    public void A_text_is_written_once()
+    {
+        using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(UiScripts.Root, "PEMS.UI.Abstractions", "default-texts.json")));
+        var written = new[] { "columns", "rowActions", "texts" }.SelectMany(group => file.RootElement.GetProperty(group).EnumerateObject()
+            .Where(text => text.Value.ValueKind == JsonValueKind.Object)
+            .Select(text => (Key: $"{group}.{text.Name}", Text: (text.Value.GetProperty("en").GetString(), text.Value.GetProperty("fa").GetString()))));
+        Assert.Empty(written.GroupBy(w => w.Text).Where(same => same.Count() > 1).Select(same => string.Join(" = ", same.Select(w => w.Key))));
+        Assert.Equal(DefaultTexts.ColumnHeader("status", null), DefaultTexts.Text("stagedImport.status"));
+    }
+
+    /// <summary>SCRUM-1445: a changed text stands before the shipped one, a language left out keeps its words, and one that cannot be filled is not
+    /// used.</summary>
+    [Fact]
+    public void An_administrator_changes_an_engine_text_by_its_key()
+    {
+        const string Key = "package.refused";
+        try
+        {
+            DefaultTexts.Change(new Dictionary<string, TranslatableText> { [Key] = TranslatableText.Of(("en", "No: {0}")), ["no.such.text"] = "x" });
+            var text = DefaultTexts.Format(Key, "why");
+            Assert.Equal("No: why", text.Texts["en"]);
+            Assert.Equal(DefaultTexts.In(DefaultTexts.Shipped(Key)!, "fa").Replace("{0}", "why"), text.Texts["fa"]);
+            Assert.Null(DefaultTexts.Find("no.such.text"));
+            DefaultTexts.Change(new Dictionary<string, TranslatableText> { [Key] = TranslatableText.Of(("en", "No: {7}")) });
+            Assert.Equal(DefaultTexts.In(DefaultTexts.Shipped(Key)!, "en").Replace("{0}", "why"), DefaultTexts.Format(Key, "why").Texts["en"]);
+        }
+        finally { DefaultTexts.Change(new Dictionary<string, TranslatableText>()); }
+    }
+
+    [Fact]
+    public void The_standard_header_of_a_column_and_label_of_a_row_action_are_changed_like_every_text()
+    {
+        Assert.Contains("columns.status", DefaultTexts.Keys);
+        try
+        {
+            DefaultTexts.Change(new Dictionary<string, TranslatableText> { ["columns.failureMode"] = TranslatableText.Of(("en", "Defect")), ["rowActions.down"] = TranslatableText.Of(("en", "Lower")) });
+            var header = DefaultTexts.ColumnHeader("failureMode", null)!;
+            Assert.Equal(("Defect", DefaultTexts.In(DefaultTexts.Shipped("columns.failureMode")!, "fa")), (header.Texts["en"], header.Texts["fa"]));
+            Assert.Equal("Lower", DefaultTexts.RowActionLabel("down")!.Texts["en"]);
+        }
+        finally { DefaultTexts.Change(new Dictionary<string, TranslatableText>()); }
+        Assert.Null(DefaultTexts.ColumnHeader(null, null));
+        Assert.Null(DefaultTexts.RowActionLabel("no-such-action"));
+    }
+
     /// <summary>SCRUM-1279: every key the engines ask for (<c>DefaultTexts.Text/Format/Find</c>, <c>ChangeSetText.Of</c>, the action conventions' <c>Std</c>) is in the resource.
     /// A key built from a prefix and a value (<c>changeSet.status.*</c>, <c>migrator.action.*</c>, ...) is checked for every value of its constants
     /// or enum by <c>PEMS.Tests.Definitions.DefaultTextPrefixKeysTests</c>, which sees the types of PEMS.Web.</summary>
@@ -75,12 +122,12 @@ public sealed class DefaultTextsTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "PEMS.Web", "Views"))) dir = dir.Parent;
         Assert.NotNull(dir);
-        var call = new Regex(@"(?:DefaultTexts\.(?:Text|Format)|ChangeSetText\.Of|\bStd)\(""([A-Za-z0-9.]+)""");
+        var call = new Regex(@"(?:DefaultTexts\.(?:Text|Format)|ChangeSetText\.Of|\bStd|\bEngine(?:Text|Json|Both)|\b(?:InBoth|Shipped)|\bSay\((?:_fa|fa|persian|true|false),|\bWorded\((?:[^""\[\n]|\[""[^""\n]*""\])+)\(?\s*""([A-Za-z0-9.-]+)""");
         var asked = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var project in new[] { "PEMS.Web", "PEMS.UI", "PEMS.UI.Abstractions" })
+        foreach (var project in new[] { "PEMS.Web", "PEMS.Application", "PEMS.UI", "PEMS.UI.Abstractions" })
             foreach (var file in Directory.EnumerateFiles(Path.Combine(dir!.FullName, project), "*.cs", SearchOption.AllDirectories))
                 foreach (Match m in call.Matches(File.ReadAllText(file))) asked.Add(m.Groups[1].Value);
         Assert.Contains("changeSet.published", asked);
-        Assert.Empty(asked.Where(k => DefaultTexts.Find(k) is null));
+        Assert.Empty(asked.Where(k => k.EndsWith('.') ? !DefaultTexts.Keys.Any(t => t.StartsWith(k, StringComparison.Ordinal)) : DefaultTexts.Find(k) is null));   // "page." + name is the start of a key
     }
 }

@@ -118,8 +118,9 @@
       "setup-grants": {
         "title": { "en": "Role permissions", "fa": "مجوزهای نقش‌ها" },
         "description": { "en": "Role permissions (counts only)", "fa": "مجوزهای نقش‌ها (فقط شمار)" },
-        "recordType": "core.role-permission",
+        "recordType": "core.role-permission-grant",
         "byGrant": true,
+        "where": { "is-active": true },
         "measures": [{ "name": "number", "fn": "count" }]
       },
       "setup-documents": {
@@ -159,7 +160,7 @@
           "ai": { "expr": "if(true, if(site.ai, 'Ready', 'NotStarted'), 'Blocked')" },
           "total": { "expr": "9" },
           "done": {
-            "expr": "if(figures.organization == 'Ready', 1, 0) + if(figures.disciplinesDone == 'Ready', 1, 0) + if(figures.employeesDone == 'Ready', 1, 0) + if(figures.teamsDone == 'Ready', 1, 0) + if(figures.equipmentDone == 'Ready', 1, 0) + if(figures.materials == 'Ready', 1, 0) + if(figures.documentsDone == 'Ready', 1, 0) + if(figures.permissions == 'Ready', 1, 0) + if(figures.ai == 'Ready', 1, 0)"
+            "expr": "(if(figures.organization == 'Ready', 1, 0) + if(figures.disciplinesDone == 'Ready', 1, 0) + if(figures.employeesDone == 'Ready', 1, 0) + if(figures.teamsDone == 'Ready', 1, 0)) + (if(figures.equipmentDone == 'Ready', 1, 0) + if(figures.materials == 'Ready', 1, 0) + if(figures.documentsDone == 'Ready', 1, 0)) + (if(figures.permissions == 'Ready', 1, 0) + if(figures.ai == 'Ready', 1, 0))"
           },
           "percent": { "expr": "round(figures.done * 100 / figures.total, 0)" }
         }

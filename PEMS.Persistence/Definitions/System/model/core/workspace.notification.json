@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "Notification",
         "table": { "name": "Notifications", "key": "NotificationId" },
-        "same": ["title", "message"],
         "columns": { "user": "UserId", "link": "LinkUrl" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": false

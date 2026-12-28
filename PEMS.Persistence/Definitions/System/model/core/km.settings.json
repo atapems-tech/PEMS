@@ -9,26 +9,7 @@
     "en": "Thresholds the customer keeps: the yearly saving bands and their points (SC-1) and the saving horizon of suggestions. The active row is used."
   },
   "payload": {
-    "model": {
-      "module": "km",
-      "slug": "settings",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "km-settings",
-        "columns": {
-          "titleFa": "title-fa",
-          "savingTier1": "saving-tier1",
-          "savingPoints1": "saving-points1",
-          "savingTier2": "saving-tier2",
-          "savingPoints2": "saving-points2",
-          "savingTier3": "saving-tier3",
-          "savingPoints3": "saving-points3",
-          "savingTier4": "saving-tier4",
-          "savingPoints4": "saving-points4",
-          "horizonYears": "horizon-years"
-        }
-      }
-    },
+    "model": { "module": "km", "slug": "settings", "titleField": "title" },
     "menu": { "in": "km", "order": 175, "icon": "bi-sliders" },
     "fields": [
       { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
@@ -43,7 +24,6 @@
       { "slug": "saving-points4", "type": "number", "title": { "fa": "امتیاز پله‌ی ۴", "en": "Points of band 4" }, "min": 0, "max": 100, "required": true },
       { "slug": "horizon-years", "type": "number", "title": { "fa": "افق صرفه (سال)", "en": "Saving horizon (years)" }, "min": 1, "max": 10, "required": true }
     ],
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Admin", "edit": "Knowledge.Admin", "delete": "Knowledge.Admin" }, "derived": "read" },
     "list": {
       "km-settings": {
         "description": { "fa": "پله‌های امتیاز صرفه و افق صرفه‌ی پیشنهادها.", "en": "Saving score bands and the saving horizon of suggestions." },
@@ -67,31 +47,26 @@
         "new": { "fa": "جدید", "en": "New" },
         "rows": {
           "title": { "fa": "ردیف‌های تنظیمات مدیریت دانش", "en": "Knowledge management settings rows" },
-          "description": { "fa": "ردیف‌های جدول تنظیمات مدیریت دانش.", "en": "Grid rows of the knowledge management settings." },
           "search": ["title", "title-fa"],
           "sort": ["title"],
-          "as": {
-            "titleFa": "title-fa",
-            "savingTier1": "saving-tier1",
-            "savingPoints1": "saving-points1",
-            "savingTier2": "saving-tier2",
-            "savingPoints2": "saving-points2",
-            "savingTier3": "saving-tier3",
-            "savingPoints3": "saving-points3",
-            "savingTier4": "saving-tier4",
-            "savingPoints4": "saving-points4",
-            "horizonYears": "horizon-years",
-            "isActive": "is-active"
-          }
+          "as": [
+            "titleFa",
+            "savingTier1",
+            "savingPoints1",
+            "savingTier2",
+            "savingPoints2",
+            "savingTier3",
+            "savingPoints3",
+            "savingTier4",
+            "savingPoints4",
+            "horizonYears",
+            "isActive"
+          ]
         }
       }
     },
     "form": {
       "km-settings": {
-        "description": {
-          "en": "New knowledge management settings / Edit knowledge management settings (one form, create and edit modes)",
-          "fa": "ثبت تنظیمات مدیریت دانش / ویرایش تنظیمات مدیریت دانش (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت تنظیمات مدیریت دانش", "en": "New knowledge management settings" } },

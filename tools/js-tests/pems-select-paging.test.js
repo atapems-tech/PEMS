@@ -1,13 +1,10 @@
-// SCRUM-513: the searchable select reads a large server list one page at a time (Tom Select virtual_scroll): the first page for the typed text, the next page
-// when the server says hasMore, and nothing more when it does not. Runs pems-select.js against a fake page and a fake Tom Select; Node 18+, no packages.
+// The searchable select reads a large server list one page at a time (Tom Select virtual_scroll): the first page for the typed text, the next page
+// when the server says hasMore, and nothing more when it does not. Runs pems-select.js against a fake page and a fake Tom Select.
 'use strict';
-const fs = require('fs');
-const path = require('path');
-const vm = require('vm');
 const assert = require('assert');
+const page = require('./page.js');
 const same = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b), m);   // objects of the vm realm have other prototypes
 
-const source = fs.readFileSync(path.join(__dirname, '..', '..', 'PEMS.UI', 'wwwroot', 'pems-select.js'), 'utf8');
 const captured = [];
 const calls = [];
 function FakeTomSelect(select, settings) { captured.push(settings); this.settings = settings; }
@@ -21,8 +18,7 @@ const context = {
     fetch: (url) => { calls.push(url); return Promise.resolve({ ok: true, json: () => Promise.resolve(context.nextResponse) }); },
 };
 context.window.TomSelect = FakeTomSelect;
-vm.createContext(context);
-vm.runInContext(source, context);
+page.run(context, 'pems-select.js');
 
 function remoteSelect(attrs) {
     return {

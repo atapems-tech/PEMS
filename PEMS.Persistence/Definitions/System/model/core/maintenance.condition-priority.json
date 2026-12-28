@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "ConditionPriorityMappings", "key": "ConditionPriorityMappingId" },
-        "same": ["condition", "priority", "is-system-default"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -23,36 +22,23 @@
       { "slug": "priority", "maxLength": 20, "default": "Medium" },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
+    "rules": {
+      "unique": [
+        {
+          "fields": ["condition"],
+          "whenChanged": true,
+          "message": { "en": "A mapping for this condition already exists.", "fa": "نگاشتی برای این وضعیت از قبل وجود دارد." }
+        }
+      ]
     },
     "list": {
       "mmd-condition-priorities": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "condition-priority-mapping", "tab": "condition-priorities", "id": "conditionPriorityMappingId" },
         "title": { "en": "Condition to priority mappings", "fa": "نگاشت وضعیت به اولویت" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": ["condition", { "key": "priority" }, { "key": "isActive", "width": 80 }],
         "width": 200,
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-condition-priority-mapping-active?id={conditionPriorityMappingId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-condition-priorities", "idField": "conditionPriorityMappingId" },
-        "rows": {
-          "fields": ["condition", "priority", "is-active"],
-          "as": { "isActive": "is-active", "conditionPriorityMappingId": "id" },
-          "search": ["condition", "priority"],
-          "sort": ["condition"]
-        }
+        "rows": { "fields": ["condition", "priority", "isActive"], "search": ["condition", "priority"], "sort": ["condition"], "as": { "conditionPriorityMappingId": "id" } }
       }
     },
     "form": {
@@ -65,9 +51,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": ["condition", "priority"],
-          "required": ["condition", "priority"],
-          "unique": [{ "fields": ["condition"], "message": { "en": "A mapping for this condition already exists.", "fa": "نگاشتی برای این وضعیت از قبل وجود دارد." } }]
+          "required": ["priority"]
         },
         "fields": [{ "name": "condition", "maxLength": 500 }, { "name": "priority", "required": true, "maxLength": 500 }],
         "columns": 1
@@ -79,22 +63,28 @@
           "success": { "en": "Condition to priority mapping updated.", "fa": "نگاشت وضعیت به اولویت به‌روزرسانی شد." },
           "redirect": "/p/maintenance-master-data",
           "handler": "record.update",
-          "parameters": { "permission": "MaintenanceMasterData.Edit", "map": ["priority"], "required": ["priority"] }
+          "parameters": { "permission": "MaintenanceMasterData.Edit", "required": ["priority"] }
         },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }, { "name": "priority", "required": true, "maxLength": 500 }],
-        "columns": 1
+        "fields": [
+          { "name": "id", "label": { "en": "Condition", "fa": "وضعیت" }, "kind": "select", "optionsFrom": "mmd-conditions-choices", "required": true },
+          { "name": "priority", "required": true, "maxLength": 500 }
+        ],
+        "columns": 1,
+        "reads": {
+          "mmd-conditions-choices": {
+            "title": { "en": "Conditions", "fa": "وضعیت‌ها" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "maintenance.condition-priority",
+            "label": "condition",
+            "activeOnly": false
+          }
+        }
       },
       "mmd-toggle-condition-priority-mapping-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate condition to priority mapping", "fa": "فعال یا غیرفعال کردن نگاشت وضعیت به اولویت" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Condition to priority mapping status updated.", "fa": "وضعیت نگاشت وضعیت به اولویت به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "Condition to priority mapping status updated.", "fa": "وضعیت نگاشت وضعیت به اولویت به‌روزرسانی شد." } }
       }
     }
   }

@@ -5,35 +5,33 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1349, 1111 (batches B5 and B3): the <c>rows-options</c> provider: the choices of a form field are the rows of a grid data source, whatever its provider is (a list, a rows-pipeline), for
-/// a label that takes more than one model (a looked-up name, a count, a computed text):
-/// <c>{ "provider": "rows-options", "parameters": { "source": "open-orders", "args": { "site": "param:site?" }, "value": "id", "label": "{number} - {title}", "maxRows": 500 } }</c>.
-/// <c>value</c> names the column that is posted (default <c>id</c>); <c>label</c> is a column, or a text with {column} places in which an empty part drops itself with its joining text, as the label
-/// of a lookup does. The rows are read as the signed-in user, in the order of the source, so a source they may not read gives no choices; <c>args</c> take the values of the request (the
-/// field's optionsArgs) as in a rows-pipeline. A row without a value is no choice.
-/// </summary>
-public sealed class RowsOptionsProvider(IServiceScopeFactory? scopes = null) : DefinitionHandler(ProviderKey), IDataSourceProvider, IAccessGate<DataSourceRequest>
+/// <summary>The <c>rows-options</c> provider: the choices of a form field are the rows of a grid data source, whatever its provider is (a list, a
+/// rows-pipeline), for a label that takes more than one model (a looked-up name, a count, a computed text). The rows are read as the signed-in user, in the
+/// order of the source, so a source they may not read gives no choices; <c>args</c> take the values of the request (the field's optionsArgs) as in a
+/// rows-pipeline.</summary>
+public sealed class RowsOptionsProvider(IServiceScopeFactory? scopes = null) : DefinitionHandler(ProviderKey), IDataSourceProvider,
+    IAccessGate<DataSourceRequest>
 {
     public const string ProviderKey = "rows-options";
     public const int DefaultRows = 5000, MaxRows = 5000;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:rows-options");
     private static readonly Regex Column = new("^[A-Za-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters is null) { errors.Required("/source", "source is the key of a grid data source."); return; }
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of rows-options");
         RowsReadStep.CheckSource(parameters, MaxRows, errors);
-        if (parameters["value"] is { } value && !(Str(value) is { } column && Column.IsMatch(column))) errors.WrongType("/value", "value is the name of a column of the source.");
-        if (!RecordLookups.IsLabel(Str(parameters["label"]))) errors.Required("/label", "label is a column of the rows, or a text with {column} places such as \"{unitName} - {title}\".");
+        if (parameters["value"] is { } value && !(Str(value) is { } column && Column.IsMatch(column)))
+            errors.WrongType("/value", "value is the name of a column of the source.");
+        if (!RecordLookups.IsLabel(Str(parameters["label"])))
+            errors.Required("/label", "label is a column of the rows, or a text with {column} places such as \"{unitName} - {title}\".");
     }
 
     public async Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct)
     {
         if (scopes is null || request.Parameters.GetValueOrDefault("source") is not { } source) return true;
         using var scope = ActionScope.Open(scopes);
-        return await scope.ServiceProvider.GetRequiredService<DataSourceExecutor>().AccessAsync(source, request.Culture, request.Roles, request.UserName, "core", ct) == DataStatus.Ok;
+        return await scope.ServiceProvider.GetRequiredService<DataSourceExecutor>()
+            .AccessAsync(source, request.Culture, request.Roles, request.UserName, "core", ct) == DataStatus.Ok;
     }
 
     public async Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
@@ -44,12 +42,14 @@ public sealed class RowsOptionsProvider(IServiceScopeFactory? scopes = null) : D
         var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), out var most) ? most : DefaultRows;
         using var scope = ActionScope.Open(scopes);
         List<Dictionary<string, object?>> rows;
-        try { rows = await RowsPipelineProvider.ReadAsync(scope.ServiceProvider.GetRequiredService<DataSourceExecutor>(), source, filters, maxRows, request.Culture, request.Roles, request.UserName, ct); }
+        try { rows = await RowsPipelineProvider.ReadAsync(scope.ServiceProvider.GetRequiredService<DataSourceExecutor>(), source, filters, maxRows,
+            request.Culture, request.Roles, request.UserName, ct); }
         catch (UnauthorizedAccessException) { return []; }
         return Options(rows, request.Parameters.GetValueOrDefault("value") ?? "id", request.Parameters.GetValueOrDefault("label") ?? "id");
     }
 
     /// <summary>The choices of the rows, in their order. Pure.</summary>
     public static IReadOnlyList<FieldOption> Options(IEnumerable<object> rows, string value, string label)
-        => rows.OfType<IReadOnlyDictionary<string, object?>>().Select(r => RecordOptionsProvider.Option(value, label, r)).Where(o => !string.IsNullOrEmpty(o.Value)).ToList();
+        => rows.OfType<IReadOnlyDictionary<string, object?>>().Select(r => RecordOptionsProvider.Option(value, label, r))
+            .Where(o => !string.IsNullOrEmpty(o.Value)).ToList();
 }

@@ -1,0 +1,134 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Definitions;
+using PEMS.Application.Interfaces;
+using PEMS.Application.Uploads;
+using PEMS.Persistence.Context;
+using PEMS.UI.Abstractions;
+using QuestPDF.Infrastructure;
+
+namespace PEMS.Web.Definitions;
+
+/// <summary><c>file.export</c>: the rows of a grid data source definition as a CSV, Excel or PDF file. When that read returns no row the export is refused (a
+/// GET answers not found), so a record the user may not read gives no file at all.</summary>
+public sealed partial class FileExportAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
+{
+    /// <summary>The run reads its data source through the data source executor, so its gate is the executor's decision on that source (forbidden:
+    /// refused).</summary>
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        if (Str(invocation.Parameters?["dataSource"]) is not { } key) return true;
+        using var scope = ActionScope.Open(scopes);
+        return await scope.ServiceProvider.GetRequiredService<DataSourceExecutor>()
+            .AccessAsync(key, invocation.Culture, invocation.Roles, invocation.UserName, ct: ct) != DataStatus.Forbidden;
+    }
+
+    public const string HandlerKey = "file.export";
+    public const int PdfRows = 5000;
+    private static readonly Regex Name = new("^[A-Za-z0-9._ -]{1,80}$", RegexOptions.Compiled);
+    private static readonly Regex DateFormat = new("^[yMdHhmsft:/. -]{1,40}$", RegexOptions.Compiled);
+    private static readonly Regex FieldName = new("^[A-Za-z][A-Za-z0-9_]{0,60}$", RegexOptions.Compiled);
+    private static readonly Regex Suffix = new("^[A-Za-z0-9._ -]{0,40}$", RegexOptions.Compiled);
+
+    /// <summary>Whether the parameters of a <c>file.export</c> action declare <c>get: true</c> (a link may download it).</summary>
+    public static bool IsGet(JsonObject? parameters) => On(parameters?["get"]);
+
+    private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
+
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
+    {
+        if (string.IsNullOrWhiteSpace(Str(parameters?["dataSource"])))
+            errors.Required("/dataSource", "dataSource is the key of a grid data source definition.");
+        if (Str(parameters?["format"]) is not ("csv" or "xlsx" or "pdf"))
+            errors.Add(new("/format", "unknown-format", "Def_Err_Type", "format is csv, xlsx or pdf."));
+        if (parameters?["dateFormat"] is { } df
+            && !(Str(df) is { Length: <= 20 } stamp && System.Text.RegularExpressions.Regex.IsMatch(stamp, "^[yMdHms]{2,}([-_][yMdHms]{2,})*$")))
+            errors.WrongType("/dateFormat", "dateFormat is a date format of y, M, d, H, m and s, with - or _ between them, e.g. yyyyMMdd_HHmm.");
+        if (parameters?["fileName"] is { } fn && (Str(fn) is not { } name || !Name.IsMatch(name)))
+            errors.Add(new("/fileName", "invalid-name", "Def_Err_Type", "fileName is letters, digits, space . _ - (no extension, no path)."));
+        if (parameters?["fileNameFrom"] is { } nameFrom)
+        {
+            var from = CatalogInputs.Of("action:file.export.fileNameFrom").Fit(nameFrom);
+            var isSuffix = from?["suffix"] is not { } sx || Str(sx) is { } ss && Suffix.IsMatch(ss);
+            if (string.IsNullOrWhiteSpace(Str(from?["dataSource"])) || !FieldName.IsMatch(Str(from?["field"]) ?? "") || !isSuffix)
+                errors.WrongType("/fileNameFrom",
+                    "fileNameFrom is { dataSource, field, suffix }: a grid data source key, a field name and an optional suffix of letters, digits, space . _ "
+                    + "-.");
+        }
+        if (parameters?["columns"] is not JsonArray columns || columns.Count == 0 || columns.Count > 60)
+            errors.Required("/columns", "columns is a list of 1 to 60 columns.");
+        else
+            for (var i = 0; i < columns.Count; i++)
+            {
+                if (columns[i] is not JsonObject c || string.IsNullOrWhiteSpace(Str(c["field"])))
+                    { errors.Required($"/columns/{i}/field", "A column names its field."); continue; }
+                DataSourceDefinitionPart.CheckLabel(c["header"], $"/columns/{i}/header", errors);
+                if (c["format"] is { } f && (Str(f) is not { } fs || !DateFormat.IsMatch(fs)))
+                    errors.WrongType($"/columns/{i}/format", "format is a date format of y M d H h m s f t : / . - and space.");
+            }
+    }
+
+    /// <summary>A text that a spreadsheet program would read as a formula gets a leading quote, so an exported cell can never run.</summary>
+    public static string Safe(string text) => text.Length > 0 && text[0] is '=' or '+' or '-' or '@' or '\t' or '\r' ? "'" + text : text;
+
+    // a date or date-time value of the data source arrives as ISO text ("2026-12-09T00:00:00"); it is written as the grid shows it, never as raw ISO
+    private static readonly Regex IsoDate = new(@"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,7})?)?(Z|[+-]\d{2}:\d{2})?)?$",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    public static string CellText(JsonNode? value, CultureInfo culture, string? format = null) => value switch
+    {
+        null => "",
+        JsonValue v when v.TryGetValue<string>(out var s) => (format is null ? DateText(s, culture) : FormattedDate(s, format)) ?? s,
+        JsonValue v when v.TryGetValue<bool>(out var b) => b ? "true" : "false",
+        _ => value.ToJsonString().Trim('"'),
+    };
+
+    /// <summary>An ISO date or date-time in a column's own <paramref name="format"/>, Gregorian with Latin digits in both languages (the request culture of the
+    /// site keeps the Gregorian calendar for Persian too, so this is the text the old exports wrote).</summary>
+    public static string? FormattedDate(string text, string format)
+        => AsWritten(text)?.ToString(format, CultureInfo.InvariantCulture);
+
+    private static DateTime? AsWritten(string text)
+        => IsoDate.IsMatch(text) && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed)
+            ? parsed.DateTime : null;
+
+    /// <summary>A record's value as part of a file name; a character a file name cannot hold becomes <c>_</c> (as a browser saves it).</summary>
+    public static string FileNamePart(string value)
+        => new(value.Trim().Select(ch => char.IsControl(ch) || ch is '/' or '\\' or ':' or '*' or '?' or '"' or '<' or '>' or '|' ? '_' : ch).ToArray());
+
+    /// <summary>The display text of an ISO date or date-time; null when <paramref name="text"/> is not one.</summary>
+    public static string? DateText(string text, CultureInfo culture)
+    {
+        if (AsWritten(text) is not { } clock) return null;
+        if (clock.TimeOfDay != TimeSpan.Zero) return clock.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        return culture.TwoLetterISOLanguageName == "fa" ? PEMS.Application.Common.JalaliDate.Format(clock)
+            : clock.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>A PDF table of the rows, drawn by the one PDF engine: the grid is turned into a layout (one table, page number) and the rows into a
+    /// dataset; the page direction follows the language.</summary>
+    public static byte[] Pdf(IReadOnlyList<string> headers, IReadOnlyList<IReadOnlyList<string>> rows, bool rtl)
+    {
+        var columns = new JsonArray();
+        for (var i = 0; i < headers.Count; i++) columns.Add(new JsonObject { ["header"] = headers[i].Replace("{{", "{ {"), ["field"] = "c" + i });
+        var layout = new JsonObject
+        {
+            ["page"] = new JsonObject { ["size"] = "A4", ["orientation"] = "landscape", ["margin"] = 1, ["fontSize"] = 9, ["contentPadding"] = 0 },
+            ["direction"] = rtl ? "rtl" : "ltr",
+            ["body"] = new JsonArray(new JsonObject { ["type"] = "table", ["dataset"] = "rows", ["columns"] = columns }),
+            ["footer"] = new JsonArray(new JsonObject { ["type"] = "pageNumber" }),
+        };
+        var records = new JsonArray();
+        foreach (var row in rows)
+        {
+            var record = new JsonObject();
+            for (var i = 0; i < row.Count; i++) record["c" + i] = row[i];
+            records.Add(record);
+        }
+        return PdfLayoutRenderer.Render(layout, new Dictionary<string, JsonArray> { ["rows"] = records }, rtl ? CultureInfo.GetCultureInfo("fa")
+            : CultureInfo.InvariantCulture);
+    }
+}

@@ -17,10 +17,6 @@ public sealed class AlertComponentTests
             UiTestRenderer.Html<PemsAlert>(new AlertOptions { Tone = tone, Css = css, Message = "Saved" }));
 
     [Fact]
-    public void A_trace_id_shows_as_code_for_support()
-        => Assert.Contains("<code dir=\"ltr\">00-abc</code>", UiTestRenderer.Html<PemsAlert>(new AlertOptions { Tone = AlertTone.Danger, Message = "Failed", TraceId = "00-abc" }));
-
-    [Fact]
     public void Other_attributes_stay_on_the_element_and_the_page_role_wins()
     {
         var html = UiTestRenderer.Html<PemsAlert>(new AlertOptions

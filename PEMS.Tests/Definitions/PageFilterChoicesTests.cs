@@ -29,7 +29,7 @@ public sealed class PageFilterChoicesTests
                 ("component", "list-with-filters") => new(kind, key, appKey, 1, """{"regions":{"content":[""" + Bar + "]}}", "h"),
                 ("data-source", "sites") => new(kind, key, appKey, 1, """{"kind":"provider","provider":"sites","permission":"Sites.View"}""", "h"),
                 ("data-source", "parts") => new(kind, key, appKey, 1, """{"kind":"grid","provider":"parts","permission":"Parts.View"}""", "h"),
-                ("record-type", "order") => new(kind, key, appKey, 1, """{"permissions":{"create":"Orders.View"},"fields":[{"name":"code","type":"text","maxLength":30,"title":{"fa":"کد","en":"Code"}}]}""", "h"),
+                ("model", "shop.order") => new(kind, key, appKey, 1, """{"permissions":{"create":"Orders.View"},"fields":[{"slug":"code","type":"text","maxLength":30,"title":{"fa":"کد","en":"Code"}}]}""", "h"),
                 _ => null,
             });
     }
@@ -112,7 +112,7 @@ public sealed class PageFilterChoicesTests
         string[] held = open ? ["Orders.View", "Parts.View"] : ["Orders.View"];
         using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new Store()).AddSingleton<IDefinitionAccess>(new Access(held)).AddScoped<RecordTypeRegistry>()
             .AddScoped<IGridDataProvider, PartRows>().AddScoped<DataSourceExecutor>().BuildServiceProvider();
-        var profile = """{"recordType":"order","columns":{"code":["Code"]},"template":{"references":[{"name":"Ref-Parts","source":"parts","columns":[{"field":"code","header":"Part"}]}]}}""";
+        var profile = """{"recordType":"shop.order","columns":{"code":["Code"]},"template":{"references":[{"name":"Ref-Parts","source":"parts","columns":[{"field":"code","header":"Part"}]}]}}""";
         var outcome = await new StagedImportTemplateAction(services.GetRequiredService<IServiceScopeFactory>())
             .ExecuteAsync(new ActionInvocation(new Dictionary<string, string?>(), "en", ["Buyer"], "hamid", (JsonObject)JsonNode.Parse(profile)!), default);
         Assert.True(outcome.Ok);

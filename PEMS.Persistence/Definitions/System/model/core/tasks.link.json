@@ -14,7 +14,7 @@
       "adopt": {
         "entity": "WorkItemLink",
         "table": { "name": "WorkItemLinks", "key": "WorkItemLinkId" },
-        "columns": { "source": "SourceTaskItemId", "link-type": "LinkType", "target": "TargetTaskItemId" },
+        "columns": { "source": "SourceTaskItemId", "target": "TargetTaskItemId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -36,7 +36,6 @@
     ],
     "access": {
       "everyone": ["read", "create", "delete"],
-      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Task.View", "from": "source" }, { "permission": "Task.View", "from": "target" }] },
       "gates": {
         "add": {
@@ -48,7 +47,8 @@
           "anyOf": [{ "on": "source", "gate": "edit" }, { "on": "target", "gate": "edit" }],
           "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." }
         }
-      }
+      },
+      "derived": "read"
     },
     "list": {
       "task-links": {
@@ -88,25 +88,20 @@
             },
             {
               "handler": "record.create",
-              "writes": ["link-type"],
-              "parameters": {
-                "gate": "add",
-                "deny": [
-                  { "when": "not (values.linkType in choices['tasks.link.link-type'])", "message": { "fa": "نوع پیوند نامعتبر است.", "en": "Invalid link type." } },
-                  {
-                    "when": "values.sourceId == values.targetId",
-                    "message": { "fa": "وظیفه نمی‌تواند به خودش پیوند داشته باشد.", "en": "A task cannot link to itself." }
-                  }
-                ],
-                "unique": [{ "fields": ["source", "link-type", "target"], "message": { "fa": "این پیوند از قبل وجود دارد.", "en": "This link already exists." } }],
-                "map": { "sourceId": "source", "targetId": "target" }
-              },
-              "values": { "sourceId": "field:id", "targetId": "step:other.id", "id": "literal:" }
+              "id": "literal:",
+              "gate": "add",
+              "deny": [
+                { "when": "not (values.linkType in choices['tasks.link.link-type'])", "message": { "fa": "نوع پیوند نامعتبر است.", "en": "Invalid link type." } },
+                { "when": "values.sourceId == values.targetId", "message": { "fa": "وظیفه نمی‌تواند به خودش پیوند داشته باشد.", "en": "A task cannot link to itself." } }
+              ],
+              "unique": [{ "fields": ["source", "link-type", "target"], "message": { "fa": "این پیوند از قبل وجود دارد.", "en": "This link already exists." } }],
+              "map": ["*", "sourceId", "targetId", { "target": null }],
+              "values": { "sourceId": "field:id", "targetId": "step:other.id" }
             }
           ]
         },
+        "record": "id",
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
           { "field": "link-type", "maxLength": null },
           { "name": "target", "label": { "en": "Target (key or #id)", "fa": "مقصد (کلید یا #شناسه)" }, "kind": "text", "maxLength": 30, "optionsFrom": null }
         ]
@@ -121,10 +116,46 @@
           "redirectBack": true,
           "steps": [{ "handler": "record.delete", "id": "field:linkId", "gate": "remove" }]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
-          { "name": "linkId", "kind": "number", "label": { "en": "Link id", "fa": "شناسه پیوند" }, "required": true }
-        ]
+        "record": ["id", "linkId"],
+        "fields": []
+      }
+    },
+    "sources": {
+      "task-links": {
+        "title": { "en": "Links", "fa": "پیوندها" },
+        "permission": "Task.View",
+        "fields": ["link-type", { "name": "source", "hidden": true }, { "name": "target", "hidden": true }],
+        "where": { "$or": [{ "source": "param:id" }, { "target": "param:id" }] },
+        "other": { "name": "other", "of": ["source", "target"], "self": "param:id" },
+        "lookups": [{ "name": "otherKey", "field": "other", "label": "{item-key}", "visibleAs": "visible", "columns": { "otherTitle0": "title", "otherStatus0": "status" } }],
+        "computed": [
+          {
+            "name": "typeText",
+            "expression": "row['link-type'] + '_' + row.direction",
+            "texts": {
+              "Blocks_out": { "fa": "مانع است برای", "en": "blocks" },
+              "Blocks_in": { "fa": "مسدودشده توسط", "en": "is blocked by" },
+              "RelatesTo_out": { "fa": "مرتبط با", "en": "relates to" },
+              "RelatesTo_in": { "fa": "مرتبط با", "en": "relates to" },
+              "Duplicates_out": { "fa": "تکرار", "en": "duplicates" },
+              "Duplicates_in": { "fa": "تکرارشده توسط", "en": "is duplicated by" }
+            }
+          },
+          { "name": "keyShown", "expression": "if(row.visible, coalesce(row.otherKey, '#' + text(row.other)), null)" },
+          {
+            "name": "titleShown",
+            "expression": "if(row.visible, row.otherTitle0, '@restricted')",
+            "texts": { "@restricted": { "fa": "مورد محدود", "en": "Restricted item" } }
+          },
+          {
+            "name": "statusShown",
+            "expression": "if(row.visible, pick(row.otherStatus0, 'in-progress', 'InProgress', 'completed', 'Done', 'cancelled', 'Done', 'ToDo'), null)",
+            "texts": "tasks.status.category"
+          },
+          { "name": "otherIdShown", "expression": "if(row.visible, row.other, 0)" },
+          { "name": "canRemove", "gate": "remove" }
+        ],
+        "as": { "type": "typeText", "otherKey": "keyShown", "otherTitle": "titleShown", "otherStatus": "statusShown", "otherId": "otherIdShown" }
       }
     }
   }

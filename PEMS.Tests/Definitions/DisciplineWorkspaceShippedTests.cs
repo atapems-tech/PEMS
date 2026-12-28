@@ -81,9 +81,9 @@ public sealed class DisciplineWorkspaceShippedTests
 
     /// <summary>The choices of a data book ask no permission of their own, as before: the model opens the key and the label of its three lookups, and only the active vendors and equipment.</summary>
     [Theory]
-    [InlineData("mdb-vendor-options", "core.vendor", "vendor-id")]
+    [InlineData("mdb-vendor-options", "supply.vendor", "vendor-id")]
     [InlineData("mdb-equipment-options", "assets.equipment", "equipment-id")]
-    [InlineData("mdb-po-options", "core.purchase-order", "po-id")]
+    [InlineData("mdb-po-options", "supply.purchase-order", "po-id")]
     public void The_choices_of_a_data_book_are_read_through_its_model(string source, string options, string field)
     {
         var payload = Payload(source);

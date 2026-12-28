@@ -23,7 +23,8 @@
                         body.replaceChildren(empty);
                         return;
                     }
-                    // the title and summary are plain text (the definition's fields): set as text, never parsed. Only the content is a finished, sanitized HTML fragment: parsed inertly, never concatenated
+                    // the title and summary are plain text (the definition's fields): set as text, never parsed. Only the content is a finished,
+                    // sanitized HTML fragment: parsed inertly, never concatenated
                     var article = PemsTemplate.fragment('context-article');
                     var root = article;
                     PemsTemplate.html(root.querySelector('[data-slot="content"]'), data.content);

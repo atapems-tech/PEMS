@@ -86,16 +86,14 @@ public sealed class RecordPairsProviderTests
     }
 
     [Fact]
-    public void A_lookup_to_an_entity_may_have_to_exist()
+    public void The_row_a_lookup_points_to_may_have_to_exist()
     {
-        var mustExist = Json("""{ "where": { "IsActive": true }, "message": { "fa": "کارمند یافت نشد", "en": "Employee not found" } }""");
-        var parameters = new List<object?>();
-        var entity = ("[dbo].[Employees]", "[EmployeeId]", (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["EmployeeId"] = "[EmployeeId]", ["IsActive"] = "[IsActive]" });
-        Assert.Equal("SELECT TOP (1) [EmployeeId] FROM [dbo].[Employees] WHERE [EmployeeId] = @p0 AND [IsActive] = @p1;", RecordWrites.EntityLookupSql(entity, mustExist, 7, parameters));
-        Assert.Equal(new object?[] { 7, true }, parameters);
-        Assert.Null(RecordWrites.EntityLookupSql(null, mustExist, 7, []));                                                          // an unknown entity finds nothing
-        Assert.Null(RecordWrites.EntityLookupSql(entity, Json("""{ "where": { "Unknown": 1 }, "message": { "fa": "x", "en": "x" } }"""), 7, []));   // nor does an unknown property
-
+        var mustExist = Json("""{ "where": { "is-active": true }, "message": { "fa": "کارمند یافت نشد", "en": "Employee not found" } }""");
+        static Dictionary<string, object?> Row(bool active) => new() { ["id"] = 7, ["is-active"] = active };
+        Assert.True(RecordWrites.Holds(Row(true), mustExist));
+        Assert.False(RecordWrites.Holds(Row(false), mustExist));
+        Assert.False(RecordWrites.Holds(null, mustExist));   // no such row
+        Assert.False(RecordWrites.Holds(Row(true), Json("""{ "where": { "unknown": 1 }, "message": { "fa": "x", "en": "x" } }""")));
+        Assert.True(RecordWrites.Holds(Row(false), Json("""{ "message": { "fa": "x", "en": "x" } }""")));   // the row is enough
     }
-
 }

@@ -14,38 +14,29 @@
       "adopt": {
         "entity": "MaterialReservation",
         "table": { "name": "MaterialReservations", "key": "MaterialReservationId" },
-        "same": [
-          "material-item",
-          "warehouse",
-          "quantity",
-          "issued-quantity",
-          "status",
-          "work-order",
-          "store-requisition",
-          "store-requisition-line",
-          "reserved-by",
-          "reserved-date"
-        ],
         "columns": { "maintenance-plan": "MaintenancePlanId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
     "fields": [
-      {
-        "slug": "material-item",
-        "type": "lookup",
-        "title": { "fa": "متریال", "en": "Material" },
-        "required": true,
-        "target": "entity:MaterialItem",
-        "targetLabel": "{MaterialCode} - {Description}",
-        "labelWith": "model"
-      },
-      { "slug": "warehouse", "type": "lookup", "target": "entity:Warehouse", "targetLabel": "Code", "labelWith": "model" },
+      { "slug": "material-item", "use": "warehouse.material" },
+      { "slug": "warehouse", "type": "lookup", "target": "warehouse.warehouse", "targetLabel": "code", "labelWith": "model" },
       { "scale": 3, "slug": "quantity", "type": "decimal", "title": { "fa": "مقدار رزرو", "en": "Reserved quantity" }, "required": true },
       { "scale": 3, "slug": "issued-quantity", "type": "decimal", "title": { "fa": "مقدار تحویل‌شده", "en": "Issued quantity" }, "default": 0 },
-      { "slug": "status", "maxLength": 30, "default": "Active" },
-      { "slug": "work-order", "type": "lookup", "target": "entity:WorkOrder", "targetLabel": "WorkOrderNumber", "labelWith": "model" },
+      {
+        "slug": "status",
+        "maxLength": 30,
+        "default": "Active",
+        "choices": [
+          { "slug": "active", "value": "Active", "title": { "fa": "فعال", "en": "Active" } },
+          { "slug": "partially-issued", "value": "PartiallyIssued", "title": { "fa": "تحویل بخشی", "en": "Partially issued" } },
+          { "slug": "fully-issued", "value": "FullyIssued", "title": { "fa": "تحویل کامل", "en": "Fully issued" } },
+          { "slug": "released", "value": "Released", "title": { "fa": "آزادشده", "en": "Released" } },
+          { "slug": "cancelled", "value": "Cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
+        ]
+      },
+      { "slug": "work-order", "type": "lookup", "target": "work.work-order", "targetLabel": "work-order-number", "labelWith": "model" },
       { "slug": "maintenance-plan", "type": "number", "title": { "fa": "برنامه‌ی نگهداری", "en": "Maintenance plan" } },
       { "slug": "store-requisition", "type": "lookup", "title": { "fa": "درخواست کالا", "en": "Store requisition" }, "target": "warehouse.store-requisition" },
       {
@@ -59,12 +50,11 @@
         "type": "lookup",
         "title": { "fa": "رزروکننده", "en": "Reserved by" },
         "required": true,
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "reserved-date", "type": "datetime", "title": { "fa": "تاریخ رزرو", "en": "Reserved" } }
-    ],
-    "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "StoreRequisition.View" }] } }
+    ]
   }
 }

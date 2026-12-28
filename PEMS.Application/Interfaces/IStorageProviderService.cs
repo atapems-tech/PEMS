@@ -2,10 +2,6 @@ using PEMS.Application.DTOs;
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>
-/// طبق «PEMS — Enterprise File Storage Management»: مدیریت ادمین روی StorageProvider -
-/// CRUD + Test Connection + Enable/Disable + Set Default + حذف با بررسی ارجاع فعال (بند ۱۳).
-/// </summary>
 public interface IStorageProviderService
 {
     Task<List<StorageProviderDto>> GetAllAsync();

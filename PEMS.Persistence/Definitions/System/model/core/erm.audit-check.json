@@ -9,15 +9,7 @@
     "en": "The checklist of one audit: copied from the template when the audit is created, then scored 0-4 with evidence."
   },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "audit-check",
-      "titleField": "question",
-      "legacy": {
-        "recordType": "erm-audit-check",
-        "columns": { "auditId": "audit", "sortOrder": "sort-order", "areaFa": "area-fa", "questionFa": "question-fa", "guideFa": "guide-fa" }
-      }
-    },
+    "model": { "module": "erm", "slug": "audit-check", "titleField": "question" },
     "menu": { "in": "erm", "order": 22, "key": "erm-audit-check-link" },
     "fields": [
       { "slug": "audit", "type": "lookup", "target": "erm.audit", "title": { "fa": "ممیزی", "en": "Audit" }, "required": true },
@@ -31,19 +23,17 @@
       { "slug": "score", "type": "number", "title": { "fa": "امتیاز (۰ تا ۴)", "en": "Score (0-4)" }, "min": 0, "max": 4 },
       { "slug": "evidence", "multiline": true, "title": { "fa": "شواهد و یادداشت", "en": "Evidence and notes" } }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Audit", "edit": "Erm.Audit", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-audit-check": {
-        "columns": ["auditCode", { "key": "sortOrder" }, { "key": "area", "width": 280 }, "question", "score"],
+        "columns": ["auditCode", "sortOrder", { "key": "area", "width": 280 }, "question", "score"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" },
         "rows": {
           "title": { "fa": "فهرست ردیف‌های چک‌لیست ممیزی", "en": "Audit checklist rows list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["area", "question", "guide", "area-fa"],
           "sort": ["audit"],
           "lookups": { "auditCode": "audit.code" },
-          "as": { "auditId": "audit", "sortOrder": "sort-order", "areaFa": "area-fa", "questionFa": "question-fa", "guideFa": "guide-fa", "isActive": "is-active" }
+          "as": ["auditId", "sortOrder", "areaFa", "questionFa", "guideFa", "isActive"]
         }
       },
       "erm-audit-check-grid": {
@@ -55,10 +45,6 @@
     },
     "form": {
       "erm-audit-check": {
-        "description": {
-          "en": "New: Audit checklist rows / Edit: Audit checklist rows (one form, create and edit modes)",
-          "fa": "جدید: ردیف‌های چک‌لیست ممیزی / ویرایش: ردیف‌های چک‌لیست ممیزی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" } },

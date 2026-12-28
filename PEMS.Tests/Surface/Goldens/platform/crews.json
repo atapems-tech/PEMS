@@ -7,8 +7,10 @@
       "partOrder": [
         "actions",
         "crews",
+        "crews.table",
         "h-members",
-        "members"
+        "members",
+        "members.table"
       ],
       "parts": {
         "actions": {
@@ -18,6 +20,9 @@
           }
         },
         "crews": {
+          "component": "def:crew-list"
+        },
+        "crews.table": {
           "columnOrder": [
             "code",
             "name",
@@ -30,6 +35,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "add",
                   "label": {
                     "en": "Add a member",
@@ -151,6 +157,9 @@
           "component": "content-blocks"
         },
         "members": {
+          "component": "def:crew-members"
+        },
+        "members.table": {
           "columnOrder": [
             "crew",
             "employee",
@@ -161,6 +170,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
@@ -246,18 +256,10 @@
         }
       },
       "permission": "Crew.View",
-      "route": "crews",
       "title": {
         "en": "Crews",
         "fa": "گروه‌های کاری"
       }
-    },
-    "redirect /crews": {
-      "declared": "/p/crews",
-      "definition": "crews",
-      "goesTo": "/p/crews",
-      "kind": "redirect",
-      "sample": "/crews"
     }
   },
   "appliers": {},
@@ -296,11 +298,13 @@
       "shows": {
         "/p/crews": {
           "actions": true,
-          "crews": {
+          "crews": true,
+          "crews.table": {
             "add": true
           },
           "h-members": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "remove": true
           }
         }
@@ -316,11 +320,13 @@
       "shows": {
         "/p/crews": {
           "actions": true,
-          "crews": {
+          "crews": true,
+          "crews.table": {
             "add": true
           },
           "h-members": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "remove": true
           }
         }
@@ -336,11 +342,13 @@
       "shows": {
         "/p/crews": {
           "actions": true,
-          "crews": {
+          "crews": true,
+          "crews.table": {
             "add": true
           },
           "h-members": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "remove": true
           }
         }
@@ -356,11 +364,13 @@
       "shows": {
         "/p/crews": {
           "actions": true,
-          "crews": {
+          "crews": true,
+          "crews.table": {
             "add": true
           },
           "h-members": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "remove": true
           }
         }
@@ -376,11 +386,13 @@
       "shows": {
         "/p/crews": {
           "actions": true,
-          "crews": {
+          "crews": true,
+          "crews.table": {
             "add": true
           },
           "h-members": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "remove": true
           }
         }

@@ -4,29 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "ارکان جهت‌ساز", "en": "Direction statement" },
-  "description": { "fa": "جدول ارکان جهت‌ساز", "en": "Table of direction statement records" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "statement",
-      "titleField": "unit-code",
-      "legacy": {
-        "recordType": "corp-strategy-statement",
-        "columns": {
-          "unitCode": "unit-code",
-          "unitId": "unit",
-          "kpiPrefix": "kpi-prefix",
-          "visionFa": "vision-fa",
-          "missionFa": "mission-fa",
-          "valuesFa": "values-fa",
-          "policyFa": "policy-fa"
-        }
-      }
-    },
+    "model": { "module": "corp-strategy", "slug": "statement", "titleField": "unit-code" },
     "menu": { "in": "corp-strategy", "order": 11, "key": "corp-strategy-statement-link" },
     "fields": [
       { "slug": "unit-code", "maxLength": 30 },
-      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department", "targetLabel": "Name" },
+      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "organization.department", "targetLabel": "name" },
       { "slug": "kpi-prefix", "title": { "fa": "پیشوند بانک شاخص واحد", "en": "Indicator bank prefix of the unit" }, "maxLength": 20 },
       { "slug": "vision", "title": { "fa": "چشم‌انداز (انگلیسی)", "en": "Vision (English)" }, "multiline": true, "maxLength": 2000, "twin": "vision-fa" },
       { "slug": "vision-fa", "title": { "fa": "چشم‌انداز (فارسی)", "en": "Vision (Persian)" }, "multiline": true, "maxLength": 2000 },
@@ -37,39 +20,23 @@
       { "slug": "policy", "title": { "fa": "خط‌مشی (انگلیسی)", "en": "Policy (English)" }, "multiline": true, "maxLength": 2000, "twin": "policy-fa" },
       { "slug": "policy-fa", "title": { "fa": "خط‌مشی (فارسی)", "en": "Policy (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-statement": {
-        "description": { "fa": "فهرست ارکان جهت‌ساز (تعریف صفحه)", "en": "Direction statement list (page definition)" },
         "columns": ["unitCode", "unitName", "kpiPrefix", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "ارکان جهت‌ساز جدید", "en": "New direction statement" },
         "rows": {
           "title": { "fa": "ردیف‌های ارکان جهت‌ساز", "en": "Direction statement rows" },
-          "description": { "fa": "خواندن جدول ارکان جهت‌ساز", "en": "Reads the direction statement table" },
           "search": ["unit-code"],
           "sort": ["unit-code"],
-          "lookups": { "unitName": "unit.Name" },
-          "as": {
-            "unitCode": "unit-code",
-            "unitId": "unit",
-            "kpiPrefix": "kpi-prefix",
-            "visionFa": "vision-fa",
-            "missionFa": "mission-fa",
-            "valuesFa": "values-fa",
-            "policyFa": "policy-fa",
-            "isActive": "is-active"
-          }
+          "lookups": { "unitName": "unit.name" },
+          "as": ["unitCode", "unitId", "kpiPrefix", "visionFa", "missionFa", "valuesFa", "policyFa", "isActive"]
         }
       }
     },
     "form": {
       "corp-strategy-statement": {
-        "description": {
-          "en": "New direction statement / Edit: Direction statement (one form, create and edit modes)",
-          "fa": "ارکان جهت‌ساز جدید / ویرایش: ارکان جهت‌ساز (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "ارکان جهت‌ساز جدید", "en": "New direction statement" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: ارکان جهت‌ساز", "en": "Edit: Direction statement" }, "actionKey": "corp-strategy-statement-update", "warnOnLeave": true },
@@ -91,7 +58,6 @@
     "detail": {
       "corp-strategy-statement-details": {
         "title": { "fa": "جزئیات ارکان جهت‌ساز", "en": "Direction statement: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "record": ["unitCode", "unitName", "kpiPrefix", "vision", "visionFa", "mission", "missionFa", "values", "valuesFa", "policy", "policyFa", "isActive"]
       }
     }

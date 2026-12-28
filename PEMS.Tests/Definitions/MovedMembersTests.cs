@@ -14,7 +14,7 @@ public sealed class MovedMembersTests
         await EditScreenAsync(world, "list-page", "detail-page");
 
         // the next version: the model holds the page and the forms of the screen, and the screen ships no longer
-        var package = MovedPackage("""{"layout":"list-page","form":"board.new","route":"new"}""");
+        var package = MovedPackage("""{"layout":"list-page","form":"board.new"}""");
         Assert.True((await world.New().Definitions.ShipAsync(package, "system")).Ok);
         var moved = await world.New().Definitions.CarryMovedAsync(package, "system");
         Assert.Equal(["screen desk.board: page desk-board (now in model desk.item)"], moved.Carried);
@@ -29,8 +29,26 @@ public sealed class MovedMembersTests
         var again = await world.New().Definitions.CarryMovedAsync(package, "system");
         Assert.Equal((0, 0), (again.Carried.Count, again.Left.Count));
         // the version after that changes the page once more: the customer's stays, by the rule of a customized container
-        Assert.True((await world.New().Definitions.ShipAsync(MovedPackage("""{"layout":"list-page","route":"newer"}"""), "system")).Ok);
+        Assert.True((await world.New().Definitions.ShipAsync(MovedPackage("""{"layout":"list-page"}"""), "system")).Ok);
         Assert.Contains("detail-page", (await world.New().Store.GetPublishedAsync("page", "desk-board"))!.PayloadJson);
+    }
+
+    [Fact]
+    public async Task A_changed_place_in_the_menu_moves_along_with_the_page_it_opens()
+    {
+        var world = await HeldMemberWorld.ShippedAsync();
+        static JsonObject Place(int order) => new() { ["in"] = "admin", ["order"] = order };
+        await EditAsync(world, "screen", "desk.board", p => p["menu"] = Place(77));
+        var screen = HeldMemberWorld.Screen();   // the same page in a screen of another key
+        screen["screen"]!["slug"] = "wall";
+        screen["menu"] = Place(1);
+        var package = HeldMemberWorld.Package().Select(p => p.Kind == "screen" ? p with { Key = "desk.wall", PayloadJson = screen.ToJsonString() } : p).ToList();
+        Assert.True((await world.New().Definitions.ShipAsync(package, "system")).Ok);
+
+        var moved = await world.New().Definitions.CarryMovedAsync(package, "system");
+        Assert.Equal(["screen desk.board: menu desk.board-screen-menu (now in screen desk.wall)"], moved.Carried);
+        Assert.Empty(moved.Left);
+        Assert.Contains("77", (await world.New().Store.GetPublishedAsync("menu", "desk.wall-screen-menu"))!.PayloadJson);
     }
 
     [Fact]
@@ -50,6 +68,27 @@ public sealed class MovedMembersTests
         Assert.Contains("My new", (await after.Store.GetPublishedAsync("form", "board.new"))!.PayloadJson);
         Assert.Contains("Changed there", (await after.Store.GetPublishedAsync("form", "board.edit"))!.PayloadJson);
         Assert.Contains(await after.Db.DefinitionVersions.Select(v => v.PayloadJson).ToListAsync(), p => p.Contains("My edit", StringComparison.Ordinal));   // in the history
+    }
+
+    [Fact]
+    public async Task A_component_a_customer_changed_in_a_screen_moves_into_the_module_that_holds_it_now()
+    {
+        var world = new HeldMemberWorld();
+        var screen = new JsonObject { ["components"] = new JsonObject { ["desk-table"] = HeldMemberWorld.Member("""{"parameters":{},"instances":["product"]}""", "Table", "جدول") } };
+        var before = HeldMemberWorld.Package().Append(new("screen", "desk.table", "core", """{"en":"Table","fa":"جدول"}""", null, screen.ToJsonString())).ToList();
+        Assert.True((await world.New().Definitions.ShipAsync(before, "system")).Ok);
+        await EditAsync(world, "screen", "desk.table", p => p["components"]!["desk-table"]!["payload"]!["instances"]![0] = "mine");
+        var module = HeldMemberWorld.Module();
+        module["components"] = new JsonObject { ["desk-table"] = HeldMemberWorld.Member("""{"parameters":{"url":{"type":"string","required":true}},"instances":["product"]}""", "Table", "جدول") };
+        var package = HeldMemberWorld.Package().Select(p => p.Kind == "module" ? p with { PayloadJson = module.ToJsonString() } : p).ToList();
+        Assert.True((await world.New().Definitions.ShipAsync(package, "system")).Ok);
+
+        var moved = await world.New().Definitions.CarryMovedAsync(package, "system");
+        Assert.Equal(["screen desk.table: component desk-table (now in module desk)"], moved.Carried);
+        Assert.Empty(moved.Left);
+        var served = JsonNode.Parse((await world.New().Store.GetPublishedAsync("component", "desk-table"))!.PayloadJson)!;
+        Assert.Equal("mine", (string?)served["instances"]![0]);
+        Assert.Equal("""{"type":"string"}""", served["parameters"]!["url"]!.ToJsonString());   // what a page of the product may pass now, never required
     }
 
     /// <summary>SCRUM-1446: every kind of container, the flow too, takes a product update when it was changed in the database: the change stays, and the new version is kept beside it.</summary>

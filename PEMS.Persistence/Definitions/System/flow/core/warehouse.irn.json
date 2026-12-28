@@ -10,6 +10,37 @@
   },
   "payload": {
     "flow": { "slug": "irn", "model": "irn" },
+    "shared": {
+      "log-decision": { "use": "warehouse.status-history", "with": { "history": "warehouse.irn-history", "of": "irn" }, "values": { "reason": "posted.notes" } },
+      "log": [{ "use": "warehouse.status-history", "with": { "history": "warehouse.irn-history", "of": "irn" }, "values": { "reason": "posted.reason" } }],
+      "disposition-ready": [
+        {
+          "when": "counts.pending == 0",
+          "message": { "fa": "رکورد Disposition این IRN پیدا نشد.", "en": "The disposition record of this IRN was not found." },
+          "counts": { "pending": { "recordType": "warehouse.irn-disposition", "match": { "irn": "id" }, "where": { "workflow-outcome": "Pending" } } }
+        }
+      ],
+      "received-movement": {
+        "model": "warehouse.movement",
+        "values": {
+          "material-item": "line['material-item']",
+          "warehouse": "record.warehouse",
+          "storage-location": "line['storage-location']",
+          "transaction-type": "'Acceptance'",
+          "uom": "line.uom",
+          "reference-type": "'IrnReceipt'",
+          "reference-id": "record.id",
+          "employee": "user.employee",
+          "transaction-date": "now()"
+        }
+      },
+      "closed-line": {
+        "kind": "update-records",
+        "model": "warehouse.irn-disposition",
+        "match": { "irn": "id" },
+        "where": { "workflow-outcome": "Pending", "notExists": { "model": "warehouse.irn-line", "match": { "irn": "irn" } } }
+      }
+    },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
@@ -31,30 +62,9 @@
             "counts": { "received": { "recordType": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "received-quantity": { "gt": 0 } } } }
           }
         ],
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "warehouse.irn-history",
-            "field": "irn",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
-        ]
+        "effects": { "use": "log" }
       },
-      {
-        "slug": "cancel",
-        "title": { "fa": "لغو", "en": "Cancel" },
-        "from": ["draft", "submitted"],
-        "to": "cancelled",
-        "gate": "cancel",
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "warehouse.irn-history",
-            "field": "irn",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
-        ]
-      },
+      { "slug": "cancel", "title": { "fa": "لغو", "en": "Cancel" }, "from": ["draft", "submitted"], "to": "cancelled", "gate": "cancel", "effects": { "use": "log" } },
       {
         "slug": "disposition-line",
         "title": { "fa": "ثبت Disposition یک قلم", "en": "Record the disposition of one line" },
@@ -137,12 +147,7 @@
               "workflow-outcome": "'Pending'"
             }
           },
-          {
-            "kind": "create-record",
-            "model": "warehouse.irn-history",
-            "field": "irn",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.notes" }
-          }
+          { "use": "log-decision" }
         ]
       },
       {
@@ -180,41 +185,21 @@
             }
           },
           {
-            "kind": "update-records",
-            "model": "warehouse.irn-disposition",
-            "match": { "irn": "id" },
-            "where": {
-              "workflow-outcome": "Pending",
-              "notExists": { "model": "warehouse.irn-line", "match": { "irn": "irn" }, "expr": "row['accepted-quantity'] != 0 or row['rejected-quantity'] != 0" }
-            },
+            "use": "closed-line",
+            "where": { "notExists": { "expr": "row['accepted-quantity'] != 0 or row['rejected-quantity'] != 0" } },
             "set": { "overall-result": "'Hold'" }
           },
           {
-            "kind": "update-records",
-            "model": "warehouse.irn-disposition",
-            "match": { "irn": "id" },
-            "where": {
-              "workflow-outcome": "Pending",
-              "notExists": { "model": "warehouse.irn-line", "match": { "irn": "irn" }, "expr": "row['accepted-quantity'] != 0 or row['hold-quantity'] != 0" }
-            },
+            "use": "closed-line",
+            "where": { "notExists": { "expr": "row['accepted-quantity'] != 0 or row['hold-quantity'] != 0" } },
             "set": { "overall-result": "'Rejected'" }
           },
           {
-            "kind": "update-records",
-            "model": "warehouse.irn-disposition",
-            "match": { "irn": "id" },
-            "where": {
-              "workflow-outcome": "Pending",
-              "notExists": { "model": "warehouse.irn-line", "match": { "irn": "irn" }, "expr": "row['rejected-quantity'] != 0 or row['hold-quantity'] != 0" }
-            },
+            "use": "closed-line",
+            "where": { "notExists": { "expr": "row['rejected-quantity'] != 0 or row['hold-quantity'] != 0" } },
             "set": { "overall-result": "'Accepted'" }
           },
-          {
-            "kind": "create-record",
-            "model": "warehouse.irn-history",
-            "field": "irn",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.notes" }
-          }
+          { "use": "log-decision" }
         ]
       },
       {
@@ -224,13 +209,7 @@
         "to": "closed",
         "roles": ["SystemAdmin", "QAManager"],
         "gate": "approve",
-        "guards": [
-          {
-            "when": "counts.pending == 0",
-            "message": { "fa": "رکورد Disposition این IRN پیدا نشد.", "en": "The disposition record of this IRN was not found." },
-            "counts": { "pending": { "recordType": "warehouse.irn-disposition", "match": { "irn": "id" }, "where": { "workflow-outcome": "Pending" } } }
-          }
-        ],
+        "guards": { "use": "disposition-ready" },
         "effects": [
           {
             "kind": "post",
@@ -244,20 +223,8 @@
                   "add": { "on-hand-quantity": "line['accepted-quantity']" },
                   "stamp": "last-updated",
                   "ledger": {
-                    "model": "warehouse.movement",
-                    "values": {
-                      "material-item": "line['material-item']",
-                      "warehouse": "record.warehouse",
-                      "storage-location": "line['storage-location']",
-                      "transaction-type": "'Acceptance'",
-                      "quantity": "line['accepted-quantity']",
-                      "uom": "line.uom",
-                      "reference-type": "'IrnReceipt'",
-                      "reference-id": "record.id",
-                      "employee": "user.employee",
-                      "transaction-date": "now()",
-                      "reason": "'IRN ' + record['irn-number'] + ' - disposition accepted'"
-                    }
+                    "use": "received-movement",
+                    "values": { "quantity": "line['accepted-quantity']", "reason": "'IRN ' + record['irn-number'] + ' - disposition accepted'" }
                   }
                 }
               ]
@@ -271,18 +238,7 @@
             "first": { "order": "dispositioned-date", "desc": true },
             "set": { "workflow-outcome": "'Approved'" }
           },
-          {
-            "kind": "create-record",
-            "model": "warehouse.irn-history",
-            "field": "irn",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "changed-by": "user.employee",
-              "changed-date": "now()",
-              "reason": "'QA approved disposition'"
-            }
-          }
+          { "use": "warehouse.status-history", "with": { "history": "warehouse.irn-history", "of": "irn" }, "values": { "reason": "'QA approved disposition'" } }
         ]
       },
       {
@@ -292,13 +248,7 @@
         "to": "submitted",
         "roles": ["SystemAdmin", "QAManager"],
         "gate": "approve",
-        "guards": [
-          {
-            "when": "counts.pending == 0",
-            "message": { "fa": "رکورد Disposition این IRN پیدا نشد.", "en": "The disposition record of this IRN was not found." },
-            "counts": { "pending": { "recordType": "warehouse.irn-disposition", "match": { "irn": "id" }, "where": { "workflow-outcome": "Pending" } } }
-          }
-        ],
+        "guards": { "use": "disposition-ready" },
         "effects": [
           {
             "kind": "update-records",
@@ -315,16 +265,9 @@
             "set": { "workflow-outcome": "'Rejected'" }
           },
           {
-            "kind": "create-record",
-            "model": "warehouse.irn-history",
-            "field": "irn",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "changed-by": "user.employee",
-              "changed-date": "now()",
-              "reason": "'QA rejected disposition - must be re-inspected'"
-            }
+            "use": "warehouse.status-history",
+            "with": { "history": "warehouse.irn-history", "of": "irn" },
+            "values": { "reason": "'QA rejected disposition - must be re-inspected'" }
           }
         ]
       },
@@ -368,22 +311,7 @@
                       }
                     }
                   ],
-                  "ledger": {
-                    "model": "warehouse.movement",
-                    "values": {
-                      "material-item": "line['material-item']",
-                      "warehouse": "record.warehouse",
-                      "storage-location": "line['storage-location']",
-                      "transaction-type": "'Acceptance'",
-                      "quantity": "delta['on-hand-quantity']",
-                      "uom": "line.uom",
-                      "reference-type": "'IrnReceipt'",
-                      "reference-id": "record.id",
-                      "employee": "user.employee",
-                      "transaction-date": "now()",
-                      "reason": "'IRN ' + record['irn-number'] + ' - hold released'"
-                    }
-                  }
+                  "ledger": { "use": "received-movement", "values": { "quantity": "delta['on-hand-quantity']", "reason": "'IRN ' + record['irn-number'] + ' - hold released'" } }
                 }
               ]
             }
@@ -401,14 +329,9 @@
             }
           },
           {
-            "kind": "create-record",
-            "model": "warehouse.irn-history",
-            "field": "irn",
+            "use": "warehouse.status-history",
+            "with": { "history": "warehouse.irn-history", "of": "irn" },
             "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "changed-by": "user.employee",
-              "changed-date": "now()",
               "reason": "'Hold resolved on line ' + posted.line + ': accepted ' + text(round(coalesce(number(posted.accepted), 0), 3)) + ', rejected ' + text(round(coalesce(number(posted.rejected), 0), 3))"
             }
           }

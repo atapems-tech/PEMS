@@ -5,11 +5,7 @@
   "version": 1,
   "title": { "fa": "پاسخ‌دهی TQ/TSR/RFI", "en": "TQ/TSR/RFI response" },
   "payload": {
-    "flow": {
-      "slug": "technical-query-response",
-      "of": "documents.technical-query",
-      "origin": { "kind": "workflow", "key": "documents.technical-query-response", "props": ["slug", "of", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "technical-query-response", "of": "documents.technical-query" },
     "statuses": [
       {
         "slug": "pending-response",
@@ -34,7 +30,7 @@
       "module": "TechnicalQuery",
       "context": "Response",
       "objectTypes": ["TechnicalQuery"],
-      "stages": { "pending-response": "pending-response", "pending-confirmation": "pending-confirmation" },
+      "stages": ["pending-response", "pending-confirmation"],
       "completed": "completed",
       "returned": "pending-response"
     }

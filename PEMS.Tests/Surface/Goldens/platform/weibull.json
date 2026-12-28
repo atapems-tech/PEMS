@@ -90,7 +90,7 @@
                 "of": "scaleLog"
               },
               "rSquared": "if(isEmpty(row.beta) or isEmpty(row.back), null, row.beta * row.back)",
-              "scaleLog": "if(isEmpty(row.beta), null, if(row.beta == 0, null, (0 - row.intercept) / row.beta))"
+              "scaleLog": "if(isEmpty(row.beta), null, row.beta == 0, null, (0 - row.intercept) / row.beta)"
             }
           }
         ]

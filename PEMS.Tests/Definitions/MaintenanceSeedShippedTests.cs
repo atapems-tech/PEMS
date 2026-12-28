@@ -26,7 +26,7 @@ public sealed class MaintenanceSeedShippedTests
         foreach (var (key, model, count, code) in Shipped)
         {
             var list = ShippedDefinitions.Payload("reference-data", key);
-            Assert.Empty(new ReferenceDataKind().Validate(list.ToJsonString(), new DefinitionLimits()));
+            Assert.Empty(new ReferenceDataPart().Validate(list.ToJsonString(), new DefinitionLimits()));
             Assert.Equal(model, list["recordType"]!.GetValue<string>());
             Assert.Equal("code", Assert.Single(list["addMissing"]!.AsArray())!.GetValue<string>());
             var rows = list["rows"]!.AsArray().Select(r => (JsonObject)r!["values"]!).ToList();
@@ -38,8 +38,6 @@ public sealed class MaintenanceSeedShippedTests
             var type = ModelRecords.Parse(parts[0], parts[1], ShippedDefinitions.Payload("model", model).ToJsonString());
             foreach (var name in rows.SelectMany(r => r.Select(v => v.Key)).Concat(((JsonObject)list["defaults"]!).Select(d => d.Key)).Distinct())
                 Assert.NotNull(type.Field(name));
-            var module = ShippedDefinitions.ContainerPayload("module", "maintenance");
-            Assert.Contains(model, (module["contents"]?["models"] ?? module["models"])!.AsArray().Select(m => m!.GetValue<string>()));
         }
     }
 

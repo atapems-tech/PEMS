@@ -8,17 +8,17 @@ using PEMS.Persistence.Context;
 namespace PEMS.Persistence.Services;
 
 /// <summary>
-/// SCRUM-1259 (design §3.1a): the fields a screen names are fields of its model (key <c>m.x.s</c>, the model <c>m.x</c>), each lookup followed to its
+/// The fields a screen names are fields of its model (key <c>m.x.s</c>, the model <c>m.x</c>), each lookup followed to its
 /// target; see <see cref="ScreenFields.UnknownAsync"/>. A model is read as it will be published: its open draft, else its published version (so a model
 /// draft of the same change set counts).
-/// SCRUM-1262: a module screen (<c>m.s</c>) has no model; it holds a whole page or form and arranges no field, and its slug is not one of a model of its
-/// module (both live at <c>/m/&lt;slug&gt;</c>); see <see cref="ScreenFields.ModuleScreen"/>. SCRUM-1270: a whole form lists no options of a choice field
+/// A module screen (<c>m.s</c>) has no model; it holds a whole page or form and arranges no field, and its slug is not one of a model of its
+/// module (both live at <c>/m/&lt;slug&gt;</c>); see <see cref="ScreenFields.ModuleScreen"/>. A whole form lists no options of a choice field
 /// of the model (<see cref="ScreenFields.RepeatedChoices"/>).
-/// SCRUM-1294: the fields of a screen's view are checked with the others; its date, end and parent against their types, and its slug against the model's
+/// The fields of a screen's view are checked with the others; its date, end and parent against their types, and its slug against the model's
 /// derived keys (<see cref="ScreenFields.ViewOnModel"/>).
 /// </summary>
 /// <remarks>
-/// SCRUM-1262: the models are read from the definition tables, not through <see cref="IDefinitionService"/>, so the definition service itself can run this
+/// The models are read from the definition tables, not through <see cref="IDefinitionService"/>, so the definition service itself can run this
 /// check on validate and publish
 /// (the REST API, the migrator, the workbench and the change sets) without a circular dependency.
 /// </remarks>
@@ -36,19 +36,16 @@ public sealed class ScreenFieldsCheck(PEMSDbContext db) : IDefinitionKeyedCheck
         if (model is null)
         {
             var errors = ScreenFields.ModuleScreen(screen).ToList();
-            if (await ModelAsync(app, Slug.Address(module, slug), ct) is not null)
-                errors.Add(new("", "slug-taken", "Def_Err_UnknownField",
-                    $"The module {module} has a model '{slug}': a module screen and a model both live at /{module}/{slug}, so the screen needs another slug.", $"ماژول {module} مدل «{slug}» را دارد: صفحه‌ی ماژول و مدل هر دو در نشانی /{module}/{slug} هستند، پس صفحه نام کوتاه دیگری می‌خواهد."));
+            if (await ModelAsync(app, Slug.Address(module, slug), ct) is not null) errors.Add(SlugTaken(module, slug, $"/{module}/{slug}"));
             return errors;
         }
         var problems = (await ScreenFields.UnknownAsync(screen, Slug.Address(module, model), k => ModelAsync(app, k, ct))).ToList();
         if (await ModelAsync(app, Slug.Address(module, model), ct) is { } own)
         {
-            problems.AddRange(ScreenFields.RepeatedChoices(screen, own));   // SCRUM-1270: the choices are the model's
-            // SCRUM-1294: the view's field types, a self lookup, the screen's slug
+            problems.AddRange(ScreenFields.RepeatedChoices(screen, own));   // the choices are the model's
             problems.AddRange(ScreenFields.ViewOnModel(screen, slug, Slug.Address(module, model), own));
         }
-        // SCRUM-1294 IB6b: the fields a preview names on its file and pin models, each against its own model
+        // the fields a preview names on its file and pin models, each against its own model
         foreach (var group in ScreenFields.PreviewReferences(screen).GroupBy(r => r.ModelKey, StringComparer.Ordinal))
         {
             var refs = group.ToList();
@@ -60,6 +57,13 @@ public sealed class ScreenFieldsCheck(PEMSDbContext db) : IDefinitionKeyedCheck
                     : e with { Pointer = "/view/" + (refs[0].Pointer.Split('/')[2]) + "/model" });
         }
         return problems;
+    }
+
+    private static DefinitionFieldError SlugTaken(string module, string slug, string address)
+    {
+        var message = $"The module {module} has a model '{slug}': a module screen and a model both live at {address}, so the screen needs another slug.";
+        var messageFa = $"ماژول {module} مدل «{slug}» را دارد: صفحه‌ی ماژول و مدل هر دو در نشانی {address} هستند، پس صفحه نام کوتاه دیگری می‌خواهد.";
+        return new("", "slug-taken", "Def_Err_UnknownField", message, messageFa);
     }
 
     /// <summary>The payload of the model <paramref name="key"/>: its open draft, else its published version; null when there is none.</summary>
@@ -75,7 +79,7 @@ public sealed class ScreenFieldsCheck(PEMSDbContext db) : IDefinitionKeyedCheck
             })
             .FirstOrDefaultAsync(ct);
         var payload = found?.Draft ?? found?.Published;
-        if (payload is not null) payload = DefinitionSections.FlatOf(SlugKinds.Model, key, payload);   // SCRUM-1315: a stored model container gives its model
+        if (payload is not null) payload = DefinitionSections.HeadOf(SlugKinds.Model, key, payload);
         if (payload is null) return null;
         try { return JsonNode.Parse(payload) as JsonObject; } catch (JsonException) { return null; }
     }

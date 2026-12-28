@@ -9,12 +9,6 @@
   "options": {
     "type": "object",
     "properties": {
-      "skin": {
-        "enum": [
-          "bootstrap",
-          "pems"
-        ]
-      },
       "title": {
         "oneOf": [
           {
@@ -61,54 +55,6 @@
           "none"
         ]
       },
-      "traceId": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "traceLabel": {
-        "oneOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "object",
-            "minProperties": 1,
-            "additionalProperties": {
-              "type": "string"
-            }
-          }
-        ]
-      },
-      "copyLabel": {
-        "oneOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "object",
-            "minProperties": 1,
-            "additionalProperties": {
-              "type": "string"
-            }
-          }
-        ]
-      },
-      "dismissLabel": {
-        "oneOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "object",
-            "minProperties": 1,
-            "additionalProperties": {
-              "type": "string"
-            }
-          }
-        ]
-      },
       "attributes": {
         "type": [
           "object",
@@ -146,15 +92,9 @@
       "en": "Could not save",
       "fa": "ذخیره نشد"
     },
-    "tone": "danger",
-    "traceId": "00-abc",
-    "copyLabel": {
-      "en": "Copy",
-      "fa": "کپی"
-    }
+    "tone": "danger"
   },
   "settings": [
-    "skin",
     "css",
     "tone",
     "variant",
@@ -163,10 +103,6 @@
   "inputs": [
     "title",
     "message",
-    "traceId",
-    "traceLabel",
-    "copyLabel",
-    "dismissLabel",
     "attributes"
   ]
 }

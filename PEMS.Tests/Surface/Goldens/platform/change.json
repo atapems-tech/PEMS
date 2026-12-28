@@ -87,7 +87,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -102,18 +101,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
+          "hidden": true,
+          "kind": "number",
           "label": {
-            "en": "Change set",
-            "fa": "بستهٔ تغییر"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "maxLength": 12,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -145,7 +142,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -189,7 +185,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -204,18 +199,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
+          "hidden": true,
+          "kind": "number",
           "label": {
-            "en": "Change set",
-            "fa": "بستهٔ تغییر"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "maxLength": 12,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -247,7 +240,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -300,6 +292,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open-link",
                   "label": {
                     "en": "Open",
@@ -392,6 +385,13 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "severity",
+              "tones": {
+                "blocked": "danger",
+                "info": "info",
+                "ok": "success",
+                "warning": "warning"
+              },
               "type": "badge",
               "width": 130
             },
@@ -503,6 +503,19 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
+                  "key": "preview",
+                  "label": {
+                    "en": "Preview",
+                    "fa": "پیش‌نمایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "{raw.previewUrl}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -514,6 +527,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "history",
                   "label": {
                     "en": "History",
@@ -622,6 +636,11 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "status",
+              "tones": {
+                "draft": "info",
+                "open": "info"
+              },
               "type": "badge",
               "width": 120
             },
@@ -705,7 +724,6 @@
         "Instance \"send-back\": the record cannot be read here.": true,
         "Instance \"undo\": the record cannot be read here.": true
       },
-      "route": "change-set",
       "title": {
         "en": "Change set",
         "fa": "بستهٔ تغییر"
@@ -739,6 +757,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -754,6 +773,7 @@
                     "en": "Publish every draft of this set and apply its schema now?",
                     "fa": "همهٔ پیش‌نویس‌های این بسته منتشر و شِمای آن اکنون اعمال شود؟"
                   },
+                  "inDialog": false,
                   "key": "publish",
                   "label": {
                     "en": "Publish",
@@ -770,6 +790,7 @@
                     "en": "Open this set again?",
                     "fa": "این بسته دوباره باز شود؟"
                   },
+                  "inDialog": false,
                   "key": "send-back",
                   "label": {
                     "en": "Send back",
@@ -930,6 +951,11 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "status",
+              "tones": {
+                "draft": "info",
+                "open": "info"
+              },
               "type": "badge",
               "width": 140
             }
@@ -941,7 +967,6 @@
         }
       },
       "permission": "Definitions.Approve",
-      "route": "change-set-queue",
       "title": {
         "en": "Publish queue",
         "fa": "صف انتشار"
@@ -1045,6 +1070,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -1060,6 +1086,7 @@
                     "en": "Check the set and send it to the administrators' queue?",
                     "fa": "بسته بررسی و به صف مدیران فرستاده شود؟"
                   },
+                  "inDialog": false,
                   "key": "ready",
                   "label": {
                     "en": "Send to publish",
@@ -1076,6 +1103,7 @@
                     "en": "Publish every draft of this set and apply its schema now?",
                     "fa": "همهٔ پیش‌نویس‌های این بسته منتشر و شِمای آن اکنون اعمال شود؟"
                   },
+                  "inDialog": false,
                   "key": "publish",
                   "label": {
                     "en": "Publish",
@@ -1092,6 +1120,7 @@
                     "en": "Open this set again?",
                     "fa": "این بسته دوباره باز شود؟"
                   },
+                  "inDialog": false,
                   "key": "send-back",
                   "label": {
                     "en": "Send back",
@@ -1108,6 +1137,7 @@
                     "en": "Publish the previous versions again? Added columns stay and new fields are hidden.",
                     "fa": "نسخه‌های پیشین دوباره منتشر شوند؟ ستون‌های افزوده می‌مانند و فیلدهای تازه پنهان می‌شوند."
                   },
+                  "inDialog": false,
                   "key": "undo",
                   "label": {
                     "en": "Undo",
@@ -1120,6 +1150,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "export",
                   "label": {
                     "en": "Export",
@@ -1132,6 +1163,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "rename",
                   "label": {
                     "en": "Rename",
@@ -1292,6 +1324,11 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "status",
+              "tones": {
+                "draft": "info",
+                "open": "info"
+              },
               "type": "badge",
               "width": 140
             }
@@ -1303,32 +1340,10 @@
         }
       },
       "permission": "Definitions.View",
-      "route": "change-sets",
       "title": {
         "en": "Change sets",
         "fa": "بسته‌های تغییر"
       }
-    },
-    "redirect /change-set": {
-      "declared": "/p/change-set",
-      "definition": "change-set",
-      "goesTo": "/p/change-set",
-      "kind": "redirect",
-      "sample": "/change-set"
-    },
-    "redirect /change-set-queue": {
-      "declared": "/p/change-set-queue",
-      "definition": "change-set-queue",
-      "goesTo": "/p/change-set-queue",
-      "kind": "redirect",
-      "sample": "/change-set-queue"
-    },
-    "redirect /change-sets": {
-      "declared": "/p/change-sets",
-      "definition": "change-sets",
-      "goesTo": "/p/change-sets",
-      "kind": "redirect",
-      "sample": "/change-sets"
     }
   },
   "appliers": {},
@@ -1413,7 +1428,8 @@
           "filters": true,
           "items": {
             "edit": true,
-            "history": true
+            "history": true,
+            "preview": true
           },
           "items-title": true,
           "publish": true,
@@ -1467,7 +1483,8 @@
           "filters": true,
           "items": {
             "edit": true,
-            "history": true
+            "history": true,
+            "preview": true
           },
           "items-title": true,
           "publish": true,

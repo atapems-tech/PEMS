@@ -22,9 +22,8 @@
       "adopt": {
         "entity": "Meeting",
         "table": { "name": "Meetings", "key": "MeetingId" },
-        "same": ["title", "meeting-date", "location", "organizer-name", "project", "meeting-type", "contract", "agenda", "minutes-notes", "status"],
         "columns": { "package": "ProcurementPackageId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": { "use": "tasks.system-columns" },
         "write": true
       }
     },
@@ -33,7 +32,7 @@
       { "slug": "meeting-date", "type": "datetime", "title": { "fa": "تاریخ و ساعت", "en": "Date and time" }, "required": true },
       { "slug": "location", "title": { "fa": "محل", "en": "Location" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
       { "slug": "organizer-name", "title": { "fa": "برگزارکننده", "en": "Organizer" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
-      { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "{ProjectName}", "labelWith": "model" },
+      { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "{project-name}", "labelWith": "model" },
       {
         "slug": "meeting-type",
         "title": { "fa": "نوع جلسه", "en": "Meeting type" },
@@ -44,13 +43,13 @@
           { "slug": "kick-off", "value": "KickOff", "title": { "fa": "آغاز به کار", "en": "Kick-off" } }
         ]
       },
-      { "slug": "contract", "type": "lookup", "target": "entity:Contract", "targetLabel": "{ContractNo}", "labelWith": "model" },
+      { "slug": "contract", "type": "lookup", "target": "supply.contract", "targetLabel": "{contract-no}", "labelWith": "model" },
       {
         "slug": "package",
         "type": "lookup",
         "title": { "fa": "بسته‌ی تدارکات", "en": "Procurement package" },
-        "target": "entity:ProcurementPackage",
-        "targetLabel": "{PackageNumber}",
+        "target": "supply.procurement-package",
+        "targetLabel": "{package-number}",
         "labelWith": "model"
       },
       { "slug": "agenda", "title": { "fa": "دستور جلسه", "en": "Agenda" }, "multiline": true, "maxLength": 4000, "normalize": ["emptyNull"] },
@@ -66,11 +65,10 @@
         ]
       }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "meetings": {
         "title": { "en": "Meetings", "fa": "جلسات" },
-        "description": { "en": "Meetings with their attendees and action items (page definition)", "fa": "جلسات با حاضران و اقدام‌ها (تعریف صفحه)" },
+        "description": { "en": "Meetings with their attendees and action items", "fa": "جلسات با حاضران و اقدام‌ها" },
         "layout": "detail-page",
         "columns": [
           { "key": "title", "width": 280 },
@@ -89,22 +87,22 @@
         "parts": {
           "content": [
             { "id": "new", "blocks": [{ "href": "/f/meeting-create", "text": { "en": "Schedule a meeting", "fa": "برگزاری جلسه" } }] },
-            { "id": "meetings", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 25, "height": 520 } }
+            { "id": "meetings", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {
           "key": "meeting-list",
-          "fields": ["title", "meeting-date", "location", "organizer-name", "project", "status"],
+          "fields": ["title", "meetingDate", "location", "organizerName", "project", "status"],
           "search": ["title", "location", "organizer-name"],
           "sort": ["-meeting-date"],
           "where": { "is-active": true },
-          "lookups": { "projectName": "project.{ProjectName}" },
+          "lookups": { "projectName": "project.{project-name}" },
           "counts": [
             { "name": "attendeeCount", "recordType": "tasks.attendee", "parent": "meeting" },
             { "name": "actionItemCount", "recordType": "tasks.item", "parent": "related-id", "on": "id", "where": { "related-type": "Meeting" }, "everyRow": true }
           ],
-          "as": { "meetingId": "id", "meetingDate": "meeting-date", "organizerName": "organizer-name", "statusCode": "status", "status": "statusText" },
-          "computed": [{ "name": "statusText", "expression": "row.status", "texts": "tasks.meeting.status" }]
+          "computed": [{ "name": "statusText", "expression": "row.status", "texts": "tasks.meeting.status" }],
+          "as": { "meetingId": "id", "statusCode": "status", "status": "statusText" }
         }
       },
       "contract-kickoffs": {
@@ -117,10 +115,9 @@
         "rows": {
           "title": { "en": "Contract: Kick-off meetings", "fa": "قرارداد: Kick-off meetings" },
           "permission": "Contracts.View",
-          "fields": ["title", "meeting-date", "status"],
+          "fields": ["title", "meetingDate", "status"],
           "where": { "contract": "param:id", "meeting-type": "KickOff" },
-          "sort": ["-meeting-date"],
-          "as": { "meetingDate": "meeting-date" }
+          "sort": ["-meeting-date"]
         }
       }
     },
@@ -129,13 +126,7 @@
         "title": { "en": "Schedule a meeting", "fa": "برگزاری جلسه" },
         "openIn": "dialog",
         "submitLabel": { "en": "Schedule", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Meeting scheduled.", "fa": "جلسه برنامه‌ریزی شد." },
-          "redirect": "/p/meetings",
-          "handler": "record.create",
-          "map": { "title": "title", "meetingDate": "meeting-date", "location": "location", "organizerName": "organizer-name", "projectId": "project", "agenda": "agenda" },
-          "required": ["title", "meeting-date"]
-        },
+        "save": { "success": { "en": "Meeting scheduled.", "fa": "جلسه برنامه‌ریزی شد." }, "redirect": "/p/meetings", "handler": "record.create" },
         "columns": 1,
         "fields": [
           { "field": "title", "maxLength": 200 },
@@ -161,9 +152,8 @@
           "redirect": "/p/meeting-details?id={meeting}",
           "handler": "record.create",
           "recordType": "tasks.attendee",
-          "map": ["meeting", "employee", "external-name"],
-          "required": ["meeting"],
-          "defaults": { "is-required": true }
+          "defaults": { "is-required": true },
+          "map": ["meeting", "employee", "external-name"]
         },
         "fields": [
           { "name": "meeting", "label": { "en": "Meeting id", "fa": "شناسه‌ی جلسه" }, "kind": "number", "required": true },
@@ -177,12 +167,8 @@
         "submitLabel": { "en": "Add", "fa": "افزودن" },
         "actionKey": "task-add-meeting-item",
         "columns": 1,
-        "fields": [
-          { "name": "relatedId", "kind": "number", "label": { "en": "Meeting id", "fa": "شناسه‌ی جلسه" }, "required": true },
-          "title",
-          { "name": "assignedToEmployeeId", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" } },
-          { "name": "dueDate", "kind": "date" }
-        ]
+        "record": "relatedId",
+        "fields": ["title", { "name": "assignedToEmployeeId", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" } }, { "name": "dueDate", "kind": "date" }]
       },
       "meeting-mark-attended": {
         "title": { "en": "Mark attendance", "fa": "ثبت حضور" },
@@ -193,10 +179,8 @@
           "recordType": "tasks.attendee",
           "map": ["attended"]
         },
-        "fields": [
-          { "name": "meetingId", "label": { "en": "Meeting id", "fa": "شناسه‌ی جلسه" }, "kind": "number", "required": true },
-          { "name": "attended", "label": { "en": "Attended", "fa": "حاضر" }, "kind": "checkbox" }
-        ],
+        "record": "meetingId",
+        "fields": [{ "name": "attended", "label": { "en": "Attended", "fa": "حاضر" }, "kind": "checkbox" }],
         "columns": 1
       },
       "meeting-update-minutes": {
@@ -206,20 +190,16 @@
           "success": { "en": "The minutes were updated.", "fa": "صورت‌جلسه به‌روزرسانی شد." },
           "redirect": "/p/meeting-details?id={meetingId}",
           "handler": "record.update",
-          "map": { "minutesNotes": "minutes-notes", "status": "status" },
           "required": ["minutes-notes", "status"]
         },
         "columns": 1,
-        "fields": [
-          { "name": "meetingId", "kind": "number", "label": { "en": "Meeting id", "fa": "شناسه‌ی جلسه" }, "required": true },
-          { "field": "status", "required": true, "maxLength": null },
-          { "field": "minutes-notes", "kind": "text", "required": true, "maxLength": 8000, "span": null }
-        ]
+        "record": "meetingId",
+        "fields": [{ "field": "status", "required": true, "maxLength": null }, { "field": "minutes-notes", "kind": "text", "required": true, "maxLength": 8000, "span": null }]
       }
     },
     "detail": {
       "meeting-details": {
-        "description": { "en": "One meeting: agenda, minutes, attendees and action items (page definition)", "fa": "یک جلسه: دستور، صورتجلسه، حاضران و اقدام‌ها (تعریف صفحه)" },
+        "description": { "en": "One meeting: agenda, minutes, attendees and action items", "fa": "یک جلسه: دستور، صورتجلسه، حاضران و اقدام‌ها" },
         "parts": {
           "content": [
             {
@@ -231,10 +211,10 @@
                 "status",
                 { "key": "meetingDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
                 "location",
-                { "key": "organizerName", "label": { "en": "Organizer", "fa": "برگزارکننده" } },
+                "organizerName",
                 "projectName",
                 "agenda",
-                { "key": "minutesNotes", "label": { "en": "Minutes", "fa": "صورتجلسه" }, "wide": true }
+                { "key": "minutesNotes", "wide": true }
               ]
             },
             {
@@ -253,56 +233,13 @@
         "reads": {
           "meeting-head": {
             "title": { "fa": "یک جلسه", "en": "One meeting" },
-            "fields": ["title", "meeting-date", "location", "organizer-name", "project", "status", "agenda", "minutes-notes"],
+            "fields": ["title", "meetingDate", "location", "organizerName", "project", "status", "agenda", "minutesNotes"],
             "where": { "id": "param:id" },
-            "lookups": { "projectName": "project.{ProjectName}" },
-            "as": {
-              "meetingId": "id",
-              "meetingDate": "meeting-date",
-              "organizerName": "organizer-name",
-              "minutesNotes": "minutes-notes",
-              "statusCode": "status",
-              "status": "statusText"
-            },
-            "computed": [{ "name": "statusText", "expression": "row.status", "texts": "tasks.meeting.status" }]
+            "lookups": { "projectName": "project.{project-name}" },
+            "computed": [{ "name": "statusText", "expression": "row.status", "texts": "tasks.meeting.status" }],
+            "as": { "meetingId": "id", "statusCode": "status", "status": "statusText" }
           }
         }
-      }
-    },
-    "sources": {
-      "meeting-action-items": {
-        "title": { "fa": "اقدام‌های یک جلسه", "en": "Action items of a meeting" },
-        "parameters": {
-          "recordType": "tasks.item",
-          "fields": ["title", "assigned-to", "due-date", "priority", "status", "is-active", { "name": "created-at", "hidden": true }],
-          "where": { "related-type": "Meeting", "related-id": "param:id", "is-active": true },
-          "sort": ["-created-at"],
-          "lookups": { "assigneeName": "assigned-to.{FirstName} {LastName}" },
-          "computed": [
-            { "name": "overdue", "expression": "row['due-date'] != null && row['due-date'] < today() && row.status != 'completed' && row.status != 'cancelled'" },
-            { "name": "statusText", "expression": "row.status", "texts": "tasks.item.status" },
-            { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" }
-          ],
-          "as": {
-            "dueDate": "due-date",
-            "assignedTo": "assigneeName",
-            "isOverdue": "overdue",
-            "statusCode": "status",
-            "status": "statusText",
-            "priorityCode": "priority",
-            "priority": "priorityText"
-          },
-          "permission": "Task.View"
-        }
-      },
-      "meeting-attendees": {
-        "title": { "fa": "حاضران یک جلسه", "en": "Attendees of a meeting" },
-        "recordType": "tasks.attendee",
-        "fields": ["external-name", "is-required", "attended", { "name": "employee", "hidden": true }],
-        "where": { "meeting": "param:id" },
-        "lookups": { "employeeName": "employee.{FirstName} {LastName}" },
-        "computed": [{ "name": "name", "expression": "coalesce(row.employeeName, row['external-name'], '-')" }],
-        "as": { "isRequired": "is-required" }
       }
     }
   }

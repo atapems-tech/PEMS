@@ -6,31 +6,7 @@
   "title": { "fa": "اقدام آمادگی", "en": "Readiness action" },
   "description": { "en": "Actions that close the main readiness gap.", "fa": "اقدام‌هایی که شکاف اصلی آمادگی را می‌بندند." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "readiness-action",
-      "titleField": "action",
-      "legacy": {
-        "recordType": "productivity-readiness-action",
-        "columns": { "readinessId": "readiness", "dueDate": "due-date" },
-        "choices": [
-          { "column": "component", "field": "component-choice", "recordType": "productivity-option", "value": "code" },
-          { "column": "stepStatus", "field": "step-status", "recordType": "productivity-option", "value": "code" }
-        ],
-        "views": [
-          {
-            "key": "productivity-readiness-actions",
-            "columns": {
-              "readinessIdName": "readiness",
-              "componentName": "component-choice",
-              "component": "component-choice",
-              "stepStatusName": "step-status",
-              "stepStatus": "step-status"
-            }
-          }
-        ]
-      }
-    },
+    "model": { "module": "productivity", "slug": "readiness-action", "titleField": "action" },
     "fields": [
       { "slug": "readiness", "type": "lookup", "title": { "en": "Readiness assessment", "fa": "ارزیابی آمادگی" }, "required": true, "target": "productivity.readiness" },
       { "slug": "action", "maxLength": 300, "required": true },
@@ -48,17 +24,7 @@
       },
       { "slug": "owner", "type": "user" },
       { "slug": "due-date", "type": "date", "title": { "en": "Due date", "fa": "مهلت" } },
-      {
-        "slug": "step-status",
-        "type": "choice",
-        "title": { "en": "State", "fa": "وضعیت" },
-        "choices": [
-          { "slug": "planned", "title": { "en": "Planned", "fa": "برنامه‌ریزی‌شده" } },
-          { "slug": "running", "title": { "en": "In progress", "fa": "در حال انجام" } },
-          { "slug": "done", "title": { "en": "Done", "fa": "انجام‌شده" } },
-          { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" } }
-        ]
-      }
+      { "slug": "step-status", "type": "choice", "title": { "en": "State", "fa": "وضعیت" }, "choices": "productivity.program-step.step-status" }
     ],
     "list": {
       "productivity.readiness-action.list": {

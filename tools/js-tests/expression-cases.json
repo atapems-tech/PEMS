@@ -334,6 +334,26 @@
    "expect": null
   },
   {
+   "expr": "if(values.qty > 5, 'many', values.flag, 'some', 'none')",
+   "expect": "some"
+  },
+  {
+   "expr": "if(values.qty > 5, 'many', not values.flag, 'some')",
+   "expect": null
+  },
+  {
+   "expr": "if(values.flag, 'yes', number('x'), 'not worked out', 'no')",
+   "expect": "yes"
+  },
+  {
+   "expr": "given(null, '  ', [], values.qty, 'x')",
+   "expect": 3
+  },
+  {
+   "expr": "given(null, '')",
+   "expect": ""
+  },
+  {
    "expr": "if(values.flag, 'yes', 'no')",
    "expect": "yes"
   },
@@ -480,6 +500,46 @@
   {
    "expr": "diffDays('2026-11-16','2026-11-01')",
    "expect": 15
+  },
+  {
+   "expr": "dueState(null, 30)",
+   "expect": "Unknown"
+  },
+  {
+   "expr": "dueState('2026-11-15', 30)",
+   "expect": "Overdue"
+  },
+  {
+   "expr": "dueState('2026-11-16T08:00:00', 0)",
+   "expect": "DueSoon"
+  },
+  {
+   "expr": "dueState('2026-12-16', 30)",
+   "expect": "DueSoon"
+  },
+  {
+   "expr": "dueState('2026-12-17', 30)",
+   "expect": "OK"
+  },
+  {
+   "expr": "dueState('2026-11-20', null)",
+   "expect": "OK"
+  },
+  {
+   "expr": "sameText(' Ali', values.name)",
+   "expect": true
+  },
+  {
+   "expr": "sameText('ALI', values.name)",
+   "expect": true
+  },
+  {
+   "expr": "sameText('', '')",
+   "expect": false
+  },
+  {
+   "expr": "sameText(null, values.name)",
+   "expect": false
   },
   {
    "expr": "year('garbage')",

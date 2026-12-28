@@ -1,0 +1,26 @@
+{
+  "kind": "model",
+  "key": "quality.settings",
+  "appKey": "core",
+  "version": 1,
+  "title": { "fa": "تنظیمات کنترل کیفیت", "en": "Quality settings" },
+  "description": {
+    "fa": "یک NCR تا چند روز پس از ثبت، «به‌موقع بسته‌شده» به شمار می‌آید. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدار پیش‌فرض اعمال می‌شود.",
+    "en": "Within how many days of raising an NCR counts as closed on time. One row; until it is saved this default applies."
+  },
+  "payload": {
+    "model": { "module": "quality", "slug": "settings", "singleton": true },
+    "menu": { "in": "admin.sub.settings", "order": 55 },
+    "fields": [
+      {
+        "slug": "ncr-close-days",
+        "type": "number",
+        "title": { "fa": "مهلت بستن NCR (روز)", "en": "Time to close an NCR (days)" },
+        "required": true,
+        "min": 1,
+        "max": 3660,
+        "default": 14
+      }
+    ]
+  }
+}

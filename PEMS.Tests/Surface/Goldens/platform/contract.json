@@ -19,43 +19,28 @@
                 "fa": "قرارداد پیدا نشد."
               },
               "recordType": "supply.contract"
-            },
-            "values": {
-              "contractId": "field:contractId"
             }
           },
           {
             "as": "doc",
-            "handler": "entity.create",
+            "handler": "record.create",
             "parameters": {
               "defaults": {
-                "DocumentKind": "Contract",
-                "Status": "Draft"
+                "document-kind": "Contract"
               },
-              "entity": "ContractDocument",
+              "gate": "create",
               "map": {
-                "clauseReference": "ClauseReference",
-                "contractId": "ContractId",
-                "documentNo": "DocumentNo",
-                "documentType": "DocumentType",
-                "projectId": "ProjectId",
-                "title": "Title"
+                "clauseReference": "clause-reference",
+                "contractId": "contract",
+                "documentNo": "document-no",
+                "documentType": "document-type",
+                "projectId": "project",
+                "title": "title"
               },
-              "required": [
-                "ContractId",
-                "ProjectId",
-                "DocumentNo",
-                "Title",
-                "DocumentType"
-              ]
+              "recordType": "supply.contract-document"
             },
             "values": {
-              "clauseReference": "field:clauseReference",
-              "contractId": "field:contractId",
-              "documentNo": "field:documentNo",
-              "documentType": "field:documentType",
-              "projectId": "step:c.project",
-              "title": "field:title"
+              "projectId": "step:c.project"
             }
           },
           {
@@ -72,7 +57,7 @@
           }
         ]
       },
-      "redirect": "/Contract/Details/{contractId}",
+      "redirect": "/p/contract-details?id={contractId}",
       "success": {
         "en": "The contract document was recorded.",
         "fa": "سند قرارداد ثبت شد."
@@ -123,13 +108,12 @@
       }
     },
     "/a/contract-approval-authority-toggle": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "contract-approval-authority-toggle",
       "kind": "action",
       "parameters": {
-        "entity": "ContractApprovalAuthorityRule",
-        "property": "IsActive"
+        "recordType": "supply.contract-approval-rule"
       },
       "redirect": "/p/contract-approval-authority",
       "success": {
@@ -165,6 +149,20 @@
             }
           },
           {
+            "handler": "workflow.transition",
+            "parameters": {
+              "flow": "supply.contract-finalization",
+              "idle": "skip",
+              "recordType": "supply.contract",
+              "unavailable": "skip"
+            },
+            "values": {
+              "id": "field:id",
+              "recordId": "field:contractId",
+              "transition": "literal:approve-final-approval"
+            }
+          },
+          {
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
@@ -178,7 +176,7 @@
           }
         ]
       },
-      "redirect": "/Contract/Details/{contractId}",
+      "redirect": "/p/contract-details?id={contractId}",
       "success": {
         "en": "The contract was approved.",
         "fa": "قرارداد تأیید شد."
@@ -203,9 +201,6 @@
                 "fa": "این تغییر یافت نشد."
               },
               "recordType": "supply.contract-revision"
-            },
-            "values": {
-              "contractRevisionId": "field:contractRevisionId"
             }
           },
           {
@@ -273,7 +268,7 @@
           }
         ]
       },
-      "redirect": "/Contract/Details/{contractId}",
+      "redirect": "/p/contract-details?id={contractId}",
       "success": {
         "en": "The value change was approved.",
         "fa": "تغییر ارزش تأیید شد."
@@ -299,7 +294,7 @@
           }
         ]
       },
-      "redirect": "/Contract/Details/{contractId}",
+      "redirect": "/p/contract-details?id={contractId}",
       "success": {
         "en": "The contract was completed.",
         "fa": "قرارداد تکمیل شد."
@@ -343,9 +338,7 @@
               "endDate": "field:endDate",
               "projectId": "field:projectId",
               "requiresInspection": "field:requiresInspection",
-              "scope": "field:scope",
               "startDate": "field:startDate",
-              "value": "field:value",
               "vendorId": "field:vendorId"
             }
           },
@@ -384,9 +377,6 @@
                 "id": "contractId"
               },
               "recordType": "supply.contract"
-            },
-            "values": {
-              "contractId": "field:contractId"
             }
           },
           {
@@ -428,45 +418,15 @@
               "recordType": "supply.contract-ntp"
             },
             "values": {
-              "contractId": "field:contractId",
-              "effectiveStartDate": "field:effectiveStartDate",
-              "issuedById": "context:employeeId",
-              "reference": "field:reference"
+              "issuedById": "context:employeeId"
             }
           }
         ]
       },
-      "redirect": "/Contract/Details/{contractId}",
+      "redirect": "/p/contract-details?id={contractId}",
       "success": {
         "en": "The NTP was issued.",
         "fa": "NTP صادر شد."
-      }
-    },
-    "/a/contract-kickoff-schedule": {
-      "handler": "record.create",
-      "handlerGate": true,
-      "key": "contract-kickoff-schedule",
-      "kind": "action",
-      "parameters": {
-        "defaults": {
-          "meeting-type": "KickOff",
-          "status": "Scheduled"
-        },
-        "map": {
-          "agenda": "agenda",
-          "contractId": "contract",
-          "location": "location",
-          "meetingDate": "meeting-date",
-          "organizerName": "organizer-name",
-          "projectId": "project",
-          "title": "title"
-        },
-        "recordType": "tasks.meeting",
-        "required": [
-          "title",
-          "meeting-date",
-          "contract"
-        ]
       }
     },
     "/a/contract-mark-effective": {
@@ -489,7 +449,7 @@
           }
         ]
       },
-      "redirect": "/Contract/Details/{contractId}",
+      "redirect": "/p/contract-details?id={contractId}",
       "success": {
         "en": "The contract is now Effective.",
         "fa": "قرارداد اکنون اثربخش است."
@@ -515,10 +475,6 @@
                 "fa": "ردیف بازبینی این رشته یافت نشد."
               },
               "recordType": "supply.contract-review"
-            },
-            "values": {
-              "contractId": "field:contractId",
-              "disciplineRole": "field:disciplineRole"
             }
           },
           {
@@ -545,7 +501,7 @@
                     "en": "You are not allowed to record the review of this discipline.",
                     "fa": "شما مجاز به ثبت بازبینی این رشته نیستید."
                   },
-                  "when": "not ((row.discipline == 'Engineering' and hasRole('EngineeringManager')) or (row.discipline == 'TechnicalInspection' and hasRole('QAManager')) or (row.discipline == 'Legal' and hasRole('Legal')) or (row.discipline == 'Finance' and hasRole('Finance')) or (row.discipline == 'Procurement' and hasRole('ContractManager')) or (row.discipline == 'HSE' and hasRole('HSE')))"
+                  "when": "not hasRole((pick(row.discipline, 'Engineering', 'EngineeringManager', 'TechnicalInspection', 'QAManager', 'Procurement', 'ContractManager', 'Legal', 'Legal', 'Finance', 'Finance', 'HSE', 'HSE')))"
                 }
               ],
               "gate": "decide",
@@ -566,6 +522,35 @@
             }
           },
           {
+            "as": "vote",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "act": "values.decision == 'Approved' ? 'Approve' : 'Reject'",
+                "comment": "trim(coalesce(values.comment, '')) == '' ? values.discipline : values.comment",
+                "role": "pick(values.discipline, 'Engineering', 'EngineeringManager', 'TechnicalInspection', 'QAManager', 'Procurement', 'ContractManager', values.discipline)"
+              }
+            },
+            "values": {
+              "discipline": "field:disciplineRole"
+            }
+          },
+          {
+            "as": "approval",
+            "handler": "workflow.transition",
+            "parameters": {
+              "flow": "supply.contract-finalization",
+              "recordType": "supply.contract"
+            },
+            "values": {
+              "comment": "step:vote.comment",
+              "id": "field:id",
+              "recordId": "field:contractId",
+              "transition": "step:vote.act",
+              "voteAs": "step:vote.role"
+            }
+          },
+          {
             "as": "reject",
             "handler": "workflow.transition",
             "parameters": {
@@ -575,11 +560,11 @@
               "id": "field:contractId",
               "transition": "literal:discipline-reject"
             },
-            "when": "values.decision == 'Rejected'"
+            "when": "steps.approval.status == 'rejected'"
           }
         ]
       },
-      "redirect": "/Contract/Details/{contractId}",
+      "redirect": "/p/contract-details?id={contractId}",
       "success": {
         "en": "The review decision was recorded.",
         "fa": "تصمیم بازبینی ثبت شد."
@@ -592,6 +577,30 @@
       "kind": "action",
       "parameters": {
         "steps": [
+          {
+            "handler": "workflow.transition",
+            "parameters": {
+              "flow": "supply.contract-finalization",
+              "idle": "skip",
+              "recordType": "supply.contract"
+            },
+            "values": {
+              "id": "field:id",
+              "recordId": "field:contractId",
+              "transition": "literal:reject-final-approval,reject-discipline-review"
+            }
+          },
+          {
+            "handler": "workflow.cancel",
+            "parameters": {
+              "flow": "supply.contract-finalization",
+              "recordType": "supply.contract",
+              "transition": "cancel"
+            },
+            "values": {
+              "recordId": "field:contractId"
+            }
+          },
           {
             "as": "move",
             "handler": "workflow.transition",
@@ -606,7 +615,7 @@
           }
         ]
       },
-      "redirect": "/Contract/Details/{contractId}",
+      "redirect": "/p/contract-details?id={contractId}",
       "success": {
         "en": "The contract was rejected and returned to Draft.",
         "fa": "قرارداد رد شد و به پیش‌نویس برگشت."
@@ -627,9 +636,6 @@
                 "id": "contractId"
               },
               "recordType": "supply.contract"
-            },
-            "values": {
-              "contractId": "field:contractId"
             }
           },
           {
@@ -674,12 +680,7 @@
               "recordType": "supply.contract-revision"
             },
             "values": {
-              "changeDescription": "field:changeDescription",
-              "changeType": "field:changeType",
-              "contractId": "field:contractId",
-              "newValue": "field:newValue",
               "previousValue": "step:c.current-value",
-              "reason": "field:reason",
               "requestedById": "context:employeeId"
             }
           },
@@ -697,7 +698,7 @@
           }
         ]
       },
-      "redirect": "/Contract/Details/{contractId}",
+      "redirect": "/p/contract-details?id={contractId}",
       "success": {
         "en": "The value change request was recorded (awaiting approval).",
         "fa": "درخواست تغییر ارزش ثبت شد (در انتظار تأیید)."
@@ -726,7 +727,7 @@
           }
         ]
       },
-      "redirect": "/Contract/Details/{contractId}",
+      "redirect": "/p/contract-details?id={contractId}",
       "success": {
         "en": "The kick-off meeting was scheduled.",
         "fa": "جلسه‌ی Kick-off برنامه‌ریزی شد."
@@ -752,7 +753,7 @@
           }
         ]
       },
-      "redirect": "/Contract/Details/{contractId}",
+      "redirect": "/p/contract-details?id={contractId}",
       "success": {
         "en": "The contract was signed.",
         "fa": "قرارداد امضا شد."
@@ -898,6 +899,17 @@
             }
           },
           {
+            "handler": "workflow.cancel",
+            "parameters": {
+              "flow": "supply.contract-finalization",
+              "recordType": "supply.contract",
+              "transition": "cancel"
+            },
+            "values": {
+              "recordId": "field:contractId"
+            }
+          },
+          {
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
@@ -907,10 +919,22 @@
               "id": "field:contractId",
               "transition": "literal:submit"
             }
+          },
+          {
+            "as": "approval",
+            "handler": "workflow.start",
+            "parameters": {
+              "flow": "supply.contract-finalization",
+              "recordType": "supply.contract"
+            },
+            "values": {
+              "participants": "literal:EngineeringManager,QAManager,Legal,Finance,ContractManager,HSE",
+              "recordId": "field:contractId"
+            }
           }
         ]
       },
-      "redirect": "/Contract/Details/{contractId}",
+      "redirect": "/p/contract-details?id={contractId}",
       "success": {
         "en": "The contract was sent for multi-discipline review.",
         "fa": "قرارداد برای بازبینی چندرشته‌ای ارسال شد."
@@ -937,7 +961,7 @@
           }
         ]
       },
-      "redirect": "/Contract/Details/{contractId}",
+      "redirect": "/p/contract-details?id={contractId}",
       "success": {
         "en": "The contract was terminated.",
         "fa": "قرارداد فسخ شد."
@@ -947,27 +971,34 @@
       "key": "contract-approval-authority-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "ContractApprovalAuthorityRule",
+        "as": {
+          "contractApprovalAuthorityRuleId": "id",
+          "criticalityClass": "criticality-class",
+          "isActive": "is-active",
+          "maxValue": "max-value",
+          "minValue": "min-value",
+          "requiredApproverRole": "approver-role"
+        },
         "fields": [
-          "ContractApprovalAuthorityRuleId",
-          "Priority",
-          "MinValue",
-          "MaxValue",
-          "CriticalityClass",
-          "RequiredApproverRole",
-          "Description",
-          "IsActive"
+          "priority",
+          "min-value",
+          "max-value",
+          "criticality-class",
+          "approver-role",
+          "description",
+          "is-active"
         ],
+        "recordType": "supply.contract-approval-rule",
         "search": [
-          "RequiredApproverRole",
-          "Description"
+          "approver-role",
+          "description"
         ],
         "sort": [
-          "Priority",
-          "-ContractApprovalAuthorityRuleId"
+          "priority",
+          "-id"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -975,11 +1006,12 @@
       "key": "contract-approval-authority-required-approver-role-options",
       "kind": "data-source",
       "parameters": {
-        "entity": "ApplicationRole",
-        "label": "Name",
-        "value": "Name"
+        "activeOnly": false,
+        "label": "name",
+        "recordType": "core.role",
+        "value": "name"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -987,23 +1019,30 @@
       "key": "contract-documents",
       "kind": "data-source",
       "parameters": {
-        "entity": "ContractDocument",
+        "as": {
+          "clauseReference": "clause-reference",
+          "contractId": "contract",
+          "createdDate": "created-at",
+          "documentId": "id",
+          "documentNo": "document-no",
+          "documentType": "document-type"
+        },
         "fields": [
-          "ContractId",
-          "DocumentNo",
-          "Title",
-          "DocumentType",
-          "ClauseReference",
-          "Status",
-          "CreatedDate"
+          "contract",
+          "document-no",
+          "title",
+          "document-type",
+          "clause-reference",
+          "status",
+          "created-at"
         ],
-        "search": [],
+        "recordType": "supply.contract-document",
         "sort": [
-          "-CreatedDate"
+          "-created-at"
         ]
       },
       "permission": "Contracts.View",
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1011,115 +1050,128 @@
       "key": "contract-head",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "contractId": "id",
+          "contractNo": "contract-no",
+          "contractValue": "contract-value",
+          "createdDate": "created-at",
+          "endDate": "end-date",
+          "project": "projectText",
+          "projectId": "project",
+          "requiresInspection": "requires-inspection",
+          "scopeOfWork": "scope-of-work",
+          "startDate": "start-date",
+          "vendor": "vendorText",
+          "vendorId": "vendor"
+        },
         "computed": [
           {
-            "expression": "Status == 'Draft' or Status == 'Rejected'",
+            "expression": "row.state",
+            "name": "status",
+            "texts": "supply.contract.state"
+          },
+          {
+            "expression": "row.status == 'Draft' or row.status == 'Rejected'",
             "name": "canSubmit"
           },
           {
-            "expression": "Status == 'UnderReview'",
+            "expression": "row.status == 'UnderReview'",
             "name": "canDecide"
           },
           {
-            "expression": "Status == 'Approved'",
+            "expression": "row.status == 'Approved'",
             "name": "canSign"
           },
           {
-            "expression": "Status == 'Signed'",
+            "expression": "row.status == 'Signed'",
             "name": "canMarkEffective"
           },
           {
-            "expression": "Status == 'Effective'",
+            "expression": "row.status == 'Effective'",
             "name": "canComplete"
           },
           {
-            "expression": "Status != 'Completed' and Status != 'Terminated'",
+            "expression": "row.status != 'Completed' and row.status != 'Terminated'",
             "name": "canTerminate"
           },
           {
-            "expression": "Status == 'Signed' or Status == 'Effective'",
+            "expression": "row.status == 'Signed' or row.status == 'Effective'",
             "name": "canExecute"
           }
         ],
         "counts": [
           {
-            "entity": "PurchaseOrder",
-            "foreignKey": "ContractId",
-            "name": "purchaseOrdersCount"
-          }
-        ],
-        "entity": "Contract",
-        "fields": [
-          "ContractNo",
-          "ProjectId",
-          "VendorId",
-          "ScopeOfWork",
-          "ContractValue",
-          "Currency",
-          "StartDate",
-          "EndDate",
-          "Status",
-          "RequiresInspection",
-          "CreatedDate"
-        ],
-        "joins": [
+            "name": "purchaseOrdersCount",
+            "on": "id",
+            "parent": "contract-id",
+            "permission": "PurchaseOrder.View",
+            "recordType": "supply.purchase-order"
+          },
           {
-            "entity": "Tender",
-            "foreignKey": "ContractId",
-            "limit": 1,
+            "field": "id",
+            "measure": "latest",
             "name": "tenderId",
-            "text": "{TenderId}"
+            "on": "id",
+            "parent": "contract",
+            "recordType": "supply.tender"
           },
           {
-            "entity": "Tender",
-            "foreignKey": "ContractId",
-            "limit": 1,
+            "field": "tender-number",
+            "measure": "latest",
             "name": "tenderNumber",
-            "text": "TenderNumber"
+            "on": "id",
+            "parent": "contract",
+            "recordType": "supply.tender"
           },
           {
-            "entity": "Tender",
-            "foreignKey": "ContractId",
-            "limit": 1,
+            "field": "package",
+            "measure": "latest",
             "name": "packageId",
-            "text": "{ProcurementPackageId}"
+            "on": "id",
+            "parent": "contract",
+            "recordType": "supply.tender"
           },
           {
-            "entity": "Tender",
-            "foreignKey": "ContractId",
-            "limit": 1,
-            "lookups": [
-              {
-                "entity": "ProcurementPackage",
-                "foreignKey": "ProcurementPackageId",
-                "label": "PackageNumber",
-                "name": "package"
-              }
-            ],
+            "labelAccess": "grid",
+            "measure": "list",
             "name": "packageNumber",
-            "text": "{package}"
+            "on": "id",
+            "parent": "contract",
+            "recordType": "supply.tender",
+            "text": "{package.package-number}"
           }
+        ],
+        "fields": [
+          "contract-no",
+          "project",
+          "vendor",
+          "contract-value",
+          "currency",
+          "start-date",
+          "end-date",
+          "state",
+          "requires-inspection",
+          "created-at",
+          "scope-of-work"
         ],
         "lookups": [
           {
-            "entity": "Project",
-            "foreignKey": "ProjectId",
-            "label": "ProjectName",
+            "field": "project",
+            "label": "project-name",
             "labelAccess": "grid",
-            "name": "project"
+            "name": "projectText"
           },
           {
-            "entity": "Vendor",
-            "foreignKey": "VendorId",
-            "label": "Name",
+            "field": "vendor",
+            "label": "name",
             "labelAccess": "grid",
-            "name": "vendor"
+            "name": "vendorText"
           }
         ],
-        "search": []
+        "recordType": "supply.contract"
       },
       "permission": "Contracts.View",
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1140,31 +1192,6 @@
         }
       },
       "permission": "Contracts.View",
-      "provider": "record",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/contract-kickoff-status": {
-      "key": "contract-kickoff-status",
-      "kind": "data-source",
-      "parameters": {
-        "fields": [
-          "title",
-          "status",
-          {
-            "hidden": true,
-            "name": "meeting-date"
-          }
-        ],
-        "recordType": "tasks.meeting",
-        "sort": [
-          "-meeting-date"
-        ],
-        "where": {
-          "contract": "param:contract",
-          "meeting-type": "KickOff"
-        }
-      },
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
@@ -1199,51 +1226,71 @@
       "key": "contract-list",
       "kind": "data-source",
       "parameters": {
-        "counts": [
+        "as": {
+          "contractId": "id",
+          "contractNo": "contract-no",
+          "contractValue": "contract-value",
+          "createdDate": "created-at",
+          "endDate": "end-date",
+          "project": "projectText",
+          "projectId": "project",
+          "requiresInspection": "requires-inspection",
+          "startDate": "start-date",
+          "vendor": "vendorText",
+          "vendorId": "vendor"
+        },
+        "computed": [
           {
-            "entity": "PurchaseOrder",
-            "foreignKey": "ContractId",
-            "name": "purchaseOrdersCount"
+            "expression": "row.state",
+            "name": "status",
+            "texts": "supply.contract.state"
           }
         ],
-        "entity": "Contract",
+        "counts": [
+          {
+            "name": "purchaseOrdersCount",
+            "on": "id",
+            "parent": "contract-id",
+            "permission": "PurchaseOrder.View",
+            "recordType": "supply.purchase-order"
+          }
+        ],
         "fields": [
-          "ContractNo",
-          "ProjectId",
-          "VendorId",
-          "ContractValue",
-          "Currency",
-          "StartDate",
-          "EndDate",
-          "Status",
-          "RequiresInspection",
-          "CreatedDate"
+          "contract-no",
+          "project",
+          "vendor",
+          "contract-value",
+          "currency",
+          "start-date",
+          "end-date",
+          "state",
+          "requires-inspection",
+          "created-at"
         ],
         "lookups": [
           {
-            "entity": "Project",
-            "foreignKey": "ProjectId",
-            "label": "ProjectName",
+            "field": "project",
+            "label": "project-name",
             "labelAccess": "grid",
-            "name": "project"
+            "name": "projectText"
           },
           {
-            "entity": "Vendor",
-            "foreignKey": "VendorId",
-            "label": "Name",
+            "field": "vendor",
+            "label": "name",
             "labelAccess": "grid",
-            "name": "vendor"
+            "name": "vendorText"
           }
         ],
+        "recordType": "supply.contract",
         "search": [
-          "ContractNo"
+          "contract-no"
         ],
         "sort": [
-          "-CreatedDate"
+          "-created-at"
         ]
       },
       "permission": "Contracts.View",
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1251,21 +1298,27 @@
       "key": "contract-ntps",
       "kind": "data-source",
       "parameters": {
-        "entity": "ContractNTP",
+        "as": {
+          "contractId": "contract",
+          "contractNTPId": "id",
+          "effectiveStartDate": "effective-start-date",
+          "issuedDate": "issued-date",
+          "nTPNumber": "ntp-number"
+        },
         "fields": [
-          "ContractId",
-          "NTPNumber",
-          "IssuedDate",
-          "EffectiveStartDate",
-          "Status"
+          "contract",
+          "ntp-number",
+          "issued-date",
+          "effective-start-date",
+          "status"
         ],
-        "search": [],
+        "recordType": "supply.contract-ntp",
         "sort": [
-          "-IssuedDate"
+          "-issued-date"
         ]
       },
       "permission": "Contracts.View",
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1292,7 +1345,7 @@
         "lookups": [
           {
             "field": "reviewer",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "reviewerName"
           }
         ],
@@ -1339,12 +1392,12 @@
         "lookups": [
           {
             "field": "requested-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "requestedByName"
           },
           {
             "field": "approved-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "approvedByName"
           }
         ],
@@ -1384,7 +1437,6 @@
           "multiple": false,
           "name": "clauseReference",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1409,7 +1461,6 @@
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1435,7 +1486,6 @@
           "multiple": false,
           "name": "documentNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1461,7 +1511,6 @@
           "multiple": false,
           "name": "documentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1487,7 +1536,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1532,7 +1580,6 @@
           "multiple": false,
           "name": "clauseReference",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1557,7 +1604,6 @@
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1583,7 +1629,6 @@
           "multiple": false,
           "name": "documentNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1609,7 +1654,6 @@
           "multiple": false,
           "name": "documentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1635,7 +1679,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1681,7 +1724,6 @@
           "multiple": false,
           "name": "criticalityClass",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1707,7 +1749,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1727,14 +1768,13 @@
           "kind": "number",
           "label": {
             "en": "To value",
-            "fa": "تا مبلغ"
+            "fa": "تا ارزش"
           },
           "labelHidden": false,
           "min": 0,
           "multiple": false,
           "name": "maxValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1753,14 +1793,13 @@
           "kind": "number",
           "label": {
             "en": "From value",
-            "fa": "از مبلغ"
+            "fa": "از ارزش"
           },
           "labelHidden": false,
           "min": 0,
           "multiple": false,
           "name": "minValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1786,7 +1825,6 @@
           "multiple": false,
           "name": "priority",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1818,7 +1856,6 @@
           "name": "requiredApproverRole",
           "optionsFrom": "contract-approval-authority-required-approver-role-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1864,7 +1901,6 @@
           "multiple": false,
           "name": "criticalityClass",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1890,7 +1926,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1910,14 +1945,13 @@
           "kind": "number",
           "label": {
             "en": "To value",
-            "fa": "تا مبلغ"
+            "fa": "تا ارزش"
           },
           "labelHidden": false,
           "min": 0,
           "multiple": false,
           "name": "maxValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1936,14 +1970,13 @@
           "kind": "number",
           "label": {
             "en": "From value",
-            "fa": "از مبلغ"
+            "fa": "از ارزش"
           },
           "labelHidden": false,
           "min": 0,
           "multiple": false,
           "name": "minValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1969,7 +2002,6 @@
           "multiple": false,
           "name": "priority",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2001,7 +2033,6 @@
           "name": "requiredApproverRole",
           "optionsFrom": "contract-approval-authority-required-approver-role-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2043,7 +2074,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2058,17 +2088,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2099,17 +2128,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2124,17 +2152,16 @@
         "contractRevisionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Revision id",
-            "fa": "شناسه‌ی بازنگری"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractRevisionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2165,17 +2192,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2190,17 +2216,16 @@
         "contractRevisionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Revision id",
-            "fa": "شناسه‌ی بازنگری"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractRevisionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2242,7 +2267,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2257,17 +2281,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2297,17 +2320,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2337,17 +2359,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2401,7 +2422,6 @@
           "multiple": false,
           "name": "contractNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2426,7 +2446,6 @@
           "multiple": false,
           "name": "endDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2458,7 +2477,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2483,7 +2501,6 @@
           "multiple": false,
           "name": "requiresInspection",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2509,7 +2526,6 @@
           "multiple": false,
           "name": "scope",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2534,7 +2550,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2559,7 +2574,6 @@
           "multiple": false,
           "name": "value",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2591,7 +2605,6 @@
           "name": "vendorId",
           "optionsFrom": "irn-vendors",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2646,7 +2659,6 @@
           "multiple": false,
           "name": "contractNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2671,7 +2683,6 @@
           "multiple": false,
           "name": "endDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2703,7 +2714,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2728,7 +2738,6 @@
           "multiple": false,
           "name": "requiresInspection",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2754,7 +2763,6 @@
           "multiple": false,
           "name": "scope",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2779,7 +2787,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2804,7 +2811,6 @@
           "multiple": false,
           "name": "value",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2836,7 +2842,6 @@
           "name": "vendorId",
           "optionsFrom": "irn-vendors",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2879,7 +2884,6 @@
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2904,7 +2908,6 @@
           "multiple": false,
           "name": "effectiveStartDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2930,7 +2933,6 @@
           "multiple": false,
           "name": "reference",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2972,7 +2974,6 @@
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2997,7 +2998,6 @@
           "multiple": false,
           "name": "effectiveStartDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3023,7 +3023,6 @@
           "multiple": false,
           "name": "reference",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3053,17 +3052,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3093,17 +3091,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3147,7 +3144,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3162,17 +3158,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3213,7 +3208,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3282,7 +3276,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3326,7 +3319,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3341,17 +3333,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3392,7 +3383,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3461,7 +3451,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3503,7 +3492,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3518,17 +3506,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3570,7 +3557,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3585,17 +3571,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3640,7 +3625,6 @@
           "multiple": false,
           "name": "changeDescription",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3666,7 +3650,6 @@
           "multiple": false,
           "name": "changeType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3691,7 +3674,6 @@
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3710,13 +3692,12 @@
           "kind": "number",
           "label": {
             "en": "New value",
-            "fa": "مبلغ جدید"
+            "fa": "ارزش جدید"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "newValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3742,7 +3723,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3787,7 +3767,6 @@
           "multiple": false,
           "name": "changeDescription",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3813,7 +3792,6 @@
           "multiple": false,
           "name": "changeType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3838,7 +3816,6 @@
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3857,13 +3834,12 @@
           "kind": "number",
           "label": {
             "en": "New value",
-            "fa": "مبلغ جدید"
+            "fa": "ارزش جدید"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "newValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3889,7 +3865,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3933,7 +3908,6 @@
           "multiple": false,
           "name": "agenda",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3948,17 +3922,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3984,7 +3957,6 @@
           "multiple": false,
           "name": "location",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4015,7 +3987,6 @@
           "multiple": false,
           "name": "meetingDate",
           "ordered": false,
-          "owner": "application",
           "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
           "placeholder": {
             "en": "YYYY-MM-DD HH:mm",
@@ -4064,7 +4035,6 @@
           "multiple": false,
           "name": "agenda",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4079,17 +4049,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4115,7 +4084,6 @@
           "multiple": false,
           "name": "location",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4146,7 +4114,6 @@
           "multiple": false,
           "name": "meetingDate",
           "ordered": false,
-          "owner": "application",
           "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
           "placeholder": {
             "en": "YYYY-MM-DD HH:mm",
@@ -4181,17 +4148,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4221,17 +4187,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4261,17 +4226,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4301,17 +4265,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4342,17 +4305,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4378,7 +4340,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4409,17 +4370,16 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "contractId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4445,7 +4405,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4492,6 +4451,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -4507,6 +4467,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -4606,7 +4567,7 @@
               "filterable": true,
               "header": {
                 "en": "To value",
-                "fa": "تا مبلغ"
+                "fa": "تا ارزش"
               },
               "hidden": false,
               "hideZero": false,
@@ -4623,7 +4584,7 @@
               "filterable": true,
               "header": {
                 "en": "From value",
-                "fa": "از مبلغ"
+                "fa": "از ارزش"
               },
               "hidden": false,
               "hideZero": false,
@@ -4686,21 +4647,44 @@
           }
         }
       },
-      "route": "contract-approval-authority",
       "template": "entity-list",
       "title": {
         "en": "Contract approval authority",
         "fa": "اختیار تأیید قرارداد"
       }
     },
-    "/p/contract-approval-authority-details": {
-      "key": "contract-approval-authority-details",
+    "/p/contract-details": {
+      "key": "contract-details",
       "kind": "page",
       "layout": "detail-page",
       "partOrder": [
+        "hero",
         "back",
-        "edit",
-        "record"
+        "record",
+        "reviews",
+        "reviews.table",
+        "reviews.table.title",
+        "reviews.table.grid",
+        "revisions",
+        "revisions.table",
+        "revisions.table.title",
+        "revisions.table.grid",
+        "documents",
+        "documents.table",
+        "documents.table.title",
+        "documents.table.grid",
+        "ntps",
+        "ntps.table",
+        "ntps.table.title",
+        "ntps.table.grid",
+        "kickoffs",
+        "kickoffs.table",
+        "kickoffs.table.title",
+        "kickoffs.table.grid",
+        "itps",
+        "itps.table",
+        "itps.table.title",
+        "itps.table.grid"
       ],
       "parts": {
         "back": {
@@ -4710,133 +4694,13 @@
             "fa": "بازگشت به فهرست"
           },
           "links": {
-            "href": "/p/contract-approval-authority"
+            "href": "/p/contracts"
           }
         },
-        "edit": {
-          "component": "button",
-          "label": {
-            "en": "Edit",
-            "fa": "ویرایش"
-          },
-          "links": {
-            "href": "/f/contract-approval-authority/{{params.id|url}}"
-          }
-        },
-        "record": {
-          "component": "record-view",
-          "fieldOrder": [
-            "contractApprovalAuthorityRuleId",
-            "priority",
-            "minValue",
-            "maxValue",
-            "criticalityClass",
-            "requiredApproverRole",
-            "description",
-            "isActive"
-          ],
-          "fields": {
-            "contractApprovalAuthorityRuleId": {
-              "key": "contractApprovalAuthorityRuleId",
-              "label": {
-                "en": "Id",
-                "fa": "شناسه"
-              },
-              "type": "number"
-            },
-            "criticalityClass": {
-              "key": "criticalityClass",
-              "label": {
-                "en": "Criticality",
-                "fa": "بحرانی‌بودن"
-              }
-            },
-            "description": {
-              "key": "description",
-              "label": {
-                "en": "Description",
-                "fa": "توضیحات"
-              },
-              "wide": true
-            },
-            "isActive": {
-              "key": "isActive",
-              "label": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "type": "bool"
-            },
-            "maxValue": {
-              "key": "maxValue",
-              "label": {
-                "en": "To value",
-                "fa": "تا مبلغ"
-              },
-              "type": "number"
-            },
-            "minValue": {
-              "key": "minValue",
-              "label": {
-                "en": "From value",
-                "fa": "از مبلغ"
-              },
-              "type": "number"
-            },
-            "priority": {
-              "key": "priority",
-              "label": {
-                "en": "Priority",
-                "fa": "اولویت"
-              },
-              "type": "number"
-            },
-            "requiredApproverRole": {
-              "key": "requiredApproverRole",
-              "label": {
-                "en": "Approver role",
-                "fa": "نقش تأییدکننده"
-              }
-            }
-          }
-        }
-      },
-      "problems": {
-        "Instance \"record\": the record cannot be read here.": true
-      },
-      "template": "entity-details",
-      "title": {
-        "en": "Contract approval authority details",
-        "fa": "جزئیات اختیار تأیید قرارداد"
-      }
-    },
-    "/p/contract-details": {
-      "key": "contract-details",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "record",
-        "reviews",
-        "reviews.title",
-        "reviews.grid",
-        "revisions",
-        "revisions.title",
-        "revisions.grid",
-        "documents",
-        "documents.title",
-        "documents.grid",
-        "ntps",
-        "ntps.title",
-        "ntps.grid",
-        "kickoffs",
-        "kickoffs.title",
-        "kickoffs.grid",
-        "itps",
-        "itps.title",
-        "itps.grid"
-      ],
-      "parts": {
         "documents": {
+          "component": "def:contract-documents"
+        },
+        "documents.table": {
           "columnOrder": [
             "documentNo",
             "title",
@@ -4958,7 +4822,7 @@
             "url": "/d/contract-documents?f.contractId=eq:{{params.id|url}}"
           }
         },
-        "documents.grid": {
+        "documents.table.grid": {
           "columnOrder": [
             "documentNo",
             "title",
@@ -5076,10 +4940,34 @@
             "url": "/d/contract-documents?f.contractId=eq:{{params.id|url}}"
           }
         },
-        "documents.title": {
+        "documents.table.title": {
           "component": "content-blocks"
         },
+        "hero": {
+          "component": "record-view",
+          "fieldOrder": [],
+          "fields": {},
+          "links": {
+            "hero.actions[0].href": "/p/relationship-explorer?kind=contract&id={{contractId}}",
+            "hero.actions[10].href": "/f/contract-schedule-kickoff?contractId={{contractId}}",
+            "hero.actions[11].href": "/f/qc-itp-create?contractId={{contractId}}",
+            "hero.actions[12].href": "/f/contract-add-document?contractId={{contractId}}",
+            "hero.actions[13].href": "/f/contract-terminate?contractId={{contractId}}",
+            "hero.actions[1].href": "/f/contract-submit-for-review?contractId={{contractId}}",
+            "hero.actions[2].href": "/f/contract-record-discipline-review?contractId={{contractId}}",
+            "hero.actions[3].href": "/f/contract-approve?contractId={{contractId}}",
+            "hero.actions[4].href": "/f/contract-reject?contractId={{contractId}}",
+            "hero.actions[5].href": "/f/contract-sign?contractId={{contractId}}",
+            "hero.actions[6].href": "/f/contract-mark-effective?contractId={{contractId}}",
+            "hero.actions[7].href": "/f/contract-complete?contractId={{contractId}}",
+            "hero.actions[8].href": "/f/contract-request-revision?contractId={{contractId}}",
+            "hero.actions[9].href": "/f/contract-issue-ntp?contractId={{contractId}}"
+          }
+        },
         "itps": {
+          "component": "def:contract-itps"
+        },
+        "itps.table": {
           "columnOrder": [
             "itpNumber",
             "status"
@@ -5129,7 +5017,7 @@
             "url": "/d/contract-itps?f.id={{params.id|url}}"
           }
         },
-        "itps.grid": {
+        "itps.table.grid": {
           "columnOrder": [
             "itpNumber",
             "status"
@@ -5175,10 +5063,13 @@
             "url": "/d/contract-itps?f.id={{params.id|url}}"
           }
         },
-        "itps.title": {
+        "itps.table.title": {
           "component": "content-blocks"
         },
         "kickoffs": {
+          "component": "def:contract-kickoffs"
+        },
+        "kickoffs.table": {
           "columnOrder": [
             "title",
             "meetingDate",
@@ -5189,6 +5080,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5276,7 +5168,7 @@
             "url": "/d/contract-kickoffs?f.id={{params.id|url}}"
           }
         },
-        "kickoffs.grid": {
+        "kickoffs.table.grid": {
           "columnOrder": [
             "title",
             "meetingDate",
@@ -5287,6 +5179,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5370,10 +5263,13 @@
             "url": "/d/contract-kickoffs?f.id={{params.id|url}}"
           }
         },
-        "kickoffs.title": {
+        "kickoffs.table.title": {
           "component": "content-blocks"
         },
         "ntps": {
+          "component": "def:contract-ntps"
+        },
+        "ntps.table": {
           "columnOrder": [
             "nTPNumber",
             "issuedDate",
@@ -5386,7 +5282,7 @@
               "filterable": true,
               "header": {
                 "en": "Effective from",
-                "fa": "شروع مؤثر"
+                "fa": "شروع اثر"
               },
               "hidden": false,
               "hideZero": false,
@@ -5403,7 +5299,7 @@
               "filterable": true,
               "header": {
                 "en": "Issued",
-                "fa": "صدور"
+                "fa": "تاریخ صدور"
               },
               "hidden": false,
               "hideZero": false,
@@ -5459,7 +5355,7 @@
             "url": "/d/contract-ntps?f.contractId=eq:{{params.id|url}}"
           }
         },
-        "ntps.grid": {
+        "ntps.table.grid": {
           "columnOrder": [
             "nTPNumber",
             "issuedDate",
@@ -5472,7 +5368,7 @@
               "filterable": true,
               "header": {
                 "en": "Effective from",
-                "fa": "شروع مؤثر"
+                "fa": "شروع اثر"
               },
               "hidden": false,
               "hideZero": false,
@@ -5489,7 +5385,7 @@
               "filterable": true,
               "header": {
                 "en": "Issued",
-                "fa": "صدور"
+                "fa": "تاریخ صدور"
               },
               "hidden": false,
               "hideZero": false,
@@ -5541,20 +5437,16 @@
             "url": "/d/contract-ntps?f.contractId=eq:{{params.id|url}}"
           }
         },
-        "ntps.title": {
+        "ntps.table.title": {
           "component": "content-blocks"
         },
         "record": {
           "component": "record-view",
           "fieldOrder": [
-            "contractNo",
-            "project",
-            "vendor",
             "contractValue",
             "currency",
             "startDate",
             "endDate",
-            "status",
             "requiresInspection",
             "purchaseOrdersCount",
             "scopeOfWork",
@@ -5562,25 +5454,17 @@
             "tenderNumber"
           ],
           "fields": {
-            "contractNo": {
-              "key": "contractNo",
-              "label": {
-                "en": "Contract",
-                "fa": "قرارداد"
-              },
-              "mono": true,
-              "section": {
-                "en": "Contract information",
-                "fa": "اطلاعات قرارداد"
-              },
-              "sectionIcon": "bi-file-earmark-text"
-            },
             "contractValue": {
               "key": "contractValue",
               "label": {
                 "en": "Value",
                 "fa": "مبلغ"
               },
+              "section": {
+                "en": "Contract information",
+                "fa": "اطلاعات قرارداد"
+              },
+              "sectionIcon": "bi-file-earmark-text",
               "type": "number"
             },
             "currency": {
@@ -5611,13 +5495,6 @@
               },
               "sectionIcon": "bi-box-seam"
             },
-            "project": {
-              "key": "project",
-              "label": {
-                "en": "Project",
-                "fa": "پروژه"
-              }
-            },
             "purchaseOrdersCount": {
               "key": "purchaseOrdersCount",
               "label": {
@@ -5638,7 +5515,7 @@
               "key": "scopeOfWork",
               "label": {
                 "en": "Scope of work",
-                "fa": "محدوده"
+                "fa": "شرح کار"
               },
               "wide": true
             },
@@ -5650,14 +5527,6 @@
               },
               "type": "date"
             },
-            "status": {
-              "key": "status",
-              "label": {
-                "en": "Status",
-                "fa": "وضعیت"
-              },
-              "type": "badge"
-            },
             "tenderNumber": {
               "hrefTemplate": "/p/tender-details?id={{tenderId}}",
               "key": "tenderNumber",
@@ -5665,33 +5534,13 @@
                 "en": "Originating tender",
                 "fa": "مناقصه‌ی مبدأ"
               }
-            },
-            "vendor": {
-              "key": "vendor",
-              "label": {
-                "en": "Vendor",
-                "fa": "فروشنده"
-              }
             }
-          },
-          "links": {
-            "hero.actions[0].href": "/p/relationship-explorer?kind=contract&id={{contractId}}",
-            "hero.actions[10].href": "/f/contract-schedule-kickoff?contractId={{contractId}}",
-            "hero.actions[11].href": "/f/qc-itp-create?contractId={{contractId}}",
-            "hero.actions[12].href": "/f/contract-add-document?contractId={{contractId}}",
-            "hero.actions[13].href": "/f/contract-terminate?contractId={{contractId}}",
-            "hero.actions[1].href": "/f/contract-submit-for-review?contractId={{contractId}}",
-            "hero.actions[2].href": "/f/contract-record-discipline-review?contractId={{contractId}}",
-            "hero.actions[3].href": "/f/contract-approve?contractId={{contractId}}",
-            "hero.actions[4].href": "/f/contract-reject?contractId={{contractId}}",
-            "hero.actions[5].href": "/f/contract-sign?contractId={{contractId}}",
-            "hero.actions[6].href": "/f/contract-mark-effective?contractId={{contractId}}",
-            "hero.actions[7].href": "/f/contract-complete?contractId={{contractId}}",
-            "hero.actions[8].href": "/f/contract-request-revision?contractId={{contractId}}",
-            "hero.actions[9].href": "/f/contract-issue-ntp?contractId={{contractId}}"
           }
         },
         "reviews": {
+          "component": "def:contract-reviews"
+        },
+        "reviews.table": {
           "columnOrder": [
             "disciplineRole",
             "isRequired",
@@ -5813,7 +5662,7 @@
             "url": "/d/contract-reviews?f.id={{params.id|url}}"
           }
         },
-        "reviews.grid": {
+        "reviews.table.grid": {
           "columnOrder": [
             "disciplineRole",
             "isRequired",
@@ -5931,10 +5780,13 @@
             "url": "/d/contract-reviews?f.id={{params.id|url}}"
           }
         },
-        "reviews.title": {
+        "reviews.table.title": {
           "component": "content-blocks"
         },
         "revisions": {
+          "component": "def:contract-revisions"
+        },
+        "revisions.table": {
           "columnOrder": [
             "revisionNo",
             "changeType",
@@ -5950,6 +5802,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Approve",
@@ -6122,7 +5975,7 @@
             "url": "/d/contract-revisions?f.id={{params.id|url}}"
           }
         },
-        "revisions.grid": {
+        "revisions.table.grid": {
           "columnOrder": [
             "revisionNo",
             "changeType",
@@ -6138,6 +5991,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Approve",
@@ -6306,40 +6160,19 @@
             "url": "/d/contract-revisions?f.id={{params.id|url}}"
           }
         },
-        "revisions.title": {
+        "revisions.table.title": {
           "component": "content-blocks"
         }
       },
       "permission": "Contracts.View",
       "problems": {
+        "Instance \"hero\": the record cannot be read here.": true,
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "contract-details",
       "title": {
         "en": "Contract",
         "fa": "قرارداد"
       }
-    },
-    "redirect /Admin/ContractApprovalAuthority/{*rest}": {
-      "declared": "/p/contract-approval-authority",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/contract-approval-authority",
-      "kind": "redirect",
-      "sample": "/Admin/ContractApprovalAuthority"
-    },
-    "redirect /contract-approval-authority": {
-      "declared": "/p/contract-approval-authority",
-      "definition": "contract-approval-authority",
-      "goesTo": "/p/contract-approval-authority",
-      "kind": "redirect",
-      "sample": "/contract-approval-authority"
-    },
-    "redirect /contract-details": {
-      "declared": "/p/contract-details",
-      "definition": "contract-details",
-      "goesTo": "/p/contract-details",
-      "kind": "redirect",
-      "sample": "/contract-details"
     }
   },
   "appliers": {},
@@ -6354,7 +6187,6 @@
       "contract-complete",
       "contract-create",
       "contract-issue-ntp",
-      "contract-kickoff-schedule",
       "contract-mark-effective",
       "contract-record-discipline-review",
       "contract-reject",
@@ -6364,13 +6196,20 @@
       "contract-submit-for-review",
       "contract-terminate"
     ],
+    "component": [
+      "contract-documents",
+      "contract-itps",
+      "contract-kickoffs",
+      "contract-ntps",
+      "contract-reviews",
+      "contract-revisions"
+    ],
     "data-source": [
       "contract-approval-authority-grid",
       "contract-approval-authority-required-approver-role-options",
       "contract-documents",
       "contract-head",
       "contract-itps",
-      "contract-kickoff-status",
       "contract-kickoffs",
       "contract-list",
       "contract-ntps",
@@ -6423,14 +6262,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6459,8 +6297,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -6470,11 +6307,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6482,14 +6314,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6518,8 +6349,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -6529,11 +6359,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6541,14 +6366,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6577,8 +6401,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -6588,11 +6411,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6600,14 +6418,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6636,8 +6453,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -6647,11 +6463,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6659,14 +6470,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6695,8 +6505,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -6706,11 +6515,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6722,7 +6526,6 @@
         "/a/contract-complete": true,
         "/a/contract-create": true,
         "/a/contract-issue-ntp": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-record-discipline-review": true,
         "/a/contract-reject": true,
@@ -6731,10 +6534,10 @@
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
+        "/d/contract-approval-authority-grid": true,
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
-        "/d/contract-kickoff-status": true,
         "/d/contract-kickoffs": true,
         "/d/contract-list": true,
         "/d/contract-ntps": true,
@@ -6771,7 +6574,6 @@
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
         "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true,
         "/p/contract-details": true
       },
       "menu": {},
@@ -6783,39 +6585,42 @@
           },
           "new": true
         },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
         "/p/contract-details": {
+          "back": true,
           "documents": true,
-          "documents.grid": true,
-          "documents.title": true,
+          "documents.table": true,
+          "documents.table.grid": true,
+          "documents.table.title": true,
+          "hero": true,
           "itps": true,
-          "itps.grid": true,
-          "itps.title": true,
-          "kickoffs": {
+          "itps.table": true,
+          "itps.table.grid": true,
+          "itps.table.title": true,
+          "kickoffs": true,
+          "kickoffs.table": {
             "open": true
           },
-          "kickoffs.grid": {
+          "kickoffs.table.grid": {
             "open": true
           },
-          "kickoffs.title": true,
+          "kickoffs.table.title": true,
           "ntps": true,
-          "ntps.grid": true,
-          "ntps.title": true,
+          "ntps.table": true,
+          "ntps.table.grid": true,
+          "ntps.table.title": true,
           "record": true,
           "reviews": true,
-          "reviews.grid": true,
-          "reviews.title": true,
-          "revisions": {
+          "reviews.table": true,
+          "reviews.table.grid": true,
+          "reviews.table.title": true,
+          "revisions": true,
+          "revisions.table": {
             "approve": true
           },
-          "revisions.grid": {
+          "revisions.table.grid": {
             "approve": true
           },
-          "revisions.title": true
+          "revisions.table.title": true
         }
       }
     },
@@ -6823,14 +6628,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6859,8 +6663,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -6870,11 +6673,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6882,14 +6680,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6918,8 +6715,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -6929,11 +6725,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6941,14 +6732,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6977,8 +6767,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -6988,11 +6777,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7000,14 +6784,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7036,8 +6819,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -7047,11 +6829,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7059,14 +6836,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7095,8 +6871,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -7106,11 +6881,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7118,14 +6888,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7154,8 +6923,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -7165,11 +6933,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7177,14 +6940,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7213,8 +6975,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -7224,11 +6985,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7236,14 +6992,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7272,8 +7027,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -7283,11 +7037,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7295,14 +7044,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7331,8 +7079,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -7342,11 +7089,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7356,17 +7098,16 @@
         "/a/contract-approve-revision": true,
         "/a/contract-complete": true,
         "/a/contract-issue-ntp": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
+        "/d/contract-approval-authority-grid": true,
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
-        "/d/contract-kickoff-status": true,
         "/d/contract-kickoffs": true,
         "/d/contract-list": true,
         "/d/contract-ntps": true,
@@ -7401,7 +7142,6 @@
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
         "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true,
         "/p/contract-details": true
       },
       "menu": {},
@@ -7413,39 +7153,42 @@
           },
           "new": true
         },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
         "/p/contract-details": {
+          "back": true,
           "documents": true,
-          "documents.grid": true,
-          "documents.title": true,
+          "documents.table": true,
+          "documents.table.grid": true,
+          "documents.table.title": true,
+          "hero": true,
           "itps": true,
-          "itps.grid": true,
-          "itps.title": true,
-          "kickoffs": {
+          "itps.table": true,
+          "itps.table.grid": true,
+          "itps.table.title": true,
+          "kickoffs": true,
+          "kickoffs.table": {
             "open": true
           },
-          "kickoffs.grid": {
+          "kickoffs.table.grid": {
             "open": true
           },
-          "kickoffs.title": true,
+          "kickoffs.table.title": true,
           "ntps": true,
-          "ntps.grid": true,
-          "ntps.title": true,
+          "ntps.table": true,
+          "ntps.table.grid": true,
+          "ntps.table.title": true,
           "record": true,
           "reviews": true,
-          "reviews.grid": true,
-          "reviews.title": true,
-          "revisions": {
+          "reviews.table": true,
+          "reviews.table.grid": true,
+          "reviews.table.title": true,
+          "revisions": true,
+          "revisions.table": {
             "approve": true
           },
-          "revisions.grid": {
+          "revisions.table.grid": {
             "approve": true
           },
-          "revisions.title": true
+          "revisions.table.title": true
         }
       }
     },
@@ -7453,14 +7196,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7489,8 +7231,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -7500,11 +7241,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7512,14 +7248,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7548,8 +7283,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -7559,11 +7293,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7571,14 +7300,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7607,8 +7335,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -7618,11 +7345,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7630,14 +7352,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7666,8 +7387,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -7677,11 +7397,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7689,14 +7404,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7725,8 +7439,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -7736,11 +7449,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7748,14 +7456,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7784,8 +7491,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -7795,11 +7501,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7808,7 +7509,6 @@
         "/a/contract-add-document": true,
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-record-discipline-review": true,
         "/a/contract-reject": true,
@@ -7817,10 +7517,10 @@
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
+        "/d/contract-approval-authority-grid": true,
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
-        "/d/contract-kickoff-status": true,
         "/d/contract-kickoffs": true,
         "/d/contract-list": true,
         "/d/contract-ntps": true,
@@ -7855,7 +7555,6 @@
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
         "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true,
         "/p/contract-details": true
       },
       "menu": {},
@@ -7867,39 +7566,42 @@
           },
           "new": true
         },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
         "/p/contract-details": {
+          "back": true,
           "documents": true,
-          "documents.grid": true,
-          "documents.title": true,
+          "documents.table": true,
+          "documents.table.grid": true,
+          "documents.table.title": true,
+          "hero": true,
           "itps": true,
-          "itps.grid": true,
-          "itps.title": true,
-          "kickoffs": {
+          "itps.table": true,
+          "itps.table.grid": true,
+          "itps.table.title": true,
+          "kickoffs": true,
+          "kickoffs.table": {
             "open": true
           },
-          "kickoffs.grid": {
+          "kickoffs.table.grid": {
             "open": true
           },
-          "kickoffs.title": true,
+          "kickoffs.table.title": true,
           "ntps": true,
-          "ntps.grid": true,
-          "ntps.title": true,
+          "ntps.table": true,
+          "ntps.table.grid": true,
+          "ntps.table.title": true,
           "record": true,
           "reviews": true,
-          "reviews.grid": true,
-          "reviews.title": true,
-          "revisions": {
+          "reviews.table": true,
+          "reviews.table.grid": true,
+          "reviews.table.title": true,
+          "revisions": true,
+          "revisions.table": {
             "approve": true
           },
-          "revisions.grid": {
+          "revisions.table.grid": {
             "approve": true
           },
-          "revisions.title": true
+          "revisions.table.title": true
         }
       }
     },
@@ -7908,7 +7610,6 @@
         "/a/contract-add-document": true,
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-record-discipline-review": true,
         "/a/contract-reject": true,
@@ -7917,10 +7618,10 @@
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
+        "/d/contract-approval-authority-grid": true,
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
-        "/d/contract-kickoff-status": true,
         "/d/contract-kickoffs": true,
         "/d/contract-list": true,
         "/d/contract-ntps": true,
@@ -7955,7 +7656,6 @@
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
         "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true,
         "/p/contract-details": true
       },
       "menu": {},
@@ -7967,39 +7667,42 @@
           },
           "new": true
         },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
         "/p/contract-details": {
+          "back": true,
           "documents": true,
-          "documents.grid": true,
-          "documents.title": true,
+          "documents.table": true,
+          "documents.table.grid": true,
+          "documents.table.title": true,
+          "hero": true,
           "itps": true,
-          "itps.grid": true,
-          "itps.title": true,
-          "kickoffs": {
+          "itps.table": true,
+          "itps.table.grid": true,
+          "itps.table.title": true,
+          "kickoffs": true,
+          "kickoffs.table": {
             "open": true
           },
-          "kickoffs.grid": {
+          "kickoffs.table.grid": {
             "open": true
           },
-          "kickoffs.title": true,
+          "kickoffs.table.title": true,
           "ntps": true,
-          "ntps.grid": true,
-          "ntps.title": true,
+          "ntps.table": true,
+          "ntps.table.grid": true,
+          "ntps.table.title": true,
           "record": true,
           "reviews": true,
-          "reviews.grid": true,
-          "reviews.title": true,
-          "revisions": {
+          "reviews.table": true,
+          "reviews.table.grid": true,
+          "reviews.table.title": true,
+          "revisions": true,
+          "revisions.table": {
             "approve": true
           },
-          "revisions.grid": {
+          "revisions.table.grid": {
             "approve": true
           },
-          "revisions.title": true
+          "revisions.table.title": true
         }
       }
     },
@@ -8007,14 +7710,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8043,8 +7745,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -8054,11 +7755,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8066,14 +7762,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8102,8 +7797,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -8113,11 +7807,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8125,14 +7814,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8161,8 +7849,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -8172,11 +7859,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8184,14 +7866,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8220,8 +7901,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -8231,11 +7911,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8243,14 +7918,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8279,8 +7953,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -8290,11 +7963,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8302,14 +7970,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8338,8 +8005,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -8349,11 +8015,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8361,14 +8022,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8397,8 +8057,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -8408,11 +8067,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8420,14 +8074,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8456,8 +8109,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -8467,11 +8119,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8479,14 +8126,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8515,8 +8161,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -8526,11 +8171,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8538,14 +8178,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8574,8 +8213,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -8585,11 +8223,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8597,14 +8230,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8633,8 +8265,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -8644,11 +8275,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8657,7 +8283,6 @@
         "/a/contract-add-document": true,
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-record-discipline-review": true,
         "/a/contract-reject": true,
@@ -8666,10 +8291,10 @@
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
+        "/d/contract-approval-authority-grid": true,
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
-        "/d/contract-kickoff-status": true,
         "/d/contract-kickoffs": true,
         "/d/contract-list": true,
         "/d/contract-ntps": true,
@@ -8704,7 +8329,6 @@
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
         "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true,
         "/p/contract-details": true
       },
       "menu": {},
@@ -8716,39 +8340,42 @@
           },
           "new": true
         },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
         "/p/contract-details": {
+          "back": true,
           "documents": true,
-          "documents.grid": true,
-          "documents.title": true,
+          "documents.table": true,
+          "documents.table.grid": true,
+          "documents.table.title": true,
+          "hero": true,
           "itps": true,
-          "itps.grid": true,
-          "itps.title": true,
-          "kickoffs": {
+          "itps.table": true,
+          "itps.table.grid": true,
+          "itps.table.title": true,
+          "kickoffs": true,
+          "kickoffs.table": {
             "open": true
           },
-          "kickoffs.grid": {
+          "kickoffs.table.grid": {
             "open": true
           },
-          "kickoffs.title": true,
+          "kickoffs.table.title": true,
           "ntps": true,
-          "ntps.grid": true,
-          "ntps.title": true,
+          "ntps.table": true,
+          "ntps.table.grid": true,
+          "ntps.table.title": true,
           "record": true,
           "reviews": true,
-          "reviews.grid": true,
-          "reviews.title": true,
-          "revisions": {
+          "reviews.table": true,
+          "reviews.table.grid": true,
+          "reviews.table.title": true,
+          "revisions": true,
+          "revisions.table": {
             "approve": true
           },
-          "revisions.grid": {
+          "revisions.table.grid": {
             "approve": true
           },
-          "revisions.title": true
+          "revisions.table.title": true
         }
       }
     },
@@ -8756,14 +8383,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8792,8 +8418,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -8803,11 +8428,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8815,14 +8435,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8851,8 +8470,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -8862,11 +8480,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8874,14 +8487,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8910,8 +8522,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -8921,11 +8532,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8933,14 +8539,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8969,8 +8574,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -8980,11 +8584,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8992,14 +8591,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9028,8 +8626,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -9039,11 +8636,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -9051,14 +8643,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9087,8 +8678,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -9098,11 +8688,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -9110,14 +8695,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9146,8 +8730,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -9157,11 +8740,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -9169,14 +8747,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9205,8 +8782,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -9216,11 +8792,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -9228,14 +8799,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9264,8 +8834,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -9275,11 +8844,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -9287,14 +8851,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9323,8 +8886,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -9334,11 +8896,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -9346,14 +8903,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9382,8 +8938,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -9393,11 +8948,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -9405,14 +8955,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9441,8 +8990,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -9452,11 +9000,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -9464,14 +9007,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9500,8 +9042,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -9511,11 +9052,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -9523,14 +9059,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9559,8 +9094,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -9570,11 +9104,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -9582,14 +9111,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9618,8 +9146,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -9629,11 +9156,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -9641,14 +9163,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9677,8 +9198,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -9688,11 +9208,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -9700,14 +9215,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9736,8 +9250,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -9747,11 +9260,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -9759,14 +9267,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9795,8 +9302,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -9806,11 +9312,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -9818,14 +9319,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9854,8 +9354,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -9865,11 +9364,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -9878,7 +9372,6 @@
         "/a/contract-add-document": true,
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-record-discipline-review": true,
         "/a/contract-reject": true,
@@ -9887,10 +9380,10 @@
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
+        "/d/contract-approval-authority-grid": true,
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
-        "/d/contract-kickoff-status": true,
         "/d/contract-kickoffs": true,
         "/d/contract-list": true,
         "/d/contract-ntps": true,
@@ -9925,7 +9418,6 @@
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
         "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true,
         "/p/contract-details": true
       },
       "menu": {},
@@ -9937,39 +9429,42 @@
           },
           "new": true
         },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
         "/p/contract-details": {
+          "back": true,
           "documents": true,
-          "documents.grid": true,
-          "documents.title": true,
+          "documents.table": true,
+          "documents.table.grid": true,
+          "documents.table.title": true,
+          "hero": true,
           "itps": true,
-          "itps.grid": true,
-          "itps.title": true,
-          "kickoffs": {
+          "itps.table": true,
+          "itps.table.grid": true,
+          "itps.table.title": true,
+          "kickoffs": true,
+          "kickoffs.table": {
             "open": true
           },
-          "kickoffs.grid": {
+          "kickoffs.table.grid": {
             "open": true
           },
-          "kickoffs.title": true,
+          "kickoffs.table.title": true,
           "ntps": true,
-          "ntps.grid": true,
-          "ntps.title": true,
+          "ntps.table": true,
+          "ntps.table.grid": true,
+          "ntps.table.title": true,
           "record": true,
           "reviews": true,
-          "reviews.grid": true,
-          "reviews.title": true,
-          "revisions": {
+          "reviews.table": true,
+          "reviews.table.grid": true,
+          "reviews.table.title": true,
+          "revisions": true,
+          "revisions.table": {
             "approve": true
           },
-          "revisions.grid": {
+          "revisions.table.grid": {
             "approve": true
           },
-          "revisions.title": true
+          "revisions.table.title": true
         }
       }
     },
@@ -9977,14 +9472,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10013,8 +9507,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10024,11 +9517,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10036,14 +9524,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10072,8 +9559,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10083,11 +9569,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10095,14 +9576,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10131,8 +9611,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10142,11 +9621,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10154,14 +9628,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10190,8 +9663,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10201,11 +9673,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10213,14 +9680,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10249,8 +9715,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10260,11 +9725,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10272,14 +9732,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10308,8 +9767,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10319,11 +9777,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10331,14 +9784,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10367,8 +9819,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10378,11 +9829,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10390,14 +9836,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10426,8 +9871,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10437,11 +9881,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10449,14 +9888,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10485,8 +9923,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10496,11 +9933,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10508,14 +9940,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10544,8 +9975,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10555,11 +9985,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10567,14 +9992,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10603,8 +10027,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10614,11 +10037,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10626,14 +10044,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10662,8 +10079,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10673,11 +10089,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10685,14 +10096,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10721,8 +10131,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10732,11 +10141,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10744,14 +10148,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10780,8 +10183,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10791,11 +10193,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10803,14 +10200,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10839,8 +10235,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10850,11 +10245,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10862,14 +10252,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10898,8 +10287,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10909,11 +10297,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10921,14 +10304,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -10957,8 +10339,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -10968,11 +10349,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -10980,14 +10356,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -11016,8 +10391,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -11027,11 +10401,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -11039,14 +10408,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -11075,8 +10443,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -11086,11 +10453,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -11098,14 +10460,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -11134,8 +10495,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -11145,11 +10505,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -11157,14 +10512,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -11193,8 +10547,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -11204,11 +10557,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -11216,14 +10564,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -11252,8 +10599,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -11263,11 +10609,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -11275,14 +10616,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -11311,8 +10651,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -11322,11 +10661,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -11339,7 +10673,6 @@
         "/a/contract-approve": true,
         "/a/contract-complete": true,
         "/a/contract-create": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-record-discipline-review": true,
         "/a/contract-reject": true,
@@ -11353,7 +10686,6 @@
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
-        "/d/contract-kickoff-status": true,
         "/d/contract-kickoffs": true,
         "/d/contract-list": true,
         "/d/contract-ntps": true,
@@ -11390,7 +10722,6 @@
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
         "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true,
         "/p/contract-details": true
       },
       "menu": {
@@ -11404,39 +10735,42 @@
           },
           "new": true
         },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
         "/p/contract-details": {
+          "back": true,
           "documents": true,
-          "documents.grid": true,
-          "documents.title": true,
+          "documents.table": true,
+          "documents.table.grid": true,
+          "documents.table.title": true,
+          "hero": true,
           "itps": true,
-          "itps.grid": true,
-          "itps.title": true,
-          "kickoffs": {
+          "itps.table": true,
+          "itps.table.grid": true,
+          "itps.table.title": true,
+          "kickoffs": true,
+          "kickoffs.table": {
             "open": true
           },
-          "kickoffs.grid": {
+          "kickoffs.table.grid": {
             "open": true
           },
-          "kickoffs.title": true,
+          "kickoffs.table.title": true,
           "ntps": true,
-          "ntps.grid": true,
-          "ntps.title": true,
+          "ntps.table": true,
+          "ntps.table.grid": true,
+          "ntps.table.title": true,
           "record": true,
           "reviews": true,
-          "reviews.grid": true,
-          "reviews.title": true,
-          "revisions": {
+          "reviews.table": true,
+          "reviews.table.grid": true,
+          "reviews.table.title": true,
+          "revisions": true,
+          "revisions.table": {
             "approve": true
           },
-          "revisions.grid": {
+          "revisions.table.grid": {
             "approve": true
           },
-          "revisions.title": true
+          "revisions.table.title": true
         }
       }
     },
@@ -11444,14 +10778,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -11480,8 +10813,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -11491,11 +10823,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -11503,14 +10830,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -11539,8 +10865,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -11550,11 +10875,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -11562,14 +10882,13 @@
       "may": {
         "/a/contract-approve": true,
         "/a/contract-complete": true,
-        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
-        "/d/contract-kickoff-status": true,
+        "/d/contract-approval-authority-grid": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -11598,8 +10917,7 @@
         "/f/contract-submit-for-review/{id}": true,
         "/f/contract-terminate": true,
         "/f/contract-terminate/{id}": true,
-        "/p/contract-approval-authority": true,
-        "/p/contract-approval-authority-details": true
+        "/p/contract-approval-authority": true
       },
       "menu": {},
       "shows": {
@@ -11609,11 +10927,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/contract-approval-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     }

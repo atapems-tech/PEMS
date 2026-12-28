@@ -10,28 +10,69 @@
   },
   "payload": {
     "module": { "slug": "tasks", "enabled": true },
-    "contents": {
-      "models": [
-        "tasks.attendee",
-        "tasks.comment",
-        "tasks.item",
-        "tasks.link",
-        "tasks.meeting",
-        "tasks.member",
-        "tasks.sprint",
-        "tasks.status",
-        "tasks.transition",
-        "tasks.type",
-        "tasks.watcher",
-        "tasks.work-space"
+    "shared": {
+      "lead-of-the-space": {
+        "exists": {
+          "model": "tasks.member",
+          "match": { "work-space": "work-space" },
+          "employee": "employee",
+          "where": { "role": "Lead", "is-active": true },
+          "activeEmployee": true
+        }
+      },
+      "several-tasks-changed": {
+        "title": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
+        "success": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
+        "steps": [
+          {
+            "handler": "record.bulk",
+            "ids": "ids",
+            "choose": "bulkAction",
+            "actions": { "{change}": "{action}" },
+            "pass": { "{input}": "value" },
+            "label": { "recordType": "tasks.item", "field": "item-key" },
+            "result": {
+              "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
+              "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
+            },
+            "values": { "ids": "field:ids", "bulkAction": "literal:{change}", "value": "field:value" }
+          }
+        ]
+      },
+      "priorities": [
+        { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
+        { "slug": "normal", "value": "Normal", "title": { "fa": "عادی", "en": "Normal" } },
+        { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
+        { "slug": "urgent", "value": "Urgent", "title": { "fa": "فوری", "en": "Urgent" } }
       ],
-      "flows": ["tasks.item", "tasks.sprint"],
-      "screens": []
+      "person": { "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
+      "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+      "task-ids": { "name": "ids", "label": { "en": "Tasks", "fa": "وظایف" }, "required": true, "hidden": true }
     },
-    "menu": { "title": { "en": "Tasks", "fa": "کارها" }, "icon": "bi-check2-square", "order": 610, "hidden": true },
+    "access": {
+      "meetings": { "models": ["tasks.attendee", "tasks.meeting"], "everyone": ["read", "create", "edit"], "derived": "none" },
+      "people-of-a-space": {
+        "models": ["tasks.member", "tasks.transition"],
+        "everyone": ["read"],
+        "derived": "read",
+        "rowAccess": {
+          "default": "none",
+          "rules": [
+            { "roles": ["SystemAdmin"] },
+            {
+              "permission": "Task.View",
+              "where": {
+                "work-space.is-active": true,
+                "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true }
+              }
+            },
+            { "permission": "Task.View", "where": { "work-space.is-active": true, "work-space.owner-department": "$userDepartment", "activeEmployee": true } }
+          ]
+        }
+      }
+    },
     "permissions": {
       "tasks-access": {
-        "version": 1,
         "title": { "fa": "مدیران فضاهای کاری", "en": "Task space administrators" },
         "description": {
           "fa": "چه کسی فضاهای کاری، اعضا، وضعیت‌ها، گذارها و انواع را تنظیم می‌کند: مدیر سامانه، مانند قبل.",
@@ -59,7 +100,6 @@
         }
       },
       "task-defaults": {
-        "version": 1,
         "title": { "fa": "دسترسی پیش‌فرض وظایف", "en": "Task default access" },
         "description": {
           "fa": "ردیف‌های پیش‌فرض ماتریس مجوز ماژول وظایف: ابزار عمومی کارتابل شخصی است و همه‌ی نقش‌های غیر مدیر سامانه می‌توانند وظیفه بسازند و ویرایش کنند. فقط برای نقشی که ردیفی ندارد افزوده می‌شود.",
@@ -67,15 +107,21 @@
         },
         "payload": {
           "module": "Task",
-          "matrix": [
-            { "role": "EngineeringManager", "module": "Task", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "Task", "create": true, "edit": true },
-            { "role": "DisciplineEngineer", "module": "Task", "create": true, "edit": true },
-            { "role": "DocumentController", "module": "Task", "create": true, "edit": true },
-            { "role": "MaintenanceEngineer", "module": "Task", "create": true, "edit": true },
-            { "role": "ContractManager", "module": "Task", "create": true, "edit": true },
-            { "role": "QAManager", "module": "Task", "create": true, "edit": true },
-            { "role": "Viewer", "module": "Task", "create": true, "edit": true }
+          "resources": ["Task"],
+          "grants": [
+            {
+              "roles": [
+                "ContractManager",
+                "DisciplineEngineer",
+                "DocumentController",
+                "EngineeringManager",
+                "EngineeringSupervisor",
+                "MaintenanceEngineer",
+                "QAManager",
+                "Viewer"
+              ],
+              "permissions": ["Task.Create", "Task.Edit", "Task.View"]
+            }
           ]
         }
       }

@@ -29,8 +29,7 @@ public class CultureController(TimeProvider clock) : Controller
                 Path = "/"
             });
 
-        // Prevent the culture-switch response and the following page from being restored
-        // from browser history/BFCache with the previous direction.
+        // Prevent the culture-switch response and the following page from being restored from browser history/BFCache with the previous direction.
         Response.Headers.CacheControl = "no-store, no-cache, must-revalidate, max-age=0";
         Response.Headers.Pragma = "no-cache";
         Response.Headers.Expires = "0";
@@ -39,8 +38,7 @@ public class CultureController(TimeProvider clock) : Controller
             ? returnUrl
             : Url.Action("Index", "Home") ?? "/";
 
-        // A normal HTTP redirect is intentional: the new request is processed by
-        // UseRequestLocalization and the Layout then sees the new CurrentUICulture.
+        // A normal HTTP redirect is intentional: the new request is processed by UseRequestLocalization and the Layout then sees the new CurrentUICulture.
         return Redirect(target);
     }
 }

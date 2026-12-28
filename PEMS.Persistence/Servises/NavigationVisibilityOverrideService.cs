@@ -6,10 +6,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// طبق سند «PEMS Phase 6»: پیاده‌سازی CRUD روی NavigationVisibilityOverride - عمداً بدون هیچ
-/// وابستگی به IAccessControlService (Visibility هرگز تصمیم Authorization نمی‌گیرد و نمی‌خواند).
-/// </summary>
+/// <summary>پیاده‌سازی CRUD روی NavigationVisibilityOverride - عمداً بدون هیچ وابستگی به IAccessControlService (Visibility هرگز تصمیم Authorization نمی‌گیرد
+/// و نمی‌خواند).</summary>
 public class NavigationVisibilityOverrideService : INavigationVisibilityOverrideService
 {
     private readonly PEMSDbContext _context;

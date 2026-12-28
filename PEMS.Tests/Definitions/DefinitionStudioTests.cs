@@ -20,7 +20,7 @@ public sealed class DefinitionStudioTests
         """;
 
     private const string Life = """
-        { "slug": "order-life", "model": "order", "title": { "en": "Order life", "fa": "چرخه" },
+        { "flow": { "slug": "order-life", "model": "order" },
           "statuses": [ { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true }, { "slug": "done", "title": { "en": "Done", "fa": "انجام‌شده" }, "final": true } ],
           "transitions": [ { "slug": "finish", "title": { "en": "Finish", "fa": "پایان" }, "from": [ "draft" ], "to": "done", "roles": [ "Buyer" ], "condition": "record.amount > 10",
                              "effects": [ { "kind": "set-field", "field": "code", "value": "X" } ] } ] }
@@ -28,7 +28,7 @@ public sealed class DefinitionStudioTests
 
     internal sealed record World(DefinitionService Definitions, DefinitionStudio Studio, KindDesigner Designer, DefinitionWorkbench Workbench, IServiceScopeFactory Scopes)
     {
-        public async Task<JsonObject> DraftAsync(string kind = "workflow")
+        public async Task<JsonObject> DraftAsync(string kind = "flow")
             => (JsonObject)JsonNode.Parse((await Definitions.GetDraftAsync((await Definitions.FindAsync("core", kind, "shop.order"))!.Id)).Value!.PayloadJson)!;
 
         public async Task<List<JsonObject>> RowsAsync(IGridDataProvider provider, Dictionary<string, string?> parameters, params (string Field, string Value)[] filters)
@@ -42,14 +42,21 @@ public sealed class DefinitionStudioTests
     {
         var db = new DefinitionTestWorld().NewContext();
         var steps = new DraftSteps(new MemoryCache(new MemoryCacheOptions()));
-        var kinds = new IDefinitionKind[] { new ModelDefinitionKind(), new ScreenDefinitionKind(), new ModuleDefinitionKind(), new WorkflowDefinitionKind() };
+        var kinds = new IDefinitionPart[] { new ModelDefinitionKind(), new ScreenDefinitionKind(), new ModuleDefinitionKind(), new WorkflowDefinitionPart() };
         var service = new DefinitionService(db, kinds, new DefinitionLimits(), new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions())), null, [steps]);
         foreach (var (kind, payload) in definitions)
             Assert.True((await service.CreateAsync(new CreateDefinition(kind, "shop.order", "core", """{"en":"Order","fa":"سفارش"}""", null, payload, "first"), User)).Success);
         var services = new ServiceCollection().AddSingleton<IDefinitionService>(service);
         foreach (var kind in kinds) services.AddSingleton(kind);
-        return new(service, new DefinitionStudio(service, new Counted(service), steps), new KindDesigner(service), new DefinitionWorkbench(service, new DefinitionImpactService(db, [])),
+        var studio = new DefinitionStudio(service, new Counted(service), steps);
+        services.AddSingleton<IDefinitionStudio>(studio).AddSingleton<IDefinitionAccess>(new Everybody());
+        return new(service, studio, new KindDesigner(service), new DefinitionWorkbench(service, new DefinitionImpactService(db, [])),
             services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>());
+    }
+
+    private sealed class Everybody : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
     }
 
     private static void Done((bool Success, string? Error) result) => Assert.True(result.Success, result.Error);
@@ -57,7 +64,7 @@ public sealed class DefinitionStudioTests
     [Fact]
     public async Task The_next_status_comes_with_the_step_that_leads_to_it()
     {
-        var world = await NewAsync(("model", Order), ("workflow", Life));
+        var world = await NewAsync(("model", Order), ("flow", Life));
         Done(await world.Studio.SaveNextStatusAsync(Flow, "done", "Archived", "بایگانی", "true", "secondary", "Archive", "بایگانی کردن", "Buyer", User));
         var flow = await world.DraftAsync();
         Assert.Equal(["draft", "done", "archived"], Slug.SlugsIn(flow["statuses"]));
@@ -71,7 +78,7 @@ public sealed class DefinitionStudioTests
     [Fact]
     public async Task A_new_status_goes_with_its_steps_and_a_published_one_is_only_retired()
     {
-        var world = await NewAsync(("model", Order), ("workflow", Life));
+        var world = await NewAsync(("model", Order), ("flow", Life));
         Done(await world.Studio.RemoveItemAsync(Flow, "statuses", "done", User));
         var flow = await world.DraftAsync();
         Assert.Equal(["draft"], Slug.SlugsIn(flow["statuses"]));
@@ -116,12 +123,14 @@ public sealed class DefinitionStudioTests
         { "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } }, { "slug": "amount", "type": "decimal", "title": { "en": "Amount", "fa": "مبلغ" } },
                       { "slug": "supplier", "type": "lookup", "target": "shop.supplier", "title": { "en": "Supplier", "fa": "تأمین‌کننده" } } ],
           "list": { "orders": { "rows": { "fields": [ "code" ] }, "columns": [ "code", { "key": "supplierIdName", "width": 200 }, { "key": "_actions", "type": "actions" } ] } },
-          "form": { "order": { "fields": [ "code", { "name": "supplierId", "label": { "en": "Bought from", "fa": "خرید از" }, "span": 2 } ], "save": { "map": { "code": "code" } } },
+          "form": { "order": { "fields": [ "code", { "name": "supplierId", "label": { "en": "Bought from", "fa": "خرید از" }, "span": 2 } ], "save": { "map": [ "code" ] } },
                       "order-both": { "fields": [ "code" ], "create": { "save": { "handler": "record.create", "map": { "code": "code" } } }, "edit": { "save": { "handler": "record.update", "map": { "code": "code" } } } },
                       "order-raise": { "fields": [ "code" ], "actionKey": "order-raise" },
                       "order-note": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "code": "code" } } } ] } },
                       "order-steps": { "fields": [ { "field": "code" } ], "save": { "steps": [ { "handler": "record.create", "writes": [ "code" ] }, { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "note": "code" } } } ] } },
-                      "order-first": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create", "parameters": { "map": { "code": "code" } } }, { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "note": "code" } } } ] } } } }
+                      "order-first": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create", "parameters": { "map": { "code": "code" } } }, { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "note": "code" } } } ] } },
+                      "order-asked": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create" } ] } },
+                      "order-flat": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.update", "map": [ "code" ] } ] } } } }
         """;
 
     private const string Stored = Model + "@stored";
@@ -147,6 +156,11 @@ public sealed class DefinitionStudioTests
         Assert.Equal("""["code"]""", (await world.DraftAsync("model"))["form"]!["order-steps"]!["save"]!["steps"]![0]!["writes"]!.ToJsonString());
         Done(await world.Studio.AddLineAsync(Stored, "/form/order-first/fields", "amount", User));   // SCRUM-1430: of two records it makes, the one of the model gets the field
         Assert.Equal([["amount", "code"], ["note"]], ((JsonArray)(await world.DraftAsync("model"))["form"]!["order-first"]!["save"]!["steps"]!).Select(s => ((JsonObject)s!["parameters"]!["map"]!).Select(f => f.Key).Order().ToArray()));
+        Done(await world.Studio.AddLineAsync(Stored, "/form/order-asked/fields", "amount", User));   // it saves what the form asks: nothing else to change
+        Done(await world.Studio.AddLineAsync(Stored, "/form/order-flat/fields", "amount", User));
+        var forms = (await world.DraftAsync("model"))["form"]!;
+        Assert.Equal("""[{"handler":"record.create"}]""", forms["order-asked"]!["save"]!["steps"]!.ToJsonString());
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"code":"code","amount":"amount"}"""), forms["order-flat"]!["save"]!["steps"]![0]!["map"]));
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order-raise/fields", "amount", User)).Success);   // an action of its own
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order-note/fields", "amount", User)).Success);    // it writes a record of another model
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order/fields", "amount", User)).Success);      // twice
@@ -201,7 +215,7 @@ public sealed class DefinitionStudioTests
     [Fact]
     public async Task A_step_is_saved_with_its_condition_as_rows_and_a_status_with_its_colour()
     {
-        var world = await NewAsync(("model", Order), ("workflow", Life));
+        var world = await NewAsync(("model", Order), ("flow", Life));
         var values = Assert.Single(await world.Designer.SlugItemAsync(Flow, "transitions", "finish", culture: "en"));
         Assert.Equal(("amount | more | 10", "all", "", "Sets \"Code\" to X."), (values.ConditionRows, values.ConditionMatch, values.ConditionText, values.Effects));
 
@@ -214,7 +228,7 @@ public sealed class DefinitionStudioTests
         Assert.Equal("danger", (string?)(await world.DraftAsync())["statuses"]![1]!["tone"]);
         Done(await world.Designer.SaveWorkflowStatusAsync(Flow, "done", "done", "Done", "انجام‌شده", null, "true", User, "auto"));
         Assert.Null((await world.DraftAsync())["statuses"]![1]!["tone"]);
-        Assert.Contains(new WorkflowDefinitionKind().Validate(Life.Replace("\"final\": true", "\"final\": true, \"tone\": \"pink\""), new DefinitionLimits()), e => e.Pointer == "/statuses/1/tone");
+        Assert.Contains(new WorkflowDefinitionPart().Validate(DefinitionSections.HeadOf("flow", "shop.order", Life.Replace("\"final\": true", "\"final\": true, \"tone\": \"pink\""))!, new DefinitionLimits()), e => e.Pointer == "/statuses/1/tone");
     }
 
     [Fact]
@@ -235,7 +249,7 @@ public sealed class DefinitionStudioTests
     [Fact]
     public async Task The_picture_of_a_flow_has_its_addresses_and_an_absent_flow_the_way_to_make_it()
     {
-        var world = await NewAsync(("model", Order), ("workflow", Life));
+        var world = await NewAsync(("model", Order), ("flow", Life));
         var parameters = new Dictionary<string, string?> { ["boxUrl"] = "/f/box?ref={ref}&slug={slug}", ["stepUrl"] = "/f/step?slug={slug}", ["addUrl"] = "/f/next?after={slug}", ["joinUrl"] = "/f/step?from={from}&to={to}", ["missingUrl"] = "/f/make?ref=core:model:{module}.{model}" };
         var provider = new FlowDiagramProvider(world.Scopes);
         Assert.Empty(provider.ValidateParameters((JsonObject)JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(parameters))!));

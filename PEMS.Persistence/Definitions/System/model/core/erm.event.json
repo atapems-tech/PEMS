@@ -6,16 +6,7 @@
   "title": { "fa": "رخدادها و زیان‌ها", "en": "Risk events and losses" },
   "description": { "fa": "رخدادهای گزارش‌شده با پیامد، زیان و درس‌آموخته.", "en": "Reported events with consequence, loss and lesson learned." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "event",
-      "titleField": "description",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "erm-event",
-        "columns": { "occurredOn": "occurred-on", "entryId": "entry", "descriptionFa": "description-fa", "consequenceFa": "consequence-fa", "lessonFa": "lesson-fa" }
-      }
-    },
+    "model": { "module": "erm", "slug": "event", "titleField": "description" },
     "menu": { "in": "erm", "order": 12, "key": "erm-event-link" },
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "EVT-{jyyyy}-{seq:4}" },
@@ -32,45 +23,23 @@
       { "slug": "status", "type": "status" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Identify", "edit": "Erm.Identify", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-event": {
-        "columns": [
-          { "key": "code" },
-          "occurredOn",
-          { "key": "entryCode", "header": { "fa": "ریسک", "en": "Risk" } },
-          { "key": "description", "width": 280 },
-          "loss",
-          { "key": "status" }
-        ],
+        "columns": ["code", "occurredOn", { "key": "entryCode", "header": { "fa": "ریسک", "en": "Risk" } }, { "key": "description", "width": 280 }, "loss", "status"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: رخدادها و زیان‌ها", "en": "New: Risk events and losses" },
         "rows": {
           "title": { "fa": "فهرست رخدادها و زیان‌ها", "en": "Risk events and losses list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["code", "description", "consequence", "description-fa"],
           "sort": ["code"],
           "lookups": { "entryCode": "entry.code" },
-          "as": {
-            "occurredOn": "occurred-on",
-            "entryId": "entry",
-            "descriptionFa": "description-fa",
-            "consequenceFa": "consequence-fa",
-            "lessonFa": "lesson-fa",
-            "isActive": "is-active"
-          }
+          "as": ["occurredOn", "entryId", "descriptionFa", "consequenceFa", "lessonFa", "isActive"]
         }
       },
       "erm-event-grid": {
         "title": { "fa": "رخدادها و زیان‌ها", "en": "Risk events and losses" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "code" },
-          { "key": "occurredOn", "header": { "fa": "تاریخ رخداد", "en": "Occurred on" }, "type": "date" },
-          { "key": "description", "width": 280 },
-          "loss",
-          { "key": "status" }
-        ],
+        "columns": ["code", { "key": "occurredOn", "type": "date" }, { "key": "description", "width": 280 }, "loss", "status"],
         "args": { "id": "erm-entry-event" }
       },
       "erm-events-by-risk": {
@@ -83,28 +52,22 @@
         ],
         "args": { "idField": "entryId", "id": "events-by-risk" },
         "rows": {
-          "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
           "groupBy": "entry",
           "measures": [{ "name": "count", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
           "where": { "is-active": true },
           "lookups": { "entryCode": "entry.code" },
-          "as": { "entryId": "entry" }
+          "as": ["entryId"]
         }
       }
     },
     "form": {
       "erm-event": {
-        "description": {
-          "en": "New: Risk events and losses / Edit: Risk events and losses (one form, create and edit modes)",
-          "fa": "جدید: رخدادها و زیان‌ها / ویرایش: رخدادها و زیان‌ها (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "جدید: رخدادها و زیان‌ها", "en": "New: Risk events and losses" },
           "save": {
             "title": { "fa": "ثبت: رخدادها و زیان‌ها", "en": "Create: Risk events and losses" },
-            "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-event"
           }
@@ -128,11 +91,10 @@
     "sources": {
       "erm-total-events": {
         "title": { "fa": "رخدادها و زیان‌ها", "en": "Events and losses" },
-        "description": { "fa": "یک جمع برای داشبورد ریسک سازمانی.", "en": "A total for the enterprise risk dashboard." },
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
         "where": { "is-active": true },
-        "as": { "isActive": "is-active" }
+        "as": ["isActive"]
       }
     }
   }

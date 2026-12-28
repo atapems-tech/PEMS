@@ -3,12 +3,8 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// SCRUM-1241: a list page may hold its details page as a block, <c>"details": { "title": {...}, "description": {...}, "payload": { a page payload } }</c>.
-/// The page <c>{key}-details</c> is then served from that block of page <c>{key}</c> when no page <c>{key}-details</c> is stored; a stored one always wins,
-/// so a definition kept in the database (system or customised) is used as before. The address <c>/p/{key}-details</c>, the route rule and the grants of the
-/// key <c>{key}-details</c> stay the same.
-/// </summary>
+/// <summary>A list page may hold its details page as a block, <c>"details": { "title": {...}, "description": {...}, "payload": { a page payload }
+/// }</c>.</summary>
 public static class PageDetails
 {
     public const string Property = "details";
@@ -21,7 +17,6 @@ public static class PageDetails
         return listKey.Length > 0;
     }
 
-    /// <summary>The block of a page payload, or null when it holds none.</summary>
     public static JsonObject? BlockOf(string payloadJson)
     {
         if (!payloadJson.Contains("\"" + Property + "\"", StringComparison.Ordinal)) return null;   // most pages have none: no parse
@@ -34,7 +29,7 @@ public static class PageDetails
     {
         if (list.Kind != "page" || BlockOf(list.PayloadJson) is not { } block) return null;
         return new PublishedDefinition("page", list.Key + Suffix, list.AppKey, list.VersionNumber,
-            block["payload"]!.ToJsonString(), list.ContentHash + Property, block["title"]?.ToJsonString()) { Module = list.Module };
+            block["payload"]!.ToJsonString(), list.ContentHash + Property, block["title"]?.ToJsonString()) { Module = list.Module, Model = list.Model };
     }
 
     /// <summary>The list with the details pages its list pages hold, unless a page of that key is in the list already.</summary>

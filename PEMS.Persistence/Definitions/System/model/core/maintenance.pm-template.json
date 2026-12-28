@@ -10,24 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "PMTemplates", "key": "PMTemplateId" },
-        "same": [
-          "code",
-          "name",
-          "name-fa",
-          "description",
-          "equipment-class",
-          "maintenance-strategy-type",
-          "maintenance-type",
-          "job-plan",
-          "trigger-type",
-          "interval-days",
-          "meter-type",
-          "meter-interval",
-          "applicable-criticality-classes",
-          "standard-reference",
-          "is-system-default",
-          "display-order"
-        ],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -41,9 +23,24 @@
       { "slug": "maintenance-strategy-type", "type": "lookup", "title": { "en": "Strategy type", "fa": "نوع استراتژی" }, "target": "maintenance.strategy-type" },
       { "slug": "maintenance-type", "type": "lookup", "title": { "en": "Maintenance type", "fa": "نوع تعمیرات" }, "target": "maintenance.type" },
       { "slug": "job-plan", "type": "lookup", "target": "work.job-plan" },
-      { "slug": "trigger-type", "title": { "en": "Trigger type", "fa": "نوع محرک" }, "maxLength": 20, "default": "Calendar" },
+      {
+        "slug": "trigger-type",
+        "title": { "en": "Trigger type", "fa": "نوع محرک" },
+        "choices": "maintenance.strategy.recommended-trigger-type",
+        "maxLength": 20,
+        "default": "Calendar"
+      },
       { "slug": "interval-days", "type": "number", "title": { "en": "Interval (days)", "fa": "بازه (روز)" } },
-      { "slug": "meter-type", "title": { "en": "Meter type", "fa": "نوع کنتور" }, "maxLength": 30 },
+      {
+        "slug": "meter-type",
+        "title": { "en": "Meter type", "fa": "نوع کنتور" },
+        "choices": [
+          { "slug": "running-hours", "value": "RunningHours", "title": { "en": "Running hours", "fa": "ساعت کارکرد" } },
+          { "slug": "cycles", "value": "Cycles", "title": { "en": "Cycles", "fa": "تعداد سیکل" } },
+          { "slug": "production-units", "value": "ProductionUnits", "title": { "en": "Production units", "fa": "واحد تولید" } }
+        ],
+        "maxLength": 30
+      },
       { "slug": "meter-interval", "type": "decimal", "title": { "en": "Meter interval", "fa": "بازه‌ی کنتور" } },
       { "slug": "applicable-criticality-classes", "title": { "en": "Criticality classes", "fa": "کلاس‌های بحرانی‌بودن" }, "maxLength": 30 },
       { "slug": "standard-reference", "type": "lookup", "title": { "en": "Standard reference", "fa": "استاندارد مرجع" }, "target": "maintenance.standard-reference" },
@@ -62,31 +59,13 @@
     },
     "list": {
       "mmd-pm-templates": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "p-m-template", "tab": "pm-templates", "id": "pMTemplateId" },
         "title": { "en": "PM templates", "fa": "قالب‌های نگهداری پیشگیرانه" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": [{ "key": "code", "width": 130 }, { "key": "name", "width": 260 }, "equipmentClass", "maintenanceStrategyType", { "key": "isActive", "width": 80 }],
         "width": 150,
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-p-m-template-active?id={pMTemplateId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-pm-templates", "idField": "pMTemplateId" },
         "rows": {
-          "fields": ["code", "name", "equipment-class", "maintenance-strategy-type", "is-active", "display-order"],
-          "as": {
-            "equipmentClassId": "equipment-class",
-            "maintenanceStrategyTypeId": "maintenance-strategy-type",
-            "isActive": "is-active",
-            "displayOrder": "display-order",
-            "pMTemplateId": "id"
-          },
+          "fields": ["code", "name", "equipmentClassId", "maintenanceStrategyTypeId", "isActive", "displayOrder"],
           "search": ["code", "name"],
           "sort": ["equipment-class", "display-order", "name"],
           "where": { "is-active": true },
@@ -94,22 +73,16 @@
             { "name": "equipmentClass", "field": "equipment-class", "label": "name" },
             { "name": "maintenanceStrategyType", "field": "maintenance-strategy-type", "label": "name", "byGrant": true }
           ],
-          "asStored": true
+          "asStored": true,
+          "as": { "pMTemplateId": "id" }
         }
       }
     },
     "form": {
       "mmd-toggle-p-m-template-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate PM template", "fa": "فعال یا غیرفعال کردن قالب نگهداری پیشگیرانه" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "PM template status updated.", "fa": "وضعیت قالب نگهداری پیشگیرانه به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "PM template status updated.", "fa": "وضعیت قالب نگهداری پیشگیرانه به‌روزرسانی شد." } }
       }
     }
   }

@@ -1,5 +1,7 @@
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using PEMS.Domain.Entities;
+using PEMS.Persistence.Context;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Cmms;
@@ -30,7 +32,7 @@ public class WorkOrderPostClosureReportSqlTests
         Assert.Equal(2, await db.ScalarIntAsync("SELECT COUNT(*) FROM sys.indexes WHERE object_id = OBJECT_ID('WorkOrderChangeLogs') AND name LIKE 'IX_WorkOrderChangeLogs_%'"));
 
         int closedId, openId;
-        await using (var ctx = db.NewContext())
+        await using (var ctx = new TestTables(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(db.ConnectionString).Options))
         {
             var project = new Project { ProjectCode = "P", ProjectName = "P" };
             var discipline = new Discipline { Name = "Mechanical", Code = "MECH", IsActive = true };
@@ -46,8 +48,8 @@ public class WorkOrderPostClosureReportSqlTests
             await ctx.SaveChangesAsync();
             closedId = closed.WorkOrderId; openId = open.WorkOrderId;
 
-            ctx.WorkOrderStatusHistories.Add(new WorkOrderStatusHistory { WorkOrderId = closedId, FromStatus = "Completed", ToStatus = "Closed", ChangedDate = new DateTime(2026, 3, 1, 10, 0, 0) });
-            ctx.Crews.AddRange(
+            ctx.Set<WorkOrderStatusHistory>().Add(new WorkOrderStatusHistory { WorkOrderId = closedId, FromStatus = "Completed", ToStatus = "Closed", ChangedDate = new DateTime(2026, 3, 1, 10, 0, 0) });
+            ctx.Set<Crew>().AddRange(
                 new Crew { Code = "PRE", Name = "before close", WorkOrderId = closedId, IsActive = true },
                 new Crew { Code = "POST", Name = "after close", WorkOrderId = closedId, IsActive = true },
                 new Crew { Code = "POSTINACTIVE", Name = "already flagged", WorkOrderId = closedId, IsActive = false },

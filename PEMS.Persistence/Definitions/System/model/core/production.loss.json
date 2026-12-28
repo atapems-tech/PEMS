@@ -7,11 +7,21 @@
   "description": { "fa": "افت‌های یک اجرا روی جدول ProductionLosses با دسته‌ی آن.", "en": "The losses of a run on the ProductionLosses table with their category." },
   "payload": {
     "model": { "module": "production", "slug": "loss", "titleField": "quantity" },
+    "shared": {
+      "row": {
+        "parameters": {
+          "fields": ["quantity", "uomId", "category", "employeeId", "transactionDate", "notes"],
+          "sort": ["-id"],
+          "lookups": { "uomText": "uom.code", "employeeText": "employee.{first-name} {last-name}" },
+          "permission": "Production.View",
+          "as": { "uom": "uomText", "employee": "employeeText", "lossCategory": "category", "productionLossId": "id" }
+        }
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "ProductionLoss",
         "table": { "name": "ProductionLosses", "key": "ProductionLossId" },
-        "same": ["quantity", "uom", "employee", "transaction-date", "notes"],
         "columns": { "run": "ProductionRunId", "category": "LossCategory" },
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
@@ -33,15 +43,8 @@
         ],
         "required": true
       },
-      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "title": { "fa": "ثبت‌کننده", "en": "Recorded by" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
-        "labelWith": "model"
-      },
+      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
+      { "slug": "employee", "use": "production.recorded-by" },
       { "slug": "transaction-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" },
       { "slug": "notes", "maxLength": 1000, "multiline": true }
     ],
@@ -65,30 +68,6 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          { "permission": "Production.View" },
-          { "permission": "Production.Create" },
-          { "permission": "Production.Edit" },
-          { "permission": "Production.Approve" },
-          { "permission": "Production.Hold" },
-          { "permission": "Production.ReleaseHold" },
-          { "permission": "Production.Delete" }
-        ]
-      },
-      "gates": {
-        "create": { "permission": "Production.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "edit": { "permission": "Production.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "approve": { "permission": "Production.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "hold": { "permission": "Production.Hold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "release-hold": { "permission": "Production.ReleaseHold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
-      }
-    },
     "list": {
       "production-recent-losses": {
         "title": { "en": "Recent production losses", "fa": "افت‌های اخیر" },
@@ -103,24 +82,7 @@
           { "key": "notes", "width": 260 }
         ],
         "args": { "id": "losses", "idField": "productionLossId" },
-        "rows": {
-          "parameters": {
-            "fields": ["quantity", "uom", "category", "employee", "transaction-date", "notes"],
-            "as": {
-              "uom": "uomText",
-              "employee": "employeeText",
-              "uomId": "uom",
-              "lossCategory": "category",
-              "employeeId": "employee",
-              "transactionDate": "transaction-date",
-              "productionLossId": "id"
-            },
-            "sort": ["-id"],
-            "lookups": { "uomText": "uom.Code", "employeeText": "employee.{FirstName} {LastName}" },
-            "limit": 10,
-            "permission": "Production.View"
-          }
-        }
+        "rows": { "use": "row", "parameters": { "limit": 10 } }
       },
       "production-run-losses": {
         "title": { "en": "Losses", "fa": "افت‌ها" },
@@ -135,23 +97,10 @@
         ],
         "args": { "id": "losses", "idField": "productionLossId" },
         "rows": {
+          "use": "row",
           "title": { "en": "Production: Run losses", "fa": "تولید: Run losses" },
-          "parameters": {
-            "fields": ["run", "quantity", "uom", "category", "employee", "transaction-date", "notes"],
-            "as": {
-              "uom": "uomText",
-              "employee": "employeeText",
-              "productionRunId": "run",
-              "uomId": "uom",
-              "lossCategory": "category",
-              "employeeId": "employee",
-              "transactionDate": "transaction-date",
-              "productionLossId": "id"
-            },
-            "sort": ["-id"],
-            "lookups": { "uomText": "uom.Code", "employeeText": "employee.{FirstName} {LastName}" },
-            "permission": "Production.View"
-          }
+          "parameters": { "as": { "productionRunId": "run" } },
+          "more": { "parameters": { "fields": ["run"] } }
         }
       }
     },
@@ -160,41 +109,17 @@
         "title": { "en": "Record a loss", "fa": "ثبت افت" },
         "submitLabel": { "en": "Record", "fa": "ثبت" },
         "save": {
-          "success": { "en": "The loss was recorded.", "fa": "افت ثبت شد." },
-          "redirect": "/p/production-run-details?id={productionRunId}",
-          "permission": "Production.Create",
-          "steps": [
-            { "as": "run", "handler": "record.read", "recordType": "production.run", "id": "field:productionRunId" },
-            {
-              "as": "new",
-              "handler": "record.create",
-              "parameters": {
-                "gate": "create",
-                "map": { "productionRunId": "run", "quantity": "quantity", "uomId": "uom", "lossCategory": "category", "notes": "notes", "employeeId": "employee" }
-              },
-              "values": { "id": "literal:", "employeeId": "context:employeeId" }
-            },
-            {
-              "as": "log",
-              "handler": "record.create",
-              "parameters": {
-                "recordType": "production.event",
-                "map": { "employeeId": "employee", "eventType": "event-type", "orderId": "order", "runId": "run", "details": "details" }
-              },
-              "values": {
-                "id": "literal:",
-                "employeeId": "context:employeeId",
-                "orderId": "step:run.order",
-                "runId": "field:productionRunId",
-                "eventType": "literal:LossRecorded",
-                "details": "text:{quantity} ({lossCategory})"
-              }
-            }
-          ]
+          "use": "production.recorded-on-a-run",
+          "with": {
+            "success": { "en": "The loss was recorded.", "fa": "افت ثبت شد." },
+            "map": ["*", "employeeId", { "productionRunId": "run" }],
+            "event": "LossRecorded",
+            "details": "text:{quantity} ({lossCategory})"
+          }
         },
         "columns": 1,
+        "record": "productionRunId",
         "fields": [
-          { "name": "productionRunId", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
           "quantity",
           { "field": "uom", "optionsFrom": "production-uoms" },
           { "field": "category", "name": "lossCategory" },

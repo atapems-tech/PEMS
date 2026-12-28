@@ -1,6 +1,6 @@
-# PEMS Workspace Design System (`pems-workspace.css`, `.vs-*`)
+# PEMS Workspace Design System (`.vs-*`)
 
-Stylesheet: `PEMS.Web/wwwroot/css/pems-workspace.css` (renamed from `pems-vdr.css`). Razor + CSS only; uses `--pems-*` theme tokens. Logical properties throughout (RTL/LTR).
+Stylesheets: `PEMS.UI/wwwroot/pems-*.css`; a class has one sheet, the head line of each says what it holds (`pems-page` a page, `pems-shell` the frame, `pems-sidebar` the menu, `pems-bootstrap` Bootstrap parts, `pems-cards` cards and tiles, `pems-ui` the small parts, `pems-grid*` the data grid). Razor + CSS only; uses `--pems-*` theme tokens. Logical properties throughout (RTL/LTR).
 
 | Pattern | Markup | Rule |
 |---|---|---|
@@ -39,8 +39,8 @@ Localization keys: `Ed_*` and `St_*` in `SharedResource(.fa).resx` (parity guard
 - **Do not repeat the title inside the page.** A view must not start with an `<h5>/<h2>` that repeats `ViewData["Title"]`; put only the page actions in the first row (`d-flex justify-content-end`). Where a parent link is genuinely useful, use a local link/back action in that page's action row (not a route-shaped breadcrumb). The sidebar is the module navigation.
 - **No large decorative header blocks**; the header is one 28 px row. Guard tests: `GlobalPageHeaderTests`.
 
-## Unified industrial layer (site-wide) — `pems-workspace.css` + `pems-ui.js`
-Loaded by `_Layout` for **every** page (after `admin.css`). Rule: *fix a shared component here, once — never patch it page by page.* Uses only `--pems-*` tokens, so light/dark/ocean/warm/midnight all work.
+## Site-wide look — the sheets above + `pems-ui.js`
+Loaded by `_Layout` for **every** page. Rule: *change the one rule of a class where it stands, never add a second one in another sheet.* Uses only `--pems-*` tokens, so light/dark/ocean/warm/midnight all work.
 - **Cards:** `.content-card`, `.kpi-card` are flat sections (8px radius, hairline border, no shadow/gradient/hover-lift). Prefer chip strips (`.vs-chips`) over KPI card grids; use cards only when they add hierarchy.
 - **Buttons:** one primary colour — `btn-pems-solid` and Bootstrap `btn-primary` are the same flat brand button. `btn-outline-primary/secondary` are neutral outlines. Buttons inside table rows are always quiet outlines (never a column of filled colour blocks); destructive row actions are red text.
 - **Status:** every `.badge` (`bg-*`, `text-bg-*`, `badge-status-*`) is one restrained pill; `pems-ui.js` prepends a semantic icon (success ✓, danger ✗, warning ⚠, info ⓘ, progress ↻, neutral –) so status is never colour-only. Counters (numeric) and tab/sidebar badges are excluded.
@@ -67,4 +67,4 @@ Loaded by `_Layout` for **every** page (after `admin.css`). Rule: *fix a shared 
 - **Topbar.** Brand | search | tools never overlap at any width (search flexes and caps at 240px below 1200px).
 
 ## Token file (`PEMS.UI/wwwroot/tokens.css`)
-The Light and Dark values of the `--pems-*` tokens (brand, surface, text, status, chart, Bootstrap bridge) are defined once in `PEMS.UI/wwwroot/tokens.css`, served as `/_content/PEMS.UI/tokens.css` and linked before `site.css` in every layout. Change a Light or Dark value there. The Turquoise, Ocean, Warm and Midnight blocks are there too (moved verbatim from `site.css`, SCRUM-476). A literal colour in `site.css`, `pems-workspace.css`, `pems-themes.css` or `administration-design-system.css` is a raw palette token `--pems-color-<hex>` declared once on `:root` at the end of `tokens.css` (same value as before; a theme or white-label build overrides the token); a test fails when a literal hex comes back. Still spread over `admin.css`, `pems-glass.css`, `auth.css` and `pems-cartable.css`: later-in-order theme overrides, the typography, spacing, radius and density tokens, and the physical left/right rules (SCRUM-476, remaining).
+The Light and Dark values of the `--pems-*` tokens (brand, surface, text, status, chart, Bootstrap bridge) are defined once in `PEMS.UI/wwwroot/tokens.css`, served as `/_content/PEMS.UI/tokens.css` and linked first in every layout. Change a Light or Dark value there. The Turquoise, Ocean, Warm and Midnight blocks are there too. A colour that is the same in every theme is a token named by its use in `PEMS.UI/wwwroot/palette-tokens.css`. A rule names the token, never the value; a test fails when a literal hex comes back.

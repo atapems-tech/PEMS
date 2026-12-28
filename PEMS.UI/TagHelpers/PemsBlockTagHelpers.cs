@@ -10,7 +10,8 @@ internal static class BlockTagHelper
 {
     public static RenderFragment Markup(string html) => b => b.AddMarkupContent(0, html);
 
-    /// <summary>The attributes the page wrote on the tag except <paramref name="except"/> (the facade handles those), values decoded because the component encodes them again.</summary>
+    /// <summary>The attributes the page wrote on the tag except <paramref name="except"/> (the facade handles those), values decoded because the component
+    /// encodes them again.</summary>
     public static IReadOnlyDictionary<string, object>? PageAttributes(TagHelperOutput output, params string[] except)
     {
         var rest = output.Attributes.Where(a => !except.Contains(a.Name, StringComparer.OrdinalIgnoreCase)).ToList();

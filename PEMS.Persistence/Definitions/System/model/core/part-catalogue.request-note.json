@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueRequestNote",
         "table": { "name": "PartCatalogueRequestNotes", "key": "RequestNoteId" },
-        "same": ["text", "step-key"],
         "columns": { "request": "PartCatalogueRequestId", "author": "AuthorEmployeeId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
@@ -27,8 +26,8 @@
         "slug": "author",
         "type": "lookup",
         "title": { "fa": "نویسنده", "en": "Author" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "required": true
       },
       { "slug": "step-key", "title": { "fa": "گام", "en": "Step" }, "maxLength": 50 }
@@ -54,11 +53,11 @@
         "args": { "id": "notes", "idField": "createdDate", "texts": { "empty": { "en": "No notes.", "fa": "یادداشتی وجود ندارد." } } },
         "rows": {
           "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-          "fields": ["created-at", "step-key", "text", { "name": "author", "hidden": true }],
+          "fields": ["created-at", "stepKey", "text", { "name": "author", "hidden": true }],
           "where": { "request": "param:id" },
           "sort": ["created-at", "id"],
-          "lookups": { "authorName": "author.{FirstName} {LastName}" },
-          "as": { "createdDate": "created-at", "stepKey": "step-key", "author": "authorName" }
+          "lookups": { "authorName": "author.{first-name} {last-name}" },
+          "as": { "createdDate": "created-at", "author": "authorName" }
         }
       }
     },
@@ -89,14 +88,16 @@
             {
               "as": "note",
               "handler": "record.create",
-              "parameters": { "gate": "create", "map": { "request": "request", "text": "text", "author": "author", "step": "step-key" } },
-              "values": { "id": "literal:", "request": "field:id", "text": "step:v.text", "author": "context:employeeId", "step": "step:req.current-step-key" }
+              "id": "literal:",
+              "gate": "create",
+              "map": ["request", "text", "author", { "step": "step-key" }],
+              "values": { "request": "field:id", "text": "step:v.text", "author": "context:employeeId", "step": "step:req.current-step-key" }
             }
           ]
         },
         "columns": 1,
+        "record": "id",
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Request id", "fa": "شناسه‌ی درخواست" }, "required": true },
           {
             "field": "text",
             "label": { "en": "Note", "fa": "یادداشت" },

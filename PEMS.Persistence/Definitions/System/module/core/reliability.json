@@ -10,39 +10,194 @@
   },
   "payload": {
     "module": { "slug": "reliability", "enabled": true },
+    "shared": {
+      "pages": {
+        "id": "links",
+        "blocks": [
+          { "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+          { "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
+          { "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
+          { "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
+          { "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
+          { "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
+          { "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+          { "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
+          { "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
+        ]
+      },
+      "columns-bad-actors": [
+        { "key": "tagNumber", "width": 130 },
+        { "key": "equipmentClassName", "header": { "en": "Class", "fa": "کلاس" }, "width": 150 },
+        { "key": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانی‌بودن" }, "width": 100 },
+        { "key": "failureCount", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
+        { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" },
+        { "key": "mtbfHours", "header": { "en": "MTBF (h)", "fa": "MTBF" }, "width": 100, "type": "number" },
+        { "key": "mttrHours", "header": { "en": "MTTR (h)", "fa": "MTTR" }, "width": 100, "type": "number" },
+        { "key": "repeatFailureCount", "header": { "en": "Repeat failures", "fa": "خرابی تکراری" }, "width": 110, "type": "number" },
+        { "key": "rankScore", "header": { "en": "Rank score", "fa": "امتیاز" }, "width": 100, "type": "number" },
+        { "key": "primaryFailureMode", "header": { "en": "Main failure mode", "fa": "حالت خرابی اصلی" }, "width": 180 },
+        { "key": "primaryFailureCause", "header": { "en": "Main cause", "fa": "علت اصلی" }, "width": 180 }
+      ],
+      "columns-maintenance-types": [
+        { "field": "typeName", "width": 160 },
+        { "key": "count", "width": 90, "type": "number" },
+        { "key": "percent", "header": { "en": "Percent", "fa": "درصد" }, "width": 90, "type": "number" },
+        { "key": "totalHours", "header": { "en": "Hours", "fa": "ساعت" }, "width": 100, "type": "number" },
+        { "key": "totalCost", "header": { "en": "Cost", "fa": "هزینه" }, "width": 110, "type": "number" },
+        { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" }
+      ],
+      "columns-repeat-failures": [
+        { "key": "tagNumber", "width": 130 },
+        { "key": "failureModeKey", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 200 },
+        { "key": "occurrenceCount", "header": { "en": "Occurrences", "fa": "تکرار" }, "width": 100, "type": "number" },
+        { "key": "firstOccurrence", "header": { "en": "First", "fa": "اولین" }, "width": 120, "type": "date" },
+        { "key": "lastOccurrence", "header": { "en": "Last", "fa": "آخرین" }, "width": 120, "type": "date" },
+        { "key": "windowDays", "header": { "en": "Window (days)", "fa": "بازه (روز)" }, "width": 120, "type": "number" }
+      ],
+      "columns-criticality-and-failures": [
+        { "key": "criticalityClass", "header": { "en": "Class", "fa": "کلاس" }, "width": 90 },
+        { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 100, "type": "number" },
+        { "key": "equipmentWithFailureHistoryCount", "header": { "en": "With failures", "fa": "دارای خرابی" }, "width": 120, "type": "number" },
+        { "key": "failureCount", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
+        { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف" }, "width": 110, "type": "number" },
+        { "key": "repeatFailureGroupCount", "header": { "en": "Repeat groups", "fa": "گروه تکرار" }, "width": 120, "type": "number" },
+        { "key": "pmCompliancePercent", "header": { "en": "PM compliance (%)", "fa": "انطباق PM" }, "type": "number" }
+      ],
+      "columns-criticality-and-maintenance": [
+        { "key": "criticalityClass", "header": { "en": "Class", "fa": "کلاس" }, "width": 90 },
+        { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 100, "type": "number" },
+        { "key": "failureCount", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
+        { "key": "repeatFailureGroupCount", "header": { "en": "Repeat groups", "fa": "گروه تکرار" }, "width": 120, "type": "number" },
+        { "key": "pmCompliancePercent", "header": { "en": "PM compliance (%)", "fa": "انطباق PM" }, "type": "number" },
+        { "key": "strategyCoveredEquipmentCount", "header": { "en": "With strategy", "fa": "دارای استراتژی" }, "width": 130, "type": "number" },
+        { "key": "strategyCoveragePercent", "header": { "en": "Strategy coverage (%)", "fa": "پوشش استراتژی" }, "width": 150, "type": "number" },
+        { "key": "distinctEquipmentClassCount", "header": { "en": "Classes", "fa": "کلاس‌ها" }, "width": 90, "type": "number" },
+        { "key": "equipmentClassesWithApprovedRcmCount", "header": { "en": "Classes with approved RCM", "fa": "کلاس با RCM تأییدشده" }, "width": 170, "type": "number" },
+        { "key": "rcmClassCoveragePercent", "header": { "en": "RCM coverage (%)", "fa": "پوشش RCM" }, "width": 130, "type": "number" }
+      ],
+      "submitted-for-review": {
+        "slug": "submit",
+        "title": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
+        "from": ["draft"],
+        "to": "under-review",
+        "gate": "submit",
+        "effects": [{ "kind": "set-field", "field": "reviewed-by", "value": "user" }]
+      },
+      "returned-to-the-draft": {
+        "slug": "reject",
+        "title": { "en": "Return to draft", "fa": "بازگشت به پیش‌نویس" },
+        "from": ["under-review"],
+        "to": "draft",
+        "gate": "reject",
+        "effects": [{ "kind": "set-field", "field": "reviewed-by", "value": "user" }]
+      },
+      "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+      "step-of-the-class": {
+        "step": { "take": "{take}", "id": "{record}", "permission": "{right}", "deny": [{ "when": "row.state != '{from}'", "message": "{refusal}" }] },
+        "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
+        "columns": 2
+      },
+      "analysis-to-review": {
+        "use": "reliability.step-of-the-class",
+        "with": {
+          "take": "submit",
+          "record": "{record}",
+          "right": "RCMFMEA.Edit",
+          "from": "draft",
+          "refusal": { "en": "This analysis is not in the DRAFT status.", "fa": "این تحلیل در وضعیت DRAFT نیست." }
+        },
+        "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." }
+      },
+      "analysis-approved": {
+        "use": "reliability.step-of-the-class",
+        "with": {
+          "take": "approve",
+          "record": "{record}",
+          "right": "RCMFMEA.Approve",
+          "from": "under-review",
+          "refusal": { "en": "This analysis is not ready for approval.", "fa": "این تحلیل آماده‌ی تایید نیست." }
+        }
+      },
+      "analysis-back-to-draft": {
+        "use": "reliability.step-of-the-class",
+        "with": {
+          "take": "reject",
+          "record": "{record}",
+          "right": "RCMFMEA.Approve",
+          "from": "under-review",
+          "refusal": { "en": "This analysis is not ready to be returned.", "fa": "این تحلیل آماده‌ی رد نیست." }
+        },
+        "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." }
+      }
+    },
+    "access": {
+      "functions-of-an-asset": {
+        "models": ["reliability.functional-failure", "reliability.functional-requirement"],
+        "everyone": ["read", "create"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
+        "gates": { "create": { "permission": "RCMFMEA.Edit" } }
+      },
+      "suggestions": {
+        "models": ["reliability.ai-insight", "reliability.rcm-recommendation"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] },
+        "gates": { "generate": { "permission": "Reliability.Edit" }, "review": { "permission": "Reliability.Approve" } }
+      },
+      "predictions": {
+        "models": ["reliability.predictive-model", "reliability.predictive-result"],
+        "everyone": ["read"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] }
+      },
+      "analyses": {
+        "models": ["reliability.fmea-analysis", "reliability.rcm-analysis"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
+        "gates": {
+          "create": { "permission": "RCMFMEA.Edit" },
+          "submit": { "permission": "RCMFMEA.Edit" },
+          "approve": { "permission": "RCMFMEA.Approve" },
+          "reject": { "permission": "RCMFMEA.Approve" }
+        }
+      }
+    },
     "permissions": {
       "reliability-defaults": {
-        "version": 1,
         "title": { "en": "Default access of reliability", "fa": "دسترسی پیش‌فرض قابلیت اطمینان" },
         "payload": {
           "module": "Reliability",
-          "matrix": [
-            { "role": "MaintenanceEngineer", "module": "EquipmentCriticality", "create": true },
-            { "role": "QAManager", "module": "EquipmentCriticality", "create": true },
-            { "role": "EngineeringSupervisor", "module": "EquipmentCriticality", "create": true },
-            { "role": "EngineeringManager", "module": "EquipmentCriticality", "create": true },
-            { "role": "Viewer", "module": "EquipmentCriticality" },
-            { "role": "MaintenanceEngineer", "module": "CriticalityAssessment", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "CriticalityAssessment", "create": true, "edit": true, "approve": true },
-            { "role": "EngineeringManager", "module": "CriticalityAssessment", "create": true, "edit": true, "approve": true },
-            { "role": "Viewer", "module": "CriticalityAssessment" },
-            { "role": "MaintenanceEngineer", "module": "RCMFMEA", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "RCMFMEA", "create": true, "edit": true, "approve": true },
-            { "role": "EngineeringManager", "module": "RCMFMEA", "create": true, "edit": true, "approve": true },
-            { "role": "Viewer", "module": "RCMFMEA" },
-            { "role": "MaintenanceEngineer", "module": "Reliability", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "Reliability", "create": true, "edit": true, "approve": true },
-            { "role": "EngineeringManager", "module": "Reliability", "create": true, "edit": true, "approve": true },
-            { "role": "Viewer", "module": "Reliability" },
-            { "role": "MaintenanceEngineer", "module": "MaintenanceStrategy", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "MaintenanceStrategy", "create": true, "edit": true, "approve": true },
-            { "role": "EngineeringManager", "module": "MaintenanceStrategy", "create": true, "edit": true, "approve": true },
-            { "role": "Viewer", "module": "MaintenanceStrategy" }
+          "resources": ["CriticalityAssessment", "EquipmentCriticality", "MaintenanceStrategy", "RCMFMEA", "Reliability"],
+          "grants": [
+            {
+              "roles": ["EngineeringManager", "EngineeringSupervisor"],
+              "permissions": ["CriticalityAssessment.Approve", "MaintenanceStrategy.Approve", "RCMFMEA.Approve", "Reliability.Approve"]
+            },
+            {
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"],
+              "permissions": [
+                "CriticalityAssessment.Create",
+                "CriticalityAssessment.Edit",
+                "MaintenanceStrategy.Create",
+                "MaintenanceStrategy.Edit",
+                "RCMFMEA.Create",
+                "RCMFMEA.Edit",
+                "Reliability.Create",
+                "Reliability.Edit"
+              ]
+            },
+            {
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer"],
+              "permissions": ["CriticalityAssessment.View", "MaintenanceStrategy.View", "RCMFMEA.View", "Reliability.View"]
+            },
+            { "permission": "EquipmentCriticality.Create", "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager"] },
+            { "permission": "EquipmentCriticality.View", "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager", "Viewer"] }
           ]
         }
       },
       "reliability-entities": {
-        "version": 1,
         "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Reliability",
@@ -66,25 +221,6 @@
                 "CreatedDate": "read"
               },
               "grants": [{ "permission": "Equipment.View", "fields": ["EquipmentId", "Status", "IsActive"] }]
-            },
-            "FailureCause": {
-              "key": "FailureCauseId",
-              "permissions": { "read": "CMFinding.View" },
-              "fields": { "Code": "read", "Name": "read", "NameFa": "read", "IsActive": "read", "DisplayOrder": "read" },
-              "grants": [
-                { "permission": "MaintenanceMasterData.View", "fields": ["Name", "NameFa", "IsActive"] },
-                { "permission": "WorkOrder.View", "fields": ["Code", "Name", "DisplayOrder", "IsActive"] }
-              ]
-            },
-            "ConditionReading": {
-              "key": "ConditionReadingId",
-              "permissions": { "read": "CMFinding.Create" },
-              "fields": { "ConditionMonitoringPointId": "read", "ReadingDate": "read", "EvaluationStatus": "read" }
-            },
-            "ConditionMonitoringPoint": {
-              "key": "ConditionMonitoringPointId",
-              "permissions": { "read": "CMFinding.Create" },
-              "fields": { "EquipmentId": "read", "Tag": "read", "IsActive": "read", "AlarmThresholdLow": "read", "AlarmThresholdHigh": "read", "EvaluationProfileId": "read" }
             },
             "FunctionalRequirement": {
               "key": "FunctionalRequirementId",
@@ -115,30 +251,38 @@
         }
       }
     },
-    "contents": {
-      "models": [
-        "reliability.ai-insight",
-        "reliability.condition-point",
-        "reliability.condition-reading",
-        "reliability.criticality-assessment",
-        "reliability.criticality-evidence",
-        "reliability.engineering-relationship",
-        "reliability.failure-record",
-        "reliability.finding",
-        "reliability.fmea-analysis",
-        "reliability.fmea-item",
-        "reliability.functional-failure",
-        "reliability.functional-requirement",
-        "reliability.kpi-target",
-        "reliability.predictive-model",
-        "reliability.predictive-result",
-        "reliability.rcm-analysis",
-        "reliability.rcm-decision",
-        "reliability.rcm-recommendation",
-        "reliability.settings"
-      ],
-      "flows": ["reliability.criticality-assessment", "reliability.fmea-analysis", "reliability.rcm-analysis", "reliability.rcm-decision"],
-      "screens": ["core.rcm-fmea", "core.rcm-fmea-class", "core.reliability-dashboard"]
+    "sources": {
+      "rel-fleet-summary": {
+        "title": { "en": "Fleet reliability in one row", "fa": "قابلیت اطمینان کل تجهیزها در یک ردیف" },
+        "permission": "Reliability.View",
+        "source": "equipment-failure-totals",
+        "maxRows": 50000,
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "equipmentCount": { "calc": "count" },
+                "failureCount": { "calc": "sum", "of": "failureCount" },
+                "mtbfCount": { "calc": "count", "when": "not isEmpty(row.mtbfHours)" },
+                "mtbfHours": { "calc": "avg", "of": "mtbfHours" },
+                "mttrCount": { "calc": "count", "when": "not isEmpty(row.mttrHours)" },
+                "mttrHours": { "calc": "avg", "of": "mttrHours" },
+                "availabilityCount": { "calc": "count", "when": "not isEmpty(row.availabilityPercent)" },
+                "availabilityPercent": { "calc": "avg", "of": "availabilityPercent" }
+              }
+            }
+          }
+        ]
+      },
+      "rcm-strategy-type-options": {
+        "title": { "en": "RCM strategy type choices", "fa": "گزینه‌های نوع راهبرد" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "maintenance.strategy-type",
+        "label": "name",
+        "byGrant": true
+      }
     }
   }
 }

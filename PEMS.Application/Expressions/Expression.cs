@@ -4,9 +4,9 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Expressions;
 
-// SCRUM-39 (#15), ADR-0015: the expression language of the definitions (visible, required, readonly, validation conditions, computed values).
-// A small language with no statements, no loops, no assignment and no calls into .NET: only the functions of ExpressionFunctions.cs. The same grammar and semantics are
-// implemented in the browser (PEMS.UI/wwwroot/pems-expr.js); tools/js-tests/expression-cases.json is run by both, so one expression gives one result everywhere.
+// the expression language of the definitions (visible, required, readonly, validation conditions, computed values). The same grammar and semantics are
+// implemented in the browser (PEMS.UI/wwwroot/pems-expr.js); tools/js-tests/expression-cases.json is run by both, so one expression gives one result
+// everywhere.
 
 public sealed class ExpressionLimits
 {
@@ -20,27 +20,28 @@ public sealed class ExpressionLimits
 
 public sealed class ExpressionException(string code, string message, int position = -1) : Exception(message)
 {
-    /// <summary>A short stable code: syntax, unknown-variable, unknown-function, arity, type, divide-by-zero, limit-length, limit-nodes, limit-depth, limit-steps, limit-size.</summary>
+    /// <summary>A short stable code: syntax, unknown-variable, unknown-function, arity, type, divide-by-zero, limit-length, limit-nodes, limit-depth,
+    /// limit-steps, limit-size.</summary>
     public string Code { get; } = code;
     public int Position { get; } = position;
-    /// <summary>SCRUM-1417: the text of the expression that failed when it ran, for the log.</summary>
+    /// <summary>The text of the expression that failed when it ran, for the log.</summary>
     public string? Expression { get; internal set; }
 }
 
-/// <summary>The values an expression can see (<c>values.status</c>, <c>user.roles</c>, <c>request.culture</c> ...) and the clock (<c>today()</c> comes from here, so a result is repeatable).</summary>
+/// <summary>The values an expression can see (<c>values.status</c>, <c>user.roles</c>, <c>request.culture</c>...) and the clock (<c>today()</c> comes from
+/// here, so a result is repeatable).</summary>
 public sealed class ExpressionContext(IReadOnlyDictionary<string, object?> roots, DateTime now)
 {
     /// <summary>The roots in the value model of the language (converted once here, not at every read).</summary>
-    public IReadOnlyDictionary<string, object?> Roots { get; } = roots.ToDictionary(p => p.Key, p => ExpressionValues.Normalize(p.Value), StringComparer.Ordinal);
+    public IReadOnlyDictionary<string, object?> Roots { get;
+        } = roots.ToDictionary(p => p.Key, p => ExpressionValues.Normalize(p.Value), StringComparer.Ordinal);
     public DateTime Now { get; } = now;
-    /// <summary>
-    /// SCRUM-1250 (wave 2, P10): the permissions the caller resolved for the user, for <c>hasPermission('X.Y')</c> (the names an expression asks are <see cref="CompiledExpression.Permissions"/>, so
-    /// they are resolved once). Not given: the list <c>user.permissions</c> of the roots answers, and without it the answer is false.
-    /// </summary>
+    /// <summary>The permissions the caller resolved for the user, for <c>hasPermission('X.Y')</c> (the names an expression asks are
+    /// <see cref="CompiledExpression.Permissions"/>, so they are resolved once).</summary>
     public IReadOnlyCollection<string>? Permissions { get; init; }
 }
 
-/// <summary>Turns JSON and .NET values into the value model of the language: null, bool, double, string, list, dictionary.</summary>
+/// <summary>Turns JSON and.NET values into the value model of the language: null, bool, double, string, list, dictionary.</summary>
 public static class ExpressionValues
 {
     public static object? FromJson(JsonNode? node) => node switch
@@ -75,7 +76,6 @@ public static class ExpressionValues
 
 public static partial class ExpressionCompiler
 {
-    /// <summary>Parses and checks an expression. <paramref name="allowedRoots"/> are the variable names the place of use provides; an unknown one is an error at load, not at run time.</summary>
     public static CompiledExpression Compile(string source, IReadOnlyCollection<string>? allowedRoots = null, ExpressionLimits? limits = null)
     {
         limits ??= new ExpressionLimits();
@@ -87,11 +87,13 @@ public static partial class ExpressionCompiler
         Asked(root, roots, permissions);
         if (allowedRoots is not null)
             foreach (var r in roots)
-                if (!allowedRoots.Contains(r)) throw new ExpressionException("unknown-variable", $"\"{r}\" is not a variable here (available: {string.Join(", ", allowedRoots.OrderBy(x => x, StringComparer.Ordinal))}).");
+                if (!allowedRoots.Contains(r))
+                    throw new ExpressionException("unknown-variable",
+                        $"\"{r}\" is not a variable here (available: {string.Join(", ", allowedRoots.OrderBy(x => x, StringComparer.Ordinal))}).");
         return new CompiledExpression(source, root, roots, limits) { Permissions = permissions };
     }
 
-    // the variable names an expression reads, and (SCRUM-1250, wave 2, P10) the permission names hasPermission('X.Y') asks (a literal, checked by the parser)
+    // the variable names an expression reads, and the permission names hasPermission('X.Y') asks (a literal, checked by the parser)
     private static void Asked(Node n, SortedSet<string> roots, SortedSet<string> permissions)
     {
         if (n is Ident i) roots.Add(i.Name);
@@ -99,7 +101,8 @@ public static partial class ExpressionCompiler
         foreach (var part in Parts(n)) Asked(part, roots, permissions);
     }
 
-    public static bool TryCompile(string source, out CompiledExpression? compiled, out ExpressionException? error, IReadOnlyCollection<string>? allowedRoots = null, ExpressionLimits? limits = null)
+    public static bool TryCompile(string source, out CompiledExpression? compiled, out ExpressionException? error,
+        IReadOnlyCollection<string>? allowedRoots = null, ExpressionLimits? limits = null)
     {
         try { compiled = Compile(source, allowedRoots, limits); error = null; return true; }
         catch (ExpressionException ex) { compiled = null; error = ex; return false; }
@@ -117,7 +120,7 @@ public static partial class ExpressionCompiler
         _ => [],
     };
 
-    // SCRUM-1066: the names read directly under a root (root.name, root['name']); true when the root is also read another way (alone, or by a name only the run knows)
+    // the names read directly under a root (root.name, root['name']); true when the root is also read another way (alone, or by a name only the run knows)
     internal static bool Named(Node n, string root, ISet<string> names)
     {
         switch (n)
@@ -148,7 +151,7 @@ public static partial class ExpressionCompiler
 public sealed partial class CompiledExpression
 {
     private readonly ExpressionCompiler.Node _root;
-    internal ExpressionCompiler.Node Root => _root;   // SCRUM-1419: ConditionRows reads a condition as rows
+    internal ExpressionCompiler.Node Root => _root;   // ConditionRows reads a condition as rows
     private readonly ExpressionLimits _limits;
 
     internal CompiledExpression(string source, ExpressionCompiler.Node root, IReadOnlyCollection<string> roots, ExpressionLimits limits)
@@ -157,15 +160,16 @@ public sealed partial class CompiledExpression
     }
 
     public string Source { get; }
-    /// <summary>The variable names the expression reads (the first part of <c>values.status</c> is <c>values</c>); used for the references of a definition.</summary>
+    /// <summary>The variable names the expression reads (the first part of <c>values.status</c> is <c>values</c>); used for the references of a
+    /// definition.</summary>
     public IReadOnlyCollection<string> Roots { get; }
-    /// <summary>SCRUM-1250 (wave 2, P10): the permission names the expression asks with <c>hasPermission('X.Y')</c>, so a caller resolves them once and gives them in <see cref="ExpressionContext.Permissions"/>.</summary>
+    /// <summary>The permission names the expression asks with <c>hasPermission('X.Y')</c>, so a caller resolves them once and gives them in
+    /// <see cref="ExpressionContext.Permissions"/>.</summary>
     public IReadOnlyCollection<string> Permissions { get; init; } = [];
 
-    /// <summary>
-    /// SCRUM-1066: the names the expression reads directly under <paramref name="root"/> (<c>row.total</c> and <c>row['total']</c> read total), so columns that read each other can be worked out in
-    /// the right order. <paramref name="whole"/>: the root is also read alone or by a name only the run knows (<c>row[posted.x]</c>), so the names do not say everything.
-    /// </summary>
+    /// <summary>The names the expression reads directly under <paramref name="root"/> (<c>row.total</c> and <c>row['total']</c> read total), so columns that
+    /// read each other can be worked out in the right order. <paramref name="whole"/>: the root is also read alone or by a name only the run knows
+    /// (<c>row[posted.x]</c>), so the names do not say everything.</summary>
     public IReadOnlyCollection<string> Reads(string root, out bool whole)
     {
         var names = new SortedSet<string>(StringComparer.Ordinal);
@@ -173,7 +177,6 @@ public sealed partial class CompiledExpression
         return names;
     }
 
-    /// <summary>Runs the expression. Whole numbers come back as <see cref="double"/>; lists as <see cref="List{T}"/>; an expression that breaks a rule or a limit throws <see cref="ExpressionException"/>.</summary>
     public object? Evaluate(ExpressionContext context)
     {
         try { return ExpressionCompiler.Eval.Eval1(_root, new ExpressionCompiler.Eval.Run(context, _limits)); }
@@ -190,12 +193,7 @@ public sealed partial class CompiledExpression
         return fault;
     }
 
-    /// <summary>
-    /// SCRUM-1250 (G6): the expression as T-SQL over the columns of a row, for a read that filters in the database. A name <c>row['field']</c> or <c>row.field</c> is the column <paramref name="column"/> gives
-    /// (the SQL of the column and whether it is a yes/no column), or null when there is none. <c>IsCondition</c> says the text is a predicate (true or false) and not a value. The subset: literals,
-    /// null, the row's columns, not, minus, and, or, ==, !=, the four comparisons, + - * /, ?:, if, coalesce, today, now, isEmpty, len, lower, upper, abs, year, month, day, addDays. Anything else throws
-    /// <see cref="ExpressionException"/> with the code <c>not-translatable</c> (call it when the definition is checked). <paramref name="now"/> is the clock of <c>today()</c> and <c>now()</c>.
-    /// </summary>
+    /// <summary>The expression as T-SQL over the columns of a row, for a read that filters in the database.</summary>
     public (string Sql, bool IsCondition) ToSql(Func<string, (string Sql, bool IsBool)?> column, DateTime now)
     {
         var part = ExpressionCompiler.Sql.Of(_root, column, now);

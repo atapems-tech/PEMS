@@ -5,14 +5,11 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// گام مشترک هر سه مسیر بازیابی حساب مدیر (SCRUM-354/355/356): ریست MFA برای ثبت‌نام مجدد و باز کردن قفل حساب.
-/// کلید authenticator و کدهای بازیابی خودِ Identity حذف، passkeyها غیرفعال (نه حذف؛ سابقه می‌ماند) و پرچم MfaEnrollmentRequired روشن می‌شود.
-/// کدهای بازیابی PEMS (SCRUM-355) دست نمی‌خورند: متعلق به صاحب حساب‌اند و مستقل از دستگاه MFA هستند.
-/// </summary>
+/// <summary>گام مشترک هر سه مسیر بازیابی حساب مدیر: ریست MFA برای ثبت‌نام مجدد و باز کردن قفل حساب. کلید authenticator و کدهای بازیابی خودِ Identity حذف،
+/// passkeyها غیرفعال (نه حذف؛ سابقه می‌ماند) و پرچم MfaEnrollmentRequired روشن می‌شود. کدهای بازیابی PEMS دست نمی‌خورند: متعلق به صاحب حساب‌اند و مستقل از
+/// دستگاه MFA هستند.</summary>
 internal static class AdminMfaReset
 {
-    // نام ارائه‌دهنده/توکن‌های ذخیره‌ی خودِ Identity برای authenticator (TOTP) و کدهای بازیابی آن
     private const string UserStoreProvider = "[AspNetUserStore]";
     private const string AuthenticatorKeyToken = "AuthenticatorKey";
     private const string RecoveryCodesToken = "RecoveryCodes";
@@ -24,7 +21,6 @@ internal static class AdminMfaReset
         target.TwoFactorEnabled = false;
         Require(await users.UpdateAsync(target));
 
-        // مدیری که قفل شده همان کسی است که بازیابی می‌خواهد
         Require(await users.SetLockoutEndDateAsync(target, null));
         Require(await users.ResetAccessFailedCountAsync(target));
 

@@ -27,6 +27,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "equipment",
                   "label": {
                     "en": "Equipment",
@@ -34,11 +35,12 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/Equipment/Details/{raw.equipmentId}",
+                  "url": "/p/equipment-passport?id={raw.equipmentId}",
                   "values": {}
                 },
                 {
                   "icon": "bi-exclamation-triangle",
+                  "inDialog": false,
                   "key": "raise",
                   "label": {
                     "en": "Raise Work Request",
@@ -277,18 +279,10 @@
         }
       },
       "permission": "Inspection.View",
-      "route": "inspections",
       "title": {
         "en": "Inspections",
         "fa": "بازرسی‌ها"
       }
-    },
-    "redirect /inspections": {
-      "declared": "/p/inspections",
-      "definition": "inspections",
-      "goesTo": "/p/inspections",
-      "kind": "redirect",
-      "sample": "/inspections"
     }
   },
   "appliers": {},

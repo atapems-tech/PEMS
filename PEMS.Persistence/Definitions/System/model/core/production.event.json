@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "ProductionEvent",
         "table": { "name": "ProductionEvents", "key": "ProductionEventId" },
-        "same": ["event-type", "event-date", "employee", "details"],
         "columns": { "order": "ProductionOrderId", "run": "ProductionRunId" },
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
@@ -23,27 +22,49 @@
     "fields": [
       { "slug": "order", "type": "lookup", "title": { "fa": "سفارش تولید", "en": "Production order" }, "target": "production.order" },
       { "slug": "run", "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run" },
-      { "slug": "event-type", "title": { "fa": "نوع رویداد", "en": "Event type" }, "maxLength": 50, "required": true },
+      {
+        "slug": "event-type",
+        "title": { "fa": "نوع رویداد", "en": "Event type" },
+        "choices": [
+          { "slug": "order-planned", "value": "OrderPlanned", "title": { "en": "Order planned", "fa": "سفارش برنامه‌ریزی شد" } },
+          { "slug": "order-released", "value": "OrderReleased", "title": { "en": "Order released", "fa": "سفارش آزاد شد" } },
+          { "slug": "order-in-progress", "value": "OrderInProgress", "title": { "en": "Order in progress", "fa": "سفارش در حال انجام" } },
+          { "slug": "order-held", "value": "OrderHeld", "title": { "en": "Order held", "fa": "سفارش معلق شد" } },
+          { "slug": "order-resumed", "value": "OrderResumed", "title": { "en": "Order resumed", "fa": "سفارش از سر گرفته شد" } },
+          { "slug": "order-completed", "value": "OrderCompleted", "title": { "en": "Order completed", "fa": "سفارش تکمیل شد" } },
+          { "slug": "order-closed", "value": "OrderClosed", "title": { "en": "Order closed", "fa": "سفارش بسته شد" } },
+          { "slug": "order-cancelled", "value": "OrderCancelled", "title": { "en": "Order cancelled", "fa": "سفارش لغو شد" } },
+          { "slug": "run-started", "value": "RunStarted", "title": { "en": "Run started", "fa": "اجرا شروع شد" } },
+          { "slug": "run-paused", "value": "RunPaused", "title": { "en": "Run paused", "fa": "اجرا مکث شد" } },
+          { "slug": "run-held", "value": "RunHeld", "title": { "en": "Run held", "fa": "اجرا معلق شد" } },
+          { "slug": "run-resumed", "value": "RunResumed", "title": { "en": "Run resumed", "fa": "اجرا از سر گرفته شد" } },
+          { "slug": "run-completed", "value": "RunCompleted", "title": { "en": "Run completed", "fa": "اجرا تکمیل شد" } },
+          { "slug": "run-cancelled", "value": "RunCancelled", "title": { "en": "Run cancelled", "fa": "اجرا لغو شد" } },
+          { "slug": "input-consumed", "value": "InputConsumed", "title": { "en": "Input consumed", "fa": "ورودی مصرف شد" } },
+          { "slug": "output-recorded", "value": "OutputRecorded", "title": { "en": "Output recorded", "fa": "خروجی ثبت شد" } },
+          { "slug": "loss-recorded", "value": "LossRecorded", "title": { "en": "Loss recorded", "fa": "افت ثبت شد" } },
+          { "slug": "batch-submitted-for-qc", "value": "BatchSubmittedForQC", "title": { "en": "Batch submitted for QC", "fa": "بچ برای کنترل کیفیت ارسال شد" } },
+          {
+            "slug": "batch-quality-status-changed",
+            "value": "BatchQualityStatusChanged",
+            "title": { "en": "Batch quality status changed", "fa": "وضعیت کیفی بچ تغییر کرد" }
+          }
+        ],
+        "maxLength": 50,
+        "required": true
+      },
       { "slug": "event-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" },
-      { "slug": "employee", "type": "lookup", "title": { "fa": "کاربر", "en": "Employee" }, "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
+      {
+        "slug": "employee",
+        "type": "lookup",
+        "title": { "fa": "کاربر", "en": "Employee" },
+        "target": "organization.employee",
+        "targetLabel": "last-name",
+        "labelWith": "model"
+      },
       { "slug": "details", "title": { "fa": "جزئیات", "en": "Details" }, "maxLength": 1000 }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          { "permission": "Production.View" },
-          { "permission": "Production.Create" },
-          { "permission": "Production.Edit" },
-          { "permission": "Production.Approve" },
-          { "permission": "Production.Hold" },
-          { "permission": "Production.ReleaseHold" },
-          { "permission": "Production.Delete" }
-        ]
-      }
-    },
+    "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "read", "rowAccess": { "use": "production.rows-of-production" } },
     "list": {
       "production-run-events": {
         "title": { "en": "Events", "fa": "رویدادها" },
@@ -58,18 +79,11 @@
         "rows": {
           "title": { "en": "Production: Run events", "fa": "تولید: Run events" },
           "parameters": {
-            "fields": ["run", "event-type", "event-date", "employee", "details"],
-            "as": {
-              "employee": "employeeText",
-              "productionRunId": "run",
-              "eventType": "event-type",
-              "eventDate": "event-date",
-              "employeeId": "employee",
-              "productionEventId": "id"
-            },
+            "fields": ["run", "eventType", "eventDate", "employeeId", "details"],
             "sort": ["-id"],
-            "lookups": { "employeeText": "employee.{FirstName} {LastName}" },
-            "permission": "Production.View"
+            "lookups": { "employeeText": "employee.{first-name} {last-name}" },
+            "permission": "Production.View",
+            "as": { "employee": "employeeText", "productionRunId": "run", "productionEventId": "id" }
           }
         }
       }

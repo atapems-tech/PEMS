@@ -24,7 +24,8 @@ public static class PemsSkeletonMarkup
         var k = Array.IndexOf(Kinds, kind) >= 0 ? kind! : "text";
         lines = Math.Clamp(lines, 1, 20); rows = Math.Clamp(rows, 1, 30); cols = Math.Clamp(cols, 1, 12);
         var sb = new StringBuilder();
-        sb.Append(id is null ? "<div class=\"pems-skeleton pems-skeleton--" : "<div id=\"" + WebUtility.HtmlEncode(id) + "\" class=\"pems-skeleton pems-skeleton--").Append(k).Append("\" role=\"status\" aria-busy=\"true\" aria-live=\"polite\">");
+        sb.Append(id is null ? "<div class=\"pems-skeleton pems-skeleton--" : "<div id=\"" + WebUtility.HtmlEncode(id)
+            + "\" class=\"pems-skeleton pems-skeleton--").Append(k).Append("\" role=\"status\" aria-busy=\"true\" aria-live=\"polite\">");
         if (!string.IsNullOrWhiteSpace(label)) sb.Append("<span class=\"visually-hidden\">").Append(WebUtility.HtmlEncode(label)).Append("</span>");
         static string Bar(string extra = "") => "<span class=\"pems-skeleton__line" + extra + "\" aria-hidden=\"true\"></span>";
         switch (k)
@@ -38,7 +39,8 @@ public static class PemsSkeletonMarkup
                 break;
             case "kpi":
                 sb.Append(Bar(" pems-skeleton__line--square"));
-                sb.Append("<span class=\"pems-skeleton__stack\">").Append(Bar(" pems-skeleton__line--value")).Append(Bar(" pems-skeleton__line--short")).Append("</span>");
+                sb.Append("<span class=\"pems-skeleton__stack\">").Append(Bar(" pems-skeleton__line--value"))
+                    .Append(Bar(" pems-skeleton__line--short")).Append("</span>");
                 break;
             case "table":
                 for (var r = 0; r < rows; r++)

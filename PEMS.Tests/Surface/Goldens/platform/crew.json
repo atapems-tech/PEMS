@@ -31,27 +31,6 @@
             }
           },
           {
-            "as": "m",
-            "handler": "record.measure",
-            "parameters": {
-              "measures": [
-                {
-                  "name": "active",
-                  "recordType": "organization.crew-member",
-                  "where": {
-                    "crew": "param:crewId",
-                    "employee": "param:employeeIdToAdd",
-                    "is-active": true
-                  }
-                }
-              ]
-            },
-            "values": {
-              "crewId": "field:crewId",
-              "employeeIdToAdd": "field:employeeIdToAdd"
-            }
-          },
-          {
             "as": "member",
             "handler": "record.save",
             "parameters": {
@@ -62,19 +41,15 @@
                     "fa": "این Crew غیرفعال است و نمی‌تواند عضو جدید بگیرد."
                   },
                   "when": "values.crewActive == 'false'"
-                },
-                {
-                  "message": {
-                    "en": "This employee is already an active member of this crew.",
-                    "fa": "این کارمند از قبل عضو فعال این Crew است."
-                  },
-                  "when": "number(values.active) > 0"
                 }
               ],
               "key": [
                 "crew",
                 "employee"
               ],
+              "keyWhere": {
+                "is-active": false
+              },
               "map": {
                 "crewId": "crew",
                 "employeeIdToAdd": "employee",
@@ -85,13 +60,9 @@
               "recordType": "organization.crew-member"
             },
             "values": {
-              "active": "step:m.active",
               "crewActive": "step:crew.is-active",
-              "crewId": "field:crewId",
-              "employeeIdToAdd": "field:employeeIdToAdd",
               "id": "literal:",
-              "isActive": "literal:true",
-              "roleId": "field:roleId"
+              "isActive": "literal:true"
             }
           },
           {
@@ -108,10 +79,6 @@
                 "employee": "param:employeeIdToAdd",
                 "is-active": true
               }
-            },
-            "values": {
-              "crewId": "field:crewId",
-              "employeeIdToAdd": "field:employeeIdToAdd"
             }
           },
           {
@@ -176,23 +143,7 @@
                 "name": "name",
                 "workOrderId": "work-order"
               },
-              "recordType": "organization.crew",
-              "unique": [
-                {
-                  "fields": [
-                    "code"
-                  ],
-                  "message": {
-                    "en": "A crew with the code \"{code}\" already exists.",
-                    "fa": "Crew با کد «{code}» قبلاً وجود دارد."
-                  }
-                }
-              ]
-            },
-            "values": {
-              "code": "field:code",
-              "name": "field:name",
-              "workOrderId": "field:workOrderId"
+              "recordType": "organization.crew"
             }
           },
           {
@@ -271,9 +222,6 @@
               "where": {
                 "id": "param:crewMemberId"
               }
-            },
-            "values": {
-              "crewMemberId": "field:crewMemberId"
             }
           },
           {
@@ -305,12 +253,10 @@
       "key": "crew-employees",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Employee",
-        "label": "{FirstName} {LastName}",
-        "value": "EmployeeId"
+        "label": "{first-name} {last-name}",
+        "recordType": "organization.employee"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -336,7 +282,7 @@
             "parent": "crew",
             "recordType": "organization.crew-member",
             "separator": ", ",
-            "text": "{employee.FirstName} {employee.LastName} ({role.Name})",
+            "text": "{employee.first-name} {employee.last-name} ({role.name})",
             "where": {
               "is-active": true
             }
@@ -350,7 +296,7 @@
         "lookups": [
           {
             "field": "work-order",
-            "label": "WorkOrderNumber",
+            "label": "work-order-number",
             "name": "workOrderNumber"
           }
         ],
@@ -389,12 +335,12 @@
           },
           {
             "field": "employee",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "employeeName"
           },
           {
             "field": "role",
-            "label": "Name",
+            "label": "name",
             "name": "roleName"
           }
         ],
@@ -416,12 +362,10 @@
       "key": "crew-roles",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "MaintenanceRole",
-        "label": "Name",
-        "value": "MaintenanceRoleId"
+        "label": "name",
+        "recordType": "maintenance.role"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -429,20 +373,18 @@
       "key": "crew-work-orders",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "WorkOrder",
-        "label": "WorkOrderNumber",
-        "orderBy": "-CreatedDate",
-        "value": "WorkOrderId",
+        "label": "work-order-number",
+        "order": "-created-at",
+        "recordType": "work.work-order",
         "where": {
-          "Status": {
+          "status": {
             "notIn": [
               "Closed"
             ]
           }
         }
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -466,7 +408,6 @@
           "multiple": false,
           "name": "crewId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -492,7 +433,6 @@
           "name": "employeeIdToAdd",
           "optionsFrom": "crew-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -518,7 +458,6 @@
           "name": "roleId",
           "optionsFrom": "crew-roles",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -560,7 +499,6 @@
           "multiple": false,
           "name": "crewId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -586,7 +524,6 @@
           "name": "employeeIdToAdd",
           "optionsFrom": "crew-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -612,7 +549,6 @@
           "name": "roleId",
           "optionsFrom": "crew-roles",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -655,7 +591,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -681,7 +616,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -707,7 +641,6 @@
           "name": "workOrderId",
           "optionsFrom": "crew-work-orders",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -750,7 +683,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -776,7 +708,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -802,7 +733,6 @@
           "name": "workOrderId",
           "optionsFrom": "crew-work-orders",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -832,17 +762,16 @@
         "crewMemberId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Member id",
-            "fa": "شناسه‌ی عضو"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "crewMemberId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -872,17 +801,16 @@
         "crewMemberId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Member id",
-            "fa": "شناسه‌ی عضو"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "crewMemberId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -912,6 +840,10 @@
       "crew-create",
       "crew-remove-member"
     ],
+    "component": [
+      "crew-list",
+      "crew-members"
+    ],
     "data-source": [
       "crew-employees",
       "crew-list",
@@ -934,6 +866,9 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -946,6 +881,9 @@
     },
     "Admin": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -958,6 +896,9 @@
     },
     "Avl.Manager": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -970,6 +911,9 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -982,6 +926,9 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -995,6 +942,8 @@
     "ContractManager": {
       "may": {
         "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1007,6 +956,9 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1019,6 +971,9 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1031,6 +986,9 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1043,6 +1001,9 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1055,6 +1016,9 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1067,6 +1031,9 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1079,6 +1046,9 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1107,6 +1077,8 @@
     "DocumentController": {
       "may": {
         "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1159,6 +1131,9 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1171,6 +1146,9 @@
     },
     "Erm.Committee": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1183,6 +1161,9 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1195,6 +1176,9 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1207,6 +1191,9 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1219,6 +1206,9 @@
     },
     "Finance": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1231,6 +1221,9 @@
     },
     "HSE": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1243,6 +1236,9 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1255,6 +1251,9 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1267,6 +1266,9 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1279,6 +1281,9 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1291,6 +1296,9 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1303,6 +1311,9 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1315,6 +1326,9 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1327,6 +1341,9 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1339,6 +1356,9 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1351,6 +1371,9 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1363,6 +1386,9 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1375,6 +1401,9 @@
     },
     "Legal": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1388,6 +1417,7 @@
     "MNT.DisciplineHead": {
       "may": {
         "/d/crew-employees": true,
+        "/d/crew-roles": true,
         "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
@@ -1402,6 +1432,7 @@
     "MNT.Expert": {
       "may": {
         "/d/crew-employees": true,
+        "/d/crew-roles": true,
         "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
@@ -1416,6 +1447,7 @@
     "MNT.Manager": {
       "may": {
         "/d/crew-employees": true,
+        "/d/crew-roles": true,
         "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
@@ -1430,6 +1462,7 @@
     "MNT.PlanningExpert": {
       "may": {
         "/d/crew-employees": true,
+        "/d/crew-roles": true,
         "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
@@ -1444,6 +1477,7 @@
     "MNT.PlanningHead": {
       "may": {
         "/d/crew-employees": true,
+        "/d/crew-roles": true,
         "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
@@ -1458,6 +1492,7 @@
     "MNT.SeniorExpert": {
       "may": {
         "/d/crew-employees": true,
+        "/d/crew-roles": true,
         "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
@@ -1491,6 +1526,9 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1503,6 +1541,9 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1516,6 +1557,7 @@
     "OPS.IssueAuthority": {
       "may": {
         "/d/crew-employees": true,
+        "/d/crew-roles": true,
         "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
@@ -1530,6 +1572,8 @@
     "PRC.Buyer": {
       "may": {
         "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1542,6 +1586,9 @@
     },
     "PRC.Manager": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1554,6 +1601,9 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1566,6 +1616,9 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1578,6 +1631,9 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1590,6 +1646,9 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1602,6 +1661,9 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1614,6 +1676,9 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1626,6 +1691,9 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1639,6 +1707,8 @@
     "QAManager": {
       "may": {
         "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1651,6 +1721,9 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1663,6 +1736,9 @@
     },
     "Services.Analyst": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1675,6 +1751,9 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1687,6 +1766,9 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1699,6 +1781,9 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1711,6 +1796,9 @@
     },
     "Services.Manager": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1723,6 +1811,9 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1735,6 +1826,9 @@
     },
     "Services.Requester": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1747,6 +1841,9 @@
     },
     "Services.Security": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1759,6 +1856,9 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1771,6 +1871,9 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1783,6 +1886,9 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1795,6 +1901,9 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1807,6 +1916,9 @@
     },
     "Supply.Committee": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1819,6 +1931,9 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1831,6 +1946,9 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1843,6 +1961,9 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1855,6 +1976,9 @@
     },
     "Supply.Manager": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1867,6 +1991,9 @@
     },
     "Supply.Planner": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1879,6 +2006,9 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1891,6 +2021,9 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1903,6 +2036,9 @@
     },
     "Survey.Manager": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1915,6 +2051,9 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1965,6 +2104,8 @@
     "WH.Manager": {
       "may": {
         "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
@@ -1977,6 +2118,9 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,

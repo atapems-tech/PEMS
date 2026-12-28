@@ -134,6 +134,9 @@ public sealed class DisposableSqlDatabase : IAsyncDisposable
         return new PEMSDbContext(builder.Options);
     }
 
+    /// <summary>The same database with the tables only definitions use (<see cref="TestTables"/>).</summary>
+    public PEMSDbContext NewTables() => new TestTables(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(ConnectionString).Options);
+
     public async Task<List<T>> QueryAsync<T>(string sql, Func<SqlDataReader, T> map, params (string Name, object Value)[] parameters)
     {
         await using var conn = new SqlConnection(ConnectionString);

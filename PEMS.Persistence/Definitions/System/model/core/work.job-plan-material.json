@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "JobPlanRequiredMaterials", "key": "JobPlanRequiredMaterialId" },
-        "same": ["job-plan", "material-item", "required-quantity"],
         "columns": { "uom": "UomId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
@@ -18,25 +17,11 @@
     },
     "fields": [
       { "slug": "job-plan", "type": "lookup", "target": "work.job-plan", "required": true },
-      {
-        "slug": "material-item",
-        "type": "lookup",
-        "title": { "en": "Material", "fa": "قلم کالا" },
-        "target": "entity:MaterialItem",
-        "targetLabel": "MaterialCode",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "material-item", "use": "work.material" },
       { "slug": "required-quantity", "type": "decimal", "title": { "en": "Required quantity", "fa": "مقدار موردنیاز" }, "required": true },
       { "slug": "uom", "type": "number", "title": { "en": "Unit of measure", "fa": "واحد" } }
     ],
     "rules": { "unique": [{ "fields": ["job-plan", "material-item"], "message": { "en": "This material is already added.", "fa": "این متریال قبلاً اضافه شده است." } }] },
-    "access": {
-      "everyone": ["read", "create", "delete"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "JobPlan.View" }] },
-      "gates": { "create": { "permission": "JobPlan.Edit" }, "delete": { "permission": "JobPlan.Edit" } }
-    },
     "list": {
       "job-plan-required-materials": {
         "title": { "en": "Required materials", "fa": "مواد لازم" },
@@ -63,9 +48,9 @@
             "en": "The materials a job plan requires, with the material code, description and required quantity",
             "fa": "مواد لازم یک طرح کار، با کد کالا، شرح و مقدار لازم"
           },
-          "fields": ["job-plan", "material-item", "required-quantity"],
-          "as": { "jobPlanId": "job-plan", "materialItemId": "material-item", "requiredQuantity": "required-quantity", "jobPlanRequiredMaterialId": "id" },
-          "lookups": { "materialCode": "material-item.MaterialCode", "description": "material-item.Description" }
+          "fields": ["jobPlanId", "materialItemId", "requiredQuantity"],
+          "lookups": { "materialCode": "material-item.material-code", "description": "material-item.description" },
+          "as": { "jobPlanRequiredMaterialId": "id" }
         },
         "actions": {
           "job-plan-remove-material": {
@@ -86,8 +71,7 @@
           "redirect": "/p/job-plan-details?id={jobPlanId}",
           "handler": "record.create",
           "gate": "create",
-          "map": { "jobPlanId": "job-plan", "materialItemId": "material-item", "requiredQuantity": "required-quantity" },
-          "required": ["job-plan", "material-item", "required-quantity"],
+          "required": ["material-item"],
           "deny": [
             {
               "when": "number(values.requiredQuantity) != null and number(values.requiredQuantity) <= 0",
@@ -97,21 +81,21 @@
         },
         "columns": 1,
         "fields": [
-          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "optionsFrom": null },
+          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" } },
           { "field": "material-item", "label": { "en": "Material", "fa": "ماده" }, "optionsFrom": "job-plan-materials", "searched": true },
           { "field": "required-quantity", "label": { "en": "Quantity", "fa": "مقدار" } }
-        ]
-      }
-    },
-    "sources": {
-      "job-plan-materials": {
-        "title": { "en": "Stock materials", "fa": "مواد انباری" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "warehouse.material-item",
-        "label": "{material-code} {description}",
-        "order": "material-code",
-        "where": { "is-stock-item": true }
+        ],
+        "reads": {
+          "job-plan-materials": {
+            "title": { "en": "Stock materials", "fa": "مواد انباری" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "warehouse.material-item",
+            "label": "{material-code} {description}",
+            "order": "material-code",
+            "where": { "is-stock-item": true }
+          }
+        }
       }
     }
   }

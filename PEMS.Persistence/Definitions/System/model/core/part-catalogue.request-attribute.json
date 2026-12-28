@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueRequestAttribute",
         "table": { "name": "PartCatalogueRequestAttributes", "key": "RequestAttributeId" },
-        "same": ["name", "value", "sort-order"],
         "columns": { "request": "PartCatalogueRequestId" },
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
@@ -30,13 +29,7 @@
       "everyone": ["read"],
       "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "request" }] },
-      "gates": {
-        "edit": {
-          "permission": "PartCatalogue.Create",
-          "where": { "request.requester": "$userEmployee", "request.status": { "in": ["Draft", "Returned"] } },
-          "message": { "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست.", "en": "The request cannot be edited in its current status." }
-        }
-      }
+      "gates": { "edit": { "use": "part-catalogue.edit-while-editable" } }
     },
     "list": {
       "pc-request-attributes": {

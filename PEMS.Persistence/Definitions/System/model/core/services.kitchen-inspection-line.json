@@ -4,31 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "مورد بازرسی", "en": "Inspection item" },
-  "description": { "en": "Inspection item.", "fa": "مورد بازرسی." },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "kitchen-inspection-line",
-      "titleField": "note",
-      "legacy": {
-        "recordType": "services-kitchen-inspection-line",
-        "columns": { "inspectionId": "inspection", "itemId": "item", "itemOrder": "item-order" },
-        "choices": [{ "column": "resultId", "field": "result", "recordType": "services-conformity", "value": "code" }],
-        "views": [{ "key": "services-kitchen-inspection-line", "columns": { "resultName": "result", "itemName": "item" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "kitchen-inspection-line", "titleField": "note" },
     "fields": [
       { "slug": "inspection", "type": "lookup", "title": { "fa": "بازرسی", "en": "Inspection" }, "required": true, "target": "services.kitchen-inspection" },
       { "slug": "item", "type": "lookup", "required": true, "target": "services.kitchen-item" },
-      {
-        "slug": "result",
-        "type": "choice",
-        "choices": [
-          { "slug": "conform", "title": { "fa": "منطبق", "en": "Conform" } },
-          { "slug": "nonconform", "title": { "fa": "نامنطبق", "en": "Nonconform" } },
-          { "slug": "na", "title": { "fa": "موضوعیت ندارد", "en": "Not applicable" } }
-        ]
-      },
+      { "slug": "result", "type": "choice", "choices": "services.accommodation-inspection-line.result" },
       { "slug": "note", "maxLength": 400 },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب در فهرست", "en": "Order in the list" } }
     ],
@@ -78,12 +59,6 @@
     },
     "actions": {
       "services.kitchen-inspection-line.create": { "title": { "fa": "افزودن ردیف: مورد بازرسی", "en": "Add a row: Inspection item" }, "description": null, "redirectBack": true, "required": ["result"] },
-      "services.kitchen-inspection-line.delete": {
-        "title": { "fa": "حذف ردیف: مورد بازرسی", "en": "Delete a row: Inspection item" },
-        "description": null,
-        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
-        "redirectBack": true
-      },
       "services.kitchen-inspection-line.edit": { "title": { "fa": "ویرایش ردیف: مورد بازرسی", "en": "Edit a row: Inspection item" }, "description": null, "redirectBack": true, "required": ["result"] }
     }
   }

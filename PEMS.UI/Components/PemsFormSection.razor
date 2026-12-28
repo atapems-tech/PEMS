@@ -48,9 +48,13 @@ else
     private bool DisclosureOpen() => Options.Fields.Any(f =>
         State.ErrorOf(f.Name) is not null || (!f.ReadOnly && !string.IsNullOrWhiteSpace(State.ValueOf(f.Name))));
 
-    private RenderFragment Section => @<fieldset class="@(Options.Presentation switch { FormSectionPresentation.Card => "pems-form-section pems-form-section--card", FormSectionPresentation.Tab => "pems-form-section pems-form-section--tab", FormSectionPresentation.Disclosure => "pems-form-section pems-form-section--disclosure", _ => "pems-form-section" })">
+    private RenderFragment Section => @<fieldset
+        class="@(Options.Presentation switch { FormSectionPresentation.Card => "pems-form-section pems-form-section--card",
+        FormSectionPresentation.Tab => "pems-form-section pems-form-section--tab", FormSectionPresentation.Disclosure =>
+        "pems-form-section pems-form-section--disclosure", _ => "pems-form-section" })">
     @* SCRUM-1015 / SCRUM-1249: in a tab or disclosure the trigger names the section; the legend stays for screen readers *@
-    <legend class="@(Options.Presentation is FormSectionPresentation.Tab or FormSectionPresentation.Disclosure ? "pems-form-section__title visually-hidden" : "pems-form-section__title")">@Locale.Text(Options.Title)</legend>
+    <legend class="@(Options.Presentation is FormSectionPresentation.Tab or FormSectionPresentation.Disclosure ? "pems-form-section__title visually-hidden"
+        : "pems-form-section__title")">@Locale.Text(Options.Title)</legend>
     @if (Options.Description is not null)
     {
         <p class="pems-form-section__text">@Locale.Text(Options.Description)</p>
@@ -60,7 +64,8 @@ else
         <div class="pems-form__grid">
         @foreach (var f in Options.Fields)
         {
-            <div class="@(f.Span is > 1 ? "pems-form__cell pems-form__cell--span" : "pems-form__cell")" data-field="@f.Name" hidden="@State.Hidden.Contains(f.Name)">
+            <div class="@(f.Span is > 1 ? "pems-form__cell pems-form__cell--span" : "pems-form__cell")" data-field="@f.Name"
+                hidden="@State.Hidden.Contains(f.Name)">
                 <PemsField Descriptor="f" Value="@State.ValueOf(f.Name)" Error="@State.ErrorOf(f.Name)" />
             </div>
         }
@@ -72,7 +77,8 @@ else
         {
             @if (!string.IsNullOrEmpty(f.Visible) || f.Span is > 1)
             {
-                <div class="@(f.Span is > 1 ? "pems-form__cell pems-form__cell--span" : "pems-form__cell")" data-field="@f.Name" hidden="@State.Hidden.Contains(f.Name)">
+                <div class="@(f.Span is > 1 ? "pems-form__cell pems-form__cell--span" : "pems-form__cell")" data-field="@f.Name"
+                    hidden="@State.Hidden.Contains(f.Name)">
                     <PemsField Descriptor="f" Value="@State.ValueOf(f.Name)" Error="@State.ErrorOf(f.Name)" />
                 </div>
             }

@@ -22,7 +22,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentTagNumber"
           }
         ],
@@ -50,30 +50,30 @@
       "key": "cbm-finding-totals",
       "kind": "data-source",
       "parameters": {
-        "entity": "Finding",
         "measures": [
           {
             "fn": "count",
             "name": "openFindingCount",
             "where": {
-              "Status": "Open"
+              "status": "Open"
             }
           },
           {
             "fn": "count",
             "name": "linkedFindingCount",
             "where": {
-              "Status": "Linked"
+              "status": "Linked"
             }
           }
         ],
         "permission": "Reliability.View",
+        "recordType": "reliability.finding",
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
       "permission": "Reliability.View",
-      "provider": "entity-aggregate",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -118,7 +118,7 @@
               "measures": {
                 "dueSoonCbmPlanCount": {
                   "calc": "count",
-                  "when": "row.nextDueDate >= now() and row.nextDueDate <= addHours(now(), 168)"
+                  "when": "row.nextDueDate >= now() and row.nextDueDate <= addHours(now(), 24 * settings['reliability.settings']['due-soon-days'])"
                 },
                 "overdueCbmPlanCount": {
                   "calc": "count",

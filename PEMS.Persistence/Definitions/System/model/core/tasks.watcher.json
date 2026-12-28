@@ -14,14 +14,14 @@
       "adopt": {
         "entity": "WorkItemWatcher",
         "table": { "name": "WorkItemWatchers", "key": "WorkItemWatcherId" },
-        "columns": { "item": "TaskItemId", "employee": "EmployeeId" },
+        "columns": { "item": "TaskItemId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
       { "slug": "item", "type": "lookup", "title": { "fa": "وظیفه", "en": "Task" }, "target": "tasks.item", "required": true },
-      { "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "slug": "employee", "required": true }
+      { "type": "lookup", "use": "tasks.person", "slug": "employee", "required": true }
     ],
     "access": {
       "everyone": ["read", "create", "delete"],
@@ -43,22 +43,18 @@
             {
               "handler": "record.save",
               "id": "literal:",
-              "parameters": {
-                "gate": "watch",
-                "key": ["item", "employee"],
-                "onExisting": "keep",
-                "remove": "values.watch == 'false'",
-                "map": { "itemId": "item", "employeeId": "employee" },
-                "deny": [{ "when": "isEmpty(values.employeeId)", "message": { "fa": "حساب شما به کارمندی متصل نیست.", "en": "Your account is not linked to an employee." } }]
-              },
-              "values": { "itemId": "field:id", "watch": "field:watch", "employeeId": "context:employeeId" }
+              "gate": "watch",
+              "key": ["item", "employee"],
+              "onExisting": "keep",
+              "remove": "values.watch == 'false'",
+              "deny": [{ "when": "isEmpty(values.employeeId)", "message": { "fa": "حساب شما به کارمندی متصل نیست.", "en": "Your account is not linked to an employee." } }],
+              "values": { "itemId": "field:id", "watch": "field:watch", "employeeId": "context:employeeId" },
+              "map": ["itemId", "employeeId"]
             }
           ]
         },
-        "fields": [
-          { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
-          { "name": "watch", "label": { "en": "Watch (true) or stop (false)", "fa": "پیگیری (true) یا توقف (false)" }, "required": true }
-        ]
+        "record": "id",
+        "fields": [{ "name": "watch", "label": { "en": "Watch (true) or stop (false)", "fa": "پیگیری (true) یا توقف (false)" }, "required": true }]
       }
     }
   }

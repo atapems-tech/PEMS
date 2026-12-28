@@ -41,9 +41,6 @@
             "as": "r",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The row was not found.",
                 "fa": "ردیف پیدا نشد."
@@ -101,9 +98,6 @@
             "as": "r",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The row was not found.",
                 "fa": "ردیف پیدا نشد."
@@ -129,7 +123,7 @@
                 }
               ],
               "values": {
-                "type": "isEmpty(values.signalClass) ? 'Unspecified' : values.signalClass"
+                "type": "given(values.signalClass, 'Unspecified')"
               }
             },
             "values": {
@@ -141,9 +135,6 @@
             "as": "e",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The selected equipment was not found.",
                 "fa": "تجهیز انتخاب‌شده پیدا نشد."
@@ -311,9 +302,6 @@
             "as": "r",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The row was not found.",
                 "fa": "ردیف پیدا نشد."
@@ -366,9 +354,6 @@
             "as": "f",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The file was not found.",
                 "fa": "فایل پیدا نشد."
@@ -511,9 +496,26 @@
           {
             "compute": {
               "canStage": "row.success and row.rowsCount > 0",
-              "ocr": "row.usedOcr ? 'Yes' : 'No'",
-              "place": "row.described ? (isEmpty(row.area) ? 'N/A' : row.area) + ' / ' + (isEmpty(row.unit) ? 'N/A' : row.unit) : ''",
+              "ocr": "if(row.usedOcr, 'Yes', 'No')",
+              "place": "if(row.described, given(row.area, 'N/A') + ' / ' + given(row.unit, 'N/A'), '')",
               "shown": "text(round(coalesce(row.confidence, 0) * 100, 0)) + ' %'"
+            }
+          },
+          {
+            "texts": {
+              "ocrText": {
+                "of": "ocr",
+                "texts": {
+                  "No": {
+                    "en": "No",
+                    "fa": "خیر"
+                  },
+                  "Yes": {
+                    "en": "Yes",
+                    "fa": "بله"
+                  }
+                }
+              }
             }
           },
           {
@@ -533,7 +535,7 @@
               "system": "system",
               "title": "title",
               "type": "documentType",
-              "usedOcr": "ocr",
+              "usedOcr": "ocrText",
               "vendor": "vendorName",
               "warnings": "warningCount"
             }
@@ -560,6 +562,11 @@
           {
             "expression": "lower(row['file-extension']) == '.pdf'",
             "name": "canNoAi"
+          },
+          {
+            "expression": "row['ai-status']",
+            "name": "aiStatusText",
+            "texts": "ai.file.ai-status"
           }
         ],
         "fields": [
@@ -684,7 +691,7 @@
             "name": "reviewed"
           },
           {
-            "expression": "isEmpty(row.instrument) ? '' : '#' + text(row.instrument)",
+            "expression": "if(isEmpty(row.instrument), '', '#' + text(row.instrument))",
             "name": "instrumentNo"
           },
           {
@@ -694,6 +701,11 @@
           {
             "expression": "row['match-status'] == 'Unmatched'",
             "name": "canLink"
+          },
+          {
+            "expression": "row['match-status']",
+            "name": "matchStatusText",
+            "texts": "ai.table-row.match-status"
           }
         ],
         "fields": [
@@ -710,7 +722,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "labelAccess": "grid",
             "name": "equipmentTag"
           }
@@ -779,6 +791,7 @@
           {
             "everyRow": true,
             "name": "instruments",
+            "on": "id",
             "parent": "equipment",
             "permission": "TableExtraction.View",
             "recordType": "assets.instrument"
@@ -907,7 +920,7 @@
         },
         "file": "file-path",
         "head": {
-          "confidence": "row.read == 'table' ? 1 : round(0.4 + (row.rowsCount > 0 ? 0.3 : 0) + (row.usedOcr ? 0 : 0.1) + (row.warningCount == 0 ? 0.1 : 0), 1)",
+          "confidence": "if(row.read == 'table', 1, round((settings['ai.settings']['confidence-base']) + (if(row.rowsCount > 0, settings['ai.settings']['confidence-rows'], 0)) + (if(row.usedOcr, 0, settings['ai.settings']['confidence-text'])) + (if(row.warningCount == 0, settings['ai.settings']['confidence-no-warnings'], 0)), 1))",
           "summary": {
             "en": "(isEmpty(row.title) ? '' : row.title + ' - ') + text(row.rowsCount) + ' rows read from ' + text(row.understood) + ' of ' + text(row.pieces) + (row.read == 'table' ? ' pages, without AI' : ' parts')",
             "fa": "(isEmpty(row.title) ? '' : row.title + ' - ') + text(row.rowsCount) + ' ردیف از ' + text(row.understood) + ' تا از ' + text(row.pieces) + (row.read == 'table' ? ' صفحه، بدون هوش مصنوعی' : ' بخش سند')"
@@ -1061,18 +1074,31 @@
         "stages": [
           {
             "compute": {
-              "about": "isEmpty(row.description) ? (isEmpty(row.service) ? '-' : row.service) : row.description",
-              "box": "(isEmpty(row.junctionBox) ? '-' : row.junctionBox) + ' / ' + (isEmpty(row.terminal) ? '-' : row.terminal)",
-              "cabinet": "(isEmpty(row.marshallingCabinet) ? '-' : row.marshallingCabinet) + ' / ' + (isEmpty(row.marshallingTerminal) ? '-' : row.marshallingTerminal)",
-              "cable": "(isEmpty(row.cableNo) ? '-' : row.cableNo)",
-              "card": "(isEmpty(row.ioCard) ? '-' : row.ioCard) + ' / ' + (isEmpty(row.ioChannel) ? '-' : row.ioChannel)",
-              "extra": "(isEmpty(row.rawExtraText) ? '-' : row.rawExtraText)",
-              "loop": "(isEmpty(row.loopNo) ? '-' : row.loopNo)",
-              "note": "(isEmpty(row.remarks) ? '-' : row.remarks)",
-              "signal": "trim((isEmpty(row.signalType) ? '-' : row.signalType) + (isEmpty(row.signalClass) ? '' : ' (' + row.signalClass + ')'))",
-              "spare": "row.spareOrHotSpare == true ? 'Yes' : '-'",
-              "sys": "(isEmpty(row.system) ? '-' : row.system)",
-              "tag": "(isEmpty(row.tagNumber) ? '-' : row.tagNumber)"
+              "about": "given(row.description, row.service, '-')",
+              "box": "given(row.junctionBox, '-') + ' / ' + given(row.terminal, '-')",
+              "cabinet": "given(row.marshallingCabinet, '-') + ' / ' + given(row.marshallingTerminal, '-')",
+              "cable": "given(row.cableNo, '-')",
+              "card": "given(row.ioCard, '-') + ' / ' + given(row.ioChannel, '-')",
+              "extra": "given(row.rawExtraText, '-')",
+              "loop": "given(row.loopNo, '-')",
+              "note": "given(row.remarks, '-')",
+              "signal": "trim(given(row.signalType, '-') + if(isEmpty(row.signalClass), '', ' (' + row.signalClass + ')'))",
+              "spare": "if(row.spareOrHotSpare == true, 'Yes', '-')",
+              "sys": "given(row.system, '-')",
+              "tag": "given(row.tagNumber, '-')"
+            }
+          },
+          {
+            "texts": {
+              "spareText": {
+                "of": "spare",
+                "texts": {
+                  "Yes": {
+                    "en": "Yes",
+                    "fa": "بله"
+                  }
+                }
+              }
             }
           },
           {
@@ -1087,7 +1113,7 @@
               "rawExtra": "extra",
               "remarks": "note",
               "signal": "signal",
-              "spare": "spare",
+              "spare": "spareText",
               "system": "sys",
               "tag": "tag"
             }
@@ -1131,7 +1157,7 @@
           },
           {
             "compute": {
-              "status": "isEmpty(row.equipment) ? 'Unmatched' : (row.instruments > 0 ? 'MatchedHasInstrument' : 'MatchedNoInstrument')"
+              "status": "if(isEmpty(row.equipment), 'Unmatched', row.instruments > 0, 'MatchedHasInstrument', 'MatchedNoInstrument')"
             }
           }
         ]
@@ -1168,8 +1194,8 @@
     },
     "/f/table-extraction-bulk-confirm": {
       "fieldOrder": [
-        "ids",
-        "batchId"
+        "batchId",
+        "ids"
       ],
       "fields": {
         "batchId": {
@@ -1178,14 +1204,13 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch",
-            "fa": "بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "batchId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1210,7 +1235,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1234,8 +1258,8 @@
     },
     "/f/table-extraction-bulk-confirm/{id}": {
       "fieldOrder": [
-        "ids",
-        "batchId"
+        "batchId",
+        "ids"
       ],
       "fields": {
         "batchId": {
@@ -1244,14 +1268,13 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch",
-            "fa": "بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "batchId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1276,7 +1299,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1311,14 +1333,13 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch",
-            "fa": "بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "batchId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1336,14 +1357,13 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment",
-            "fa": "تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1361,14 +1381,13 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Row",
-            "fa": "ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "rowId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1403,14 +1422,13 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch",
-            "fa": "بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "batchId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1435,7 +1453,6 @@
           "multiple": false,
           "name": "equipmentTagNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1453,14 +1470,13 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Row",
-            "fa": "ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "rowId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1495,14 +1511,13 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch",
-            "fa": "بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "batchId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1527,7 +1542,6 @@
           "multiple": false,
           "name": "equipmentTagNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1545,14 +1559,13 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Row",
-            "fa": "ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "rowId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1587,14 +1600,13 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch",
-            "fa": "بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "batchId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1612,14 +1624,13 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment",
-            "fa": "تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1637,14 +1648,13 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Row",
-            "fa": "ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "rowId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1679,14 +1689,13 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch",
-            "fa": "بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "batchId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1711,7 +1720,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1729,14 +1737,13 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Row",
-            "fa": "ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "rowId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1771,14 +1778,13 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch",
-            "fa": "بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "batchId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1803,7 +1809,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1821,14 +1826,13 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Row",
-            "fa": "ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "rowId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1856,25 +1860,22 @@
       "layout": "list-page",
       "partOrder": [
         "intro",
-        "list",
-        "list.grid"
+        "grid"
       ],
       "parts": {
-        "intro": {
-          "component": "content-blocks"
-        },
-        "list": {
+        "grid": {
           "columnOrder": [
             "fileName",
             "fileExtension",
             "uploadDate",
-            "aiStatus",
+            "aiStatusText",
             "_actions"
           ],
           "columns": {
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "with-ai",
                   "label": {
                     "en": "With ai",
@@ -1886,6 +1887,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "no-ai",
                   "label": {
                     "en": "No ai",
@@ -1913,141 +1915,17 @@
               "type": "actions",
               "width": 260
             },
-            "aiStatus": {
+            "aiStatusText": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Ai Status",
+                "en": "AI status",
                 "fa": "وضعیت هوش مصنوعی"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "aiStatus",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 120
-            },
-            "fileExtension": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Extension",
-                "fa": "پسوند"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "fileExtension",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 90
-            },
-            "fileName": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "File",
-                "fa": "فایل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "fileName",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 280
-            },
-            "uploadDate": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Uploaded",
-                "fa": "بارگذاری‌شده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "uploadDate",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "datetime",
-              "width": 160
-            }
-          },
-          "component": "def:entity-list",
-          "links": {
-            "url": "/d/table-extraction-attachments"
-          }
-        },
-        "list.grid": {
-          "columnOrder": [
-            "fileName",
-            "fileExtension",
-            "uploadDate",
-            "aiStatus",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "key": "with-ai",
-                  "label": {
-                    "en": "With ai",
-                    "fa": "با هوش مصنوعی"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/table-extraction-result?attachmentId={id}&mode=ai",
-                  "values": {}
-                },
-                {
-                  "key": "no-ai",
-                  "label": {
-                    "en": "No ai",
-                    "fa": "بدون هوش مصنوعی"
-                  },
-                  "method": "get",
-                  "showWhen": "row.canNoAi == true",
-                  "tone": "secondary",
-                  "url": "/p/table-extraction-result?attachmentId={id}&mode=nai",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 260
-            },
-            "aiStatus": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Ai Status",
-                "fa": "وضعیت هوش مصنوعی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "aiStatus",
+              "key": "aiStatusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2110,10 +1988,13 @@
           "links": {
             "url": "/d/table-extraction-attachments"
           }
+        },
+        "intro": {
+          "component": "content-blocks"
         }
       },
       "permission": "TableExtraction.View",
-      "route": "table-extraction",
+      "template": "entity-list",
       "title": {
         "en": "Table extraction",
         "fa": "استخراج جدول"
@@ -2788,6 +2669,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "stage",
                   "label": {
                     "en": "Stage",
@@ -2899,7 +2781,6 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "table-extraction-result",
       "title": {
         "en": "Table extraction result",
         "fa": "نتیجه استخراج جدول"
@@ -2913,7 +2794,8 @@
         "back",
         "head",
         "list",
-        "list.grid"
+        "list.table",
+        "list.table.grid"
       ],
       "parts": {
         "back": {
@@ -2967,7 +2849,7 @@
             "matchedHasInstrument": {
               "key": "matchedHasInstrument",
               "label": {
-                "en": "Matched - has Instrument",
+                "en": "Matched - has instrument",
                 "fa": "تطبیق‌یافته - دارای Instrument"
               },
               "type": "number"
@@ -2975,7 +2857,7 @@
             "matchedNoInstrument": {
               "key": "matchedNoInstrument",
               "label": {
-                "en": "Matched - no Instrument yet",
+                "en": "Matched - no instrument yet",
                 "fa": "تطبیق‌یافته - هنوز بدون Instrument"
               },
               "type": "number"
@@ -3022,13 +2904,16 @@
           }
         },
         "list": {
+          "component": "def:table-extraction-batch-rows"
+        },
+        "list.table": {
           "columnOrder": [
             "tag",
             "description",
             "junctionBox",
             "cableNo",
             "dcsTagNo",
-            "matchStatus",
+            "matchStatusText",
             "equipment",
             "instrument",
             "_actions"
@@ -3037,6 +2922,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "confirm",
                   "label": {
                     "en": "Confirm",
@@ -3049,6 +2935,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "reject",
                   "label": {
                     "en": "Reject",
@@ -3061,6 +2948,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "link",
                   "label": {
                     "en": "Link",
@@ -3109,7 +2997,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Dcs Tag",
+                "en": "DCS tag",
                 "fa": "تگ DCS"
               },
               "hidden": false,
@@ -3177,8 +3065,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Junction Box",
-                "fa": "جانکشن باکس"
+                "en": "Junction box",
+                "fa": "جعبه تقسیم"
               },
               "hidden": false,
               "hideZero": false,
@@ -3190,7 +3078,7 @@
               "type": "text",
               "width": 120
             },
-            "matchStatus": {
+            "matchStatusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3200,7 +3088,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "matchStatus",
+              "key": "matchStatusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3231,14 +3119,14 @@
             "url": "/d/table-extraction-batch-rows?f.batchId={{params.batchId|url}}"
           }
         },
-        "list.grid": {
+        "list.table.grid": {
           "columnOrder": [
             "tag",
             "description",
             "junctionBox",
             "cableNo",
             "dcsTagNo",
-            "matchStatus",
+            "matchStatusText",
             "equipment",
             "instrument",
             "_actions"
@@ -3247,6 +3135,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "confirm",
                   "label": {
                     "en": "Confirm",
@@ -3259,6 +3148,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "reject",
                   "label": {
                     "en": "Reject",
@@ -3271,6 +3161,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "link",
                   "label": {
                     "en": "Link",
@@ -3319,7 +3210,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Dcs Tag",
+                "en": "DCS tag",
                 "fa": "تگ DCS"
               },
               "hidden": false,
@@ -3387,8 +3278,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Junction Box",
-                "fa": "جانکشن باکس"
+                "en": "Junction box",
+                "fa": "جعبه تقسیم"
               },
               "hidden": false,
               "hideZero": false,
@@ -3400,7 +3291,7 @@
               "type": "text",
               "width": 120
             },
-            "matchStatus": {
+            "matchStatusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3410,7 +3301,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "matchStatus",
+              "key": "matchStatusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3446,39 +3337,10 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "table-extraction-review",
       "title": {
         "en": "Table extraction review",
         "fa": "بازبینی استخراج جدول"
       }
-    },
-    "redirect /TableExtraction/Review": {
-      "declared": "/p/table-extraction-review",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/table-extraction-review",
-      "kind": "redirect",
-      "sample": "/TableExtraction/Review"
-    },
-    "redirect /table-extraction": {
-      "declared": "/p/table-extraction",
-      "definition": "table-extraction",
-      "goesTo": "/p/table-extraction",
-      "kind": "redirect",
-      "sample": "/table-extraction"
-    },
-    "redirect /table-extraction-result": {
-      "declared": "/p/table-extraction-result",
-      "definition": "table-extraction-result",
-      "goesTo": "/p/table-extraction-result",
-      "kind": "redirect",
-      "sample": "/table-extraction-result"
-    },
-    "redirect /table-extraction-review": {
-      "declared": "/p/table-extraction-review",
-      "definition": "table-extraction-review",
-      "goesTo": "/p/table-extraction-review",
-      "kind": "redirect",
-      "sample": "/table-extraction-review"
     }
   },
   "appliers": {},
@@ -3490,6 +3352,9 @@
       "table-extraction-confirm-row-manual",
       "table-extraction-reject-row",
       "table-extraction-stage"
+    ],
+    "component": [
+      "table-extraction-batch-rows"
     ],
     "data-source": [
       "table-extraction-analysis",
@@ -3760,15 +3625,11 @@
       },
       "shows": {
         "/p/table-extraction": {
-          "intro": true,
-          "list": {
+          "grid": {
             "no-ai": true,
             "with-ai": true
           },
-          "list.grid": {
-            "no-ai": true,
-            "with-ai": true
-          }
+          "intro": true
         },
         "/p/table-extraction-result": {
           "back": true,
@@ -3788,12 +3649,13 @@
         "/p/table-extraction-review": {
           "back": true,
           "head": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "confirm": true,
             "link": true,
             "reject": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "confirm": true,
             "link": true,
             "reject": true
@@ -3854,15 +3716,11 @@
       },
       "shows": {
         "/p/table-extraction": {
-          "intro": true,
-          "list": {
+          "grid": {
             "no-ai": true,
             "with-ai": true
           },
-          "list.grid": {
-            "no-ai": true,
-            "with-ai": true
-          }
+          "intro": true
         },
         "/p/table-extraction-result": {
           "back": true,
@@ -3882,12 +3740,13 @@
         "/p/table-extraction-review": {
           "back": true,
           "head": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "confirm": true,
             "link": true,
             "reject": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "confirm": true,
             "link": true,
             "reject": true
@@ -3934,15 +3793,11 @@
       },
       "shows": {
         "/p/table-extraction": {
-          "intro": true,
-          "list": {
+          "grid": {
             "no-ai": true,
             "with-ai": true
           },
-          "list.grid": {
-            "no-ai": true,
-            "with-ai": true
-          }
+          "intro": true
         },
         "/p/table-extraction-result": {
           "back": true,
@@ -3962,12 +3817,13 @@
         "/p/table-extraction-review": {
           "back": true,
           "head": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "confirm": true,
             "link": true,
             "reject": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "confirm": true,
             "link": true,
             "reject": true
@@ -4364,15 +4220,11 @@
       },
       "shows": {
         "/p/table-extraction": {
-          "intro": true,
-          "list": {
+          "grid": {
             "no-ai": true,
             "with-ai": true
           },
-          "list.grid": {
-            "no-ai": true,
-            "with-ai": true
-          }
+          "intro": true
         },
         "/p/table-extraction-result": {
           "back": true,
@@ -4392,12 +4244,13 @@
         "/p/table-extraction-review": {
           "back": true,
           "head": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "confirm": true,
             "link": true,
             "reject": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "confirm": true,
             "link": true,
             "reject": true
@@ -4948,15 +4801,11 @@
       },
       "shows": {
         "/p/table-extraction": {
-          "intro": true,
-          "list": {
+          "grid": {
             "no-ai": true,
             "with-ai": true
           },
-          "list.grid": {
-            "no-ai": true,
-            "with-ai": true
-          }
+          "intro": true
         },
         "/p/table-extraction-result": {
           "back": true,
@@ -4976,12 +4825,13 @@
         "/p/table-extraction-review": {
           "back": true,
           "head": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "confirm": true,
             "link": true,
             "reject": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "confirm": true,
             "link": true,
             "reject": true
@@ -5021,15 +4871,11 @@
       },
       "shows": {
         "/p/table-extraction": {
-          "intro": true,
-          "list": {
+          "grid": {
             "no-ai": true,
             "with-ai": true
           },
-          "list.grid": {
-            "no-ai": true,
-            "with-ai": true
-          }
+          "intro": true
         },
         "/p/table-extraction-result": {
           "back": true,
@@ -5049,12 +4895,13 @@
         "/p/table-extraction-review": {
           "back": true,
           "head": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "confirm": true,
             "link": true,
             "reject": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "confirm": true,
             "link": true,
             "reject": true

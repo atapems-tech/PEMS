@@ -130,7 +130,18 @@ public sealed class RowsPipelineTests
 
         Assert.Null(RowsPipelineProvider.Filters(args, new Dictionary<string, string?>()));
         Assert.Equal([new("f.id", "4"), new("f.state", "Open")], RowsPipelineProvider.Filters(args, new Dictionary<string, string?> { ["classId"] = "4" })!);
-        Assert.Equal(["a", "b"], RowsPipelineProvider.Sources(new Dictionary<string, string?> { ["source"] = "a", ["stages"] = """[ { "join": { "source": "b", "columns": { "x": "y" } } }, { "limit": 1 } ]""" }));
+        Assert.Equal(["a", "b"], RowsPipelineProvider.Sources(new Dictionary<string, string?> { ["source"] = "a", ["stages"] = """[ { "join": { "source": "b", "columns": { "x": "y" } } }, { "limit": 1 } ]""" }).Select(s => s.Key));
+    }
+
+    [Fact]
+    public void A_list_the_request_does_not_ask_needs_no_right()
+    {
+        var parameters = new Dictionary<string, string?>
+        {
+            ["source"] = "a", ["stages"] = """[ { "union": { "source": "b", "when": "param.list == 'b'" } }, { "union": { "source": "c", "when": "param.list == 'c'" } } ]""",
+        };
+        Assert.Equal(["a", "b", "c"], RowsPipelineProvider.Sources(parameters).Select(s => s.Key));
+        Assert.Equal(["a", "c"], RowsPipelineProvider.Sources(parameters, new Dictionary<string, string?> { ["list"] = "c" }).Select(s => s.Key));
     }
 
     [Theory]
@@ -146,6 +157,7 @@ public sealed class RowsPipelineTests
     [InlineData("""{ "source": "a", "stages": [ { "group": { "by": [], "measures": { "n": { "calc": "mode", "of": "x" } } } } ] }""", "/stages/0/group/measures/n")]
     [InlineData("""{ "source": "a", "stages": [ { "group": { "by": [], "measures": { "n": { "calc": "slope", "of": "x" } } } } ] }""", "/stages/0/group/measures/n/over")]
     [InlineData("""{ "source": "a", "stages": [ { "join": { "source": "b", "columns": { "x": "y" }, "outer": true } } ] }""", "/stages/0/join/outer")]
+    [InlineData("""{ "source": "a", "stages": [ { "union": { "source": "b", "when": "row.x == 1" } } ] }""", "/stages/0/union/when")]
     [InlineData("""{ "source": "a", "args": { "id": "classId" }, "stages": [ { "limit": 5 } ] }""", "/args")]
     [InlineData("""{ "source": "a", "maxRows": 60000, "stages": [ { "limit": 5 } ] }""", "/maxRows")]
     [InlineData("""{ "source": "a", "sorts": [], "stages": [ { "limit": 5 } ] }""", "/sorts")]
@@ -158,7 +170,7 @@ public sealed class RowsPipelineTests
         var asked = new List<string>();
         var result = await RowsPipelineEach.RunAsync((JsonArray)JsonNode.Parse(stages)!, rows, given.ToDictionary(g => g.Name, g => g.Value), Now, 100, (source, filters) =>
         {
-            asked.Add(source + "?" + string.Join('&', filters.Select(f => $"{f.Key}={f.Value}")));
+            asked.Add(source.Name + "?" + string.Join('&', filters.Select(f => $"{f.Key}={f.Value}")));
             var order = filters.FirstOrDefault(f => f.Key == "f.order").Value;
             return Task.FromResult<List<Dictionary<string, object?>>>(order == "9" ? [] : [Row(("id", $"{order}a"), ("state", "open")), Row(("id", $"{order}b"), ("state", "closed"))]);
         });
@@ -178,6 +190,15 @@ public sealed class RowsPipelineTests
         Assert.Equal("5b", Assert.Single(closed)["line"]);
     }
 
+    [Theory]
+    [InlineData("list", 0, 2)]
+    [InlineData("tree", 1, 4)]
+    public async Task A_source_that_is_not_needed_is_not_asked(string view, int reads, int rows)
+    {
+        var (all, asked) = await RunEach("""[ { "union": { "source": "lines", "when": "param.view == 'tree'", "columns": { "order": "id" } } } ]""", [Row(("order", 5)), Row(("order", 7))], ("view", view));
+        Assert.Equal((reads, rows), (asked.Count, all.Count));
+    }
+
     [Fact]
     public async Task A_union_adds_the_rows_each_value_gives_and_a_later_stage_may_ask_with_them()
     {
@@ -187,6 +208,31 @@ public sealed class RowsPipelineTests
         Assert.Equal(["lines?f.order=5", "parts?f.order=5a", "parts?f.order=5b"], asked);
         Assert.Equal(["5aa", "5ab", "5ba", "5bb"], all.Select(r => r.GetValueOrDefault("part")).OfType<string>());
     }
+
+    private const string Read = """{ "recordType": "shop.line", "fields": ["id"], "where": { "order": "row:order", "site": "param:site?" } }""";
+
+    [Fact]
+    public async Task A_stage_reads_a_model_itself_with_the_values_of_its_rows()
+    {
+        var stages = $$"""[ { "join": { "read": {{Read}}, "columns": { "line": "id" } } } ]""";
+        var (joined, asked) = await RunEach(stages.Replace("\"order\": \"row:order\"", "\"order\": \"row:order\", \"kind\": \"row:order\""),
+            [Row(("order", 5)), Row(("order", null)), Row(("order", 5))], ("site", "X"));
+        Assert.Equal(["shop.line?f.row_order=5&f.site=X"], asked);
+        Assert.Equal(["a", null, "a"], joined.Select(r => r["line"]));
+
+        var source = RowsPipelineProvider.Sources(new Dictionary<string, string?> { ["source"] = "a", ["stages"] = stages })[1];
+        Assert.Equal(("shop.line", "param:row_order", "param:site?"),
+            (source.Name, (string?)source.Read!["where"]!["order"], (string?)source.Read["where"]!["site"]));
+    }
+
+    [Theory]
+    [InlineData("""{ "read": READ, "columns": { "x": "id" } }""", null)]
+    [InlineData("""{ "source": "b", "read": READ, "columns": { "x": "id" } }""", "/stages/0/join/read")]
+    [InlineData("""{ "read": { "recordType": "shop.line", "fields": ["id"], "permission": "Shop.View" }, "columns": { "x": "id" } }""", "/stages/0/join/read/permission")]
+    [InlineData("""{ "read": { "recordType": "shop.line" }, "columns": { "x": "id" } }""", "/stages/0/join/read/fields")]
+    public void A_read_of_a_stage_is_checked_as_a_source_of_the_provider_record(string join, string? pointer)
+        => Assert.Equal(pointer is null ? [] : new[] { pointer }, new RowsPipelineProvider(null!)
+            .ValidateParameters(Obj($$"""{ "source": "a", "stages": [ { "join": {{join.Replace("READ", Read)}} } ] }""")).Select(e => e.Pointer));
 
     [Fact]
     public async Task Too_many_values_are_refused_not_cut()

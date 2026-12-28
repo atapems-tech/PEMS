@@ -36,7 +36,8 @@ public class NavigationMenuItemFormRowDto
     public string? RowVersion { get; set; }
 }
 
-/// <summary>SCRUM-636: the Admin menu editor as operations (the rules stay in INavigationMenuService; the route and badge checks of the old controller are here). Only when the dynamic menu is enabled.</summary>
+/// <summary>The Admin menu editor as operations (the rules stay in INavigationMenuService; the route and badge checks of the old controller are
+/// here).</summary>
 public interface INavigationMenuPageService
 {
     [PEMS.Application.Common.PemsOperation("NavigationMenu", "Rows", Roles = "SystemAdmin")]

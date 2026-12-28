@@ -147,7 +147,7 @@ public sealed class AssetsModelsShippedTests
         Assert.Equal("Inspection.Create", payload["permission"]!.GetValue<string>());
         Assert.Equal("assets.inspection", payload["parameters"]!["recordType"]!.GetValue<string>());
         Assert.True(equipment["required"]!.GetValue<bool>());
-        Assert.True(equipment["mustExist"]!["where"]!["IsActive"]!.GetValue<bool>());
+        Assert.True(equipment["mustExist"]!["where"]!["is-active"]!.GetValue<bool>());
     }
 
     [Fact]

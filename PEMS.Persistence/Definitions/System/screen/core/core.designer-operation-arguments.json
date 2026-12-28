@@ -41,7 +41,6 @@
     },
     "sources": {
       "operation-arguments-grid": {
-        "version": 1,
         "description": { "en": "One row per argument of an operation with the source the designer suggests", "fa": "هر آرگومان با منبع پیشنهادی" },
         "payload": { "kind": "grid", "provider": "operation-arguments", "permission": "Definitions.View", "parameters": {} }
       }

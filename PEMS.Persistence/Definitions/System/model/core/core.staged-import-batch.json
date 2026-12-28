@@ -9,12 +9,67 @@
     "en": "Durable, auditable record of each staged import upload (file, SHA-256 checksum, mapping version and counts)."
   },
   "payload": {
-    "model": {
-      "module": "core",
-      "slug": "staged-import-batch",
-      "titleField": "fileName",
-      "legacy": { "recordType": "staged-import-batch" },
-      "origin": { "kind": "record-type", "key": "staged-import-batch", "props": ["titleField", "fields", "rowAccess"] }
+    "model": { "module": "core", "slug": "staged-import-batch", "titleField": "file-name" },
+    "shared": {
+      "import-columns": [
+        { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
+        { "key": "status", "width": 110 },
+        { "key": "totalRows", "header": { "en": "Total", "fa": "جمع" }, "type": "number" },
+        { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" }, "type": "number" },
+        { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" }, "type": "number" },
+        { "key": "duplicateRows", "width": 100, "header": { "en": "Duplicate", "fa": "تکراری" }, "type": "number" },
+        { "key": "committedRows", "width": 100, "header": { "en": "Committed", "fa": "ثبت‌شده" }, "type": "number" },
+        { "key": "createdAtUtc", "width": 150, "type": "date", "header": { "en": "Import date", "fa": "تاریخ ورود" } }
+      ],
+      "batch-fields": [
+        "mapping-version",
+        "parent-record-id",
+        "file-name",
+        "file-sha256",
+        "status",
+        "total-rows",
+        "valid-rows",
+        "invalid-rows",
+        "duplicate-rows",
+        "committed-rows",
+        "committed-by",
+        "committed-at",
+        "created-at"
+      ],
+      "include-row": {
+        "title": { "en": "Include row for commit", "fa": "پذیرش ردیف برای ثبت نهایی" },
+        "description": { "en": "Marks a staged import row as Include.", "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد." },
+        "success": { "en": "Row included for commit.", "fa": "ردیف برای ثبت نهایی انتخاب شد." },
+        "handler": "record.update",
+        "recordType": "core.staged-import-row",
+        "map": ["decision"],
+        "defaults": { "decision": "Include" },
+        "required": ["decision"]
+      },
+      "exclude-row": {
+        "title": { "en": "Exclude row from commit", "fa": "حذف ردیف از ثبت نهایی" },
+        "description": { "en": "Marks a staged import row as Exclude.", "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد." },
+        "success": { "en": "Row excluded from commit.", "fa": "ردیف از ثبت نهایی کنار گذاشته شد." },
+        "handler": "record.update",
+        "recordType": "core.staged-import-row",
+        "map": ["decision"],
+        "defaults": { "decision": "Exclude" },
+        "required": ["decision"]
+      },
+      "batch-names": {
+        "mappingVersion": "mapping-version",
+        "parentRecordId": "parent-record-id",
+        "fileName": "file-name",
+        "fileSha256": "file-sha256",
+        "totalRows": "total-rows",
+        "validRows": "valid-rows",
+        "invalidRows": "invalid-rows",
+        "duplicateRows": "duplicate-rows",
+        "committedRows": "committed-rows",
+        "committedBy": "committed-by",
+        "committedAt": "committed-at",
+        "createdAtUtc": "created-at"
+      }
     },
     "menu": {
       "in": "proc.sub.avl",
@@ -25,32 +80,36 @@
       "page": "avl-imports"
     },
     "fields": [
-      { "name": "profileKey", "type": "text", "title": { "fa": "پروفایل", "en": "Profile" }, "maxLength": 100, "required": true },
-      { "name": "targetRecordType", "type": "text", "title": { "fa": "نوع رکورد هدف", "en": "Target record type" }, "maxLength": 100, "required": true },
-      { "name": "mappingVersion", "type": "text", "title": { "fa": "نسخه‌ی نگاشت", "en": "Mapping version" }, "maxLength": 80, "required": true },
-      { "name": "parentRecordId", "type": "number", "title": { "fa": "شناسه رکورد والد", "en": "Parent record ID" } },
-      { "name": "fileName", "type": "text", "title": { "fa": "نام فایل", "en": "File name" }, "maxLength": 260, "required": true },
-      { "name": "fileKey", "type": "file", "title": { "fa": "فایل منبع", "en": "Source file" } },
-      { "name": "fileSha256", "type": "text", "title": { "fa": "هش SHA-256", "en": "SHA-256 checksum" }, "maxLength": 64 },
-      { "name": "fileSizeBytes", "type": "number", "title": { "fa": "حجم فایل (بایت)", "en": "File size (bytes)" } },
-      { "name": "status", "type": "text", "maxLength": 30, "required": true, "default": "Staged" },
-      { "name": "totalRows", "type": "number", "title": { "fa": "کل ردیف‌ها", "en": "Total rows" } },
-      { "name": "validRows", "type": "number", "title": { "fa": "ردیف‌های معتبر", "en": "Valid rows" } },
-      { "name": "invalidRows", "type": "number", "title": { "fa": "ردیف‌های نامعتبر", "en": "Invalid rows" } },
-      { "name": "duplicateRows", "type": "number", "title": { "fa": "ردیف‌های تکراری", "en": "Duplicate rows" } },
-      { "name": "committedRows", "type": "number", "title": { "fa": "ردیف‌های ثبت‌شده", "en": "Committed rows" } },
-      { "name": "createdRows", "type": "number", "title": { "fa": "ردیف‌های ایجادشده", "en": "Created rows" } },
-      { "name": "updatedRows", "type": "number", "title": { "fa": "ردیف‌های به‌روزشده", "en": "Updated rows" } },
-      { "name": "skippedRows", "type": "number", "title": { "fa": "ردیف‌های ردشده", "en": "Skipped rows" } },
-      { "name": "conflictRows", "type": "number", "title": { "fa": "ردیف‌های متعارض", "en": "Conflict rows" } },
-      { "name": "unresolvedRows", "type": "number", "title": { "fa": "ردیف‌های تطبیق‌نیافته", "en": "Unresolved rows" } },
-      { "name": "committedBy", "type": "user", "title": { "fa": "ثبت‌کننده‌ی نهایی", "en": "Committed by" } },
-      { "name": "committedAt", "type": "datetime", "title": { "fa": "زمان ثبت نهایی", "en": "Committed at" } },
-      { "name": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
-      { "name": "sheetName", "type": "text", "title": { "fa": "برگه‌ها", "en": "Sheets" }, "maxLength": 200 },
-      { "name": "headerWarnings", "type": "text", "title": { "fa": "ستون‌های ناشناخته", "en": "Unrecognised columns" }, "multiline": true }
+      { "slug": "profile-key", "type": "text", "title": { "fa": "پروفایل", "en": "Profile" }, "maxLength": 100, "required": true },
+      { "slug": "target-record-type", "type": "text", "title": { "fa": "نوع رکورد هدف", "en": "Target record type" }, "maxLength": 100, "required": true },
+      { "slug": "mapping-version", "type": "text", "title": { "fa": "نسخه‌ی نگاشت", "en": "Mapping version" }, "maxLength": 80, "required": true },
+      { "slug": "parent-record-id", "type": "number", "title": { "fa": "شناسه رکورد والد", "en": "Parent record ID" } },
+      { "slug": "file-name", "type": "text", "title": { "fa": "نام فایل", "en": "File name" }, "maxLength": 260, "required": true },
+      { "slug": "file-key", "type": "file", "title": { "fa": "فایل منبع", "en": "Source file" } },
+      { "slug": "file-sha256", "type": "text", "title": { "fa": "هش SHA-256", "en": "SHA-256 checksum" }, "maxLength": 64 },
+      { "slug": "file-size-bytes", "type": "number", "title": { "fa": "حجم فایل (بایت)", "en": "File size (bytes)" } },
+      { "slug": "status", "type": "text", "maxLength": 30, "required": true, "default": "Staged" },
+      { "slug": "total-rows", "type": "number", "title": { "fa": "کل ردیف‌ها", "en": "Total rows" } },
+      { "slug": "valid-rows", "type": "number", "title": { "fa": "ردیف‌های معتبر", "en": "Valid rows" } },
+      { "slug": "invalid-rows", "type": "number", "title": { "fa": "ردیف‌های نامعتبر", "en": "Invalid rows" } },
+      { "slug": "duplicate-rows", "type": "number", "title": { "fa": "ردیف‌های تکراری", "en": "Duplicate rows" } },
+      { "slug": "committed-rows", "type": "number", "title": { "fa": "ردیف‌های ثبت‌شده", "en": "Committed rows" } },
+      { "slug": "created-rows", "type": "number", "title": { "fa": "ردیف‌های ایجادشده", "en": "Created rows" } },
+      { "slug": "updated-rows", "type": "number", "title": { "fa": "ردیف‌های به‌روزشده", "en": "Updated rows" } },
+      { "slug": "skipped-rows", "type": "number", "title": { "fa": "ردیف‌های ردشده", "en": "Skipped rows" } },
+      { "slug": "conflict-rows", "type": "number", "title": { "fa": "ردیف‌های متعارض", "en": "Conflict rows" } },
+      { "slug": "unresolved-rows", "type": "number", "title": { "fa": "ردیف‌های تطبیق‌نیافته", "en": "Unresolved rows" } },
+      { "slug": "committed-by", "type": "user", "title": { "fa": "ثبت‌کننده‌ی نهایی", "en": "Committed by" } },
+      { "slug": "committed-at", "type": "datetime", "title": { "fa": "زمان ثبت نهایی", "en": "Committed at" } },
+      { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
+      { "slug": "sheet-name", "type": "text", "title": { "fa": "برگه‌ها", "en": "Sheets" }, "maxLength": 200 },
+      { "slug": "header-warnings", "type": "text", "title": { "fa": "ستون‌های ناشناخته", "en": "Unrecognised columns" }, "multiline": true }
     ],
-    "access": { "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }], "grant": { "field": "profileKey", "source": "staged-import.read" } } },
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derived": "none",
+      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }], "grant": { "field": "profile-key", "source": "staged-import.read" } }
+    },
     "list": {
       "avl-imports": {
         "title": { "fa": "تاریخچه‌ی ایمپورت‌های AVL", "en": "AVL staged import history" },
@@ -87,7 +146,7 @@
                 ]
               }
             },
-            { "id": "batches", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "minimal", "fit": "viewport", "density": "compact" } }
+            { "id": "batches", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "minimal" } }
           ]
         },
         "rows": {
@@ -96,24 +155,11 @@
             "fa": "فهرست دسته‌های بارگذاری‌شده برای AVL با نسخه‌ی نگاشت، هش SHA-256، تعداد ردیف‌های معتبر/نامعتبر/تکراری و وضعیت ثبت نهایی.",
             "en": "Staged import batches for AVL with mapping version, SHA-256 checksum, row counts and commit status."
           },
-          "fields": [
-            "mappingVersion",
-            "parentRecordId",
-            "fileName",
-            "fileSha256",
-            "status",
-            "totalRows",
-            "validRows",
-            "invalidRows",
-            "duplicateRows",
-            "committedRows",
-            "committedBy",
-            "committedAt",
-            "createdAtUtc"
-          ],
-          "search": ["fileName", "mappingVersion", "fileSha256"],
-          "sort": ["-createdAtUtc"],
-          "where": { "targetRecordType": "avl-entry" }
+          "fields": { "use": "batch-fields" },
+          "search": ["file-name", "mapping-version", "file-sha256"],
+          "sort": ["-created-at"],
+          "where": { "target-record-type": "supply.avl-entry" },
+          "as": { "use": "batch-names" }
         }
       },
       "equipment-import": {
@@ -155,7 +201,7 @@
                 ]
               }
             },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "density": "compact" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal" } }
           ]
         },
         "rows": {
@@ -163,25 +209,41 @@
           "title": { "en": "Equipment import batches", "fa": "دسته‌های ورود تجهیزات" },
           "description": { "en": "The staged import batches of the equipment register, newest first.", "fa": "دسته‌های ورود مرحله‌ای ثبت تجهیزات، جدیدترین اول." },
           "fields": [
-            "profileKey",
-            "mappingVersion",
-            "parentRecordId",
-            "fileName",
+            "profile-key",
+            "mapping-version",
+            "parent-record-id",
+            "file-name",
             "status",
-            "totalRows",
-            "validRows",
-            "invalidRows",
-            "duplicateRows",
-            "committedRows",
-            "createdRows",
-            "updatedRows",
-            "committedBy",
-            "committedAt",
-            "createdAtUtc"
+            "total-rows",
+            "valid-rows",
+            "invalid-rows",
+            "duplicate-rows",
+            "committed-rows",
+            "created-rows",
+            "updated-rows",
+            "committed-by",
+            "committed-at",
+            "created-at"
           ],
-          "search": ["fileName"],
-          "sort": ["-createdAtUtc"],
-          "where": { "profileKey": { "in": ["equipment-import-stage", "equipment-scan-stage"] } }
+          "search": ["file-name"],
+          "sort": ["-created-at"],
+          "where": { "profile-key": { "in": ["equipment-import-stage", "equipment-scan-stage"] } },
+          "as": {
+            "profileKey": "profile-key",
+            "mappingVersion": "mapping-version",
+            "parentRecordId": "parent-record-id",
+            "fileName": "file-name",
+            "totalRows": "total-rows",
+            "validRows": "valid-rows",
+            "invalidRows": "invalid-rows",
+            "duplicateRows": "duplicate-rows",
+            "committedRows": "committed-rows",
+            "createdRows": "created-rows",
+            "updatedRows": "updated-rows",
+            "committedBy": "committed-by",
+            "committedAt": "committed-at",
+            "createdAtUtc": "created-at"
+          }
         }
       },
       "history-import": {
@@ -191,16 +253,7 @@
           "en": "Staged workbook import of maintenance history: upload, review the rows, then commit or discard"
         },
         "permission": "MaintenanceHistoryImport.View",
-        "columns": [
-          { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
-          { "key": "status", "width": 110 },
-          { "key": "totalRows", "header": { "en": "Total", "fa": "جمع" } },
-          { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" } },
-          { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" } },
-          { "key": "duplicateRows", "width": 100, "header": { "en": "Duplicate", "fa": "تکراری" } },
-          { "key": "committedRows", "width": 100, "header": { "en": "Committed", "fa": "ثبت‌شده" } },
-          { "key": "createdAtUtc", "width": 150, "type": "date", "header": { "en": "Import date", "fa": "تاریخ ورود" } }
-        ],
+        "columns": { "use": "import-columns" },
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/staged-import-review?batchId={id}&import=history-import" }],
         "buttonsWidth": 120,
@@ -225,49 +278,27 @@
               }
             },
             { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "density": "compact" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal" } }
           ]
         },
         "rows": {
-          "fields": [
-            "mappingVersion",
-            "parentRecordId",
-            "fileName",
-            "fileSha256",
-            "status",
-            "totalRows",
-            "validRows",
-            "invalidRows",
-            "duplicateRows",
-            "committedRows",
-            "committedBy",
-            "committedAt",
-            "createdAtUtc"
-          ],
-          "search": ["fileName", "mappingVersion", "fileSha256"],
-          "sort": ["-createdAtUtc"],
           "key": "history-import-batches-grid",
           "title": { "fa": "تاریخچه‌ی ورود سوابق نگهداری", "en": "Maintenance history staged import history" },
           "description": {
             "fa": "فهرست دسته‌های بارگذاری‌شده‌ی سوابق نگهداری با تعداد ردیف‌های معتبر/نامعتبر/تکراری و وضعیت ثبت نهایی.",
             "en": "Staged import batches of maintenance history with row counts and commit status."
           },
-          "where": { "targetRecordType": "work.maintenance-history" }
+          "fields": { "use": "batch-fields" },
+          "search": ["file-name", "mapping-version", "file-sha256"],
+          "sort": ["-created-at"],
+          "where": { "target-record-type": "work.maintenance-history" },
+          "as": { "use": "batch-names" }
         }
       },
       "mdr-import": {
         "title": { "en": "MDR import", "fa": "ورود MDR" },
         "permission": "MDRImport.View",
-        "columns": [
-          { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
-          { "key": "status", "width": 110 },
-          { "key": "totalRows", "header": { "en": "Total", "fa": "جمع" } },
-          { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" } },
-          { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" } },
-          { "key": "duplicateRows", "width": 100, "header": { "en": "Duplicate", "fa": "تکراری" } },
-          { "key": "committedRows", "width": 100, "header": { "en": "Committed", "fa": "ثبت‌شده" } },
-          { "key": "createdAtUtc", "width": 150, "type": "date", "header": { "en": "Import date", "fa": "تاریخ ورود" } }
-        ],
+        "columns": { "use": "import-columns" },
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/staged-import-review?batchId={id}&import=mdr-import" }],
         "buttonsWidth": 120,
@@ -292,34 +323,21 @@
               }
             },
             { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "density": "compact" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal" } }
           ]
         },
         "rows": {
-          "fields": [
-            "mappingVersion",
-            "parentRecordId",
-            "fileName",
-            "fileSha256",
-            "status",
-            "totalRows",
-            "validRows",
-            "invalidRows",
-            "duplicateRows",
-            "committedRows",
-            "committedBy",
-            "committedAt",
-            "createdAtUtc"
-          ],
-          "search": ["fileName", "mappingVersion", "fileSha256"],
-          "sort": ["-createdAtUtc"],
           "key": "mdr-import-batches-grid",
           "title": { "fa": "تاریخچه‌ی ایمپورت‌های MDR", "en": "MDR staged import history" },
           "description": {
             "fa": "فهرست دسته‌های بارگذاری‌شده برای MDR با نسخه‌ی نگاشت، هش SHA-256، تعداد ردیف‌های معتبر/نامعتبر/تکراری و وضعیت ثبت نهایی.",
             "en": "Staged import batches for MDR with mapping version, SHA-256 checksum, row counts and commit status."
           },
-          "where": { "targetRecordType": "documents.item" }
+          "fields": { "use": "batch-fields" },
+          "search": ["file-name", "mapping-version", "file-sha256"],
+          "sort": ["-created-at"],
+          "where": { "target-record-type": "documents.item" },
+          "as": { "use": "batch-names" }
         }
       },
       "reading-import": {
@@ -329,16 +347,7 @@
           "en": "Staged workbook import of condition reading: upload, review the rows, then commit or discard"
         },
         "permission": "ConditionReadingImport.View",
-        "columns": [
-          { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
-          { "key": "status", "width": 110 },
-          { "key": "totalRows", "header": { "en": "Total", "fa": "جمع" } },
-          { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" } },
-          { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" } },
-          { "key": "duplicateRows", "width": 100, "header": { "en": "Duplicate", "fa": "تکراری" } },
-          { "key": "committedRows", "width": 100, "header": { "en": "Committed", "fa": "ثبت‌شده" } },
-          { "key": "createdAtUtc", "width": 150, "type": "date", "header": { "en": "Import date", "fa": "تاریخ ورود" } }
-        ],
+        "columns": { "use": "import-columns" },
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/staged-import-review?batchId={id}&import=reading-import" }],
         "buttonsWidth": 120,
@@ -363,49 +372,27 @@
               }
             },
             { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "density": "compact" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal" } }
           ]
         },
         "rows": {
-          "fields": [
-            "mappingVersion",
-            "parentRecordId",
-            "fileName",
-            "fileSha256",
-            "status",
-            "totalRows",
-            "validRows",
-            "invalidRows",
-            "duplicateRows",
-            "committedRows",
-            "committedBy",
-            "committedAt",
-            "createdAtUtc"
-          ],
-          "search": ["fileName", "mappingVersion", "fileSha256"],
-          "sort": ["-createdAtUtc"],
           "key": "reading-import-batches-grid",
           "title": { "fa": "تاریخچه‌ی ورود قرائت‌های وضعیت", "en": "Condition reading staged import history" },
           "description": {
             "fa": "فهرست دسته‌های بارگذاری‌شده‌ی قرائت‌های وضعیت با تعداد ردیف‌های معتبر/نامعتبر/تکراری و وضعیت ثبت نهایی.",
             "en": "Staged import batches of condition readings with row counts and commit status."
           },
-          "where": { "targetRecordType": "reliability.condition-reading" }
+          "fields": { "use": "batch-fields" },
+          "search": ["file-name", "mapping-version", "file-sha256"],
+          "sort": ["-created-at"],
+          "where": { "target-record-type": "reliability.condition-reading" },
+          "as": { "use": "batch-names" }
         }
       },
       "vdr-import": {
         "title": { "en": "VDR import", "fa": "ورود VDR" },
         "permission": "VDR.View",
-        "columns": [
-          { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
-          { "key": "status", "width": 110 },
-          { "key": "totalRows", "header": { "en": "Total", "fa": "جمع" } },
-          { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" } },
-          { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" } },
-          { "key": "duplicateRows", "width": 100, "header": { "en": "Duplicate", "fa": "تکراری" } },
-          { "key": "committedRows", "width": 100, "header": { "en": "Committed", "fa": "ثبت‌شده" } },
-          { "key": "createdAtUtc", "width": 150, "type": "date", "header": { "en": "Import date", "fa": "تاریخ ورود" } }
-        ],
+        "columns": { "use": "import-columns" },
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/staged-import-review?batchId={id}&import=vdr-import" }],
         "buttonsWidth": 120,
@@ -430,50 +417,28 @@
               }
             },
             { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "density": "compact" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal" } }
           ]
         },
         "rows": {
-          "fields": [
-            "mappingVersion",
-            "parentRecordId",
-            "fileName",
-            "fileSha256",
-            "status",
-            "totalRows",
-            "validRows",
-            "invalidRows",
-            "duplicateRows",
-            "committedRows",
-            "committedBy",
-            "committedAt",
-            "createdAtUtc"
-          ],
-          "search": ["fileName", "mappingVersion", "fileSha256"],
-          "sort": ["-createdAtUtc"],
           "key": "vdr-import-batches-grid",
           "title": { "fa": "تاریخچه‌ی ایمپورت‌های VDR", "en": "VDR staged import history" },
           "description": {
             "fa": "فهرست دسته‌های بارگذاری‌شده برای VDR با نسخه‌ی نگاشت، هش SHA-256، تعداد ردیف‌های معتبر/نامعتبر/تکراری و وضعیت ثبت نهایی.",
             "en": "Staged import batches for VDR with mapping version, SHA-256 checksum, row counts and commit status."
           },
-          "where": { "targetRecordType": "vdr.item" }
+          "fields": { "use": "batch-fields" },
+          "search": ["file-name", "mapping-version", "file-sha256"],
+          "sort": ["-created-at"],
+          "where": { "target-record-type": "vdr.item" },
+          "as": { "use": "batch-names" }
         }
       },
       "strategy-import-batches-grid": {
         "title": { "fa": "تاریخچه‌ی ورود مرحله‌ای استراتژی‌ها", "en": "Strategy staged import history" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport" },
-        "columns": [
-          { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
-          { "key": "status", "width": 110 },
-          { "key": "totalRows", "header": { "en": "Total", "fa": "جمع" } },
-          { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" } },
-          { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" } },
-          { "key": "duplicateRows", "width": 100, "header": { "en": "Duplicate", "fa": "تکراری" } },
-          { "key": "committedRows", "width": 100, "header": { "en": "Committed", "fa": "ثبت‌شده" } },
-          { "key": "createdAtUtc", "width": 150, "type": "date", "header": { "en": "Import date", "fa": "تاریخ ورود" } }
-        ],
+        "settings": { "variant": "minimal" },
+        "columns": { "use": "import-columns" },
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/staged-import-review?batchId={id}&import=strategy-import" }],
         "buttonsWidth": 120,
@@ -482,17 +447,8 @@
       "strategy-assignment-import-batches-grid": {
         "title": { "fa": "تاریخچه‌ی ورود مرحله‌ای تخصیص استراتژی", "en": "Strategy assignment staged import history" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport" },
-        "columns": [
-          { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
-          { "key": "status", "width": 110 },
-          { "key": "totalRows", "header": { "en": "Total", "fa": "جمع" } },
-          { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" } },
-          { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" } },
-          { "key": "duplicateRows", "width": 100, "header": { "en": "Duplicate", "fa": "تکراری" } },
-          { "key": "committedRows", "width": 100, "header": { "en": "Committed", "fa": "ثبت‌شده" } },
-          { "key": "createdAtUtc", "width": 150, "type": "date", "header": { "en": "Import date", "fa": "تاریخ ورود" } }
-        ],
+        "settings": { "variant": "minimal" },
+        "columns": { "use": "import-columns" },
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/staged-import-review?batchId={id}&import=strategy-assignment-import" }],
         "buttonsWidth": 120,
@@ -521,71 +477,65 @@
         "rows": {
           "description": { "en": "The staged assignment batches, newest first.", "fa": "دسته‌های مرحله‌ای تخصیص، جدیدترین اول." },
           "fields": [
-            "mappingVersion",
-            "fileName",
+            "mapping-version",
+            "file-name",
             "status",
-            "totalRows",
-            "validRows",
-            "invalidRows",
-            "duplicateRows",
-            "conflictRows",
-            "unresolvedRows",
-            "committedRows",
-            "createdRows",
-            "committedBy",
-            "committedAt",
-            "createdBy",
-            "createdAtUtc"
+            "total-rows",
+            "valid-rows",
+            "invalid-rows",
+            "duplicate-rows",
+            "conflict-rows",
+            "unresolved-rows",
+            "committed-rows",
+            "created-rows",
+            "committed-by",
+            "committed-at",
+            "created-by",
+            "created-at"
           ],
-          "search": ["fileName"],
-          "sort": ["-createdAtUtc"],
-          "where": { "profileKey": "efla-stage" }
+          "search": ["file-name"],
+          "sort": ["-created-at"],
+          "where": { "profile-key": "efla-stage" },
+          "as": {
+            "mappingVersion": "mapping-version",
+            "fileName": "file-name",
+            "totalRows": "total-rows",
+            "validRows": "valid-rows",
+            "invalidRows": "invalid-rows",
+            "duplicateRows": "duplicate-rows",
+            "conflictRows": "conflict-rows",
+            "unresolvedRows": "unresolved-rows",
+            "committedRows": "committed-rows",
+            "createdRows": "created-rows",
+            "committedBy": "committed-by",
+            "committedAt": "committed-at",
+            "createdBy": "created-by",
+            "createdAtUtc": "created-at"
+          }
         }
       },
       "mrs-import-batches-grid": {
         "title": { "fa": "دسته‌های ورود MRS", "en": "MRS import batches" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport" },
-        "columns": [
-          { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
-          { "key": "status", "width": 110 },
-          { "key": "totalRows", "header": { "en": "Total", "fa": "جمع" } },
-          { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" } },
-          { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" } },
-          { "key": "duplicateRows", "width": 100, "header": { "en": "Duplicate", "fa": "تکراری" } },
-          { "key": "committedRows", "width": 100, "header": { "en": "Committed", "fa": "ثبت‌شده" } },
-          { "key": "createdAtUtc", "width": 150, "type": "date", "header": { "en": "Import date", "fa": "تاریخ ورود" } }
-        ],
+        "settings": { "variant": "minimal" },
+        "columns": { "use": "import-columns" },
         "width": 80,
         "buttons": [{ "key": "review", "label": { "fa": "بررسی", "en": "Review" }, "url": "/p/staged-import-review?batchId={id}&import=mrs-import" }],
         "buttonsWidth": 120,
         "args": { "id": "mrs-import-batches", "viewsKey": "mrs-import-batches" },
         "rows": {
-          "fields": [
-            "mappingVersion",
-            "parentRecordId",
-            "fileName",
-            "fileSha256",
-            "status",
-            "totalRows",
-            "validRows",
-            "invalidRows",
-            "duplicateRows",
-            "committedRows",
-            "committedBy",
-            "committedAt",
-            "createdAtUtc"
-          ],
-          "search": ["fileName", "mappingVersion", "fileSha256"],
-          "sort": ["-createdAtUtc"],
           "description": { "fa": "دسته‌های ورود مرحله‌ای MRS با تعداد ردیف‌ها و وضعیت ثبت نهایی.", "en": "Staged MRS import batches with row counts and commit status." },
-          "where": { "targetRecordType": "warehouse.material-item" }
+          "fields": { "use": "batch-fields" },
+          "search": ["file-name", "mapping-version", "file-sha256"],
+          "sort": ["-created-at"],
+          "where": { "target-record-type": "warehouse.material-item" },
+          "as": { "use": "batch-names" }
         }
       },
       "organization-import-batches": {
         "title": { "en": "Organization import batches", "fa": "دسته‌های ایمپورت ساختار سازمانی" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport" },
+        "settings": { "variant": "minimal" },
         "columns": [
           { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
           { "key": "status", "width": 110 },
@@ -604,24 +554,39 @@
           "description": { "en": "The staged imports of the organization structure, newest first.", "fa": "ایمپورت‌های مرحله‌ای ساختار سازمانی، جدیدترین اول." },
           "roles": ["SystemAdmin"],
           "fields": [
-            "mappingVersion",
-            "parentRecordId",
-            "fileName",
+            "mapping-version",
+            "parent-record-id",
+            "file-name",
             "status",
-            "totalRows",
-            "validRows",
-            "invalidRows",
-            "duplicateRows",
-            "committedRows",
-            "createdRows",
-            "updatedRows",
-            "committedBy",
-            "committedAt",
-            "createdAtUtc"
+            "total-rows",
+            "valid-rows",
+            "invalid-rows",
+            "duplicate-rows",
+            "committed-rows",
+            "created-rows",
+            "updated-rows",
+            "committed-by",
+            "committed-at",
+            "created-at"
           ],
-          "search": ["fileName"],
-          "sort": ["-createdAtUtc"],
-          "where": { "profileKey": "organization-import-stage" }
+          "search": ["file-name"],
+          "sort": ["-created-at"],
+          "where": { "profile-key": "organization-import-stage" },
+          "as": {
+            "mappingVersion": "mapping-version",
+            "parentRecordId": "parent-record-id",
+            "fileName": "file-name",
+            "totalRows": "total-rows",
+            "validRows": "valid-rows",
+            "invalidRows": "invalid-rows",
+            "duplicateRows": "duplicate-rows",
+            "committedRows": "committed-rows",
+            "createdRows": "created-rows",
+            "updatedRows": "updated-rows",
+            "committedBy": "committed-by",
+            "committedAt": "committed-at",
+            "createdAtUtc": "created-at"
+          }
         }
       }
     },
@@ -637,8 +602,8 @@
             "description": { "en": "The active projects, for the upload form.", "fa": "پروژه‌های فعال برای فرم بارگذاری." },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "core.project",
             "permission": "EquipmentImport.View",
+            "recordType": "core.project",
             "label": "project-name"
           }
         },
@@ -658,8 +623,8 @@
             "title": { "en": "Disciplines (tag scan)", "fa": "دیسیپلین‌ها (اسکن تگ)" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.discipline",
             "permission": "EquipmentImport.Create",
+            "recordType": "organization.discipline",
             "label": "name"
           }
         },
@@ -679,22 +644,22 @@
         "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
         "openIn": "dialog",
         "submitLabel": { "en": "Commit the selected rows into the live equipment register", "fa": "ثبت ردیف‌های انتخاب‌شده در ثبت زنده تجهیزات" },
-        "fields": [{ "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "equipment-import-discard": {
         "title": { "en": "Discard the batch", "fa": "حذف دسته" },
         "openIn": "dialog",
         "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "fields": [{ "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "equipment-import-reject": {
         "title": { "en": "Reject equipment import rows", "fa": "رد ردیف‌های ورود تجهیزات" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
           { "name": "status", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60, "required": null }
         ],
@@ -704,22 +669,22 @@
         "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
         "openIn": "dialog",
         "submitLabel": { "en": "Create the included tags as equipment", "fa": "ساخت تگ‌های پذیرفته‌شده به‌عنوان تجهیز" },
-        "fields": [{ "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "equipment-scan-discard": {
         "title": { "en": "Discard the batch", "fa": "حذف دسته" },
         "openIn": "dialog",
         "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "fields": [{ "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "equipment-scan-reject": {
         "title": { "en": "Reject scanned tags", "fa": "رد تگ‌های اسکن‌شده" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
           { "name": "status", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60, "required": null }
         ],
@@ -736,22 +701,22 @@
         "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
         "openIn": "dialog",
         "submitLabel": { "en": "Commit the selected rows into the functional locations", "fa": "ثبت ردیف‌های انتخاب‌شده در محل‌های عملکردی" },
-        "fields": [{ "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "fl-import-discard": {
         "title": { "en": "Discard the batch", "fa": "حذف دسته" },
         "openIn": "dialog",
         "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "fields": [{ "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "fl-import-reject": {
         "title": { "en": "Reject functional location import rows", "fa": "رد ردیف‌های ورود محل‌های عملکردی" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
           { "name": "status", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60, "required": null }
         ],
@@ -768,22 +733,22 @@
         "title": { "fa": "ثبت نهایی دسته‌ی ورود سوابق نگهداری", "en": "Commit maintenance history import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "history-import-discard": {
         "title": { "fa": "لغو دسته‌ی ورود سوابق نگهداری", "en": "Discard maintenance history import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "history-import-reject": {
         "title": { "fa": "رد ردیف‌های ورود سوابق نگهداری", "en": "Reject maintenance history import rows" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
           { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
         ],
@@ -798,8 +763,8 @@
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "core.project",
             "permission": "MDRImport.View",
+            "recordType": "core.project",
             "label": "project-name"
           }
         },
@@ -812,22 +777,22 @@
         "title": { "fa": "ثبت نهایی دسته‌ی ایمپورت MDR", "en": "Commit MDR import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "mdr-import-discard": {
         "title": { "fa": "لغو دسته‌ی ایمپورت MDR", "en": "Discard MDR import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "mdr-import-reject": {
         "title": { "fa": "رد ردیف‌های ایمپورت MDR", "en": "Reject MDR import rows" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
           { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
         ],
@@ -844,22 +809,22 @@
         "title": { "fa": "ثبت نهایی دسته‌ی ورود قرائت‌های وضعیت", "en": "Commit condition reading import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "reading-import-discard": {
         "title": { "fa": "لغو دسته‌ی ورود قرائت‌های وضعیت", "en": "Discard condition reading import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "reading-import-reject": {
         "title": { "fa": "رد ردیف‌های ورود قرائت‌های وضعیت", "en": "Reject condition reading import rows" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
           { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
         ],
@@ -883,22 +848,22 @@
         "title": { "fa": "ثبت نهایی دسته‌ی ورود استراتژی‌ها", "en": "Commit strategy import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "strategy-import-discard": {
         "title": { "fa": "لغو دسته‌ی ورود استراتژی‌ها", "en": "Discard strategy import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "strategy-import-reject": {
         "title": { "fa": "رد ردیف‌های ورود استراتژی‌ها", "en": "Reject strategy import rows" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
           { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
         ],
@@ -908,22 +873,22 @@
         "title": { "fa": "ثبت نهایی دسته‌ی ورود تخصیص تگ‌ها", "en": "Commit tag assignment import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "strategy-assignment-import-discard": {
         "title": { "fa": "لغو دسته‌ی ورود تخصیص تگ‌ها", "en": "Discard tag assignment import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "strategy-assignment-import-reject": {
         "title": { "fa": "رد ردیف‌های ورود تخصیص تگ‌ها", "en": "Reject tag assignment import rows" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
           { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
         ],
@@ -938,8 +903,8 @@
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "core.project",
             "permission": "VDR.View",
+            "recordType": "core.project",
             "label": "project-name"
           }
         },
@@ -952,22 +917,22 @@
         "title": { "fa": "ثبت نهایی دسته‌ی ایمپورت VDR", "en": "Commit VDR import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "vdr-import-discard": {
         "title": { "fa": "لغو دسته‌ی ایمپورت VDR", "en": "Discard VDR import batch" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "record": "id",
         "columns": 1
       },
       "vdr-import-reject": {
         "title": { "fa": "رد ردیف‌های ایمپورت VDR", "en": "Reject VDR import rows" },
         "openIn": "dialog",
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
           { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
         ],
@@ -1006,24 +971,39 @@
             "title": { "en": "Functional location import batches", "fa": "دسته‌های ورود محل‌های عملکردی" },
             "description": { "en": "The staged import batches of the functional locations, newest first.", "fa": "دسته‌های ورود مرحله‌ای محل‌های عملکردی، جدیدترین اول." },
             "fields": [
-              "mappingVersion",
-              "fileName",
+              "mapping-version",
+              "file-name",
               "status",
-              "totalRows",
-              "validRows",
-              "invalidRows",
-              "duplicateRows",
-              "conflictRows",
-              "committedRows",
-              "createdRows",
-              "committedBy",
-              "committedAt",
-              "createdBy",
-              "createdAtUtc"
+              "total-rows",
+              "valid-rows",
+              "invalid-rows",
+              "duplicate-rows",
+              "conflict-rows",
+              "committed-rows",
+              "created-rows",
+              "committed-by",
+              "committed-at",
+              "created-by",
+              "created-at"
             ],
-            "search": ["fileName"],
-            "sort": ["-createdAtUtc"],
-            "where": { "targetRecordType": "assets.functional-location" }
+            "search": ["file-name"],
+            "sort": ["-created-at"],
+            "where": { "target-record-type": "assets.functional-location" },
+            "as": {
+              "mappingVersion": "mapping-version",
+              "fileName": "file-name",
+              "totalRows": "total-rows",
+              "validRows": "valid-rows",
+              "invalidRows": "invalid-rows",
+              "duplicateRows": "duplicate-rows",
+              "conflictRows": "conflict-rows",
+              "committedRows": "committed-rows",
+              "createdRows": "created-rows",
+              "committedBy": "committed-by",
+              "committedAt": "committed-at",
+              "createdBy": "created-by",
+              "createdAtUtc": "created-at"
+            }
           }
         }
       },
@@ -1071,54 +1051,28 @@
         },
         "reads": {
           "strategy-import-batches-grid": {
-            "fields": [
-              "mappingVersion",
-              "parentRecordId",
-              "fileName",
-              "fileSha256",
-              "status",
-              "totalRows",
-              "validRows",
-              "invalidRows",
-              "duplicateRows",
-              "committedRows",
-              "committedBy",
-              "committedAt",
-              "createdAtUtc"
-            ],
-            "search": ["fileName", "mappingVersion", "fileSha256"],
-            "sort": ["-createdAtUtc"],
             "title": { "fa": "تاریخچه‌ی ورود مرحله‌ای استراتژی‌ها", "en": "Strategy staged import history" },
             "description": {
               "fa": "دسته‌های ورود مرحله‌ای استراتژی‌های نگهداری با تعداد ردیف‌ها و وضعیت ثبت.",
               "en": "Staged import batches of maintenance strategies with row counts and commit status."
             },
-            "where": { "targetRecordType": "maintenance.strategy" }
+            "fields": { "use": "batch-fields" },
+            "search": ["file-name", "mapping-version", "file-sha256"],
+            "sort": ["-created-at"],
+            "where": { "target-record-type": "maintenance.strategy" },
+            "as": { "use": "batch-names" }
           },
           "strategy-assignment-import-batches-grid": {
-            "fields": [
-              "mappingVersion",
-              "parentRecordId",
-              "fileName",
-              "fileSha256",
-              "status",
-              "totalRows",
-              "validRows",
-              "invalidRows",
-              "duplicateRows",
-              "committedRows",
-              "committedBy",
-              "committedAt",
-              "createdAtUtc"
-            ],
-            "search": ["fileName", "mappingVersion", "fileSha256"],
-            "sort": ["-createdAtUtc"],
             "title": { "fa": "تاریخچه‌ی ورود مرحله‌ای تخصیص استراتژی", "en": "Strategy assignment staged import history" },
             "description": {
               "fa": "دسته‌های ورود مرحله‌ای تخصیص تگ‌ها با تعداد ردیف‌ها و وضعیت ثبت.",
               "en": "Staged import batches of tag assignments with row counts and commit status."
             },
-            "where": { "targetRecordType": "maintenance.strategy-assignment" }
+            "fields": { "use": "batch-fields" },
+            "search": ["file-name", "mapping-version", "file-sha256"],
+            "sort": ["-created-at"],
+            "where": { "target-record-type": "maintenance.strategy-assignment" },
+            "as": { "use": "batch-names" }
           }
         }
       }
@@ -1130,85 +1084,50 @@
           "en": "A staged import batch with its counters and status, for the generic import review page."
         },
         "fields": [
-          "profileKey",
-          "targetRecordType",
-          "mappingVersion",
-          "fileName",
-          "sheetName",
-          "headerWarnings",
+          "profile-key",
+          "target-record-type",
+          "mapping-version",
+          "file-name",
+          "sheet-name",
+          "header-warnings",
           "status",
-          "totalRows",
-          "validRows",
-          "invalidRows",
-          "duplicateRows",
-          "conflictRows",
-          "unresolvedRows",
-          "createdRows",
-          "updatedRows",
-          "skippedRows",
-          "committedRows",
-          "committedBy",
-          "committedAt",
-          "createdAtUtc"
+          "total-rows",
+          "valid-rows",
+          "invalid-rows",
+          "duplicate-rows",
+          "conflict-rows",
+          "unresolved-rows",
+          "created-rows",
+          "updated-rows",
+          "skipped-rows",
+          "committed-rows",
+          "committed-by",
+          "committed-at",
+          "created-at"
         ],
-        "search": ["fileName", "profileKey", "mappingVersion"],
-        "sort": ["-createdAtUtc"]
-      }
-    },
-    "actions": {
-      "equipment-import-row-include": {
-        "title": { "en": "Include row for commit", "fa": "پذیرش ردیف برای ثبت نهایی" },
-        "description": { "en": "Marks a staged import row as Include.", "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد." },
-        "success": { "en": "Row included for commit.", "fa": "ردیف برای ثبت نهایی انتخاب شد." },
-        "handler": "record.update",
-        "recordType": "staged-import-row",
-        "map": ["decision"],
-        "defaults": { "decision": "Include" }
-      },
-      "equipment-import-row-exclude": {
-        "title": { "en": "Exclude row from commit", "fa": "حذف ردیف از ثبت نهایی" },
-        "description": { "en": "Marks a staged import row as Exclude.", "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد." },
-        "success": { "en": "Row excluded from commit.", "fa": "ردیف از ثبت نهایی کنار گذاشته شد." },
-        "handler": "record.update",
-        "recordType": "staged-import-row",
-        "map": ["decision"],
-        "defaults": { "decision": "Exclude" }
-      },
-      "equipment-scan-row-include": {
-        "title": { "en": "Include row for commit", "fa": "پذیرش ردیف برای ثبت نهایی" },
-        "description": { "en": "Marks a staged import row as Include.", "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد." },
-        "success": { "en": "Row included for commit.", "fa": "ردیف برای ثبت نهایی انتخاب شد." },
-        "handler": "record.update",
-        "recordType": "staged-import-row",
-        "map": ["decision"],
-        "defaults": { "decision": "Include" }
-      },
-      "equipment-scan-row-exclude": {
-        "title": { "en": "Exclude row from commit", "fa": "حذف ردیف از ثبت نهایی" },
-        "description": { "en": "Marks a staged import row as Exclude.", "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد." },
-        "success": { "en": "Row excluded from commit.", "fa": "ردیف از ثبت نهایی کنار گذاشته شد." },
-        "handler": "record.update",
-        "recordType": "staged-import-row",
-        "map": ["decision"],
-        "defaults": { "decision": "Exclude" }
-      },
-      "fl-import-row-include": {
-        "title": { "en": "Include row for commit", "fa": "پذیرش ردیف برای ثبت نهایی" },
-        "description": { "en": "Marks a staged import row as Include.", "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد." },
-        "success": { "en": "Row included for commit.", "fa": "ردیف برای ثبت نهایی انتخاب شد." },
-        "handler": "record.update",
-        "recordType": "staged-import-row",
-        "map": ["decision"],
-        "defaults": { "decision": "Include" }
-      },
-      "fl-import-row-exclude": {
-        "title": { "en": "Exclude row from commit", "fa": "حذف ردیف از ثبت نهایی" },
-        "description": { "en": "Marks a staged import row as Exclude.", "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد." },
-        "success": { "en": "Row excluded from commit.", "fa": "ردیف از ثبت نهایی کنار گذاشته شد." },
-        "handler": "record.update",
-        "recordType": "staged-import-row",
-        "map": ["decision"],
-        "defaults": { "decision": "Exclude" }
+        "search": ["file-name", "profile-key", "mapping-version"],
+        "sort": ["-created-at"],
+        "as": {
+          "profileKey": "profile-key",
+          "targetRecordType": "target-record-type",
+          "mappingVersion": "mapping-version",
+          "fileName": "file-name",
+          "sheetName": "sheet-name",
+          "headerWarnings": "header-warnings",
+          "totalRows": "total-rows",
+          "validRows": "valid-rows",
+          "invalidRows": "invalid-rows",
+          "duplicateRows": "duplicate-rows",
+          "conflictRows": "conflict-rows",
+          "unresolvedRows": "unresolved-rows",
+          "createdRows": "created-rows",
+          "updatedRows": "updated-rows",
+          "skippedRows": "skipped-rows",
+          "committedRows": "committed-rows",
+          "committedBy": "committed-by",
+          "committedAt": "committed-at",
+          "createdAtUtc": "created-at"
+        }
       }
     }
   }

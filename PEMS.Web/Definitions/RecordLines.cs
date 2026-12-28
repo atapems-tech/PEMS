@@ -7,18 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): record.create with child rows typed as lines of text (one row per line, the cells split by a separator), as a form's line editor posts them.
-//
-//   "lines": { "from": "items", "recordType": "shop.order-line", "parent": "order", "separator": "|", "cells": ["description", "part", "quantity", "unit"],
-//              "find": { "source": "parts-by-code", "param": "code", "cell": "part" },
-//              "skip": "isEmpty(line.description) and isEmpty(found.description)",
-//              "values": { "description": "isEmpty(line.description) ? found.description : line.description", "quantity": "coalesce(number(line.quantity), 1)" } }
-//
-// from: the posted text. cells: the names of the cells of a line, in order (a missing cell is empty; every cell is trimmed; a line with only empty cells is left out).
-// find: for a line whose cell has a text, the first row of the grid data source asked with that text as the request parameter (read as the signed-in user); it is the root "found"
-// of the expressions (empty when there is no row, or no text). skip: an expression; when it holds the line makes no row. values: a field of the child model to an expression over
-// "line" and "found". The rows are written after the record, in its transaction, through the record engine (defaults, rules, audit), with parent = the new record; the create
-// right of the record decides, as for seeded rows. A refused row refuses the whole create.
+// record.create with child rows typed as lines of text (one row per line, the cells split by a separator), as a form's line editor posts them.
 public static class RecordLines
 {
     public const string Parameter = "lines";
@@ -34,20 +23,25 @@ public static class RecordLines
         if (parameters?[Parameter] is not { } node) return;
         const string at = "/" + Parameter;
         if (Properties.Fit(node) is not { } lines || !RecordSql.IsName(Str(lines["from"])) || !RecordSql.IsTypeKey(Str(lines["recordType"]))
-            || !RecordSql.IsName(Str(lines["parent"])) || Str(lines["separator"]) is not { Length: >= 1 and <= MaxSeparator } separator || separator.Trim().Length == 0
-            || lines["cells"] is not JsonArray cells || cells.Count is < 1 or > MaxCells || cells.Any(c => !RecordSql.IsName(Str(c))) || cells.Select(Str).Distinct().Count() != cells.Count
+            || !RecordSql.IsName(Str(lines["parent"])) || Str(lines["separator"]) is not { Length: >= 1 and <= MaxSeparator } separator
+                || separator.Trim().Length == 0
+            || lines["cells"] is not JsonArray cells || cells.Count is < 1 or > MaxCells || cells.Any(c => !RecordSql.IsName(Str(c)))
+                || cells.Select(Str).Distinct().Count() != cells.Count
             || lines["values"] is not JsonObject values || values.Count is < 1 or > MaxValues)
         {
-            errors.WrongType(at, "lines is { from: posted text, recordType, parent, separator, cells: [names], find: { source, param, cell }, skip: expression, values: { field: expression } }.");
+            errors.WrongType(at, "lines is { from: posted text, recordType, parent, separator, cells: [names], find: { source, param, cell }, skip: "
+                + "expression, values: { field: expression } }.");
             return;
         }
         var names = cells.Select(Str).ToList();
         if (lines["find"] is { } find && (FindProperties.Fit(find) is not { } f || !Slug.IsValid(Str(f["source"])) || !RecordSql.IsName(Str(f["param"]))
             || !names.Contains(Str(f["cell"]))))
-            errors.WrongType(at + "/find", "find is { source: a grid data source key, param: the request parameter that takes the text, cell: a name of cells }.");
+            errors.WrongType(at + "/find", "find is { source: a grid data source key, param: the request parameter that takes the text, cell: a name of cells "
+                + "}.");
         foreach (var (field, expression) in values)
         {
-            errors.ExpectExpression(RecordSql.IsName(field) ? expression : null, Roots, $"{at}/values/{field}", "A value is a field of the child model to an expression over line and found.");
+            errors.ExpectExpression(RecordSql.IsName(field) ? expression
+                : null, Roots, $"{at}/values/{field}", "A value is a field of the child model to an expression over line and found.");
         }
         if (lines["skip"] is { } skip)
         {
@@ -55,7 +49,8 @@ public static class RecordLines
         }
     }
 
-    /// <summary>The lines of a posted text: each a cell name to its trimmed text (a missing cell is empty); a line whose cells are all empty is left out.</summary>
+    /// <summary>The lines of a posted text: each a cell name to its trimmed text (a missing cell is empty); a line whose cells are all empty is left
+    /// out.</summary>
     public static List<Dictionary<string, object?>> Parse(string? text, IReadOnlyList<string> cells, string separator)
     {
         var rows = new List<Dictionary<string, object?>>();
@@ -79,22 +74,26 @@ public static class RecordLines
         _ => value.ToString() is { Length: > 0 } s ? s : null,
     };
 
-    /// <summary>The values of one line (field to text), or null when the line is skipped. An expression that cannot be worked out gives no value; a skip that cannot be worked out does not skip.</summary>
-    public static Dictionary<string, string?>? Work(JsonObject lines, IReadOnlyDictionary<string, object?> line, IReadOnlyDictionary<string, object?> found, DateTime now)
+    /// <summary>The values of one line (field to text), or null when the line is skipped.</summary>
+    public static Dictionary<string, string?>? Work(JsonObject lines, IReadOnlyDictionary<string, object?> line, IReadOnlyDictionary<string, object?> found,
+        DateTime now)
     {
-        var context = new ExpressionContext(new Dictionary<string, object?> { ["line"] = new Dictionary<string, object?>(line, StringComparer.Ordinal), ["found"] = new Dictionary<string, object?>(found, StringComparer.Ordinal) }, now);
+        var context = new ExpressionContext(new Dictionary<string, object?> { ["line"] = new Dictionary<string, object?>(line, StringComparer.Ordinal),
+            ["found"] = new Dictionary<string, object?>(found, StringComparer.Ordinal) }, now);
         if (Str(lines["skip"]) is { } skip)
             try { if (ExpressionCompiler.Compile(skip, Roots).EvaluateCondition(context)) return null; }
-            catch (ExpressionException) { }
+            catch (ExpressionException broken) { BrokenConditions.Told(broken); }
         var worked = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var (field, expression) in lines["values"] as JsonObject ?? [])
             try { worked[field] = Text(ExpressionCompiler.Compile(Str(expression) ?? "null", Roots).Evaluate(context)); }
-            catch (ExpressionException) { worked[field] = null; }
+            catch (ExpressionException broken) { BrokenConditions.Told(broken); worked[field] = null; }
         return worked;
     }
 
-    /// <summary>Writes the rows of the posted lines for the new record in <paramref name="created"/>, in the running transaction. Null when all were written, else the refusal.</summary>
-    internal static async Task<ActionOutcome?> WriteAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject parameters, IReadOnlyDictionary<string, object?> created, ActionInvocation invocation,
+    /// <summary>Writes the rows of the posted lines for the new record in <paramref name="created"/>, in the running transaction. Null when all were written,
+    /// else the refusal.</summary>
+    internal static async Task<ActionOutcome?> WriteAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject parameters,
+        IReadOnlyDictionary<string, object?> created, ActionInvocation invocation,
         CancellationToken ct)
     {
         if (parameters[Parameter] is not JsonObject lines) return null;
@@ -102,7 +101,7 @@ public static class RecordLines
         var cells = (lines["cells"] as JsonArray ?? []).Select(Str).OfType<string>().ToList();
         var rows = Parse(invocation.Values.GetValueOrDefault(Str(lines["from"]) ?? ""), cells, Str(lines["separator"]) ?? "|");
         if (rows.Count == 0) return null;
-        if (rows.Count > MaxLines) return ActionOutcome.Refused(Msg($"At most {MaxLines} lines are taken.", $"حداکثر {MaxLines} ردیف پذیرفته می‌شود."));
+        if (rows.Count > MaxLines) return ActionOutcome.Refused(EngineText("record.atMostLinesTaken", MaxLines));
         if (RecordLookups.Id(created.GetValueOrDefault("id")) is not { } parentId) return notSetUp;
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(lines["recordType"]), ct) is not { } child
             || child.Field(Str(lines["parent"]) ?? "") is not { Type: "lookup" } parent || parent.Target != type.Key) return notSetUp;

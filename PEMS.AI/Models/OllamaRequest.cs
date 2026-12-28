@@ -23,8 +23,6 @@ public class OllamaRequestOptions
 {
     public double Temperature { get; set; } = 0.1;
 
-    // طبق گزارش واقعی: سخت‌افزار ضعیف است - محدودکردن حداکثر طول پاسخ باعث می‌شود تولید
-    // زودتر تمام شود، بدون این‌که کیفیت پاسخ‌های کوتاه را واقعاً خراب کند
     [JsonPropertyName("num_predict")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? NumPredict { get; set; }

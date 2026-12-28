@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Application.Numbering;
 using PEMS.Web.Definitions;
@@ -145,23 +146,20 @@ public sealed class RecordNumbersTests
             { "slug": "item-key", "type": "text", "numbering": "{{numbering}}", "title": { "fa": "کلید", "en": "Key" } },
             { "slug": "revision-no", "type": "text", "title": { "fa": "بازنگری", "en": "Revision" } },
             { "slug": "work-space", "type": "lookup", "target": "wq.space", "title": { "fa": "فضا", "en": "Space" } },
-            { "slug": "owner", "type": "lookup", "target": "entity:W2Owner", "targetLabel": "Name", "title": { "fa": "مالک", "en": "Owner" } } {{more}} ] }
+            { "slug": "owner", "type": "lookup", "target": "wq.owner", "targetLabel": "name", "title": { "fa": "مالک", "en": "Owner" } } {{more}} ] }
         """;
 
-    public class W2Owner { public int W2OwnerId { get; set; } public string Name { get; set; } = ""; public string Code { get; set; } = ""; }
-
     private static IReadOnlyList<DefinitionFieldError> Validate(string numbering)
-        => new ModelDefinitionKind(new EntityCatalog().Add<W2Owner>("W2OwnerId", b => b.Read("W2.Read").Readable("Name", "Code"))).Validate(Model(numbering), new DefinitionLimits());
+        => new ModelDefinitionKind().Validate(Model(numbering), new DefinitionLimits());
 
     [Fact]
     public void A_model_field_takes_a_composed_pattern_and_an_old_pattern_is_unchanged()
     {
         Assert.Empty(Validate("{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}"));
-        Assert.Empty(Validate("{field:owner.Code}-{field:revision-no:int}-{counter:WorkItem:{field:owner.id}:4}"));   // a property of a platform entity, through its lookup
+        Assert.Empty(Validate("{field:owner.code}-{field:revision-no:int}-{counter:WorkItem:{field:owner.id}:4}"));   // a field of the row a lookup points to
         Assert.Empty(Validate("WI-{jyyyy}-{seq:4}"));
         Assert.Empty(Validate("{field:work-space.key}-{seq:3}"));
-        // the old rule stays for a {seq:N} pattern: its token reads a model, or the id of any lookup
-        Assert.Contains(Validate("{field:owner.Code}-{seq:3}"), e => e.Pointer == "/fields/0/numbering");
+        Assert.Contains(Validate("{field:revision-no.key}-{seq:3}"), e => e.Pointer == "/fields/0/numbering");   // not a lookup
         Assert.Contains(Validate("{field:nope.key}-{counter:WorkItem:x}"), e => e.Pointer == "/fields/0/numbering" && e.Message.Contains("'nope'", StringComparison.Ordinal));
         Assert.Contains(Validate("{field:revision-no.key}-{counter:WorkItem:x}"), e => e.Pointer == "/fields/0/numbering" && e.Message.Contains("not a lookup", StringComparison.Ordinal));
         Assert.Contains(Validate("{counter:WorkItem:{id}}"), e => e.Pointer == "/fields/0/numbering");   // a new record has no id yet
@@ -201,18 +199,10 @@ public sealed class RecordNumbersTests
     [Fact]
     public void The_code_matchers_are_one_engine_and_the_lists_are_module_data()
     {
-        // wave 2g: no matcher class per list; the engine registers the one matcher and the shipped module settings name the lists
-        var registered = File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Definitions", "EngineRegistrations.Model.cs"));
-        foreach (var name in new[] { "ICodeListMatcher, PEMS.Persistence.Services.CodeListMatcher", "RecordNumberAction" }) Assert.Contains(name, registered, StringComparison.Ordinal);
-        Assert.DoesNotContain("NumberCodeMatcher", registered, StringComparison.Ordinal);
-        var lists = (System.Text.Json.Nodes.JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "core")["settings"]!["codeMatchers"]!;
+        var services = new ServiceCollection();
+        services.AddModelEngines();
+        Assert.Equal(typeof(PEMS.Persistence.Services.CodeListMatcher), Assert.Single(services, d => d.ServiceType == typeof(PEMS.Application.Numbering.ICodeListMatcher)).ImplementationType);
+        var lists = PEMS.Tests.TestSupport.ShippedDefinitions.Settings("codeMatchers");
         Assert.Equal(new[] { "discipline", "document-type", "typology" }, lists.Select(l => l.Key).Order(StringComparer.Ordinal));
-    }
-
-    private static string Root()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "AGENTS.md"))) dir = dir.Parent;
-        return dir?.FullName ?? throw new InvalidOperationException("repository root not found");
     }
 }

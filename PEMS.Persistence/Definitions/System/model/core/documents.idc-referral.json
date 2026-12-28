@@ -14,14 +14,13 @@
       "adopt": {
         "entity": "DocumentIdcReferral",
         "table": { "name": "DocumentIdcReferrals", "key": "DocumentIdcReferralId" },
-        "same": ["document", "discipline", "status", "comment", "responded-by", "responded-date"],
         "write": true,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
       { "slug": "document", "type": "lookup", "target": "documents.item", "required": true },
-      { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model", "required": true },
       {
         "slug": "status",
         "title": { "fa": "پاسخ", "en": "Answer" },
@@ -34,14 +33,7 @@
         ]
       },
       { "slug": "comment", "maxLength": 2000 },
-      {
-        "slug": "responded-by",
-        "type": "lookup",
-        "title": { "fa": "پاسخ‌دهنده", "en": "Responded by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
-      },
+      { "slug": "responded-by", "type": "lookup", "title": { "fa": "پاسخ‌دهنده", "en": "Responded by" }, "use": "tasks.person" },
       { "slug": "responded-date", "type": "datetime", "title": { "fa": "تاریخ پاسخ", "en": "Responded" } }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "permission": "EngineeringDocuments.View" }] } },
@@ -53,45 +45,28 @@
           { "key": "disciplineName", "width": 200 },
           { "key": "status", "width": 120, "header": null },
           { "key": "comment", "width": 320 },
-          { "key": "respondedBy", "width": 160, "header": { "en": "Responded By", "fa": "پاسخ‌دهنده" } },
+          { "key": "respondedBy", "width": 160 },
           { "key": "responded", "type": "date", "header": { "en": "Responded", "fa": "پاسخ‌داده‌شده" } }
         ],
         "args": { "id": "idc", "title": null },
         "rows": {
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "fields": [
-              "id",
-              "status",
-              "comment",
-              { "name": "discipline", "hidden": true },
-              { "name": "responded-by", "hidden": true },
-              { "name": "responded-date", "hidden": true }
-            ],
-            "permission": "EngineeringDocuments.View",
-            "where": {
-              "document": "param:id",
-              "document.is-active": true,
-              "$when": [
-                {
-                  "without": "EngineeringDocuments.ViewAllDisciplines",
-                  "where": {
-                    "$or": [
-                      { "document.discipline": "$userDisciplines" },
-                      { "document.discipline": null },
-                      { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
-                    ]
-                  }
-                }
-              ]
-            },
-            "sort": ["id"],
-            "lookups": [
-              { "name": "disciplineName", "field": "discipline", "label": "Name" },
-              { "name": "respondedBy", "field": "responded-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
-            ],
-            "as": { "responded": "responded-date" }
-          }
+          "opensRows": true,
+          "fields": [
+            "id",
+            "status",
+            "comment",
+            { "name": "discipline", "hidden": true },
+            { "name": "responded-by", "hidden": true },
+            { "name": "responded-date", "hidden": true }
+          ],
+          "where": { "document": "param:id", "document.is-active": true, "$when": [{ "use": "documents.own-disciplines" }] },
+          "sort": ["id"],
+          "lookups": [
+            { "name": "disciplineName", "field": "discipline", "label": "name" },
+            { "name": "respondedBy", "field": "responded-by", "label": "{first-name} {last-name}", "labelAccess": "grid" }
+          ],
+          "as": { "responded": "responded-date" }
         }
       }
     }

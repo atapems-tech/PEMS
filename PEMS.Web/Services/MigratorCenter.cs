@@ -9,14 +9,11 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Services;
 
-/// <summary>
-/// The migrator center operations (SCRUM-582); see <see cref="IMigratorCenter"/>. SCRUM-1272 (decision 9 of the redesign): a package is read through the
-/// one service of definition packages
-/// (<see cref="IDefinitionPackages"/>), and the definitions a package carries, of any kind, are imported as drafts into the runner's open change set, so
-/// they go through the same check and admin publish as an edit made on this site. The steps that are not definitions keep their path: the schema update
-/// (with its backup) of an install or update, and the data sets of a feed.
-/// </summary>
-public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log, PackageFeedApplier feeds, IDefinitionShipper shipper,
+/// <summary>The migrator center operations; see <see cref="IMigratorCenter"/>. A package is read through the one
+/// service of definition packages (<see cref="IDefinitionPackages"/>), and the definitions a package carries, of any kind, are imported as drafts into the
+/// runner's open change set, so they go through the same check and admin publish as an edit made on this site. The steps that are not definitions keep their
+/// path: the schema update (with its backup) of an install or update, and the data sets of a feed.</summary>
+public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log, PackageFeedApplier feeds,
     IDatabaseUpdateService updates, IDefinitionPackages packages, TimeProvider? clock = null) : IMigratorCenter
 {
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
@@ -36,7 +33,7 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
             $"Package {manifest.Kind} to version {manifest.ToVersion}, {read.Files.Count} files, {read.Definitions.Count} definitions." };
         lines.AddRange(manifest.DataSets.Select(d => $"Data set {d.Entity}: {d.Rows} rows, mode {d.Mode}."));
         var en = string.Join(" ", lines);
-        // SCRUM-1279: the texts are in default-texts.json; the Persian summary is followed by the English details of the package
+        // The texts are in default-texts.json; the Persian summary is followed by the English details of the package
         var fa = plan.Action == PackageAction.Refused
             ? Fa(DefaultTexts.Format("migrator.refused", plan.Reason))
             : $"{Fa(DefaultTexts.Format("migrator.summary", ActionText(plan.Action), read.Files.Count, read.Definitions.Count))} {en}";
@@ -95,19 +92,12 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
             string en = first.Summary, fa = first.Summary;
             if (read.Definitions.Count > 0)
             {
-                // SCRUM-1272: the definitions of any package become drafts in the runner's open change set (before, they were shipped and published at
-                // once); the check and the admin publish follow
+                // The definitions of any package become drafts in the runner's open change set (before, they were shipped and published at once); the check
+                // and the admin publish follow
                 var imported = await packages.ImportAsync(read, actor);
                 if (!imported.Ok) return await RecordAsync(hash, manifest, actor, backup, false, Join(en, imported.Message.En), Join(fa, imported.Message.Fa));
                 en = Join(en, imported.Message.En);
                 fa = Join(fa, imported.Message.Fa);
-            }
-            var converted = await shipper.UpgradeStoredAsync();   // SCRUM-1217: customer definitions get settings and inputs
-            if (converted > 0)
-            {
-                var done = DefaultTexts.Format("migrator.converted", converted);
-                en = Join(en, DefaultTexts.In(done, "en"));
-                fa = Join(fa, Fa(done));
             }
             return await RecordAsync(hash, manifest, actor, backup, true, en, fa);
         }
@@ -120,7 +110,8 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
     }
 
     /// <summary>What a package does before its definitions: nothing, its data, or the schema.</summary>
-    private async Task<(bool Ok, string Summary, string? Backup)> ApplyPlanAsync(PackageAction action, PackageManifest manifest, IReadOnlyDictionary<string, byte[]> files, string actor)
+    private async Task<(bool Ok, string Summary, string? Backup)> ApplyPlanAsync(PackageAction action, PackageManifest manifest,
+        IReadOnlyDictionary<string, byte[]> files, string actor)
     {
         switch (action)
         {

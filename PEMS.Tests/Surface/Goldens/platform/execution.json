@@ -45,83 +45,11 @@
                   },
                   "when": "values.failed != '0'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "failed": "step:authority.failed",
               "text": "step:authority.text"
-            }
-          },
-          {
-            "as": "given",
-            "handler": "values.compute",
-            "parameters": {
-              "refuse": [
-                {
-                  "message": {
-                    "en": "The reason of the emergency override is required.",
-                    "fa": "دلیل Emergency Override الزامی است."
-                  },
-                  "when": "isEmpty(trim(coalesce(values.reason, '')))"
-                }
-              ],
-              "values": {
-                "ok": "true"
-              }
-            },
-            "values": {
-              "reason": "field:reason"
-            }
-          },
-          {
-            "as": "permit",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "rowId"
-              },
-              "missing": {
-                "en": "The permit was not found.",
-                "fa": "Permit پیدا نشد."
-              },
-              "permission": "ExecutionGate.EmergencyOverride",
-              "recordType": "permits.permit"
-            },
-            "values": {
-              "rowId": "field:permitId"
-            }
-          },
-          {
-            "as": "fit",
-            "handler": "values.compute",
-            "parameters": {
-              "refuse": [
-                {
-                  "message": {
-                    "en": "The status \"{status}\" does not allow an emergency override either: it must be Issued or Suspended.",
-                    "fa": "وضعیت «{status}» برای Emergency Override هم مناسب نیست - باید Issued یا Suspended باشد."
-                  },
-                  "when": "!(values.state in ['issued', 'suspended'])"
-                },
-                {
-                  "message": {
-                    "en": "The permit has expired: an emergency override cannot pass over that.",
-                    "fa": "Permit منقضی شده - Emergency Override نمی‌تواند انقضای Permit را نادیده بگیرد."
-                  },
-                  "when": "!isEmpty(values.validto) && values.validto < now()"
-                }
-              ],
-              "values": {
-                "ok": "true"
-              }
-            },
-            "values": {
-              "state": "step:permit.state",
-              "status": "step:permit.state.stored",
-              "validto": "step:permit.valid-to"
             }
           },
           {
@@ -145,17 +73,14 @@
             "as": "passed",
             "handler": "values.compute",
             "parameters": {
-              "refuse": [
-                {
-                  "message": {
-                    "en": "The permit was not found.",
-                    "fa": "Permit پیدا نشد."
-                  },
-                  "when": "isEmpty(values.failed)"
+              "texts": {
+                "none": {
+                  "en": "None (the gate was already eligible, so the override was not needed).",
+                  "fa": "هیچ‌کدام (دروازه از قبل مجاز بود - عبور اضطراری لازم نبود)."
                 }
-              ],
+              },
               "values": {
-                "reasons": "values.failed == '0' ? 'هیچ‌کدام (Gate از قبل Eligible بود - Override واقعاً لازم نبوده).' : values.text"
+                "reasons": "if(values.failed == '0', values.none, values.text)"
               }
             },
             "values": {
@@ -167,6 +92,29 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "The reason of the emergency override is required.",
+                    "fa": "دلیل Emergency Override الزامی است."
+                  },
+                  "when": "isEmpty(values.reason)"
+                },
+                {
+                  "message": {
+                    "en": "The status \"{row.state}\" does not allow an emergency override either: it must be Issued or Suspended.",
+                    "fa": "وضعیت «{row.state}» برای Emergency Override هم مناسب نیست - باید Issued یا Suspended باشد."
+                  },
+                  "when": "not (row.state in ['issued', 'suspended'])"
+                },
+                {
+                  "message": {
+                    "en": "The permit has expired: an emergency override cannot pass over that.",
+                    "fa": "Permit منقضی شده - Emergency Override نمی‌تواند انقضای Permit را نادیده بگیرد."
+                  },
+                  "when": "row['valid-to'] < now()"
+                }
+              ],
               "permission": "ExecutionGate.EmergencyOverride",
               "recordType": "permits.permit"
             },
@@ -180,7 +128,7 @@
         ]
       },
       "permission": "ExecutionGate.EmergencyOverride",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "stepUp": true,
       "success": {
         "en": "Emergency override recorded and work started.",
@@ -232,32 +180,11 @@
                   },
                   "when": "values.failed != '0'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "failed": "step:authority.failed",
               "text": "step:authority.text"
-            }
-          },
-          {
-            "as": "permit",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "rowId"
-              },
-              "missing": {
-                "en": "The permit was not found.",
-                "fa": "Permit پیدا نشد."
-              },
-              "permission": "ExecutionGate.StartWork",
-              "recordType": "permits.permit"
-            },
-            "values": {
-              "rowId": "field:permitId"
             }
           },
           {
@@ -272,6 +199,21 @@
                 "text": "text"
               },
               "source": "permit-gate-start"
+            },
+            "values": {
+              "id": "field:permitId"
+            }
+          },
+          {
+            "as": "permit",
+            "handler": "record.read",
+            "parameters": {
+              "missing": {
+                "en": "The permit was not found.",
+                "fa": "Permit پیدا نشد."
+              },
+              "permission": "ExecutionGate.StartWork",
+              "recordType": "permits.permit"
             },
             "values": {
               "id": "field:permitId"
@@ -296,7 +238,6 @@
               "recordType": "permits.gate-decision"
             },
             "values": {
-              "permitId": "field:permitId",
               "reasons": "step:gate.text",
               "status": "step:permit.state.stored",
               "toStatus": "step:permit.state.stored"
@@ -311,14 +252,11 @@
                 {
                   "message": {
                     "en": "Execution Gate: BLOCKED — {text}",
-                    "fa": "Execution Gate: BLOCKED — {text}"
+                    "fa": "دروازه اجرا: مسدود — {text}"
                   },
                   "when": "values.failed != '0'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "failed": "step:gate.failed",
@@ -340,7 +278,7 @@
         ]
       },
       "permission": "ExecutionGate.StartWork",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "stepUp": true,
       "success": {
         "en": "Work started: the permit is now Active.",
@@ -356,17 +294,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -392,7 +329,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -423,17 +359,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -459,7 +394,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -489,17 +423,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -529,17 +462,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,

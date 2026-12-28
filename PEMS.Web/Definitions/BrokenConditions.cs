@@ -1,19 +1,27 @@
+using System.Collections.Concurrent;
 using PEMS.Application.Expressions;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1417: a condition or a value of a definition that cannot be worked out (a text compared with a number, a division by zero) is a fault of the definition, never the answer "no": it is logged with its place,
-/// and what depends on it is refused, so the transaction is undone and the user reads why. A run no user waits for (a reminder, the rules of other people) logs it and goes on with the others.
-/// </summary>
+/// <summary>A condition or a value of a definition that cannot be worked out (a text compared with a number, a division by zero) is a fault of the definition,
+/// never the answer "no".</summary>
 public static class BrokenConditions
 {
-    public static readonly TranslatableText Text = TranslatableText.Of(
-        ("en", "A condition or a value of this step could not be worked out, so nothing was saved. Tell the administrator."),
-        ("fa", "یکی از شرط‌ها یا مقدارهای این گام قابل محاسبه نبود و چیزی ذخیره نشد. به مدیر سیستم اطلاع دهید."));
+    public static TranslatableText Text => EngineText("broken.conditionOrValueStepCould");
 
-    /// <summary>Logs the broken expression of <paramref name="place"/> for the record <paramref name="record"/>.</summary>
+    private const int MostTold = 1000;
+    private static readonly ConcurrentDictionary<string, bool> Seen = new(StringComparer.Ordinal);
+
+    /// <summary>Writes a fault of a definition to the log where the caller goes on with its own answer. Each fault is written once a start, so a list with
+    /// many rows does not fill the log.</summary>
+    public static void Told(Exception fault)
+    {
+        var what = (fault as ExpressionException)?.Expression ?? fault.Message;
+        if (Seen.Count < MostTold && Seen.TryAdd(what, true))
+            Serilog.Log.ForContext("SourceContext", "PEMS.Web.Definitions.BrokenConditions").Warning(fault, "A definition is at fault: {What}", what);
+    }
+
     public static void Log(IServiceProvider services, ExpressionException fault, string place, object? record)
         => services.GetService<ILoggerFactory>()?.CreateLogger("PEMS.Web.Definitions.BrokenConditions")
             .LogError(fault, "The expression {Expression} of {Place} could not be worked out for the record {Record}.", fault.Expression, place, record);

@@ -8,7 +8,7 @@ using static PEMS.Shared.Localization.CurrentText;
 namespace PEMS.Persistence.Services;
 
 /// <summary>
-/// طبق «PEMS — Enterprise File Storage Management» بند ۱۸: ترتیب صریح تفکیک -
+/// ترتیب صریح تفکیک -
 /// ۱) Route فعال دقیق Module+DocumentType (بالاترین Priority در صورت چند مورد)
 /// ۲) Route فعال Module-Default (DocumentType=null, IsDefault=true) برای همان Module
 /// ۳) StorageProvider سراسری پیش‌فرض (IsDefault=true, IsEnabled=true, IsActive=true)
@@ -52,6 +52,7 @@ public class StorageRouteResolver : IStorageRouteResolver
         if (globalDefault != null) return globalDefault;
 
         throw new StorageException(StorageErrorCodes.StorageConfigurationInvalid,
-            T($"هیچ ارائه‌دهنده‌ی ذخیره‌سازی‌ای برای ماژول «{module}» پیکربندی نشده و هیچ ارائه‌دهنده‌ی سراسری پیش‌فرضی هم فعال نیست.", $"No storage provider is configured for the module «{module}», and no global default provider is active."));
+            T($"هیچ ارائه‌دهنده‌ی ذخیره‌سازی‌ای برای ماژول «{module}» پیکربندی نشده ", $"No storage provider is configured for the module «{module}», ")
+                + T("و هیچ ارائه‌دهنده‌ی سراسری پیش‌فرضی هم فعال نیست.", "and no global default provider is active."));
     }
 }

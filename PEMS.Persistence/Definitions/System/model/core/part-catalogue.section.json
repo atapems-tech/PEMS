@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueSection",
         "table": { "name": "PartCatalogueSections", "key": "SectionId" },
-        "same": ["code", "name-fa", "sort-order", "requires-spare-parts-review", "routing-needs-confirmation"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -24,7 +23,7 @@
       { "slug": "name-fa", "maxLength": 100 },
       { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Sort order" }, "default": 0 },
       { "slug": "requires-spare-parts-review", "type": "bool", "title": { "fa": "نیازمند بررسی قطعات یدکی", "en": "Requires spare parts review" }, "default": true },
-      { "slug": "routing-needs-confirmation", "type": "bool", "title": { "fa": "مسیر نیازمند تایید", "en": "Routing needs confirmation" }, "default": false }
+      { "slug": "routing-needs-confirmation", "type": "bool", "title": { "en": "Routing needs confirmation", "fa": "مسیر نیازمند تأیید" }, "default": false }
     ],
     "access": { "everyone": ["read", "edit"], "derived": "none" },
     "list": {
@@ -36,7 +35,7 @@
           { "key": "code" },
           { "key": "nameFa", "header": { "en": "Name", "fa": "نام" }, "width": 200 },
           { "key": "requiresSparePartsReview", "header": { "en": "Spare parts review", "fa": "بررسی قطعات یدکی" } },
-          { "key": "routingNeedsConfirmation", "header": { "en": "Routing needs confirmation", "fa": "مسیر نیازمند تأیید" }, "width": 160 },
+          { "key": "routingNeedsConfirmation", "width": 160 },
           { "key": "isActive", "width": 90 }
         ],
         "buttons": [
@@ -50,15 +49,9 @@
         "args": { "id": "sections", "idField": "sectionId" },
         "rows": {
           "permission": "PartCatalogue.Admin",
-          "fields": ["code", "name-fa", "requires-spare-parts-review", "routing-needs-confirmation", "is-active", "sort-order"],
+          "fields": ["code", "nameFa", "requiresSparePartsReview", "routingNeedsConfirmation", "isActive", "sort-order"],
           "sort": ["sort-order"],
-          "as": {
-            "sectionId": "id",
-            "nameFa": "name-fa",
-            "requiresSparePartsReview": "requires-spare-parts-review",
-            "routingNeedsConfirmation": "routing-needs-confirmation",
-            "isActive": "is-active"
-          }
+          "as": { "sectionId": "id" }
         }
       }
     },
@@ -74,17 +67,22 @@
             {
               "handler": "record.update",
               "writes": ["requires-spare-parts-review", "is-active"],
-              "parameters": { "map": { "confirm": "routing-needs-confirmation" } },
+              "map": { "confirm": "routing-needs-confirmation" },
               "values": { "confirm": "literal:false" }
             }
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Section", "fa": "بخش" }, "required": true, "hidden": true },
-          { "field": "requires-spare-parts-review" },
-          { "name": "isActive", "kind": "checkbox" }
-        ]
+        "record": "id",
+        "fields": [{ "field": "requires-spare-parts-review" }, { "name": "isActive", "kind": "checkbox" }]
+      }
+    },
+    "sources": {
+      "pc-report-sections-filter": {
+        "title": { "en": "Sections", "fa": "بخش‌ها" },
+        "fields": ["code", { "name": "sort-order", "hidden": true }],
+        "sort": ["sort-order", "code"],
+        "where": { "is-active": true }
       }
     }
   }

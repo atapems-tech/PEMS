@@ -81,8 +81,17 @@ public sealed class OrganizationEmployeeShippedTests
         var placed = Step(action, "assignment");
         Assert.Equal("literal:true", (string?)placed["values"]!["primary"]);
         Assert.Equal("literal:Primary", (string?)placed["values"]!["type"]);
-        Assert.Equal(new[] { "values.positionActive == 'false'", "values.personActive == 'false'", "number(values.holders) > 0" }, placed["parameters"]!["deny"]!.AsArray().Select(d => (string?)d!["when"]));
+        Assert.Equal(new[] { "values.positionActive == 'false'", "values.personActive == 'false'" }, placed["parameters"]!["deny"]!.AsArray().Select(d => (string?)d!["when"]));
+        OnePerActive("organization.assignment", "position");
         Assert.Contains("!isEmpty(values.positionId)", (string?)placed["when"]);
+    }
+
+    /// <summary>A rule of the model says it, so every way to write the row asks it.</summary>
+    internal static void OnePerActive(string model, params string[] fields)
+    {
+        var rule = ShippedDefinitions.Payload("model", model)["unique"]!.AsArray().Single(r => fields.SequenceEqual(r!["fields"]!.AsArray().Select(f => (string)f!)))!;
+        Assert.True((bool)rule["where"]!["is-active"]!);
+        Assert.NotNull(rule["message"]!["fa"]);
     }
 
     [Theory]
@@ -96,10 +105,11 @@ public sealed class OrganizationEmployeeShippedTests
         Assert.Contains(rules, r => r.Contains($"values.{name} == 'Contractor'") && r.Contains("'External'") && r.Contains("'Temporary'"));
         Assert.Contains(rules, r => r.Contains($"values.{name} != 'Internal' and isEmpty(values.vendorId)"));
         Assert.Contains(rules, r => r.Contains("!isEmpty(values.vendorId)"));
-        Assert.Equal(new[] { "personnel-code" }, Texts(parameters["unique"]![0]!["fields"]));
-        Assert.True((bool)parameters["unique"]![0]!["ignoreEmpty"]!);
+        var unique = ShippedDefinitions.Payload("model", "organization.employee")["unique"]![0]!;   // a rule of the model: every write asks it
+        Assert.Equal(new[] { "personnel-code" }, Texts(unique["fields"]));
+        Assert.True((bool)unique["ignoreEmpty"]!);
         var fields = ShippedDefinitions.Payload("model", "organization.employee")["fields"]!.AsArray().ToDictionary(f => (string)f!["slug"]!, f => f!);
-        foreach (var slug in new[] { "department", "discipline" }) Assert.True((bool)fields[slug]["mustExist"]!["where"]!["IsActive"]!);
+        foreach (var slug in new[] { "department", "discipline" }) Assert.True((bool)fields[slug]["mustExist"]!["where"]!["is-active"]!);
     }
 
     [Fact]

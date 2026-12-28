@@ -6,18 +6,12 @@
   "title": { "fa": "اشتهای ریسک", "en": "Risk appetite" },
   "description": { "fa": "بیانیه‌ی اشتها برای هر حوزه با سطح و شاخص پذیرش.", "en": "Appetite statement per area with level and acceptance indicator." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "appetite",
-      "titleField": "area",
-      "workflow": "approval",
-      "legacy": { "recordType": "erm-appetite", "columns": { "areaFa": "area-fa", "statementFa": "statement-fa", "indicatorFa": "indicator-fa", "approvedOn": "approved-on" } }
-    },
+    "model": { "module": "erm", "slug": "appetite", "titleField": "area" },
     "menu": { "in": "erm", "order": 5, "key": "erm-appetite-link" },
     "fields": [
       { "slug": "area", "title": { "fa": "حوزه (انگلیسی)", "en": "Area (English)" }, "maxLength": 200, "required": true, "twin": "area-fa" },
       { "slug": "area-fa", "title": { "fa": "حوزه (فارسی)", "en": "Area (Persian)" }, "maxLength": 200, "required": true },
-      { "slug": "level", "type": "choice", "list": "erm-appetite-level", "title": { "fa": "سطح اشتها", "en": "Appetite level" }, "required": true },
+      { "slug": "level", "type": "choice", "list": "erm.appetite-level", "title": { "fa": "سطح اشتها", "en": "Appetite level" }, "required": true },
       { "slug": "statement", "title": { "fa": "بیانیه (انگلیسی)", "en": "Statement (English)" }, "multiline": true, "twin": "statement-fa" },
       { "slug": "statement-fa", "title": { "fa": "بیانیه (فارسی)", "en": "Statement (Persian)" }, "multiline": true },
       { "slug": "indicator", "title": { "fa": "شاخص پذیرش (انگلیسی)", "en": "Acceptance indicator (English)" }, "maxLength": 400, "twin": "indicator-fa" },
@@ -25,37 +19,26 @@
       { "slug": "approved-on", "type": "date", "title": { "fa": "تاریخ تصویب", "en": "Approved on" } },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" }, "derived": "read" },
     "list": {
       "erm-appetite": {
-        "columns": [{ "key": "area", "width": 280 }, "level", "indicator", { "key": "status" }],
+        "columns": [{ "key": "area", "width": 280 }, "level", "indicator", "status"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: اشتهای ریسک", "en": "New: Risk appetite" },
         "rows": {
           "title": { "fa": "فهرست اشتهای ریسک", "en": "Risk appetite list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["area", "statement", "indicator", "area-fa"],
           "sort": ["area"],
-          "as": { "areaFa": "area-fa", "statementFa": "statement-fa", "indicatorFa": "indicator-fa", "approvedOn": "approved-on", "isActive": "is-active" }
+          "as": ["areaFa", "statementFa", "indicatorFa", "approvedOn", "isActive"]
         }
       }
     },
     "form": {
       "erm-appetite": {
-        "description": {
-          "en": "New: Risk appetite / Edit: Risk appetite (one form, create and edit modes)",
-          "fa": "جدید: اشتهای ریسک / ویرایش: اشتهای ریسک (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "جدید: اشتهای ریسک", "en": "New: Risk appetite" },
-          "save": {
-            "title": { "fa": "ثبت: اشتهای ریسک", "en": "Create: Risk appetite" },
-            "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
-            "success": { "fa": "ذخیره شد.", "en": "Saved." },
-            "redirect": "/p/erm-appetite"
-          }
+          "save": { "title": { "fa": "ثبت: اشتهای ریسک", "en": "Create: Risk appetite" }, "success": { "fa": "ذخیره شد.", "en": "Saved." }, "redirect": "/p/erm-appetite" }
         },
         "edit": { "title": { "fa": "ویرایش: اشتهای ریسک", "en": "Edit: Risk appetite" }, "actionKey": "erm-appetite-update" },
         "fields": [

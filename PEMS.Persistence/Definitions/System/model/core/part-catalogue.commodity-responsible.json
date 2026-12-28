@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "CommodityGroupResponsible",
         "table": { "name": "CommodityGroupResponsibles", "key": "CommodityGroupResponsibleId" },
-        "same": ["responsibility-key", "commodity-group", "position", "employee", "priority", "valid-from", "valid-to"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       },
@@ -54,7 +53,7 @@
         "required": true
       },
       { "slug": "position", "type": "lookup", "target": "part-catalogue.position" },
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
+      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model" },
       { "slug": "priority", "type": "number", "default": 1 },
       { "slug": "valid-from", "type": "datetime", "title": { "fa": "معتبر از", "en": "Valid from" } },
       { "slug": "valid-to", "type": "datetime", "title": { "fa": "معتبر تا", "en": "Valid to" } }
@@ -101,16 +100,16 @@
         "rows": {
           "permission": "PartCatalogue.Admin",
           "fields": [
-            "responsibility-key",
+            "responsibilityKey",
             { "name": "commodity-group", "hidden": true },
             { "name": "position", "hidden": true },
             { "name": "employee", "hidden": true },
             "priority",
-            "is-active",
+            "isActive",
             "id"
           ],
           "sort": ["responsibility-key", "commodity-group"],
-          "lookups": { "group": "commodity-group.{description}-{code}", "employeeName": "employee.{FirstName} {LastName}" },
+          "lookups": { "group": "commodity-group.{description}-{code}", "employeeName": "employee.{first-name} {last-name}" },
           "counts": [
             {
               "name": "positionText",
@@ -118,10 +117,10 @@
               "parent": "position-no",
               "on": "position",
               "measure": "list",
-              "text": "{title}[ ({team.Name})]"
+              "text": "{title}[ ({team.name})]"
             }
           ],
-          "as": { "responsibilityKey": "responsibility-key", "position": "positionText", "employee": "employeeName", "isActive": "is-active" }
+          "as": { "position": "positionText", "employee": "employeeName" }
         }
       }
     },
@@ -138,12 +137,9 @@
               "as": "responsible",
               "handler": "record.save",
               "id": "literal:",
-              "writes": ["responsibility-key", "commodity-group", "position", "priority"],
-              "parameters": {
-                "key": ["responsibility-key", "commodity-group", "position", "employee"],
-                "onExisting": "update",
-                "map": { "employeeId": "employee", "isActive": "is-active" }
-              },
+              "key": ["responsibility-key", "commodity-group", "position", "employee"],
+              "onExisting": "update",
+              "map": ["*", "employeeId", "isActive"],
               "values": { "employeeId": "field:responsibleEmployeeId", "isActive": "literal:true" }
             }
           ]
@@ -151,8 +147,8 @@
         "columns": 1,
         "fields": [
           { "field": "responsibility-key" },
-          { "field": "commodity-group", "kind": "number", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" }, "optionsFrom": null },
-          { "field": "position", "kind": "number", "label": { "en": "Position id", "fa": "شناسه‌ی پست" }, "optionsFrom": null },
+          { "field": "commodity-group", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" }, "kind": "number" },
+          { "field": "position", "label": { "en": "Position id", "fa": "شناسه‌ی پست" }, "kind": "number" },
           { "name": "responsibleEmployeeId", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" } },
           "priority"
         ]
@@ -167,7 +163,7 @@
           "handler": "record.delete",
           "deactivate": true
         },
-        "fields": [{ "name": "id", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }],
+        "record": "id",
         "columns": 1
       }
     }

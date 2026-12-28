@@ -48,8 +48,6 @@ public sealed class MrsImportShippedTests
         foreach (var gone in new[] { "mrs-import-upload", "mrs-import-commit-status", "mrs-import-reject-status" })
             Assert.False(ShippedDefinitions.Exists("action", gone));
         Assert.False(ShippedDefinitions.ContainerExists("screen", "core.mrs-import-review"));
-        var review = ShippedDefinitions.ContainerPayload("screen", "core.staged-import-review");
-        Assert.Contains("mrs-import-review", ((JsonArray)review["screen"]!["replaces"]!).Select(n => (string)n!));
         Assert.Equal("mrs-import-stage", (string)ShippedDefinitions.Payload("form", "mrs-import-upload")["actionKey"]!);
         foreach (var form in new[] { "mrs-import-commit", "mrs-import-discard", "mrs-import-reject" })
             Assert.Equal(form, (string)ShippedDefinitions.Payload("form", form)["actionKey"]!);
@@ -173,8 +171,8 @@ public sealed class MrsImportShippedTests
             [Line(3, "Bolt M12"), Line(4, "bolt m12"), Line(5, null, mrsNo: "A-1"), Line(6, "anything", code: "G-4")], Data(Item(11, "G-4", "Gasket"))).Rows;
         var staged = classified.Select((r, i) => StagedImportCommit.StagedRow.FromStaged(new Dictionary<string, object?>
         {
-            ["id"] = i + 1, ["rowNumber"] = r.SourceRowNumber, ["decision"] = r.Include ? StagedImportCommit.Include : "Exclude", ["level"] = r.Level, ["rowStatus"] = r.Status,
-            ["classification"] = r.Status, ["targetRecordId"] = r.TargetRecordId, ["resolvedJson"] = StagedImportCommit.ResolvedJson(r, null),
+            ["id"] = i + 1, ["row-number"] = r.SourceRowNumber, ["decision"] = r.Include ? StagedImportCommit.Include : "Exclude", ["level"] = r.Level, ["row-status"] = r.Status,
+            ["classification"] = r.Status, ["target-record-id"] = r.TargetRecordId, ["resolved-json"] = StagedImportCommit.ResolvedJson(r, null),
         })).ToList();
         var options = StagedImportCommit.Options.From(Profile());
         Assert.True(options.Partial);

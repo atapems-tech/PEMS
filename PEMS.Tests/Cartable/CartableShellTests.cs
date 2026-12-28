@@ -17,14 +17,6 @@ namespace PEMS.Tests.Cartable;
 /// <summary>What the shell keeps: the retired menu row and the page without a header of its own.</summary>
 public class CartableShellTests
 {
-    private static string Web(params string[] parts) => File.ReadAllText(Path.Combine(new[] { Environment.GetEnvironmentVariable("PEMS_REPO_ROOT") ?? FindRoot(), "PEMS.Web" }.Concat(parts).ToArray()));
-    private static string FindRoot()
-    {
-        var dir = AppContext.BaseDirectory;
-        while (dir != null && !Directory.Exists(Path.Combine(dir, "PEMS.Web"))) dir = Path.GetDirectoryName(dir);
-        return dir ?? throw new InvalidOperationException("repo root not found; set PEMS_REPO_ROOT");
-    }
-
     [Fact]
     public async Task A_link_no_definition_names_any_more_is_shown_to_nobody_and_its_row_stays()
     {
@@ -47,7 +39,7 @@ public class CartableShellTests
     [Fact]
     public void TheGlobalLayout_RendersNoPageHeader()
     {
-        var layout = Web("Views", "Shared", "_Layout.cshtml");
+        var layout = StyleSheets.Layout;
         Assert.DoesNotContain("_PageHeader", layout);
         Assert.DoesNotContain("pems-page-head", layout);
     }

@@ -95,7 +95,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
     /// <summary>An hourly rate of a person, in force from a year ago.</summary>
     protected async Task RateAsync(int? employee, decimal rate, string type = "Normal")
     {
-        Ctx.EmployeeLaborRates.Add(new EmployeeLaborRate { EmployeeId = employee!.Value, RateType = type, Rate = rate, EffectiveFrom = DateTime.Today.AddYears(-1), IsActive = true });
+        Ctx.Set<EmployeeLaborRate>().Add(new EmployeeLaborRate { EmployeeId = employee!.Value, RateType = type, Rate = rate, EffectiveFrom = DateTime.Today.AddYears(-1), IsActive = true });
         await Ctx.SaveChangesAsync();
     }
 
@@ -211,7 +211,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         Ctx.MaintenanceGroups.Add(g);
         Ctx.SaveChanges();
         var t = new Team { Code = "T" + Guid.NewGuid().ToString("N")[..6], Name = name, MaintenanceGroupId = g.MaintenanceGroupId, IsActive = true };
-        Ctx.Teams.Add(t);
+        Ctx.Set<Team>().Add(t);
         Ctx.SaveChanges();
         return t.TeamId;
     }

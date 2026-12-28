@@ -4,19 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "اقلام خدمات آبدارخانه", "en": "Pantry service items" },
-  "description": { "en": "Pantry service items.", "fa": "اقلام خدمات آبدارخانه." },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "pantry-item",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "services-pantry-item",
-        "columns": { "titleFa": "title-fa", "displayOrder": "display-order" },
-        "choices": [{ "column": "frequencyId", "field": "frequency", "recordType": "services-frequency", "value": "code" }],
-        "views": [{ "key": "services-pantry-item" }]
-      }
-    },
+    "model": { "module": "services", "slug": "pantry-item", "titleField": "title" },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
       { "slug": "title", "maxLength": 100, "required": true },

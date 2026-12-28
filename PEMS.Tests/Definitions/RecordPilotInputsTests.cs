@@ -16,7 +16,7 @@ public sealed class RecordPilotInputsTests
           "fields": [
             { "slug": "number", "type": "text", "maxLength": 40, "numbering": "CHG-{field:project.id}-{seq:4}", "title": { "fa": "شماره", "en": "Number" } },
             { "slug": "title", "type": "text", "maxLength": 120, "title": { "fa": "عنوان", "en": "Title" } },
-            { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "title": { "fa": "پروژه", "en": "Project" } },
+            { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "title": { "fa": "پروژه", "en": "Project" } },
             { "slug": "risk", "type": "choice", "title": { "fa": "ریسک", "en": "Risk" }, "choices": [ { "slug": "high", "title": { "fa": "بالا", "en": "High" } } ] } ],
           "search": { "fields": ["number", "title"], "label": "number", "subLabel": ["title", "risk"], "project": "project" } }
         """;
@@ -27,8 +27,9 @@ public sealed class RecordPilotInputsTests
     public void The_model_with_the_new_inputs_is_valid()
     {
         Assert.Empty(new ModelDefinitionKind().Validate(Change, new DefinitionLimits()));
-        // a field token other than id on a platform entity stays refused (its row is not read)
-        Assert.Contains(new ModelDefinitionKind().Validate(Change.Replace("{field:project.id}", "{field:project.code}", StringComparison.Ordinal), new DefinitionLimits()),
+        Assert.Empty(new ModelDefinitionKind().Validate(Change.Replace("{field:project.id}", "{field:project.code}", StringComparison.Ordinal), new DefinitionLimits()));
+        // a token reads the row of a lookup, not of any other field
+        Assert.Contains(new ModelDefinitionKind().Validate(Change.Replace("{field:project.id}", "{field:title.id}", StringComparison.Ordinal), new DefinitionLimits()),
             e => e.Pointer == "/fields/0/numbering");
     }
 
@@ -125,7 +126,7 @@ public sealed class RecordPilotInputsTests
     {
         var provider = new RecordGridProvider(null!);
         JsonObject P(string alias) => JsonNode.Parse("""
-            { "recordType": "desk.change", "fields": ["number", "title", "project"], "lookups": [ { "name": "projectName", "field": "project", "label": "ProjectName" } ], "as":
+            { "recordType": "desk.change", "fields": ["number", "title", "project"], "lookups": [ { "name": "projectName", "field": "project", "label": "project-name" } ], "as":
             """ + alias + " }")!.AsObject();
         Assert.DoesNotContain(provider.ValidateParameters(P("""{ "changeNumber": "number", "changeId": "id", "project": "projectName" }""")), e => e.Pointer == "/as");
         Assert.Contains(provider.ValidateParameters(P("""{ "changeNumber": "risk" }""")), e => e.Pointer == "/as");

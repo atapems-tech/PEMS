@@ -15,7 +15,8 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class Wave2gGenericPartsTests
 {
-    private static IDefinitionStore Store() => new StubDefinitionStore(new PublishedDefinition("module", "core", "core", 1, ShippedDefinitions.Payload("module", "core").ToJsonString(), "h"));
+    private static IDefinitionStore Store() => new StubDefinitionStore(new PublishedDefinition("module", "core", "core", 1,
+        new JsonObject { ["settings"] = new JsonObject { ["codeMatchers"] = ShippedDefinitions.Settings("codeMatchers") } }.ToJsonString(), "h"));
 
     private static async Task<CodeListMatcher> MatcherAsync()
     {
@@ -72,7 +73,7 @@ public sealed class Wave2gGenericPartsTests
     public void The_shipped_matchers_name_entities_and_properties_of_the_product()
     {
         var db = PemsDbContextFactory.CreateInMemory("w2g-shape-" + Guid.NewGuid());
-        foreach (var (key, node) in ShippedDefinitions.Payload("module", "core")["settings"]!["codeMatchers"]!.AsObject())
+        foreach (var (key, node) in ShippedDefinitions.Settings("codeMatchers"))
         {
             var spec = node!.AsObject();
             var entity = db.Model.GetEntityTypes().Single(e => e.ClrType.Name == (string)spec["entity"]!);
@@ -93,14 +94,6 @@ public sealed class Wave2gGenericPartsTests
     [InlineData("""{ "codeMatchers": { "a": { "entity": "Discipline", "code": "Code", "name": "Name", "steps": ["alias"] } } }""", false)]
     [InlineData("""{ "codeMatchers": { "a": { "entity": "Discipline; drop", "code": "Code", "name": "Name", "steps": ["code"] } } }""", false)]
     [InlineData("""{ "codeMatchers": { "a": { "entity": "Discipline", "code": "Code", "name": "Name", "steps": ["code"], "sql": "x" } } }""", false)]
-    [InlineData("""{ "documentTargets": { "VDRItem": { "address": "/VDR/Details/{id}" } } }""", true)]
-    [InlineData("""{ "documentTargets": { "X": [ { "model": "vdr.item", "id": "A", "when": "B" }, { "address": "/a/{id}" } ] } }""", true)]
-    [InlineData("""{ "documentTargets": { "X": { "address": "/a/{id}", "model": "vdr.item" } } }""", false)]
-    [InlineData("""{ "documentTargets": { "kind:Vendor": { "address": "/VDR/Details/{id}" } } }""", true)]
-    [InlineData("""{ "documentTargets": { "kind:": { "address": "/VDR/Details/{id}" } } }""", false)]
-    [InlineData("""{ "documentTargets": { "X": { "address": "//evil/{id}" } } }""", false)]
-    [InlineData("""{ "documentTargets": { "X": { "address": "/a" } } }""", false)]
-    [InlineData("""{ "documentTargets": { "X": { "model": "vdr" } } }""", false)]
     [InlineData("""{ "paletteActions": [ { "url": "/p/a", "icon": "bi-x", "title": { "fa": "ا", "en": "A" }, "permission": "VDR.Create" } ] }""", true)]
     [InlineData("""{ "paletteActions": [ { "url": "/p/a", "icon": "bi-x", "title": { "fa": "ا", "en": "A" } } ] }""", true)]
     [InlineData("""{ "paletteActions": [ { "url": "https://x", "icon": "bi-x", "title": { "fa": "ا", "en": "A" } } ] }""", false)]
@@ -111,7 +104,7 @@ public sealed class Wave2gGenericPartsTests
     public void The_shipped_modules_that_hold_the_new_settings_validate()
     {
         Assert.Empty(new ModuleDefinitionKind().Validate(ShippedDefinitions.Payload("module", "core").ToJsonString(), new DefinitionLimits()));
-        foreach (var module in new[] { "admin", "supply" }) Assert.Empty(Check(ShippedDefinitions.Payload("module", module)["settings"]!.ToJsonString()));
+        foreach (var module in new[] { "admin", "documents", "organization", "permits", "supply", "vdr", "warehouse", "work" }) Assert.Empty(Check(ShippedDefinitions.Payload("module", module)["settings"]!.ToJsonString()));
     }
 
     // ---- resolve with create (createWhenMissing) and a seeded child row that carries a posted value
@@ -166,39 +159,22 @@ public sealed class Wave2gGenericPartsTests
         Assert.Equal("field:attachmentId", (string?)action["seed"]![0]!["values"]!["main-file"]);
     }
 
-    // ---- the VDR matrix rows left PermissionService
+    // ---- the VDR rights of the roles
 
     [Fact]
-    public async Task The_shipped_vdr_defaults_give_the_five_roles_their_rows_and_never_overwrite_one()
+    public async Task The_shipped_vdr_defaults_give_the_five_roles_their_rights_and_never_give_back_what_was_switched_off()
     {
-        var db = PemsDbContextFactory.CreateInMemory("w2g-vdr-matrix-" + Guid.NewGuid());
-        db.RolePermissions.Add(new RolePermission { RoleName = "DocumentController", ModuleName = "VDR", CanView = true });   // an administrator narrowed this one
-        await db.SaveChangesAsync();
+        var db = PemsDbContextFactory.CreateInMemory("w2g-vdr-rights-" + Guid.NewGuid());
+        await StoredRights.SetAsync(db, "DocumentController", held: false, "VDR.Create");   // an administrator narrowed this one
 
-        await ShippedPermissionSets.ApplyAsync(db, "vdr-defaults");
+        for (var start = 0; start < 2; start++) await ShippedPermissionSets.ApplyAsync(db, BaseRoles.Set, "vdr-defaults");
 
-        var rows = await db.RolePermissions.Where(r => r.ModuleName == "VDR").ToListAsync();
-        Assert.Equal(5, rows.Count);
-        Assert.False(rows.Single(r => r.RoleName == "DocumentController").CanCreate);   // kept as it was
-        var manager = rows.Single(r => r.RoleName == "EngineeringManager");
-        Assert.True(manager.CanView && manager.CanCreate && manager.CanEdit && manager.CanDelete && manager.CanApprove && manager.CanHold && manager.CanReleaseHold && !manager.CanFreeze);
-        var supervisor = rows.Single(r => r.RoleName == "EngineeringSupervisor");
-        Assert.True(supervisor.CanHold && supervisor.CanReleaseHold && !supervisor.CanCreate && !supervisor.CanEdit);
-        var engineer = rows.Single(r => r.RoleName == "DisciplineEngineer");
-        Assert.True(engineer.CanEdit && engineer.CanApprove && engineer.CanHold && !engineer.CanReleaseHold && !engineer.CanCreate);
-        var viewer = rows.Single(r => r.RoleName == "Viewer");
-        Assert.True(viewer.CanView && !viewer.CanCreate && !viewer.CanEdit && !viewer.CanHold);
-
-        await ShippedPermissionSets.ApplyAsync(db, "vdr-defaults");   // a second run adds nothing
-        Assert.Equal(5, await db.RolePermissions.CountAsync(r => r.ModuleName == "VDR"));
-    }
-
-    [Fact]
-    public async Task The_permission_service_no_longer_seeds_vdr_rows()
-    {
-        var db = PemsDbContextFactory.CreateInMemory("w2g-vdr-service-" + Guid.NewGuid());
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(db);
-        Assert.Equal(0, await db.RolePermissions.CountAsync(r => r.ModuleName == "VDR"));
+        Assert.Equal(5, (await StoredRights.RowsAsync(db, "VDR")).Select(r => r.Role).Distinct().Count());
+        Assert.Equal(["Edit", "Hold", "ReleaseHold", "View"], await StoredRights.HeldAsync(db, "DocumentController", "VDR"));
+        Assert.Equal(["Approve", "Create", "Delete", "Edit", "Hold", "ReleaseHold", "View"], await StoredRights.HeldAsync(db, "EngineeringManager", "VDR"));
+        Assert.Equal(["Hold", "ReleaseHold", "View"], await StoredRights.HeldAsync(db, "EngineeringSupervisor", "VDR"));
+        Assert.Equal(["Approve", "Edit", "Hold", "View"], await StoredRights.HeldAsync(db, "DisciplineEngineer", "VDR"));
+        Assert.Equal(["View"], await StoredRights.HeldAsync(db, "Viewer", "VDR"));
     }
 
     // ---- the palette action

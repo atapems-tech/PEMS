@@ -234,7 +234,10 @@
               "recordType": "quality.itp-line"
             },
             "values": {
+              "description": "field:description",
               "id": "field:lineItemId",
+              "inspector": "field:inspector",
+              "result": "field:result",
               "transition": "literal:fail"
             },
             "when": "values.result != 'Acceptable'"
@@ -262,7 +265,6 @@
               "recordType": "quality.ncr"
             },
             "values": {
-              "comment": "field:comment",
               "id": "field:id",
               "transition": "literal:approve"
             },
@@ -276,6 +278,7 @@
             },
             "values": {
               "comment": "field:comment",
+              "decision": "field:decision",
               "id": "field:id",
               "transition": "literal:reject"
             },
@@ -385,7 +388,11 @@
               "recordType": "quality.ncr"
             },
             "values": {
+              "correctiveAction": "field:correctiveAction",
+              "disposition": "field:disposition",
               "id": "field:id",
+              "preventiveAction": "field:preventiveAction",
+              "rootCause": "field:rootCause",
               "transition": "literal:disposition,disposition-critical"
             }
           }
@@ -423,18 +430,14 @@
       "key": "qc-contract-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Contract",
         "field": "contract",
-        "label": "ContractNo",
+        "label": "contract-no",
         "model": "quality.itp",
-        "orderBy": [
-          "-CreatedDate"
-        ],
-        "value": "ContractId"
+        "order": "-created-at",
+        "recordType": "supply.contract"
       },
       "permission": "Inspection.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -442,15 +445,13 @@
       "key": "qc-discipline-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "QCDiscipline",
         "field": "discipline",
-        "label": "Name",
+        "label": "name",
         "model": "quality.itp",
-        "value": "QCDisciplineId"
+        "recordType": "quality.discipline"
       },
       "permission": "Inspection.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -458,18 +459,14 @@
       "key": "qc-equipment-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Equipment",
         "field": "equipment",
-        "label": "{TagNumber} - {Name}",
+        "label": "{tag-number} - {name}",
         "model": "quality.itp",
-        "orderBy": [
-          "TagNumber"
-        ],
-        "value": "EquipmentId"
+        "order": "tag-number",
+        "recordType": "assets.equipment"
       },
       "permission": "Inspection.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -511,12 +508,12 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           },
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentName"
           },
           {
@@ -525,12 +522,12 @@
           },
           {
             "field": "package",
-            "label": "PackageNumber",
+            "label": "package-number",
             "name": "packageName"
           },
           {
             "field": "contract",
-            "label": "ContractNo",
+            "label": "contract-no",
             "name": "contractName"
           }
         ],
@@ -569,7 +566,7 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           },
           {
@@ -617,12 +614,12 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           },
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentName"
           },
           {
@@ -663,7 +660,7 @@
             "fn": "count",
             "name": "onTime",
             "where": {
-              "$expr": "row['closed-date'] != null && row['closed-date'] <= addDays(row['raised-date'], 14)"
+              "$expr": "row['closed-date'] != null && row['closed-date'] <= addDays(row['raised-date'], settings['quality.settings']['ncr-close-days'])"
             }
           },
           {
@@ -690,7 +687,7 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "group"
           }
         ],
@@ -839,12 +836,12 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           },
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentName"
           },
           {
@@ -899,12 +896,12 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           },
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentName"
           },
           {
@@ -960,18 +957,14 @@
       "key": "qc-package-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "ProcurementPackage",
         "field": "package",
-        "label": "PackageNumber",
+        "label": "package-number",
         "model": "quality.itp",
-        "orderBy": [
-          "-CreatedDate"
-        ],
-        "value": "ProcurementPackageId"
+        "order": "-created-at",
+        "recordType": "supply.procurement-package"
       },
       "permission": "Inspection.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -979,15 +972,13 @@
       "key": "qc-project-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Project",
         "field": "project",
-        "label": "ProjectName",
+        "label": "project-name",
         "model": "quality.itp",
-        "value": "ProjectId"
+        "recordType": "core.project"
       },
       "permission": "Inspection.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1015,12 +1006,12 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           },
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentName"
           },
           {
@@ -1069,12 +1060,12 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           },
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentName"
           },
           {
@@ -1128,7 +1119,6 @@
           "multiple": false,
           "name": "acceptanceCriteria",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1154,7 +1144,6 @@
           "multiple": false,
           "name": "activity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1173,43 +1162,13 @@
           "kind": "select",
           "label": {
             "en": "Inspection category",
-            "fa": "دسته بازرسی"
+            "fa": "نوع بازرسی"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "inspectionCategory",
-          "options": [
-            {
-              "label": {
-                "en": "H - Hold",
-                "fa": "H - توقف"
-              },
-              "value": "h"
-            },
-            {
-              "label": {
-                "en": "W - Witness",
-                "fa": "W - شاهد"
-              },
-              "value": "w"
-            },
-            {
-              "label": {
-                "en": "R - Review",
-                "fa": "R - بازبینی"
-              },
-              "value": "r"
-            },
-            {
-              "label": {
-                "en": "S - Surveillance",
-                "fa": "S - نظارت"
-              },
-              "value": "s"
-            }
-          ],
+          "optionsFrom": "quality.itp-line.inspection-category.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1234,7 +1193,6 @@
           "multiple": false,
           "name": "itpId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1260,7 +1218,6 @@
           "name": "qcDisciplineId",
           "optionsFrom": "qc-discipline-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1286,7 +1243,6 @@
           "multiple": false,
           "name": "referenceCodeStandard",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1312,7 +1268,6 @@
           "multiple": false,
           "name": "responsibleParty",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1360,7 +1315,6 @@
           "multiple": false,
           "name": "acceptanceCriteria",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1386,7 +1340,6 @@
           "multiple": false,
           "name": "activity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1405,43 +1358,13 @@
           "kind": "select",
           "label": {
             "en": "Inspection category",
-            "fa": "دسته بازرسی"
+            "fa": "نوع بازرسی"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "inspectionCategory",
-          "options": [
-            {
-              "label": {
-                "en": "H - Hold",
-                "fa": "H - توقف"
-              },
-              "value": "h"
-            },
-            {
-              "label": {
-                "en": "W - Witness",
-                "fa": "W - شاهد"
-              },
-              "value": "w"
-            },
-            {
-              "label": {
-                "en": "R - Review",
-                "fa": "R - بازبینی"
-              },
-              "value": "r"
-            },
-            {
-              "label": {
-                "en": "S - Surveillance",
-                "fa": "S - نظارت"
-              },
-              "value": "s"
-            }
-          ],
+          "optionsFrom": "quality.itp-line.inspection-category.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1466,7 +1389,6 @@
           "multiple": false,
           "name": "itpId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1492,7 +1414,6 @@
           "name": "qcDisciplineId",
           "optionsFrom": "qc-discipline-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1518,7 +1439,6 @@
           "multiple": false,
           "name": "referenceCodeStandard",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1544,7 +1464,6 @@
           "multiple": false,
           "name": "responsibleParty",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1575,17 +1494,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1616,17 +1534,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1676,7 +1593,6 @@
           "name": "contractId",
           "optionsFrom": "qc-contract-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1702,7 +1618,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1728,7 +1643,6 @@
           "name": "equipmentId",
           "optionsFrom": "qc-equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1754,7 +1668,6 @@
           "multiple": false,
           "name": "itpNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1780,7 +1693,6 @@
           "name": "procurementPackageId",
           "optionsFrom": "qc-package-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1806,7 +1718,6 @@
           "name": "projectId",
           "optionsFrom": "qc-project-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1832,7 +1743,6 @@
           "name": "qcDisciplineId",
           "optionsFrom": "qc-discipline-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1858,7 +1768,6 @@
           "multiple": false,
           "name": "referenceCodeStandard",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1884,7 +1793,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1934,7 +1842,6 @@
           "name": "contractId",
           "optionsFrom": "qc-contract-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1960,7 +1867,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1986,7 +1892,6 @@
           "name": "equipmentId",
           "optionsFrom": "qc-equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2012,7 +1917,6 @@
           "multiple": false,
           "name": "itpNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2038,7 +1942,6 @@
           "name": "procurementPackageId",
           "optionsFrom": "qc-package-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2064,7 +1967,6 @@
           "name": "projectId",
           "optionsFrom": "qc-project-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2090,7 +1992,6 @@
           "name": "qcDisciplineId",
           "optionsFrom": "qc-discipline-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2116,7 +2017,6 @@
           "multiple": false,
           "name": "referenceCodeStandard",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2142,7 +2042,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2180,14 +2079,13 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 2000,
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2213,7 +2111,6 @@
           "multiple": false,
           "name": "inspector",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2228,17 +2125,16 @@
         "lineItemId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Line item id",
-            "fa": "شناسه ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "lineItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2262,31 +2158,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "result",
-          "options": [
-            {
-              "label": {
-                "en": "Acceptable",
-                "fa": "قابل قبول"
-              },
-              "value": "Acceptable"
-            },
-            {
-              "label": {
-                "en": "Reject",
-                "fa": "رد"
-              },
-              "value": "Reject"
-            },
-            {
-              "label": {
-                "en": "Warning",
-                "fa": "هشدار"
-              },
-              "value": "Warning"
-            }
-          ],
+          "optionsFrom": "quality.inspection-record.result.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2324,14 +2197,13 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 2000,
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2357,7 +2229,6 @@
           "multiple": false,
           "name": "inspector",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2372,17 +2243,16 @@
         "lineItemId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Line item id",
-            "fa": "شناسه ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "lineItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2406,31 +2276,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "result",
-          "options": [
-            {
-              "label": {
-                "en": "Acceptable",
-                "fa": "قابل قبول"
-              },
-              "value": "Acceptable"
-            },
-            {
-              "label": {
-                "en": "Reject",
-                "fa": "رد"
-              },
-              "value": "Reject"
-            },
-            {
-              "label": {
-                "en": "Warning",
-                "fa": "هشدار"
-              },
-              "value": "Warning"
-            }
-          ],
+          "optionsFrom": "quality.inspection-record.result.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2474,7 +2321,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2515,7 +2361,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2530,17 +2375,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2584,7 +2428,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2625,7 +2468,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2640,17 +2482,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2681,17 +2522,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2722,17 +2562,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2780,7 +2619,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2806,7 +2644,6 @@
           "name": "equipmentId",
           "optionsFrom": "qc-equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2831,7 +2668,6 @@
           "multiple": false,
           "name": "itpLineItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2857,7 +2693,6 @@
           "multiple": false,
           "name": "ncrNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2883,7 +2718,6 @@
           "name": "projectId",
           "optionsFrom": "qc-project-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2909,7 +2743,6 @@
           "name": "qcDisciplineId",
           "optionsFrom": "qc-discipline-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2933,31 +2766,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "severity",
-          "options": [
-            {
-              "label": {
-                "en": "Minor",
-                "fa": "Minor"
-              },
-              "value": "minor"
-            },
-            {
-              "label": {
-                "en": "Major",
-                "fa": "Major"
-              },
-              "value": "major"
-            },
-            {
-              "label": {
-                "en": "Critical",
-                "fa": "Critical"
-              },
-              "value": "critical"
-            }
-          ],
+          "optionsFrom": "quality.ncr.severity.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3005,7 +2815,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3031,7 +2840,6 @@
           "name": "equipmentId",
           "optionsFrom": "qc-equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3056,7 +2864,6 @@
           "multiple": false,
           "name": "itpLineItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3082,7 +2889,6 @@
           "multiple": false,
           "name": "ncrNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3108,7 +2914,6 @@
           "name": "projectId",
           "optionsFrom": "qc-project-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3134,7 +2939,6 @@
           "name": "qcDisciplineId",
           "optionsFrom": "qc-discipline-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3158,31 +2962,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "severity",
-          "options": [
-            {
-              "label": {
-                "en": "Minor",
-                "fa": "Minor"
-              },
-              "value": "minor"
-            },
-            {
-              "label": {
-                "en": "Major",
-                "fa": "Major"
-              },
-              "value": "major"
-            },
-            {
-              "label": {
-                "en": "Critical",
-                "fa": "Critical"
-              },
-              "value": "critical"
-            }
-          ],
+          "optionsFrom": "quality.ncr.severity.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3228,7 +3009,6 @@
           "multiple": false,
           "name": "correctiveAction",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3247,50 +3027,13 @@
           "kind": "select",
           "label": {
             "en": "Disposition",
-            "fa": "Disposition"
+            "fa": "تعیین تکلیف"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "disposition",
-          "options": [
-            {
-              "label": {
-                "en": "UseAsIs",
-                "fa": "UseAsIs"
-              },
-              "value": "use-as-is"
-            },
-            {
-              "label": {
-                "en": "Rework",
-                "fa": "Rework"
-              },
-              "value": "rework"
-            },
-            {
-              "label": {
-                "en": "Repair",
-                "fa": "Repair"
-              },
-              "value": "repair"
-            },
-            {
-              "label": {
-                "en": "Reject",
-                "fa": "Reject"
-              },
-              "value": "reject"
-            },
-            {
-              "label": {
-                "en": "Concession",
-                "fa": "Concession"
-              },
-              "value": "concession"
-            }
-          ],
+          "optionsFrom": "quality.ncr.disposition.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3305,17 +3048,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3341,7 +3083,6 @@
           "multiple": false,
           "name": "preventiveAction",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3367,7 +3108,6 @@
           "multiple": false,
           "name": "rootCause",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3413,7 +3153,6 @@
           "multiple": false,
           "name": "correctiveAction",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3432,50 +3171,13 @@
           "kind": "select",
           "label": {
             "en": "Disposition",
-            "fa": "Disposition"
+            "fa": "تعیین تکلیف"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "disposition",
-          "options": [
-            {
-              "label": {
-                "en": "UseAsIs",
-                "fa": "UseAsIs"
-              },
-              "value": "use-as-is"
-            },
-            {
-              "label": {
-                "en": "Rework",
-                "fa": "Rework"
-              },
-              "value": "rework"
-            },
-            {
-              "label": {
-                "en": "Repair",
-                "fa": "Repair"
-              },
-              "value": "repair"
-            },
-            {
-              "label": {
-                "en": "Reject",
-                "fa": "Reject"
-              },
-              "value": "reject"
-            },
-            {
-              "label": {
-                "en": "Concession",
-                "fa": "Concession"
-              },
-              "value": "concession"
-            }
-          ],
+          "optionsFrom": "quality.ncr.disposition.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3490,17 +3192,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3526,7 +3227,6 @@
           "multiple": false,
           "name": "preventiveAction",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3552,7 +3252,6 @@
           "multiple": false,
           "name": "rootCause",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3582,12 +3281,19 @@
       "partOrder": [
         "links",
         "counts",
+        "counts.table",
         "itp-counts",
+        "itp-counts.table",
         "recent-itps",
-        "recent-ncrs"
+        "recent-itps.table",
+        "recent-ncrs",
+        "recent-ncrs.table"
       ],
       "parts": {
         "counts": {
+          "component": "def:qc-open-ncr-count"
+        },
+        "counts.table": {
           "columnOrder": [
             "openNcrCount"
           ],
@@ -3616,6 +3322,9 @@
           }
         },
         "itp-counts": {
+          "component": "def:qc-active-itp-count"
+        },
+        "itp-counts.table": {
           "columnOrder": [
             "activeItpCount"
           ],
@@ -3654,6 +3363,9 @@
           }
         },
         "recent-itps": {
+          "component": "def:qc-recent-itps"
+        },
+        "recent-itps.table": {
           "columnOrder": [
             "itpNumber",
             "title",
@@ -3668,6 +3380,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3820,6 +3533,9 @@
           }
         },
         "recent-ncrs": {
+          "component": "def:qc-recent-ncrs"
+        },
+        "recent-ncrs.table": {
           "columnOrder": [
             "ncrNumber",
             "discipline",
@@ -3835,6 +3551,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3866,7 +3583,7 @@
               "filterable": true,
               "header": {
                 "en": "Closed",
-                "fa": "بسته‌شدن"
+                "fa": "تاریخ بستن"
               },
               "hidden": false,
               "hideZero": false,
@@ -3900,7 +3617,7 @@
               "filterable": true,
               "header": {
                 "en": "Disposition",
-                "fa": "Disposition"
+                "fa": "تعیین تکلیف"
               },
               "hidden": false,
               "hideZero": false,
@@ -3951,7 +3668,7 @@
               "filterable": true,
               "header": {
                 "en": "Raised",
-                "fa": "ثبت"
+                "fa": "تاریخ ثبت"
               },
               "hidden": false,
               "hideZero": false,
@@ -4005,10 +3722,9 @@
         }
       },
       "permission": "Inspection.View",
-      "route": "qc",
       "title": {
         "en": "QC / QA",
-        "fa": "QC / QA"
+        "fa": "کنترل کیفیت / تضمین کیفیت"
       }
     },
     "/p/qc-itp-details": {
@@ -4019,8 +3735,9 @@
         "record",
         "actions",
         "lines",
-        "lines.title",
-        "lines.grid"
+        "lines.table",
+        "lines.table.title",
+        "lines.table.grid"
       ],
       "parts": {
         "actions": {
@@ -4032,6 +3749,9 @@
           }
         },
         "lines": {
+          "component": "def:qc-itp-line-items"
+        },
+        "lines.table": {
           "columnOrder": [
             "sequenceNo",
             "activity",
@@ -4051,6 +3771,7 @@
                     "en": "Record the hold point notice?",
                     "fa": "اعلان ثبت شود؟"
                   },
+                  "inDialog": false,
                   "key": "notify",
                   "label": {
                     "en": "Notify hold point",
@@ -4065,6 +3786,7 @@
                   }
                 },
                 {
+                  "inDialog": false,
                   "key": "inspect",
                   "label": {
                     "en": "Record inspection",
@@ -4165,7 +3887,7 @@
               "filterable": true,
               "header": {
                 "en": "Notified",
-                "fa": "اعلان"
+                "fa": "تاریخ اعلان"
               },
               "hidden": false,
               "hideZero": false,
@@ -4238,7 +3960,7 @@
             "url": "/d/qc-itp-line-items?f.id={{params.id|url}}"
           }
         },
-        "lines.grid": {
+        "lines.table.grid": {
           "columnOrder": [
             "sequenceNo",
             "activity",
@@ -4258,6 +3980,7 @@
                     "en": "Record the hold point notice?",
                     "fa": "اعلان ثبت شود؟"
                   },
+                  "inDialog": false,
                   "key": "notify",
                   "label": {
                     "en": "Notify hold point",
@@ -4272,6 +3995,7 @@
                   }
                 },
                 {
+                  "inDialog": false,
                   "key": "inspect",
                   "label": {
                     "en": "Record inspection",
@@ -4372,7 +4096,7 @@
               "filterable": true,
               "header": {
                 "en": "Notified",
-                "fa": "اعلان"
+                "fa": "تاریخ اعلان"
               },
               "hidden": false,
               "hideZero": false,
@@ -4441,7 +4165,7 @@
             "url": "/d/qc-itp-line-items?f.id={{params.id|url}}"
           }
         },
-        "lines.title": {
+        "lines.table.title": {
           "component": "content-blocks"
         },
         "record": {
@@ -4464,7 +4188,7 @@
               "key": "approvedDate",
               "label": {
                 "en": "Approved",
-                "fa": "تأیید"
+                "fa": "تاریخ تأیید"
               },
               "type": "date"
             },
@@ -4549,7 +4273,6 @@
         "Instance \"actions\": the record cannot be read here.": true,
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "qc-itp-details",
       "title": {
         "en": "ITP details",
         "fa": "جزئیات ITP"
@@ -4579,6 +4302,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -4743,7 +4467,6 @@
         }
       },
       "permission": "Inspection.View",
-      "route": "qc-itps",
       "template": "entity-list",
       "title": {
         "en": "Inspection and test plans",
@@ -4757,12 +4480,19 @@
       "partOrder": [
         "links",
         "totals",
+        "totals.table",
         "by-discipline",
+        "by-discipline.table",
         "by-severity",
-        "by-month"
+        "by-severity.table",
+        "by-month",
+        "by-month.table"
       ],
       "parts": {
         "by-discipline": {
+          "component": "def:qc-kpi-by-discipline"
+        },
+        "by-discipline.table": {
           "columnOrder": [
             "group",
             "total",
@@ -4863,6 +4593,9 @@
           }
         },
         "by-month": {
+          "component": "def:qc-kpi-by-month"
+        },
+        "by-month.table": {
           "columnOrder": [
             "raised-date",
             "total"
@@ -4909,6 +4642,9 @@
           }
         },
         "by-severity": {
+          "component": "def:qc-kpi-by-severity"
+        },
+        "by-severity.table": {
           "columnOrder": [
             "group",
             "total"
@@ -4961,6 +4697,9 @@
           }
         },
         "totals": {
+          "component": "def:qc-kpi-totals"
+        },
+        "totals.table": {
           "columnOrder": [
             "totalNcr",
             "closedOnTimeRate"
@@ -4970,8 +4709,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Closed within 14 days (%)",
-                "fa": "درصد بسته‌شده در ۱۴ روز"
+                "en": "Closed on time (%)",
+                "fa": "درصد بسته‌شده در مهلت"
               },
               "hidden": false,
               "hideZero": false,
@@ -5008,7 +4747,6 @@
         }
       },
       "permission": "Inspection.View",
-      "route": "qc-kpi",
       "title": {
         "en": "QC KPI report",
         "fa": "گزارش KPI کیفیت"
@@ -5055,7 +4793,7 @@
               "key": "closedDate",
               "label": {
                 "en": "Closed",
-                "fa": "بسته‌شدن"
+                "fa": "تاریخ بستن"
               },
               "type": "date"
             },
@@ -5086,14 +4824,14 @@
               "key": "disposition",
               "label": {
                 "en": "Disposition",
-                "fa": "Disposition"
+                "fa": "تعیین تکلیف"
               }
             },
             "dispositionedDate": {
               "key": "dispositionedDate",
               "label": {
                 "en": "Dispositioned",
-                "fa": "تعیین تکلیف"
+                "fa": "تاریخ تعیین تکلیف"
               },
               "type": "date"
             },
@@ -5130,7 +4868,7 @@
               "key": "raisedDate",
               "label": {
                 "en": "Raised",
-                "fa": "ثبت"
+                "fa": "تاریخ ثبت"
               },
               "type": "date"
             },
@@ -5164,7 +4902,6 @@
         "Instance \"actions\": the record cannot be read here.": true,
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "qc-ncr-details",
       "title": {
         "en": "NCR details",
         "fa": "جزئیات NCR"
@@ -5195,6 +4932,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5226,7 +4964,7 @@
               "filterable": true,
               "header": {
                 "en": "Closed",
-                "fa": "بسته‌شدن"
+                "fa": "تاریخ بستن"
               },
               "hidden": false,
               "hideZero": false,
@@ -5260,7 +4998,7 @@
               "filterable": true,
               "header": {
                 "en": "Disposition",
-                "fa": "Disposition"
+                "fa": "تعیین تکلیف"
               },
               "hidden": false,
               "hideZero": false,
@@ -5311,7 +5049,7 @@
               "filterable": true,
               "header": {
                 "en": "Raised",
-                "fa": "ثبت"
+                "fa": "تاریخ ثبت"
               },
               "hidden": false,
               "hideZero": false,
@@ -5376,103 +5114,11 @@
         }
       },
       "permission": "Inspection.View",
-      "route": "qc-ncrs",
       "template": "entity-list",
       "title": {
         "en": "Non-conformance reports",
         "fa": "گزارش‌های عدم انطباق"
       }
-    },
-    "redirect /QC/ItpCreate": {
-      "declared": "/f/qc-itp-create",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/qc-itp-create",
-      "kind": "redirect",
-      "sample": "/QC/ItpCreate"
-    },
-    "redirect /QC/ItpDetails/{id}": {
-      "declared": "/p/qc-itp-details?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/qc-itp-details?id=1",
-      "kind": "redirect",
-      "sample": "/QC/ItpDetails/1"
-    },
-    "redirect /QC/ItpIndex": {
-      "declared": "/p/qc-itps",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/qc-itps",
-      "kind": "redirect",
-      "sample": "/QC/ItpIndex"
-    },
-    "redirect /QC/Kpi": {
-      "declared": "/p/qc-kpi",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/qc-kpi",
-      "kind": "redirect",
-      "sample": "/QC/Kpi"
-    },
-    "redirect /QC/NcrCreate": {
-      "declared": "/f/qc-ncr-create",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/qc-ncr-create",
-      "kind": "redirect",
-      "sample": "/QC/NcrCreate"
-    },
-    "redirect /QC/NcrDetails/{id}": {
-      "declared": "/p/qc-ncr-details?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/qc-ncr-details?id=1",
-      "kind": "redirect",
-      "sample": "/QC/NcrDetails/1"
-    },
-    "redirect /QC/NcrIndex": {
-      "declared": "/p/qc-ncrs",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/qc-ncrs",
-      "kind": "redirect",
-      "sample": "/QC/NcrIndex"
-    },
-    "redirect /qc": {
-      "declared": "/p/qc",
-      "definition": "qc",
-      "goesTo": "/p/qc",
-      "kind": "redirect",
-      "sample": "/qc"
-    },
-    "redirect /qc-itp-details": {
-      "declared": "/p/qc-itp-details",
-      "definition": "qc-itp-details",
-      "goesTo": "/p/qc-itp-details",
-      "kind": "redirect",
-      "sample": "/qc-itp-details"
-    },
-    "redirect /qc-itps": {
-      "declared": "/p/qc-itps",
-      "definition": "qc-itps",
-      "goesTo": "/p/qc-itps",
-      "kind": "redirect",
-      "sample": "/qc-itps"
-    },
-    "redirect /qc-kpi": {
-      "declared": "/p/qc-kpi",
-      "definition": "qc-kpi",
-      "goesTo": "/p/qc-kpi",
-      "kind": "redirect",
-      "sample": "/qc-kpi"
-    },
-    "redirect /qc-ncr-details": {
-      "declared": "/p/qc-ncr-details",
-      "definition": "qc-ncr-details",
-      "goesTo": "/p/qc-ncr-details",
-      "kind": "redirect",
-      "sample": "/qc-ncr-details"
-    },
-    "redirect /qc-ncrs": {
-      "declared": "/p/qc-ncrs",
-      "definition": "qc-ncrs",
-      "goesTo": "/p/qc-ncrs",
-      "kind": "redirect",
-      "sample": "/qc-ncrs"
     }
   },
   "appliers": {},
@@ -5487,6 +5133,17 @@
       "qc-ncr-close",
       "qc-ncr-create",
       "qc-ncr-disposition"
+    ],
+    "component": [
+      "qc-active-itp-count",
+      "qc-itp-line-items",
+      "qc-kpi-by-discipline",
+      "qc-kpi-by-month",
+      "qc-kpi-by-severity",
+      "qc-kpi-totals",
+      "qc-open-ncr-count",
+      "qc-recent-itps",
+      "qc-recent-ncrs"
     ],
     "data-source": [
       "qc-active-itp-count",
@@ -5559,6 +5216,7 @@
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
         "/d/qc-active-itp-count": true,
+        "/d/qc-contract-options": true,
         "/d/qc-discipline-options": true,
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
@@ -5571,6 +5229,7 @@
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
         "/d/qc-open-ncr-count": true,
+        "/d/qc-package-options": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
@@ -5603,26 +5262,31 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "counts.table": true,
           "itp-counts": true,
+          "itp-counts.table": true,
           "links": true,
-          "recent-itps": {
+          "recent-itps": true,
+          "recent-itps.table": {
             "open": true
           },
-          "recent-ncrs": {
+          "recent-ncrs": true,
+          "recent-ncrs.table": {
             "open": true
           }
         },
         "/p/qc-itp-details": {
           "actions": true,
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "inspect": true,
             "notify": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "inspect": true,
             "notify": true
           },
-          "lines.title": true,
+          "lines.table.title": true,
           "record": true
         },
         "/p/qc-itps": {
@@ -5633,10 +5297,14 @@
         },
         "/p/qc-kpi": {
           "by-discipline": true,
+          "by-discipline.table": true,
           "by-month": true,
+          "by-month.table": true,
           "by-severity": true,
+          "by-severity.table": true,
           "links": true,
-          "totals": true
+          "totals": true,
+          "totals.table": true
         },
         "/p/qc-ncr-details": {
           "actions": true,
@@ -5662,6 +5330,7 @@
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
         "/d/qc-active-itp-count": true,
+        "/d/qc-contract-options": true,
         "/d/qc-discipline-options": true,
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
@@ -5674,6 +5343,7 @@
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
         "/d/qc-open-ncr-count": true,
+        "/d/qc-package-options": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
@@ -5706,26 +5376,31 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "counts.table": true,
           "itp-counts": true,
+          "itp-counts.table": true,
           "links": true,
-          "recent-itps": {
+          "recent-itps": true,
+          "recent-itps.table": {
             "open": true
           },
-          "recent-ncrs": {
+          "recent-ncrs": true,
+          "recent-ncrs.table": {
             "open": true
           }
         },
         "/p/qc-itp-details": {
           "actions": true,
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "inspect": true,
             "notify": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "inspect": true,
             "notify": true
           },
-          "lines.title": true,
+          "lines.table.title": true,
           "record": true
         },
         "/p/qc-itps": {
@@ -5736,10 +5411,14 @@
         },
         "/p/qc-kpi": {
           "by-discipline": true,
+          "by-discipline.table": true,
           "by-month": true,
+          "by-month.table": true,
           "by-severity": true,
+          "by-severity.table": true,
           "links": true,
-          "totals": true
+          "totals": true,
+          "totals.table": true
         },
         "/p/qc-ncr-details": {
           "actions": true,
@@ -5765,6 +5444,7 @@
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
         "/d/qc-active-itp-count": true,
+        "/d/qc-contract-options": true,
         "/d/qc-discipline-options": true,
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
@@ -5777,6 +5457,7 @@
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
         "/d/qc-open-ncr-count": true,
+        "/d/qc-package-options": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
@@ -5809,26 +5490,31 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "counts.table": true,
           "itp-counts": true,
+          "itp-counts.table": true,
           "links": true,
-          "recent-itps": {
+          "recent-itps": true,
+          "recent-itps.table": {
             "open": true
           },
-          "recent-ncrs": {
+          "recent-ncrs": true,
+          "recent-ncrs.table": {
             "open": true
           }
         },
         "/p/qc-itp-details": {
           "actions": true,
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "inspect": true,
             "notify": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "inspect": true,
             "notify": true
           },
-          "lines.title": true,
+          "lines.table.title": true,
           "record": true
         },
         "/p/qc-itps": {
@@ -5839,10 +5525,14 @@
         },
         "/p/qc-kpi": {
           "by-discipline": true,
+          "by-discipline.table": true,
           "by-month": true,
+          "by-month.table": true,
           "by-severity": true,
+          "by-severity.table": true,
           "links": true,
-          "totals": true
+          "totals": true,
+          "totals.table": true
         },
         "/p/qc-ncr-details": {
           "actions": true,
@@ -5868,6 +5558,7 @@
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
         "/d/qc-active-itp-count": true,
+        "/d/qc-contract-options": true,
         "/d/qc-discipline-options": true,
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
@@ -5880,6 +5571,7 @@
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
         "/d/qc-open-ncr-count": true,
+        "/d/qc-package-options": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
@@ -5912,26 +5604,31 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "counts.table": true,
           "itp-counts": true,
+          "itp-counts.table": true,
           "links": true,
-          "recent-itps": {
+          "recent-itps": true,
+          "recent-itps.table": {
             "open": true
           },
-          "recent-ncrs": {
+          "recent-ncrs": true,
+          "recent-ncrs.table": {
             "open": true
           }
         },
         "/p/qc-itp-details": {
           "actions": true,
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "inspect": true,
             "notify": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "inspect": true,
             "notify": true
           },
-          "lines.title": true,
+          "lines.table.title": true,
           "record": true
         },
         "/p/qc-itps": {
@@ -5942,10 +5639,14 @@
         },
         "/p/qc-kpi": {
           "by-discipline": true,
+          "by-discipline.table": true,
           "by-month": true,
+          "by-month.table": true,
           "by-severity": true,
+          "by-severity.table": true,
           "links": true,
-          "totals": true
+          "totals": true,
+          "totals.table": true
         },
         "/p/qc-ncr-details": {
           "actions": true,
@@ -5971,6 +5672,7 @@
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
         "/d/qc-active-itp-count": true,
+        "/d/qc-contract-options": true,
         "/d/qc-discipline-options": true,
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
@@ -5983,6 +5685,7 @@
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
         "/d/qc-open-ncr-count": true,
+        "/d/qc-package-options": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
@@ -6015,26 +5718,31 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "counts.table": true,
           "itp-counts": true,
+          "itp-counts.table": true,
           "links": true,
-          "recent-itps": {
+          "recent-itps": true,
+          "recent-itps.table": {
             "open": true
           },
-          "recent-ncrs": {
+          "recent-ncrs": true,
+          "recent-ncrs.table": {
             "open": true
           }
         },
         "/p/qc-itp-details": {
           "actions": true,
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "inspect": true,
             "notify": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "inspect": true,
             "notify": true
           },
-          "lines.title": true,
+          "lines.table.title": true,
           "record": true
         },
         "/p/qc-itps": {
@@ -6045,10 +5753,14 @@
         },
         "/p/qc-kpi": {
           "by-discipline": true,
+          "by-discipline.table": true,
           "by-month": true,
+          "by-month.table": true,
           "by-severity": true,
+          "by-severity.table": true,
           "links": true,
-          "totals": true
+          "totals": true,
+          "totals.table": true
         },
         "/p/qc-ncr-details": {
           "actions": true,
@@ -6065,6 +5777,7 @@
     "Viewer": {
       "may": {
         "/d/qc-active-itp-count": true,
+        "/d/qc-contract-options": true,
         "/d/qc-discipline-options": true,
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
@@ -6077,6 +5790,7 @@
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
         "/d/qc-open-ncr-count": true,
+        "/d/qc-package-options": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
@@ -6093,23 +5807,28 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "counts.table": true,
           "itp-counts": true,
+          "itp-counts.table": true,
           "links": true,
-          "recent-itps": {
+          "recent-itps": true,
+          "recent-itps.table": {
             "open": true
           },
-          "recent-ncrs": {
+          "recent-ncrs": true,
+          "recent-ncrs.table": {
             "open": true
           }
         },
         "/p/qc-itp-details": {
           "actions": true,
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "inspect": true,
             "notify": true
           },
-          "lines.grid": true,
-          "lines.title": true,
+          "lines.table.grid": true,
+          "lines.table.title": true,
           "record": true
         },
         "/p/qc-itps": {
@@ -6119,10 +5838,14 @@
         },
         "/p/qc-kpi": {
           "by-discipline": true,
+          "by-discipline.table": true,
           "by-month": true,
+          "by-month.table": true,
           "by-severity": true,
+          "by-severity.table": true,
           "links": true,
-          "totals": true
+          "totals": true,
+          "totals.table": true
         },
         "/p/qc-ncr-details": {
           "actions": true,

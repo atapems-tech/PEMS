@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Services;
+using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Definitions;
 
@@ -10,6 +11,7 @@ namespace PEMS.Tests.Definitions;
 /// SCRUM-1423: "editable from the database" as a test. Every text of every shipped definition (pages, forms, lists, sources, actions, fields, statuses, steps, menu places) is changed through the general editor,
 /// published with the checks of a real publish, and read back by its address, as a page of the users reads it.
 /// </summary>
+[Collection(PublishedPieces.Name)]
 public sealed partial class EveryTextEditedTests(ShippedPackageWorld world) : IClassFixture<ShippedPackageWorld>
 {
     private const string Mark = " (edited)";
@@ -72,12 +74,13 @@ public sealed partial class EveryTextEditedTests(ShippedPackageWorld world) : IC
                 continue;
             }
             (containers, texts) = (containers + 1, texts + changed);
-            foreach (var expected in DefinitionSections.Expand(shipped.Kind, shipped.Key, after).Definitions.Where(d => !d.Own))
+            await e.Store.GetPublishedAsync(shipped.Kind, shipped.Key);   // what it takes from a module is that of the last publish
+            foreach (var expected in DefinitionSections.Expand(shipped.Kind, shipped.Key, after).Definitions)
             {
                 var served = await e.Store.GetPublishedAsync(expected.Kind, expected.Key);
                 definitions++;
                 if (served is not null && JsonNode.DeepEquals(InOneOrder(expected.PayloadJson), InOneOrder(served.PayloadJson))) continue;
-                var (asked, given) = (expected.PayloadJson, served?.PayloadJson ?? "");
+                var (asked, given) = (InOneOrder(expected.PayloadJson).ToJsonString(), served is null ? "" : InOneOrder(served.PayloadJson).ToJsonString());
                 var at = asked.Zip(given).TakeWhile(pair => pair.First == pair.Second).Count();
                 problems.Add($"{name}, {expected.Kind} {expected.Key}: the users do not get the change: {Around(asked, at)} <> {Around(given, at)}");
             }
@@ -92,6 +95,17 @@ public sealed partial class EveryTextEditedTests(ShippedPackageWorld world) : IC
         var node = JsonNode.Parse(payload)!;
         if (node["parameters"]?["lookups"] is JsonArray lookups)
             node["parameters"]!["lookups"] = new JsonArray(lookups.OrderBy(l => (string?)l?["name"], StringComparer.Ordinal).Select(l => l?.DeepClone()).ToArray());
-        return node;
+        return Sorted(node)!;
     }
+
+    // a row set sorts the codes it gives, so the order they are written in says nothing
+    private static JsonObject Codes(JsonObject codes) => new(codes.OrderBy(c => c.Key, StringComparer.Ordinal).Select(c => KeyValuePair.Create(c.Key,
+        c.Value is JsonArray list ? new JsonArray(list.Select(Sorted).OrderBy(e => e?.ToJsonString(), StringComparer.Ordinal).ToArray()) : Sorted(c.Value))));
+
+    private static JsonNode? Sorted(JsonNode? node) => node switch
+    {
+        JsonObject o => new JsonObject(o.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => KeyValuePair.Create(p.Key, p is { Key: "codes", Value: JsonObject codes } ? Codes(codes) : Sorted(p.Value)))),
+        JsonArray a => new JsonArray(a.Select(Sorted).ToArray()),
+        _ => node?.DeepClone(),
+    };
 }

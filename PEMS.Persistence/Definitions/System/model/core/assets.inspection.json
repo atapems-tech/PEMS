@@ -10,25 +10,69 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "inspection", "titleField": "inspection-type" },
+    "shared": {
+      "due-status": {
+        "let": {
+          "overdue": "diffDays(today(), row['next-inspection-date']) > 0",
+          "soon": "diffDays(addDays(today(), settings['assets.settings']['inspection-soon-days'] + 1), row['next-inspection-date']) > 0"
+        },
+        "name": "dueStatus",
+        "expression": "if(isEmpty(row['next-inspection-date']), \"Unknown\", if(let.overdue, \"Overdue\", if(let.soon, \"DueSoon\", \"OK\")))"
+      },
+      "condition-status": {
+        "let": {
+          "outside": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']",
+          "no-limits": "isEmpty(row['lower-limit']) and isEmpty(row['upper-limit'])"
+        },
+        "name": "conditionStatus",
+        "expression": "if(isEmpty(row['measurement-value']), \"Unknown\", if(let.no-limits, \"Unknown\", if(let.outside, \"Alert\", \"Normal\")))"
+      },
+      "rows": {
+        "sort": ["-inspection-date"],
+        "lookups": { "tagNumber": "equipment.tag-number" },
+        "as": [
+          "equipmentId",
+          "inspectionType",
+          "inspectionDate",
+          "measurementValue",
+          "measurementUnit",
+          "lowerLimit",
+          "upperLimit",
+          "nextInspectionDate",
+          { "inspectionRecordId": "id" }
+        ]
+      },
+      "fields": [
+        "equipment",
+        "inspection-type",
+        "inspection-date",
+        "inspector",
+        "measurement-value",
+        "measurement-unit",
+        "lower-limit",
+        "upper-limit",
+        "next-inspection-date",
+        "recommendation",
+        "description"
+      ],
+      "raise-work-request": {
+        "key": "raise",
+        "url": "/a/inspection-raise-work-request",
+        "method": "post",
+        "showWhen": "row.conditionStatus == 'Alert'",
+        "values": {
+          "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}",
+          "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
+          "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
+          "equipmentId": "{raw.equipmentId}"
+        }
+      }
+    },
     "menu": { "in": "sec.cmms", "order": 200, "key": "cmms.inspection", "icon": "bi-clipboard-pulse" },
     "storage": {
       "adopt": {
         "entity": "InspectionRecord",
-        "same": [
-          "equipment",
-          "inspection-type",
-          "inspection-date",
-          "inspector",
-          "result",
-          "condition",
-          "measurement-value",
-          "measurement-unit",
-          "lower-limit",
-          "upper-limit",
-          "recommendation",
-          "next-inspection-date",
-          "description"
-        ],
+        "table": { "name": "InspectionRecords", "key": "InspectionRecordId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -37,19 +81,27 @@
       {
         "slug": "equipment",
         "type": "lookup",
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
+        "target": "assets.equipment",
+        "targetLabel": "tag-number",
         "labelWith": "model",
         "required": true,
-        "mustExist": { "where": { "IsActive": true }, "message": { "fa": "تجهیز انتخاب‌شده نامعتبره.", "en": "The selected equipment is invalid." } }
+        "mustExist": { "where": { "is-active": true }, "message": { "fa": "تجهیز انتخاب‌شده نامعتبره.", "en": "The selected equipment is invalid." } }
       },
       { "slug": "inspection-type", "title": { "fa": "نوع بازرسی", "en": "Inspection type" }, "maxLength": 200, "required": true },
       { "slug": "inspection-date", "type": "datetime", "title": { "fa": "تاریخ بازرسی", "en": "Inspection date" }, "required": true },
       { "slug": "inspector", "title": { "fa": "بازرس", "en": "Inspector" }, "maxLength": 200 },
       {
         "slug": "result",
+        "choices": [
+          { "slug": "acceptable", "value": "Acceptable", "title": { "en": "Acceptable", "fa": "قابل قبول" } },
+          { "slug": "warning", "value": "Warning", "title": { "en": "Warning", "fa": "هشدار" } }
+        ],
+        "let": {
+          "below": "(not isEmpty(values['lower-limit'])) and values['measurement-value'] < values['lower-limit']",
+          "above": "(not isEmpty(values['upper-limit'])) and values['measurement-value'] > values['upper-limit']"
+        },
         "maxLength": 100,
-        "formula": "((not isEmpty(values['measurement-value'])) and (((not isEmpty(values['lower-limit'])) and values['measurement-value'] < values['lower-limit']) or ((not isEmpty(values['upper-limit'])) and values['measurement-value'] > values['upper-limit']))) ? 'Warning' : 'Acceptable'"
+        "formula": "((not isEmpty(values['measurement-value'])) and (let.below or let.above)) ? 'Warning' : 'Acceptable'"
       },
       { "slug": "condition", "title": { "fa": "وضعیت", "en": "Condition" }, "maxLength": 100 },
       { "scale": 4, "slug": "measurement-value", "type": "decimal", "title": { "fa": "مقدار اندازه‌گیری", "en": "Measurement value" } },
@@ -68,7 +120,7 @@
     "list": {
       "inspections": {
         "title": { "en": "Inspections", "fa": "بازرسی‌ها" },
-        "description": { "en": "Inspection records of the whole fleet (page definition)", "fa": "سوابق بازرسی همه‌ی تجهیزات (تعریف صفحه)" },
+        "description": { "en": "Inspection records of the whole fleet", "fa": "سوابق بازرسی همه‌ی تجهیزات" },
         "layout": "detail-page",
         "permission": "Inspection.View",
         "columns": [
@@ -99,73 +151,42 @@
         "width": 90,
         "buttons": [
           { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" }, "url": "/p/equipment-passport?id={raw.equipmentId}" },
-          {
-            "key": "raise",
-            "label": { "en": "Raise Work Request", "fa": "ثبت درخواست کار" },
-            "url": "/a/inspection-raise-work-request",
-            "method": "post",
-            "tone": "danger",
-            "icon": "bi-exclamation-triangle",
-            "showWhen": "row.conditionStatus == 'Alert'",
-            "values": {
-              "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}",
-              "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-              "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-              "equipmentId": "{raw.equipmentId}"
-            }
-          }
+          { "use": "raise-work-request", "label": { "en": "Raise Work Request", "fa": "ثبت درخواست کار" }, "tone": "danger", "icon": "bi-exclamation-triangle" }
         ],
         "buttonsWidth": 190,
         "args": { "idField": "inspectionRecordId" },
-        "parts": { "content": [{ "id": "inspections", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" } }] },
+        "parts": { "content": [{ "id": "inspections", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }] },
         "rows": {
+          "use": "rows",
           "key": "inspection-fleet",
           "byGrant": true,
-          "fields": [
-            "equipment",
-            "inspection-type",
-            "inspection-date",
-            "inspector",
-            "measurement-value",
-            "measurement-unit",
-            "lower-limit",
-            "upper-limit",
-            "next-inspection-date",
-            "recommendation",
-            "description"
-          ],
-          "as": {
-            "equipmentId": "equipment",
-            "inspectionType": "inspection-type",
-            "inspectionDate": "inspection-date",
-            "measurementValue": "measurement-value",
-            "measurementUnit": "measurement-unit",
-            "lowerLimit": "lower-limit",
-            "upperLimit": "upper-limit",
-            "nextInspectionDate": "next-inspection-date",
-            "inspectionRecordId": "id"
-          },
+          "fields": [{ "use": "fields" }],
           "orderBy": [
             { "expression": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']", "desc": true },
             { "expression": "row['next-inspection-date'] < today()", "desc": true },
             { "expression": "row['next-inspection-date'] <= addDays(today(), settings['assets.settings']['inspection-soon-days'])", "desc": true }
           ],
-          "sort": ["-inspection-date"],
           "where": { "is-active": true },
-          "lookups": { "tagNumber": "equipment.TagNumber" },
           "computed": [
             { "name": "isAlert", "expression": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']" },
             { "name": "isOverdue", "expression": "row['next-inspection-date'] < today()" },
             { "name": "isDueSoon", "expression": "row['next-inspection-date'] <= addDays(today(), settings['assets.settings']['inspection-soon-days'])" },
-            {
-              "name": "conditionStatus",
-              "expression": "if(isEmpty(row['measurement-value']), \"Unknown\", if(isEmpty(row['lower-limit']) and isEmpty(row['upper-limit']), \"Unknown\", if(row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit'], \"Alert\", \"Normal\")))"
-            },
-            {
-              "name": "dueStatus",
-              "expression": "if(isEmpty(row['next-inspection-date']), \"Unknown\", if(diffDays(today(), row['next-inspection-date']) > 0, \"Overdue\", if(diffDays(addDays(today(), settings['assets.settings']['inspection-soon-days'] + 1), row['next-inspection-date']) > 0, \"DueSoon\", \"OK\")))"
-            }
+            { "use": "condition-status" },
+            { "use": "due-status" }
           ]
+        },
+        "actions": {
+          "inspection-raise-work-request": {
+            "title": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
+            "permission": "WorkRequest.Create",
+            "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
+            "redirect": "/p/equipments",
+            "handler": "record.create",
+            "recordType": "work.work-request",
+            "map": ["title", "description", "reportedCondition", { "equipmentId": "equipment" }],
+            "required": ["title"],
+            "defaults": { "requested-priority": "High" }
+          }
         }
       },
       "asset-inspections": {
@@ -194,63 +215,15 @@
           { "key": "recommendation", "width": 220 }
         ],
         "width": 120,
-        "buttons": [
-          {
-            "key": "raise",
-            "url": "/a/inspection-raise-work-request",
-            "method": "post",
-            "showWhen": "row.conditionStatus == 'Alert'",
-            "values": {
-              "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}",
-              "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-              "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-              "equipmentId": "{raw.equipmentId}"
-            },
-            "label": { "en": "Raise a work request", "fa": "ثبت درخواست کار" }
-          }
-        ],
+        "buttons": [{ "use": "raise-work-request", "label": { "en": "Raise a work request", "fa": "ثبت درخواست کار" } }],
         "buttonsWidth": 170,
         "args": { "id": "inspections", "idField": "inspectionRecordId" },
         "rows": {
-          "as": {
-            "equipmentId": "equipment",
-            "inspectionType": "inspection-type",
-            "inspectionDate": "inspection-date",
-            "measurementValue": "measurement-value",
-            "measurementUnit": "measurement-unit",
-            "lowerLimit": "lower-limit",
-            "upperLimit": "upper-limit",
-            "nextInspectionDate": "next-inspection-date",
-            "inspectionRecordId": "id"
-          },
-          "sort": ["-inspection-date"],
-          "lookups": { "tagNumber": "equipment.TagNumber" },
+          "use": "rows",
           "title": { "en": "equipment inspections", "fa": "بازرسی‌های تجهیز" },
-          "fields": [
-            "id",
-            "equipment",
-            "inspection-type",
-            "inspection-date",
-            "inspector",
-            "measurement-value",
-            "measurement-unit",
-            "lower-limit",
-            "upper-limit",
-            "next-inspection-date",
-            "recommendation",
-            "description"
-          ],
+          "fields": ["id", { "use": "fields" }],
           "where": { "equipment": "param:id", "is-active": true },
-          "computed": [
-            {
-              "name": "conditionStatus",
-              "expression": "(isEmpty(row['measurement-value']) or (isEmpty(row['lower-limit']) and isEmpty(row['upper-limit']))) ? 'Unknown' : (((not isEmpty(row['lower-limit'])) and row['measurement-value'] < row['lower-limit']) or ((not isEmpty(row['upper-limit'])) and row['measurement-value'] > row['upper-limit']) ? 'Alert' : 'Normal')"
-            },
-            {
-              "name": "dueStatus",
-              "expression": "isEmpty(row['next-inspection-date']) ? 'Unknown' : (diffDays(today(), row['next-inspection-date']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['inspection-soon-days'] + 1), row['next-inspection-date']) > 0 ? 'DueSoon' : 'OK'))"
-            }
-          ]
+          "computed": [{ "use": "condition-status" }, { "use": "due-status" }]
         }
       }
     },
@@ -265,20 +238,7 @@
           "permission": "Inspection.Create",
           "success": { "en": "The inspection was recorded.", "fa": "بازرسی ثبت شد." },
           "redirect": "/p/equipment-passport?id={equipmentId}",
-          "handler": "record.create",
-          "map": {
-            "equipmentId": "equipment",
-            "inspectionType": "inspection-type",
-            "inspectionDate": "inspection-date",
-            "inspector": "inspector",
-            "measurementValue": "measurement-value",
-            "measurementUnit": "measurement-unit",
-            "lowerLimit": "lower-limit",
-            "upperLimit": "upper-limit",
-            "recommendation": "recommendation",
-            "nextInspectionDate": "next-inspection-date",
-            "description": "description"
-          }
+          "handler": "record.create"
         },
         "fields": [
           { "field": "equipment", "kind": "number", "hidden": true },
@@ -293,19 +253,6 @@
           { "field": "recommendation", "kind": "textArea", "maxLength": null },
           { "field": "description", "kind": "textArea", "maxLength": null }
         ]
-      }
-    },
-    "actions": {
-      "inspection-raise-work-request": {
-        "title": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
-        "permission": "WorkRequest.Create",
-        "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
-        "redirect": "/p/equipments",
-        "handler": "record.create",
-        "recordType": "work.work-request",
-        "map": { "title": "title", "description": "description", "equipmentId": "equipment", "reportedCondition": "reported-condition" },
-        "required": ["title"],
-        "defaults": { "requested-priority": "High" }
       }
     }
   }

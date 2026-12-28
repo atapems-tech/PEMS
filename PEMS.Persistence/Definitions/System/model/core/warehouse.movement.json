@@ -10,23 +10,19 @@
   },
   "payload": {
     "model": { "module": "warehouse", "slug": "movement", "titleField": "transaction-type" },
+    "shared": {
+      "movements": {
+        "lookups": { "material": "material-item.{material-code} - {description}", "warehouseText": "warehouse.code" },
+        "as": { "warehouse": "warehouseText", "inventoryTransactionId": "id" }
+      },
+      "reference": { "name": "reference", "expression": "coalesce(row['reference-type'], '-') + if(row['reference-id'] == null, '', ' ' + text(row['reference-id']))" },
+      "what-moved": ["transactionDate", "materialItemId", "transactionType", "warehouseId", "quantity", "referenceType", "referenceId"]
+    },
     "menu": { "in": "proc.sub.warehouse", "order": 40, "key": "proc.wh.ledger", "title": { "en": "Transaction Ledger", "fa": "دفتر تراکنش‌ها" }, "icon": "bi-list-ul" },
     "storage": {
       "adopt": {
         "entity": "InventoryTransaction",
-        "same": [
-          "material-item",
-          "warehouse",
-          "storage-location",
-          "transaction-type",
-          "quantity",
-          "uom",
-          "reference-type",
-          "reference-id",
-          "employee",
-          "transaction-date",
-          "reason"
-        ],
+        "table": { "name": "InventoryTransactions", "key": "InventoryTransactionId" },
         "columns": {
           "work-order": "WorkOrderId",
           "store-requisition-line": "StoreRequisitionLineId",
@@ -42,29 +38,53 @@
         "slug": "material-item",
         "type": "lookup",
         "title": { "fa": "متریال", "en": "Material" },
-        "target": "entity:MaterialItem",
-        "targetLabel": "MaterialCode",
+        "target": "supply.material-part",
+        "targetLabel": "material-code",
         "labelWith": "model",
         "required": true
       },
-      { "slug": "warehouse", "type": "lookup", "target": "entity:Warehouse", "targetLabel": "Code", "labelWith": "model", "required": true },
+      { "slug": "warehouse", "type": "lookup", "target": "warehouse.warehouse", "targetLabel": "code", "labelWith": "model", "required": true },
+      { "slug": "storage-location", "use": "warehouse.storage-location" },
       {
-        "slug": "storage-location",
-        "type": "lookup",
-        "title": { "fa": "محل نگهداری", "en": "Storage location" },
-        "target": "entity:StorageLocation",
-        "targetLabel": "Code",
-        "labelWith": "model"
+        "slug": "transaction-type",
+        "title": { "fa": "نوع", "en": "Type" },
+        "required": true,
+        "maxLength": 30,
+        "choices": [
+          { "slug": "receipt", "value": "Receipt", "title": { "fa": "رسید", "en": "Receipt" } },
+          { "slug": "issue", "value": "Issue", "title": { "fa": "خروج", "en": "Issue" } },
+          { "slug": "return", "value": "Return", "title": { "fa": "برگشت", "en": "Return" } },
+          { "slug": "transfer", "value": "Transfer", "title": { "fa": "انتقال", "en": "Transfer" } },
+          { "slug": "transfer-in", "value": "TransferIn", "title": { "fa": "انتقال به انبار", "en": "Transfer in" } },
+          { "slug": "transfer-out", "value": "TransferOut", "title": { "fa": "انتقال از انبار", "en": "Transfer out" } },
+          { "slug": "adjustment", "value": "Adjustment", "title": { "fa": "اصلاح", "en": "Adjustment" } },
+          { "slug": "reservation", "value": "Reservation", "title": { "fa": "رزرو", "en": "Reservation" } },
+          { "slug": "reservation-release", "value": "ReservationRelease", "title": { "fa": "آزادسازی رزرو", "en": "Reservation release" } },
+          { "slug": "acceptance", "value": "Acceptance", "title": { "fa": "پذیرش رسید", "en": "Acceptance" } }
+        ]
       },
-      { "slug": "transaction-type", "title": { "fa": "نوع", "en": "Type" }, "required": true, "maxLength": 30 },
       { "scale": 3, "slug": "quantity", "type": "decimal", "required": true },
-      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
-      { "slug": "reference-type", "title": { "fa": "نوع مرجع", "en": "Reference type" }, "maxLength": 30 },
+      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
+      {
+        "slug": "reference-type",
+        "title": { "fa": "نوع مرجع", "en": "Reference type" },
+        "maxLength": 30,
+        "choices": [
+          { "slug": "work-order", "value": "WorkOrder", "title": { "fa": "دستورکار", "en": "Work order" } },
+          { "slug": "store-requisition", "value": "StoreRequisition", "title": { "fa": "درخواست انبار", "en": "Store requisition" } },
+          { "slug": "irn-receipt", "value": "IrnReceipt", "title": { "fa": "رسید ورودی", "en": "Incoming receipt" } },
+          { "slug": "mrs-import", "value": "MrsImport", "title": { "fa": "ورود MRS", "en": "MRS import" } },
+          { "slug": "production-input", "value": "ProductionInput", "title": { "fa": "ورودی تولید", "en": "Production input" } },
+          { "slug": "production-output", "value": "ProductionOutput", "title": { "fa": "خروجی تولید", "en": "Production output" } },
+          { "slug": "reservation", "value": "Reservation", "title": { "fa": "رزرو", "en": "Reservation" } },
+          { "slug": "manual", "value": "Manual", "title": { "fa": "دستی", "en": "Manual" } }
+        ]
+      },
       { "slug": "reference-id", "type": "number" },
       { "slug": "work-order", "type": "number" },
       { "slug": "store-requisition-line", "type": "number", "title": { "fa": "ردیف درخواست انبار", "en": "Store requisition line" } },
       { "slug": "material-reservation", "type": "number", "title": { "fa": "رزرو", "en": "Reservation" } },
-      { "slug": "employee", "type": "lookup", "title": { "fa": "توسط", "en": "By" }, "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
+      { "slug": "employee", "type": "lookup", "title": { "fa": "توسط", "en": "By" }, "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model" },
       { "slug": "transaction-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "required": true },
       { "slug": "reason", "maxLength": 500 },
       { "slug": "production-batch", "type": "number", "title": { "fa": "بچ تولید", "en": "Production batch" } }
@@ -73,7 +93,7 @@
     "list": {
       "inventory-ledger": {
         "title": { "en": "Inventory Transaction Ledger", "fa": "دفتر کل تراکنش‌های موجودی" },
-        "description": { "en": "Every stock movement, newest first, read only (page definition)", "fa": "همه حرکت‌های موجودی از جدید به قدیم، فقط خواندنی (تعریف صفحه)" },
+        "description": { "en": "Every stock movement, newest first, read only", "fa": "همه حرکت‌های موجودی از جدید به قدیم، فقط خواندنی" },
         "layout": "detail-page",
         "permission": "MaterialItem.View",
         "columns": [
@@ -100,17 +120,8 @@
                 { "name": "warehouseId", "kind": "select", "options": [], "source": "/d/inventory-warehouses-filter", "valueField": "warehouseId", "labelField": "code" },
                 {
                   "name": "transactionType",
-                  "label": { "en": "Type", "fa": "نوع" },
                   "kind": "select",
-                  "options": [
-                    { "value": "Receipt", "label": { "en": "Receipt", "fa": "رسید" } },
-                    { "value": "Issue", "label": { "en": "Issue", "fa": "خروج" } },
-                    { "value": "Return", "label": { "en": "Return", "fa": "برگشت" } },
-                    { "value": "Transfer", "label": { "en": "Transfer", "fa": "انتقال" } },
-                    { "value": "Adjustment", "label": { "en": "Adjustment", "fa": "اصلاح" } },
-                    { "value": "Reservation", "label": { "en": "Reservation", "fa": "رزرو" } },
-                    { "value": "ReservationRelease", "label": { "en": "ReservationRelease", "fa": "آزادسازی رزرو" } }
-                  ],
+                  "source": "/d/warehouse.movement.transaction-type.options",
                   "allText": { "en": "All types", "fa": "همه‌ی نوع‌ها" }
                 },
                 { "name": "fromDate", "label": { "en": "From", "fa": "از" }, "kind": "date" },
@@ -119,30 +130,17 @@
               "inputId": "ledger-filters",
               "resetUrl": "/p/inventory-ledger"
             },
-            { "id": "ledger", "list": "data-grid", "settings": { "pageSize": 30, "height": 620, "variant": "embedded", "density": "compact" } }
+            { "id": "ledger", "list": "data-grid", "settings": { "pageSize": 30, "height": 620 } }
           ]
         },
         "rows": {
           "key": "inventory-ledger",
           "title": { "en": "Inventory transaction ledger", "fa": "دفتر کل تراکنش‌های موجودی" },
-          "fields": ["transaction-date", "material-item", "transaction-type", "warehouse", "quantity", "reference-type", "reference-id", "employee", "reason"],
-          "as": {
-            "warehouse": "warehouseText",
-            "transactionDate": "transaction-date",
-            "materialItemId": "material-item",
-            "transactionType": "transaction-type",
-            "warehouseId": "warehouse",
-            "referenceType": "reference-type",
-            "referenceId": "reference-id",
-            "employeeId": "employee",
-            "inventoryTransactionId": "id"
-          },
+          "use": "movements",
+          "fields": [{ "use": "what-moved" }, "employeeId", "reason"],
           "sort": ["-transaction-date", "-id"],
-          "lookups": { "material": "material-item.{MaterialCode} - {Description}", "warehouseText": "warehouse.Code", "by": "employee.{FirstName} {LastName}" },
-          "computed": [
-            { "name": "reference", "expression": "coalesce(row['reference-type'], '-') + if(row['reference-id'] == null, '', ' ' + text(row['reference-id']))" },
-            { "name": "reasonShown", "expression": "coalesce(row.reason, '-')" }
-          ]
+          "lookups": { "by": "employee.{first-name} {last-name}", "warehouseText": "warehouse.code" },
+          "computed": [{ "use": "reference" }, { "name": "reasonShown", "expression": "coalesce(row.reason, '-')" }]
         },
         "reads": {
           "inventory-warehouses-filter": {
@@ -153,9 +151,9 @@
             },
             "recordType": "warehouse.warehouse",
             "fields": ["code"],
-            "as": { "warehouseId": "id" },
             "sort": ["code"],
-            "where": { "is-active": true }
+            "where": { "is-active": true },
+            "as": { "warehouseId": "id" }
           }
         }
       },
@@ -173,23 +171,7 @@
         ],
         "width": 160,
         "args": { "id": "recent", "idField": "inventoryTransactionId" },
-        "rows": {
-          "fields": ["transaction-date", "material-item", "transaction-type", "warehouse", "quantity", "reference-type", "reference-id"],
-          "as": {
-            "warehouse": "warehouseText",
-            "transactionDate": "transaction-date",
-            "materialItemId": "material-item",
-            "transactionType": "transaction-type",
-            "warehouseId": "warehouse",
-            "referenceType": "reference-type",
-            "referenceId": "reference-id",
-            "inventoryTransactionId": "id"
-          },
-          "sort": ["-transaction-date"],
-          "lookups": { "material": "material-item.{MaterialCode} - {Description}", "warehouseText": "warehouse.Code" },
-          "computed": [{ "name": "reference", "expression": "coalesce(row['reference-type'], '-') + if(row['reference-id'] == null, '', ' ' + text(row['reference-id']))" }],
-          "limit": 50
-        }
+        "rows": { "use": "movements", "fields": [{ "use": "what-moved" }], "sort": ["-transaction-date"], "computed": [{ "use": "reference" }], "limit": 50 }
       },
       "material-item-transactions": {
         "title": { "en": "Recent transactions", "fa": "تراکنش‌های اخیر" },
@@ -201,7 +183,7 @@
           { "key": "quantity", "header": { "en": "Qty", "fa": "تعداد" }, "width": 100 },
           { "key": "reference" },
           { "key": "by", "width": 150 },
-          { "key": "reasonText", "width": 240 }
+          { "key": "reasonText", "header": { "en": "Reason", "fa": "دلیل" }, "width": 240 }
         ],
         "width": 160,
         "args": { "id": "transactions", "idField": "inventoryTransactionId" },
@@ -223,7 +205,7 @@
           "where": { "material-item": "param:materialItemId" },
           "sort": ["-transaction-date"],
           "limit": 20,
-          "lookups": { "warehouseCode": "warehouse.Code", "employeeName": "employee.{FirstName} {LastName}", "material": "material-item.MaterialCode" },
+          "lookups": { "warehouseCode": "warehouse.code", "employeeName": "employee.{first-name} {last-name}", "material": "material-item.material-code" },
           "computed": [
             { "name": "reference", "expression": "coalesce(row['reference-type'], '-') + (row['reference-id'] == null ? '' : ' ' + text(row['reference-id']))" },
             { "name": "by", "expression": "coalesce(row.employeeName, '-')" },

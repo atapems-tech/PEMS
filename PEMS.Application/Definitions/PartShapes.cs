@@ -3,19 +3,13 @@ using Lines = PEMS.Application.Definitions.ModelFieldLines;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// SCRUM-1446: the short way to write a table, a grid, a record or the filters among the <c>parts</c> of a page, written out before the page is read, so the engine gets the same part as before:
-/// <list type="bullet">
-/// <item>the part names in <c>table</c>, <c>grid</c> or <c>record</c> the address it shows, in place of its component; the settings, inputs and bindings such a part always has are the default;</item>
-/// <item>what else the component is given (columns, fields, title) stands on the part itself, and its id is <c>inputId</c>, or the id of the part;</item>
-/// <item>the fields of the filters stand in <c>filters</c>; a field shows the value of the page of its own name, and names in <c>source</c> the address its choices are read from;</item>
-/// <item>the buttons of the rows stand in <c>buttons</c>, as in a list; one that names no method posts to an action (<c>/a/</c>) and opens anything else.</item>
-/// </list>
-/// A part that names its component stays as it is. tools/unify/part_shapes.py holds the same rules.
-/// </summary>
+/// <summary>The short way to write a table, a grid, a record or the filters among the <c>parts</c> of a page, written out before the page is
+/// read: the engine knows the long form alone.</summary>
 public static class PartShapes
 {
-    private const string Component = "component", Settings = "settings", Inputs = "inputs", Bindings = "bindings", Id = "id", Columns = "columns", Method = "method";
+    private const string Component = "component", Components = "components", Settings = "settings", Inputs = "inputs", Bindings = "bindings",
+        Id = "id", Columns = "columns",
+        Method = "method";
     private const string Buttons = "buttons", ButtonsWidth = "buttonsWidth", InputId = "inputId";
     private const string Filters = "filters", Name = "name", Source = "source", ValueField = "valueField";
     private const int Wide = 260;   // the column of the buttons, as in a list
@@ -25,12 +19,32 @@ public static class PartShapes
 
     // what a part says itself; everything else is what its component is given
     private static readonly CatalogInputs PartOwn = CatalogInputs.Of("page.instance");
-    private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", "blocks", "tiles", FilteredParts.Filtered, Source, Filters, Buttons, ButtonsWidth, InputId];
+    private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", "blocks", "tiles", FilteredParts.Filtered, Source, Filters,
+        Buttons, ButtonsWidth, InputId];
 
     /// <summary>The regions of a page with every part written out; <paramref name="regions"/> itself is not changed.</summary>
     public static JsonNode WholeRegions(JsonNode regions)
         => FilteredParts.Whole(regions) is not JsonObject named ? regions.DeepClone()
-            : new JsonObject(named.Select(r => KeyValuePair.Create(r.Key, r.Value is JsonArray parts ? new JsonArray(parts.Select(Whole).ToArray()) : r.Value?.DeepClone())));
+            : new JsonObject(named.Select(r => KeyValuePair.Create(r.Key, r.Value is JsonArray parts ? new JsonArray(parts.Select(Whole).ToArray())
+                : r.Value?.DeepClone())));
+
+    /// <summary>The sections of a container with the parts of its components and of the page of its screen written out; the given sections are not
+    /// changed.</summary>
+    public static JsonObject WholeSections(JsonObject payload)
+    {
+        if (payload[DefinitionSections.Screen]?["page"]?["regions"] is null && payload[Components] is null) return payload;
+        var whole = payload.DeepClone().AsObject();
+        if (whole[DefinitionSections.Screen]?["page"] is JsonObject page) WriteOut(page);
+        foreach (var (_, component) in whole[Components] as JsonObject ?? [])
+            if (component?["payload"] is JsonObject made) WriteOut(made);
+        return whole;
+    }
+
+    private static void WriteOut(JsonObject holder)
+    {
+        if (holder["regions"] is JsonObject regions) holder["regions"] = WholeRegions(regions);
+        if (holder["instances"] is JsonArray parts) holder["instances"] = new JsonArray(parts.Select(Whole).ToArray());
+    }
 
     /// <summary>The component the part at this place has when it is written out; null for a place that holds no part.</summary>
     public static string? ComponentAt(JsonNode regions, string region, int index)
@@ -42,7 +56,8 @@ public static class PartShapes
     /// <summary>A copy of the part with everything written out.</summary>
     public static JsonNode? Whole(JsonNode? written)
     {
-        if (written is not JsonObject part || part.ContainsKey(Component) || Held.Any(h => part[h] is not (null or JsonObject)) || DefaultOf(part) is not { } whole) return written?.DeepClone();
+        if (written is not JsonObject part || part.ContainsKey(Component) || Held.Any(h => part[h] is not (null or JsonObject))
+            || DefaultOf(part) is not { } whole) return written?.DeepClone();
         var beside = part.Where(p => !Own.Contains(p.Key));
         foreach (var held in Held)
         {
@@ -62,14 +77,16 @@ public static class PartShapes
     private static JsonObject? DefaultOf(JsonObject part)
     {
         if (Word(part["table"]) is { } table)
-            return new() { [Component] = "def:related-table", [Inputs] = new JsonObject { ["url"] = table, ["idField"] = "id", ["density"] = "compact" } };
+            return new() { [Component] = "def:related-table", [Inputs] = new JsonObject { ["url"] = table, ["idField"] = "id" } };
         if (Word(part["grid"]) is { } grid)
-            return new() { [Component] = "data-grid", [Settings] = new JsonObject { ["variant"] = "embedded", ["density"] = "compact" }, [Inputs] = new JsonObject { ["url"] = grid } };
+            return new() { [Component] = "data-grid", [Inputs] = new JsonObject { ["url"] = grid } };
         if (Word(part["record"]) is { } record)
-            return new() { [Component] = "record-view", [Bindings] = new JsonObject { ["record"] = new JsonObject { ["source"] = record, ["idField"] = "id", ["id"] = "{{params.id}}" } } };
+            return new() { [Component] = "record-view",
+                [Bindings] = new JsonObject { ["record"] = new JsonObject { ["source"] = record, ["idField"] = "id", ["id"] = "{{params.id}}" } } };
         if (part[Filters] is JsonArray fields)
         {
-            var whole = new JsonObject { [Component] = "page-filters", [Inputs] = new JsonObject { ["fields"] = new JsonArray(fields.Select(Filter).ToArray()) } };
+            var whole = new JsonObject { [Component] = "page-filters",
+                [Inputs] = new JsonObject { ["fields"] = new JsonArray(fields.Select(Filter).ToArray()) } };
             var choices = fields.OfType<JsonObject>().Where(f => f.ContainsKey(Source)).Select(ChoicesOf).ToArray();
             if (choices.Length > 0) whole[Bindings] = new JsonObject { ["filterOptions"] = new JsonArray(choices) };
             return whole;
@@ -79,7 +96,9 @@ public static class PartShapes
 
     // a field of the filters without its choices, with the value of the page of its name
     private static JsonNode? Filter(JsonNode? written)
-        => written is JsonObject field ? Lines.Over(new JsonObject { ["value"] = $"{{{{params.{Word(field[Name])}}}}}" }, field.Where(p => !Choice.Contains(p.Key))) : written?.DeepClone();
+        => written is JsonObject field
+            ? Lines.Over(new JsonObject { ["value"] = $"{{{{params.{Word(field[Name])}}}}}" }, field.Where(p => !Choice.Contains(p.Key)))
+            : written?.DeepClone();
 
     private static JsonNode? ChoicesOf(JsonObject field)
         => Lines.Over(new JsonObject { ["field"] = field[Name]?.DeepClone(), [ValueField] = "value" }, field.Where(p => Choice.Contains(p.Key)));

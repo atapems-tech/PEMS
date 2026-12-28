@@ -22,7 +22,8 @@ public sealed record OptionsValidationResult(bool IsValid, IReadOnlyList<Options
 /// </summary>
 public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
 {
-    private readonly ConcurrentDictionary<string, (ComponentManifest Manifest, JsonValidator Validator, Type Component)> _cache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, (ComponentManifest Manifest, JsonValidator Validator, Type Component)> _cache =
+        new(StringComparer.OrdinalIgnoreCase);
 
     public IReadOnlyList<ComponentManifest> All() => registry.Keys.OrderBy(k => k, StringComparer.Ordinal).Select(Get).ToList();
 
@@ -35,12 +36,14 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         return (manifest, new JsonValidator(manifest.Options.ToJsonString()), type);
     });
 
-    /// <summary>The schema of a component without the required properties a binding of the page supplies at render time (SCRUM-835/836: the steps of a stepper, the rows and columns of a matrix).</summary>
+    /// <summary>The schema of a component without the required properties a binding of the page supplies at render time (SCRUM-835/836: the steps of a
+    /// stepper, the rows and columns of a matrix).</summary>
     private JsonValidator Relaxed(ComponentManifest manifest, IReadOnlyCollection<string> supplied)
     {
         var copy = JsonNode.Parse(manifest.Options.ToJsonString())!.AsObject();
         if (copy["required"] is JsonArray req)
-            copy["required"] = new JsonArray(req.Where(r => r is not null && !supplied.Contains((string?)r ?? "")).Select(r => (JsonNode?)JsonValue.Create((string?)r)).ToArray());
+            copy["required"] = new JsonArray(req.Where(r => r is not null && !supplied.Contains((string?)r ?? ""))
+                .Select(r => (JsonNode?)JsonValue.Create((string?)r)).ToArray());
         return new JsonValidator(copy.ToJsonString());
     }
 
@@ -49,21 +52,28 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         JsonNode? instance;
         try { instance = JsonNode.Parse(optionsJson); }
         catch (JsonException ex) { return new OptionsValidationResult(false, [new OptionsError("", "malformed", "validation.malformed", ex.Message)]); }
-        if (instance is null) return new OptionsValidationResult(false, [new OptionsError("", "type", "validation.type", "The options must be a JSON object.")]);
+        if (instance is null)
+            return new OptionsValidationResult(false, [new OptionsError("", "type", "validation.type", "The options must be a JSON object.")]);
 
         var (manifest, validator, _) = Entry(key);
-        // SCRUM-934, Typed Baseline: every component takes a variant and a size (SCRUM-1024: variant, before named type); one whose options do not declare them gets them checked here and stamped by the page engine
+        // SCRUM-934, Typed Baseline: every component takes a variant and a size (SCRUM-1024: variant, before named type); one whose options do not declare
+        // them gets them checked here and stamped by the page engine
         var errors = new List<OptionsError>();
         if (instance is JsonObject withLook)
         {
-            ComponentLook.ReadLegacy(withLook, Declares(manifest, ComponentLook.LegacyVariant));   // SCRUM-1024: a definition written before the rename keeps its look
+            foreach (var pointer in FormerInputs.TakeOut(key, withLook))
+                errors.Add(Make(pointer, "unknown-property", "The component no longer has this input; take it out."));
+            // SCRUM-1024: a definition written before the rename keeps its look
+            ComponentLook.ReadLegacy(withLook, Declares(manifest, ComponentLook.LegacyVariant));
             // SCRUM-936: one name check for every component, also those that declare the option as their own look (data grid, stepper); null means none.
             // A declared option with its own fixed values (a size enum) is left to the component's schema.
             foreach (var option in ComponentLook.Options)
-                if (withLook[option] is not null && (!Declares(manifest, option) || IsFreeText(manifest, option)) && !ComponentLook.IsValid(ComponentLook.Of(withLook, option)))
+                if (withLook[option] is not null && (!Declares(manifest, option) || IsFreeText(manifest, option))
+                    && !ComponentLook.IsValid(ComponentLook.Of(withLook, option)))
                     errors.Add(new OptionsError("/" + option, "pattern", "validation.pattern", ComponentLook.NameRule));
             // SCRUM-1217: an engine-provided css setting is class names only
-            if (withLook[ComponentLook.Css] is not null && !Declares(manifest, ComponentLook.Css) && !ComponentLook.IsValidCss(ComponentLook.Of(withLook, ComponentLook.Css)))
+            if (withLook[ComponentLook.Css] is not null && !Declares(manifest, ComponentLook.Css)
+                && !ComponentLook.IsValidCss(ComponentLook.Of(withLook, ComponentLook.Css)))
                 errors.Add(new OptionsError("/" + ComponentLook.Css, "pattern", "validation.pattern", "css is class names separated by spaces."));
             optionsJson = WithoutLook(manifest, withLook);
         }
@@ -80,7 +90,8 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
                 foreach (var name in missing) errors.Add(Make(pointer + "/" + name, "required", e.ErrorMessage));
                 continue;
             }
-            errors.Add(Make(pointer, keyword.Length == 0 && (e.ErrorMessage ?? "").StartsWith("Boolean false", StringComparison.Ordinal) ? "unknown-property" : Code(keyword), e.ErrorMessage));
+            errors.Add(Make(pointer, keyword.Length == 0 && (e.ErrorMessage ?? "").StartsWith("Boolean false", StringComparison.Ordinal) ? "unknown-property"
+                : Code(keyword), e.ErrorMessage));
         }
         return new OptionsValidationResult(false, errors.DistinctBy(x => (x.Pointer, x.Code)).ToList());
     }
@@ -88,8 +99,10 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
     /// <summary>Validates, then turns the options JSON into the parameter dictionary the component renderer takes.</summary>
     public IDictionary<string, object?> ToParameters(string key, string optionsJson)
     {
+        if (JsonNode.Parse(optionsJson) is JsonObject stored && FormerInputs.TakeOut(key, stored).Count > 0) optionsJson = stored.ToJsonString();
         var check = Validate(key, optionsJson);
-        if (!check.IsValid) throw new ArgumentException("The options are not valid for '" + key + "': " + string.Join("; ", check.Errors.Select(e => e.Pointer + " " + e.Code)), nameof(optionsJson));
+        if (!check.IsValid) throw new ArgumentException("The options are not valid for '" + key + "': "
+            + string.Join("; ", check.Errors.Select(e => e.Pointer + " " + e.Code)), nameof(optionsJson));
         var (manifest, _, type) = Entry(key);
         if (JsonNode.Parse(optionsJson) is JsonObject withLook)
         {
@@ -112,15 +125,19 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
     }
 
     /// <summary>
-    /// Whether the component's own options declare the option (<c>variant</c> or <c>size</c>: it then maps it itself, its variant table; <c>type</c>: its own meaning, such as a button's HTML type).
-    /// SCRUM-1213: the <c>variant</c> the generator adds to every other manifest is marked engine-provided and does not count, so the page engine keeps stamping it.
+    /// Whether the component's own options declare the option (<c>variant</c> or <c>size</c>: it then maps it itself, its variant table; <c>type</c>: its
+    /// own meaning, such as a button's HTML type).
+    /// SCRUM-1213: the <c>variant</c> the generator adds to every other manifest is marked engine-provided and does not count, so the page engine keeps
+    /// stamping it.
     /// </summary>
     public static bool Declares(ComponentManifest manifest, string option) =>
-        manifest.Options["properties"] is JsonObject properties && properties[option] is { } schema && !(schema is JsonObject o && o[ComponentLook.EngineProvided] is not null);
+        manifest.Options["properties"] is JsonObject properties && properties[option] is { } schema
+            && !(schema is JsonObject o && o[ComponentLook.EngineProvided] is not null);
 
     /// <summary>Whether a declared look option is free text (no enum): its value then takes the look-name check.</summary>
     private static bool IsFreeText(ComponentManifest manifest, string option) =>
-        manifest.Options["properties"] is JsonObject properties && properties[option] is JsonObject schema && schema["enum"] is null && option == ComponentLook.Variant;
+        manifest.Options["properties"] is JsonObject properties && properties[option] is JsonObject schema && schema["enum"] is null
+            && option == ComponentLook.Variant;
 
     private static string WithoutLook(ComponentManifest manifest, JsonObject options)
     {

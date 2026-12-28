@@ -100,8 +100,8 @@ public sealed class CriticalityRaceSqlTests
 
     private static async Task<List<EquipmentCriticality>> RowsAsync(DisposableSqlDatabase sql, int equipment)
     {
-        await using var db = sql.NewContext();
-        return await db.EquipmentCriticalities.AsNoTracking().Where(c => c.EquipmentId == equipment).OrderBy(c => c.EquipmentCriticalityId).ToListAsync();
+        await using var db = sql.NewTables();
+        return await db.Set<EquipmentCriticality>().AsNoTracking().Where(c => c.EquipmentId == equipment).OrderBy(c => c.EquipmentCriticalityId).ToListAsync();
     }
 
     private static void RefusedInBothLanguages(ActionResult result)

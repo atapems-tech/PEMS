@@ -1,4 +1,4 @@
-// Semantic colours come from the PEMS theme tokens (site.css --pems-chart-*), so every theme restyles the charts.
+// Semantic colours come from the PEMS theme tokens (tokens.css --pems-chart-*), so every theme restyles the charts.
 export const C = {
   approved: "var(--pems-chart-positive, #22c55e)",
   inReview: "var(--pems-chart-primary, #3b82f6)",

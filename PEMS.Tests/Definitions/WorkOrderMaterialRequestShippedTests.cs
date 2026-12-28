@@ -31,7 +31,7 @@ public sealed class WorkOrderMaterialRequestShippedTests
         Assert.Equal("5|6", Column(lines, "id"));
         Assert.Equal("Bearing|M-2", Column(lines, "description"));
         Assert.Equal("4|9", Column(lines, "unit"));
-        Assert.Equal("[\"Assigned\",\"InProgress\",\"OnHold\"]", sets["orders"]!["where"]!["Status"]!["in"]!.ToJsonString());   // an unreleased order raises nothing
+        Assert.Equal("[\"Assigned\",\"InProgress\",\"OnHold\"]", sets["orders"]!["where"]!["status"]!["in"]!.ToJsonString());   // an unreleased order raises nothing
         Assert.Equal("DirectPurchase", (string)sets["needs"]!["where"]!["supply-code"]!);
     }
 

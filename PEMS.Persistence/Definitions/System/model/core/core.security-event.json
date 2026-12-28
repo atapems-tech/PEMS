@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "SecurityEvents", "key": "SecurityEventId" },
-        "same": ["event-type", "method", "result", "failure-reason", "actor-user-name", "target-user-name", "ip-address", "occurred-at-utc", "forwarded-to-siem-at"],
         "write": false,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -26,6 +25,71 @@
       { "slug": "occurred-at-utc", "type": "datetime", "title": { "en": "Time (UTC)", "fa": "زمان (UTC)" } },
       { "slug": "forwarded-to-siem-at", "type": "datetime", "title": { "en": "Forwarded at", "fa": "زمان ارسال به SIEM" } }
     ],
-    "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"] } }
+    "access": { "everyone": ["read"], "fixed": { "read": ["SystemAdmin"] }, "derived": "none" },
+    "list": {
+      "security-events": {
+        "title": { "en": "Security events", "fa": "رویدادهای امنیتی" },
+        "description": { "en": "Security events list (page definition)", "fa": "فهرست رویدادهای امنیتی (تعریف صفحه)" },
+        "columns": [
+          { "key": "occurredAtUtc", "header": { "en": "When (UTC)", "fa": "زمان (UTC)" } },
+          "eventType",
+          { "key": "method", "width": 150 },
+          { "key": "result", "width": 100 },
+          { "key": "failureReason", "width": 180, "header": { "en": "Failure reason", "fa": "دلیل شکست" } },
+          { "key": "actorUserName", "width": 150, "header": { "en": "Actor", "fa": "انجام‌دهنده" } },
+          { "key": "targetUserName", "width": 150, "header": { "en": "Target account", "fa": "حساب هدف" } },
+          { "key": "ipAddress", "width": 130 },
+          { "key": "forwardedToSiemAt", "header": { "en": "Forwarded", "fa": "ارسال‌شده" } }
+        ],
+        "width": 170,
+        "args": {
+          "idField": "securityEventId",
+          "texts": {
+            "empty": { "en": "No admin recovery has been attempted, or the filters match nothing.", "fa": "هیچ بازیابی حساب مدیری انجام نشده یا فیلترها نتیجه‌ای ندارند." }
+          }
+        },
+        "rows": {
+          "title": { "en": "Security events rows", "fa": "ردیف‌های رویدادهای امنیتی" },
+          "description": { "en": "The rows of the security events grid", "fa": "ردیف‌های جدول رویدادهای امنیتی" },
+          "fields": ["occurred-at-utc", "event-type", "method", "result", "failure-reason", "actor-user-name", "target-user-name", "ip-address", "forwarded-to-siem-at"],
+          "as": {
+            "occurredAtUtc": "occurred-at-utc",
+            "eventType": "event-type",
+            "failureReason": "failure-reason",
+            "actorUserName": "actor-user-name",
+            "targetUserName": "target-user-name",
+            "ipAddress": "ip-address",
+            "forwardedToSiemAt": "forwarded-to-siem-at",
+            "securityEventId": "id"
+          },
+          "search": ["event-type", "method", "failure-reason", "actor-user-name", "target-user-name"],
+          "sort": ["-occurred-at-utc"]
+        }
+      }
+    },
+    "detail": {
+      "security-events-details": {
+        "title": { "en": "Security events details", "fa": "جزئیات رویدادهای امنیتی" },
+        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
+        "template": "entity-details",
+        "args": {
+          "id": "security-events-record",
+          "url": "/d/security-events-grid",
+          "idField": "securityEventId",
+          "fields": [
+            { "key": "occurredAtUtc", "label": { "en": "When (UTC)", "fa": "زمان (UTC)" }, "type": "datetime" },
+            "eventType",
+            "method",
+            "result",
+            { "key": "failureReason", "label": { "en": "Failure reason", "fa": "دلیل شکست" } },
+            { "key": "actorUserName", "label": { "en": "Actor", "fa": "انجام‌دهنده" } },
+            { "key": "targetUserName", "label": { "en": "Target account", "fa": "حساب هدف" } },
+            "ipAddress"
+          ],
+          "backUrl": "/p/security-events",
+          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" }
+        }
+      }
+    }
   }
 }

@@ -9,33 +9,7 @@
     "fa": "تغییری که پروژه، برنامه، اقدام استراتژیک یا ریسک لازم دارد: این‌جا ثبت و ارجاع و در مدیریت تغییر تصمیم‌گیری می‌شود."
   },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "change-need",
-      "titleField": "description",
-      "workflow": "change-need",
-      "legacy": {
-        "recordType": "productivity-change-need",
-        "columns": {
-          "projectId": "project",
-          "sourceRef": "source-ref",
-          "recordedDate": "recorded-date",
-          "referralDate": "referral-date",
-          "referralNo": "referral-no",
-          "resultDate": "result-date"
-        },
-        "choices": [
-          { "column": "sourceType", "field": "source-type", "recordType": "productivity-option", "value": "code" },
-          { "column": "result", "field": "result-choice", "recordType": "productivity-option", "value": "code" }
-        ],
-        "views": [
-          {
-            "key": "productivity-change-needs",
-            "columns": { "sourceTypeName": "source-type", "sourceType": "source-type", "projectIdName": "project", "resultName": "result-choice", "result": "result-choice" }
-          }
-        ]
-      }
-    },
+    "model": { "module": "productivity", "slug": "change-need", "titleField": "description" },
     "menu": { "in": "productivity", "order": 11, "key": "productivity-changes", "title": { "en": "Change needs", "fa": "نیازهای تغییر" } },
     "fields": [
       { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "NT-{seq:3}" },
@@ -140,7 +114,6 @@
     "sources": {
       "productivity.change-need.by-status": {
         "title": { "en": "Change needs by status", "fa": "نیازهای تغییر به تفکیک وضعیت" },
-        "description": { "en": "Change needs by status (dashboard).", "fa": "نیازهای تغییر به تفکیک وضعیت (داشبورد)." },
         "permission": "productivity.change-need.read",
         "groupBy": "status",
         "measures": [{ "name": "changes", "fn": "count" }],
@@ -149,7 +122,6 @@
       },
       "productivity.change-need.total": {
         "title": { "en": "Change need count", "fa": "تعداد نیازهای تغییر" },
-        "description": { "en": "Change need count (dashboard).", "fa": "تعداد نیازهای تغییر (داشبورد)." },
         "permission": "productivity.change-need.read",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],

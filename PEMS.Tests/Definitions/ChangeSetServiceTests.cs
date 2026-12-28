@@ -12,13 +12,13 @@ public sealed class ChangeSetServiceTests
         => new(1, kind, module, model, slug, 2, "draft", "{}", "", null, "editor", DateTime.UtcNow, null, null);
 
     [Fact]
-    public void A_draft_hangs_on_its_module_and_a_screen_or_workflow_on_its_model()
+    public void A_draft_hangs_on_its_module_and_a_screen_of_a_model_on_its_model()
     {
         Assert.Empty(ChangeSetService.Parents(Item("module", "survey", null, "survey")));
         Assert.Equal(new[] { ("module", "survey") }, ChangeSetService.Parents(Item("model", "survey", null, "question")));
         Assert.Equal(new[] { ("module", "survey"), ("model", "survey.question") }, ChangeSetService.Parents(Item("screen", "survey", "question", "board")));
         Assert.Equal(new[] { ("module", "survey") }, ChangeSetService.Parents(Item("screen", "survey", null, "home")));
-        Assert.Equal(new[] { ("module", "survey"), ("model", "survey.question") }, ChangeSetService.Parents(Item("workflow", "survey", "question", "question-flow")));
+        Assert.Equal(new[] { ("module", "survey") }, ChangeSetService.Parents(Item("flow", "survey", "question", "question")));
     }
 
     [Fact]
@@ -27,7 +27,7 @@ public sealed class ChangeSetServiceTests
         static ChangedDefinition Changed(string kind, string key, bool there) => new(kind, key, null, there ? new SectionedDefinition(kind, key, "{}", null, null, null, "/x/y/payload") : null);
         ChangedDefinition[] changed = [Changed("page", "items", true), Changed("form", "items", true), Changed("action", "items-save", true), Changed("page", "gone", false)];
         Assert.Equal(["/survey/home", "/p/items", "/f/items"], ChangeSetService.Addresses(Item("screen", "survey", null, "home"), true, changed));
-        Assert.Equal(["/p/items", "/f/items"], ChangeSetService.Addresses(Item("screen", "survey", null, "home"), false, changed));   // a container headed by a page has no address of its own
+        Assert.Equal(["/p/items", "/f/items"], ChangeSetService.Addresses(Item("screen", "survey", null, "home"), false, changed));   // a screen that only holds parts has no address of its own
     }
 
     [Fact]
@@ -44,8 +44,8 @@ public sealed class ChangeSetServiceTests
     [InlineData("model", "survey", null, "question", "/survey/question")]
     [InlineData("screen", "survey", "question", "board", "/survey/question/board")]
     [InlineData("screen", "survey", null, "home", "/survey/home")]
-    [InlineData("workflow", "survey", "question", "question-flow", "/survey/question")]
-    public void The_preview_names_the_address_once_published(string kind, string module, string? model, string slug, string address)
+    [InlineData("flow", "survey", "question", "question", null)]
+    public void The_preview_names_the_address_once_published(string kind, string module, string? model, string slug, string? address)
         => Assert.Equal(address, ChangeSetService.Address(Item(kind, module, model, slug)));
 
     [Fact]

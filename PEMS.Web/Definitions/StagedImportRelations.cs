@@ -7,19 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1111 (ERP finish B3, generic engine): the parts of the staged import for a file whose lines form a tree and carry one related row each (a structure with its holders). All of it is data of
-// the import profile (the parameters of record.import.stage); no module, model, table or field name is known here.
-//   lookups.<field>.missing: "file"              a lookup to the target itself whose text no saved row has may name another line of the same file (by the lookup's code field): the commit sets the
-//                                                field after every line is written. The stage refuses a text that neither has, and a chain (the saved rows with the lines over them) that closes.
-//   refuse: [ { when, message } ]                a line that is an error; roots values (the converted line) and existing (the saved record of its key, empty for a new one).
-//   groups.<name>.cells: { field: cell }         one child row made of the line's own cells instead of a repeated block of columns (no start and fields; emptyWhen, derive and lookups as in a block).
-//   groups.<name>.refuse                         as refuse, over the child: roots values and cells (its texts).
-//   groups.<name>.onCreate: { field: template }  values a NEW child takes when it has none.
-//   groups.<name>.existing: { where, match, keepWhenBlank, message }   the saved child of the line's record that holds where: with the same match fields it is updated, with others the line is refused.
-//   groups.<name>.fromRepeat: true                                    SCRUM-1385: a line without a child takes the one a later line with the same identity key names.
-//   groups.<name>.uniqueRows: [ { fields, where, message } ]           the unique rules of record.create, asked for every child the commit writes (so also between two lines of the file).
-//   permissions.roles: [ role ]                  only these roles use the import, whatever the target's rights are; a verb without its own permission is then theirs.
-//   template.references: [ { name, source, columns: [ { field, header } ] } ]   sheets of the template filled from data sources, read with the user's own rights.
+// The parts of the staged import for a file whose lines form a tree and carry one related row each (a structure with its holders).
 public static class StagedImportRelations
 {
     public const string File = "file";
@@ -30,7 +18,8 @@ public static class StagedImportRelations
     private static string CodeOf(JsonNode? lookup) => Str((lookup as JsonObject)?["code"]) ?? "code";
 
     /// <summary>The texts of a staged row the commit creates a row for, without the ones that name a line of the file; those come second.</summary>
-    public static (IReadOnlyDictionary<string, string>? Creates, IReadOnlyDictionary<string, string> Lines) Split(JsonObject? lookups, IReadOnlyDictionary<string, string>? creates)
+    public static (IReadOnlyDictionary<string, string>? Creates, IReadOnlyDictionary<string, string> Lines) Split(JsonObject? lookups,
+        IReadOnlyDictionary<string, string>? creates)
     {
         if (creates is null) return (null, new Dictionary<string, string>());
         var lines = creates.Where(c => InFile(lookups?[c.Key])).ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
@@ -40,51 +29,71 @@ public static class StagedImportRelations
 
     private static string Key(object? value) => EntityJson.Show(RecordValues.Shown(value)).Trim().ToUpperInvariant();
 
-    /// <summary>
-    /// The lines whose in-file lookup names nothing, or whose chain closes. Pure. The chain of a line is the saved chain with every line of the file laid over it; a saved row without a code ends it.
-    /// </summary>
-    public static IReadOnlyList<ImportStepError> LineErrors(JsonObject profile, IReadOnlyList<StagedImportClassifier.ClassifiedRow> rows, IEnumerable<StagedImportClassifier.ExistingTarget> existing)
+    /// <summary>The lines whose in-file lookup names nothing, or whose chain closes. Pure.</summary>
+    public static IReadOnlyList<ImportStepError> LineErrors(JsonObject profile, IReadOnlyList<StagedImportClassifier.ClassifiedRow> rows,
+        IEnumerable<StagedImportClassifier.ExistingTarget> existing)
     {
         var errors = new List<ImportStepError>();
         var saved = existing.ToList();
         foreach (var (field, lookup) in (profile["lookups"] as JsonObject ?? []).Where(l => InFile(l.Value)))
         {
             var code = CodeOf(lookup);
-            var codeOf = saved.GroupBy(e => e.Id).ToDictionary(g => g.Key, g => Key(g.First().Values.GetValueOrDefault(code)));
-            string? Saved(object? id) => id is null || !int.TryParse(Key(id), NumberStyles.None, CultureInfo.InvariantCulture, out var number) || codeOf.GetValueOrDefault(number) is not { Length: > 0 } key ? null : key;
-            var next = new Dictionary<string, string?>(StringComparer.Ordinal);
-            foreach (var row in saved) if (Key(row.Values.GetValueOrDefault(code)) is { Length: > 0 } own) next[own] = Saved(row.Values.GetValueOrDefault(field));
-
-            var lines = rows.Where(r => r.Include).Select(r => Key(r.Values.GetValueOrDefault(code))).Where(k => k.Length > 0).ToHashSet(StringComparer.Ordinal);
-            foreach (var row in rows)
-            {
-                if (Key(row.Values.GetValueOrDefault(code)) is not { Length: > 0 } own || !(row.Values.ContainsKey(field) || row.Creates?.ContainsKey(field) == true)) continue;
-                next[own] = row.Creates?.GetValueOrDefault(field) is { } text ? Key(text) : Saved(row.Values.GetValueOrDefault(field));
-            }
+            var next = Next(field, code, rows, saved);
+            var lines = rows.Where(r => r.Include).Select(r => Key(r.Values.GetValueOrDefault(code))).Where(k => k.Length > 0)
+                .ToHashSet(StringComparer.Ordinal);
             for (var i = 0; i < rows.Count; i++)
             {
                 var row = rows[i];
                 if (row.Level == StagedImportClassifier.Levels.Error) continue;
-                void Add(string en, string fa) => errors.Add(new ImportStepError(i + 1, row.SourceRowNumber, field, en, fa));
+                void Add(string key, string? value)
+                {
+                    var (en, fa) = InBoth(key, value);
+                    errors.Add(new ImportStepError(i + 1, row.SourceRowNumber, field, en, fa));
+                }
                 if (row.Creates?.GetValueOrDefault(field) is { } named && !lines.Contains(Key(named)))
                 {
-                    Add($"'{named}' was not found, neither saved nor in the file.", $"«{named}» پیدا نشد؛ نه در داده‌های ثبت‌شده و نه در فایل.");
+                    Add("stagedImport.neitherSavedNorInFile", named);
                     continue;
                 }
                 var own = Key(row.Values.GetValueOrDefault(code));
                 if (own.Length == 0) continue;
                 var seen = new HashSet<string>(StringComparer.Ordinal) { own };
                 for (var at = next.GetValueOrDefault(own); at is not null; at = next.GetValueOrDefault(at))
-                    if (!seen.Add(at)) { Add($"The chain of '{EntityJson.Show(row.Values.GetValueOrDefault(code))}' contains a cycle.", $"زنجیره‌ی «{EntityJson.Show(row.Values.GetValueOrDefault(code))}» دور دارد."); break; }
+                    if (!seen.Add(at))
+                        {
+                        Add("stagedImport.chainHasCycle", EntityJson.Show(row.Values.GetValueOrDefault(code)));
+                        break;
+                    }
             }
         }
         return errors;
     }
 
+    // each code with the code its lookup names, as the target will have it after the commit
+    private static Dictionary<string, string?> Next(string field, string code, IReadOnlyList<StagedImportClassifier.ClassifiedRow> rows,
+        List<StagedImportClassifier.ExistingTarget> saved)
+    {
+        var codeOf = saved.GroupBy(e => e.Id).ToDictionary(g => g.Key, g => Key(g.First().Values.GetValueOrDefault(code)));
+        string? Saved(object? id) => id is null || !int.TryParse(Key(id), NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+            || codeOf.GetValueOrDefault(number) is not { Length: > 0 } key ? null : key;
+        var next = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var row in saved)
+            if (Key(row.Values.GetValueOrDefault(code)) is { Length: > 0 } own) next[own] = Saved(row.Values.GetValueOrDefault(field));
+        foreach (var row in rows)
+        {
+            if (Key(row.Values.GetValueOrDefault(code)) is not { Length: > 0 } own
+                || !(row.Values.ContainsKey(field) || row.Creates?.ContainsKey(field) == true)) continue;
+            next[own] = row.Creates?.GetValueOrDefault(field) is { } text ? Key(text) : Saved(row.Values.GetValueOrDefault(field));
+        }
+        return next;
+    }
+
     /// <summary>At the commit, after every line is written: the row of the target with the code a line named.</summary>
     internal static async Task<int?> LineIdAsync(PEMSDbContext db, RecordType target, JsonObject? lookups, string field, string text, CancellationToken ct)
         => target.Field(CodeOf(lookups?[field])) is not { } code ? null
-            : await RecordDb.ScalarAsync(db, $"SELECT TOP 1 {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, code.Name)} = @p0 ORDER BY {RecordSql.Sys(target, "id")};", [text.Trim()], ct) is { } id and not DBNull
+            : await RecordDb.ScalarAsync(db,
+                $"SELECT TOP 1 {RecordSql.Column(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, code.Name)} = @p0 ORDER BY "
+                + $"{RecordSql.Column(target, "id")};", [text.Trim()], ct) is { } id and not DBNull
                 ? Convert.ToInt32(id, CultureInfo.InvariantCulture) : null;
 
     // ---- refusals
@@ -92,11 +101,13 @@ public static class StagedImportRelations
     /// <summary>The first refusal of <paramref name="rules"/> that holds; the roots are rows whose dates are texts.</summary>
     public static TranslatableText? Refused(JsonNode? rules, params (string Root, IReadOnlyDictionary<string, object?>? Row)[] roots)
         => rules is null ? null : RecordPosting.Refused(rules, roots.ToDictionary(r => r.Root,
-            r => (object?)(r.Row ?? new Dictionary<string, object?>()).ToDictionary(v => v.Key, v => RecordValues.Shown(v.Value), StringComparer.Ordinal), StringComparer.Ordinal), Clock.Now);
+            r => (object?)(r.Row ?? new Dictionary<string, object?>()).ToDictionary(v => v.Key, v => RecordValues.Shown(v.Value), StringComparer.Ordinal),
+                StringComparer.Ordinal), Clock.Now);
 
     // ---- one child row from the cells of the line
 
-    /// <summary>The texts of the child a group makes of the line's cells (an empty cell is an empty text, so an update clears it): none when every <c>emptyWhen</c> field is empty; <c>derive</c> is worked out by the caller.</summary>
+    /// <summary>The texts of the child a group makes of the line's cells (an empty cell is an empty text, so an update clears it): none when every
+    /// <c>emptyWhen</c> field is empty; <c>derive</c> is worked out by the caller.</summary>
     public static IReadOnlyList<IReadOnlyDictionary<string, string>> Cells(JsonObject group, IReadOnlyDictionary<string, string?> line)
     {
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -114,10 +125,13 @@ public static class StagedImportRelations
     // ---- the saved child of a line
 
     private static bool Same(object? before, object? after)
-        => before is DateTime b && after is DateTime a && a.TimeOfDay == TimeSpan.Zero ? b.Date == a : string.Equals(Key(before), Key(after), StringComparison.Ordinal);
+        => before is DateTime b && after is DateTime a && a.TimeOfDay == TimeSpan.Zero ? b.Date == a
+            : string.Equals(Key(before), Key(after), StringComparison.Ordinal);
 
-    /// <summary>What an existing child takes from the file: null when it is another child (its match fields differ), else its changes; a blank cell clears, unless the field is kept. Pure.</summary>
-    public static Dictionary<string, object?>? ChildChanges(JsonObject existing, IReadOnlyDictionary<string, object?> saved, IReadOnlyDictionary<string, object?> values)
+    /// <summary>What an existing child takes from the file: null when it is another child (its match fields differ), else its changes; a blank cell clears,
+    /// unless the field is kept. Pure.</summary>
+    public static Dictionary<string, object?>? ChildChanges(JsonObject existing, IReadOnlyDictionary<string, object?> saved,
+        IReadOnlyDictionary<string, object?> values)
     {
         var match = EntityJson.Names(existing["match"]);
         if (match.Any(m => !Same(saved.GetValueOrDefault(m), values.GetValueOrDefault(m)))) return null;
@@ -132,20 +146,23 @@ public static class StagedImportRelations
     }
 
     /// <summary>The saved child rows of the record <paramref name="parentId"/> that hold the group's <c>existing.where</c>.</summary>
-    internal static async Task<List<Dictionary<string, object?>>> SavedChildrenAsync(IServiceProvider services, PEMSDbContext db, RecordType child, string link, int parentId, JsonObject existing, string? userName, CancellationToken ct)
+    internal static async Task<List<Dictionary<string, object?>>> SavedChildrenAsync(IServiceProvider services, PEMSDbContext db, RecordType child, string link,
+        int parentId, JsonObject existing, string? userName, CancellationToken ct)
     {
         var parameters = new List<object?>();
         var filter = new RecordFilter(child, parameters);
         filter.Add($"{RecordSql.Column(child, link)} = {filter.Param(parentId)}");
         await filter.WhereAsync(services, existing["where"] as JsonObject, null, userName, ct);
         var names = RecordFields.All(child);
-        return await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(child, n)))} FROM {RecordSql.Quoted(child.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(child, "id")};", parameters, names, ct);
+        return await RecordDb.RowsAsync(db,
+            $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(child, n)))} FROM {RecordSql.Quoted(child.Key)}{filter.Sql} ORDER BY "
+            + $"{RecordSql.Column(child, "id")};", parameters, names, ct);
     }
 
     // ---- who uses the import
 
-    /// <summary>The roles the profile names (<c>permissions.roles</c>), or null.</summary>
-    public static IReadOnlyList<string>? Roles(JsonObject? profile) => (profile?["permissions"] as JsonObject)?["roles"] is JsonArray roles ? EntityJson.Names(roles) : null;
+    public static IReadOnlyList<string>? Roles(JsonObject? profile) => (profile?["permissions"] as JsonObject)?["roles"] is JsonArray roles
+        ? EntityJson.Names(roles) : null;
 
     /// <summary>False when the profile names roles and the user has none of them.</summary>
     public static bool RolesAllow(JsonObject? profile, IReadOnlyCollection<string> roles)
@@ -156,8 +173,10 @@ public static class StagedImportRelations
     /// <summary>One filled sheet of a template.</summary>
     public sealed record Sheet(string Name, IReadOnlyList<string> Headers, IReadOnlyList<IReadOnlyList<string>> Rows);
 
-    /// <summary>The sheets with every row of their sources; a source the user may not read leaves its sheet with the headers only, one that cannot be written whole is refused (SCRUM-1384).</summary>
-    internal static async Task<(IReadOnlyList<Sheet> Sheets, TranslatableText? Refused)> ReferencesAsync(IServiceProvider services, JsonObject profile, ActionInvocation invocation, CancellationToken ct)
+    /// <summary>The sheets with every row of their sources; a source the user may not read leaves its sheet with the headers only, one that cannot be written
+    /// whole is refused.</summary>
+    internal static async Task<(IReadOnlyList<Sheet> Sheets, TranslatableText? Refused)> ReferencesAsync(IServiceProvider services, JsonObject profile,
+        ActionInvocation invocation, CancellationToken ct)
     {
         var sheets = new List<Sheet>();
         var specs = Objects((profile["template"] as JsonObject)?["references"]).ToList();
@@ -167,9 +186,13 @@ public static class StagedImportRelations
         {
             var columns = Objects(spec["columns"]).Select(c => (Field: Str(c["field"]) ?? "", Header: Str(c["header"]) ?? "")).ToList();
             var name = Str(spec["name"]) ?? "";
-            var (status, items) = await GridRows.EveryAsync(executor, Str(spec["source"])!, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct, ExportFiles.SheetRows);
-            if (status is not (DataStatus.Ok or DataStatus.Forbidden)) return ([], Msg($"The sheet \"{name}\" of the template cannot be written whole.", $"برگه «{name}» قالب را نمی‌توان کامل نوشت."));
-            var rows = items.Select(GridRows.Of).Select(r => (IReadOnlyList<string>)columns.Select(c => r.GetValueOrDefault(c.Field) switch { true => "Yes", false => "No", var v => EntityJson.Show(v) }).ToList()).ToList();
+            var (status, items) = await GridRows.EveryAsync(executor, Str(spec["source"])!, invocation.Culture, invocation.Roles, invocation.UserName, "core",
+                ct, ExportFiles.SheetRows);
+            if (status is not (DataStatus.Ok or DataStatus.Forbidden))
+                return ([], EngineText("stagedImport.sheetTemplateCannotWrittenWhole", name));
+            var rows = items.Select(GridRows.Of)
+                .Select(r => (IReadOnlyList<string>)columns.Select(c => r.GetValueOrDefault(c.Field) switch { true => "Yes", false => "No",
+                var v => EntityJson.Show(v) }).ToList()).ToList();
             sheets.Add(new Sheet(name, columns.Select(c => c.Header).ToList(), rows));
         }
         return (sheets, null);
@@ -177,7 +200,8 @@ public static class StagedImportRelations
 
     // ---- the start check
 
-    private static readonly CatalogInputs ExistingProperties = CatalogInputs.Of("import.profile.group.existing"), ReferenceProperties = CatalogInputs.Of("import.profile.reference");
+    private static readonly CatalogInputs ExistingProperties = CatalogInputs.Of("import.profile.group.existing"),
+        ReferenceProperties = CatalogInputs.Of("import.profile.reference");
 
     private static void Rules(JsonNode? node, string at, List<DefinitionFieldError> errors, params string[] roots)
     {
@@ -185,9 +209,11 @@ public static class StagedImportRelations
         if (node is not JsonArray { Count: > 0 } rules) { errors.WrongType(at, "refuse is a list of { when, message }."); return; }
         for (var i = 0; i < rules.Count; i++)
         {
-            if (rules[i] is not JsonObject rule || Str(rule["when"]) is not { } when) { errors.Required($"{at}/{i}/when", "A refusal needs a condition."); continue; }
+            if (rules[i] is not JsonObject rule || Str(rule["when"]) is not { } when)
+                { errors.Required($"{at}/{i}/when", "A refusal needs a condition."); continue; }
             errors.CheckExpression(when, roots, $"{at}/{i}/when");
-            RefusalTexts.Check(rule["message"], $"{at}/{i}/message", roots.Where(r => r != "existing").ToList(), errors);   // SCRUM-1383: a text shows no value of the saved row
+            // a text shows no value of the saved row
+            RefusalTexts.Check(rule["message"], $"{at}/{i}/message", roots.Where(r => r != "existing").ToList(), errors);
         }
     }
 
@@ -199,26 +225,35 @@ public static class StagedImportRelations
             if (node is not JsonObject g) continue;
             var at = "/groups/" + name;
             Rules(g["refuse"], at + "/refuse", errors, "values", "cells");
-            if (g["cells"] is { } cells && (cells is not JsonObject { Count: > 0 } map || map.Any(c => string.IsNullOrWhiteSpace(Str(c.Value))))) errors.WrongType(at + "/cells", "cells maps a field of the child to a cell of the line (a name of columns).");
-            if (g["cells"] is not null && g["recordType"] is null) errors.Required(at + "/recordType", "A child made of the line's cells names its record type.");
+            if (g["cells"] is { } cells && (cells is not JsonObject { Count: > 0 } map || map.Any(c => string.IsNullOrWhiteSpace(Str(c.Value)))))
+                errors.WrongType(at + "/cells", "cells maps a field of the child to a cell of the line (a name of columns).");
+            if (g["cells"] is not null && g["recordType"] is null)
+                errors.Required(at + "/recordType", "A child made of the line's cells names its record type.");
             errors.Expect(g["onCreate"], x => x is JsonObject, at + "/onCreate", "onCreate maps a field of the child to its value.");
-            if (g["uniqueRows"] is { } unique && (unique is not JsonArray list || list.Any(u => u is not JsonObject rule || EntityJson.Names(rule["fields"]).Count == 0))) errors.WrongType(at + "/uniqueRows", "uniqueRows is a list of { fields, where, message }.");
+            if (g["uniqueRows"] is { } unique
+                && (unique is not JsonArray list
+                || list.Any(u => u is not JsonObject rule || EntityJson.Names(rule["fields"]).Count == 0))) errors.WrongType(at + "/uniqueRows",
+                "uniqueRows is a list of { fields, where, message }.");
             if (StagedImportChildren.Problem(p, g) is { } tallyProblem) errors.WrongType(at + "/" + StagedImportChildren.Tally, tallyProblem);
             if (g["existing"] is not { } existing) continue;
-            if (existing is not JsonObject e || EntityJson.Names(e["match"]).Count == 0) { errors.WrongType(at + "/existing", "existing is { where, match, keepWhenBlank, message }."); continue; }
-            foreach (var extra in ExistingProperties.Unknown(e)) errors.Unknown($"{at}/existing/{extra}", $"'{extra}' is not a part of existing.");
-            if (e["where"] is { } where && (where is not JsonObject || !RecordFilter.IsWhere(where))) errors.WrongType(at + "/existing/where", RecordFilter.WhereShape);
-            DataSourceDefinitionKind.CheckLabel(e["message"], at + "/existing/message", errors);
+            if (existing is not JsonObject e || EntityJson.Names(e["match"]).Count == 0)
+                { errors.WrongType(at + "/existing", "existing is { where, match, keepWhenBlank, message }."); continue; }
+            errors.ExpectOnly(e, ExistingProperties, at + "/existing", "a part of existing");
+            if (e["where"] is { } where && (where is not JsonObject || !RecordFilter.IsWhere(where)))
+                errors.WrongType(at + "/existing/where", RecordFilter.WhereShape);
+            DataSourceDefinitionPart.CheckLabel(e["message"], at + "/existing/message", errors);
         }
-        if ((p["permissions"] as JsonObject)?["roles"] is { } roles && (roles is not JsonArray || EntityJson.Names(roles).Count == 0)) errors.WrongType("/permissions/roles", "roles is a list of role names.");
+        if ((p["permissions"] as JsonObject)?["roles"] is { } roles && (roles is not JsonArray || EntityJson.Names(roles).Count == 0))
+            errors.WrongType("/permissions/roles", "roles is a list of role names.");
         if ((p["template"] as JsonObject)?["references"] is not { } references) return;
         if (references is not JsonArray sheets) { errors.WrongType("/template/references", "references is a list of { name, source, columns }."); return; }
         for (var i = 0; i < sheets.Count; i++)
         {
             if (sheets[i] is not JsonObject sheet || Str(sheet["name"]) is not { Length: > 0 } || Str(sheet["source"]) is not { Length: > 0 }
-                || sheet["columns"] is not JsonArray { Count: > 0 } columns || columns.Any(c => c is not JsonObject column || Str(column["field"]) is null || Str(column["header"]) is null))
+                || sheet["columns"] is not JsonArray { Count: > 0 } columns
+                    || columns.Any(c => c is not JsonObject column || Str(column["field"]) is null || Str(column["header"]) is null))
             { errors.WrongType($"/template/references/{i}", "A reference is { name, source, columns: [{ field, header }] }."); continue; }
-            foreach (var extra in ReferenceProperties.Unknown(sheet)) errors.Unknown($"/template/references/{i}/{extra}", $"'{extra}' is not a part of a reference.");
+            errors.ExpectOnly(sheet, ReferenceProperties, $"/template/references/{i}", "a part of a reference");
         }
     }
 }

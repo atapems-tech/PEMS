@@ -10,27 +10,45 @@
   },
   "payload": {
     "model": { "module": "tasks", "slug": "work-space", "titleField": "key" },
-    "menu": { "in": "sec.projctrl", "order": 15, "key": "proj.taskmanager", "page": "task-manager", "title": { "en": "Task Manager", "fa": "مدیریت وظایف" }, "icon": "bi-kanban" },
-    "storage": {
-      "adopt": {
-        "entity": "WorkSpace",
-        "table": { "name": "WorkSpaces", "key": "WorkSpaceId" },
-        "same": ["key", "name", "name-fa", "description", "owner-department"],
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
-        "write": true
-      }
+    "shared": {
+      "owner-department-field": {
+        "field": "owner-department",
+        "optionsSource": {
+          "kind": "provider",
+          "provider": "record-options",
+          "permission": "tasks.work-space.write",
+          "parameters": {
+            "recordType": "organization.department",
+            "label": "name",
+            "activeOnly": false,
+            "first": [{ "value": "", "label": { "fa": "بدون واحد مالک", "en": "No owner department" } }]
+          }
+        },
+        "optionsArgs": {},
+        "helpText": { "en": "Active employees of this department become members automatically.", "fa": "کارمندان فعال این واحد به‌صورت خودکار عضو می‌شوند." }
+      },
+      "open-tasks": {
+        "name": "openItems",
+        "recordType": "tasks.item",
+        "parent": "work-space",
+        "where": { "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
+        "everyRow": true
+      },
+      "space-key": { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null }
     },
+    "menu": { "in": "sec.projctrl", "order": 15, "key": "proj.taskmanager", "page": "task-manager", "title": { "en": "Task Manager", "fa": "مدیریت وظایف" }, "icon": "bi-kanban" },
+    "storage": { "adopt": { "entity": "WorkSpace", "table": { "name": "WorkSpaces", "key": "WorkSpaceId" }, "system": { "use": "tasks.system-columns" }, "write": true } },
     "fields": [
       { "slug": "key", "maxLength": 10, "normalize": ["trim", "upper"] },
-      { "slug": "name", "maxLength": 150, "normalize": ["trim"], "twin": "name-fa" },
+      { "slug": "name", "maxLength": 150, "normalize": ["trim"], "twin": "name-fa", "required": true },
       { "slug": "name-fa", "maxLength": 150, "normalize": ["trim", "emptyNull"] },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 1000, "normalize": ["trim", "emptyNull"] },
       {
         "slug": "owner-department",
         "type": "lookup",
         "title": { "fa": "واحد مالک", "en": "Owner department" },
-        "target": "entity:Department",
-        "targetLabel": "Name",
+        "target": "organization.department",
+        "targetLabel": "name",
         "labelWith": "model",
         "mustExist": { "message": { "fa": "واحد نامعتبر است.", "en": "Invalid department." } }
       }
@@ -82,7 +100,7 @@
         "title": { "en": "Task manager administration", "fa": "مدیریت فضاهای کاری" },
         "permission": "Task.View",
         "columns": [
-          { "key": "key" },
+          "key",
           { "key": "name", "width": 260 },
           { "key": "department", "width": 200, "header": { "en": "Department", "fa": "واحد" } },
           { "key": "members", "type": "number" },
@@ -125,17 +143,8 @@
           "permission": "tasks.work-space.write",
           "fields": ["key", "name", "owner-department", "is-active"],
           "sort": ["key"],
-          "lookups": { "department": "owner-department.Name" },
-          "counts": [
-            { "name": "members", "recordType": "tasks.member", "parent": "work-space", "where": { "is-active": true }, "everyRow": true },
-            {
-              "name": "openItems",
-              "recordType": "tasks.item",
-              "parent": "work-space",
-              "where": { "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
-              "everyRow": true
-            }
-          ],
+          "lookups": { "department": "owner-department.name" },
+          "counts": [{ "name": "members", "recordType": "tasks.member", "parent": "work-space", "where": { "is-active": true }, "everyRow": true }, { "use": "open-tasks" }],
           "as": { "active": "is-active" }
         }
       },
@@ -143,9 +152,9 @@
         "title": { "en": "Task manager", "fa": "مدیریت وظایف" },
         "permission": "Task.View",
         "columns": [
-          { "key": "key" },
+          "key",
           { "key": "name", "width": 260 },
-          { "key": "ownerDepartment", "width": 200, "header": { "en": "Owner Department", "fa": "واحد مالک" } },
+          { "key": "ownerDepartment", "width": 200 },
           "role",
           { "key": "openItems", "width": 110, "type": "number", "header": { "en": "Open Items", "fa": "اقلام باز" } },
           { "key": "members", "type": "number" }
@@ -182,7 +191,6 @@
               "grid": "/d/task-manager-head",
               "inputId": "task-manager-head",
               "settings": { "pageSize": 1, "height": 90 },
-              "idField": "id",
               "columns": [
                 { "key": "notice", "width": 480, "sortable": false, "filterable": false, "header": { "en": "Notice", "fa": "تذکر" } },
                 {
@@ -203,21 +211,12 @@
             "is-active": true,
             "$or": [
               { "exists": { "model": "tasks.member", "match": { "work-space": "id" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true } },
-              { "exists": { "entity": "Employee", "match": { "DepartmentId": "owner-department" }, "employee": "EmployeeId", "where": { "IsActive": true } } }
+              { "exists": { "model": "organization.employee", "match": { "department": "owner-department" }, "employee": "id", "where": { "is-active": true } } }
             ]
           },
           "sort": ["key"],
-          "lookups": { "ownerDepartment": "owner-department.Name" },
-          "counts": [
-            {
-              "name": "openItems",
-              "recordType": "tasks.item",
-              "parent": "work-space",
-              "where": { "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
-              "everyRow": true
-            },
-            { "name": "members", "recordType": "tasks.member", "parent": "work-space", "where": { "is-active": true }, "everyRow": true }
-          ],
+          "lookups": { "ownerDepartment": "owner-department.name" },
+          "counts": [{ "use": "open-tasks" }, { "name": "members", "recordType": "tasks.member", "parent": "work-space", "where": { "is-active": true }, "everyRow": true }],
           "computed": [{ "name": "role", "gate": "lead", "texts": { "true": { "fa": "سرپرست", "en": "Lead" } } }]
         },
         "reads": {
@@ -254,12 +253,7 @@
         ],
         "buttonsWidth": 900,
         "args": { "id": "task-admin-tools" },
-        "rows": {
-          "permission": "tasks.work-space.write",
-          "where": { "id": "param:id" },
-          "asStored": true,
-          "as": { "nameFa": "name-fa", "ownerDepartmentId": "owner-department", "isActive": "is-active" }
-        }
+        "rows": { "permission": "tasks.work-space.write", "where": { "id": "param:id" }, "asStored": true, "as": ["nameFa", "ownerDepartmentId", "isActive"] }
       },
       "task-backlog-head": {
         "title": { "en": "Backlog of a space", "fa": "بک‌لاگ فضا" },
@@ -325,9 +319,10 @@
           "computed": [
             { "name": "role", "gate": "lead", "texts": { "true": { "fa": "سرپرست", "en": "Lead" } } },
             { "name": "canCreate", "gate": "createIn" },
+            { "name": "sprintDates", "expression": "' - ' + coalesce(left(text(row.sprintStart), 10), '') + ' - ' + coalesce(left(text(row.sprintEnd), 10), '')" },
             {
               "name": "sprintLine",
-              "expression": "row.sprintName == null ? '@none' : row.sprintName + ' - ' + coalesce(left(text(row.sprintStart), 10), '') + ' - ' + coalesce(left(text(row.sprintEnd), 10), '') + (isEmpty(row.sprintGoal) ? '' : ' - ' + row.sprintGoal)",
+              "expression": "if(row.sprintName == null, '@none', row.sprintName + row.sprintDates + if(isEmpty(row.sprintGoal), '', ' - ' + row.sprintGoal))",
               "texts": {
                 "@none": {
                   "fa": "اسپرینت فعالی وجود ندارد: بورد همه‌ی وظایف فعال این فضا را نشان می‌دهد.",
@@ -359,13 +354,7 @@
           "redirect": "/p/task-admin-space?id={id}",
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "handler": "record.create",
-          "map": { "name": "name", "nameFa": "name-fa", "description": "description", "ownerDepartmentId": "owner-department", "isActive": "is-active", "key": "key" },
           "deny": [
-            { "when": "isEmpty(values.name) or len(trim(values.name)) > 150", "message": { "fa": "نام الزامی است (حداکثر ۱۵۰).", "en": "Name is required (max 150)." } },
-            {
-              "when": "len(values.nameFa) > 150 or len(values.description) > 1000",
-              "message": { "fa": "یکی از مقادیر بیش از حد طولانی است.", "en": "A value is too long." }
-            },
             {
               "when": "not matches(upper(trim(coalesce(values.key, ''))), '^[A-Z][A-Z0-9]{1,9}$')",
               "message": { "fa": "کلید باید ۲ تا ۱۰ حرف یا رقم و با حرف شروع شود.", "en": "Key must be 2–10 letters/digits starting with a letter." }
@@ -423,7 +412,8 @@
               "values": { "name": "Subtask", "name-fa": "زیروظیفه", "icon": "bi-diagram-2", "is-subtask": true, "sort-order": 5 }
             }
           ],
-          "seedPairs": { "recordType": "tasks.transition", "parent": "work-space", "of": ["todo", "doing", "review", "done"], "from": "from-status", "to": "to-status" }
+          "seedPairs": { "recordType": "tasks.transition", "parent": "work-space", "of": ["todo", "doing", "review", "done"], "from": "from-status", "to": "to-status" },
+          "map": ["name", "nameFa", "description", "ownerDepartmentId", "isActive", "key"]
         },
         "fields": [
           {
@@ -432,26 +422,10 @@
             "pattern": "^[A-Za-z][A-Za-z0-9]{1,9}$",
             "helpText": { "en": "2–10 letters/digits, starting with a letter. Cannot be changed later.", "fa": "۲ تا ۱۰ حرف یا رقم، با حرف شروع شود. بعداً قابل تغییر نیست." }
           },
-          { "field": "name", "required": true },
+          "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
-          {
-            "field": "owner-department",
-            "label": { "en": "Owner department", "fa": "دپارتمان مالک" },
-            "optionsSource": {
-              "kind": "provider",
-              "provider": "record-options",
-              "permission": "tasks.work-space.write",
-              "parameters": {
-                "recordType": "organization.department",
-                "label": "name",
-                "activeOnly": false,
-                "first": [{ "value": "", "label": { "fa": "بدون واحد مالک", "en": "No owner department" } }]
-              }
-            },
-            "optionsArgs": {},
-            "helpText": { "en": "Active employees of this department become members automatically.", "fa": "کارمندان فعال این واحد به‌صورت خودکار عضو می‌شوند." }
-          },
-          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "span": 2 },
+          { "use": "owner-department-field" },
+          { "field": "description", "span": 2 },
           { "name": "isActive", "kind": "checkbox", "default": "true" }
         ]
       },
@@ -464,74 +438,30 @@
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-admin-space?id={id}",
           "handler": "record.update",
-          "map": { "name": "name", "nameFa": "name-fa", "description": "description", "ownerDepartmentId": "owner-department", "isActive": "is-active" },
-          "deny": [
-            { "when": "isEmpty(values.name) or len(trim(values.name)) > 150", "message": { "fa": "نام الزامی است (حداکثر ۱۵۰).", "en": "Name is required (max 150)." } },
-            {
-              "when": "len(values.nameFa) > 150 or len(values.description) > 1000",
-              "message": { "fa": "یکی از مقادیر بیش از حد طولانی است.", "en": "A value is too long." }
-            }
-          ]
+          "map": ["name", "nameFa", "description", "ownerDepartmentId", "isActive"]
         },
+        "record": "id",
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "required": true },
           {
             "field": "key",
             "readOnly": true,
             "helpText": { "en": "The key is fixed because existing task keys depend on it.", "fa": "کلید ثابت است چون کلید وظایف موجود به آن وابسته است." },
             "maxLength": null
           },
-          { "field": "name", "required": true },
+          "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
-          {
-            "field": "owner-department",
-            "label": { "en": "Owner department", "fa": "دپارتمان مالک" },
-            "optionsSource": {
-              "kind": "provider",
-              "provider": "record-options",
-              "permission": "tasks.work-space.write",
-              "parameters": {
-                "recordType": "organization.department",
-                "label": "name",
-                "activeOnly": false,
-                "first": [{ "value": "", "label": { "fa": "بدون واحد مالک", "en": "No owner department" } }]
-              }
-            },
-            "optionsArgs": {},
-            "helpText": { "en": "Active employees of this department become members automatically.", "fa": "کارمندان فعال این واحد به‌صورت خودکار عضو می‌شوند." }
-          },
-          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "span": 2 },
+          { "use": "owner-department-field" },
+          { "field": "description", "span": 2 },
           { "name": "isActive", "kind": "checkbox" }
         ]
       },
       "tm-bulk-archive": {
         "title": { "en": "Archive the selected tasks", "fa": "بایگانی وظایف انتخاب‌شده" },
         "submitLabel": { "en": "Archive the selected tasks", "fa": "بایگانی وظایف انتخاب‌شده" },
-        "save": {
-          "title": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-          "success": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-          "redirect": "/p/task-backlog?key={key}",
-          "steps": [
-            {
-              "handler": "record.bulk",
-              "ids": "ids",
-              "max": 200,
-              "choose": "bulkAction",
-              "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
-              "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
-              "label": { "recordType": "tasks.item", "field": "item-key" },
-              "result": {
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
-              },
-              "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." },
-              "values": { "ids": "field:ids", "bulkAction": "literal:archive", "value": "field:value" }
-            }
-          ]
-        },
+        "save": { "use": "tasks.several-tasks-changed", "with": { "change": "archive", "action": "tm-archive", "input": "archived" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
-          { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
-          { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+          { "use": "tasks.task-ids" },
+          { "use": "space-key" },
           { "name": "value", "label": { "en": "Archive (true) or restore (false)", "fa": "بایگانی (true) یا بازگردانی (false)" }, "default": "true" }
         ]
       },
@@ -539,30 +469,13 @@
         "title": { "en": "Assign the selected tasks", "fa": "تخصیص وظایف انتخاب‌شده" },
         "submitLabel": { "en": "Assign the selected tasks", "fa": "تخصیص وظایف انتخاب‌شده" },
         "save": {
-          "title": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-          "success": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-          "redirect": "/p/task-backlog?key={key}",
-          "steps": [
-            {
-              "handler": "record.bulk",
-              "ids": "ids",
-              "max": 200,
-              "choose": "bulkAction",
-              "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
-              "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
-              "label": { "recordType": "tasks.item", "field": "item-key" },
-              "result": {
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
-              },
-              "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." },
-              "values": { "ids": "field:ids", "bulkAction": "literal:assign", "value": "field:value" }
-            }
-          ]
+          "use": "tasks.several-tasks-changed",
+          "with": { "change": "assign", "action": "tm-assign", "input": "assigneeEmployeeId" },
+          "redirect": "/p/task-backlog?key={key}"
         },
         "fields": [
-          { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
-          { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+          { "use": "tasks.task-ids" },
+          { "use": "space-key" },
           {
             "name": "value",
             "label": { "en": "Assignee", "fa": "مسئول" },
@@ -575,31 +488,10 @@
       "tm-bulk-sprint": {
         "title": { "en": "Move the selected tasks to a sprint", "fa": "انتقال وظایف انتخاب‌شده به اسپرینت" },
         "submitLabel": { "en": "Move the selected tasks to a sprint", "fa": "انتقال وظایف انتخاب‌شده به اسپرینت" },
-        "save": {
-          "title": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-          "success": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-          "redirect": "/p/task-backlog?key={key}",
-          "steps": [
-            {
-              "handler": "record.bulk",
-              "ids": "ids",
-              "max": 200,
-              "choose": "bulkAction",
-              "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
-              "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
-              "label": { "recordType": "tasks.item", "field": "item-key" },
-              "result": {
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
-              },
-              "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." },
-              "values": { "ids": "field:ids", "bulkAction": "literal:sprint", "value": "field:value" }
-            }
-          ]
-        },
+        "save": { "use": "tasks.several-tasks-changed", "with": { "change": "sprint", "action": "tm-set-sprint", "input": "sprintId" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
-          { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
-          { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+          { "use": "tasks.task-ids" },
+          { "use": "space-key" },
           {
             "name": "value",
             "label": { "en": "Sprint", "fa": "اسپرینت" },
@@ -613,31 +505,10 @@
       "tm-bulk-status": {
         "title": { "en": "Change the status of the selected tasks", "fa": "تغییر وضعیت وظایف انتخاب‌شده" },
         "submitLabel": { "en": "Change the status of the selected tasks", "fa": "تغییر وضعیت وظایف انتخاب‌شده" },
-        "save": {
-          "title": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-          "success": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-          "redirect": "/p/task-backlog?key={key}",
-          "steps": [
-            {
-              "handler": "record.bulk",
-              "ids": "ids",
-              "max": 200,
-              "choose": "bulkAction",
-              "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
-              "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
-              "label": { "recordType": "tasks.item", "field": "item-key" },
-              "result": {
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
-              },
-              "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." },
-              "values": { "ids": "field:ids", "bulkAction": "literal:status", "value": "field:value" }
-            }
-          ]
-        },
+        "save": { "use": "tasks.several-tasks-changed", "with": { "change": "status", "action": "tm-bulk-move", "input": "status" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
-          { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
-          { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+          { "use": "tasks.task-ids" },
+          { "use": "space-key" },
           {
             "name": "value",
             "label": { "en": "Status", "fa": "وضعیت" },
@@ -658,9 +529,9 @@
           "redirectBack": true,
           "steps": [{ "handler": "rank.set-scope", "recordType": "tasks.item", "id": "field:id", "field": "rank", "scope": "sprint", "values": { "sprint": "field:sprintId" } }]
         },
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
-          { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+          { "use": "space-key" },
           {
             "name": "sprintId",
             "label": { "en": "Sprint", "fa": "اسپرینت" },
@@ -682,13 +553,7 @@
               "id": "head",
               "record": "/d/task-admin-space-head",
               "inputId": "task-admin-space-head",
-              "fields": [
-                "key",
-                "name",
-                { "key": "nameFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
-                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
-                "isActive"
-              ]
+              "fields": ["key", "name", { "key": "nameFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } }, { "key": "description", "wide": true }, "isActive"]
             },
             { "id": "tools", "component": "def:task-admin-space-head", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             {
@@ -753,6 +618,19 @@
               }
             }
           ]
+        },
+        "reads": {
+          "task-admin-transitions": {
+            "title": { "en": "Transitions of a space", "fa": "گذارهای فضا" },
+            "permission": "tasks.work-space.write",
+            "provider": "record-pairs",
+            "recordType": "tasks.status",
+            "where": { "work-space": "param:id", "is-active": true },
+            "sort": ["sort-order"],
+            "label": "name",
+            "pair": { "recordType": "tasks.transition", "from": "from-status", "to": "to-status", "where": { "work-space": "param:id" } },
+            "id": "id"
+          }
         }
       },
       "task-backlog": {
@@ -769,7 +647,7 @@
                 { "key": "name", "label": { "en": "Space", "fa": "فضا" } },
                 "key",
                 "role",
-                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
+                { "key": "description", "wide": true },
                 { "key": "hint", "label": { "en": "Hint", "fa": "راهنما" }, "wide": true }
               ]
             },
@@ -793,7 +671,7 @@
                 { "key": "name", "label": { "en": "Space", "fa": "فضا" } },
                 "key",
                 "role",
-                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
+                { "key": "description", "wide": true },
                 { "key": "sprint", "label": { "en": "Sprint", "fa": "اسپرینت" }, "wide": true },
                 { "key": "hint", "label": { "en": "Hint", "fa": "راهنما" }, "wide": true }
               ]
@@ -866,7 +744,7 @@
               "$or": [{ "sprint.status": "active" }, { "notExists": { "model": "tasks.sprint", "match": { "work-space": "work-space" }, "where": { "status": "active" } } }]
             },
             "lookups": [
-              { "name": "assigneeName", "field": "assigned-to", "label": "{FirstName} {LastName}" },
+              { "name": "assigneeName", "field": "assigned-to", "label": "{first-name} {last-name}" },
               { "name": "statusName", "field": "work-item-status", "label": "{name}", "columns": { "statusCategory": "category" } }
             ],
             "counts": [
@@ -884,15 +762,16 @@
             "computed": [
               { "name": "cardTitle", "expression": "if(isEmpty(row['item-key']), row.title, row['item-key'] + ' ' + row.title)" },
               { "name": "who", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
-              { "name": "late", "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.statusCategory != 'Done'" },
-              { "name": "lateWord", "expression": "row.late == true ? '@overdue' : ''", "texts": { "@overdue": { "fa": "عقب‌افتاده", "en": "Overdue" } } },
+              { "name": "late", "expression": "row['due-date'] < today() and row['is-active'] == true and row.statusCategory != 'Done'" },
+              { "name": "lateWord", "expression": "if(row.late == true, '@overdue', '')", "texts": { "@overdue": { "fa": "عقب‌افتاده", "en": "Overdue" } } },
               {
-                "name": "cardSubtitle",
-                "expression": "row.who + (row['story-points'] != null ? ' - ' + text(row['story-points']) : '') + (row['due-date'] != null ? ' - ' + left(text(row['due-date']), 10) + (row.late == true ? ' (' + row.lateWord + ')' : '') : '')"
+                "name": "cardDue",
+                "expression": "if(row['due-date'] == null, '', ' - ' + left(text(row['due-date']), 10) + if(row.late == true, ' (' + row.lateWord + ')', ''))"
               },
+              { "name": "cardSubtitle", "expression": "row.who + if(row['story-points'] != null, ' - ' + text(row['story-points']), '') + row.cardDue" },
               { "name": "badgeText", "expression": "row.priority", "texts": "tasks.item.priority" },
               { "name": "canTransition", "gate": "transition" },
-              { "name": "allowedTargets", "expression": "row.canTransition == true ? coalesce(row.targets, '') : ''" }
+              { "name": "allowedTargets", "expression": "if(row.canTransition == true, coalesce(row.targets, ''), '')" }
             ],
             "as": { "title": "cardTitle", "subtitle": "cardSubtitle", "badge": "badgeText", "status": "work-item-status", "allowed": "allowedTargets" }
           },
@@ -903,7 +782,7 @@
             "fields": ["name", "category", "sort-order"],
             "where": { "work-space.key": "param:key", "is-active": true },
             "sort": ["sort-order"],
-            "computed": [{ "name": "toneText", "expression": "row.category == 'Done' ? 'success' : row.category == 'InProgress' ? 'info' : 'neutral'" }],
+            "computed": [{ "name": "toneText", "expression": "if(row.category == 'Done', 'success', row.category == 'InProgress', 'info', 'neutral')" }],
             "as": { "value": "id", "label": "name", "tone": "toneText" }
           }
         },
@@ -926,86 +805,6 @@
             ]
           }
         }
-      }
-    },
-    "sources": {
-      "task-backlog-items": {
-        "title": { "en": "Tasks of a backlog", "fa": "وظایف بک‌لاگ" },
-        "permission": "Task.View",
-        "recordType": "tasks.item",
-        "fields": [
-          "item-key",
-          "title",
-          "work-space",
-          "type",
-          "status",
-          "work-item-status",
-          "priority",
-          { "name": "assigned-to", "hidden": true },
-          "due-date",
-          "story-points",
-          "is-active",
-          { "name": "updated-at", "hidden": true },
-          "sprint",
-          { "name": "rank", "hidden": true }
-        ],
-        "lookups": {
-          "spaceKey": "work-space.{key}",
-          "typeName": "type.{name}",
-          "statusName": "work-item-status.{name}",
-          "assigneeName": "assigned-to.{FirstName} {LastName}",
-          "sprintName": "sprint.{name}"
-        },
-        "computed": [
-          { "name": "keyText", "expression": "coalesce(row['item-key'], '#' + text(row.id))" },
-          { "name": "statusWord", "expression": "row.status", "texts": "tasks.item.status" },
-          { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
-          { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
-          { "name": "assigneeText", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
-          {
-            "name": "overdue",
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
-          },
-          { "name": "archived", "expression": "row['is-active'] != true" },
-          { "name": "sprintText", "expression": "coalesce(row.sprintName, '@backlog')", "texts": { "@backlog": { "fa": "بک‌لاگ", "en": "Backlog" } } },
-          { "name": "sprintIdValue", "expression": "coalesce(row.sprint, 0)" },
-          { "name": "canRank", "gate": "rank" }
-        ],
-        "as": {
-          "key": "keyText",
-          "type": "typeName",
-          "status": "statusText",
-          "priority": "priorityText",
-          "assignee": "assigneeText",
-          "dueDate": "due-date",
-          "points": "story-points",
-          "sprintId": "sprintIdValue",
-          "sprint": "sprintText"
-        },
-        "sort": ["rank"],
-        "where": {
-          "work-space.key": "param:key",
-          "is-active": true,
-          "$or": [{ "sprint.status": { "in": ["future", "active"] } }, { "sprint": { "null": true }, "status": { "notIn": ["completed", "cancelled"] } }]
-        }
-      }
-    },
-    "actions": {
-      "tm-rank-down": {
-        "title": { "en": "The task was moved down.", "fa": "وظیفه پایین‌تر رفت." },
-        "success": { "en": "The task was moved down.", "fa": "وظیفه پایین‌تر رفت." },
-        "redirect": "/p/task-manager",
-        "handler": "rank.down",
-        "recordType": "tasks.item",
-        "field": "rank"
-      },
-      "tm-rank-up": {
-        "title": { "en": "The task was moved up.", "fa": "وظیفه بالاتر رفت." },
-        "success": { "en": "The task was moved up.", "fa": "وظیفه بالاتر رفت." },
-        "redirect": "/p/task-manager",
-        "handler": "rank.up",
-        "recordType": "tasks.item",
-        "field": "rank"
       }
     }
   }

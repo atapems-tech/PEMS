@@ -220,7 +220,7 @@ public sealed class SecretColumnsTests
                 "export" => new RecordGridProvider(scopes).QueryAsync(Rows(With(("fields", """["name","note"]""")), size: 5000), default),   // a file is the list with every row
                 "lookup" => new RecordOptionsProvider(scopes).LoadAsync(new DataSourceRequest("en", ["Reader"], "sara", With(("value", "id"), ("label", "note"))), default),
                 "aggregate" => new RecordAggregateProvider(scopes).QueryAsync(Rows(With(("groupBy", "note"), ("measures", """[{ "name": "n", "fn": "count" }]"""))), default),
-                "search" => (Task)new RecordSearchProvider(scope.ServiceProvider, new FakeCurrentUserContext { UserId = 1, Roles = ["Reader"] }).SearchAsync("abc", 1, 20, null),
+                "search" => (Task)new RecordSearchProvider(scope.ServiceProvider, new FakeCurrentUserService { UserId = 1, Roles = ["Reader"] }).SearchAsync("abc", 1, 20, null),
                 _ => throw new ArgumentOutOfRangeException(nameof(way)),
             });
         }
@@ -267,13 +267,5 @@ public sealed class SecretColumnsTests
         var byEntity = ModelAdoption.Parse(JsonNode.Parse("""{ "entity": "StorageProvider", "columns": { "note": "Name" }, "system": {} }"""));
         Assert.True(AdoptedSecrets.Has(byEntity, Database, "EncryptedPassword"));
         Assert.False(AdoptedSecrets.Has(null, Database, "PasswordHash"));
-    }
-
-    [Fact]
-    public void The_history_a_flow_takes_over_has_no_secret_column()
-    {
-        var (sql, problem) = EntityFlowCutover.HistorySelect(Database, new EntityHistoryMap("PasswordHistory", "UserId", null, "PasswordHash", null, "ReplacedAtUtc", null));
-        Assert.Null(sql);
-        Assert.Contains("PasswordHash", problem, StringComparison.Ordinal);
     }
 }

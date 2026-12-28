@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueApproverAssignment",
         "table": { "name": "PartCatalogueApproverAssignments", "key": "ApproverAssignmentId" },
-        "same": ["step-key", "employee"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       },
@@ -35,7 +34,7 @@
     },
     "fields": [
       { "slug": "step-key", "title": { "fa": "کلید گام", "en": "Step key" }, "maxLength": 40, "required": true },
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model", "required": true }
+      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model", "required": true }
     ],
     "rules": {
       "validation": [
@@ -46,7 +45,8 @@
           "counts": { "step": { "recordType": "part-catalogue.step", "match": { "step-key": "step-key" }, "where": { "approver-source": "AssignedPool" } } },
           "message": { "fa": "انتخاب نامعتبر است.", "en": "Invalid selection." }
         }
-      ]
+      ],
+      "unique": [{ "fields": ["step-key", "employee"], "where": { "is-active": true }, "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }]
     },
     "access": { "everyone": ["read", "create", "edit", "delete"], "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] }, "derived": "none" },
     "list": {
@@ -60,11 +60,11 @@
         "args": { "id": "approvers", "idField": "assignmentId", "texts": { "empty": { "en": "No approver assigned", "fa": "تأییدکننده‌ای تعیین نشده" } } },
         "rows": {
           "permission": "PartCatalogue.Admin",
-          "fields": ["step-key", { "name": "employee", "hidden": true }, "id"],
+          "fields": ["stepKey", { "name": "employee", "hidden": true }, "id"],
           "where": { "is-active": true },
           "sort": ["step-key", "id"],
-          "lookups": { "employeeName": "employee.{FirstName} {LastName}" },
-          "as": { "assignmentId": "id", "stepKey": "step-key", "employee": "employeeName" }
+          "lookups": { "employeeName": "employee.{first-name} {last-name}" },
+          "as": { "assignmentId": "id", "employee": "employeeName" }
         }
       }
     },
@@ -81,13 +81,10 @@
               "as": "approver",
               "handler": "record.save",
               "id": "literal:",
-              "writes": ["step-key"],
-              "parameters": {
-                "key": ["step-key", "employee"],
-                "onExisting": "update",
-                "deny": [{ "when": "row['is-active'] == true", "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }],
-                "map": { "employeeId": "employee", "isActive": "is-active" }
-              },
+              "key": ["step-key", "employee"],
+              "keyWhere": { "is-active": false },
+              "onExisting": "update",
+              "map": ["*", "employeeId", "isActive"],
               "values": { "employeeId": "field:approverEmployeeId", "isActive": "literal:true" }
             }
           ]
@@ -108,7 +105,7 @@
           "handler": "record.delete",
           "deactivate": true
         },
-        "fields": [{ "name": "id", "label": { "en": "Assignment id", "fa": "شناسه‌ی انتساب" }, "kind": "number", "required": true, "hidden": true }],
+        "record": "id",
         "columns": 1
       }
     }

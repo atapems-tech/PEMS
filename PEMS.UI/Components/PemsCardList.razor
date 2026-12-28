@@ -1,12 +1,29 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("card-list", Category = "data", Icon = "bi-card-list")]
 @inject IPemsLocale Locale
-<section class="@Css" id="@Options.Id" aria-label="@Locale.Text(Options.Label)" data-pems-card-list="@(Movable ? Options.MoveUrl : null)" data-token-name="@(Movable ? Options.Antiforgery?.Name : null)"
+<section class="@Css" id="@Options.Id" aria-label="@Locale.Text(Options.Label)" data-pems-card-list="@(Movable ? Options.MoveUrl : null)"
+    data-token-name="@(Movable ? Options.Antiforgery?.Name : null)"
          data-token="@(Movable ? Options.Antiforgery?.Token : null)" @attributes="Options.Attributes">
-    @if (Options.ShowHeader)
+    @if (Options.ShowHeader && !Options.Collapsible)
     {
         <h3 class="pems-cards__heading">@Locale.Text(Options.Label)</h3>
     }
+    @if (Options.Collapsible)
+    {
+        <details class="pems-cards__group">
+            <summary class="pems-cards__heading">@Locale.Text(Options.Label)</summary>
+            @Body
+        </details>
+    }
+    else
+    {
+        @Body
+    }
+</section>
+@code {
+    [Parameter, EditorRequired] public CardListOptions Options { get; set; } = default!;
+
+    private RenderFragment Body => @<text>
     @if (Options.Items.Count == 0)
     {
         <p class="pems-state pems-state--empty" role="status">@Locale.Text(Options.Empty)</p>
@@ -57,13 +74,12 @@
             </li>
         }
     </ol>
-</section>
-@code {
-    [Parameter, EditorRequired] public CardListOptions Options { get; set; } = default!;
+    </text>;
 
     private bool Movable => Options.MoveUrl is { Length: > 0 } && Options.Items.Count > 1 && Options.Items.Any(c => c.Url is not null || c.Buttons.Count > 0);
 
-    private string Css => string.Join(" ", new[] { "pems-cards", "pems-cards--" + Layout, Options.Css }.Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c!.Trim()));
+    private string Css => string.Join(" ", new[] { "pems-cards", "pems-cards--" + Layout, Options.Css
+        }.Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c!.Trim()));
 
     private string Layout => Options.Layout is "row" or "tiles" ? Options.Layout : "list";
 
@@ -87,5 +103,6 @@
     };
 
     private RenderFragment Arrow(CardItem card, int to, string icon, TranslatableText text, bool off)
-        => @<button type="button" class="btn btn-sm btn-link pems-cards__move" data-card-to="@to" disabled="@off" title="@Locale.Text(text)" aria-label="@(Locale.Text(text) + ": " + Locale.Text(card.Title))"><i class="@("bi " + icon)" aria-hidden="true"></i></button>;
+        => @<button type="button" class="btn btn-sm btn-link pems-cards__move" data-card-to="@to" disabled="@off" title="@Locale.Text(text)"
+            aria-label="@(Locale.Text(text) + ": " + Locale.Text(card.Title))"><i class="@("bi " + icon)" aria-hidden="true"></i></button>;
 }

@@ -17,7 +17,7 @@
                     "en": "The type is TQ, TSR or RFI.",
                     "fa": "نوع نامعتبر است (باید TQ/TSR/RFI باشد)."
                   },
-                  "when": "!(upper(trim(coalesce(values.type, ''))) in ['TQ', 'TSR', 'RFI'])"
+                  "when": "not (upper(trim(coalesce(values.type, ''))) in choices['documents.technical-query.query-type'])"
                 },
                 {
                   "message": {
@@ -62,10 +62,8 @@
           {
             "handler": "workflow.start",
             "parameters": {
-              "objectType": "TechnicalQuery",
-              "project": "project",
-              "recordType": "documents.technical-query",
-              "workflow": "documents-technical-query-response"
+              "flow": "documents.technical-query-response",
+              "recordType": "documents.technical-query"
             },
             "values": {
               "participants": "step:query.participants",
@@ -91,7 +89,7 @@
         "nameField": "fileName",
         "recordType": "documents.technical-query"
       },
-      "redirect": "/TechnicalQuery/Details/{technicalQueryId}",
+      "redirect": "/p/technical-query-details?id={technicalQueryId}",
       "success": {
         "en": "The attachment was added.",
         "fa": "پیوست اضافه شد."
@@ -161,14 +159,12 @@
       "key": "tq-disciplines",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Discipline",
         "field": "discipline",
-        "label": "Name",
+        "label": "name",
         "model": "documents.technical-query",
-        "value": "DisciplineId"
+        "recordType": "organization.discipline"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -198,7 +194,7 @@
           },
           {
             "compute": {
-              "workflowStage": "row.run == 'Running' ? row.stage : ''"
+              "workflowStage": "if(row.run == 'Running', row.stage, '')"
             }
           }
         ]
@@ -220,8 +216,18 @@
         },
         "computed": [
           {
-            "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()",
+            "expression": "row.status in ['Open', 'Reopened'] and row['required-response-date'] < now()",
             "name": "isOverdue"
+          },
+          {
+            "expression": "row.status",
+            "name": "statusText",
+            "texts": "documents.technical-query.status"
+          },
+          {
+            "expression": "row.priority",
+            "name": "priorityText",
+            "texts": "documents.technical-query.priority"
           }
         ],
         "fields": [
@@ -238,7 +244,7 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           }
         ],
@@ -262,15 +268,19 @@
       "key": "tq-projects-filter",
       "kind": "data-source",
       "parameters": {
-        "entity": "Project",
+        "as": {
+          "projectId": "id",
+          "projectName": "project-name"
+        },
         "fields": [
-          "ProjectName"
+          "project-name"
         ],
+        "recordType": "core.project",
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -295,8 +305,18 @@
         },
         "computed": [
           {
-            "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()",
+            "expression": "row.status in ['Open', 'Reopened'] and row['required-response-date'] < now()",
             "name": "isOverdue"
+          },
+          {
+            "expression": "row.status",
+            "name": "statusText",
+            "texts": "documents.technical-query.status"
+          },
+          {
+            "expression": "row.priority",
+            "name": "priorityText",
+            "texts": "documents.technical-query.priority"
           }
         ],
         "fields": [
@@ -319,17 +339,17 @@
         "lookups": [
           {
             "field": "project",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "projectName"
           },
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           },
           {
             "field": "related-document",
-            "label": "DocumentNo",
+            "label": "document-no",
             "name": "documentNo"
           },
           {
@@ -352,7 +372,7 @@
       "key": "tq-workflow",
       "kind": "data-source",
       "parameters": {
-        "objectType": "TechnicalQuery",
+        "flow": "documents.technical-query-response",
         "recordType": "documents.technical-query",
         "rows": "instance"
       },
@@ -387,7 +407,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -413,7 +432,6 @@
           "name": "disciplineId",
           "optionsFrom": "tq-disciplines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -437,38 +455,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "priority",
-          "options": [
-            {
-              "label": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "value": "Low"
-            },
-            {
-              "label": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "value": "Normal"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Urgent",
-                "fa": "فوری"
-              },
-              "value": "Urgent"
-            }
-          ],
+          "optionsFrom": "documents.technical-query.priority.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -494,7 +482,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -518,31 +505,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "queryType",
-          "options": [
-            {
-              "label": {
-                "en": "TQ",
-                "fa": "TQ"
-              },
-              "value": "TQ"
-            },
-            {
-              "label": {
-                "en": "TSR",
-                "fa": "TSR"
-              },
-              "value": "TSR"
-            },
-            {
-              "label": {
-                "en": "RFI",
-                "fa": "RFI"
-              },
-              "value": "RFI"
-            }
-          ],
+          "optionsFrom": "documents.technical-query.query-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -567,7 +531,6 @@
           "multiple": false,
           "name": "relatedDocumentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -592,7 +555,6 @@
           "multiple": false,
           "name": "relatedEquipmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -617,7 +579,6 @@
           "multiple": false,
           "name": "requiredResponseDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -643,7 +604,6 @@
           "multiple": false,
           "name": "subject",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -692,7 +652,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -718,7 +677,6 @@
           "name": "disciplineId",
           "optionsFrom": "tq-disciplines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -742,38 +700,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "priority",
-          "options": [
-            {
-              "label": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "value": "Low"
-            },
-            {
-              "label": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "value": "Normal"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Urgent",
-                "fa": "فوری"
-              },
-              "value": "Urgent"
-            }
-          ],
+          "optionsFrom": "documents.technical-query.priority.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -799,7 +727,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -823,31 +750,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "queryType",
-          "options": [
-            {
-              "label": {
-                "en": "TQ",
-                "fa": "TQ"
-              },
-              "value": "TQ"
-            },
-            {
-              "label": {
-                "en": "TSR",
-                "fa": "TSR"
-              },
-              "value": "TSR"
-            },
-            {
-              "label": {
-                "en": "RFI",
-                "fa": "RFI"
-              },
-              "value": "RFI"
-            }
-          ],
+          "optionsFrom": "documents.technical-query.query-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -872,7 +776,6 @@
           "multiple": false,
           "name": "relatedDocumentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -897,7 +800,6 @@
           "multiple": false,
           "name": "relatedEquipmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -922,7 +824,6 @@
           "multiple": false,
           "name": "requiredResponseDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -948,7 +849,6 @@
           "multiple": false,
           "name": "subject",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -990,7 +890,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1016,7 +915,6 @@
           "multiple": false,
           "name": "fileName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1031,17 +929,16 @@
         "technicalQueryId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "TQ id",
-            "fa": "شناسه‌ی TQ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "technicalQueryId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1083,7 +980,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1109,7 +1005,6 @@
           "multiple": false,
           "name": "fileName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1124,17 +1019,16 @@
         "technicalQueryId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "TQ id",
-            "fa": "شناسه‌ی TQ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "technicalQueryId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1155,13 +1049,6 @@
         "en": "Add an attachment",
         "fa": "افزودن پیوست"
       }
-    },
-    "redirect /TechnicalQuery/Raise": {
-      "declared": "/f/tq-raise",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/tq-raise",
-      "kind": "redirect",
-      "sample": "/TechnicalQuery/Raise"
     }
   },
   "appliers": {},
@@ -1169,6 +1056,9 @@
     "action": [
       "tq-raise",
       "tq-upload-attachment"
+    ],
+    "component": [
+      "tq-attachments"
     ],
     "data-source": [
       "tq-attachments",

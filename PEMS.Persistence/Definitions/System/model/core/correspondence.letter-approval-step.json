@@ -10,9 +10,8 @@
       "adopt": {
         "entity": "LetterApprovalStep",
         "table": { "name": "LetterApprovalSteps", "key": "LetterApprovalStepId" },
-        "same": ["letter", "step-order", "status", "decided-date", "comment"],
         "columns": { "approver": "ApproverUserId" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "correspondence.system-columns" },
         "write": true
       }
     },
@@ -23,8 +22,8 @@
         "slug": "approver",
         "type": "lookup",
         "title": { "fa": "تأییدکننده", "en": "Approver" },
-        "target": "entity:ApplicationUser",
-        "targetLabel": "{FullName}",
+        "target": "core.user",
+        "targetLabel": "{full-name}",
         "labelWith": "model"
       },
       {
@@ -77,19 +76,18 @@
       "letter-steps": {
         "title": { "fa": "مرحله‌های تأیید نامه", "en": "Letter approval steps" },
         "permission": "Correspondence.View",
-        "fields": ["id", "letter", "step-order", "status", "decided-date", "comment", "approver"],
+        "fields": ["id", "letterId", "step-order", "status", "decided-date", "comment", "approver"],
         "where": { "letter": "param:id" },
         "sort": ["step-order"],
-        "lookups": { "approver": "approver.{FullName}", "letterStatus": "letter.status" },
+        "lookups": { "approver": "approver.{full-name}", "letterStatus": "letter.status" },
         "computed": [
           { "name": "canReassign", "expression": "'SystemAdmin' in user.roles and row.letterStatus == 'PendingApproval' and row.status == 'Pending'" },
           {
             "name": "stepState",
-            "expression": "if(row.status == 'Approved', 'done', if(row.status == 'Rejected', 'rejected', if(row.letterStatus == 'PendingApproval' and row['step-order'] == row.firstPending, 'current', 'upcoming')))"
+            "expression": "pick(row.status, 'Approved', 'done', 'Rejected', 'rejected', if(row.letterStatus == 'PendingApproval' and row['step-order'] == row.firstPending, 'current', 'upcoming'))"
           },
           { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter-approval-step.status" }
         ],
-        "as": { "letterId": "letter", "order": "step-order", "decided": "decided-date" },
         "counts": [
           {
             "name": "firstPending",
@@ -100,52 +98,49 @@
             "field": "step-order",
             "where": { "status": "Pending" }
           }
-        ]
+        ],
+        "as": { "order": "step-order", "decided": "decided-date" }
       }
     },
     "components": {
       "letter-steps": {
-        "version": 1,
         "title": { "fa": "مرحله‌های تأیید نامه", "en": "Letter approval steps" },
         "payload": {
           "parameters": { "asked": { "type": "string" } },
           "instances": [
             {
               "id": "table",
-              "component": "def:related-table",
-              "inputs": {
-                "url": "/d/letter-steps${asked}",
-                "density": "compact",
-                "id": "steps",
-                "columns": [
-                  { "key": "order", "width": 70, "type": "number", "header": { "en": "Step", "fa": "مرحله" } },
-                  { "key": "approver", "width": 220, "showAvatar": true, "header": { "en": "Approver", "fa": "تأییدکننده" } },
-                  {
-                    "key": "statusText",
-                    "header": { "en": "Status", "fa": "وضعیت" },
-                    "type": "badge",
-                    "toneField": "status",
-                    "tones": { "Pending": "warning", "Approved": "success", "Rejected": "danger" },
-                    "width": 115
-                  },
-                  { "key": "decided", "width": 115, "type": "date", "header": { "en": "Decided", "fa": "تصمیم‌گیری" } },
-                  { "key": "comment", "width": 260 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "reassign",
-                        "url": "/f/letter-reassign-approver?letterId={{params.id}}&stepOrder={raw.order}",
-                        "showWhen": "row.canReassign == true",
-                        "label": { "en": "Reassign", "fa": "تخصیص مجدد" }
-                      }
-                    ]
-                  }
-                ]
-              }
+              "table": "/d/letter-steps${asked}",
+              "inputId": "steps",
+              "columns": [
+                { "key": "order", "width": 70, "type": "number", "header": { "en": "Step", "fa": "مرحله" } },
+                { "key": "approver", "width": 220, "showAvatar": true, "header": { "en": "Approver", "fa": "تأییدکننده" } },
+                {
+                  "key": "statusText",
+                  "header": { "en": "Status", "fa": "وضعیت" },
+                  "type": "badge",
+                  "toneField": "status",
+                  "tones": { "Pending": "warning", "Approved": "success", "Rejected": "danger" },
+                  "width": 115
+                },
+                { "key": "decided", "width": 115, "type": "date", "header": { "en": "Decided", "fa": "تصمیم‌گیری" } },
+                { "key": "comment", "width": 260 },
+                {
+                  "key": "_actions",
+                  "type": "actions",
+                  "sortable": false,
+                  "filterable": false,
+                  "actions": [
+                    {
+                      "key": "reassign",
+                      "url": "/f/letter-reassign-approver?letterId={{params.id}}&stepOrder={raw.order}",
+                      "showWhen": "row.canReassign == true",
+                      "label": { "en": "Reassign", "fa": "تخصیص مجدد" }
+                    }
+                  ]
+                }
+              ],
+              "idField": null
             }
           ]
         }

@@ -89,7 +89,7 @@ public class ShellAccessibilityTests
     [MemberData(nameof(Themes))]
     public void StatusTextTokens_MeetWcagAA_OnEveryBackgroundOfTheTheme(string theme, string selector)
     {
-        var tokens = ThemeTokens(Read("PEMS.UI/wwwroot/tokens.css") + Read("PEMS.Web/wwwroot/css/site.css"), selector);
+        var tokens = ThemeTokens(StyleSheets.Main, selector);
 
         var backgrounds = new[] { "--pems-surface", "--pems-bg" }
             .Select(n => tokens.TryGetValue(n, out var v) ? v : null)
@@ -109,7 +109,7 @@ public class ShellAccessibilityTests
     public void TheOldFillColours_AreStillBelowAA_WhichIsWhyTextUsesTheNewTokens()
     {
         // documents the measured problem: the fill tokens are fine for bars/graphics but not for text on the light surface
-        var tokens = ThemeTokens(Read("PEMS.UI/wwwroot/tokens.css") + Read("PEMS.Web/wwwroot/css/site.css"), ":root");
+        var tokens = ThemeTokens(StyleSheets.Main, ":root");
 
         Assert.True(Contrast(tokens["--pems-chart-warning"], tokens["--pems-surface"]) < 3.0);
         Assert.True(Contrast(tokens["--pems-chart-positive"], tokens["--pems-surface"]) < 3.0);
@@ -132,7 +132,7 @@ public class ShellAccessibilityTests
     [Fact]
     public void Layout_HasASkipLinkTargetingTheMainLandmark_AndAnnouncesToasts()
     {
-        var layout = Read("PEMS.Web/Views/Shared/_Layout.cshtml");
+        var layout = StyleSheets.Layout;
 
         Assert.Matches(new Regex(@"<pems-link class=""pems-skip-link"" href=""#pemsMainContent"">"), layout);
         Assert.Contains("<main class=\"pems-content\" id=\"pemsMainContent\" tabindex=\"-1\">", layout);
@@ -141,8 +141,7 @@ public class ShellAccessibilityTests
         // the skip link is the first focusable element: it sits before the top bar
         Assert.True(layout.IndexOf("pems-skip-link", StringComparison.Ordinal) < layout.IndexOf("<header class=\"pems-topbar\">", StringComparison.Ordinal));
 
-        var css = Read("PEMS.Web/wwwroot/css/site.css");
-        Assert.Contains(".pems-skip-link:focus", css);
+        Assert.Contains(".pems-skip-link:focus", StyleSheets.Main);
     }
 
     [Fact]

@@ -280,18 +280,18 @@ public sealed class ModelViewsTests
     public async Task The_move_checks_run_in_the_old_order_and_the_first_refusal_wins()
     {
         // finish after start, the row, the refusals, then the write. A day move reads the row first (MoveDay's "Not found"), because its new finish comes from the row; a lane move has no span to check.
-        Assert.Equal(new[] { "duration", "row", "deny", "guards", "write" }, ModelViews.MoveSteps("span"));
-        Assert.Equal(new[] { "row", "duration", "deny", "guards", "write" }, ModelViews.MoveSteps("day"));
-        Assert.Equal(new[] { "row", "deny", "guards", "write" }, ModelViews.MoveSteps("lane"));
+        Assert.Equal(new[] { "duration", "row", "deny", "write" }, ModelViews.MoveSteps("span"));
+        Assert.Equal(new[] { "row", "duration", "deny", "write" }, ModelViews.MoveSteps("day"));
+        Assert.Equal(new[] { "row", "deny", "write" }, ModelViews.MoveSteps("lane"));
         Assert.Empty(ModelViews.MoveSteps("diagonal"));
 
         var ran = new List<string>();
         var duration = TranslatableText.Of(("en", "duration"), ("fa", "مدت"));
-        var guards = TranslatableText.Of(("en", "guards"), ("fa", "شرط"));
+        var deny = TranslatableText.Of(("en", "deny"), ("fa", "شرط"));
         var (step, refusal) = await ModelViews.RunStepsAsync(ModelViews.MoveSteps("span"), s =>
         {
             ran.Add(s);
-            return Task.FromResult(s switch { "duration" => duration, "guards" => guards, _ => null });
+            return Task.FromResult(s switch { "duration" => duration, "deny" => deny, _ => null });
         });
         Assert.Equal(("duration", duration), (step, refusal));
         Assert.Equal(new[] { "duration" }, ran);   // nothing after the first refusal runs, the write least of all
@@ -300,23 +300,6 @@ public sealed class ModelViewsTests
         var (none, noRefusal) = await ModelViews.RunStepsAsync(ModelViews.MoveSteps("lane"), s => { ran.Add(s); return Task.FromResult<TranslatableText?>(null); });
         Assert.Equal(((string?)null, (TranslatableText?)null), (none, noRefusal));
         Assert.Equal(ModelViews.MoveSteps("lane"), ran);
-    }
-
-    // ---- record types are unchanged (E1 §1 rule 4)
-
-    [Fact]
-    public async Task A_record_type_is_unchanged_it_gets_no_gate_and_asks_nothing()
-    {
-        // a record type keeps RecordWorkflow (workflow.start/execute); the model views serve models only
-        var type = RecordTypeKind.Parse("desk-ticket", """
-            { "fields": [ { "name": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" } }, { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } } ] }
-            """);
-        Assert.False(type.IsModel);
-        var access = new CountingAccess();
-        await using var services = new ServiceCollection().AddSingleton<IDefinitionAccess>(access).BuildServiceProvider();
-        Assert.Empty(await ModelViews.GateAsync(services, type, Flow(), Agent, CancellationToken.None));
-        Assert.Equal(0, access.Calls);
-        Assert.Null(ModelFlow.Parse("ticket", Workflow));
     }
 
     // ---- SCRUM-1294 (IB1b): test 8, the model-view rows and the registration
@@ -418,8 +401,7 @@ public sealed class ModelViewsTests
         """;
 
     private static JsonObject DayMove() => JsonNode.Parse("""
-        { "recordType": "desk.ticket", "start": "planned-start", "end": "planned-finish", "mode": "day",
-          "guards": [ { "when": "planned-start == null", "message": { "en": "Not planned.", "fa": "برنامه‌ریزی نشده." } } ] }
+        { "recordType": "desk.ticket", "start": "planned-start", "end": "planned-finish", "mode": "day" }
         """)!.AsObject();
 
     [Fact]
@@ -428,10 +410,9 @@ public sealed class ModelViewsTests
         var action = new ViewMoveAction(null!);
         Assert.Empty(action.ValidateParameters(DayMove()));
         Assert.Empty(action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "lane": "assigned-team", "mode": "lane" }""")!.AsObject()));
-        var errors = action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "range", "guards": "x", "phaseGuard": {} }""")!.AsObject())
+        var errors = action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "range", "phaseGuard": {} }""")!.AsObject())
             .Select(e => e.Pointer).ToList();
         Assert.Contains("/mode", errors);
-        Assert.Contains("/guards", errors);
         Assert.Contains("/phaseGuard", errors);
         Assert.Contains("/lane", action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "lane" }""")!.AsObject()).Select(e => e.Pointer));
         Assert.Equal(ScreenViews.MoveHandler, action.Key);

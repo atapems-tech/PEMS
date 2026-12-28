@@ -66,7 +66,7 @@ public sealed class ModelBasisTests
 
     [Theory]
     [InlineData("documents.item", "mdr-import", "MDR")]
-    [InlineData("vdr.item", "vdr-import", "VDR")]
+    [InlineData("vdr.item", "vdr-import", "Vendor Document Register (VDR)")]
     public void The_shipped_register_imports_are_sections_of_their_models_and_their_actions_are_not_written_twice(string model, string import, string label)
     {
         var payload = (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "model", "core", model + ".json")))!["payload"]!;   // the container, as the file holds it
@@ -81,43 +81,7 @@ public sealed class ModelBasisTests
         }
     }
 
-    // ---- E6: link
-
-    [Theory]
-    [InlineData("""{ "VDRItem": { "address": "/VDR/Details/{id}" } }""", true)]
-    [InlineData("""{ "kind:Vendor": [ { "model": "vdr.item", "id": "A", "when": "B" }, { "address": "/a/{id}" } ] }""", true)]
-    [InlineData("""{ "X": { "address": "/a/{id}", "model": "vdr.item" } }""", false)]
-    [InlineData("""{ "X": { "address": "//evil/{id}" } }""", false)]
-    [InlineData("""{ "X": { "address": "/a" } }""", false)]
-    [InlineData("""{ "bad name": { "address": "/a/{id}" } }""", false)]
-    public void The_link_section_of_a_model_is_checked_as_the_document_targets_of_a_module_are(string link, bool ok)
-    {
-        var errors = new List<DefinitionFieldError>();
-        PEMS.Web.Definitions.ModelLinks.Validate(JsonNode.Parse(link), "/link", errors);
-        Assert.Equal(ok, errors.Count == 0);
-    }
-
-    [Fact]
-    public async Task The_page_of_a_document_type_is_the_link_of_its_model_first_then_the_module_settings()
-    {
-        var store = new StubDefinitionStore(
-            new PublishedDefinition("model", "b.item", "core", 1, """{ "link": { "A": { "address": "/model/{id}" }, "B": { "address": "/b/{id}" } } }""", "h1"),
-            new PublishedDefinition("module", "core", "core", 1, """{ "settings": { "documentTargets": { "A": { "address": "/module/{id}" }, "C": { "address": "/c/{id}" } } } }""", "h2"));
-        var targets = await PEMS.Web.Definitions.ModelLinks.TargetsAsync(store);
-        Assert.Equal("/model/{id}", (string?)targets["A"]["address"]);
-        Assert.Equal("/c/{id}", (string?)targets["C"]["address"]);
-        Assert.Equal(3, targets.Count);
-    }
-
-    [Fact]
-    public void The_shipped_models_hold_the_page_of_their_records_and_the_module_no_longer_names_them()
-    {
-        Assert.Equal("/EngineeringDocuments/Details/{id}", (string?)ShippedDefinitions.Payload("model", "documents.item")["link"]!["EngineeringDocument"]!["address"]);
-        Assert.Equal("/VDR/Details/{id}", (string?)ShippedDefinitions.Payload("model", "vdr.item")["link"]!["kind:Vendor"]!["address"]);
-        var rest = ShippedDefinitions.Payload("module", "core")["settings"]!["documentTargets"]!.AsObject();
-        Assert.False(rest.ContainsKey("EngineeringDocument"));
-        Assert.False(rest.ContainsKey("kind:Vendor"));
-    }
+    // ---- E6: palette
 
     [Theory]
     [InlineData("""[ { "url": "/p/a", "icon": "bi-x", "title": { "fa": "ا", "en": "A" }, "permission": "VDR.Create" } ]""", true)]

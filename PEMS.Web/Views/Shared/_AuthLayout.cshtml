@@ -11,9 +11,18 @@
     // بدون مکانیزم موازی تازه.
     var currentTheme = PEMS.Web.Controllers.ThemeController.Normalize(Context.Request.Cookies[PEMS.Web.Controllers.ThemeController.CookieName]);
     var showcase = ViewData["Frame"] as string == "showcase";   // SCRUM-1370: the wide frame a page definition asks for ("frame"); "card" is the small one
+    var features = new (string Icon, LocalizedString Text)[]
+    {
+        ("bi-gear-fill", Localizer["Auth_FeatureOperations"]),
+        ("bi-boxes", Localizer["Auth_FeatureResources"]),
+        ("bi-people-fill", Localizer["Auth_FeaturePeople"]),
+        ("bi-database-fill", Localizer["Auth_FeatureFinance"]),
+        ("bi-graph-up-arrow", Localizer["Auth_FeatureReports"]),
+    };
 }
 <!DOCTYPE html>
-<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")" data-theme="@currentTheme" data-bs-theme="@(currentTheme is "turquoise" or "dark" ? "dark" : null)">
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")" data-theme="@currentTheme"
+      data-bs-theme="@(currentTheme is "turquoise" or "dark" ? "dark" : null)">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -31,16 +40,11 @@
         <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     }
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
-    @* طبق «PEMS Premium Three-Theme UI/UX Redesign» (بند ۲۸): صفحه‌ی ورود باید ویترین کامل
-       هویت Persian Turquoise باشد - برای این کار به همون توکن‌های --pems-*/Glass/Persian
-       Geometry سراسری (site.css + pems-glass.css) نیاز دارد، نه یک نسخه‌ی موازی. auth.css بعد
-       از این‌ها بارگذاری می‌شود تا سبک‌های اختصاصی خودش (قاب برند) برنده بمانند. *@
     <link rel="stylesheet" href="~/_content/PEMS.UI/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/palette-tokens.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-ui.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-bootstrap.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-views.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/pems-inline-styles.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/pems-glass.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
 </head>
 <body class="auth-body @(showcase ? "auth-body-login" : "")">
@@ -71,31 +75,14 @@
                 </div>
 
                 <div class="auth-features-row">
+                    @foreach (var feature in features)
+                    {
                     <pems-card css="auth-feature-card">
-                        <div class="feature-icon"><pems-icon name="bi-gear-fill" aria-hidden="true" /></div>
-                        <div class="feature-name">@Localizer["Auth_FeatureOperations"]</div>
-                        <div class="feature-sub">@Localizer.In("Auth_FeatureOperations", "en")</div>
+                        <div class="feature-icon"><pems-icon name="@feature.Icon" aria-hidden="true" /></div>
+                        <div class="feature-name">@feature.Text</div>
+                        <div class="feature-sub">@Localizer.In(feature.Text.Name, "en")</div>
                     </pems-card>
-                    <pems-card css="auth-feature-card">
-                        <div class="feature-icon"><pems-icon name="bi-boxes" aria-hidden="true" /></div>
-                        <div class="feature-name">@Localizer["Auth_FeatureResources"]</div>
-                        <div class="feature-sub">@Localizer.In("Auth_FeatureResources", "en")</div>
-                    </pems-card>
-                    <pems-card css="auth-feature-card">
-                        <div class="feature-icon"><pems-icon name="bi-people-fill" aria-hidden="true" /></div>
-                        <div class="feature-name">@Localizer["Auth_FeaturePeople"]</div>
-                        <div class="feature-sub">@Localizer.In("Auth_FeaturePeople", "en")</div>
-                    </pems-card>
-                    <pems-card css="auth-feature-card">
-                        <div class="feature-icon"><pems-icon name="bi-database-fill" aria-hidden="true" /></div>
-                        <div class="feature-name">@Localizer["Auth_FeatureFinance"]</div>
-                        <div class="feature-sub">@Localizer.In("Auth_FeatureFinance", "en")</div>
-                    </pems-card>
-                    <pems-card css="auth-feature-card">
-                        <div class="feature-icon"><pems-icon name="bi-graph-up-arrow" aria-hidden="true" /></div>
-                        <div class="feature-name">@Localizer["Auth_FeatureReports"]</div>
-                        <div class="feature-sub">@Localizer.In("Auth_FeatureReports", "en")</div>
-                    </pems-card>
+                    }
                 </div>
 
                 <div class="auth-hero-graphic-wrap">

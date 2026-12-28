@@ -47,15 +47,6 @@ public sealed class BadgeButtonSkinTests
         Assert.Equal("<span class=\"badge bg-danger\" title=\"A &amp; &quot;B&quot;\" style=\"min-width:70px;\">3</span>", await Badge("danger", null, "3", attributes));
     }
 
-    [Fact]
-    public async Task The_pems_skin_keeps_the_library_classes()
-    {
-        await using var provider = new ServiceCollection().AddPemsUi().BuildServiceProvider();
-        var renderer = provider.CreateScope().ServiceProvider.GetRequiredService<IPemsComponentRenderer>();
-        var html = await renderer.RenderAsync<PemsBadge>(new Dictionary<string, object?> { ["Options"] = new BadgeOptions { Label = "Active", Tone = Tone.Success, Skin = ComponentSkin.Pems } });
-        Assert.Contains("class=\"pems-badge pems-badge--success\"", html);
-    }
-
     [Theory]
     [InlineData(Tone.Neutral, Size.Small, true, null, "btn btn-sm btn-outline-secondary")]
     [InlineData(Tone.Primary, Size.Small, false, null, "btn btn-sm btn-pems-solid")]
@@ -66,10 +57,6 @@ public sealed class BadgeButtonSkinTests
     [InlineData(Tone.Warning, Size.Medium, false, null, "btn btn-warning")]
     public void The_button_classes_are_the_ones_the_pages_wrote(Tone tone, Size size, bool outline, string? css, string expected)
         => Assert.Equal(expected, ButtonState.From(new ButtonOptions { Label = "Go", Tone = tone, Size = size, Outline = outline, Css = css }).Css);
-
-    [Fact]
-    public void The_pems_button_skin_keeps_the_library_classes()
-        => Assert.Equal("pems-btn pems-btn--danger pems-btn--small", ButtonState.From(new ButtonOptions { Label = "Go", Tone = Tone.Danger, Size = Size.Small, Skin = ComponentSkin.Pems }).Css);
 }
 
 public sealed class ButtonTagHelperTests

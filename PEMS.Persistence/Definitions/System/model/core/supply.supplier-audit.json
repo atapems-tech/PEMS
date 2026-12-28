@@ -5,15 +5,7 @@
   "version": 1,
   "title": { "fa": "ممیزی تأمین‌کننده", "en": "Supplier audit" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "supplier-audit",
-      "titleField": "code",
-      "legacy": {
-        "recordType": "supply-supplier-audit",
-        "columns": { "vendorId": "vendor-id", "auditDate": "audit-date", "leadAuditor": "lead-auditor", "resultScore": "result-score" }
-      }
-    },
+    "model": { "module": "supply", "slug": "supplier-audit", "titleField": "code" },
     "menu": { "in": "sourcing", "order": 11, "page": "supply-audits" },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "SA-{jyyyy}-{seq:4}" },
@@ -24,7 +16,6 @@
       { "precision": 5, "slug": "result-score", "type": "decimal", "title": { "fa": "امتیاز نتیجه", "en": "Result score" }, "min": 0, "max": 100 },
       { "slug": "conclusion", "title": { "fa": "جمع‌بندی", "en": "Conclusion" }, "multiline": true }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" }, "derived": "read" },
     "list": {
       "page": "/p/supply-audits",
       "supply-audits": {
@@ -44,19 +35,14 @@
           "key": "supply-supplier-audit-grid",
           "title": { "fa": "فهرست ممیزی تأمین‌کننده", "en": "Supplier audit list" },
           "description": null,
-          "fields": ["code", "vendor-id", "audit-date", "lead-auditor", "result-score", "is-active"],
+          "fields": ["code", "vendorId", "auditDate", "leadAuditor", "resultScore", "isActive"],
           "search": ["code"],
-          "sort": ["-code"],
-          "as": { "vendorId": "vendor-id", "auditDate": "audit-date", "leadAuditor": "lead-auditor", "resultScore": "result-score", "isActive": "is-active" }
+          "sort": ["-code"]
         }
       }
     },
     "form": {
       "supply-supplier-audit": {
-        "description": {
-          "en": "New supplier audit / Edit supplier audit (one form, create and edit modes)",
-          "fa": "ممیزی تأمین‌کننده جدید / ویرایش ممیزی تأمین‌کننده (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "ممیزی تأمین‌کننده جدید", "en": "New supplier audit" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش ممیزی تأمین‌کننده", "en": "Edit supplier audit" }, "warnOnLeave": true },

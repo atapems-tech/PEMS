@@ -10,6 +10,20 @@
   },
   "payload": {
     "screen": { "module": "core", "slug": "designer-model" },
+    "shared": {
+      "field-types": [
+        { "value": "text", "label": { "en": "Text", "fa": "متن" } },
+        { "value": "number", "label": { "en": "Whole number", "fa": "عدد صحیح" } },
+        { "value": "decimal", "label": { "en": "Decimal number", "fa": "عدد اعشاری" } },
+        { "value": "date", "label": { "en": "Date", "fa": "تاریخ" } },
+        { "value": "datetime", "label": { "en": "Date and time", "fa": "تاریخ و ساعت" } },
+        { "value": "bool", "label": { "en": "Yes or no", "fa": "بله یا خیر" } },
+        { "value": "choice", "label": { "en": "Choice from a list", "fa": "انتخاب از فهرست" } },
+        { "value": "lookup", "label": { "en": "A record of another model", "fa": "رکوردی از مدل دیگر" } },
+        { "value": "user", "label": { "en": "Person", "fa": "شخص" } },
+        { "value": "file", "label": { "en": "File", "fa": "فایل" } }
+      ]
+    },
     "pages": {
       "designer-model": {
         "parts": {
@@ -133,6 +147,16 @@
               },
               "col": { "lg": 4 },
               "visible": "isEmpty(params.part) || params.part == 'fields'"
+            },
+            {
+              "id": "basic-fields",
+              "component": "card-list",
+              "settings": { "collapsible": true },
+              "inputs": { "id": "studio-basic-fields", "label": { "en": "Basic fields", "fa": "فیلدهای پایه" }, "empty": { "en": "There are none.", "fa": "چیزی نیست." } },
+              "visible": "isEmpty(params.part) || params.part == 'fields'",
+              "bindings": { "fill": { "source": "/d/designer-basic-fields", "into": "items" } },
+              "col": { "lg": 8 },
+              "row": "new"
             },
             {
               "id": "list-title",
@@ -349,6 +373,31 @@
               ]
             },
             {
+              "id": "access-of",
+              "component": "button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "label": { "en": "Access of another model", "fa": "دسترسی مدلی دیگر" }, "icon": "bi-link-45deg", "href": "/p/designer-model" },
+              "visible": "params.part == 'access'",
+              "bindings": {
+                "each": {
+                  "source": "/d/designer-access-of?f.ref=eq:core:model:{{params.key|url}}@stored",
+                  "map": { "label": "title", "href": "/p/designer-model?key={key}&module={module}&part=access" }
+                }
+              }
+            },
+            {
+              "id": "access-fixed",
+              "component": "card-list",
+              "settings": { "showHeader": true },
+              "inputs": {
+                "id": "studio-access-fixed",
+                "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+                "empty": { "en": "The access of this model can be changed.", "fa": "دسترسی این مدل قابل تغییر است." }
+              },
+              "visible": "params.part == 'access'",
+              "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/access", "into": "items" } }
+            },
+            {
               "id": "rights",
               "grid": "/d/designer-module-rights?f.module=eq:{{params.module|url}}",
               "visible": "params.part == 'access'",
@@ -393,6 +442,18 @@
                 "href": "/p/definition-editor?ref=core:model:{{params.key|url}}&pointer=%2F"
               },
               "visible": "params.part == 'advanced'"
+            },
+            {
+              "id": "fixed",
+              "component": "card-list",
+              "settings": { "showHeader": true },
+              "inputs": {
+                "id": "studio-fixed",
+                "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+                "empty": { "en": "Everything here can be changed.", "fa": "هر چیزی در اینجا قابل تغییر است." }
+              },
+              "visible": "params.part == 'advanced'",
+              "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:core:model:{{params.key|url}}@stored", "into": "items" } }
             },
             {
               "id": "parts-title",
@@ -465,7 +526,7 @@
         "actionKey": "designer-save-model-field",
         "permission": "Definitions.Edit",
         "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:fields", "slug": "param:slug" } },
+        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:fields", "slug": "param:slug", "culture": "context:culture" } },
         "sections": [
           {
             "key": "more",
@@ -478,12 +539,17 @@
           {
             "label": { "en": "Give it another type", "fa": "دادن نوع دیگر به آن" },
             "href": "/f/designer-field-type?ref={ref}&field={self}",
-            "visible": "values.published == 'true'"
+            "visible": "values.published == 'true' && isEmpty(values.fixedType)"
           },
           {
             "label": { "en": "Choices that are no longer used", "fa": "گزینه‌هایی که دیگر به کار نمی‌روند" },
             "href": "/p/designer-model-choices?key={module}.{model}&module={module}&field={self}",
-            "visible": "values.type == 'choice' && values.self != ''"
+            "visible": "values.type == 'choice' && values.self != '' && isEmpty(values.choicesOf)"
+          },
+          {
+            "label": { "en": "Change the choices where they stand", "fa": "تغییر گزینه‌ها در جای خودشان" },
+            "href": "/p/designer-model-choices?key={choicesModule}.{choicesModel}&module={choicesModule}&field={choicesField}",
+            "visible": "!isEmpty(values.choicesField)"
           },
           {
             "label": { "en": "Take this field out of use or bring it back", "fa": "برداشتن این فیلد یا بازگرداندن آن" },
@@ -496,18 +562,32 @@
         "edit": { "title": { "en": "Field", "fa": "فیلد" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true'" } }, "actionKey": null },
         "fields": [
           { "name": "ref", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 300 },
-          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
           { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
           { "name": "chosen", "label": { "en": "Has choices", "fa": "گزینه دارد" }, "hidden": true, "maxLength": 5 },
           { "name": "self", "label": { "en": "Field being edited", "fa": "فیلد در حال ویرایش" }, "hidden": true, "maxLength": 60 },
-          { "name": "published", "hidden": true, "maxLength": 5 },
+          { "name": "published", "label": { "en": "Published", "fa": "منتشرشده" }, "hidden": true, "maxLength": 5 },
           { "name": "taken", "label": { "en": "Slugs of the other fields", "fa": "شناسه‌ی فیلدهای دیگر" }, "hidden": true, "maxLength": 4000 },
+          { "name": "fixedType", "label": { "en": "Fixed type", "fa": "نوع ثابت" }, "hidden": true, "maxLength": 60 },
+          { "name": "choicesModule", "label": { "en": "Module of the choices", "fa": "ماژول گزینه‌ها" }, "hidden": true, "maxLength": 60 },
+          { "name": "choicesModel", "label": { "en": "Model of the choices", "fa": "مدل گزینه‌ها" }, "hidden": true, "maxLength": 60 },
+          { "name": "choicesField", "label": { "en": "Field of the choices", "fa": "فیلد گزینه‌ها" }, "hidden": true, "maxLength": 60 },
           { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
           { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
+          {
+            "name": "fixedReason",
+            "kind": "textArea",
+            "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+            "readOnly": true,
+            "rows": 2,
+            "maxLength": 1000,
+            "visible": "!isEmpty(values.fixedReason)"
+          },
           {
             "name": "type",
             "kind": "select",
             "required": true,
+            "readOnlyWhen": "!isEmpty(values.fixedType)",
             "options": [
               { "value": "text", "label": { "en": "Text (a name, a note)", "fa": "متن (نام، یادداشت)" } },
               { "value": "number", "label": { "en": "Whole number (12)", "fa": "عدد صحیح (۱۲)" } },
@@ -526,16 +606,26 @@
             "name": "maxLength",
             "kind": "number",
             "label": { "en": "Size (characters)", "fa": "اندازه (نویسه)" },
-            "visible": "values.type == 'text'",
+            "visible": "values.type == 'text' || values.fixedType == 'text'",
             "helpText": { "en": "At most 4000; leave it empty for a long text.", "fa": "حداکثر ۴۰۰۰؛ برای متن بلند خالی بگذارید." }
           },
-          { "name": "precision", "kind": "number", "label": { "en": "Digits", "fa": "تعداد رقم" }, "visible": "values.type == 'decimal'" },
-          { "name": "scale", "kind": "number", "label": { "en": "Digits after the point", "fa": "رقم‌های پس از ممیز" }, "visible": "values.type == 'decimal'" },
+          {
+            "name": "precision",
+            "kind": "number",
+            "label": { "en": "Digits", "fa": "تعداد رقم" },
+            "visible": "values.type == 'decimal' || values.fixedType == 'decimal'"
+          },
+          {
+            "name": "scale",
+            "kind": "number",
+            "label": { "en": "Digits after the point", "fa": "رقم‌های پس از ممیز" },
+            "visible": "values.type == 'decimal' || values.fixedType == 'decimal'"
+          },
           {
             "name": "values",
             "kind": "select",
             "label": { "en": "If it gets shorter, its values", "fa": "اگر کوتاه‌تر شود، مقدارهایش" },
-            "visible": "values.published == 'true' && (values.type == 'text' || values.type == 'decimal')",
+            "visible": "values.published == 'true' && (values.type == 'text' || values.type == 'decimal' || values.fixedType == 'text' || values.fixedType == 'decimal')",
             "helpText": {
               "en": "Asked only when a published field gets a shorter size. The old values are kept in an archive in both cases.",
               "fa": "فقط وقتی لازم است که اندازه‌ی فیلد منتشرشده کوتاه‌تر شود. در هر دو حالت مقدارهای پیشین در بایگانی می‌مانند."
@@ -550,16 +640,29 @@
             "label": { "en": "Points to the model", "fa": "ارجاع به مدل" },
             "kind": "select",
             "optionsFrom": "designer-model-options",
-            "visible": "values.type == 'lookup'",
-            "requiredWhen": "values.type == 'lookup'"
+            "visible": "values.type == 'lookup' || values.fixedType == 'lookup'",
+            "requiredWhen": "values.type == 'lookup'",
+            "readOnlyWhen": "!isEmpty(values.fixedType)"
           },
           { "name": "required", "kind": "switch", "label": { "en": "Required", "fa": "الزامی" } },
+          {
+            "name": "choicesOf",
+            "label": { "en": "Choices of another field", "fa": "گزینه‌های فیلدی دیگر" },
+            "readOnly": true,
+            "maxLength": 200,
+            "dir": "ltr",
+            "visible": "!isEmpty(values.choicesOf)",
+            "helpText": {
+              "en": "This field takes its choices from that field. They are changed there; the link is below.",
+              "fa": "این فیلد گزینه‌هایش را از آن فیلد می‌گیرد. همان‌جا تغییر می‌کنند؛ پیوندش در پایین است."
+            }
+          },
           {
             "name": "choices",
             "kind": "textArea",
             "label": { "en": "Choices", "fa": "گزینه‌ها" },
             "maxLength": 20000,
-            "visible": "values.type == 'choice' || (values.type == 'text' && values.chosen == 'true')",
+            "visible": "isEmpty(values.choicesOf) && (values.type == 'choice' || values.fixedType == 'choice' || ((values.type == 'text' || values.fixedType == 'text') && values.chosen == 'true'))",
             "helpText": {
               "en": "One row for each choice. The short name is made from the English name and stays once it is published.",
               "fa": "برای هر گزینه یک ردیف. نام کوتاه از نام انگلیسی ساخته می‌شود و پس از انتشار ثابت می‌ماند."
@@ -637,8 +740,8 @@
         },
         "fields": [
           { "name": "row", "label": { "en": "Line", "fa": "خط" }, "hidden": true, "maxLength": 400 },
-          { "name": "module", "hidden": true, "maxLength": 60 },
-          { "name": "model", "hidden": true, "maxLength": 120 },
+          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "model", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 120 },
           { "name": "part", "label": { "en": "Part", "fa": "بخش" }, "hidden": true, "maxLength": 20 },
           { "name": "view", "label": { "en": "List or form", "fa": "فهرست یا فرم" }, "hidden": true, "maxLength": 120 },
           {
@@ -692,18 +795,7 @@
             "kind": "select",
             "label": { "en": "New type", "fa": "نوع تازه" },
             "required": true,
-            "options": [
-              { "value": "text", "label": { "en": "Text", "fa": "متن" } },
-              { "value": "number", "label": { "en": "Whole number", "fa": "عدد صحیح" } },
-              { "value": "decimal", "label": { "en": "Decimal number", "fa": "عدد اعشاری" } },
-              { "value": "date", "label": { "en": "Date", "fa": "تاریخ" } },
-              { "value": "datetime", "label": { "en": "Date and time", "fa": "تاریخ و ساعت" } },
-              { "value": "bool", "label": { "en": "Yes or no", "fa": "بله یا خیر" } },
-              { "value": "choice", "label": { "en": "Choice from a list", "fa": "انتخاب از فهرست" } },
-              { "value": "lookup", "label": { "en": "A record of another model", "fa": "رکوردی از مدل دیگر" } },
-              { "value": "user", "label": { "en": "Person", "fa": "شخص" } },
-              { "value": "file", "label": { "en": "File", "fa": "فایل" } }
-            ],
+            "options": { "use": "field-types" },
             "helpText": { "en": "Nothing changes yet: first you see how many values fit.", "fa": "هنوز چیزی تغییر نمی‌کند: نخست می‌بینید چند مقدار با نوع تازه سازگار است." }
           },
           {
@@ -740,29 +832,12 @@
         },
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
-          { "name": "module", "hidden": true, "maxLength": 60 },
-          { "name": "model", "hidden": true, "maxLength": 120 },
+          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "model", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 120 },
           { "name": "field", "label": { "en": "Field", "fa": "فیلد" }, "hidden": true, "maxLength": 60 },
           { "name": "to", "label": { "en": "New type", "fa": "نوع تازه" }, "hidden": true, "maxLength": 20 },
           { "name": "target", "label": { "en": "Points to the model", "fa": "ارجاع به مدل" }, "hidden": true, "maxLength": 200 },
-          {
-            "name": "from",
-            "kind": "select",
-            "label": { "en": "Type now", "fa": "نوع کنونی" },
-            "options": [
-              { "value": "text", "label": { "en": "Text", "fa": "متن" } },
-              { "value": "number", "label": { "en": "Whole number", "fa": "عدد صحیح" } },
-              { "value": "decimal", "label": { "en": "Decimal number", "fa": "عدد اعشاری" } },
-              { "value": "date", "label": { "en": "Date", "fa": "تاریخ" } },
-              { "value": "datetime", "label": { "en": "Date and time", "fa": "تاریخ و ساعت" } },
-              { "value": "bool", "label": { "en": "Yes or no", "fa": "بله یا خیر" } },
-              { "value": "choice", "label": { "en": "Choice from a list", "fa": "انتخاب از فهرست" } },
-              { "value": "lookup", "label": { "en": "A record of another model", "fa": "رکوردی از مدل دیگر" } },
-              { "value": "user", "label": { "en": "Person", "fa": "شخص" } },
-              { "value": "file", "label": { "en": "File", "fa": "فایل" } }
-            ],
-            "readOnly": true
-          },
+          { "name": "from", "kind": "select", "label": { "en": "Type now", "fa": "نوع کنونی" }, "options": { "use": "field-types" }, "readOnly": true },
           { "name": "rows", "label": { "en": "Records", "fa": "رکوردها" }, "readOnly": true },
           { "name": "fitting", "label": { "en": "Values that fit", "fa": "مقدارهای سازگار" }, "readOnly": true },
           { "name": "notFitting", "label": { "en": "Values that do not fit", "fa": "مقدارهای ناسازگار" }, "readOnly": true },
@@ -799,6 +874,36 @@
       }
     },
     "sources": {
+      "designer-read-only": {
+        "title": { "en": "Designer: what cannot be changed", "fa": "طراح: آنچه تغییر نمی‌کند" },
+        "description": {
+          "en": "The read-only parts of a definition with their value and the reason, as cards (f.ref, f.pointer: only at or under that place).",
+          "fa": "بخش‌های فقط‌خواندنی یک تعریف با مقدار و دلیل، به‌صورت کارت (f.ref، f.pointer: فقط در آن جا یا زیر آن)."
+        },
+        "permission": "Definitions.View",
+        "provider": "operation",
+        "model": "Designer",
+        "action": "ReadOnlyParts",
+        "args": { "reference": "param:ref", "pointer": "param:pointer", "culture": "context:culture" }
+      },
+      "designer-basic-fields": {
+        "title": { "en": "Designer: basic fields", "fa": "طراح: فیلدهای پایه" },
+        "description": { "en": "The fields every record has, as cards.", "fa": "فیلدهایی که هر رکورد دارد، به‌صورت کارت." },
+        "permission": "Definitions.View",
+        "provider": "operation",
+        "model": "Designer",
+        "action": "BasicFields",
+        "args": { "culture": "context:culture" }
+      },
+      "designer-access-of": {
+        "title": { "en": "Designer: the model an access comes from", "fa": "طراح: مدلی که دسترسی از آن می‌آید" },
+        "description": { "en": "One row when a model takes its access from another (f.ref).", "fa": "یک ردیف وقتی مدلی دسترسی‌اش را از مدلی دیگر می‌گیرد (f.ref)." },
+        "permission": "Definitions.View",
+        "provider": "operation",
+        "model": "Designer",
+        "action": "AccessSource",
+        "args": { "reference": "param:ref", "culture": "context:culture" }
+      },
       "designer-field-cards": {
         "title": { "en": "Designer: fields of a model as cards", "fa": "طراح: فیلدهای مدل به‌صورت کارت" },
         "description": {
@@ -875,6 +980,18 @@
         "permission": "Definitions.View",
         "provider": "definition-lines",
         "url": "/p/designer-model?key={module}.{model}&module={module}&part=form&view={view}"
+      },
+      "designer-model-state": {
+        "title": { "en": "Designer: state of a model", "fa": "طراح: وضع یک مدل" },
+        "description": {
+          "en": "As designer-state, with the parts of the model designer and the page of the users.",
+          "fa": "مانند designer-state، با بخش‌های طراح مدل و صفحه‌ی کاربران."
+        },
+        "permission": "Definitions.View",
+        "provider": "definition-state",
+        "problemsUrl": "/p/designer-model?key={module}.{model}&module={module}&part=advanced",
+        "olderUrl": "/p/definition-editor?ref={ref}&pointer=%2F",
+        "page": "core:model:{module}.{model}@stored"
       }
     },
     "actions": {

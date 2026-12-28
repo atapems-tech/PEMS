@@ -4,24 +4,23 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1082: the whole thread of a record whose rows answer each other (a lookup to its own type names the row that is answered): up to the first row, then down to every answer.
-/// <para>In a where: <c>"id": { "thread": { "parent": "answers", "of": "param:id" } }</c> keeps the rows of the thread the row <c>of</c> is in. Top level of a where only.</para>
-/// <para>SCRUM-1080: with <c>"up": true</c> only the row <c>of</c> and the rows above it: what it answers, what that answers, and so on.</para>
-/// <para>In the counts of a record grid: <c>{ "name": "inThread", "recordType": "m.note", "parent": "answers", "thread": true }</c>: how many rows of its thread the reader may see (at least 1).</para>
-/// Inactive rows are not walked, a loop in the data ends the walk, and at most <see cref="MaxLevels"/> levels are read each way. The rows shown or counted are always those the row access keeps.
-/// </summary>
+/// <summary>The whole thread of a record whose rows answer each other (a lookup to its own type names the row that is answered): up to the first row, then down
+/// to every answer.</summary>
 public static class RecordThreads
 {
     public const string Key = "thread";
     public const int MaxLevels = 12;
 
-    public static bool IsShape(JsonNode? operand) => operand is JsonObject o && o.All(p => CatalogInputs.Of("where.thread").Contains(p.Key)) && RecordSql.IsName(Str(o["parent"])) && o["of"] is JsonValue && (o["up"] is null || o["up"] is JsonValue u && u.TryGetValue<bool>(out _));
+    public static bool IsShape(JsonNode? operand) => operand is JsonObject o && o.All(p => CatalogInputs.Of("where.thread").Contains(p.Key))
+        && RecordSql.IsName(Str(o["parent"])) && o["of"] is JsonValue && (o["up"] is null || IsYesNo(o["up"]));
 
-    public static bool On(JsonObject count) => count[Key] is JsonValue v && v.TryGetValue<bool>(out var on) && on;
+    public static bool On(JsonObject count) => JsonText.On(count[Key]);
 
-    /// <summary>The rows of each asked row's thread (the first row included), given the reads up (id to parent) and down (the active children of some rows). Pure over the two reads.</summary>
-    public static async Task<Dictionary<int, IReadOnlySet<int>>> WalkAsync(IReadOnlyCollection<int> ids, Func<IReadOnlyCollection<int>, Task<IReadOnlyDictionary<int, int?>>> parents, Func<IReadOnlyCollection<int>, Task<IReadOnlyList<(int Id, int Parent)>>> children)
+    /// <summary>The rows of each asked row's thread (the first row included), given the reads up (id to parent) and down (the active children of some rows).
+    /// Pure over the two reads.</summary>
+    public static async Task<Dictionary<int, IReadOnlySet<int>>> WalkAsync(IReadOnlyCollection<int> ids,
+        Func<IReadOnlyCollection<int>, Task<IReadOnlyDictionary<int, int?>>> parents,
+        Func<IReadOnlyCollection<int>, Task<IReadOnlyList<(int Id, int Parent)>>> children)
     {
         var parentOf = new Dictionary<int, int?>();
         var open = ids.Distinct().ToList();
@@ -50,7 +49,7 @@ public static class RecordThreads
         return firstOf.ToDictionary(f => f.Key, f => (IReadOnlySet<int>)members[f.Value]);
     }
 
-    /// <summary>SCRUM-1080: the row and the rows above it, at most <see cref="MaxLevels"/> of them; a loop in the data ends the walk. Pure over the read up.</summary>
+    /// <summary>The row and the rows above it, at most <see cref="MaxLevels"/> of them; a loop in the data ends the walk. Pure over the read up.</summary>
     public static async Task<IReadOnlySet<int>> UpAsync(int id, Func<IReadOnlyCollection<int>, Task<IReadOnlyDictionary<int, int?>>> parents)
     {
         var rows = new HashSet<int>();
@@ -63,15 +62,19 @@ public static class RecordThreads
         return rows;
     }
 
-    private static Task<Dictionary<int, IReadOnlySet<int>>> ReadAsync(PEMSDbContext db, RecordType type, string parent, IReadOnlyCollection<int> ids, CancellationToken ct, bool upOnly = false)
+    private static Task<Dictionary<int, IReadOnlySet<int>>> ReadAsync(PEMSDbContext db, RecordType type, string parent, IReadOnlyCollection<int> ids,
+        CancellationToken ct, bool upOnly = false)
     {
-        var (table, id, up, active) = (RecordSql.Quoted(type.Key), RecordSql.Sys(type, "id"), RecordSql.Column(type, parent), RecordSql.Sys(type, "isActive"));
+        var (table, id, up, active) = (RecordSql.Quoted(type.Key), RecordSql.Column(type, "id"), RecordSql.Column(type, parent),
+            RecordSql.Column(type, "is-active"));
         async Task<List<Dictionary<string, object?>>> Rows(string column, IReadOnlyCollection<int> of)
         {
             var parameters = of.Select(o => (object?)o).ToList();
-            return await RecordDb.RowsAsync(db, $"SELECT {id} AS [k], {up} AS [p] FROM {table} WHERE {active} = 1 AND {column} IN ({RecordDb.Marks(of)});", parameters, ["k", "p"], ct);
+            return await RecordDb.RowsAsync(db, $"SELECT {id} AS [k], {up} AS [p] FROM {table} WHERE {active} = 1 AND {column} IN ({RecordDb.Marks(of)});",
+                parameters, ["k", "p"], ct);
         }
-        async Task<IReadOnlyDictionary<int, int?>> Parents(IReadOnlyCollection<int> of) => (await Rows(id, of)).ToDictionary(r => RecordLookups.Id(r["k"])!.Value, r => RecordLookups.Id(r["p"]));
+        async Task<IReadOnlyDictionary<int, int?>> Parents(IReadOnlyCollection<int> of)
+            => (await Rows(id, of)).ToDictionary(r => RecordLookups.Id(r["k"])!.Value, r => RecordLookups.Id(r["p"]));
         async Task<Dictionary<int, IReadOnlySet<int>>> Up()
         {
             var rows = new Dictionary<int, IReadOnlySet<int>>();
@@ -83,26 +86,29 @@ public static class RecordThreads
             async of => (await Rows(up, of)).Select(r => (RecordLookups.Id(r["k"])!.Value, RecordLookups.Id(r["p"])!.Value)).ToList());
     }
 
-    /// <summary>The where with each thread entry replaced by the ids of its rows. A required parameter without a value, or an entry that is not set up, keeps no row.</summary>
-    internal static async Task<JsonObject> ResolveAsync(IServiceProvider services, RecordType type, JsonObject where, Func<string, string?>? parameter, CancellationToken ct)
+    /// <summary>The where with each thread entry replaced by the ids of its rows.</summary>
+    internal static async Task<JsonObject> ResolveAsync(IServiceProvider services, RecordType type, JsonObject where, Func<string, string?>? parameter,
+        CancellationToken ct)
     {
         if (!where.Any(w => w.Value is JsonObject { Count: 1 } o && o.ContainsKey(Key))) return where;
         var resolved = new JsonObject();
         foreach (var (name, value) in where)
         {
             if (value is not JsonObject { Count: 1 } entry || entry[Key] is not JsonObject thread) { resolved[name] = value?.DeepClone(); continue; }
-            var of = Str(thread["of"]) ?? thread["of"]?.ToJsonString();
-            if (of is not null && of.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal)) of = parameter?.Invoke(of[WhereWords.ParamPrefix.Length..].TrimEnd('?'))?.Trim();
+            var of = AsText(thread["of"]);
+            if (of is not null && of.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal))
+                of = parameter?.Invoke(of[WhereWords.ParamPrefix.Length..].TrimEnd('?'))?.Trim();
             IReadOnlyCollection<int> ids = [-1];   // no row has this id
             if (IsShape(thread) && Str(thread["parent"]) is { } parent && RecordFields.Of(type, parent) is not null && RecordLookups.Id(of) is { } row)
-                ids = (await ReadAsync(services.GetRequiredService<PEMSDbContext>(), type, parent, [row], ct, thread["up"] is JsonValue up && up.TryGetValue<bool>(out var above) && above))[row].Order().ToList();
+                ids = (await ReadAsync(services.GetRequiredService<PEMSDbContext>(), type, parent, [row], ct, JsonText.On(thread["up"])))[row].Order().ToList();
             resolved[name] = new JsonObject { ["in"] = new JsonArray(ids.Select(i => (JsonNode)JsonValue.Create(i)).ToArray()) };
         }
         return resolved;
     }
 
     /// <summary>For each asked row how many rows of its thread the reader may see.</summary>
-    internal static async Task<IReadOnlyDictionary<int, object?>> CountAsync(PEMSDbContext db, RecordType type, string parent, IReadOnlyCollection<int> ids, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
+    internal static async Task<IReadOnlyDictionary<int, object?>> CountAsync(PEMSDbContext db, RecordType type, string parent, IReadOnlyCollection<int> ids,
+        IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {
         if (ids.Count == 0) return new Dictionary<int, object?>();
         var threads = await ReadAsync(db, type, parent, ids, ct);
@@ -112,8 +118,9 @@ public static class RecordThreads
             var parameters = new List<object?>();
             var filter = new RecordFilter(type, parameters);
             RecordRowAccess.Apply(filter, type, roles, userName);
-            filter.Add($"{RecordSql.Sys(type, "id")} IN ({string.Join(", ", part.Select(i => filter.Param(i)))})");
-            foreach (var row in await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(type, "id")} AS [k] FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters, ["k"], ct))
+            filter.Add($"{RecordSql.Column(type, "id")} IN ({string.Join(", ", part.Select(i => filter.Param(i)))})");
+            foreach (var row in await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Column(type, "id")} AS [k] FROM {RecordSql.Quoted(type.Key)}{filter.Sql};",
+                parameters, ["k"], ct))
                 if (RecordLookups.Id(row["k"]) is { } id) seen.Add(id);
         }
         return threads.ToDictionary(t => t.Key, t => (object?)Math.Max(1, t.Value.Count(seen.Contains)));

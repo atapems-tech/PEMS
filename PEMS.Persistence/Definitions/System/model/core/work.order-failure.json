@@ -13,13 +13,12 @@
     "storage": {
       "adopt": {
         "table": { "name": "FailureRecords", "key": "FailureRecordId" },
-        "same": ["equipment", "work-order", "failure-date", "failure-mode", "failure-cause", "failure-effect", "root-cause", "corrective-action", "downtime-hours"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "work-order", "type": "lookup", "target": "work.work-order" },
       { "slug": "failure-date", "type": "datetime", "title": { "en": "Failure date", "fa": "تاریخ خرابی" } },
       { "slug": "failure-mode" },

@@ -3,9 +3,7 @@ using Microsoft.Extensions.Primitives;
 
 namespace PEMS.Web.Configuration;
 
-/// <summary>
-/// The files under wwwroot that everybody may read: all but the uploaded ones. The place of the file on the disk decides.
-/// </summary>
+/// <summary>The files under wwwroot that everybody may read: all but the uploaded ones. The place of the file on the disk decides.</summary>
 public sealed class PublicFiles(IFileProvider files, string webRoot) : IFileProvider
 {
     private readonly string _uploads = Path.Combine(Path.GetFullPath(webRoot), "uploads");

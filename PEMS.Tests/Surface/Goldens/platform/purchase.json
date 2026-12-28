@@ -20,32 +20,7 @@
           {
             "expression": "row.state",
             "name": "status",
-            "texts": {
-              "approved": {
-                "en": "Approved",
-                "fa": "Approved"
-              },
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "Cancelled"
-              },
-              "closed": {
-                "en": "Closed",
-                "fa": "Closed"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "Draft"
-              },
-              "issued": {
-                "en": "Issued",
-                "fa": "Issued"
-              },
-              "submitted": {
-                "en": "Submitted",
-                "fa": "Submitted"
-              }
-            }
+            "texts": "supply.purchase-order.state"
           },
           {
             "expression": "row.state == 'submitted' && isEmpty(row['approver-role'])",
@@ -97,7 +72,7 @@
             "everyRow": true,
             "name": "lineCount",
             "parent": "order",
-            "recordType": "core.po-line"
+            "recordType": "supply.po-line"
           },
           {
             "everyRow": true,
@@ -105,7 +80,7 @@
             "measure": "sum",
             "name": "total",
             "parent": "order",
-            "recordType": "core.po-line"
+            "recordType": "supply.po-line"
           }
         ],
         "fields": [
@@ -153,17 +128,17 @@
         "lookups": [
           {
             "field": "project-id",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "project"
           },
           {
             "field": "vendor-id",
-            "label": "Name",
+            "label": "name",
             "name": "vendor"
           },
           {
             "field": "contract-id",
-            "label": "ContractNo",
+            "label": "contract-no",
             "name": "contract"
           },
           {
@@ -183,7 +158,7 @@
             "permission": "PurchaseOrder.View"
           }
         ],
-        "recordType": "core.purchase-order",
+        "recordType": "supply.purchase-order",
         "where": {
           "id": "param:id"
         }
@@ -247,16 +222,16 @@
         "lookups": [
           {
             "field": "commodity-group-id",
-            "label": "{Code} - {Description}",
+            "label": "{code} - {description}",
             "name": "commodityGroup"
           },
           {
             "field": "warehouse-id",
-            "label": "Code",
+            "label": "code",
             "name": "warehouse"
           }
         ],
-        "recordType": "core.po-line",
+        "recordType": "supply.po-line",
         "sort": [
           "line-no",
           "id"
@@ -392,7 +367,7 @@
             "name": "inspectedTenders",
             "on": "tender",
             "parent": "id",
-            "recordType": "core.tender",
+            "recordType": "supply.tender",
             "where": {
               "package.requires-inspection": true
             }
@@ -424,12 +399,12 @@
         "lookups": [
           {
             "field": "material-item",
-            "label": "MaterialCode",
+            "label": "material-code",
             "name": "material"
           },
           {
             "field": "warehouse-id",
-            "label": "Code",
+            "label": "code",
             "name": "warehouse"
           },
           {
@@ -464,32 +439,7 @@
           {
             "expression": "row.state",
             "name": "status",
-            "texts": {
-              "approved": {
-                "en": "Approved",
-                "fa": "Approved"
-              },
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "Cancelled"
-              },
-              "closed": {
-                "en": "Closed",
-                "fa": "Closed"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "Draft"
-              },
-              "issued": {
-                "en": "Issued",
-                "fa": "Issued"
-              },
-              "submitted": {
-                "en": "Submitted",
-                "fa": "Submitted"
-              }
-            }
+            "texts": "supply.purchase-order.state"
           }
         ],
         "counts": [
@@ -530,21 +480,21 @@
         "lookups": [
           {
             "field": "project-id",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "project"
           },
           {
             "field": "vendor-id",
-            "label": "Name",
+            "label": "name",
             "name": "vendor"
           },
           {
             "field": "contract-id",
-            "label": "ContractNo",
+            "label": "contract-no",
             "name": "contract"
           }
         ],
-        "recordType": "core.purchase-order",
+        "recordType": "supply.purchase-order",
         "search": [
           "po-number",
           "description"
@@ -566,14 +516,19 @@
       "partOrder": [
         "record",
         "lines",
-        "lines.title",
-        "lines.grid",
+        "lines.table",
+        "lines.table.title",
+        "lines.table.grid",
         "receiving",
-        "receiving.title",
-        "receiving.grid"
+        "receiving.table",
+        "receiving.table.title",
+        "receiving.table.grid"
       ],
       "parts": {
         "lines": {
+          "component": "def:purchase-order-lines"
+        },
+        "lines.table": {
           "columnOrder": [
             "lineNo",
             "description",
@@ -592,6 +547,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit the line",
@@ -603,6 +559,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
@@ -826,7 +783,7 @@
             "url": "/d/purchase-order-lines?f.id={{params.id|url}}"
           }
         },
-        "lines.grid": {
+        "lines.table.grid": {
           "columnOrder": [
             "lineNo",
             "description",
@@ -845,6 +802,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit the line",
@@ -856,6 +814,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
@@ -1075,10 +1034,13 @@
             "url": "/d/purchase-order-lines?f.id={{params.id|url}}"
           }
         },
-        "lines.title": {
+        "lines.table.title": {
           "component": "content-blocks"
         },
         "receiving": {
+          "component": "def:purchase-order-receiving"
+        },
+        "receiving.table": {
           "columnOrder": [
             "lineNo",
             "description",
@@ -1100,6 +1062,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "release",
                   "label": {
                     "en": "Release inspection",
@@ -1374,7 +1337,7 @@
             "url": "/d/purchase-order-receiving?f.id={{params.id|url}}"
           }
         },
-        "receiving.grid": {
+        "receiving.table.grid": {
           "columnOrder": [
             "lineNo",
             "description",
@@ -1396,6 +1359,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "release",
                   "label": {
                     "en": "Release inspection",
@@ -1666,7 +1630,7 @@
             "url": "/d/purchase-order-receiving?f.id={{params.id|url}}"
           }
         },
-        "receiving.title": {
+        "receiving.table.title": {
           "component": "content-blocks"
         },
         "record": {
@@ -1697,7 +1661,7 @@
               "key": "approvedAt",
               "label": {
                 "en": "Approved",
-                "fa": "تأیید"
+                "fa": "زمان تأیید"
               },
               "type": "date"
             },
@@ -1808,7 +1772,7 @@
               "key": "submittedAt",
               "label": {
                 "en": "Submitted",
-                "fa": "ارسال"
+                "fa": "زمان ارسال"
               },
               "type": "date"
             },
@@ -1862,7 +1826,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "purchase-order-details",
       "title": {
         "en": "Purchase order",
         "fa": "سفارش خرید"
@@ -1901,6 +1864,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "details",
                   "label": {
                     "en": "Details",
@@ -2095,6 +2059,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "details",
                   "label": {
                     "en": "Details",
@@ -2284,29 +2249,18 @@
         }
       },
       "permission": "PurchaseOrder.View",
-      "route": "purchase-orders",
       "title": {
         "en": "Purchase orders",
         "fa": "سفارش‌های خرید"
       }
-    },
-    "redirect /purchase-order-details": {
-      "declared": "/p/purchase-order-details",
-      "definition": "purchase-order-details",
-      "goesTo": "/p/purchase-order-details",
-      "kind": "redirect",
-      "sample": "/purchase-order-details"
-    },
-    "redirect /purchase-orders": {
-      "declared": "/p/purchase-orders",
-      "definition": "purchase-orders",
-      "goesTo": "/p/purchase-orders",
-      "kind": "redirect",
-      "sample": "/purchase-orders"
     }
   },
   "appliers": {},
   "definitions": {
+    "component": [
+      "purchase-order-lines",
+      "purchase-order-receiving"
+    ],
     "data-source": [
       "purchase-order-detail",
       "purchase-order-lines",
@@ -2355,22 +2309,24 @@
       },
       "shows": {
         "/p/purchase-order-details": {
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "edit": true,
             "remove": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "edit": true,
             "remove": true
           },
-          "lines.title": true,
-          "receiving": {
+          "lines.table.title": true,
+          "receiving": true,
+          "receiving.table": {
             "release": true
           },
-          "receiving.grid": {
+          "receiving.table.grid": {
             "release": true
           },
-          "receiving.title": true,
+          "receiving.table.title": true,
           "record": true
         },
         "/p/purchase-orders": {
@@ -2399,22 +2355,24 @@
       },
       "shows": {
         "/p/purchase-order-details": {
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "edit": true,
             "remove": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "edit": true,
             "remove": true
           },
-          "lines.title": true,
-          "receiving": {
+          "lines.table.title": true,
+          "receiving": true,
+          "receiving.table": {
             "release": true
           },
-          "receiving.grid": {
+          "receiving.table.grid": {
             "release": true
           },
-          "receiving.title": true,
+          "receiving.table.title": true,
           "record": true
         },
         "/p/purchase-orders": {
@@ -2443,22 +2401,24 @@
       },
       "shows": {
         "/p/purchase-order-details": {
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "edit": true,
             "remove": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "edit": true,
             "remove": true
           },
-          "lines.title": true,
-          "receiving": {
+          "lines.table.title": true,
+          "receiving": true,
+          "receiving.table": {
             "release": true
           },
-          "receiving.grid": {
+          "receiving.table.grid": {
             "release": true
           },
-          "receiving.title": true,
+          "receiving.table.title": true,
           "record": true
         },
         "/p/purchase-orders": {
@@ -2487,22 +2447,24 @@
       },
       "shows": {
         "/p/purchase-order-details": {
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "edit": true,
             "remove": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "edit": true,
             "remove": true
           },
-          "lines.title": true,
-          "receiving": {
+          "lines.table.title": true,
+          "receiving": true,
+          "receiving.table": {
             "release": true
           },
-          "receiving.grid": {
+          "receiving.table.grid": {
             "release": true
           },
-          "receiving.title": true,
+          "receiving.table.title": true,
           "record": true
         },
         "/p/purchase-orders": {
@@ -2531,22 +2493,24 @@
       },
       "shows": {
         "/p/purchase-order-details": {
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "edit": true,
             "remove": true
           },
-          "lines.grid": {
+          "lines.table.grid": {
             "edit": true,
             "remove": true
           },
-          "lines.title": true,
-          "receiving": {
+          "lines.table.title": true,
+          "receiving": true,
+          "receiving.table": {
             "release": true
           },
-          "receiving.grid": {
+          "receiving.table.grid": {
             "release": true
           },
-          "receiving.title": true,
+          "receiving.table.title": true,
           "record": true
         },
         "/p/purchase-orders": {

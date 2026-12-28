@@ -13,8 +13,8 @@ public sealed class StagedImportReadGateSqlTests
     private const string Tool = """
         { "titleField": "name",
           "fields": [
-            { "name": "tag", "type": "text", "maxLength": 40, "title": { "fa": "برچسب", "en": "Tag" } },
-            { "name": "name", "type": "text", "maxLength": 100, "required": true, "title": { "fa": "نام", "en": "Name" } } ] }
+            { "slug": "tag", "type": "text", "maxLength": 40, "title": { "fa": "برچسب", "en": "Tag" } },
+            { "slug": "name", "type": "text", "maxLength": 100, "required": true, "title": { "fa": "نام", "en": "Name" } } ] }
         """;
 
     private const string StagePermission = "QA.Import";
@@ -34,9 +34,9 @@ public sealed class StagedImportReadGateSqlTests
         Assert.Equal((1, 2), (await CountAsync(h, ["SystemAdmin"], batch), await RowsAsync(h, ["SystemAdmin"], batch)));
 
         var grid = new RecordGridProvider(h.Scopes);
-        Assert.False(await grid.MayAsync(Request(["Viewer"], StagedImportStageAction.BatchRecordType, "id", batch), CancellationToken.None));
-        Assert.False(await grid.MayAsync(Request(["Viewer"], StagedImportStageAction.RowRecordType, "batchId", batch), CancellationToken.None));
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => grid.QueryAsync(Request(["Viewer"], StagedImportStageAction.RowRecordType, "batchId", batch), CancellationToken.None));
+        Assert.False(await grid.MayAsync(Request(["Viewer"], StagedImportSqlHarness.Batches, "id", batch), CancellationToken.None));
+        Assert.False(await grid.MayAsync(Request(["Viewer"], StagedImportSqlHarness.Rows, "batch", batch), CancellationToken.None));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => grid.QueryAsync(Request(["Viewer"], StagedImportSqlHarness.Rows, "batch", batch), CancellationToken.None));
     }
 
     [Fact]
@@ -60,15 +60,15 @@ public sealed class StagedImportReadGateSqlTests
         => new(new GridRequest(1, 50, [], [], null), "en", roles, "reader", new Dictionary<string, string?>
         {
             ["recordType"] = recordType,
-            ["fields"] = field == "id" ? """["fileName"]""" : """["rowNumber"]""",
+            ["fields"] = field == "id" ? """["file-name"]""" : """["row-number"]""",
             ["where"] = new JsonObject { [field] = int.Parse(batch, System.Globalization.CultureInfo.InvariantCulture) }.ToJsonString(),
         });
 
     /// <summary>How many rows of the batch table the roles read for <paramref name="batch"/> (the record grid with the row access of the read).</summary>
     private static async Task<int> CountAsync(StagedImportSqlHarness h, string[] roles, string batch)
-        => (await new RecordGridProvider(h.Scopes).QueryAsync(Request(roles, StagedImportStageAction.BatchRecordType, "id", batch), CancellationToken.None)).Total;
+        => (await new RecordGridProvider(h.Scopes).QueryAsync(Request(roles, StagedImportSqlHarness.Batches, "id", batch), CancellationToken.None)).Total;
 
     /// <summary>How many staged rows of <paramref name="batch"/> the roles read.</summary>
     private static async Task<int> RowsAsync(StagedImportSqlHarness h, string[] roles, string batch)
-        => (await new RecordGridProvider(h.Scopes).QueryAsync(Request(roles, StagedImportStageAction.RowRecordType, "batchId", batch), CancellationToken.None)).Total;
+        => (await new RecordGridProvider(h.Scopes).QueryAsync(Request(roles, StagedImportSqlHarness.Rows, "batch", batch), CancellationToken.None)).Total;
 }

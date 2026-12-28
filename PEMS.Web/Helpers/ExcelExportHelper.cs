@@ -2,10 +2,8 @@ using ClosedXML.Excel;
 
 namespace PEMS.Web.Helpers;
 
-/// <summary>
-/// استایل هدر و تنظیمات پایانی شیت، عیناً بین Export های Users/Department/Employee تکرار
-/// شده بود (رنگ پس‌زمینه، فونت سفید بولد، AdjustToContents، FreezeRows).
-/// </summary>
+/// <summary>استایل هدر و تنظیمات پایانی شیت، عیناً بین Export های Users/Department/Employee تکرار شده بود (رنگ پس‌زمینه، فونت سفید بولد، AdjustToContents،
+/// FreezeRows).</summary>
 public static class ExcelExportHelper
 {
     private static readonly XLColor HeaderBackground = XLColor.FromHtml("#1F4E78");

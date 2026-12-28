@@ -78,7 +78,21 @@ public sealed class ModelSectionsTests
         var (kind, key, payload, _) = Short(0);
         var adopt = JsonNode.Parse(DefinitionSections.Head(kind, key, payload)!.PayloadJson)!["adopt"]!;
         Same(Example["short"]![0]!["columns"], adopt["columns"]);
-        Assert.Null(adopt["same"]);
+    }
+
+    [Fact]
+    public void A_field_added_to_an_adopted_model_says_that_its_column_is_its_own()
+    {
+        var (kind, key, payload, _) = Short(0);
+        var head = DefinitionSections.Head(kind, key, payload)!;
+        Assert.Null(DefinitionSections.Edit(kind, key, payload, head.Kind, head.Key, document =>
+        {
+            ((JsonArray)document["fields"]!).Add(new JsonObject { ["slug"] = "remark", ["type"] = "text" });
+            return null;
+        }));
+        Same(JsonNode.Parse("""["remark"]"""), payload["storage"]!["adopt"]!["own"]);
+        var columns = JsonNode.Parse(DefinitionSections.Head(kind, key, payload)!.PayloadJson)!["adopt"]!["columns"];
+        Same(Example["short"]![0]!["columns"], columns);   // the table has no column for it
     }
 
     [Fact]

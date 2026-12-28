@@ -6,10 +6,8 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Infrastructure.Email;
 
-/// <summary>
-/// SCRUM-429: <see cref="IEmailSender"/> on MailKit (MIT licence) against the organisation's SMTP server. One connection per
-/// message: the volume is small (one invitation per vendor) and the background job retries a failed one.
-/// </summary>
+/// <summary><see cref="IEmailSender"/> on MailKit (MIT licence) against the organisation's SMTP server. One connection per message: the volume is small (one
+/// invitation per vendor) and the background job retries a failed one.</summary>
 public sealed class SmtpEmailSender : IEmailSender
 {
     private readonly EmailOptions _options;

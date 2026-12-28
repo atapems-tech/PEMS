@@ -6,7 +6,8 @@ using static PEMS.Web.Definitions.RowsPipelineProvider;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1379: the check of the parameters of a rows-pipeline: its sources, its limits and one method per stage; every refusal goes to <paramref name="errors"/> at its pointer.</summary>
+/// <summary>The check of the parameters of a rows-pipeline: its sources, its limits and one method per stage; every refusal goes to <paramref name="errors"/>
+/// at its pointer.</summary>
 internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
 {
     private static readonly Regex Column = new("^[A-Za-z][A-Za-z0-9_-]{0,60}$", RegexOptions.Compiled);
@@ -20,11 +21,14 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
         errors.Expect(parameters["pass"], IsNames, "/pass", "pass is a list of request parameter names.");
         errors.Expect(parameters["needs"], n => n is JsonArray { Count: > 0 } && IsNames(n), "/needs", "needs is a list of request parameter names.");
         errors.Expect(parameters["maxRows"], IsRowCount, "/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");
-        if (parameters["stages"] is not JsonArray { Count: > 0 and <= MaxStages } stages) { errors.Required("/stages", $"stages is a list of 1 to {MaxStages} stages."); return; }
+        if (parameters["stages"] is not JsonArray { Count: > 0 and <= MaxStages } stages)
+            { errors.Required("/stages", $"stages is a list of 1 to {MaxStages} stages."); return; }
         for (var i = 0; i < stages.Count; i++)
         {
-            if (stages[i] is JsonObject { Count: 1 } stage && RowsPipelineStages.Names.Contains(stage.First().Key)) Stage(stage.First().Key, stage.First().Value, $"/stages/{i}/{stage.First().Key}");
-            else errors.WrongType($"/stages/{i}", "A stage is an object with one of: " + string.Join(", ", RowsPipelineStages.Names.Order(StringComparer.Ordinal)) + ".");
+            if (stages[i] is JsonObject { Count: 1 } stage && RowsPipelineStages.Names.Contains(stage.First().Key))
+                Stage(stage.First().Key, stage.First().Value, $"/stages/{i}/{stage.First().Key}");
+            else errors.WrongType($"/stages/{i}",
+                "A stage is an object with one of: " + string.Join(", ", RowsPipelineStages.Names.Order(StringComparer.Ordinal)) + ".");
         }
     }
 
@@ -36,7 +40,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
             case "sort": Columns(node, at, descending: true); return;
             case "limit": if (!IsRowCount(node)) errors.WrongType(at, $"limit is a whole number from 1 to {MaxRows}."); return;
             case "select": Renames(node, at); return;
-            case "stages": errors.Expect(node, n => IsSlug(n), at, "stages is the key of another rows-pipeline data source."); return;   // SCRUM-1427
+            case "stages": errors.Expect(node, n => IsSlug(n), at, "stages is the key of another rows-pipeline data source."); return;
             case "texts": foreach (var (name, value) in Named(node, at)) Text(value, $"{at}/{name}"); return;
             case "compute": foreach (var (name, value) in Named(node, at)) Compute(value, $"{at}/{name}"); return;
         }
@@ -64,12 +68,13 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
         }
     }
 
-    private void Text(JsonNode? value, string at)   // SCRUM-1067
+    private void Text(JsonNode? value, string at)
     {
         if (value is not JsonObject text) { errors.WrongType(at, "A text column is { of, texts }."); return; }
         Known(text, CatalogInputs.Of("pipeline.texts"), at);
         ColumnAt(text["of"], at + "/of");
-        if (text["texts"] is not JsonObject { Count: > 0 and <= 40 } map || map.Any(t => t.Value is not JsonObject o || Str(o["fa"]) is null || Str(o["en"]) is null))
+        if (text["texts"] is not JsonObject { Count: > 0 and <= 40 } map
+            || map.Any(t => t.Value is not JsonObject o || Str(o["fa"]) is null || Str(o["en"]) is null))
             errors.WrongType(at + "/texts", "texts maps 1 to 40 values to a text in fa and en.");
     }
 
@@ -77,8 +82,10 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
     {
         if (value is not JsonObject call) { Expression(value, at); return; }
         Known(call, CatalogInputs.Of("pipeline.compute"), at);
-        if (Calc(call, RowsPipelineStages.ComputeFunctions) is not { } fn) { errors.WrongType(at + "/calc", "calc is one of: " + string.Join(", ", RowsPipelineStages.ComputeFunctions) + "."); return; }
-        foreach (var input in fn switch { "days" or "hours" => new[] { "from", "to" }, "pow" => ["of", "by"], _ => ["of"] }) ColumnAt(call[input], $"{at}/{input}");
+        if (Calc(call, RowsPipelineStages.ComputeFunctions) is not { } fn)
+            { errors.WrongType(at + "/calc", "calc is one of: " + string.Join(", ", RowsPipelineStages.ComputeFunctions) + "."); return; }
+        foreach (var input in fn switch { "days" or "hours" => new[] { "from", "to" }, "pow" => ["of", "by"], _ => ["of"] })
+            ColumnAt(call[input], $"{at}/{input}");
     }
 
     private void Split(JsonObject body, string at)
@@ -99,7 +106,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
         errors.Expect(body["default"], d => d is JsonValue, at + "/default", "default is one value.");
     }
 
-    private void Unpivot(JsonObject body, string at)   // SCRUM-1067
+    private void Unpivot(JsonObject body, string at)
     {
         Known(body, CatalogInputs.Of("pipeline.unpivot"), at);
         Columns(body["columns"], at + "/columns");
@@ -115,7 +122,8 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
             return;
         }
         Known(measure, CatalogInputs.Of("pipeline.measure"), at);
-        errors.Expect(measure["separator"], s => fn == "join" && Str(s) is { Length: <= 20 }, at + "/separator", "separator is the text between the values of the calc join.");   // SCRUM-1080
+        errors.Expect(measure["separator"], s => fn == "join"
+            && Str(s) is { Length: <= 20 }, at + "/separator", "separator is the text between the values of the calc join.");
         if (fn != "count") ColumnAt(measure["of"], at + "/of");
         if (fn is "slope" or "intercept") ColumnAt(measure["over"], at + "/over");
         if (measure["when"] is { } when) Expression(when, at + "/when");
@@ -139,17 +147,37 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
         }
     }
 
-    /// <summary>The source a pipeline or a stage reads and the filters handed to it; a stage may also hand on a value of its rows.</summary>
     private void Source(JsonObject node, string at, bool stage)
     {
-        if (!IsSlug(node["source"])) errors.Required(at + "/source", "source is the key of a grid data source.");
+        if (stage && node[GridSource.ReadProperty] is { } read) Read(read, node, at);
+        else if (!IsSlug(node["source"])) errors.Required(at + "/source", "source is the key of a grid data source.");
         var ofAllRows = node["columns"] is not null && node["match"] is not null;
         bool Handed(JsonNode? value) => Str(value) is { } text
             && (IsSourceArg(text)
                 || stage && RowsPipelineEach.IsRow(text) && Column.IsMatch(text[RowsPipelineEach.Prefix.Length..])
                 || ofAllRows && RowsPipelineEach.AllOf(text) is { } all && Column.IsMatch(all));
         errors.Expect(node["args"], args => args is JsonObject map && map.All(a => Handed(a.Value)), at + "/args",
-            "args maps a filter of the source to param:name, param:name? or literal:text" + (stage ? ", or row:column of the rows at this stage (rows:column of a join with a match)." : "."));
+            "args maps a filter of the source to param:name, param:name? or literal:text"
+                + (stage ? ", or row:column of the rows at this stage (rows:column of a join with a match)." : "."));
+        if (stage && node[RowsPipelineEach.When] is { } when)
+            errors.CheckExpression(Str(when) ?? "", RowsPipelineStages.Request, $"{at}/{RowsPipelineEach.When}");
+    }
+
+    // the parameters of the provider record in place of a source; it reads under the permission of the pipeline, so it names none
+    private void Read(JsonNode node, JsonObject stage, string at)
+    {
+        var place = $"{at}/{GridSource.ReadProperty}";
+        if (stage["source"] is not null) errors.Overlap(place, "A stage reads a source or a model (read), not both.");
+        if (node is not JsonObject written)
+        {
+            errors.WrongType(place, "read is what a source of the provider record reads: { recordType, fields, where }.");
+            return;
+        }
+        if (written[RecordAccess.Permission] is not null) errors.Overlap($"{place}/{RecordAccess.Permission}", "A read takes the permission of its pipeline.");
+        var (source, args) = GridSource.Of(stage);
+        if (args!.Any(a => Str(a.Value) is { } text && RowsPipelineEach.IsRow(text) && !Column.IsMatch(text[RowsPipelineEach.Prefix.Length..])))
+            errors.WrongType(place, "row: is followed by the name of a column of the rows at this stage.");
+        errors.AddRange(new RecordGridProvider(null!).ValidateParameters(source.Read).Select(e => e with { Pointer = place + e.Pointer }));
     }
 
     private void Known(JsonObject node, CatalogInputs inputs, string at)
@@ -170,11 +198,11 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
 
     private void Columns(JsonNode? node, string at, bool descending = false)
     {
-        if (node is not JsonArray { Count: <= MaxColumns } list || list.Any(n => Str(n) is not { } name || !Column.IsMatch(descending && name.StartsWith('-') ? name[1..] : name)))
+        if (node is not JsonArray { Count: <= MaxColumns } list
+            || list.Any(n => Str(n) is not { } name || !Column.IsMatch(descending && name.StartsWith('-') ? name[1..] : name)))
             errors.WrongType(at, "A list of column names is expected" + (descending ? " (a leading - is descending)." : "."));
     }
 
-    /// <summary>An object of new columns, each with the column it takes.</summary>
     private void Renames(JsonNode? node, string at)
     {
         foreach (var (name, from) in Named(node, at)) ColumnAt(from, $"{at}/{name}");

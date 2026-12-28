@@ -10,9 +10,8 @@
       "adopt": {
         "entity": "LetterRecipient",
         "table": { "name": "LetterRecipients", "key": "LetterRecipientId" },
-        "same": ["letter", "employee", "department", "external-name", "is-read", "read-date"],
         "columns": { "type": "RecipientType" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "correspondence.system-columns" },
         "write": true
       }
     },
@@ -29,8 +28,8 @@
           { "slug": "bcc", "value": "Bcc", "title": { "fa": "رونوشت مخفی", "en": "Bcc" } }
         ]
       },
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
-      { "slug": "department", "type": "lookup", "target": "entity:Department", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "employee", "type": "lookup", "use": "tasks.person" },
+      { "slug": "department", "type": "lookup", "target": "organization.department", "targetLabel": "name", "labelWith": "model" },
       { "slug": "external-name", "title": { "fa": "نام بیرونی", "en": "External name" }, "maxLength": 200 },
       { "slug": "is-read", "type": "bool", "title": { "fa": "خوانده‌شده", "en": "Read" } },
       { "slug": "read-date", "type": "datetime", "title": { "fa": "تاریخ خواندن", "en": "Read on" } }
@@ -80,20 +79,16 @@
         "args": { "id": "recipients", "title": null },
         "rows": {
           "permission": "Correspondence.View",
-          "fields": ["id", "letter", "type", "is-read", "read-date", "external-name", { "name": "employee", "hidden": true }, { "name": "department", "hidden": true }],
+          "fields": ["id", "letterId", "type", "isRead", "read-date", "external-name", { "name": "employee", "hidden": true }, { "name": "department", "hidden": true }],
           "where": { "letter": "param:id" },
           "sort": ["id"],
-          "lookups": { "employeeName": "employee.{FirstName} {LastName}", "departmentName": "department.Name" },
+          "lookups": { "employeeName": "employee.{first-name} {last-name}", "departmentName": "department.name" },
           "computed": [
-            {
-              "name": "name",
-              "expression": "if(not isEmpty(row.employeeName), row.employeeName, if(not isEmpty(row.departmentName), row.departmentName, coalesce(row['external-name'], '-')))"
-            },
+            { "name": "name", "expression": "given(row.employeeName, row.departmentName, coalesce(row['external-name'], '-'))" },
             { "name": "readWord", "expression": "'read'", "texts": { "read": { "fa": "خوانده‌شده", "en": "Read" } } },
             { "name": "read", "expression": "if(row['is-read'] == true, if(isEmpty(row['read-date']), row.readWord, left(row['read-date'], 10)), '')" },
             { "name": "typeText", "expression": "row.type", "texts": "correspondence.letter-recipient.type" }
-          ],
-          "as": { "letterId": "letter", "isRead": "is-read" }
+          ]
         }
       }
     },
@@ -105,14 +100,8 @@
         "fields": ["id", "letter", "type", "employee", "department", "external-name", "is-read", "created-at", "read-date"],
         "where": { "letter": "param:id" },
         "sort": ["id"],
-        "lookups": { "employeeName": "employee.{FirstName} {LastName}", "departmentName": "department.{Name}" },
-        "computed": [
-          {
-            "name": "person",
-            "expression": "if(!isEmpty(row.employeeName), row.employeeName, if(!isEmpty(row.departmentName), row.departmentName, if(!isEmpty(row['external-name']), row['external-name'], '-')))"
-          },
-          { "name": "readerIs", "relation": "employee" }
-        ],
+        "lookups": { "employeeName": "employee.{first-name} {last-name}", "departmentName": "department.{name}" },
+        "computed": [{ "name": "person", "expression": "given(row.employeeName, row.departmentName, row['external-name'], '-')" }, { "name": "readerIs", "relation": "employee" }],
         "rowsFrom": { "columns": ["created-at", "read-date"], "name": "event", "value": "when", "skipEmpty": true, "with": { "who": ["nobody", "readerIs"] } }
       },
       "letter-report-people-letters": {
@@ -123,12 +112,41 @@
           "employee": { "null": false },
           "letter.is-active": true,
           "letter.letter-date": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } },
-          "letter.status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }
+          "letter.status": { "use": "correspondence.already-sent" }
         },
         "groupBy": "employee",
         "measures": [
           { "name": "received", "fn": "countDistinct", "field": "letter" },
           { "name": "unread", "fn": "countDistinct", "field": "letter", "where": { "is-read": false } }
+        ]
+      }
+    },
+    "actions": {
+      "letter-mark-recipient-read": {
+        "title": { "en": "Mark a recipient as read", "fa": "علامت خوانده‌شدن گیرنده" },
+        "permission": "Correspondence.View",
+        "success": { "en": "Done.", "fa": "انجام شد." },
+        "redirect": "/p/letter-details?id={letterId}",
+        "steps": [
+          {
+            "as": "mine",
+            "handler": "record.read",
+            "recordType": "correspondence.letter-recipient",
+            "match": { "id": "recipientId" },
+            "where": { "employee": "$userEmployee" },
+            "optional": true,
+            "values": { "recipientId": "field:letterRecipientId" }
+          },
+          {
+            "as": "read",
+            "handler": "record.update",
+            "when": "steps.mine.found == 'true'",
+            "recordType": "correspondence.letter-recipient",
+            "id": "step:mine.id",
+            "map": ["isRead"],
+            "defaults": { "read-date": "$now" },
+            "values": { "isRead": "literal:true" }
+          }
         ]
       }
     }

@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "Position",
         "table": { "name": "Positions", "key": "PositionId" },
-        "same": ["title", "team"],
         "columns": { "position-no": "PositionId" },
         "system": { "is-active": "IsActive", "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -22,7 +21,7 @@
     "fields": [
       { "slug": "position-no", "type": "number", "title": { "fa": "شناسه", "en": "Id" } },
       { "slug": "title", "maxLength": 200 },
-      { "slug": "team", "type": "lookup", "target": "entity:Team", "targetLabel": "Name", "labelWith": "model" }
+      { "slug": "team", "type": "lookup", "target": "organization.team", "targetLabel": "name", "labelWith": "model" }
     ],
     "access": { "everyone": ["read"], "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] }, "derived": "none" }
   }

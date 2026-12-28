@@ -214,7 +214,6 @@
           "name": "departmentId",
           "optionsFrom": "organization-departments",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -240,7 +239,6 @@
           "name": "disciplineId",
           "optionsFrom": "skills-discipline-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -272,7 +270,6 @@
           "multiple": false,
           "name": "email",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -298,7 +295,6 @@
           "name": "existingEmployeeId",
           "optionsFrom": "organization-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -330,7 +326,6 @@
           "multiple": false,
           "name": "fullName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -355,7 +350,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -386,7 +380,6 @@
           "multiple": false,
           "name": "password",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -412,7 +405,6 @@
           "name": "positionId",
           "optionsFrom": "organization-positions-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -447,7 +439,6 @@
           "name": "roles",
           "optionsFrom": "users-roles",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -479,7 +470,6 @@
           "multiple": false,
           "name": "userName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -519,7 +509,6 @@
           "multiple": false,
           "name": "onlyActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -559,7 +548,6 @@
           "multiple": false,
           "name": "onlyActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -599,7 +587,6 @@
           "multiple": false,
           "name": "confirm",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -639,7 +626,6 @@
           "multiple": false,
           "name": "confirm",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -689,7 +675,6 @@
           "name": "departmentId",
           "optionsFrom": "organization-departments",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -715,7 +700,6 @@
           "name": "disciplineId",
           "optionsFrom": "skills-discipline-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -747,7 +731,6 @@
           "multiple": false,
           "name": "email",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -773,7 +756,6 @@
           "name": "existingEmployeeId",
           "optionsFrom": "organization-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -805,7 +787,6 @@
           "multiple": false,
           "name": "fullName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -830,7 +811,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -855,7 +835,6 @@
           "multiple": false,
           "name": "password",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -881,7 +860,6 @@
           "name": "positionId",
           "optionsFrom": "organization-positions-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -916,7 +894,6 @@
           "name": "roles",
           "optionsFrom": "users-roles",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -942,7 +919,6 @@
           "multiple": false,
           "name": "userName",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": false,
@@ -999,6 +975,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "details",
                   "label": {
                     "en": "Access",
@@ -1010,6 +987,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -1025,6 +1003,7 @@
                     "en": "Deactivate this user?",
                     "fa": "این کاربر غیرفعال شود؟"
                   },
+                  "inDialog": false,
                   "key": "deactivate",
                   "label": {
                     "en": "Deactivate",
@@ -1037,6 +1016,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "activate",
                   "label": {
                     "en": "Activate",
@@ -1049,6 +1029,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "reset",
                   "label": {
                     "en": "Reset administrator",
@@ -1212,7 +1193,6 @@
           }
         }
       },
-      "route": "users",
       "title": {
         "en": "Users",
         "fa": "کاربران"
@@ -1271,6 +1251,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "permissions",
                   "label": {
                     "en": "Edit permissions",
@@ -2128,32 +2109,10 @@
         "Instance \"user-organization\": the record cannot be read here.": true,
         "Instance \"user-roles\": the record cannot be read here.": true
       },
-      "route": "users-details",
       "title": {
         "en": "User access",
         "fa": "دسترسی کاربر"
       }
-    },
-    "redirect /Admin/Users/{*rest}": {
-      "declared": "/p/users",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/users",
-      "kind": "redirect",
-      "sample": "/Admin/Users"
-    },
-    "redirect /users": {
-      "declared": "/p/users",
-      "definition": "users",
-      "goesTo": "/p/users",
-      "kind": "redirect",
-      "sample": "/users"
-    },
-    "redirect /users-details": {
-      "declared": "/p/users-details",
-      "definition": "users-details",
-      "goesTo": "/p/users-details",
-      "kind": "redirect",
-      "sample": "/users-details"
     }
   },
   "appliers": {},
@@ -2178,7 +2137,8 @@
       "users-reset-admin"
     ],
     "page": [
-      "users"
+      "users",
+      "users-details"
     ]
   },
   "facts": {

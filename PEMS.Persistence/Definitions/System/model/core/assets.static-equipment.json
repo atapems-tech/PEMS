@@ -13,7 +13,7 @@
     "storage": {
       "adopt": {
         "entity": "StaticEquipment",
-        "same": ["mechanical-equipment", "equipment-type", "volume", "design-pressure", "design-temperature", "material", "orientation", "code-standard", "description"],
+        "table": { "name": "StaticEquipments", "key": "StaticEquipmentId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -67,36 +67,15 @@
         "args": { "id": "static" },
         "rows": {
           "title": { "en": "Mechanical equipment static", "fa": "تجهیز مکانیکی Static" },
-          "fields": ["id", "equipment-type", "volume", "design-pressure", "design-temperature", "material", "orientation", "code-standard", "description"],
-          "where": { "mechanical-equipment": "param:id", "is-active": true },
-          "as": { "equipmentType": "equipment-type", "designPressure": "design-pressure", "designTemperature": "design-temperature", "codeStandard": "code-standard" }
+          "fields": ["id", "equipmentType", "volume", "designPressure", "designTemperature", "material", "orientation", "codeStandard", "description"],
+          "where": { "mechanical-equipment": "param:id", "is-active": true }
         }
       }
     },
     "form": {
       "mechanical-equipment-classify-static": {
-        "title": { "en": "Classify as static equipment", "fa": "ثبت زیررده Static" },
-        "openIn": "dialog",
-        "warnOnLeave": true,
-        "save": {
-          "title": { "en": "Classify as static", "fa": "ثبت زیررده Static" },
-          "success": { "en": "Static sub-class recorded.", "fa": "زیررده‌ی Static Equipment ثبت شد." },
-          "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}",
-          "handler": "record.save",
-          "key": ["mechanical-equipment"],
-          "onExisting": "update",
-          "map": {
-            "mechanicalEquipmentId": "mechanical-equipment",
-            "equipmentType": "equipment-type",
-            "volume": "volume",
-            "designPressure": "design-pressure",
-            "designTemperature": "design-temperature",
-            "material": "material",
-            "orientation": "orientation",
-            "codeStandard": "code-standard",
-            "description": "description"
-          }
-        },
+        "use": "assets.classify",
+        "with": { "kind": "static", "Kind": "Static" },
         "fields": [
           { "name": "mechanicalEquipmentId", "kind": "number", "label": { "en": "Mechanical equipment id", "fa": "شناسه تجهیز مکانیکی" } },
           { "field": "equipment-type" },

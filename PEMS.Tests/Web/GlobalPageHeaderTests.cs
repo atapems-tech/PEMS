@@ -15,7 +15,7 @@ public class GlobalPageHeaderTests
     [Fact]
     public void Layout_RendersNoPageHeader_AndNoBreadcrumbChain()
     {
-        var layout = SourceTree.Text(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
+        var layout = StyleSheets.Layout;
         Assert.DoesNotContain("_PageHeader", layout);   // the global title row was removed on request: pages use the whole content area
         Assert.DoesNotContain("_Breadcrumb", layout);
         Assert.DoesNotContain("pems-page-title", layout);

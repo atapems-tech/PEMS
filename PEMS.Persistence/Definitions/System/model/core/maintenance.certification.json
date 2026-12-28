@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "Certifications", "key": "CertificationId" },
-        "same": ["name", "discipline", "description"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -21,71 +20,32 @@
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
     ],
     "rules": { "unique": [{ "fields": ["name"], "message": { "en": "A certification with the same name already exists.", "fa": "گواهینامه‌ای با همین نام از قبل وجود دارد." } }] },
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
-      "grants": [{ "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["name", "is-active"] }]
-    },
     "list": {
       "mmd-certifications": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "certification", "tab": "certifications", "id": "certificationId" },
         "title": { "en": "Certifications", "fa": "گواهینامه‌ها" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": [{ "key": "name", "width": 260 }, { "key": "detail", "header": { "en": "Details", "fa": "جزئیات" }, "width": 300 }, { "key": "isActive", "width": 80 }],
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-certification-active?id={certificationId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-certifications", "idField": "certificationId" },
         "rows": {
-          "fields": ["name", "discipline", "is-active"],
-          "as": { "disciplineId": "discipline", "isActive": "is-active", "certificationId": "id" },
+          "fields": ["name", "disciplineId", "isActive"],
           "search": ["name"],
           "sort": ["name"],
           "where": { "is-active": true },
-          "lookups": { "detail": "discipline.name" }
+          "lookups": { "detail": "discipline.name" },
+          "as": { "certificationId": "id" }
         }
       }
     },
     "form": {
       "mmd-create-certification": {
+        "use": "maintenance.new-name",
         "title": { "en": "Create certification", "fa": "ایجاد گواهینامه" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Certification created.", "fa": "گواهینامه ساخته شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.create",
-          "gate": "create",
-          "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
-          "required": ["name"]
-        },
-        "columns": 1,
-        "fields": [
-          { "field": "name", "maxLength": 500 },
-          { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" },
-          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
-        ]
+        "save": { "success": { "en": "Certification created.", "fa": "گواهینامه ساخته شد." } }
       },
       "mmd-toggle-certification-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate certification", "fa": "فعال یا غیرفعال کردن گواهینامه" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Certification status updated.", "fa": "وضعیت گواهینامه به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "Certification status updated.", "fa": "وضعیت گواهینامه به‌روزرسانی شد." } }
       }
     }
   }

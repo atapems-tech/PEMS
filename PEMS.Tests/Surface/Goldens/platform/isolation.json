@@ -16,6 +16,7 @@
             },
             "values": {
               "id": "field:id",
+              "permitId": "field:permitId",
               "reason": "field:reason",
               "transition": "literal:cancel"
             }
@@ -23,7 +24,7 @@
         ]
       },
       "permission": "LOTO.Cancel",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "success": {
         "en": "The isolation point was cancelled.",
         "fa": "نقطه‌ی ایزوله‌سازی لغو شد."
@@ -67,14 +68,14 @@
                     "en": "The energy type is not valid.",
                     "fa": "نوع انرژی نامعتبره."
                   },
-                  "when": "!(coalesce(values.energy, '') in ['Electrical', 'Mechanical', 'Hydraulic', 'Pneumatic', 'Pressure', 'Steam', 'Thermal', 'Chemical', 'Gravity', 'StoredEnergy', 'ProcessEnergy'])"
+                  "when": "not (coalesce(values.energy, '') in choices['permits.isolation-point.energy-type'])"
                 },
                 {
                   "message": {
                     "en": "The location of the isolation point is required.",
                     "fa": "محل نقطه‌ی ایزوله‌سازی الزامی است."
                   },
-                  "when": "isEmpty(trim(coalesce(values.location, '')))"
+                  "when": "isEmpty(values.location)"
                 }
               ],
               "values": {
@@ -115,7 +116,7 @@
         ]
       },
       "permission": "LOTO.Create",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "success": {
         "en": "The isolation point was recorded.",
         "fa": "نقطه‌ی ایزوله‌سازی ثبت شد."
@@ -137,6 +138,7 @@
             },
             "values": {
               "id": "field:id",
+              "permitId": "field:permitId",
               "reason": "field:reason",
               "transition": "literal:deisolate"
             }
@@ -144,7 +146,7 @@
         ]
       },
       "permission": "LOTO.Deisolate",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "success": {
         "en": "The isolation was removed.",
         "fa": "ایزوله‌سازی برداشته شد."
@@ -167,15 +169,18 @@
             "values": {
               "id": "field:id",
               "lock": "field:lockNumber",
+              "lockNumber": "field:lockNumber",
+              "permitId": "field:permitId",
               "reason": "field:reason",
               "tag": "field:tagNumber",
+              "tagNumber": "field:tagNumber",
               "transition": "literal:isolate"
             }
           }
         ]
       },
       "permission": "LOTO.Isolate",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "success": {
         "en": "The point was isolated.",
         "fa": "نقطه ایزوله شد."
@@ -226,10 +231,7 @@
                   },
                   "when": "values.failed != '0'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "failed": "step:authority.failed",
@@ -245,6 +247,7 @@
             },
             "values": {
               "id": "field:id",
+              "permitId": "field:permitId",
               "reason": "field:reason",
               "transition": "literal:verify"
             }
@@ -252,7 +255,7 @@
         ]
       },
       "permission": "LOTO.Verify",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "stepUp": true,
       "success": {
         "en": "The isolation was verified.",
@@ -261,25 +264,24 @@
     },
     "/f/isolation-cancel": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Isolation point id",
-            "fa": "شناسه‌ی نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -294,17 +296,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -330,7 +331,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -354,25 +354,24 @@
     },
     "/f/isolation-cancel/{id}": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Isolation point id",
-            "fa": "شناسه‌ی نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -387,17 +386,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -423,7 +421,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -467,87 +464,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "energyType",
-          "options": [
-            {
-              "label": {
-                "en": "Electrical",
-                "fa": "Electrical"
-              },
-              "value": "Electrical"
-            },
-            {
-              "label": {
-                "en": "Mechanical",
-                "fa": "Mechanical"
-              },
-              "value": "Mechanical"
-            },
-            {
-              "label": {
-                "en": "Hydraulic",
-                "fa": "Hydraulic"
-              },
-              "value": "Hydraulic"
-            },
-            {
-              "label": {
-                "en": "Pneumatic",
-                "fa": "Pneumatic"
-              },
-              "value": "Pneumatic"
-            },
-            {
-              "label": {
-                "en": "Pressure",
-                "fa": "Pressure"
-              },
-              "value": "Pressure"
-            },
-            {
-              "label": {
-                "en": "Steam",
-                "fa": "Steam"
-              },
-              "value": "Steam"
-            },
-            {
-              "label": {
-                "en": "Thermal",
-                "fa": "Thermal"
-              },
-              "value": "Thermal"
-            },
-            {
-              "label": {
-                "en": "Chemical",
-                "fa": "Chemical"
-              },
-              "value": "Chemical"
-            },
-            {
-              "label": {
-                "en": "Gravity",
-                "fa": "Gravity"
-              },
-              "value": "Gravity"
-            },
-            {
-              "label": {
-                "en": "StoredEnergy",
-                "fa": "StoredEnergy"
-              },
-              "value": "StoredEnergy"
-            },
-            {
-              "label": {
-                "en": "ProcessEnergy",
-                "fa": "ProcessEnergy"
-              },
-              "value": "ProcessEnergy"
-            }
-          ],
+          "optionsFrom": "permits.isolation-point.energy-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -573,7 +491,6 @@
           "multiple": false,
           "name": "isolationMethod",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -592,14 +509,13 @@
           "kind": "text",
           "label": {
             "en": "Location",
-            "fa": "مکان"
+            "fa": "محل"
           },
           "labelHidden": false,
           "maxLength": 300,
           "multiple": false,
           "name": "location",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -625,7 +541,6 @@
           "multiple": false,
           "name": "normalState",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -640,17 +555,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -676,7 +590,6 @@
           "multiple": false,
           "name": "requiredIsolationState",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -720,87 +633,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "energyType",
-          "options": [
-            {
-              "label": {
-                "en": "Electrical",
-                "fa": "Electrical"
-              },
-              "value": "Electrical"
-            },
-            {
-              "label": {
-                "en": "Mechanical",
-                "fa": "Mechanical"
-              },
-              "value": "Mechanical"
-            },
-            {
-              "label": {
-                "en": "Hydraulic",
-                "fa": "Hydraulic"
-              },
-              "value": "Hydraulic"
-            },
-            {
-              "label": {
-                "en": "Pneumatic",
-                "fa": "Pneumatic"
-              },
-              "value": "Pneumatic"
-            },
-            {
-              "label": {
-                "en": "Pressure",
-                "fa": "Pressure"
-              },
-              "value": "Pressure"
-            },
-            {
-              "label": {
-                "en": "Steam",
-                "fa": "Steam"
-              },
-              "value": "Steam"
-            },
-            {
-              "label": {
-                "en": "Thermal",
-                "fa": "Thermal"
-              },
-              "value": "Thermal"
-            },
-            {
-              "label": {
-                "en": "Chemical",
-                "fa": "Chemical"
-              },
-              "value": "Chemical"
-            },
-            {
-              "label": {
-                "en": "Gravity",
-                "fa": "Gravity"
-              },
-              "value": "Gravity"
-            },
-            {
-              "label": {
-                "en": "StoredEnergy",
-                "fa": "StoredEnergy"
-              },
-              "value": "StoredEnergy"
-            },
-            {
-              "label": {
-                "en": "ProcessEnergy",
-                "fa": "ProcessEnergy"
-              },
-              "value": "ProcessEnergy"
-            }
-          ],
+          "optionsFrom": "permits.isolation-point.energy-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -826,7 +660,6 @@
           "multiple": false,
           "name": "isolationMethod",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -845,14 +678,13 @@
           "kind": "text",
           "label": {
             "en": "Location",
-            "fa": "مکان"
+            "fa": "محل"
           },
           "labelHidden": false,
           "maxLength": 300,
           "multiple": false,
           "name": "location",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -878,7 +710,6 @@
           "multiple": false,
           "name": "normalState",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -893,17 +724,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -929,7 +759,6 @@
           "multiple": false,
           "name": "requiredIsolationState",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -953,25 +782,24 @@
     },
     "/f/isolation-deisolate": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Isolation point id",
-            "fa": "شناسه‌ی نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -986,17 +814,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1022,7 +849,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1046,25 +872,24 @@
     },
     "/f/isolation-deisolate/{id}": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Isolation point id",
-            "fa": "شناسه‌ی نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1079,17 +904,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1115,7 +939,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1139,8 +962,8 @@
     },
     "/f/isolation-mark-isolated": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "lockNumber",
         "tagNumber",
         "reason"
@@ -1149,17 +972,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Isolation point id",
-            "fa": "شناسه‌ی نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1178,14 +1000,13 @@
           "kind": "text",
           "label": {
             "en": "Lock number",
-            "fa": "شماره‌ی قفل"
+            "fa": "شماره قفل"
           },
           "labelHidden": false,
           "maxLength": 100,
           "multiple": false,
           "name": "lockNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1200,17 +1021,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1236,7 +1056,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1255,14 +1074,13 @@
           "kind": "text",
           "label": {
             "en": "Tag number",
-            "fa": "شماره‌ی تگ"
+            "fa": "شماره تگ"
           },
           "labelHidden": false,
           "maxLength": 100,
           "multiple": false,
           "name": "tagNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1286,8 +1104,8 @@
     },
     "/f/isolation-mark-isolated/{id}": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "lockNumber",
         "tagNumber",
         "reason"
@@ -1296,17 +1114,16 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Isolation point id",
-            "fa": "شناسه‌ی نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1325,14 +1142,13 @@
           "kind": "text",
           "label": {
             "en": "Lock number",
-            "fa": "شماره‌ی قفل"
+            "fa": "شماره قفل"
           },
           "labelHidden": false,
           "maxLength": 100,
           "multiple": false,
           "name": "lockNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1347,17 +1163,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1383,7 +1198,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1402,14 +1216,13 @@
           "kind": "text",
           "label": {
             "en": "Tag number",
-            "fa": "شماره‌ی تگ"
+            "fa": "شماره تگ"
           },
           "labelHidden": false,
           "maxLength": 100,
           "multiple": false,
           "name": "tagNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1433,25 +1246,24 @@
     },
     "/f/isolation-verify": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Isolation point id",
-            "fa": "شناسه‌ی نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1466,17 +1278,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1502,7 +1313,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1526,25 +1336,24 @@
     },
     "/f/isolation-verify/{id}": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Isolation point id",
-            "fa": "شناسه‌ی نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1559,17 +1368,16 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1595,7 +1403,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,

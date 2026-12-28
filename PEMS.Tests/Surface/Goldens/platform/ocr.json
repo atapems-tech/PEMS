@@ -81,6 +81,13 @@
           "fileSize": "file-size",
           "uploadDate": "created-at"
         },
+        "computed": [
+          {
+            "expression": "row['ai-status']",
+            "name": "aiStatusText",
+            "texts": "ai.file.ai-status"
+          }
+        ],
         "fields": [
           "id",
           "file-name",
@@ -137,7 +144,7 @@
             "documentNo",
             "fileExtension",
             "fileSize",
-            "aiStatus",
+            "aiStatusText",
             "aiSummary",
             "aiError",
             "uploadDate",
@@ -147,13 +154,14 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "retry",
                   "label": {
                     "en": "Analyse again",
                     "fa": "تحلیل مجدد"
                   },
                   "method": "post",
-                  "showWhen": "row.aiStatus == 'Failed' || row.aiStatus == 'Completed'",
+                  "showWhen": "row.aiStatus == 'Failed' or row.aiStatus == 'Completed'",
                   "tone": "secondary",
                   "url": "/a/ocr-retry",
                   "values": {}
@@ -191,7 +199,7 @@
               "type": "text",
               "width": 220
             },
-            "aiStatus": {
+            "aiStatusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -201,7 +209,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "aiStatus",
+              "key": "aiStatusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -281,7 +289,7 @@
               "filterable": true,
               "header": {
                 "en": "Size",
-                "fa": "حجم"
+                "fa": "اندازه"
               },
               "hidden": false,
               "hideZero": false,
@@ -329,36 +337,6 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Pending",
-                    "fa": "Pending"
-                  },
-                  "value": "Pending"
-                },
-                {
-                  "label": {
-                    "en": "Processing",
-                    "fa": "Processing"
-                  },
-                  "value": "Processing"
-                },
-                {
-                  "label": {
-                    "en": "Completed",
-                    "fa": "Completed"
-                  },
-                  "value": "Completed"
-                },
-                {
-                  "label": {
-                    "en": "Failed",
-                    "fa": "Failed"
-                  },
-                  "value": "Failed"
-                }
-              ],
               "value": "{{params.status}}"
             }
           },
@@ -397,23 +375,16 @@
       },
       "permission": "OCRProcessing.View",
       "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true,
         "Instance \"k-completed\": the record cannot be read here.": true,
         "Instance \"k-failed\": the record cannot be read here.": true,
         "Instance \"k-pending\": the record cannot be read here.": true,
         "Instance \"k-processing\": the record cannot be read here.": true
       },
-      "route": "ocr-processing",
       "title": {
         "en": "OCR Processing",
         "fa": "پردازش OCR"
       }
-    },
-    "redirect /ocr-processing": {
-      "declared": "/p/ocr-processing",
-      "definition": "ocr-processing",
-      "goesTo": "/p/ocr-processing",
-      "kind": "redirect",
-      "sample": "/ocr-processing"
     }
   },
   "appliers": {},

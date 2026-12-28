@@ -1,6 +1,4 @@
 using System.Text.Json.Nodes;
-using Microsoft.EntityFrameworkCore;
-using PEMS.Persistence.Context;
 using PEMS.Web.Definitions;
 using PEMS.Domain.Entities;
 
@@ -8,7 +6,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1300 (E2-IC1a, spec IC1 and ruling 3): the cut-over of an EF entity flow, pure. A <c>legacy</c> block with <c>entity</c> maps the entity's stored status column through an explicit, case
-/// sensitive <c>values</c> map, imports its <c>*StatusHistory</c> rows as legacy history rows, decides by the column first (the instance only supplies the open task) and is checked here, not by C2.
+/// sensitive <c>values</c> map, decides by the column first (the instance only supplies the open task) and is checked here, not by C2.
 /// </summary>
 public sealed class EntityFlowCutoverTests
 {
@@ -16,27 +14,18 @@ public sealed class EntityFlowCutoverTests
         { "entity": "MOC", "businessObjectType": "MOC", "workflow": "moc",
           "values": { "PendingRiskAssessment": "pending-risk-assessment", "PendingApproval": "pending-approval", "PendingSeniorApproval": "pending-senior-approval",
                       "Approved": "approved", "Implementing": "implementing", "PendingClosure": "pending-closure", "Closed": "closed", "Rejected": "rejected" },
-          "stages": { "RiskAssessment": "pending-risk-assessment", "Approval": "pending-approval", "SeniorApproval": "pending-senior-approval", "Closure": "pending-closure" },
-          "histories": [] }
+          "stages": { "RiskAssessment": "pending-risk-assessment", "Approval": "pending-approval", "SeniorApproval": "pending-senior-approval", "Closure": "pending-closure" } }
         """;
 
     private const string Isolation = """
         { "entity": "IsolationPoint",
-          "values": { "Requested": "requested", "Isolated": "isolated", "Verified": "verified", "Deisolated": "deisolated", "Cancelled": "cancelled" },
-          "histories": [ { "table": "IsolationStatusHistories", "key": "IsolationPointId", "from": "FromStatus", "to": "ToStatus", "by": "ChangedById", "at": "ChangedDate", "comment": "Reason" } ] }
+          "values": { "Requested": "requested", "Isolated": "isolated", "Verified": "verified", "Deisolated": "deisolated", "Cancelled": "cancelled" } }
         """;
 
     private static readonly string[] MocStatuses = ["pending-risk-assessment", "pending-approval", "pending-senior-approval", "approved", "implementing", "pending-closure", "closed", "rejected"];
     private static readonly string[] IsolationStatuses = ["requested", "isolated", "verified", "deisolated", "cancelled"];
 
     private static EntityFlowLegacy Parse(string json) => EntityFlowCutover.Parse(JsonNode.Parse(json))!;
-
-    private static IReadOnlyDictionary<string, object?> Row(int id, string? from, string to, int by, DateTime at, string? reason) => new Dictionary<string, object?>
-    {
-        ["IsolationPointId"] = id, ["FromStatus"] = from, ["ToStatus"] = to, ["ChangedById"] = by, ["ChangedDate"] = at, ["Reason"] = reason,
-    };
-
-    private static string? User(object? id) => id is 7 ? "desk.agent" : null;
 
     [Fact]
     public void A_stored_value_maps_through_the_values_map_case_sensitively()
@@ -73,29 +62,6 @@ public sealed class EntityFlowCutoverTests
         var agreeing = EntityFlowCutover.Decide(legacy, "PendingApproval", "MOC", "Approval");
         Assert.Equal("pending-approval", agreeing.Status);
         Assert.Null(agreeing.Report);
-    }
-
-    [Fact]
-    public void Status_history_table_rows_become_legacy_history_rows_in_time_order()
-    {
-        var legacy = Parse(Isolation);
-        var t0 = new DateTime(2026, 1, 1, 8, 0, 0, DateTimeKind.Utc);
-        var existing = new[] { new EntityHistoryRow("41", "requested", "isolated", "desk.lead", t0.AddHours(1), null, Legacy: false) };
-        var rows = new[]
-        {
-            Row(41, "Isolated", "Verified", 7, t0.AddHours(2), "checked"),
-            Row(41, null, "Requested", 9, t0, null),
-            Row(41, "Isolated", "Verified", 7, t0.AddHours(2), "checked"),
-        };
-        var result = EntityFlowCutover.HistoryOf(legacy, legacy.Histories[0], rows, existing, User);
-
-        Assert.Equal(4, result.Rows.Count); // merged, not de-duplicated (G13)
-        Assert.Equal(result.Rows.OrderBy(r => r.At).Select(r => r.At), result.Rows.Select(r => r.At));
-        Assert.Equal(new EntityHistoryRow("41", null, "requested", null, t0, null, Legacy: true) { Employee = 9, Action = "Requested" }, result.Rows[0]);
-        Assert.False(result.Rows[1].Legacy);
-        Assert.Equal(new EntityHistoryRow("41", "isolated", "verified", "desk.agent", t0.AddHours(2), "checked", Legacy: true) { Employee = 7, Action = "Verified" }, result.Rows[2]);
-        Assert.Equal(1, result.UnknownUsers);
-        Assert.Equal(0, result.UnmappedValues);
     }
 
     [Fact]
@@ -157,7 +123,7 @@ public sealed class EntityFlowCutoverTests
     }
 
     [Fact]
-    public void An_entity_without_a_platform_flow_imports_its_values_and_history_and_has_no_instance_step()
+    public void An_entity_without_a_platform_flow_imports_its_values_and_has_no_instance_step()
     {
         var legacy = Parse(Isolation);
         Assert.False(legacy.HasInstanceStep);
@@ -167,9 +133,6 @@ public sealed class EntityFlowCutoverTests
         Assert.True(decision.Applies);
         Assert.Equal("verified", decision.Status);
         Assert.False(decision.InstanceStep);
-        var history = EntityFlowCutover.HistoryOf(legacy, legacy.Histories[0], [Row(5, "Requested", "Cancelled", 7, DateTime.UtcNow, "x")], [], User);
-        Assert.Single(history.Rows);
-        Assert.True(history.Rows[0].Legacy);
     }
 
     [Fact]
@@ -222,39 +185,6 @@ public sealed class EntityFlowCutoverTests
 
         flow["legacy"] = JsonNode.Parse("""{ "workflow": "desk.ticket", "stages": { "Open": "open" } }""");
         Assert.Empty(await check.CheckAsync("core", "desk.moc", flow.ToJsonString()));
-    }
-
-    [Fact]
-    public void Each_status_history_table_is_read_through_its_EF_table_and_columns_and_an_unknown_one_is_reported()
-    {
-        // a SQL Server model with no connection: the EF table and column names, nothing is opened
-        using var db = new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer("Server=cutover.invalid;Database=none;Trusted_Connection=True;TrustServerCertificate=True").Options);
-        var (sql, problem) = EntityFlowCutover.HistorySelect(db.Model, Parse(Isolation).Histories[0]);
-        Assert.Null(problem);
-        Assert.Equal("SELECT [IsolationPointId], [FromStatus], [ToStatus], [ChangedById], [ChangedDate], [Reason] FROM [dbo].[IsolationStatusHistories]", sql);
-
-        // the 9 *StatusHistory tables of the spec (G13) share these columns
-        foreach (var (table, key) in new[] { ("IrnReceiptStatusHistories", "IrnReceiptId"), ("WorkRequestStatusHistories", "WorkRequestId"), ("PermitStatusHistories", "PermitId"),
-                     ("WorkOrderStatusHistories", "WorkOrderId"), ("StoreRequisitionStatusHistories", "StoreRequisitionId"), ("GasTestStatusHistories", "GasTestId"),
-                     ("SimopsConflictStatusHistories", "SimopsConflictId"), ("ShiftHandoverStatusHistories", "ShiftHandoverId") })
-            Assert.Null(EntityFlowCutover.HistorySelect(db.Model, new EntityHistoryMap(table, key, "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason")).Problem);
-
-        var noTable = EntityFlowCutover.HistorySelect(db.Model, new EntityHistoryMap("Nope; DROP TABLE x", "Id", null, "ToStatus", null, "ChangedDate", null));
-        Assert.Null(noTable.Sql);
-        Assert.Contains("is not a table", noTable.Problem);
-        var noColumn = EntityFlowCutover.HistorySelect(db.Model, new EntityHistoryMap("IsolationStatusHistories", "IsolationPointId", null, "NewStatus", null, "ChangedDate", null));
-        Assert.Null(noColumn.Sql);
-        Assert.Contains("'NewStatus'", noColumn.Problem);
-    }
-
-    [Fact]
-    public void Status_history_times_read_without_a_kind_are_server_local_and_stored_as_utc()
-    {
-        var legacy = Parse(Isolation);
-        var local = new DateTime(2026, 3, 1, 10, 30, 0, DateTimeKind.Unspecified);
-        var rows = EntityFlowCutover.HistoryOf(legacy, legacy.Histories[0], [Row(5, "Requested", "Isolated", 7, local, null)], [], User).Rows;
-        Assert.Equal(DateTime.SpecifyKind(local, DateTimeKind.Local).ToUniversalTime(), rows[0].At);
-        Assert.Equal(DateTimeKind.Utc, rows[0].At.Kind);
     }
 
     private const string MocFlow = """
@@ -314,21 +244,6 @@ public sealed class EntityFlowCutoverTests
 
         var skip = Step("AutoSkip", 2, 3, null, "no senior needed");
         Assert.Equal(("auto-skip: no senior needed", (int?)null, true), (skip.Comment, skip.Employee, skip.Legacy));   // an AutoSkip row never changes the initiator
-    }
-
-    [Fact]
-    public void A_status_history_row_takes_the_one_matching_transition_else_keeps_its_old_value()
-    {
-        var at = new DateTime(2026, 1, 5, 8, 0, 0, DateTimeKind.Utc);
-        var matched = EntityFlowCutover.FromStatusHistory(Flow(), 41, new EntityHistoryRow("41", "pending-approval", "approved", "desk.lead", at, "fine", Legacy: true) { Employee = 6, Action = "Approved" });
-        Assert.Equal(new EntityHistoryInsert(41, "approve", "pending-approval", "approved", "fine", null, "desk.lead", 6, Legacy: true, "Approved", at), matched);
-
-        var unmatched = EntityFlowCutover.FromStatusHistory(Flow(), 41, new EntityHistoryRow("41", "approved", "pending-closure", null, at, null, Legacy: true) { Action = "PendingClosure" });
-        Assert.Null(unmatched.Transition);
-        Assert.Equal(("PendingClosure", true), (unmatched.Action, unmatched.Legacy));
-
-        // two transitions lead from senior approval to rejected: no single match
-        Assert.Null(EntityFlowCutover.FromStatusHistory(Flow(), 41, new EntityHistoryRow("41", "pending-senior-approval", "rejected", null, at, null, Legacy: true) { Action = "Rejected" }).Transition);
     }
 
     [Fact]

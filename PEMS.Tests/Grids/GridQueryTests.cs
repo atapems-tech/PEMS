@@ -125,12 +125,12 @@ public sealed class GridQueryTests
     {
         var ctx = PemsDbContextFactory.CreateInMemory("GridQuery_ef");
         for (var i = 1; i <= 30; i++)
-            ctx.FunctionalLocations.Add(new FunctionalLocation { FunctionalLocationId = i, Code = "C-" + i.ToString("D2"), Name = i % 2 == 0 ? "Even " + i : "Odd " + i, IsActive = i % 3 != 0 });
+            ctx.Set<FunctionalLocation>().Add(new FunctionalLocation { FunctionalLocationId = i, Code = "C-" + i.ToString("D2"), Name = i % 2 == 0 ? "Even " + i : "Odd " + i, IsActive = i % 3 != 0 });
         await ctx.SaveChangesAsync();
         var fields = new GridFields<FunctionalLocation>().Add("code", f => f.Code, true).Add("name", f => f.Name, true).Add("active", f => f.IsActive).Add("id", f => f.FunctionalLocationId).TieBreak("id");
         var req = GridRequest.FromQuery([new("f.name", "even"), new("f.active", "true"), new("sort", "-code"), new("pageSize", "5")]);
 
-        var filtered = ctx.FunctionalLocations.AsNoTracking().ApplyGridFilters(req, fields);
+        var filtered = ctx.Set<FunctionalLocation>().AsNoTracking().ApplyGridFilters(req, fields);
         var total = await filtered.CountAsync();
         var page = await filtered.ApplyGridSort(req, fields).Paged(req).Select(f => f.Code).ToListAsync();
         Assert.Equal(10, total);                                            // even numbers that are not multiples of 3: 2,4,8,10,14,16,20,22,26,28

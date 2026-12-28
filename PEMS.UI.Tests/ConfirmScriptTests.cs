@@ -3,7 +3,9 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.UI.Tests;
 
-/// <summary>SCRUM-483 / #483: the shared confirm dialog (pems-confirm.js) is loaded once by the layout, its texts are inputs from the layout, and it stays inline-handler free.</summary>
+/// <summary>
+/// The shared dialog script (pems-dialog.js) is loaded once by the layout, its texts are inputs from the layout, and it stays free of inline handlers.
+/// </summary>
 public sealed class ConfirmScriptTests
 {
     private static string Here([CallerFilePath] string p = "") => p;
@@ -11,11 +13,12 @@ public sealed class ConfirmScriptTests
     private static string Read(params string[] parts) => File.ReadAllText(Path.Combine(new[] { Root() }.Concat(parts).ToArray()));
 
     [Fact]
-    public void The_layout_loads_the_script_once_after_the_overlay_script_and_carry_the_texts()
+    public void The_layout_loads_the_script_once_after_the_shared_helpers_and_carries_the_texts()
     {
         var html = Read("PEMS.Web", "Views", "Shared", "_Layout.cshtml");
-        Assert.Equal(1, Regex.Matches(html, Regex.Escape("_content/PEMS.UI/pems-confirm.js")).Count);
-        Assert.True(html.IndexOf("pems-overlay.js", StringComparison.Ordinal) < html.IndexOf("pems-confirm.js", StringComparison.Ordinal));
+        var scripts = Regex.Matches(html, @"_content/PEMS\.UI/(pems-[\w-]+\.js)").Select(m => m.Groups[1].Value).ToList();
+        Assert.Single(scripts, "pems-dialog.js");
+        Assert.Equal("pems-dom.js", scripts.First(name => name != "pems-sidebar.js"));   // every other script takes its helpers when it runs; the sidebar needs none
         foreach (var name in new[] { "title", "ok", "cancel" }) Assert.Contains($"data-pems-confirm-{name}=\"@Localizer[\"Confirm_", html);
     }
 
@@ -31,7 +34,7 @@ public sealed class ConfirmScriptTests
     [Fact]
     public void The_script_asks_before_a_click_or_a_submit_and_exposes_a_promise_api()
     {
-        var js = Read("PEMS.UI", "wwwroot", "pems-confirm.js");
+        var js = Read("PEMS.UI", "wwwroot", "pems-dialog.js");
         Assert.Contains("data-pems-confirm", js);
         Assert.Contains("addEventListener('click'", js);
         Assert.Contains("addEventListener('submit'", js);
@@ -54,11 +57,11 @@ public sealed class ConfirmScriptTests
     [Fact]
     public void The_script_checks_a_required_field_before_it_asks()
     {
-        var js = Read("PEMS.UI", "wwwroot", "pems-confirm.js");
+        var js = Read("PEMS.UI", "wwwroot", "pems-dialog.js");
         Assert.Contains("data-pems-require", js);
         Assert.Contains("is-invalid", js);
         // blank confirm text means no question (a view may pass an empty attribute)
-        Assert.Contains("function wants(node)", js);
+        Assert.Contains("if (!node.getAttribute('data-pems-confirm')) return;", js);
     }
 
     [Fact]

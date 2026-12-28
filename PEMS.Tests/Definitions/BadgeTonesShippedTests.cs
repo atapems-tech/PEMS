@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Definitions;
@@ -16,11 +17,14 @@ public sealed class BadgeTonesShippedTests
         _ => [],
     };
 
+    /// <summary>The definition of a file with its shared pieces written out: two lists may take their columns from one.</summary>
+    private static JsonNode? Whole(JsonNode? file) => file?["payload"] is JsonObject payload ? SharedPieces.Whole(payload, []) : file;
+
     private static string? Name(JsonObject column) => (string?)(column["key"] ?? column["field"]);   // SCRUM-1443: a column of a part names the field it takes its title from
 
     private static List<(string Place, JsonObject Column)> Badges()
         => Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)
-            .SelectMany(f => Objects(JsonNode.Parse(File.ReadAllText(f))).Where(o => o["columns"] is JsonArray).SelectMany(o => o["columns"]!.AsArray().OfType<JsonObject>())
+            .SelectMany(f => Objects(Whole(JsonNode.Parse(File.ReadAllText(f)))).Where(o => o["columns"] is JsonArray).SelectMany(o => o["columns"]!.AsArray().OfType<JsonObject>())
                 .Where(c => c["type"] is JsonValue t && t.TryGetValue<string>(out var type) && type == "badge")
                 .Select(c => (Path.GetFileNameWithoutExtension(f) + ": " + Name(c), c))).ToList();
 
@@ -33,8 +37,8 @@ public sealed class BadgeTonesShippedTests
         => Assert.Empty(Badges().SelectMany(b => (b.Column["tones"] as JsonObject ?? []).Where(t => !Known.Contains((string?)t.Value)).Select(t => $"{b.Place} {t.Key}: {t.Value}")));
 
     [Theory]
-    [InlineData("core.change-sets", "statusText", "status")]
-    [InlineData("core.change-set", "severityText", "severity")]
+    [InlineData("admin.change-set", "statusText", "status")]
+    [InlineData("admin.change-set", "severityText", "severity")]
     [InlineData("documents.item", "statusText", "statusKey")]
     [InlineData("correspondence.letter", "reason", "reasonKey")]
     public void A_translated_state_takes_its_tone_from_the_row(string file, string key, string field)

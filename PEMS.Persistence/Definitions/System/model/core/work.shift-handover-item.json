@@ -11,7 +11,6 @@
       "adopt": {
         "entity": "ShiftHandoverItem",
         "table": { "name": "ShiftHandoverItems", "key": "ShiftHandoverItemId" },
-        "same": ["item-type", "reference-type", "description"],
         "columns": { "handover": "ShiftHandoverId", "reference": "ReferenceId" },
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
@@ -19,8 +18,34 @@
     },
     "fields": [
       { "slug": "handover", "type": "lookup", "title": { "fa": "تحویل شیفت", "en": "Handover" }, "target": "work.shift-handover", "required": true },
-      { "slug": "item-type", "title": { "fa": "نوع", "en": "Type" }, "multiline": true, "required": true },
-      { "slug": "reference-type", "title": { "fa": "نوع مرجع", "en": "Reference type" }, "multiline": true },
+      {
+        "slug": "item-type",
+        "title": { "fa": "نوع", "en": "Type" },
+        "choices": [
+          { "slug": "active-permit", "value": "ActivePermit", "title": { "en": "Active permit", "fa": "مجوز فعال" } },
+          { "slug": "suspended-permit", "value": "SuspendedPermit", "title": { "en": "Suspended permit", "fa": "مجوز معلق" } },
+          { "slug": "open-work-order", "value": "OpenWorkOrder", "title": { "en": "Open work order", "fa": "دستورکار باز" } },
+          { "slug": "active-isolation", "value": "ActiveIsolation", "title": { "en": "Active isolation", "fa": "ایزولاسیون فعال" } },
+          { "slug": "valid-gas-test", "value": "ValidGasTest", "title": { "en": "Valid gas test", "fa": "تست گاز معتبر" } },
+          { "slug": "open-approval", "value": "OpenApproval", "title": { "en": "Open approval", "fa": "تأیید باز" } },
+          { "slug": "outstanding-hazard", "value": "OutstandingHazard", "title": { "en": "Outstanding hazard", "fa": "خطر باز" } },
+          { "slug": "outstanding-action", "value": "OutstandingAction", "title": { "en": "Outstanding action", "fa": "اقدام باز" } }
+        ],
+        "multiline": true,
+        "required": true
+      },
+      {
+        "slug": "reference-type",
+        "title": { "fa": "نوع مرجع", "en": "Reference type" },
+        "choices": [
+          { "slug": "permit", "value": "Permit", "title": { "en": "Permit", "fa": "مجوز کار" } },
+          { "slug": "work-order", "value": "WorkOrder", "title": { "en": "Work order", "fa": "دستورکار" } },
+          { "slug": "isolation-point", "value": "IsolationPoint", "title": { "en": "Isolation point", "fa": "نقطه‌ی ایزولاسیون" } },
+          { "slug": "gas-test", "value": "GasTest", "title": { "en": "Gas test", "fa": "تست گاز" } },
+          { "slug": "simops-conflict", "value": "SimopsConflict", "title": { "en": "Simultaneous work conflict", "fa": "تداخل کارهای هم‌زمان" } }
+        ],
+        "multiline": true
+      },
       { "slug": "reference", "type": "number" },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "required": true }
     ],
@@ -43,8 +68,8 @@
         "width": 120,
         "args": { "id": "items", "idField": "shiftHandoverItemId" },
         "rows": {
-          "fields": ["handover", "item-type", "reference-type", "reference", "description"],
-          "as": { "shiftHandoverId": "handover", "itemType": "item-type", "referenceType": "reference-type", "referenceId": "reference", "shiftHandoverItemId": "id" }
+          "fields": ["handover", "itemType", "referenceType", "reference", "description"],
+          "as": { "shiftHandoverId": "handover", "referenceId": "reference", "shiftHandoverItemId": "id" }
         }
       }
     }

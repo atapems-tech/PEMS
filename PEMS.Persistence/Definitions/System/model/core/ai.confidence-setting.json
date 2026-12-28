@@ -26,7 +26,6 @@
     "access": { "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] } },
     "list": {
       "routing-confidence": {
-        "description": { "en": "AI confidence thresholds list (page definition)", "fa": "فهرست آستانه‌های اطمینان هوش مصنوعی (تعریف صفحه)" },
         "columns": ["highThreshold", "mediumThreshold", { "key": "modifiedDate", "header": { "en": "Modified", "fa": "آخرین تغییر" }, "width": 170 }],
         "width": 160,
         "buttons": [{ "key": "edit", "url": "/f/routing-confidence-edit/{id}" }],
@@ -34,7 +33,6 @@
         "args": { "idField": "aIConfidenceSettingsId" },
         "rows": {
           "title": { "en": "AI confidence thresholds rows", "fa": "ردیف‌های آستانه‌های اطمینان هوش مصنوعی" },
-          "description": { "en": "The rows of the ai confidence thresholds grid", "fa": "ردیف‌های جدول آستانه‌های اطمینان هوش مصنوعی" },
           "fields": ["id", "high", "medium", "updated-at"],
           "as": { "aIConfidenceSettingsId": "id", "highThreshold": "high", "mediumThreshold": "medium", "modifiedDate": "updated-at" }
         }
@@ -60,9 +58,7 @@
     "detail": {
       "routing-confidence-details": {
         "title": { "en": "AI confidence thresholds details", "fa": "جزئیات آستانه‌های اطمینان هوش مصنوعی" },
-        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
         "template": "entity-details",
-        "route": null,
         "args": {
           "id": "routing-confidence-record",
           "url": "/d/routing-confidence-grid",
@@ -76,20 +72,6 @@
           "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
           "editUrl": "/f/routing-confidence-edit",
           "editLabel": { "en": "Edit", "fa": "ویرایش" }
-        }
-      }
-    },
-    "seed": {
-      "ai-confidence-settings": {
-        "version": 1,
-        "title": { "en": "AI confidence thresholds", "fa": "آستانه‌های اطمینان هوش مصنوعی" },
-        "payload": {
-          "list": "ai-confidence-settings",
-          "owner": "platform",
-          "recordType": "ai.confidence-setting",
-          "addMissing": ["high"],
-          "onlyEmpty": true,
-          "rows": [{ "key": "default", "values": { "high": 0.85, "medium": 0.5 } }]
         }
       }
     }

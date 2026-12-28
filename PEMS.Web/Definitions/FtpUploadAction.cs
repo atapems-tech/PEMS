@@ -6,26 +6,16 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1250 (wave 2d): <c>file.ftp</c>, sends one uploaded file to the FTP server the platform is configured with (<c>IFtpUploadService</c>, the <c>Ftp</c> settings) and returns <c>remotePath</c>
-/// and <c>fileName</c>, so a following step of <c>action.steps</c> can keep the path on a record. Parameters: <c>field</c> (the form field of the file), <c>profile</c> (default attachment) and
-/// <c>maxFileMb</c> (as file.upload: the same upload checks run first), <c>required</c>, <c>failed</c> (the fa/en refusal when the server is not set up or refuses; the file is not kept in PEMS).
-/// The remote folder is the step value <c>folder</c> (a step before it makes it, for example a record.number into a folder field). No file and not required: nothing is sent, <c>remotePath</c> is empty.
-/// </summary>
+/// <summary><c>file.ftp</c>, sends one uploaded file to the FTP server the platform is configured with (<c>IFtpUploadService</c>, the <c>Ftp</c> settings) and
+/// returns <c>remotePath</c> and <c>fileName</c>, so a following step of <c>action.steps</c> can keep the path on a record.</summary>
 public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "file.ftp";
-    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:file.ftp");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        errors.ExpectOnly(parameters, Allowed, "", "a setting of file.ftp");
         if (Str(parameters?["field"]) is not { Length: > 0 }) errors.Required("/field", "field is the form field the file comes in.");
-        if (parameters?["profile"] is { } profile && (Str(profile) is not { } name || !FileUploadAction.ProfileNames.Contains(name, StringComparer.Ordinal)))
-            errors.Add(new("/profile", "unknown-profile", "Def_Err_Type", $"profile is one of: {string.Join(", ", FileUploadAction.ProfileNames)}."));
-        errors.ExpectRange(parameters?["maxFileMb"], 1, 500, "/maxFileMb", "maxFileMb is a whole number from 1 to 500.");
-        errors.Expect(parameters?["required"], IsYesNo, "/required", "required is true or false.");
-        if (parameters?["failed"] is { } failed) DataSourceDefinitionKind.CheckLabel(failed, "/failed", errors);
+        if (parameters?["failed"] is { } failed) DataSourceDefinitionPart.CheckLabel(failed, "/failed", errors);
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -33,9 +23,8 @@ public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory sco
         var p = invocation.Parameters;
         var field = Str(p?["field"]);
         if (field is null) return ActionOutcome.NotSetUp;
-        var profile = Enum.TryParse<UploadProfile>(Str(p?["profile"]), ignoreCase: true, out var chosen) ? chosen : UploadProfile.Attachment;
         var none = new Dictionary<string, string?> { ["remotePath"] = "", ["fileName"] = "" };
-        var (file, name, answer) = await FileUploadAction.TakeAsync(guard, invocation, field, profile, none, ct);
+        var (file, name, answer) = await FileUploadAction.TakeAsync(guard, invocation, field, UploadProfile.Attachment, none, ct);
         if (file is null) return answer!;
         var folder = invocation.Values.GetValueOrDefault("folder") ?? "";
         try
@@ -47,8 +36,7 @@ public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory sco
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            var failed = p?["failed"] as JsonObject;
-            return ActionOutcome.Refused(Msg(Str(failed?["en"]) ?? "The upload to the FTP server failed.", Str(failed?["fa"]) ?? "آپلود روی FTP ناموفق بود."));
+            return ActionOutcome.Refused(Worded(p?["failed"], "file.ftpUploadFailed"));
         }
     }
 }

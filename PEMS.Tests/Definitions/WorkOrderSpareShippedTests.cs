@@ -77,8 +77,8 @@ public class WorkOrderSpareShippedTests
     private static async Task<int> IssueAsync(Env e, int wo, int wh, int? loc, decimal qty, decimal? unitCost = 10)
     {
         var usage = new MaintenanceSpareUsage { WorkOrderId = wo, MaterialItemId = e.Item, Quantity = qty, UnitCost = unitCost, TotalCost = unitCost * qty, IsActive = true };
-        e.Db.MaintenanceSpareUsages.Add(usage);
-        e.Db.InventoryTransactions.Add(new InventoryTransaction
+        e.Db.Set<MaintenanceSpareUsage>().Add(usage);
+        e.Db.Set<InventoryTransaction>().Add(new InventoryTransaction
         {
             MaterialItemId = e.Item, WarehouseId = wh, StorageLocationId = loc, TransactionType = "Issue", Quantity = qty,
             ReferenceType = "WorkOrder", ReferenceId = wo, WorkOrderId = wo
@@ -93,7 +93,7 @@ public class WorkOrderSpareShippedTests
         var e = await NewAsync();
         var origin = Stock(e, e.WhB, e.Loc, 2);          // مبدأ: کم‌موجودی
         var richer = Stock(e, e.WhA, null, 500);          // ردیف دیگر با موجودی بیشتر (هدف رفتار قبلی)
-        e.Db.MaterialStocks.AddRange(origin, richer);
+        e.Db.Set<MaterialStock>().AddRange(origin, richer);
         await e.Db.SaveChangesAsync();
         var usageId = await IssueAsync(e, e.Wo1, e.WhB, e.Loc, 5);
 
@@ -101,11 +101,11 @@ public class WorkOrderSpareShippedTests
 
         Assert.True(ok, err);
         e.Db.ChangeTracker.Clear();
-        Assert.Equal(5m, (await e.Db.MaterialStocks.SingleAsync(s => s.MaterialStockId == origin.MaterialStockId)).OnHandQuantity);
-        Assert.Equal(500m, (await e.Db.MaterialStocks.SingleAsync(s => s.MaterialStockId == richer.MaterialStockId)).OnHandQuantity);
-        var ret = await e.Db.InventoryTransactions.SingleAsync(t => t.TransactionType == "Return");
+        Assert.Equal(5m, (await e.Db.Set<MaterialStock>().SingleAsync(s => s.MaterialStockId == origin.MaterialStockId)).OnHandQuantity);
+        Assert.Equal(500m, (await e.Db.Set<MaterialStock>().SingleAsync(s => s.MaterialStockId == richer.MaterialStockId)).OnHandQuantity);
+        var ret = await e.Db.Set<InventoryTransaction>().SingleAsync(t => t.TransactionType == "Return");
         Assert.Equal((e.WhB, (int?)e.Loc), (ret.WarehouseId, ret.StorageLocationId));
-        var usage = await e.Db.MaintenanceSpareUsages.SingleAsync();
+        var usage = await e.Db.Set<MaintenanceSpareUsage>().SingleAsync();
         Assert.Equal(3m, usage.ReturnedQuantity);
         Assert.Equal(20m, usage.TotalCost);               // 10 × (5 − 3)
     }
@@ -119,7 +119,7 @@ public class WorkOrderSpareShippedTests
         await e.Db.SaveChangesAsync();
         var nullRow = Stock(e, e.WhA, null, 1);
         var locRow = Stock(e, e.WhA, locA.StorageLocationId, 900);
-        e.Db.MaterialStocks.AddRange(nullRow, locRow);
+        e.Db.Set<MaterialStock>().AddRange(nullRow, locRow);
         await e.Db.SaveChangesAsync();
         var usageId = await IssueAsync(e, e.Wo1, e.WhA, null, 4);
 
@@ -127,15 +127,15 @@ public class WorkOrderSpareShippedTests
 
         Assert.True(ok, err);
         e.Db.ChangeTracker.Clear();
-        Assert.Equal(3m, (await e.Db.MaterialStocks.SingleAsync(s => s.MaterialStockId == nullRow.MaterialStockId)).OnHandQuantity);
-        Assert.Equal(900m, (await e.Db.MaterialStocks.SingleAsync(s => s.MaterialStockId == locRow.MaterialStockId)).OnHandQuantity);
+        Assert.Equal(3m, (await e.Db.Set<MaterialStock>().SingleAsync(s => s.MaterialStockId == nullRow.MaterialStockId)).OnHandQuantity);
+        Assert.Equal(900m, (await e.Db.Set<MaterialStock>().SingleAsync(s => s.MaterialStockId == locRow.MaterialStockId)).OnHandQuantity);
     }
 
     [Fact]
     public async Task Return_WhenIssuesCameFromSeveralWarehouses_FailsWithDiagnostics_AndChangesNothing()
     {
         var e = await NewAsync();
-        e.Db.MaterialStocks.AddRange(Stock(e, e.WhA, null, 10), Stock(e, e.WhB, e.Loc, 10));
+        e.Db.Set<MaterialStock>().AddRange(Stock(e, e.WhA, null, 10), Stock(e, e.WhB, e.Loc, 10));
         await e.Db.SaveChangesAsync();
         var usageId = await IssueAsync(e, e.Wo1, e.WhA, null, 4);
         await IssueAsync(e, e.Wo1, e.WhB, e.Loc, 2);
@@ -147,18 +147,18 @@ public class WorkOrderSpareShippedTests
         Assert.Contains($"(warehouses {e.WhA}, {e.WhB}; locations {e.Loc})", err);   // SCRUM-1383: the places are named
         Assert.Contains("چند انبار", errFa);
         e.Db.ChangeTracker.Clear();
-        Assert.Equal(new[] { 10m, 10m }, (await e.Db.MaterialStocks.OrderBy(s => s.MaterialStockId).Select(s => s.OnHandQuantity).ToListAsync()).ToArray());
-        Assert.DoesNotContain(await e.Db.InventoryTransactions.ToListAsync(), t => t.TransactionType == "Return");
-        Assert.Null((await e.Db.MaintenanceSpareUsages.OrderBy(u => u.MaintenanceSpareUsageId).FirstAsync()).ReturnedQuantity);
+        Assert.Equal(new[] { 10m, 10m }, (await e.Db.Set<MaterialStock>().OrderBy(s => s.MaterialStockId).Select(s => s.OnHandQuantity).ToListAsync()).ToArray());
+        Assert.DoesNotContain(await e.Db.Set<InventoryTransaction>().ToListAsync(), t => t.TransactionType == "Return");
+        Assert.Null((await e.Db.Set<MaintenanceSpareUsage>().OrderBy(u => u.MaintenanceSpareUsageId).FirstAsync()).ReturnedQuantity);
     }
 
     [Fact]
     public async Task Return_WhenNoIssueTransactionExists_FailsInsteadOfGuessing()
     {
         var e = await NewAsync();
-        e.Db.MaterialStocks.Add(Stock(e, e.WhA, null, 10));
+        e.Db.Set<MaterialStock>().Add(Stock(e, e.WhA, null, 10));
         var usage = new MaintenanceSpareUsage { WorkOrderId = e.Wo1, MaterialItemId = e.Item, Quantity = 4, IsActive = true };
-        e.Db.MaintenanceSpareUsages.Add(usage);
+        e.Db.Set<MaintenanceSpareUsage>().Add(usage);
         await e.Db.SaveChangesAsync();
 
         var (ok, err, _) = await ReturnAsync(e.Db, usage.MaintenanceSpareUsageId, e.Wo1, 1);
@@ -166,15 +166,15 @@ public class WorkOrderSpareShippedTests
         Assert.False(ok);
         Assert.Contains("Issue", err);
         e.Db.ChangeTracker.Clear();
-        Assert.Equal(10m, (await e.Db.MaterialStocks.SingleAsync()).OnHandQuantity);
-        Assert.Empty(await e.Db.InventoryTransactions.ToListAsync());
+        Assert.Equal(10m, (await e.Db.Set<MaterialStock>().SingleAsync()).OnHandQuantity);
+        Assert.Empty(await e.Db.Set<InventoryTransaction>().ToListAsync());
     }
 
     [Fact]
     public async Task Return_ForAUsageOfAnotherWorkOrder_IsNotFound_AndIssuesOfOtherWorkOrdersAreIgnored()
     {
         var e = await NewAsync();
-        e.Db.MaterialStocks.AddRange(Stock(e, e.WhA, null, 10), Stock(e, e.WhB, e.Loc, 10));
+        e.Db.Set<MaterialStock>().AddRange(Stock(e, e.WhA, null, 10), Stock(e, e.WhB, e.Loc, 10));
         await e.Db.SaveChangesAsync();
         var usageWo1 = await IssueAsync(e, e.Wo1, e.WhA, null, 4);
         await IssueAsync(e, e.Wo2, e.WhB, e.Loc, 4);      // Issue مربوط به WO دیگر نباید ابهام بسازد
@@ -185,14 +185,14 @@ public class WorkOrderSpareShippedTests
         var right = await ReturnAsync(e.Db, usageWo1, e.Wo1, 1);
         Assert.True(right.Success, right.Error);
         e.Db.ChangeTracker.Clear();
-        Assert.Equal(11m, (await e.Db.MaterialStocks.SingleAsync(s => s.WarehouseId == e.WhA)).OnHandQuantity);
+        Assert.Equal(11m, (await e.Db.Set<MaterialStock>().SingleAsync(s => s.WarehouseId == e.WhA)).OnHandQuantity);
     }
 
     [Fact]
     public async Task Return_MoreThanOutstanding_IsRejected_AndRepeatedReturnsAccumulateWithoutExceedingTheIssue()
     {
         var e = await NewAsync();
-        e.Db.MaterialStocks.Add(Stock(e, e.WhA, null, 0));
+        e.Db.Set<MaterialStock>().Add(Stock(e, e.WhA, null, 0));
         await e.Db.SaveChangesAsync();
         var usageId = await IssueAsync(e, e.Wo1, e.WhA, null, 5);
 
@@ -203,16 +203,16 @@ public class WorkOrderSpareShippedTests
         Assert.True((await ReturnAsync(e.Db, usageId, e.Wo1, 2)).Success);
 
         e.Db.ChangeTracker.Clear();
-        Assert.Equal(5m, (await e.Db.MaterialStocks.SingleAsync()).OnHandQuantity);
-        Assert.Equal(2, await e.Db.InventoryTransactions.CountAsync(t => t.TransactionType == "Return"));
-        Assert.Equal(5m, (await e.Db.MaintenanceSpareUsages.SingleAsync()).ReturnedQuantity);
+        Assert.Equal(5m, (await e.Db.Set<MaterialStock>().SingleAsync()).OnHandQuantity);
+        Assert.Equal(2, await e.Db.Set<InventoryTransaction>().CountAsync(t => t.TransactionType == "Return"));
+        Assert.Equal(5m, (await e.Db.Set<MaintenanceSpareUsage>().SingleAsync()).ReturnedQuantity);
     }
 
     [Fact]
     public async Task Return_WhenTheOriginHasDuplicateStockRows_FailsSafely_UsageAndLedgerUntouched()
     {
         var e = await NewAsync();
-        e.Db.MaterialStocks.AddRange(Stock(e, e.WhA, null, 1), Stock(e, e.WhA, null, 2));
+        e.Db.Set<MaterialStock>().AddRange(Stock(e, e.WhA, null, 1), Stock(e, e.WhA, null, 2));
         await e.Db.SaveChangesAsync();
         var usageId = await IssueAsync(e, e.Wo1, e.WhA, null, 4);
 
@@ -221,24 +221,24 @@ public class WorkOrderSpareShippedTests
         Assert.False(ok);
         Assert.Contains("Several rows of warehouse.stock", err);
         e.Db.ChangeTracker.Clear();
-        Assert.Null((await e.Db.MaintenanceSpareUsages.SingleAsync()).ReturnedQuantity);
-        Assert.DoesNotContain(await e.Db.InventoryTransactions.ToListAsync(), t => t.TransactionType == "Return");
+        Assert.Null((await e.Db.Set<MaintenanceSpareUsage>().SingleAsync()).ReturnedQuantity);
+        Assert.DoesNotContain(await e.Db.Set<InventoryTransaction>().ToListAsync(), t => t.TransactionType == "Return");
     }
 
     [Fact]
     public async Task A_return_without_a_reason_names_the_work_order_and_a_return_of_nothing_is_refused()
     {
         var e = await NewAsync();
-        e.Db.MaterialStocks.Add(Stock(e, e.WhA, null, 0));
+        e.Db.Set<MaterialStock>().Add(Stock(e, e.WhA, null, 0));
         await e.Db.SaveChangesAsync();
         var usageId = await IssueAsync(e, e.Wo1, e.WhA, null, 5, unitCost: null);
 
         Assert.Equal((false, "The returned quantity must be greater than zero."), await ReturnAsync(e.Db, usageId, e.Wo1, 0) is var none ? (none.Success, none.Error) : default);
         Assert.True((await ReturnAsync(e.Db, usageId, e.Wo1, 1)).Success);
 
-        var ret = await e.Db.InventoryTransactions.SingleAsync(t => t.TransactionType == "Return");
+        var ret = await e.Db.Set<InventoryTransaction>().SingleAsync(t => t.TransactionType == "Return");
         Assert.Equal(("Manual", (int?)null, "برگشت از WorkOrder #" + e.Wo1), (ret.ReferenceType, ret.WorkOrderId, ret.Reason));
-        Assert.Null((await e.Db.MaintenanceSpareUsages.SingleAsync()).TotalCost);   // no unit cost: no total
+        Assert.Null((await e.Db.Set<MaintenanceSpareUsage>().SingleAsync()).TotalCost);   // no unit cost: no total
     }
 
     [Fact]
@@ -248,16 +248,16 @@ public class WorkOrderSpareShippedTests
         var held = Stock(e, e.WhA, null, 50); held.ReservedQuantity = 48;   // most on hand, little available
         var best = Stock(e, e.WhB, e.Loc, 10);
         var off = Stock(e, e.WhB, null, 900); off.IsActive = false;
-        e.Db.MaterialStocks.AddRange(held, best, off);
+        e.Db.Set<MaterialStock>().AddRange(held, best, off);
         await e.Db.SaveChangesAsync();
 
         var (ok, err, _) = await UseAsync(e.Db, e.Item, e.Wo1, 4, 2.5m);
 
         Assert.True(ok, err);
-        Assert.Equal(new[] { 50m, 6m, 900m }, await e.Db.MaterialStocks.OrderBy(s => s.MaterialStockId).Select(s => s.OnHandQuantity).ToArrayAsync());
-        var usage = await e.Db.MaintenanceSpareUsages.SingleAsync();
+        Assert.Equal(new[] { 50m, 6m, 900m }, await e.Db.Set<MaterialStock>().OrderBy(s => s.MaterialStockId).Select(s => s.OnHandQuantity).ToArrayAsync());
+        var usage = await e.Db.Set<MaintenanceSpareUsage>().SingleAsync();
         Assert.Equal((e.Wo1, e.Item, 4m, (decimal?)2.5m, (decimal?)10m, true), (usage.WorkOrderId, usage.MaterialItemId, usage.Quantity, usage.UnitCost, usage.TotalCost, usage.IsActive));
-        var issue = await e.Db.InventoryTransactions.SingleAsync();
+        var issue = await e.Db.Set<InventoryTransaction>().SingleAsync();
         Assert.Equal(("Issue", 4m, "WorkOrder", (int?)e.Wo1, (int?)e.Wo1, e.WhB, (int?)e.Loc), (issue.TransactionType, issue.Quantity, issue.ReferenceType, issue.ReferenceId, issue.WorkOrderId, issue.WarehouseId, issue.StorageLocationId));
         Assert.Equal("مصرف در WorkOrder #" + e.Wo1, issue.Reason);
     }
@@ -270,15 +270,15 @@ public class WorkOrderSpareShippedTests
     {
         var e = await NewAsync();
         var stock = Stock(e, e.WhA, null, 5); stock.ReservedQuantity = 3;
-        e.Db.MaterialStocks.Add(stock);
+        e.Db.Set<MaterialStock>().Add(stock);
         await e.Db.SaveChangesAsync();
 
         var (ok, err, _) = await UseAsync(e.Db, e.Item, e.Wo1, quantity, unitCost);
 
         Assert.Equal((false, message), (ok, err));
-        Assert.Equal(5m, (await e.Db.MaterialStocks.AsNoTracking().SingleAsync()).OnHandQuantity);
-        Assert.Empty(await e.Db.MaintenanceSpareUsages.ToListAsync());
-        Assert.Empty(await e.Db.InventoryTransactions.ToListAsync());
+        Assert.Equal(5m, (await e.Db.Set<MaterialStock>().AsNoTracking().SingleAsync()).OnHandQuantity);
+        Assert.Empty(await e.Db.Set<MaintenanceSpareUsage>().ToListAsync());
+        Assert.Empty(await e.Db.Set<InventoryTransaction>().ToListAsync());
     }
 
     [Fact]

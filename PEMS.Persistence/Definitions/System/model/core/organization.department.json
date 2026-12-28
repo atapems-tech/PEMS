@@ -11,28 +11,43 @@
     "storage": {
       "adopt": {
         "table": { "name": "Departments", "key": "DepartmentId" },
-        "same": ["name", "description"],
         "columns": { "code": { "column": "Code", "empty": "" } },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [{ "slug": "code", "maxLength": 30 }, { "slug": "name", "maxLength": 150, "required": true }, { "slug": "description", "multiline": true }],
+    "rules": {
+      "unique": [
+        {
+          "set": "form",
+          "fields": ["name"],
+          "whenChanged": true,
+          "message": { "en": "A department with this name already exists.", "fa": "دپارتمانی با همین نام از قبل وجود دارد." }
+        },
+        {
+          "set": "form",
+          "fields": ["code"],
+          "ignoreEmpty": true,
+          "whenChanged": true,
+          "message": { "en": "A department with this code already exists.", "fa": "دپارتمانی با همین کد از قبل وجود دارد." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] },
       "gates": { "create": { "roles": ["SystemAdmin", "EngineeringManager"] }, "edit": { "roles": ["SystemAdmin", "EngineeringManager"] } },
       "grants": [
         { "permission": "EngineeringDocuments.View", "fields": ["name", "is-active"] },
         { "permission": "Correspondence.Create", "fields": ["name", "is-active"] },
         { "permission": "Correspondence.View", "fields": ["name", "is-active"] }
-      ]
+      ],
+      "derived": "none"
     },
     "list": {
       "departments": {
         "title": { "en": "Departments", "fa": "دپارتمان‌ها" },
-        "description": { "en": "Departments list (page definition)", "fa": "فهرست دپارتمان‌ها (تعریف صفحه)" },
         "context": "Departments.Index",
         "columns": [
           { "key": "code" },
@@ -63,7 +78,6 @@
         },
         "rows": {
           "title": { "en": "Departments rows", "fa": "ردیف‌های دپارتمان‌ها" },
-          "description": { "en": "The rows of the departments grid", "fa": "ردیف‌های جدول دپارتمان‌ها" },
           "as": { "isActive": "is-active", "departmentId": "id" },
           "search": ["code", "name", "description"],
           "sort": ["name"],
@@ -92,7 +106,6 @@
     "form": {
       "departments": {
         "name": { "en": "Create department", "fa": "ایجاد دپارتمان" },
-        "description": { "en": "Create department / Edit department (one form, create and edit modes)", "fa": "ایجاد دپارتمان / ویرایش دپارتمان (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
@@ -104,16 +117,7 @@
             "redirect": "/p/departments",
             "handler": "record.create",
             "gate": "create",
-            "map": ["code", "name", "description"],
-            "required": ["name"],
-            "unique": [
-              { "fields": ["name"], "message": { "en": "A department with this name already exists.", "fa": "دپارتمانی با همین نام از قبل وجود دارد." } },
-              {
-                "fields": ["code"],
-                "message": { "en": "A department with this code already exists.", "fa": "دپارتمانی با همین کد از قبل وجود دارد." },
-                "ignoreEmpty": true
-              }
-            ]
+            "rules": "form"
           }
         },
         "edit": {
@@ -124,29 +128,22 @@
             "redirect": "/p/departments",
             "handler": "record.update",
             "gate": "edit",
-            "map": ["code", "name", "description"],
             "required": ["name"],
-            "unique": [
-              { "fields": ["name"], "message": { "en": "A department with this name already exists.", "fa": "دپارتمانی با همین نام از قبل وجود دارد." } },
-              {
-                "fields": ["code"],
-                "message": { "en": "A department with this code already exists.", "fa": "دپارتمانی با همین کد از قبل وجود دارد." },
-                "ignoreEmpty": true
-              }
-            ]
+            "rules": "form"
           }
         },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
           {
-            "name": "code",
+            "field": "code",
             "maxLength": 20,
             "pattern": "[A-Za-z0-9_-]+",
             "messages": {
               "pattern": { "en": "The code may only contain letters, digits, hyphen and underscore.", "fa": "کد فقط می‌تواند شامل حروف انگلیسی، عدد، خط تیره و زیرخط باشد." }
             }
           },
-          { "name": "name", "maxLength": 100, "minLength": 2, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
-          { "name": "description", "kind": "textArea", "maxLength": 500 }
+          { "field": "name", "maxLength": 100, "minLength": 2 },
+          { "field": "description", "kind": "textArea", "maxLength": 500 }
         ]
       },
       "departments-import": {
@@ -171,29 +168,8 @@
         "columns": 1
       }
     },
-    "detail": {
-      "departments-details": {
-        "title": { "en": "Departments details", "fa": "جزئیات دپارتمان‌ها" },
-        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
-        "template": "entity-details",
-        "route": null,
-        "args": {
-          "id": "departments-record",
-          "url": "/d/departments-grid",
-          "idField": "departmentId",
-          "fields": [
-            "code",
-            "name",
-            { "key": "description", "wide": true },
-            { "key": "employees", "label": { "en": "Active employees", "fa": "کارکنان فعال" }, "type": "number" },
-            { "key": "isActive", "type": "bool" }
-          ],
-          "backUrl": "/p/departments",
-          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
-          "editUrl": "/f/departments",
-          "editLabel": { "en": "Edit", "fa": "ویرایش" }
-        }
-      }
+    "sources": {
+      "organization-departments": { "title": { "en": "Departments", "fa": "دپارتمان‌ها" }, "roles": ["SystemAdmin"], "kind": "provider", "provider": "record-options", "label": "name" }
     }
   }
 }

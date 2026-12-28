@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "ProductionProducts", "key": "ProductionProductId" },
-        "same": ["code", "name", "grade", "category", "default-unit", "notes"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
@@ -34,19 +33,10 @@
       { "slug": "notes", "maxLength": 1000 }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A production product with this code already exists.", "fa": "محصول تولیدی با این کد از قبل وجود دارد." } }] },
-    "access": {
-      "everyone": ["read", "create"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
-      "gates": { "create": { "permission": "Production.Create" } }
-    },
     "list": {
       "production-products": {
         "title": { "en": "Production Products (Operations)", "fa": "محصولات تولیدی (بهره‌برداری)" },
-        "description": {
-          "en": "Operations-owned product catalog distinct from warehouse inventory items (page definition)",
-          "fa": "کاتالوگ محصولات تولیدی بهره‌برداری مجزا از اقلام انبار (تعریف صفحه)"
-        },
+        "description": { "en": "Operations-owned product catalog distinct from warehouse inventory items", "fa": "کاتالوگ محصولات تولیدی بهره‌برداری مجزا از اقلام انبار" },
         "layout": "detail-page",
         "permission": "Production.View",
         "columns": [
@@ -80,17 +70,17 @@
                 { "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
               ]
             },
-            { "id": "products", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "embedded", "density": "compact" } }
+            { "id": "products", "list": "data-grid", "settings": { "pageSize": 25, "height": 540 } }
           ]
         },
         "rows": {
           "key": "production-products",
           "title": { "en": "Production products", "fa": "محصولات تولیدی (بهره‌برداری)" },
           "description": { "en": "Operations-owned catalog of manufactured products", "fa": "کاتالوگ محصولات تولیدی تعریف‌شده توسط بهره‌برداری" },
-          "fields": ["code", "name", "grade", "category", "default-unit", "is-active", "notes", "created-at"],
-          "as": { "defaultUnit": "default-unit", "isActive": "is-active", "createdDate": "created-at", "productionProductId": "id" },
+          "fields": ["code", "name", "grade", "category", "defaultUnit", "isActive", "notes", "created-at"],
           "search": ["code", "name", "grade"],
-          "sort": ["code"]
+          "sort": ["code"],
+          "as": { "createdDate": "created-at", "productionProductId": "id" }
         }
       }
     },
@@ -104,11 +94,19 @@
           "success": { "en": "The production product was created.", "fa": "محصول تولیدی ایجاد شد." },
           "redirect": "/p/production-products",
           "handler": "record.create",
-          "gate": "create",
-          "map": { "code": "code", "name": "name", "grade": "grade", "category": "category", "defaultUnit": "default-unit", "notes": "notes" },
-          "required": ["code", "name"]
+          "gate": "create"
         },
         "fields": ["code", "name", "grade", "category", { "field": "default-unit" }, "notes"]
+      }
+    },
+    "sources": {
+      "production-product-choices": {
+        "title": { "en": "Production product choices", "fa": "انتخاب محصول تولیدی" },
+        "description": { "en": "Dropdown choices of active operations-owned production products", "fa": "لیست انتخاب محصولات تولیدی فعال بهره‌برداری" },
+        "kind": "provider",
+        "provider": "record-options",
+        "label": "{code} - {name}",
+        "order": "code"
       }
     }
   }

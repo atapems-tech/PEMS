@@ -25,13 +25,23 @@
       },
       "redirect": "/p/database-update"
     },
-    "/d/database-update-ownership-grid": {
-      "key": "database-update-ownership-grid",
-      "kind": "data-source",
-      "parameters": {},
-      "permission": "Definitions.View",
-      "provider": "ownership-preflight",
-      "serves": "grid"
+    "/a/database-update-reinstall": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "database-update-reinstall",
+      "kind": "action",
+      "parameters": {
+        "action": "Reinstall",
+        "args": {
+          "performedBy": "context:userName"
+        },
+        "model": "DatabaseUpdate",
+        "precondition": {
+          "action": "BuildEntitled",
+          "model": "Licence"
+        }
+      },
+      "redirect": "/p/database-update"
     },
     "/d/database-update-pending": {
       "key": "database-update-pending",
@@ -86,7 +96,6 @@
           "multiple": false,
           "name": "backupConfirmed",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -126,7 +135,6 @@
           "multiple": false,
           "name": "backupConfirmed",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -156,11 +164,11 @@
         "intro",
         "status",
         "pending-link",
+        "reinstall-note",
+        "reinstall",
         "list",
         "list.new",
-        "list.grid",
-        "preflight-title",
-        "preflight"
+        "list.grid"
       ],
       "parts": {
         "intro": {
@@ -527,89 +535,14 @@
             "blocks[0].href": "/p/database-update-pending"
           }
         },
-        "preflight": {
-          "columnOrder": [
-            "form",
-            "field",
-            "code",
-            "reason"
-          ],
-          "columns": {
-            "code": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Code",
-                "fa": "کد"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "code",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 120
-            },
-            "field": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Field",
-                "fa": "فیلد"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "field",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 160
-            },
-            "form": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Form",
-                "fa": "فرم"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "form",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 240
-            },
-            "reason": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "reason",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 480
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/database-update-ownership-grid"
+        "reinstall": {
+          "component": "action-button",
+          "label": {
+            "en": "Install the definitions again",
+            "fa": "نصب دوبارهٔ تعریف‌ها"
           }
         },
-        "preflight-title": {
+        "reinstall-note": {
           "component": "content-blocks"
         },
         "status": {
@@ -620,7 +553,10 @@
             "appliedMigrationCount",
             "knownMigrationCount",
             "lastAppliedMigration",
-            "latestKnownMigration"
+            "latestKnownMigration",
+            "installedAtUtc",
+            "installSucceeded",
+            "installSummary"
           ],
           "fields": {
             "appliedMigrationCount": {
@@ -629,6 +565,29 @@
                 "en": "Migrations applied",
                 "fa": "Migration های اعمال‌شده"
               }
+            },
+            "installSucceeded": {
+              "key": "installSucceeded",
+              "label": {
+                "en": "Install complete",
+                "fa": "نصب کامل"
+              },
+              "type": "bool"
+            },
+            "installSummary": {
+              "key": "installSummary",
+              "label": {
+                "en": "Result of the install",
+                "fa": "نتیجهٔ نصب"
+              }
+            },
+            "installedAtUtc": {
+              "key": "installedAtUtc",
+              "label": {
+                "en": "Definitions installed (UTC)",
+                "fa": "نصب تعریف‌ها (UTC)"
+              },
+              "type": "datetime"
             },
             "knownMigrationCount": {
               "key": "knownMigrationCount",
@@ -671,7 +630,6 @@
       "problems": {
         "Instance \"status\": the record cannot be read here.": true
       },
-      "route": "database-update",
       "title": {
         "en": "Database update",
         "fa": "به‌روزرسانی پایگاه داده"
@@ -714,35 +672,20 @@
           }
         }
       },
-      "route": "database-update-pending",
       "template": "entity-list",
       "title": {
         "en": "Pending migrations",
         "fa": "مهاجرت‌های در انتظار"
       }
-    },
-    "redirect /database-update": {
-      "declared": "/p/database-update",
-      "definition": "database-update",
-      "goesTo": "/p/database-update",
-      "kind": "redirect",
-      "sample": "/database-update"
-    },
-    "redirect /database-update-pending": {
-      "declared": "/p/database-update-pending",
-      "definition": "database-update-pending",
-      "goesTo": "/p/database-update-pending",
-      "kind": "redirect",
-      "sample": "/database-update-pending"
     }
   },
   "appliers": {},
   "definitions": {
     "action": [
-      "database-update-apply"
+      "database-update-apply",
+      "database-update-reinstall"
     ],
     "data-source": [
-      "database-update-ownership-grid",
       "database-update-pending",
       "database-update-runs",
       "database-update-status"
@@ -765,7 +708,7 @@
       "kind": "Link",
       "order": 25,
       "parent": "admin.sub.monitoring",
-      "rule": "Always",
+      "rule": "Perm:Definitions.View",
       "title": {
         "en": "Database Update",
         "fa": "به‌روزرسانی پایگاه داده"
@@ -790,8 +733,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -814,8 +757,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -838,8 +781,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -862,8 +805,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -886,8 +829,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -910,8 +853,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -934,8 +877,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -958,8 +901,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -982,8 +925,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1006,8 +949,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1030,8 +973,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1054,8 +997,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1065,15 +1008,12 @@
     },
     "Definitions.Editor": {
       "may": {
-        "/d/database-update-ownership-grid": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
         "/p/database-update-pending": true
       },
-      "menu": {
-        "admin.dbupdate": true
-      },
+      "menu": {},
       "shows": {
         "/p/database-update": {
           "intro": true,
@@ -1081,8 +1021,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1105,8 +1045,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1129,8 +1069,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1153,8 +1093,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1177,8 +1117,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1201,8 +1141,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1225,8 +1165,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1249,8 +1189,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1273,8 +1213,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1297,8 +1237,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1321,8 +1261,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1345,8 +1285,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1369,8 +1309,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1393,8 +1333,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1417,8 +1357,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1441,8 +1381,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1465,8 +1405,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1489,8 +1429,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1513,8 +1453,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1537,8 +1477,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1561,8 +1501,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1585,8 +1525,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1609,8 +1549,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1633,8 +1573,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1657,8 +1597,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1681,8 +1621,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1705,8 +1645,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1729,8 +1669,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1753,8 +1693,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1777,8 +1717,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1801,8 +1741,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1825,8 +1765,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1849,8 +1789,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1873,8 +1813,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1897,8 +1837,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1921,8 +1861,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1945,8 +1885,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1969,8 +1909,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -1993,8 +1933,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2017,8 +1957,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2041,8 +1981,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2065,8 +2005,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2089,8 +2029,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2113,8 +2053,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2137,8 +2077,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2161,8 +2101,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2185,8 +2125,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2209,8 +2149,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2233,8 +2173,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2257,8 +2197,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2281,8 +2221,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2305,8 +2245,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2329,8 +2269,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2353,8 +2293,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2377,8 +2317,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2401,8 +2341,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2425,8 +2365,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2449,8 +2389,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2473,8 +2413,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2497,8 +2437,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2521,8 +2461,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2545,8 +2485,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2569,8 +2509,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2593,8 +2533,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2617,8 +2557,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2641,8 +2581,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2665,8 +2605,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2677,7 +2617,7 @@
     "SystemAdmin": {
       "may": {
         "/a/database-update-apply": true,
-        "/d/database-update-ownership-grid": true,
+        "/a/database-update-reinstall": true,
         "/d/database-update-pending": true,
         "/d/database-update-runs": true,
         "/d/database-update-status": true,
@@ -2696,8 +2636,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2720,8 +2660,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2744,8 +2684,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {
@@ -2768,8 +2708,8 @@
           "list.grid": true,
           "list.new": true,
           "pending-link": true,
-          "preflight": true,
-          "preflight-title": true,
+          "reinstall": true,
+          "reinstall-note": true,
           "status": true
         },
         "/p/database-update-pending": {

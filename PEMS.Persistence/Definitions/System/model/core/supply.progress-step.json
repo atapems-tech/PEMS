@@ -5,15 +5,7 @@
   "version": 1,
   "title": { "fa": "گام پیشرفت", "en": "Progress step" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "progress-step",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "supply-progress-step",
-        "columns": { "titleFa": "title-fa", "phaseFa": "phase-fa", "phaseWeight": "phase-weight", "stepWeight": "step-weight", "sortOrder": "sort-order" }
-      }
-    },
+    "model": { "module": "supply", "slug": "progress-step", "titleField": "title" },
     "menu": { "in": "sourcing", "order": 18 },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
@@ -33,13 +25,12 @@
       },
       { "slug": "sort-order", "type": "number" }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" }, "derived": "read" },
     "list": {
       "page": "/p/supply-progress-steps",
       "supply-progress-steps": {
+        "use": "supply.code-list",
+        "with": { "page": "supply-progress-step", "en": "Progress step", "fa": "گام پیشرفت" },
         "title": { "fa": "گام‌های پیشرفت", "en": "Progress steps" },
-        "description": null,
-        "permission": "Supply.View",
         "columns": [
           { "key": "code" },
           { "key": "title" },
@@ -51,23 +42,11 @@
           { "key": "sortOrder", "width": 160 },
           { "key": "isActive", "width": 90 }
         ],
-        "width": 200,
-        "buttons": [{ "key": "edit", "url": "/f/supply-progress-step/{id}" }, { "key": "toggle", "url": "/a/supply-progress-step-toggle" }],
-        "buttonsWidth": 240,
-        "args": { "newUrl": "/f/supply-progress-step", "newLabel": { "fa": "جدید", "en": "New" } },
-        "rows": {
-          "key": "supply-progress-step-grid",
-          "title": { "fa": "فهرست گام پیشرفت", "en": "Progress step list" },
-          "description": null,
-          "search": ["code", "title", "title-fa"],
-          "sort": ["-code"],
-          "as": { "titleFa": "title-fa", "phaseFa": "phase-fa", "phaseWeight": "phase-weight", "stepWeight": "step-weight", "sortOrder": "sort-order", "isActive": "is-active" }
-        }
+        "rows": { "search": ["code", "title", "title-fa"], "as": ["titleFa", "phaseFa", "phaseWeight", "stepWeight", "sortOrder", "isActive"] }
       }
     },
     "form": {
       "supply-progress-step": {
-        "description": { "en": "New progress step / Edit progress step (one form, create and edit modes)", "fa": "گام پیشرفت جدید / ویرایش گام پیشرفت (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "گام پیشرفت جدید", "en": "New progress step" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش گام پیشرفت", "en": "Edit progress step" }, "warnOnLeave": true },

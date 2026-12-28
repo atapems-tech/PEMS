@@ -7,17 +7,17 @@ using PEMS.Application.AI.Parser;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1376: the AI reads the text of a file, by the words of the definition:
-//   "ask": { "prompt": "Read this order.\n{shape}\nIt is about: {hint}\n{text}", "chars": 12000, "pieces": true }
-// {shape} is the JSON the answer has (made from the input answer), {text} the text of the file, {hint} what the user typed; a line of the prompt with {hint} is left out when nothing was typed.
-// A text longer than chars is cut at the end of a line: with pieces every piece is asked and the lists are joined, without it only the first piece is read. The AI may add warnings of its own.
+// The AI reads the text of a file, by the words of the definition: "ask".
 public static class FileAsk
 {
-    public static async Task<FileReading> ReadAsync(IServiceProvider services, string path, string ending, JsonObject ask, FileAnswer answer, string? hint, CancellationToken ct)
+    public static async Task<FileReading> ReadAsync(IServiceProvider services, string path, string ending, JsonObject ask, FileAnswer answer, string? hint,
+        CancellationToken ct)
     {
-        if (services.GetRequiredService<IDocumentTextExtractorFactory>().GetExtractor(ending) is not { } extractor) return FileReading.Failed($"A file of the type {ending} cannot be read.", $"فایل از نوع {ending} خوانده نمی‌شود.");
+        if (services.GetRequiredService<IDocumentTextExtractorFactory>().GetExtractor(ending) is not { } extractor)
+            return FileReading.Failed(EngineText("file.fileTypeCannotRead", ending));
         var text = await extractor.ExtractAsync(path);
-        if (!text.HasContent) return FileReading.Failed("No text was found in the file (a poor scan, or an empty file).", "متنی در فایل پیدا نشد (اسکن کم‌کیفیت یا فایل خالی).") with { UsedOcr = text.UsedOcr };
+        if (!text.HasContent)
+            return FileReading.Failed(EngineText("file.noTextFoundFilePoor")) with { UsedOcr = text.UsedOcr };
 
         var pieces = Pieces(text.FullText, (int)ask["chars"]!, (bool?)ask["pieces"] == true);
         var (answers, warnings) = (new List<JsonElement>(), new List<string>());
@@ -25,7 +25,7 @@ public static class FileAsk
         {
             var (found, problem) = await AskAsync(services, Prompt((string)ask["prompt"]!, answer, pieces[i], hint), ct);
             if (found is { } one) answers.Add(one);
-            else warnings.Add(FileReading.Say($"Part {i + 1} of {pieces.Count}: ", $"بخش {i + 1} از {pieces.Count}: ") + problem);
+            else warnings.Add(FileReading.Say(EngineText("file.part", i + 1, pieces.Count)) + problem);
         }
         var read = answers.Count > 0 ? Joined(answers, answer) : new FileReading(false, warnings[0]);
         return read with { UsedOcr = text.UsedOcr, Pieces = pieces.Count, Warnings = [.. warnings, .. read.Warnings] };
@@ -35,17 +35,19 @@ public static class FileAsk
     {
         try
         {
-            return Json(await services.GetRequiredService<IOllamaService>().GenerateAsync(prompt, new OllamaGenerateOptions { JsonMode = true })) is { } answer ? (answer, null)
-                : (null, FileReading.Say("the answer of the AI could not be read; a larger model may read it.", "پاسخ هوش مصنوعی خوانا نبود؛ شاید مدل بزرگ‌تری لازم باشد."));
+            return Json(await services.GetRequiredService<IOllamaService>().GenerateAsync(prompt, new OllamaGenerateOptions { JsonMode = true })) is { } answer
+                ? (answer, null)
+                : (null, FileReading.Say(EngineText("file.answerAiCouldNotRead")));
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             services.GetService<ILoggerFactory>()?.CreateLogger(typeof(FileAsk)).LogError(ex, "The AI engine gave no answer for the text of a file.");
-            return (null, FileReading.Say("the AI engine gave no answer.", "موتور هوش مصنوعی پاسخ نداد."));
+            return (null, FileReading.Say(EngineText("file.aiEngineGaveNoAnswer")));
         }
     }
 
-    /// <summary>The text in pieces of at most <paramref name="chars"/> characters, cut at the end of a line where there is one; only the first when not <paramref name="all"/>. Pure.</summary>
+    /// <summary>The text in pieces of at most <paramref name="chars"/> characters, cut at the end of a line where there is one; only the first when not
+    /// <paramref name="all"/>. Pure.</summary>
     public static IReadOnlyList<string> Pieces(string text, int chars, bool all)
     {
         var pieces = new List<string>();
@@ -87,8 +89,10 @@ public static class FileAsk
     public static FileReading Joined(IReadOnlyList<JsonElement> answers, FileAnswer answer) => new(true)
     {
         Understood = answers.Count,
-        About = answers.Select(a => Part(a, answer.About)).Where(a => a.ValueKind == JsonValueKind.Object).Select(a => answer.AboutFields.ToDictionary(f => f.Key, f => Value(Part(a, f.Key)))).FirstOrDefault(),
-        Lists = answer.Lists.ToDictionary(l => l.Name, l => answers.SelectMany(a => Items(a, l.Name)).Where(i => i.ValueKind == JsonValueKind.Object).Select(i => Row(i, l)).Where(l.Keeps).ToList()),
+        About = answers.Select(a => Part(a, answer.About)).Where(a => a.ValueKind == JsonValueKind.Object)
+            .Select(a => answer.AboutFields.ToDictionary(f => f.Key, f => Value(Part(a, f.Key)))).FirstOrDefault(),
+        Lists = answer.Lists.ToDictionary(l => l.Name,
+            l => answers.SelectMany(a => Items(a, l.Name)).Where(i => i.ValueKind == JsonValueKind.Object).Select(i => Row(i, l)).Where(l.Keeps).ToList()),
         Warnings = answers.SelectMany(a => Items(a, "warnings")).Select(w => Value(w) as string).OfType<string>().Where(w => w.Trim().Length > 0).ToList(),
     };
 
@@ -98,15 +102,17 @@ public static class FileAsk
         foreach (var (field, _) in list.Fields)
             if (field != list.Rest) row[field] = Value(Part(item, field));
             else if (Part(item, field) is { ValueKind: JsonValueKind.Object } rest)
-                list.SetRest(row, rest.EnumerateObject().GroupBy(p => p.Name).Select(g => KeyValuePair.Create(g.Key, Value(g.Last().Value)?.ToString() ?? "")).ToList());
+                list.SetRest(row, rest.EnumerateObject().GroupBy(p => p.Name).Select(g => KeyValuePair.Create(g.Key, Value(g.Last().Value)?.ToString() ?? ""))
+                    .ToList());
         return row;
     }
 
-    /// <summary>A member of an object by its name, in any case; an undefined element when it has none.</summary>
     private static JsonElement Part(JsonElement item, string? name)
-        => item.ValueKind == JsonValueKind.Object ? item.EnumerateObject().LastOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)).Value : default;
+        => item.ValueKind == JsonValueKind.Object
+            ? item.EnumerateObject().LastOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)).Value : default;
 
-    private static List<JsonElement> Items(JsonElement answer, string name) => Part(answer, name) is { ValueKind: JsonValueKind.Array } list ? list.EnumerateArray().ToList() : [];
+    private static List<JsonElement> Items(JsonElement answer, string name) => Part(answer, name) is { ValueKind: JsonValueKind.Array } list
+        ? list.EnumerateArray().ToList() : [];
 
     private static object? Value(JsonElement value) => value.ValueKind switch
     {

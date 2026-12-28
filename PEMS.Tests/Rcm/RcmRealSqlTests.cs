@@ -53,7 +53,7 @@ public class RcmRealSqlTests
             EquipmentId = e.EquipmentId, StrategyType = type, ConsequenceCategory = consequence, Frequency = frequency,
             FailureModeCode = failureModeCode, Justification = justification, IsActive = active
         };
-        ctx.MaintenanceStrategies.Add(s);
+        ctx.Set<MaintenanceStrategy>().Add(s);
         await ctx.SaveChangesAsync();
         await ctx.Database.ExecuteSqlRawAsync(
             "UPDATE MaintenanceStrategies SET Status = N'Draft', FamilyId = '00000000-0000-0000-0000-000000000000' WHERE MaintenanceStrategyId = {0}",
@@ -90,12 +90,12 @@ public class RcmRealSqlTests
 
         var p1 = new MaintenancePlan { EquipmentId = e1.EquipmentId, MaintenanceStrategyId = s1.MaintenanceStrategyId, PlanNumber = "MP-" + U(), Title = "Plan on s1", IsActive = true };
         var pMismatch = new MaintenancePlan { EquipmentId = e2.EquipmentId, MaintenanceStrategyId = s1.MaintenanceStrategyId, PlanNumber = "MP-" + U(), Title = "Mismatched plan", IsActive = true };
-        ctx.MaintenancePlans.AddRange(p1, pMismatch);
+        ctx.Set<MaintenancePlan>().AddRange(p1, pMismatch);
         await ctx.SaveChangesAsync();
         ctx.ChangeTracker.Clear();
 
         await RunMigrationAsync(ctx);
-        var after = await ctx.MaintenanceStrategies.AsNoTracking()
+        var after = await ctx.Set<MaintenanceStrategy>().AsNoTracking()
             .Where(s => new[] { s1.MaintenanceStrategyId, s2.MaintenanceStrategyId, s3.MaintenanceStrategyId, s4.MaintenanceStrategyId }.Contains(s.MaintenanceStrategyId))
             .ToDictionaryAsync(s => s.MaintenanceStrategyId);
 
@@ -120,25 +120,25 @@ public class RcmRealSqlTests
 
         // شناسه‌ها حفظ شدند و هر استراتژی تک‌تگی دقیقاً یک Assignment گرفت
         var ids = new[] { s1.MaintenanceStrategyId, s2.MaintenanceStrategyId, s3.MaintenanceStrategyId, s4.MaintenanceStrategyId };
-        var assignments = await ctx.MaintenanceStrategyAssignments.AsNoTracking().Where(a => ids.Contains(a.MaintenanceStrategyId)).ToListAsync();
+        var assignments = await ctx.Set<MaintenanceStrategyAssignment>().AsNoTracking().Where(a => ids.Contains(a.MaintenanceStrategyId)).ToListAsync();
         Assert.Equal(4, assignments.Count);
         Assert.False(assignments.Single(a => a.MaintenanceStrategyId == s3.MaintenanceStrategyId).IsActive);
         Assert.Equal(e1.EquipmentId, assignments.Single(a => a.MaintenanceStrategyId == s1.MaintenanceStrategyId).EquipmentId);
 
         // Plan مرجع به Assignment وصل شد؛ Plan با تجهیز ناهماهنگ (ریسک مسئله ۱۵) دست‌نخورده و بی‌اتصال ماند
-        var planAfter = await ctx.MaintenancePlans.AsNoTracking().ToDictionaryAsync(p => p.MaintenancePlanId);
+        var planAfter = await ctx.Set<MaintenancePlan>().AsNoTracking().ToDictionaryAsync(p => p.MaintenancePlanId);
         Assert.Equal(assignments.Single(a => a.MaintenanceStrategyId == s1.MaintenanceStrategyId).MaintenanceStrategyAssignmentId,
             planAfter[p1.MaintenancePlanId].MaintenanceStrategyAssignmentId);
         Assert.Null(planAfter[pMismatch.MaintenancePlanId].MaintenanceStrategyAssignmentId);
         Assert.Equal(s1.MaintenanceStrategyId, planAfter[pMismatch.MaintenancePlanId].MaintenanceStrategyId);
 
-        Assert.Equal(4, await ctx.MaintenanceStrategyHistories.CountAsync(h => ids.Contains(h.MaintenanceStrategyId) && h.Action == "Created"));
+        Assert.Equal(4, await ctx.Set<MaintenanceStrategyHistory>().CountAsync(h => ids.Contains(h.MaintenanceStrategyId) && h.Action == "Created"));
 
         // Idempotent: اجرای دوباره هیچ ردیف/تخصیص/تاریخچه‌ی اضافه نمی‌سازد و مقادیر را تغییر نمی‌دهد
         await RunMigrationAsync(ctx);
-        Assert.Equal(4, await ctx.MaintenanceStrategyAssignments.CountAsync(a => ids.Contains(a.MaintenanceStrategyId)));
-        Assert.Equal(4, await ctx.MaintenanceStrategyHistories.CountAsync(h => ids.Contains(h.MaintenanceStrategyId) && h.Action == "Created"));
-        var again = await ctx.MaintenanceStrategies.AsNoTracking().SingleAsync(s => s.MaintenanceStrategyId == s2.MaintenanceStrategyId);
+        Assert.Equal(4, await ctx.Set<MaintenanceStrategyAssignment>().CountAsync(a => ids.Contains(a.MaintenanceStrategyId)));
+        Assert.Equal(4, await ctx.Set<MaintenanceStrategyHistory>().CountAsync(h => ids.Contains(h.MaintenanceStrategyId) && h.Action == "Created"));
+        var again = await ctx.Set<MaintenanceStrategy>().AsNoTracking().SingleAsync(s => s.MaintenanceStrategyId == s2.MaintenanceStrategyId);
         Assert.Equal("Draft", again.Status);
     }
 
@@ -146,7 +146,7 @@ public class RcmRealSqlTests
     public async Task DryRunReportSql_IsReadOnly_AndExecutesAgainstTheRealSchema()
     {
         using var ctx = PemsDbContextFactory.CreateSqlServerOrThrow();
-        var before = await ctx.MaintenanceStrategies.CountAsync();
+        var before = await ctx.Set<MaintenanceStrategy>().CountAsync();
 
         var connection = ctx.Database.GetDbConnection();
         await connection.OpenAsync();
@@ -158,7 +158,7 @@ public class RcmRealSqlTests
 
         Assert.True(rows >= 10);
         await connection.CloseAsync();
-        Assert.Equal(before, await ctx.MaintenanceStrategies.CountAsync());
+        Assert.Equal(before, await ctx.Set<MaintenanceStrategy>().CountAsync());
     }
 
     [Fact]
@@ -168,16 +168,16 @@ public class RcmRealSqlTests
         var (cls, mode, project, discipline) = await SeedBaseAsync(ctx);
         var tag = await TagAsync(ctx, project, discipline, cls);
         var s = new MaintenanceStrategy { EquipmentClassId = cls.EquipmentClassId, FailureModeId = mode.FailureModeId, FailureModeCode = mode.Code, StrategyType = "Preventive", ConsequenceCategory = "Operational", Status = "Active" };
-        ctx.MaintenanceStrategies.Add(s);
+        ctx.Set<MaintenanceStrategy>().Add(s);
         await ctx.SaveChangesAsync();
 
-        ctx.MaintenanceStrategyAssignments.Add(new MaintenanceStrategyAssignment { MaintenanceStrategyId = s.MaintenanceStrategyId, EquipmentId = tag.EquipmentId });
+        ctx.Set<MaintenanceStrategyAssignment>().Add(new MaintenanceStrategyAssignment { MaintenanceStrategyId = s.MaintenanceStrategyId, EquipmentId = tag.EquipmentId });
         await ctx.SaveChangesAsync();
 
-        ctx.MaintenanceStrategyAssignments.Add(new MaintenanceStrategyAssignment { MaintenanceStrategyId = s.MaintenanceStrategyId, EquipmentId = tag.EquipmentId, IsActive = false, Status = "Retired" });
+        ctx.Set<MaintenanceStrategyAssignment>().Add(new MaintenanceStrategyAssignment { MaintenanceStrategyId = s.MaintenanceStrategyId, EquipmentId = tag.EquipmentId, IsActive = false, Status = "Retired" });
         await ctx.SaveChangesAsync(); // رکورد بسته مجاز است
 
-        ctx.MaintenanceStrategyAssignments.Add(new MaintenanceStrategyAssignment { MaintenanceStrategyId = s.MaintenanceStrategyId, EquipmentId = tag.EquipmentId });
+        ctx.Set<MaintenanceStrategyAssignment>().Add(new MaintenanceStrategyAssignment { MaintenanceStrategyId = s.MaintenanceStrategyId, EquipmentId = tag.EquipmentId });
         await Assert.ThrowsAsync<DbUpdateException>(() => ctx.SaveChangesAsync());
     }
 }

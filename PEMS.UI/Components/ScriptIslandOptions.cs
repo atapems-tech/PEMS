@@ -2,8 +2,9 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-697: a front-end island (React or any bundle the product ships under /dist/): a root element, the boot data the bundle reads as JSON, its stylesheets and its module script. The Bklit
-// dashboards bundle (frontend/dashboards) is the first one. Only files of this site under /dist/ can be named, so a definition cannot load a script from anywhere else.
+// SCRUM-697: a front-end island (React or any bundle the product ships under /dist/): a root element, the boot data the bundle reads as JSON, its
+// stylesheets and its module script. The Bklit dashboards bundle (frontend/dashboards) is the first one. Only files of this site under /dist/ can be named,
+// so a definition cannot load a script from anywhere else.
 
 /// <summary>Inputs of <see cref="PemsScriptIsland"/>.</summary>
 public sealed record ScriptIslandOptions : FrameOptions

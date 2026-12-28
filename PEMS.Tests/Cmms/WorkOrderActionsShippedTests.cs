@@ -19,10 +19,10 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
     private async Task<int> WaitingAsync(bool permit, bool isolation)
     {
         var job = new JobPlan { JobPlanNumber = "JP-1", Title = "Overhaul", PermitRequired = permit, LOTORequired = isolation, IsActive = true };
-        Ctx.JobPlans.Add(job);
+        Ctx.Set<JobPlan>().Add(job);
         await Ctx.SaveChangesAsync();
         var plan = new MaintenancePlan { PlanNumber = "MP-1", Title = "PM", EquipmentId = EquipmentId, JobPlanId = job.JobPlanId, IsActive = true };
-        Ctx.MaintenancePlans.Add(plan);
+        Ctx.Set<MaintenancePlan>().Add(plan);
         await Ctx.SaveChangesAsync();
         var id = await CreateAsync();
         (await Ctx.WorkOrders.SingleAsync(w => w.WorkOrderId == id)).MaintenancePlanId = plan.MaintenancePlanId;
@@ -44,7 +44,7 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
     private async Task<IsolationPoint> PointAsync(Permit permit, string status, bool active = true)
     {
         var point = new IsolationPoint { PermitId = permit.PermitId, EnergyType = "Electrical", Location = "MCC-1", Status = status, IsActive = active };
-        Ctx.IsolationPoints.Add(point);
+        Ctx.Set<IsolationPoint>().Add(point);
         await Ctx.SaveChangesAsync();
         return point;
     }
@@ -88,13 +88,13 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         var id = await WaitingAsync(permit: true, isolation: false);
         var permit = await PermitAsync(id);
         var rule = new PermitExecutionRequirement { PermitType = "HotWork", RequireValidGasTest = true, IsActive = true };
-        Ctx.PermitExecutionRequirements.Add(rule);
+        Ctx.Set<PermitExecutionRequirement>().Add(rule);
         await Ctx.SaveChangesAsync();
         const string Needed = "A valid (Passed, not expired) Gas Test is required";
         Assert.Contains(Needed, await Fail(id, "issue", Ops));
 
         var test = new GasTest { PermitId = permit.PermitId, Location = "Near the pump", TestedAt = DateTime.Now, TesterEmployeeId = Ops.EmployeeId!.Value, Status = "Failed", ValidUntil = DateTime.Now.AddHours(4), IsActive = true };
-        Ctx.GasTests.Add(test);
+        Ctx.Set<GasTest>().Add(test);
         await Ctx.SaveChangesAsync();
         Assert.Contains(Needed, await Fail(id, "issue", Ops));
         test.Status = "Passed"; test.ValidUntil = DateTime.Now.AddHours(-1);
@@ -113,10 +113,10 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
     public async Task The_older_start_passes_the_same_gate()
     {
         var job = new JobPlan { JobPlanNumber = "JP-2", Title = "Overhaul", PermitRequired = true, IsActive = true };
-        Ctx.JobPlans.Add(job);
+        Ctx.Set<JobPlan>().Add(job);
         await Ctx.SaveChangesAsync();
         var plan = new MaintenancePlan { PlanNumber = "MP-2", Title = "PM", EquipmentId = EquipmentId, JobPlanId = job.JobPlanId, IsActive = true };
-        Ctx.MaintenancePlans.Add(plan);
+        Ctx.Set<MaintenancePlan>().Add(plan);
         await Ctx.SaveChangesAsync();
         var order = new WorkOrder { EquipmentId = EquipmentId, WorkOrderNumber = "WO-OLD-1", WorkOrderType = "Preventive", Priority = "Medium", Status = "Open", MaintenancePlanId = plan.MaintenancePlanId, IsActive = true };
         Ctx.WorkOrders.Add(order);
@@ -168,14 +168,14 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         await Do(id, "record-completion", Executor, null, [.. Data(), ("failureEffect", "pump stopped"), ("correctiveAction", "seal changed")]);
         var order = await Wo(id);
         Assert.Equal(("Leakage", "Wear", "seal", (decimal?)2, "pump stopped"), (order.FailureModeCode, order.FailureCauseCode, order.RootCause, order.DowntimeHours, order.FailureEffect));
-        var failure = await Ctx.FailureRecords.AsNoTracking().SingleAsync(f => f.WorkOrderId == id);
+        var failure = await Ctx.Set<FailureRecord>().AsNoTracking().SingleAsync(f => f.WorkOrderId == id);
         Assert.Equal((EquipmentId, "Leakage", "Wear", "pump stopped", "seal", "seal changed", (decimal?)2),
             (failure.EquipmentId, failure.FailureMode, failure.FailureCause, failure.FailureEffect, failure.RootCause, failure.CorrectiveAction, failure.DowntimeHours));
 
         // a second completion after a return changes the one failure record
         await Do(id, "return-execution", Executor);
         await Do(id, "record-completion", Executor, null, Data("Vibration"));
-        Assert.Equal("Vibration", (await Ctx.FailureRecords.AsNoTracking().SingleAsync(f => f.WorkOrderId == id)).FailureMode);
+        Assert.Equal("Vibration", (await Ctx.Set<FailureRecord>().AsNoTracking().SingleAsync(f => f.WorkOrderId == id)).FailureMode);
     }
 
     [Theory]
@@ -186,8 +186,8 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         var id = await InExecutionAsync(type);
         await Do(id, "record-completion", Executor, null, Data());
         Assert.Null((await Wo(id)).FailureModeCode);                   // posted all the same: it is not kept for planned work
-        Assert.Empty(Ctx.FailureRecords);
-        Assert.Equal(1, await Ctx.MaintenanceHistories.CountAsync(h => h.WorkOrderId == id));
+        Assert.Empty(Ctx.Set<FailureRecord>());
+        Assert.Equal(1, await Ctx.Set<MaintenanceHistory>().CountAsync(h => h.WorkOrderId == id));
     }
 
     [Fact]
@@ -212,19 +212,19 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
     {
         var id = await InExecutionAsync("Corrective");
         var item = new MaterialItem { MaterialCode = "SEAL-1", Description = "Mechanical seal", IsActive = true };
-        Ctx.MaterialItems.Add(item);
+        Ctx.Set<MaterialItem>().Add(item);
         await Ctx.SaveChangesAsync();
         void Labour(decimal hours, decimal overtime, decimal cost, bool active = true)
-            => Ctx.WorkOrderLabors.Add(new WorkOrderLabor { WorkOrderId = id, EmployeeId = Executor.EmployeeId!.Value, WorkDate = DateTime.Today, RegularHours = hours, OvertimeHours = overtime, LaborCost = cost, IsActive = active });
+            => Ctx.Set<WorkOrderLabor>().Add(new WorkOrderLabor { WorkOrderId = id, EmployeeId = Executor.EmployeeId!.Value, WorkDate = DateTime.Today, RegularHours = hours, OvertimeHours = overtime, LaborCost = cost, IsActive = active });
         Labour(4, 1, 550); Labour(9, 0, 900, active: false);
-        Ctx.MaintenanceSpareUsages.Add(new MaintenanceSpareUsage { WorkOrderId = id, MaterialItemId = item.MaterialItemId, Quantity = 2, TotalCost = 100.254m, IsActive = true });
-        Ctx.MaintenanceSpareUsages.Add(new MaintenanceSpareUsage { WorkOrderId = id, MaterialItemId = item.MaterialItemId, Quantity = 1, TotalCost = null, IsActive = true });
+        Ctx.Set<MaintenanceSpareUsage>().Add(new MaintenanceSpareUsage { WorkOrderId = id, MaterialItemId = item.MaterialItemId, Quantity = 2, TotalCost = 100.254m, IsActive = true });
+        Ctx.Set<MaintenanceSpareUsage>().Add(new MaintenanceSpareUsage { WorkOrderId = id, MaterialItemId = item.MaterialItemId, Quantity = 1, TotalCost = null, IsActive = true });
         await Ctx.SaveChangesAsync();
 
         await Do(id, "record-completion", Executor, null, [.. Data(), ("contractorName", "Seal Co"), ("contractorCost", "50.5")]);
         var order = await Wo(id);
         Assert.Equal(("Seal Co", (decimal?)50.5m), (order.ContractorName, order.ContractorCost));
-        var history = await Ctx.MaintenanceHistories.AsNoTracking().SingleAsync(h => h.WorkOrderId == id);
+        var history = await Ctx.Set<MaintenanceHistory>().AsNoTracking().SingleAsync(h => h.WorkOrderId == id);
         var person = await Ctx.Employees.SingleAsync(e => e.EmployeeId == Executor.EmployeeId);
         Assert.Equal((EquipmentId, person.FirstName + " " + person.LastName, "t", (decimal?)5), (history.EquipmentId, history.Technician, history.ActionTaken, history.DurationHours));
         Assert.Equal(700.75m, history.Cost);                           // 550 + 100.254 + 50.5, to two places
@@ -235,7 +235,7 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         await Do(id, "send-verification", Executor);
         await Do(id, "verify", Verifier);
         await Do(id, "close", Approver);
-        var closed = await Ctx.MaintenanceHistories.AsNoTracking().SingleAsync(h => h.WorkOrderId == id);
+        var closed = await Ctx.Set<MaintenanceHistory>().AsNoTracking().SingleAsync(h => h.WorkOrderId == id);
         Assert.Equal((history.MaintenanceHistoryId, (decimal?)7, history.Cost + 200), (closed.MaintenanceHistoryId, closed.DurationHours, closed.Cost));
     }
 
@@ -249,7 +249,7 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         await Do(id, "issue", Ops);
         await Do(id, "start", Executor);
         await Do(id, "record-completion", Executor, null, Data(null, null));
-        var history = await Ctx.MaintenanceHistories.AsNoTracking().SingleAsync(h => h.WorkOrderId == id);
+        var history = await Ctx.Set<MaintenanceHistory>().AsNoTracking().SingleAsync(h => h.WorkOrderId == id);
         Assert.Equal(("Pump crew", (decimal?)null, (decimal?)0), (history.Technician, history.DurationHours, history.Cost));
     }
 
@@ -269,7 +269,7 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         Assert.Equal(("Completed", "verification"), ((await Wo(id)).Status, StepOf(id)));
         await Do(id, "verify", Verifier);
         await Do(id, "close", Approver);
-        Assert.Equal(1, await Ctx.MaintenanceHistories.CountAsync(h => h.WorkOrderId == id));
+        Assert.Equal(1, await Ctx.Set<MaintenanceHistory>().CountAsync(h => h.WorkOrderId == id));
     }
 
     // ==============================================================================================================
@@ -292,11 +292,11 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         var instrument = Actor(DeptMaint, Instr, "MNT.Expert");
         Assert.Contains("at least one discipline", (await AskAsync(id, DisciplineHead)).Error);
         Assert.False((await AskAsync(id, Planner, Elec)).Success);      // without the right to edit
-        Assert.Empty(Ctx.WorkOrderDisciplineReferrals);
+        Assert.Empty(Ctx.Set<WorkOrderDisciplineReferral>());
 
         var (asked, error) = await AskAsync(id, DisciplineHead, Elec, Instr);
         Assert.True(asked, error);
-        Assert.Equal(new[] { Elec, Instr }.Order(), (await Ctx.WorkOrderDisciplineReferrals.AsNoTracking().Where(r => r.WorkOrderId == id).Select(r => r.DisciplineId).ToListAsync()).Order());
+        Assert.Equal(new[] { Elec, Instr }.Order(), (await Ctx.Set<WorkOrderDisciplineReferral>().AsNoTracking().Where(r => r.WorkOrderId == id).Select(r => r.DisciplineId).ToListAsync()).Order());
         Assert.Contains("already has an active", (await AskAsync(id, DisciplineHead, Civil)).Error);
         const string Open = "An open multi-discipline review exists";
         Assert.Contains(Open, await Fail(id, "record-completion", Executor, Data()));
@@ -305,7 +305,7 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         Assert.Contains("was not asked", (await AnswerAsync(id, Executor, "Approve")).Error);
         Assert.Contains("decision is not valid", (await AnswerAsync(id, ElecExecutor, "Maybe")).Error);
         Assert.False((await AnswerAsync(id, ElecExecutor, "Reject")).Success);   // a refusal asks for the findings
-        Assert.Empty(Ctx.WorkOrderDisciplineFindings);
+        Assert.Empty(Ctx.Set<WorkOrderDisciplineFinding>());
 
         var (first, firstError) = await AnswerAsync(id, ElecExecutor, "Comment", "check the cable");
         Assert.True(first, firstError);
@@ -313,7 +313,7 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         Assert.Contains(Open, await Fail(id, "record-completion", Executor, Data()));
         var (second, secondError) = await AnswerAsync(id, instrument, "Approve");
         Assert.True(second, secondError);
-        var finding = await Ctx.WorkOrderDisciplineFindings.AsNoTracking().SingleAsync(f => f.DisciplineId == Elec);
+        var finding = await Ctx.Set<WorkOrderDisciplineFinding>().AsNoTracking().SingleAsync(f => f.DisciplineId == Elec);
         Assert.Equal((id, "Comment", "check the cable", "ELP", ElecExecutor.EmployeeId), (finding.WorkOrderId, finding.Decision, finding.Findings, finding.FailureModeCode, finding.RespondedById));
         Assert.Equal(["discipline-review", "completed"], Reviews(id));
         Assert.Contains("no active", (await AnswerAsync(id, ElecExecutor, "Approve")).Error);
@@ -332,8 +332,8 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         Assert.Equal(["discipline-review", "rejected"], Reviews(id));
 
         Assert.True((await AskAsync(id, DisciplineHead, Civil)).Success);        // an answered review, a refusal too, lets the next one begin
-        Assert.Empty(Ctx.WorkOrderDisciplineFindings);
-        Assert.Equal(Civil, (await Ctx.WorkOrderDisciplineReferrals.AsNoTracking().SingleAsync()).DisciplineId);
+        Assert.Empty(Ctx.Set<WorkOrderDisciplineFinding>());
+        Assert.Equal(Civil, (await Ctx.Set<WorkOrderDisciplineReferral>().AsNoTracking().SingleAsync()).DisciplineId);
         Assert.Equal(["discipline-review", "rejected", "discipline-review"], Reviews(id));
     }
 
@@ -361,7 +361,6 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
             ["View"] = viewers,
             ["Create"] = ["MNT.PlanningHead", "MNT.PlanningExpert", "MNT.DisciplineHead"],
             ["Edit"] = ["MNT.DisciplineHead", "MNT.SeniorExpert", "MNT.Expert", "MaintenanceEngineer"],
-            ["Delete"] = [],
             ["Approve"] = ["MNT.Manager"],
             ["Plan"] = ["MNT.PlanningHead", "MNT.PlanningExpert"],
             ["Prepare"] = ["MNT.PlanningHead", "MNT.PlanningExpert"],

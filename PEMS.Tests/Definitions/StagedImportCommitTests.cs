@@ -35,7 +35,7 @@ public sealed class StagedImportCommitTests
         => new("action", key, "core", 1, $$"""{ "kind": "handler", "handler": "{{handler}}", "parameters": {{parameters}} }""", "h-" + key);
 
     private const string StageParameters = """
-        { "profile": "desk-ticket-stage", "recordType": "desk-ticket", "mappingVersion": "desk-v1",
+        { "profile": "desk-ticket-stage", "recordType": "desk.ticket", "mappingVersion": "desk-v1",
           "columns": { "tag": ["Tag No", "Tag"], "name": ["Item Name"] },
           "identityKey": ["tag", { "coalesce": ["description", "name"] }],
           "permissions": { "commit": "Desk.ImportApprove" } }
@@ -43,7 +43,7 @@ public sealed class StagedImportCommitTests
 
     private static readonly Store Profiles = new(
         Action("desk-ticket-stage", "record.import.stage", StageParameters),
-        Action("desk-ticket-commit-old", "record.import.commit", """{ "recordType": "desk-ticket" }"""),
+        Action("desk-ticket-commit-old", "record.import.commit", """{ "recordType": "desk.ticket" }"""),
         Action("desk-other-stage", "record.import.stage", """{ "recordType": "desk-other", "mappingVersion": "v1", "columns": { "A": "a" } }"""));
 
     // ---- the plan ----
@@ -119,8 +119,8 @@ public sealed class StagedImportCommitTests
         Assert.Equal("An included row has errors. Exclude it, or fix the file and stage it again.", plan.Refusal!.Resolve(En));
 
         // the review: the rule of staged-import-row refuses to include it
-        var json = PEMS.Tests.TestSupport.ShippedDefinitions.Load("record-type", "staged-import-row")!["payload"]!.ToJsonString();
-        var rowType = RecordTypeKind.Parse("staged-import-row", json);
+        var json = PEMS.Tests.TestSupport.ShippedDefinitions.Load("model", "core.staged-import-row")["payload"]!.ToJsonString();
+        var rowType = ModelRecords.Parse("core", "staged-import-row", json);
         var none = new Dictionary<string, IReadOnlyDictionary<string, object?>>();
         var noCounts = new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>();
         var broken = RecordRules.Broken(rowType.Rules!, new Dictionary<string, object?> { ["decision"] = "Include", ["level"] = "Error" }, none, noCounts, DateTime.Today);
@@ -148,8 +148,8 @@ public sealed class StagedImportCommitTests
     [Fact]
     public void A_row_staged_before_v2_reads_as_today()
     {
-        var valid = C.StagedRow.FromStaged(new Dictionary<string, object?> { ["id"] = 7, ["rowNumber"] = 3, ["decision"] = "Include", ["classification"] = "Valid" });
-        var duplicate = C.StagedRow.FromStaged(new Dictionary<string, object?> { ["id"] = 8, ["rowNumber"] = 4, ["decision"] = "Include", ["classification"] = "DuplicateExisting" });
+        var valid = C.StagedRow.FromStaged(new Dictionary<string, object?> { ["id"] = 7, ["row-number"] = 3, ["decision"] = "Include", ["classification"] = "Valid" });
+        var duplicate = C.StagedRow.FromStaged(new Dictionary<string, object?> { ["id"] = 8, ["row-number"] = 4, ["decision"] = "Include", ["classification"] = "DuplicateExisting" });
 
         Assert.Equal(O.New, valid.Outcome);
         Assert.True(C.Committable(valid));
@@ -193,7 +193,7 @@ public sealed class StagedImportCommitTests
     /// <summary>A valid stage profile with <paramref name="extra"/> (JSON properties) set over it.</summary>
     private static JsonObject Stage(string extra = "")
     {
-        var stage = P("""{ "recordType": "desk-ticket", "mappingVersion": "desk-v1", "columns": { "Tag": "tag" } }""");
+        var stage = P("""{ "recordType": "desk.ticket", "mappingVersion": "desk-v1", "columns": { "Tag": "tag" } }""");
         foreach (var (name, value) in P("{ " + extra + " }")) stage[name] = value?.DeepClone();
         return stage;
     }
@@ -210,26 +210,26 @@ public sealed class StagedImportCommitTests
     public void A_full_v2_profile_validates_cleanly()
     {
         var full = P("""
-            { "profile": "desk-ticket-stage", "recordType": "desk-ticket", "mappingVersion": "desk-v1", "folder": "desk/imports",
+            { "profile": "desk-ticket-stage", "recordType": "desk.ticket", "mappingVersion": "desk-v1", "folder": "desk/imports",
               "sheets": { "mode": "all", "skip": ["report"] },
               "header": { "detect": { "scan": 6, "keys": ["tag", "itemname"], "match": "contains" }, "missing": "skip-sheet", "required": ["tag"] },
-              "skipRowWhen": { "blank": "tag" }, "sheetField": "area",
+              "skipRowWhen": { "blank": "tag" },
               "columns": { "tag": ["Tag No", "Tag"], "name": ["Item Name", "Description"], "interval": 4 },
               "lookups": { "discipline": { "match": ["code", "name", "import-aliases"], "missing": "warn", "code": "code", "aliases": "importAliases" } },
               "values": { "interval": { "1M": "30" } },
               "split": { "field": "tag", "separators": [",", ";"], "parent": { "name": "{area}" }, "link": "parentCode" },
               "identityKey": ["project", "tag", { "coalesce": ["description", "name"] }, { "date": "performedAt" }],
               "existing": { "mode": "update", "keepWhenBlank": ["name"] }, "existingFirst": false, "inFileDuplicate": "warn", "conflictOn": ["name"],
-              "commit": { "mode": "group", "groupBy": "tag", "parentKey": "parent", "partial": true, "auto": false },
+              "commit": { "mode": "group", "groupBy": "tag", "parentKey": "parent", "partial": true },
               "permissions": { "stage": "Desk.ImportCreate", "commit": "Desk.ImportApprove", "discard": "Desk.ImportDelete", "reject": "Desk.ImportApprove" },
               "template": { "example": { "tag": "T-100", "name": "Pump" } },
               "statuses": { "new": "New", "invalid": "ValidationError" }, "actions": { "new": "Create" } }
             """);
         Assert.Empty(new StagedImportStageAction(null!, null!).ValidateParameters(full));
-        Assert.Empty(new StagedImportCommitAction(null!).ValidateParameters(P("""{ "recordType": "desk-ticket", "profile": "desk-ticket-stage", "redirect": "/p/staged-import-review?batchId={id}" }""")));
-        Assert.Empty(new StagedImportDiscardAction(null!).ValidateParameters(P("""{ "recordType": "desk-ticket", "profile": "desk-ticket-stage" }""")));
-        Assert.Empty(new StagedImportRejectAction(null!).ValidateParameters(P("""{ "recordType": "desk-ticket", "profile": "desk-ticket-stage" }""")));
-        Assert.Contains(new StagedImportRejectAction(null!).ValidateParameters(P("""{ "recordType": "desk-ticket", "profile": "Desk Stage" }""")), e => e.Pointer == "/profile");
+        Assert.Empty(new StagedImportCommitAction(null!).ValidateParameters(P("""{ "recordType": "desk.ticket", "profile": "desk-ticket-stage", "redirect": "/p/staged-import-review?batchId={id}" }""")));
+        Assert.Empty(new StagedImportDiscardAction(null!).ValidateParameters(P("""{ "recordType": "desk.ticket", "profile": "desk-ticket-stage" }""")));
+        Assert.Empty(new StagedImportRejectAction(null!).ValidateParameters(P("""{ "recordType": "desk.ticket", "profile": "desk-ticket-stage" }""")));
+        Assert.Contains(new StagedImportRejectAction(null!).ValidateParameters(P("""{ "recordType": "desk.ticket", "profile": "Desk Stage" }""")), e => e.Pointer == "/profile");
     }
 
     private sealed class Grants(string permission, string role) : IDefinitionAccess
@@ -241,9 +241,9 @@ public sealed class StagedImportCommitTests
     [Fact]
     public async Task The_permissions_override_replaces_the_target_create_check_only_when_given()
     {
-        var target = RecordTypeKind.Parse("desk-ticket", """
+        var target = ModelRecords.Parse("desk", "ticket", """
             { "permissions": { "create": "Desk.Create" },
-              "fields": [ { "name": "tag", "type": "text", "maxLength": 80, "title": { "fa": "برچسب", "en": "Tag" } } ] }
+              "fields": [ { "slug": "tag", "type": "text", "maxLength": 80, "title": { "fa": "برچسب", "en": "Tag" } } ] }
             """);
         using var services = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants("Desk.ImportApprove", "Approver")).BuildServiceProvider();
         var profile = P(StageParameters);
@@ -263,20 +263,20 @@ public sealed class StagedImportCommitTests
 
     [Fact]
     public void A_stage_with_a_profile_writes_it_as_the_batch_profileKey()
-        => Assert.Equal("desk-ticket-stage", StagedImportProfile.BatchKey(P(StageParameters), "desk-ticket"));
+        => Assert.Equal("desk-ticket-stage", StagedImportProfile.BatchKey(P(StageParameters), "desk.ticket"));
 
     [Fact]
     public void A_stage_without_a_profile_writes_the_target_type_key_as_today()
-        => Assert.Equal("desk-ticket", StagedImportProfile.BatchKey(Stage(), "desk-ticket"));
+        => Assert.Equal("desk.ticket", StagedImportProfile.BatchKey(Stage(), "desk.ticket"));
 
     [Fact]
     public async Task A_commit_with_a_profile_reads_the_identity_key_from_the_stage_action()
     {
-        var own = P("""{ "recordType": "desk-ticket", "profile": "desk-ticket-stage", "identityKey": ["tag"], "redirect": "/p/staged-import-review?batchId={id}" }""");
+        var own = P("""{ "recordType": "desk.ticket", "profile": "desk-ticket-stage", "identityKey": ["tag"], "redirect": "/p/staged-import-review?batchId={id}" }""");
 
         var (profile, refusal) = await StagedImportProfile.OfAsync(Profiles, own, CancellationToken.None);
         Assert.Null(refusal);
-        var (parameters, different) = StagedImportProfile.ForBatch(own, profile, "desk-ticket-stage", "desk-ticket");
+        var (parameters, different) = StagedImportProfile.ForBatch(own, profile, "desk-ticket-stage", "desk.ticket");
 
         Assert.Null(different);
         Assert.Equal("""["tag",{"coalesce":["description","name"]}]""", parameters!["identityKey"]!.ToJsonString());
@@ -287,10 +287,10 @@ public sealed class StagedImportCommitTests
     [Fact]
     public async Task An_old_batch_whose_profileKey_is_the_target_type_uses_the_commits_own_parameters()
     {
-        var own = P("""{ "recordType": "desk-ticket", "profile": "desk-ticket-stage", "identityKey": ["tag"] }""");
+        var own = P("""{ "recordType": "desk.ticket", "profile": "desk-ticket-stage", "identityKey": ["tag"] }""");
         var (profile, _) = await StagedImportProfile.OfAsync(Profiles, own, CancellationToken.None);
 
-        var (parameters, different) = StagedImportProfile.ForBatch(own, profile, "desk-ticket", "desk-ticket");
+        var (parameters, different) = StagedImportProfile.ForBatch(own, profile, "desk.ticket", "desk.ticket");
 
         Assert.Null(different);
         Assert.Same(own, parameters);
@@ -304,7 +304,7 @@ public sealed class StagedImportCommitTests
         var (profile, refusal) = await StagedImportProfile.OfAsync(Profiles, own, CancellationToken.None);
         Assert.Null(refusal);
         Assert.Same(own, profile);
-        var (parameters, different) = StagedImportProfile.ForBatch(own, profile, "avl-entry", "avl-entry");
+        var (parameters, different) = StagedImportProfile.ForBatch(own, profile, "core.avl-entry", "core.avl-entry");
 
         Assert.Null(different);
         Assert.Equal("""["list-version","discipline","equipment-group-code","company-name","origin"]""", parameters!["identityKey"]!.ToJsonString());
@@ -316,7 +316,7 @@ public sealed class StagedImportCommitTests
     [InlineData("desk-other-stage")]         // a stage of another record type
     public async Task A_profile_that_names_a_missing_or_non_stage_action_is_refused(string key)
     {
-        var (profile, refusal) = await StagedImportProfile.OfAsync(Profiles, P($$"""{ "recordType": "desk-ticket", "profile": "{{key}}" }"""), CancellationToken.None);
+        var (profile, refusal) = await StagedImportProfile.OfAsync(Profiles, P($$"""{ "recordType": "desk.ticket", "profile": "{{key}}" }"""), CancellationToken.None);
 
         Assert.Null(profile);
         Assert.Equal("The import profile is not available.", refusal!.Resolve(En));
@@ -325,13 +325,13 @@ public sealed class StagedImportCommitTests
     [Fact]
     public async Task A_batch_of_another_profile_is_refused()
     {
-        var own = P("""{ "recordType": "desk-ticket", "profile": "desk-ticket-stage" }""");
+        var own = P("""{ "recordType": "desk.ticket", "profile": "desk-ticket-stage" }""");
         var (profile, _) = await StagedImportProfile.OfAsync(Profiles, own, CancellationToken.None);
 
-        Assert.Equal("This batch belongs to a different import.", StagedImportProfile.ForBatch(own, profile, "desk-ticket-other-stage", "desk-ticket").Refusal!.Resolve(En));
+        Assert.Equal("This batch belongs to a different import.", StagedImportProfile.ForBatch(own, profile, "desk-ticket-other-stage", "desk.ticket").Refusal!.Resolve(En));
         // a commit with no profile does not take a batch staged with one
-        var plain = P("""{ "recordType": "desk-ticket" }""");
-        Assert.NotNull(StagedImportProfile.ForBatch(plain, plain, "desk-ticket-stage", "desk-ticket").Refusal);
+        var plain = P("""{ "recordType": "desk.ticket" }""");
+        Assert.NotNull(StagedImportProfile.ForBatch(plain, plain, "desk-ticket-stage", "desk.ticket").Refusal);
     }
 
     [Fact]
@@ -342,8 +342,8 @@ public sealed class StagedImportCommitTests
 
         var row = C.StagedRow.FromStaged(new Dictionary<string, object?>
         {
-            ["id"] = 9, ["rowNumber"] = 4, ["decision"] = "Include", ["level"] = "Valid", ["classification"] = "Update", ["rowStatus"] = "Update", ["targetRecordId"] = 40,
-            ["resolvedJson"] = C.ResolvedJson(classified, "tag"),
+            ["id"] = 9, ["row-number"] = 4, ["decision"] = "Include", ["level"] = "Valid", ["classification"] = "Update", ["row-status"] = "Update", ["target-record-id"] = 40,
+            ["resolved-json"] = C.ResolvedJson(classified, "tag"),
         });
 
         Assert.Equal(O.Update, row.Outcome);
@@ -351,22 +351,6 @@ public sealed class StagedImportCommitTests
         Assert.Equal("AREA-1", row.SplitKey);
         Assert.Equal("ROOT", row.ParentKey);
         Assert.Equal("""{"name":"Pump","area":null}""", C.StagedRow.ChangesOf(C.ResolvedJson(classified, "tag")).ToJsonString());   // a blank cell clears the field
-    }
-
-    [Fact]
-    public void A_direct_import_answers_with_the_old_counts_text()
-    {
-        var rows = new List<StagedImportClassifier.ClassifiedRow>
-        {
-            new("csv", 2, O.New, "Valid", "Create", "Valid", true, "a", new Dictionary<string, object?>(), null, null, [], false, null),
-            new("csv", 3, O.DuplicateInFile, "DuplicateInFile", "Skip", "Warning", false, "a", new Dictionary<string, object?>(), null, null, [], false, null),
-            new("csv", 4, O.Invalid, "Invalid", "Reject", "Error", false, "", new Dictionary<string, object?>(), null, null,
-                [new StagedImportClassifier.Message("name", "required", "Error", TranslatableTextOf("name: required", "name: الزامی است"))], false, null),
-        };
-        var counts = C.Counts.Of(rows);
-        var result = new C.Result(1, 0, 0, 0, [], null, []);
-
-        Assert.Equal("Import finished: 1 added, 1 duplicates skipped, 1 invalid skipped. | Row 4: name: required", C.DirectMessage(rows, counts, result).Resolve(En));
     }
 
     [Fact]
@@ -386,6 +370,4 @@ public sealed class StagedImportCommitTests
         Assert.Equal([(1, "parent", "10")], total.Lines);
         Assert.Equal(1, total.Refused);
     }
-
-    private static PEMS.UI.Abstractions.TranslatableText TranslatableTextOf(string en, string fa) => PEMS.UI.Abstractions.TranslatableText.Of(("en", en), ("fa", fa));
 }

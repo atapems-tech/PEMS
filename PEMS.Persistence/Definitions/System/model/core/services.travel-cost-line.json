@@ -4,19 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "ردیف هزینه‌ی ایاب‌وذهاب", "en": "Travel cost row" },
-  "description": { "en": "Travel cost row.", "fa": "ردیف هزینه‌ی ایاب‌وذهاب." },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "travel-cost-line",
-      "titleField": "person",
-      "legacy": {
-        "recordType": "services-travel-cost-line",
-        "columns": { "claimId": "claim", "tripDate": "trip-date" },
-        "choices": [{ "column": "natureId", "field": "nature", "recordType": "services-trip-nature", "value": "code" }],
-        "views": [{ "key": "services-travel-cost-line", "columns": { "natureName": "nature" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "travel-cost-line", "titleField": "person" },
     "fields": [
       { "slug": "claim", "type": "lookup", "title": { "fa": "هزینه‌ی ایاب‌وذهاب", "en": "Claim" }, "required": true, "target": "services.travel-cost-claim" },
       { "slug": "trip-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true },
@@ -82,12 +71,6 @@
     },
     "actions": {
       "services.travel-cost-line.create": { "title": { "fa": "افزودن ردیف هزینه", "en": "Add a travel cost row" }, "description": null, "redirectBack": true },
-      "services.travel-cost-line.delete": {
-        "title": { "fa": "حذف ردیف هزینه", "en": "Delete a travel cost row" },
-        "description": null,
-        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
-        "redirectBack": true
-      },
       "services.travel-cost-line.edit": { "title": { "fa": "ویرایش ردیف هزینه", "en": "Edit a travel cost row" }, "description": null, "redirectBack": true }
     }
   }

@@ -1,10 +1,5 @@
 ﻿namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// Task/Activity/Deliverable سطح یک Discipline، طبق سند راهنما
-/// ("هر Discipline باید Tasks, Activities, Deliverables, Responsibility, KPI, Dashboard داشته باشد").
-/// از یک Entity واحد با فیلد Type برای هر سه نوع استفاده شده تا مدل ساده بماند.
-/// </summary>
 public class DisciplineTask
 {
     public int DisciplineTaskId { get; set; }

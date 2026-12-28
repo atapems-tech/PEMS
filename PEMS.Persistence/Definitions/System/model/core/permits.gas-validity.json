@@ -11,12 +11,13 @@
       "adopt": {
         "entity": "GasTestValidityRule",
         "table": { "name": "GasTestValidityRules", "key": "GasTestValidityRuleId" },
-        "same": ["permit-type", "validity-minutes"],
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": { "use": "permits.system-columns" }
       }
     },
-    "fields": [{ "slug": "permit-type" }, { "slug": "validity-minutes", "type": "number", "title": { "fa": "اعتبار (دقیقه)", "en": "Validity (minutes)" }, "required": true }],
-    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] } }
+    "fields": [
+      { "slug": "permit-type", "choices": "permits.permit.permit-type" },
+      { "slug": "validity-minutes", "type": "number", "title": { "fa": "اعتبار (دقیقه)", "en": "Validity (minutes)" }, "required": true }
+    ]
   }
 }

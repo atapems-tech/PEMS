@@ -4,11 +4,9 @@ using PEMS.Web.Resources;
 
 namespace PEMS.Web.Security;
 
-/// <summary>
-/// SCRUM-540: the ASP.NET Identity messages (password policy, duplicate user name, wrong password, ...) were always English, also on a Persian
-/// page. Each message is looked up in SharedResource under an <c>Id_*</c> key; the English value is Identity's own text, so English pages read
-/// as before. The <see cref="IdentityError.Code"/> stays the same, so code that checks codes is not affected.
-/// </summary>
+/// <summary>The ASP.NET Identity messages (password policy, duplicate user name, wrong password, ...) were always English, also on a Persian page. Each
+/// message is looked up in SharedResource under an <c>Id_*</c> key; the English value is Identity's own text, so English pages read as before. The <see
+/// cref="IdentityError.Code"/> stays the same, so code that checks codes is not affected.</summary>
 public sealed class LocalizedIdentityErrorDescriber(IStringLocalizer<SharedResource> localizer) : IdentityErrorDescriber
 {
     private IdentityError Error(IdentityError original, string key, params object?[] args)

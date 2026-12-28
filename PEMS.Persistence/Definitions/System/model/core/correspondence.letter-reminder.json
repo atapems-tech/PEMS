@@ -14,9 +14,8 @@
       "adopt": {
         "entity": "LetterReminder",
         "table": { "name": "LetterReminders", "key": "LetterReminderId" },
-        "same": ["letter", "remind-at", "note", "is-done"],
         "columns": { "owner": "OwnerUserId", "notified-at": "NotifiedDate" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "correspondence.system-columns" },
         "write": true
       }
     },
@@ -74,7 +73,7 @@
     "list": {
       "letter-reminders": {
         "title": { "en": "Reminders", "fa": "یادآورها" },
-        "description": { "en": "My personal letter reminders (SCRUM-845)", "fa": "یادآورهای شخصی نامه‌ها" },
+        "description": { "en": "My personal letter reminders", "fa": "یادآورهای شخصی نامه‌ها" },
         "layout": "mailbox-page",
         "permission": "Correspondence.View",
         "columns": [
@@ -101,12 +100,7 @@
         "args": { "idField": "letterReminderId" },
         "parts": {
           "side": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral", "css": "w-100" },
-              "inputs": { "label": { "en": "Back to correspondence", "fa": "بازگشت به مکاتبات" }, "href": "/p/letters" }
-            },
+            { "use": "correspondence.back-to-letters" },
             {
               "id": "settings",
               "component": "side-panel-nav",
@@ -115,29 +109,21 @@
                 "label": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
                 "showHeading": true,
                 "current": "reminders",
-                "items": [
-                  { "label": { "en": "Display & preferences", "fa": "نمایش و ترجیحات" }, "href": "/p/letter-settings", "key": "display", "icon": "bi-sliders" },
-                  { "label": { "en": "Tags", "fa": "برچسب‌ها" }, "href": "/p/letter-tags", "key": "tags", "icon": "bi-tags" },
-                  { "label": { "en": "Delegation", "fa": "تفویض" }, "href": "/p/letter-delegations", "key": "delegation", "icon": "bi-person-badge" },
-                  { "label": { "en": "Routing rules", "fa": "قوانین مسیریابی" }, "href": "/p/letter-rules", "key": "rules", "icon": "bi-signpost-split" },
-                  { "label": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" }, "href": "/p/letter-contact-groups", "key": "contacts", "icon": "bi-people" },
-                  { "label": { "en": "Reminders", "fa": "یادآورها" }, "href": "/p/letter-reminders", "key": "reminders", "icon": "bi-bell" }
-                ]
+                "items": [{ "use": "correspondence.settings-pages" }]
               }
             }
           ],
-          "content": [{ "id": "reminders", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "height": 520 } }]
+          "content": [{ "id": "reminders", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "height": 520 } }]
         },
         "rows": {
           "key": "cartable-reminder-list",
-          "description": { "en": "Reminders (SCRUM-845)", "fa": "یادآورها" },
           "permission": "Correspondence.View",
-          "fields": ["id", "letter", "remind-at", "note"],
+          "fields": ["id", "letterId", "remindAt", "note"],
           "where": { "is-done": false, "letter.is-active": true },
           "sort": ["remind-at"],
           "lookups": { "letterNumber": "letter.letter-number", "subject": "letter.subject" },
           "computed": [{ "name": "isDue", "expression": "row['remind-at'] <= now()" }],
-          "as": { "letterReminderId": "id", "letterId": "letter", "remindAt": "remind-at" }
+          "as": { "letterReminderId": "id" }
         },
         "actions": {
           "cartable-reminder-complete": {
@@ -159,19 +145,14 @@
     "form": {
       "cartable-reminder-add": {
         "title": { "en": "Add a reminder", "fa": "افزودن یادآور" },
-        "description": { "en": "A personal reminder for one letter (SCRUM-845)", "fa": "یادآور شخصی برای یک نامه" },
+        "description": { "en": "A personal reminder for one letter", "fa": "یادآور شخصی برای یک نامه" },
         "permission": "Correspondence.View",
         "save": {
           "success": { "en": "Saved.", "fa": "ذخیره شد." },
           "redirect": "/p/letter-reminders",
           "steps": [
             { "as": "letter", "handler": "record.read", "recordType": "correspondence.letter", "id": "field:letterId" },
-            {
-              "as": "reminder",
-              "handler": "record.create",
-              "id": "literal:",
-              "parameters": { "defaults": { "owner": "$userId", "is-done": false }, "map": { "letterId": "letter", "remindAt": "remind-at", "note": "note" } }
-            }
+            { "as": "reminder", "handler": "record.create", "id": "literal:", "defaults": { "owner": "$userId", "is-done": false } }
           ]
         },
         "columns": 1,
@@ -187,7 +168,7 @@
         "name": "due-with-note",
         "at": "remind-at",
         "stamp": "notified-at",
-        "when": "!isEmpty(values.note)",
+        "when": "not isEmpty(values.note)",
         "where": { "is-done": false },
         "to": ["owner"],
         "title": { "fa": "یادآور نامه", "en": "Letter reminder" },

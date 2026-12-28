@@ -6,25 +6,19 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1399: the steps of an action that start and stop a flow beside a record (FlowPlace); workflow.transition moves it, with the same recordType and flow.
-//   { "handler": "workflow.start",  "parameters": { "recordType": "shop.order", "flow": "shop.order-approval", "permission": "Order.Approve" },
-//     "values": { "recordId": "step:order.id", "participants": "field:roles" } }
-//   { "handler": "workflow.cancel", "parameters": { "recordType": "shop.order", "flow": "shop.order-approval", "transition": "cancel" }, "values": { "recordId": "field:id", "reason": "field:note" } }
-// start: the user needs the create (else the edit) right of the record type, and sees the row (permission: every row for its holder). participants are the role names (with commas) that vote in the first
-// status when it leaves them to the step ("participants": { "given": true }). A flow that is still running is refused; one that has ended starts again. It returns instanceId, the id of the record.
-// cancel: the user needs the edit right and sees the row. It takes the named transition, which is "by": "step", without asking who may take it, with the reason as its comment. A flow that does not run is
-// left as it is. It returns cancelled (true or false).
+// The steps of an action that start and stop a flow beside a record (FlowPlace); workflow.transition moves it, with the same recordType and flow. { "handler":
+// "workflow.start", "parameters": { "recordType": "shop.order", "flow": "shop.order-approval", "permission": "Order.Approve" }, "values": { "recordId":
+// "step:order.id", "participants": "field:roles" } } { "handler": "workflow.cancel", "parameters": { "recordType": "shop.order", "flow": "shop.order-approval",
+// "transition": "cancel" }, "values": { "recordId": "field:id", "reason": "field:note" } } start.
 
 /// <summary>What workflow.start and workflow.cancel share: their parameters, and the record they work on.</summary>
 public abstract class FlowStep(IServiceScopeFactory scopes, string key) : DefinitionHandler(key), IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
-    /// <summary>The parameter that names the flow beside the record.</summary>
     public const string Flow = "flow";
 
     protected abstract string Result { get; }
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => [Result];
 
-    /// <summary>The right of the record type the step asks for.</summary>
     protected abstract string? RightOf(RecordType type);
     protected abstract Task<ActionOutcome> RunAsync(IServiceProvider services, RecordType type, int id, ActionInvocation invocation, CancellationToken ct);
 
@@ -33,26 +27,26 @@ public abstract class FlowStep(IServiceScopeFactory scopes, string key) : Defini
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         RecordFields.CheckKey(parameters, errors);
-        errors.ExpectOnly(parameters, CatalogInputs.Of("action:" + Key), "", $"a parameter of {Key}");
         CheckFlow(parameters, errors);
         if (parameters?[Flow] is null) errors.Required("/" + Flow, "flow is the address (module.flow) of the flow beside the record.");
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
     }
 
-    /// <summary>The check of the parameter <see cref="Flow"/>, when it is there.</summary>
     public static void CheckFlow(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters?[Flow] is { } flow && !RecordSql.IsModelKey(Str(flow), out _, out _)) errors.WrongType("/" + Flow, "flow is the address (module.flow) of a flow beside the record.");
+        if (parameters?[Flow] is { } flow && !RecordSql.IsModelKey(Str(flow), out _, out _))
+            errors.WrongType("/" + Flow, "flow is the address (module.flow) of a flow beside the record.");
     }
 
-    /// <summary>The rights part of the run, no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>
     private async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (await FlowPlace.NamedAsync(services, Str(p?["recordType"]), Str(p?[Flow]), ct) is not { } type) return (null, GateResult.Stop(ActionOutcome.Refused(ModelFlows.NotSetUpText)));
+        if (await FlowPlace.NamedAsync(services, Str(p?["recordType"]), Str(p?[Flow]), ct) is not { } type)
+            return (null, GateResult.Stop(ActionOutcome.Refused(ModelFlows.NotSetUpText)));
         var denied = GateResult.Deny(ActionOutcome.NotPermitted);
         if (!await RecordAccess.CanWriteAsync(services, type, RightOf(type), invocation.Roles, ct)) return (null, denied);
-        return await RecordAccess.RowsForAsync(services, type, Str(p?[RecordAccess.Permission]), invocation.Roles, ct) is { } rows ? (rows, GateResult.Pass) : (null, denied);
+        return await RecordAccess.RowsForAsync(services, type, Str(p?[RecordAccess.Permission]), invocation.Roles, ct) is { } rows ? (rows, GateResult.Pass)
+            : (null, denied);
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -63,12 +57,14 @@ public abstract class FlowStep(IServiceScopeFactory scopes, string key) : Defini
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (!int.TryParse(invocation.Values.GetValueOrDefault("recordId") ?? invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id))
+        if (!int.TryParse(invocation.Values.GetValueOrDefault("recordId")
+            ?? invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id))
             return ActionOutcome.Refused(RefusalTexts.Missing);
         using var scope = ActionScope.Open(scopes);
         var (type, gate) = await GateAsync(scope.ServiceProvider, invocation, ct);
         if (gate.Refusal is { } refused) return refused;
-        return await RecordRowAccess.CanSeeAsync(scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), type!, id, invocation.Roles, invocation.UserName, ct)
+        return await RecordRowAccess.CanSeeAsync(scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), type!, id, invocation.Roles, invocation.UserName,
+            ct)
             ? await RunAsync(scope.ServiceProvider, type!, id, invocation, ct) : type!.NotFound();
     }
 }
@@ -84,7 +80,8 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : FlowStep(
 
     /// <summary>The role names of a <see cref="Participants"/> value, each once (case ignored), or null when it names none. Pure.</summary>
     public static IReadOnlyList<string>? ParticipantsOf(string? value)
-        => (value ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase).ToList() is { Count: > 0 } roles ? roles : null;
+        => (value ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList() is { Count: > 0 } roles ? roles : null;
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, RecordType type, int id, ActionInvocation invocation, CancellationToken ct)
         => await ModelFlows.StartBesideAsync(services, type, id, invocation, ct) is { } refused ? refused : Done(id.ToString(CultureInfo.InvariantCulture));
@@ -93,21 +90,24 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : FlowStep(
 /// <summary><c>workflow.cancel</c> (see the file comment).</summary>
 public sealed class WorkflowCancelAction(IServiceScopeFactory scopes) : FlowStep(scopes, "workflow.cancel")
 {
-    /// <summary>The parameter that names the transition the step takes.</summary>
     public const string Transition = "transition";
 
     protected override string Result => "cancelled";
     protected override string? RightOf(RecordType type) => type.EditPermission;
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => Slug.IsValid(Str(parameters?[Transition])) ? base.ValidateParameters(parameters)
-            : [.. base.ValidateParameters(parameters), new("/" + Transition, "required", "Def_Err_Required", "transition is the slug of the step that ends the flow (\"by\": \"step\").")];
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
+    {
+        base.Check(parameters, errors);
+        if (!Slug.IsValid(Str(parameters?[Transition])))
+            errors.Required("/" + Transition, "transition is the slug of the step that ends the flow (\"by\": \"step\").");
+    }
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, RecordType type, int id, ActionInvocation invocation, CancellationToken ct)
     {
         if (await ModelFlows.IdleAsync(services, type, id, ct)) return Done("false");
         var reason = invocation.Values.GetValueOrDefault("reason")?.Trim();
-        var taken = await ModelFlows.TakeUnaskedAsync(services, type, id, Str(invocation.Parameters![Transition])!, reason is { Length: > 0 } ? reason : null, invocation, ct);
+        var taken = await ModelFlows.TakeUnaskedAsync(services, type, id, Str(invocation.Parameters![Transition])!, reason is { Length: > 0 } ? reason
+            : null, invocation, ct);
         return taken.Ok ? Done("true") : taken;
     }
 }

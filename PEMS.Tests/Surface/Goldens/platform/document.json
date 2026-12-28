@@ -37,7 +37,7 @@
                     "en": "Only checked documents can be approved (current status: {row.status})",
                     "fa": "فقط مدرک بررسی‌شده قابل تأیید است (وضعیت فعلی: {row.status})."
                   },
-                  "when": "!(coalesce(row.status, 'Draft') in ['Checked'])"
+                  "when": "not (coalesce(row.status, 'Draft') in ['Checked'])"
                 }
               ],
               "recordType": "documents.item"
@@ -84,7 +84,7 @@
                     "en": "Only submitted documents can be checked (current status: {row.status})",
                     "fa": "فقط مدرک ارسال‌شده قابل بررسی است (وضعیت فعلی: {row.status})."
                   },
-                  "when": "!(coalesce(row.status, 'Draft') in ['Submitted'])"
+                  "when": "not (coalesce(row.status, 'Draft') in ['Submitted'])"
                 }
               ],
               "recordType": "documents.item"
@@ -115,56 +115,56 @@
             "field": "documentNo",
             "header": {
               "en": "Document No",
-              "fa": "Document No"
+              "fa": "شماره مدرک"
             }
           },
           {
             "field": "title",
             "header": {
               "en": "Title",
-              "fa": "Title"
+              "fa": "عنوان"
             }
           },
           {
             "field": "documentType",
             "header": {
               "en": "Type",
-              "fa": "Type"
+              "fa": "نوع"
             }
           },
           {
             "field": "disciplineText",
             "header": {
               "en": "Discipline",
-              "fa": "Discipline"
+              "fa": "دیسیپلین"
             }
           },
           {
             "field": "projectName",
             "header": {
               "en": "Project",
-              "fa": "Project"
+              "fa": "پروژه"
             }
           },
           {
             "field": "revision",
             "header": {
               "en": "Revision",
-              "fa": "Revision"
+              "fa": "رویژن"
             }
           },
           {
             "field": "statusText",
             "header": {
               "en": "Status",
-              "fa": "Status"
+              "fa": "وضعیت"
             }
           },
           {
-            "field": "issue-purpose",
+            "field": "issuePurposeText",
             "header": {
               "en": "Issue Purpose",
-              "fa": "Issue Purpose"
+              "fa": "هدف صدور"
             }
           },
           {
@@ -172,7 +172,7 @@
             "format": "yyyy-MM-dd",
             "header": {
               "en": "Created Date",
-              "fa": "Created Date"
+              "fa": "تاریخ ایجاد"
             }
           }
         ],
@@ -196,56 +196,56 @@
             "field": "documentNo",
             "header": {
               "en": "Document No",
-              "fa": "Document No"
+              "fa": "شماره مدرک"
             }
           },
           {
             "field": "title",
             "header": {
               "en": "Title",
-              "fa": "Title"
+              "fa": "عنوان"
             }
           },
           {
             "field": "documentType",
             "header": {
               "en": "Type",
-              "fa": "Type"
+              "fa": "نوع"
             }
           },
           {
             "field": "disciplineText",
             "header": {
               "en": "Discipline",
-              "fa": "Discipline"
+              "fa": "دیسیپلین"
             }
           },
           {
             "field": "projectName",
             "header": {
               "en": "Project",
-              "fa": "Project"
+              "fa": "پروژه"
             }
           },
           {
             "field": "revision",
             "header": {
               "en": "Revision",
-              "fa": "Revision"
+              "fa": "رویژن"
             }
           },
           {
             "field": "statusText",
             "header": {
               "en": "Status",
-              "fa": "Status"
+              "fa": "وضعیت"
             }
           },
           {
-            "field": "issue-purpose",
+            "field": "issuePurposeText",
             "header": {
               "en": "Issue Purpose",
-              "fa": "Issue Purpose"
+              "fa": "هدف صدور"
             }
           },
           {
@@ -253,7 +253,7 @@
             "format": "yyyy-MM-dd",
             "header": {
               "en": "Created Date",
-              "fa": "Created Date"
+              "fa": "تاریخ ایجاد"
             }
           }
         ],
@@ -283,7 +283,7 @@
                     "en": "Only submitted or checked documents can be rejected (current status: {row.status})",
                     "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده قابل رد است (وضعیت فعلی: {row.status})."
                   },
-                  "when": "!(coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])"
+                  "when": "not (coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])"
                 }
               ],
               "recordType": "documents.item"
@@ -447,102 +447,12 @@
           {
             "expression": "row['from-status']",
             "name": "from",
-            "texts": {
-              "Approved": {
-                "en": "Approved",
-                "fa": "تاییدشده"
-              },
-              "Archived": {
-                "en": "Archived",
-                "fa": "بایگانی‌شده"
-              },
-              "Checked": {
-                "en": "Checked",
-                "fa": "بررسی‌شده"
-              },
-              "Client Approved": {
-                "en": "Client Approved",
-                "fa": "تایید کارفرما"
-              },
-              "Draft": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "IDC Review": {
-                "en": "IDC Review",
-                "fa": "بازبینی IDC"
-              },
-              "Issued": {
-                "en": "Issued",
-                "fa": "صادرشده"
-              },
-              "Rejected": {
-                "en": "Rejected",
-                "fa": "ردشده"
-              },
-              "Revise & Resubmit": {
-                "en": "Revise & Resubmit",
-                "fa": "اصلاح و ارسال مجدد"
-              },
-              "Submitted": {
-                "en": "Submitted",
-                "fa": "ارسال‌شده"
-              },
-              "Superseded": {
-                "en": "Superseded",
-                "fa": "منسوخ‌شده"
-              }
-            }
+            "texts": "documents.item.state"
           },
           {
             "expression": "row['to-status']",
             "name": "to",
-            "texts": {
-              "Approved": {
-                "en": "Approved",
-                "fa": "تاییدشده"
-              },
-              "Archived": {
-                "en": "Archived",
-                "fa": "بایگانی‌شده"
-              },
-              "Checked": {
-                "en": "Checked",
-                "fa": "بررسی‌شده"
-              },
-              "Client Approved": {
-                "en": "Client Approved",
-                "fa": "تایید کارفرما"
-              },
-              "Draft": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "IDC Review": {
-                "en": "IDC Review",
-                "fa": "بازبینی IDC"
-              },
-              "Issued": {
-                "en": "Issued",
-                "fa": "صادرشده"
-              },
-              "Rejected": {
-                "en": "Rejected",
-                "fa": "ردشده"
-              },
-              "Revise & Resubmit": {
-                "en": "Revise & Resubmit",
-                "fa": "اصلاح و ارسال مجدد"
-              },
-              "Submitted": {
-                "en": "Submitted",
-                "fa": "ارسال‌شده"
-              },
-              "Superseded": {
-                "en": "Superseded",
-                "fa": "منسوخ‌شده"
-              }
-            }
+            "texts": "documents.item.state"
           },
           {
             "expression": "row.action",
@@ -639,7 +549,7 @@
             }
           },
           {
-            "expression": "isEmpty(trim(row.byName)) ? null : row.byName",
+            "expression": "given(row.byName, null)",
             "name": "person"
           },
           {
@@ -684,7 +594,7 @@
           },
           {
             "field": "by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "labelAccess": "grid",
             "name": "byName"
           }
@@ -711,7 +621,7 @@
             "name": "when"
           },
           {
-            "expression": "row.transition != null ? row.transition : row.legacy == true or row.action != null ? row.action : 'created'",
+            "expression": "if(row.transition != null, row.transition, row.legacy == true or row.action != null, row.action, 'created')",
             "name": "title",
             "texts": {
               "Approve": {
@@ -807,109 +717,19 @@
           {
             "expression": "row['from-status']",
             "name": "from",
-            "texts": {
-              "approved": {
-                "en": "Approved",
-                "fa": "تاییدشده"
-              },
-              "archived": {
-                "en": "Archived",
-                "fa": "بایگانی‌شده"
-              },
-              "checked": {
-                "en": "Checked",
-                "fa": "بررسی‌شده"
-              },
-              "client-approved": {
-                "en": "Client Approved",
-                "fa": "تایید کارفرما"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "idc-review": {
-                "en": "IDC Review",
-                "fa": "بازبینی IDC"
-              },
-              "issued": {
-                "en": "Issued",
-                "fa": "صادرشده"
-              },
-              "rejected": {
-                "en": "Rejected",
-                "fa": "ردشده"
-              },
-              "revise": {
-                "en": "Revise & Resubmit",
-                "fa": "اصلاح و ارسال مجدد"
-              },
-              "submitted": {
-                "en": "Submitted",
-                "fa": "ارسال‌شده"
-              },
-              "superseded": {
-                "en": "Superseded",
-                "fa": "منسوخ‌شده"
-              }
-            }
+            "texts": "documents.item.state"
           },
           {
             "expression": "row['to-status']",
             "name": "to",
-            "texts": {
-              "approved": {
-                "en": "Approved",
-                "fa": "تاییدشده"
-              },
-              "archived": {
-                "en": "Archived",
-                "fa": "بایگانی‌شده"
-              },
-              "checked": {
-                "en": "Checked",
-                "fa": "بررسی‌شده"
-              },
-              "client-approved": {
-                "en": "Client Approved",
-                "fa": "تایید کارفرما"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "idc-review": {
-                "en": "IDC Review",
-                "fa": "بازبینی IDC"
-              },
-              "issued": {
-                "en": "Issued",
-                "fa": "صادرشده"
-              },
-              "rejected": {
-                "en": "Rejected",
-                "fa": "ردشده"
-              },
-              "revise": {
-                "en": "Revise & Resubmit",
-                "fa": "اصلاح و ارسال مجدد"
-              },
-              "submitted": {
-                "en": "Submitted",
-                "fa": "ارسال‌شده"
-              },
-              "superseded": {
-                "en": "Superseded",
-                "fa": "منسوخ‌شده"
-              }
-            }
+            "texts": "documents.item.state"
           },
           {
-            "expression": "isEmpty(trim(row.employeeName)) ? row['created-by'] : row.employeeName",
+            "expression": "given(row.employeeName, row['created-by'])",
             "name": "by"
           },
           {
-            "expression": "row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject' ? 'danger' : row['to-status'] in ['approved', 'issued', 'client-approved'] ? 'success' : 'info'",
+            "expression": "if(row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject', 'danger', row['to-status'] in ['approved', 'issued', 'client-approved'], 'success', 'info')",
             "name": "tone"
           }
         ],
@@ -993,16 +813,6 @@
       "providerGate": true,
       "serves": "grid"
     },
-    "/d/document-open": {
-      "key": "document-open",
-      "kind": "data-source",
-      "parameters": {
-        "id": "param:id",
-        "target": "document"
-      },
-      "provider": "link-to",
-      "serves": "provider"
-    },
     "/d/document-pending": {
       "key": "document-pending",
       "kind": "data-source",
@@ -1012,6 +822,13 @@
           "documentNo": "document-no",
           "revisionNo": "revision-no"
         },
+        "computed": [
+          {
+            "expression": "row.status",
+            "name": "statusText",
+            "texts": "documents.item.state"
+          }
+        ],
         "fields": [
           "id",
           "document-no",
@@ -1034,12 +851,12 @@
         "lookups": [
           {
             "field": "project",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "projectName"
           },
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           }
         ],
@@ -1101,7 +918,7 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           }
         ],
@@ -1124,10 +941,10 @@
                   {},
                   {
                     "notExists": {
-                      "employee": "EmployeeId",
-                      "entity": "Employee",
+                      "employee": "id",
+                      "model": "organization.employee",
                       "where": {
-                        "EmployeeId": {
+                        "id": {
                           "ne": 0
                         }
                       }
@@ -1155,7 +972,7 @@
           {
             "compute": {
               "name": "coalesce(row.disciplineName, 'none')",
-              "value": "isEmpty(row.discipline) ? 'none' : text(row.discipline)"
+              "value": "if(isEmpty(row.discipline), 'none', text(row.discipline))"
             }
           },
           {
@@ -1197,7 +1014,7 @@
           "commentStatus": "comment-status",
           "created": "created-at",
           "documentNo": "document-no",
-          "documentType": "document-type"
+          "documentType": "documentTypeText"
         },
         "computed": [
           {
@@ -1207,52 +1024,7 @@
           {
             "expression": "coalesce(row['status'], 'Draft')",
             "name": "statusText",
-            "texts": {
-              "Approved": {
-                "en": "Approved",
-                "fa": "تاییدشده"
-              },
-              "Archived": {
-                "en": "Archived",
-                "fa": "بایگانی‌شده"
-              },
-              "Checked": {
-                "en": "Checked",
-                "fa": "بررسی‌شده"
-              },
-              "Client Approved": {
-                "en": "Client Approved",
-                "fa": "تایید کارفرما"
-              },
-              "Draft": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "IDC Review": {
-                "en": "IDC Review",
-                "fa": "بازبینی IDC"
-              },
-              "Issued": {
-                "en": "Issued",
-                "fa": "صادرشده"
-              },
-              "Rejected": {
-                "en": "Rejected",
-                "fa": "ردشده"
-              },
-              "Revise & Resubmit": {
-                "en": "Revise & Resubmit",
-                "fa": "اصلاح و ارسال مجدد"
-              },
-              "Submitted": {
-                "en": "Submitted",
-                "fa": "ارسال‌شده"
-              },
-              "Superseded": {
-                "en": "Superseded",
-                "fa": "منسوخ‌شده"
-              }
-            }
+            "texts": "documents.item.state"
           },
           {
             "expression": "coalesce(row.disciplineName, '-')",
@@ -1265,8 +1037,18 @@
             }
           },
           {
-            "expression": "diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1 ? diffDays(coalesce(row['actual-date'], now()), row['planned-date']) : null",
+            "expression": "if(diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1, diffDays(coalesce(row['actual-date'], now()), row['planned-date']), null)",
             "name": "delayDays"
+          },
+          {
+            "expression": "row['document-type']",
+            "name": "documentTypeText",
+            "texts": "documents.item.document-type"
+          },
+          {
+            "expression": "row['issue-purpose']",
+            "name": "issuePurposeText",
+            "texts": "documents.item.issue-purpose"
           }
         ],
         "fields": [
@@ -1307,12 +1089,12 @@
         "lookups": [
           {
             "field": "project",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "projectName"
           },
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           }
         ],
@@ -1338,10 +1120,10 @@
                   {},
                   {
                     "notExists": {
-                      "employee": "EmployeeId",
-                      "entity": "Employee",
+                      "employee": "id",
+                      "model": "organization.employee",
                       "where": {
-                        "EmployeeId": {
+                        "id": {
                           "ne": 0
                         }
                       }
@@ -1386,7 +1168,7 @@
         "lookups": [
           {
             "field": "project",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "projectName"
           }
         ],
@@ -1409,10 +1191,10 @@
                   {},
                   {
                     "notExists": {
-                      "employee": "EmployeeId",
-                      "entity": "Employee",
+                      "employee": "id",
+                      "model": "organization.employee",
                       "where": {
-                        "EmployeeId": {
+                        "id": {
                           "ne": 0
                         }
                       }
@@ -1439,7 +1221,7 @@
           "commentStatus": "comment-status",
           "created": "created-at",
           "documentNo": "document-no",
-          "documentType": "document-type"
+          "documentType": "documentTypeText"
         },
         "computed": [
           {
@@ -1449,52 +1231,7 @@
           {
             "expression": "coalesce(row['status'], 'Draft')",
             "name": "statusText",
-            "texts": {
-              "Approved": {
-                "en": "Approved",
-                "fa": "تاییدشده"
-              },
-              "Archived": {
-                "en": "Archived",
-                "fa": "بایگانی‌شده"
-              },
-              "Checked": {
-                "en": "Checked",
-                "fa": "بررسی‌شده"
-              },
-              "Client Approved": {
-                "en": "Client Approved",
-                "fa": "تایید کارفرما"
-              },
-              "Draft": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "IDC Review": {
-                "en": "IDC Review",
-                "fa": "بازبینی IDC"
-              },
-              "Issued": {
-                "en": "Issued",
-                "fa": "صادرشده"
-              },
-              "Rejected": {
-                "en": "Rejected",
-                "fa": "ردشده"
-              },
-              "Revise & Resubmit": {
-                "en": "Revise & Resubmit",
-                "fa": "اصلاح و ارسال مجدد"
-              },
-              "Submitted": {
-                "en": "Submitted",
-                "fa": "ارسال‌شده"
-              },
-              "Superseded": {
-                "en": "Superseded",
-                "fa": "منسوخ‌شده"
-              }
-            }
+            "texts": "documents.item.state"
           },
           {
             "expression": "coalesce(row.disciplineName, '-')",
@@ -1505,6 +1242,16 @@
                 "fa": "تخصیص‌نیافته"
               }
             }
+          },
+          {
+            "expression": "row['document-type']",
+            "name": "documentTypeText",
+            "texts": "documents.item.document-type"
+          },
+          {
+            "expression": "row['issue-purpose']",
+            "name": "issuePurposeText",
+            "texts": "documents.item.issue-purpose"
           }
         ],
         "fields": [
@@ -1545,12 +1292,12 @@
         "lookups": [
           {
             "field": "project",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "projectName"
           },
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           }
         ],
@@ -1575,10 +1322,10 @@
                   {},
                   {
                     "notExists": {
-                      "employee": "EmployeeId",
-                      "entity": "Employee",
+                      "employee": "id",
+                      "model": "organization.employee",
                       "where": {
-                        "EmployeeId": {
+                        "id": {
                           "ne": 0
                         }
                       }
@@ -1626,10 +1373,10 @@
                   {},
                   {
                     "notExists": {
-                      "employee": "EmployeeId",
-                      "entity": "Employee",
+                      "employee": "id",
+                      "model": "organization.employee",
                       "where": {
-                        "EmployeeId": {
+                        "id": {
                           "ne": 0
                         }
                       }
@@ -1658,52 +1405,7 @@
             "texts": {
               "label": {
                 "of": "status",
-                "texts": {
-                  "Approved": {
-                    "en": "Approved",
-                    "fa": "تاییدشده"
-                  },
-                  "Archived": {
-                    "en": "Archived",
-                    "fa": "بایگانی‌شده"
-                  },
-                  "Checked": {
-                    "en": "Checked",
-                    "fa": "بررسی‌شده"
-                  },
-                  "Client Approved": {
-                    "en": "Client Approved",
-                    "fa": "تایید کارفرما"
-                  },
-                  "Draft": {
-                    "en": "Draft",
-                    "fa": "پیش‌نویس"
-                  },
-                  "IDC Review": {
-                    "en": "IDC Review",
-                    "fa": "بازبینی IDC"
-                  },
-                  "Issued": {
-                    "en": "Issued",
-                    "fa": "صادرشده"
-                  },
-                  "Rejected": {
-                    "en": "Rejected",
-                    "fa": "ردشده"
-                  },
-                  "Revise & Resubmit": {
-                    "en": "Revise & Resubmit",
-                    "fa": "اصلاح و ارسال مجدد"
-                  },
-                  "Submitted": {
-                    "en": "Submitted",
-                    "fa": "ارسال‌شده"
-                  },
-                  "Superseded": {
-                    "en": "Superseded",
-                    "fa": "منسوخ‌شده"
-                  }
-                }
+                "texts": "documents.item.state"
               }
             }
           },
@@ -1736,6 +1438,18 @@
           "revisionDate": "revision-date",
           "revisionNo": "revision-no"
         },
+        "computed": [
+          {
+            "expression": "row.status",
+            "name": "statusText",
+            "texts": "documents.item.state"
+          },
+          {
+            "expression": "row['issue-purpose']",
+            "name": "issuePurposeText",
+            "texts": "documents.item.issue-purpose"
+          }
+        ],
         "fields": [
           "id",
           "document",
@@ -1765,17 +1479,17 @@
           },
           {
             "field": "prepared-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "preparedBy"
           },
           {
             "field": "checked-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "checkedBy"
           },
           {
             "field": "approved-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "approvedBy"
           }
         ],
@@ -1818,6 +1532,13 @@
           "revision": "revision-no",
           "transmittalId": "transmittal"
         },
+        "computed": [
+          {
+            "expression": "row.purpose",
+            "name": "purposeText",
+            "texts": "documents.item.issue-purpose"
+          }
+        ],
         "fields": [
           "id",
           "revision-no",
@@ -1890,7 +1611,6 @@
           "multiple": true,
           "name": "files",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1917,7 +1637,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1963,7 +1682,6 @@
           "multiple": true,
           "name": "files",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1990,7 +1708,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2093,6 +1810,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2355,6 +2073,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2611,7 +2330,6 @@
       "problems": {
         "Instance \"document-register-filters\": the filter choices cannot be read here.": true
       },
-      "route": "document-register",
       "title": {
         "en": "Document register",
         "fa": "ثبت مدارک"
@@ -2652,8 +2370,8 @@
             "documentNo",
             "revisionNo",
             "previousRevisionNo",
-            "status",
-            "issuePurpose",
+            "statusText",
+            "issuePurposeText",
             "revisionDate",
             "preparedBy",
             "checkedBy",
@@ -2664,6 +2382,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open the document",
@@ -2671,7 +2390,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/EngineeringDocuments/Details/{id}",
+                  "url": "/p/eng-doc-details?id={id}",
                   "values": {}
                 }
               ],
@@ -2741,7 +2460,7 @@
               "type": "text",
               "width": 150
             },
-            "issuePurpose": {
+            "issuePurposeText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2751,7 +2470,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "issuePurpose",
+              "key": "issuePurposeText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2814,7 +2533,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "Revision"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -2826,7 +2545,7 @@
               "type": "text",
               "width": 90
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2836,7 +2555,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2853,7 +2572,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "document-revisions",
       "title": {
         "en": "Document Revision",
         "fa": "Revision مدارک"
@@ -2867,6 +2585,7 @@
         "filters",
         "queue-heading",
         "pending",
+        "pending.table",
         "history-heading",
         "history"
       ],
@@ -2884,43 +2603,16 @@
                 "fa": "وضعیت (خالی = در انتظار)"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Submitted",
-                    "fa": "ارسال‌شده"
-                  },
-                  "value": "Submitted"
-                },
-                {
-                  "label": {
-                    "en": "Checked",
-                    "fa": "بررسی‌شده"
-                  },
-                  "value": "Checked"
-                },
-                {
-                  "label": {
-                    "en": "Approved",
-                    "fa": "تأییدشده"
-                  },
-                  "value": "Approved"
-                },
-                {
-                  "label": {
-                    "en": "Rejected",
-                    "fa": "ردشده"
-                  },
-                  "value": "Rejected"
-                },
-                {
-                  "label": {
-                    "en": "Issued",
-                    "fa": "صادرشده"
-                  },
-                  "value": "Issued"
-                }
-              ],
+              "options": {
+                "of": "documents.item.state",
+                "only": [
+                  "submitted",
+                  "checked",
+                  "approved",
+                  "rejected",
+                  "issued"
+                ]
+              },
               "value": "{{params.status}}"
             }
           },
@@ -3068,19 +2760,23 @@
           "component": "content-blocks"
         },
         "pending": {
+          "component": "def:document-pending"
+        },
+        "pending.table": {
           "columnOrder": [
             "documentNo",
             "title",
             "projectName",
             "disciplineName",
             "revisionNo",
-            "status",
+            "statusText",
             "_actions"
           ],
           "columns": {
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3088,10 +2784,11 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/EngineeringDocuments/Details/{id}",
+                  "url": "/p/eng-doc-details?id={id}",
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "check",
                   "label": {
                     "en": "Check",
@@ -3104,6 +2801,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Approve",
@@ -3120,13 +2818,14 @@
                     "en": "Reject this document?",
                     "fa": "این مدرک رد شود؟"
                   },
+                  "inDialog": false,
                   "key": "reject",
                   "label": {
                     "en": "Reject",
                     "fa": "رد"
                   },
                   "method": "post",
-                  "showWhen": "row.status == 'Submitted' || row.status == 'Checked'",
+                  "showWhen": "row.status == 'Submitted' or row.status == 'Checked'",
                   "tone": "danger",
                   "url": "/a/document-reject",
                   "values": {}
@@ -3203,7 +2902,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "Revision"
+                "fa": "ویرایش"
               },
               "hidden": false,
               "hideZero": false,
@@ -3215,7 +2914,7 @@
               "type": "text",
               "width": 90
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3225,7 +2924,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3259,53 +2958,13 @@
           "component": "content-blocks"
         }
       },
-      "route": "document-workflow",
+      "problems": {
+        "Instance \"filters\": The options are not valid for 'page-filters': /fields/0/label type; /fields/0/options type (Parameter 'optionsJson')": true
+      },
       "title": {
         "en": "Document Workflow",
         "fa": "گردش‌کار مدارک"
       }
-    },
-    "redirect /DocumentRegister/ExportExcel": {
-      "declared": "/a/document-register-export",
-      "definition": "legacy-redirects",
-      "goesTo": "/a/document-register-export",
-      "kind": "redirect",
-      "sample": "/DocumentRegister/ExportExcel"
-    },
-    "redirect /DocumentUpload": {
-      "declared": "/f/document-upload",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/document-upload",
-      "kind": "redirect",
-      "sample": "/DocumentUpload"
-    },
-    "redirect /DocumentUpload/Index": {
-      "declared": "/f/document-upload",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/document-upload",
-      "kind": "redirect",
-      "sample": "/DocumentUpload/Index"
-    },
-    "redirect /document-register": {
-      "declared": "/p/document-register",
-      "definition": "document-register",
-      "goesTo": "/p/document-register",
-      "kind": "redirect",
-      "sample": "/document-register"
-    },
-    "redirect /document-revisions": {
-      "declared": "/p/document-revisions",
-      "definition": "document-revisions",
-      "goesTo": "/p/document-revisions",
-      "kind": "redirect",
-      "sample": "/document-revisions"
-    },
-    "redirect /document-workflow": {
-      "declared": "/p/document-workflow",
-      "definition": "document-workflow",
-      "goesTo": "/p/document-workflow",
-      "kind": "redirect",
-      "sample": "/document-workflow"
     }
   },
   "appliers": {},
@@ -3318,11 +2977,14 @@
       "document-reject",
       "document-upload"
     ],
+    "component": [
+      "document-pending",
+      "document-transmittals"
+    ],
     "data-source": [
       "document-history",
       "document-history-old",
       "document-history-steps",
-      "document-open",
       "document-pending",
       "document-register-discipline-rows",
       "document-register-disciplines",
@@ -3395,7 +3057,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3413,7 +3074,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3427,7 +3089,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3445,7 +3106,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3459,7 +3121,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3477,7 +3138,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3491,7 +3153,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3509,7 +3170,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3523,7 +3185,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3541,7 +3202,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3556,7 +3218,6 @@
         "/a/document-check": true,
         "/a/document-reject": true,
         "/a/document-upload": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3574,7 +3235,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3588,7 +3250,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3606,7 +3267,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3620,7 +3282,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3638,7 +3299,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3652,7 +3314,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3670,7 +3331,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3684,7 +3346,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3702,7 +3363,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3716,7 +3378,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3734,7 +3395,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3748,7 +3410,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3766,7 +3427,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3780,7 +3442,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3798,7 +3459,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3816,7 +3478,6 @@
         "/d/document-history": true,
         "/d/document-history-old": true,
         "/d/document-history-steps": true,
-        "/d/document-open": true,
         "/d/document-pending": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
@@ -3841,7 +3502,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3859,7 +3521,6 @@
         "/d/document-history": true,
         "/d/document-history-old": true,
         "/d/document-history-steps": true,
-        "/d/document-open": true,
         "/d/document-pending": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
@@ -3884,7 +3545,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3903,7 +3565,6 @@
         "/d/document-history": true,
         "/d/document-history-old": true,
         "/d/document-history-steps": true,
-        "/d/document-open": true,
         "/d/document-pending": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
@@ -3928,7 +3589,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3946,7 +3608,6 @@
         "/d/document-history": true,
         "/d/document-history-old": true,
         "/d/document-history-steps": true,
-        "/d/document-open": true,
         "/d/document-pending": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
@@ -3971,7 +3632,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -3985,7 +3647,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4003,7 +3664,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4017,7 +3679,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4035,7 +3696,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4049,7 +3711,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4067,7 +3728,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4081,7 +3743,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4099,7 +3760,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4113,7 +3775,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4131,7 +3792,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4145,7 +3807,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4163,7 +3824,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4177,7 +3839,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4195,7 +3856,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4209,7 +3871,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4227,7 +3888,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4241,7 +3903,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4259,7 +3920,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4273,7 +3935,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4291,7 +3952,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4305,7 +3967,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4323,7 +3984,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4337,7 +3999,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4355,7 +4016,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4369,7 +4031,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4387,7 +4048,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4401,7 +4063,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4419,7 +4080,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4433,7 +4095,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4451,7 +4112,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4465,7 +4127,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4483,7 +4144,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4497,7 +4159,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4515,7 +4176,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4529,7 +4191,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4547,7 +4208,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4561,7 +4223,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4579,7 +4240,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4593,7 +4255,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4611,7 +4272,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4625,7 +4287,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4643,7 +4304,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4657,7 +4319,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4675,7 +4336,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4689,7 +4351,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4707,7 +4368,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4721,7 +4383,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4739,7 +4400,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4753,7 +4415,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4771,7 +4432,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4785,7 +4447,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4803,7 +4464,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4817,7 +4479,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4835,7 +4496,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4849,7 +4511,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4867,7 +4528,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4881,7 +4543,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4899,7 +4560,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4913,7 +4575,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4931,7 +4592,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4945,7 +4607,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4963,7 +4624,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -4977,7 +4639,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4995,7 +4656,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5009,7 +4671,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5027,7 +4688,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5041,7 +4703,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5059,7 +4720,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5073,7 +4735,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5091,7 +4752,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5105,7 +4767,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5123,7 +4784,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5137,7 +4799,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5155,7 +4816,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5169,7 +4831,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5187,7 +4848,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5201,7 +4863,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5219,7 +4880,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5233,7 +4895,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5251,7 +4912,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5265,7 +4927,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5283,7 +4944,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5297,7 +4959,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5315,7 +4976,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5329,7 +4991,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5347,7 +5008,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5361,7 +5023,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5379,7 +5040,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5393,7 +5055,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5411,7 +5072,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5425,7 +5087,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5443,7 +5104,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5457,7 +5119,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5475,7 +5136,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5489,7 +5151,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5507,7 +5168,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5521,7 +5183,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5539,7 +5200,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5553,7 +5215,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5571,7 +5232,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5585,7 +5247,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5603,7 +5264,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5617,7 +5279,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5635,7 +5296,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5649,7 +5311,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5667,7 +5328,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5681,7 +5343,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5699,7 +5360,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5713,7 +5375,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5731,7 +5392,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5745,7 +5407,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5763,7 +5424,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5777,7 +5439,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5795,7 +5456,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5809,7 +5471,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5827,7 +5488,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5841,7 +5503,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5859,7 +5520,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5873,7 +5535,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5891,7 +5552,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5905,7 +5567,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5923,7 +5584,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5937,7 +5599,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5955,7 +5616,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -5976,7 +5638,6 @@
         "/d/document-history": true,
         "/d/document-history-old": true,
         "/d/document-history-steps": true,
-        "/d/document-open": true,
         "/d/document-pending": true,
         "/d/document-register-discipline-rows": true,
         "/d/document-register-disciplines": true,
@@ -6020,7 +5681,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -6037,7 +5699,6 @@
         "/d/document-history": true,
         "/d/document-history-old": true,
         "/d/document-history-steps": true,
-        "/d/document-open": true,
         "/d/document-pending": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
@@ -6062,7 +5723,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -6076,7 +5738,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -6094,7 +5755,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,
@@ -6108,7 +5770,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -6126,7 +5787,8 @@
           "filters": true,
           "history": true,
           "history-heading": true,
-          "pending": {
+          "pending": true,
+          "pending.table": {
             "approve": true,
             "check": true,
             "open": true,

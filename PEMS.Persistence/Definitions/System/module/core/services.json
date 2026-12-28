@@ -10,55 +10,18 @@
   },
   "payload": {
     "module": { "slug": "services", "enabled": true },
-    "contents": {
-      "models": [
-        "services.accommodation-inspection",
-        "services.accommodation-inspection-line",
-        "services.accommodation-item",
-        "services.cleaning-checklist",
-        "services.cleaning-checklist-line",
-        "services.cleaning-item",
-        "services.day-labour-request",
-        "services.day-labour-worker",
-        "services.flight-request",
-        "services.grounds-log",
-        "services.kitchen-inspection",
-        "services.kitchen-inspection-line",
-        "services.kitchen-item",
-        "services.meal-count",
-        "services.meal-count-line",
-        "services.menu-plan",
-        "services.pantry-checklist",
-        "services.pantry-checklist-line",
-        "services.pantry-item",
-        "services.person-group",
-        "services.quota-delivery",
-        "services.quota-delivery-line",
-        "services.settings",
-        "services.shuttle-log",
-        "services.sport-activity-plan",
-        "services.sport-registration",
-        "services.staff-criterion",
-        "services.staff-evaluation",
-        "services.staff-evaluation-line",
-        "services.taxi-leg",
-        "services.taxi-request",
-        "services.travel-cost-claim",
-        "services.travel-cost-line",
-        "services.vehicle-handover",
-        "services.vehicle-request",
-        "services.work-time"
-      ],
-      "flows": [
-        "services.day-labour-request",
-        "services.quota-delivery",
-        "services.sport-activity-plan",
-        "services.staff-evaluation",
-        "services.taxi-request",
-        "services.travel-cost-claim",
-        "services.vehicle-request"
-      ],
-      "screens": ["services.general-dashboard", "services.report", "services.sport-dashboard", "services.travel-dashboard"]
+    "shared": {
+      "saved-with-rows": {
+        "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
+        "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
+      }
+    },
+    "access": {
+      "rows-without-delete": { "models": ["services.day-labour-worker", "services.quota-delivery-line"], "rights": ["create", "edit"] },
+      "requests-of-a-person": {
+        "models": ["services.taxi-request", "services.travel-cost-claim", "services.vehicle-request"],
+        "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "$or": [{ "requester": "$user" }, { "candidate": true }] } }] }
+      }
     },
     "menu": {
       "title": { "en": "Services and support", "fa": "خدمات و پشتیبانی" },
@@ -75,11 +38,10 @@
     },
     "permissions": {
       "services-access": {
-        "version": 1,
         "title": { "fa": "خدمات و پشتیبانی: مجوزها", "en": "Services and support: permissions" },
         "description": {
-          "fa": "خدمات و پشتیبانی: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌ها، جریان‌ها و صفحه‌های خدمات می‌سازند (services.x.read، write، delete، مجوز هر گام جریان و services.s.read داشبوردها و گزارش). دسترسی‌هایی که پیش‌تر با Services.View، Request، Vehicle، Travel، Manage، Catering، Accommodation، General و Sport داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود (SCRUM-1308).",
-          "en": "Services and support: the roles and what each may do, through the permissions the services models, flows and screens derive (services.x.read, write, delete, one per flow step, and services.s.read of the dashboards and the report). Grants of the old Services.View, Request, Vehicle, Travel, Manage, Catering, Accommodation, General and Sport, to any role, are carried to them (SCRUM-1308)."
+          "fa": "خدمات و پشتیبانی: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌ها، جریان‌ها و صفحه‌های خدمات می‌سازند (services.x.read، write، delete، مجوز هر گام جریان و services.s.read داشبوردها و گزارش). دسترسی‌هایی که پیش‌تر با Services.View، Request، Vehicle، Travel، Manage، Catering، Accommodation، General و Sport داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود.",
+          "en": "Services and support: the roles and what each may do, through the permissions the services models, flows and screens derive (services.x.read, write, delete, one per flow step, and services.s.read of the dashboards and the report). Grants of the old Services.View, Request, Vehicle, Travel, Manage, Catering, Accommodation, General and Sport, to any role, are carried to them."
         },
         "payload": {
           "module": "Services",
@@ -426,11 +388,10 @@
     },
     "seed": {
       "services-reference-data": {
-        "version": 1,
         "title": { "fa": "داده‌های مرجع خدمات", "en": "Services reference data" },
         "description": {
-          "fa": "ردیف‌های شناسنامه‌ای که محصول در هفت مدل فهرستی خدمات می‌گذارد (اقلام اقامتگاه، نظافت، آشپزخانه و آبدارخانه، گروه‌های افراد، معیارهای ارزیابی کارکنان، زمان‌های کاری)، هر ردیف با کد خود، و ردیف‌های نمونه‌ی نمایشی ۲۸ مدل دیگر (sample، فقط با Definitions:Samples:Apply) با کلید سیستمی record-key؛ هر فهرست و هر ردیف کلید قدیم خود را نگه می‌دارد (SCRUM-1308).",
-          "en": "The catalogue rows the product ships into the seven services list models (accommodation, cleaning, kitchen and pantry items, person groups, staff criteria, work times), each keyed by its code, and the demo sample rows of 28 other models (sample, applied only with Definitions:Samples:Apply), keyed by the system column record-key; every list and row keeps its old key (SCRUM-1308)."
+          "fa": "ردیف‌های شناسنامه‌ای که محصول در هفت مدل فهرستی خدمات می‌گذارد (اقلام اقامتگاه، نظافت، آشپزخانه و آبدارخانه، گروه‌های افراد، معیارهای ارزیابی کارکنان، زمان‌های کاری)، هر ردیف با کد خود، و ردیف‌های نمونه‌ی نمایشی ۲۸ مدل دیگر (sample، فقط با Definitions:Samples:Apply) با کلید سیستمی record-key؛ هر فهرست و هر ردیف کلید قدیم خود را نگه می‌دارد.",
+          "en": "The catalogue rows the product ships into the seven services list models (accommodation, cleaning, kitchen and pantry items, person groups, staff criteria, work times), each keyed by its code, and the demo sample rows of 28 other models (sample, applied only with Definitions:Samples:Apply), keyed by the system column record-key; every list and row keeps its old key."
         },
         "payload": {
           "lists": [
@@ -439,17 +400,18 @@
               "list": "services-accommodation-item",
               "recordType": "services.accommodation-item",
               "owner": "platform",
+              "columns": ["key", "title", "title-fa", "display-order"],
               "rows": [
-                { "key": "ROOM_CLEAN", "values": { "title": "Room cleanliness", "title-fa": "نظافت اتاق", "display-order": 10 } },
-                { "key": "BEDDING", "values": { "title": "Bedding and linen", "title-fa": "ملحفه و رختخواب", "display-order": 20 } },
-                { "key": "BATHROOM", "values": { "title": "Bathroom and toilet hygiene", "title-fa": "بهداشت حمام و سرویس", "display-order": 30 } },
-                { "key": "HVAC", "values": { "title": "Heating and cooling", "title-fa": "گرمایش و سرمایش", "display-order": 40 } },
-                { "key": "LIGHTING", "values": { "title": "Lighting and electrical", "title-fa": "روشنایی و برق", "display-order": 50 } },
-                { "key": "FURNITURE", "values": { "title": "Furniture and fittings", "title-fa": "مبلمان و تجهیزات", "display-order": 60 } },
-                { "key": "FIRE_SAFETY", "values": { "title": "Fire safety equipment", "title-fa": "تجهیزات ایمنی و آتش‌نشانی", "display-order": 70 } },
-                { "key": "PEST", "values": { "title": "Pest control", "title-fa": "کنترل حشرات و جوندگان", "display-order": 80 } },
-                { "key": "WATER", "values": { "title": "Drinking water", "title-fa": "آب آشامیدنی", "display-order": 90 } },
-                { "key": "COMMON_AREA", "values": { "title": "Common areas", "title-fa": "فضاهای مشترک", "display-order": 100 } }
+                ["ROOM_CLEAN", "Room cleanliness", "نظافت اتاق", 10],
+                ["BEDDING", "Bedding and linen", "ملحفه و رختخواب", 20],
+                ["BATHROOM", "Bathroom and toilet hygiene", "بهداشت حمام و سرویس", 30],
+                ["HVAC", "Heating and cooling", "گرمایش و سرمایش", 40],
+                ["LIGHTING", "Lighting and electrical", "روشنایی و برق", 50],
+                ["FURNITURE", "Furniture and fittings", "مبلمان و تجهیزات", 60],
+                ["FIRE_SAFETY", "Fire safety equipment", "تجهیزات ایمنی و آتش‌نشانی", 70],
+                ["PEST", "Pest control", "کنترل حشرات و جوندگان", 80],
+                ["WATER", "Drinking water", "آب آشامیدنی", 90],
+                ["COMMON_AREA", "Common areas", "فضاهای مشترک", 100]
               ]
             },
             {
@@ -457,14 +419,15 @@
               "list": "services-cleaning-item",
               "recordType": "services.cleaning-item",
               "owner": "platform",
+              "columns": ["key", "title", "title-fa", "display-order"],
               "rows": [
-                { "key": "FLOOR", "values": { "title": "Sweep and mop floors", "title-fa": "جارو و طی کف", "display-order": 10 } },
-                { "key": "DUST", "values": { "title": "Dust desks and surfaces", "title-fa": "گردگیری میز و سطوح", "display-order": 20 } },
-                { "key": "BINS", "values": { "title": "Empty waste bins", "title-fa": "تخلیه‌ی سطل‌های زباله", "display-order": 30 } },
-                { "key": "TOILETS", "values": { "title": "Clean toilets and washrooms", "title-fa": "نظافت سرویس‌های بهداشتی", "display-order": 40 } },
-                { "key": "GLASS", "values": { "title": "Clean glass and windows", "title-fa": "نظافت شیشه و پنجره", "display-order": 50 } },
-                { "key": "CORRIDOR", "values": { "title": "Clean corridors and stairs", "title-fa": "نظافت راهرو و پله", "display-order": 60 } },
-                { "key": "MEETING", "values": { "title": "Prepare meeting rooms", "title-fa": "آماده‌سازی اتاق جلسات", "display-order": 70 } }
+                ["FLOOR", "Sweep and mop floors", "جارو و طی کف", 10],
+                ["DUST", "Dust desks and surfaces", "گردگیری میز و سطوح", 20],
+                ["BINS", "Empty waste bins", "تخلیه‌ی سطل‌های زباله", 30],
+                ["TOILETS", "Clean toilets and washrooms", "نظافت سرویس‌های بهداشتی", 40],
+                ["GLASS", "Clean glass and windows", "نظافت شیشه و پنجره", 50],
+                ["CORRIDOR", "Clean corridors and stairs", "نظافت راهرو و پله", 60],
+                ["MEETING", "Prepare meeting rooms", "آماده‌سازی اتاق جلسات", 70]
               ]
             },
             {
@@ -472,17 +435,18 @@
               "list": "services-kitchen-item",
               "recordType": "services.kitchen-item",
               "owner": "platform",
+              "columns": ["key", "title", "title-fa", "display-order"],
               "rows": [
-                { "key": "STAFF_HYGIENE", "values": { "title": "Staff personal hygiene", "title-fa": "بهداشت فردی کارکنان", "display-order": 10 } },
-                { "key": "KITCHEN_CLEAN", "values": { "title": "Kitchen and equipment cleanliness", "title-fa": "نظافت آشپزخانه و تجهیزات", "display-order": 20 } },
-                { "key": "STORAGE_TEMP", "values": { "title": "Raw-material storage temperature", "title-fa": "دمای نگهداری مواد اولیه", "display-order": 30 } },
-                { "key": "EXPIRY", "values": { "title": "Expiry and safety of materials", "title-fa": "تاریخ مصرف و سلامت مواد", "display-order": 40 } },
-                { "key": "AS_MENU", "values": { "title": "Meal as per menu", "title-fa": "غذا مطابق منو", "display-order": 50 } },
-                { "key": "QUANTITY", "values": { "title": "Quantity", "title-fa": "مقدار غذا", "display-order": 60 } },
-                { "key": "SERVING_TEMP", "values": { "title": "Serving temperature", "title-fa": "دمای سرو غذا", "display-order": 70 } },
-                { "key": "HALL_HYGIENE", "values": { "title": "Dining-hall hygiene", "title-fa": "بهداشت سالن غذاخوری", "display-order": 80 } },
-                { "key": "DISH_HYGIENE", "values": { "title": "Dish hygiene", "title-fa": "بهداشت ظروف", "display-order": 90 } },
-                { "key": "WASTE", "values": { "title": "Waste disposal", "title-fa": "دفع پسماند", "display-order": 100 } }
+                ["STAFF_HYGIENE", "Staff personal hygiene", "بهداشت فردی کارکنان", 10],
+                ["KITCHEN_CLEAN", "Kitchen and equipment cleanliness", "نظافت آشپزخانه و تجهیزات", 20],
+                ["STORAGE_TEMP", "Raw-material storage temperature", "دمای نگهداری مواد اولیه", 30],
+                ["EXPIRY", "Expiry and safety of materials", "تاریخ مصرف و سلامت مواد", 40],
+                ["AS_MENU", "Meal as per menu", "غذا مطابق منو", 50],
+                ["QUANTITY", "Quantity", "مقدار غذا", 60],
+                ["SERVING_TEMP", "Serving temperature", "دمای سرو غذا", 70],
+                ["HALL_HYGIENE", "Dining-hall hygiene", "بهداشت سالن غذاخوری", 80],
+                ["DISH_HYGIENE", "Dish hygiene", "بهداشت ظروف", 90],
+                ["WASTE", "Waste disposal", "دفع پسماند", 100]
               ]
             },
             {
@@ -490,16 +454,14 @@
               "list": "services-pantry-item",
               "recordType": "services.pantry-item",
               "owner": "platform",
+              "columns": ["key", "title", "title-fa", "display-order", "frequency"],
               "rows": [
-                { "key": "TEA", "values": { "title": "Prepare and serve tea", "title-fa": "تهیه و سرو چای", "display-order": 10, "frequency": "daily" } },
-                { "key": "DISHES", "values": { "title": "Wash and sanitize dishes", "title-fa": "شستشو و ضدعفونی ظروف", "display-order": 20, "frequency": "daily" } },
-                { "key": "FRIDGE", "values": { "title": "Clean the refrigerator", "title-fa": "نظافت یخچال", "display-order": 30, "frequency": "weekly" } },
-                { "key": "COUNTER", "values": { "title": "Clean counters and sink", "title-fa": "نظافت کابینت و سینک", "display-order": 40, "frequency": "daily" } },
-                { "key": "SUPPLIES", "values": { "title": "Check supplies stock", "title-fa": "کنترل موجودی ملزومات", "display-order": 50, "frequency": "weekly" } },
-                {
-                  "key": "WATER",
-                  "values": { "title": "Check drinking water and dispenser", "title-fa": "کنترل آب آشامیدنی و آب‌سردکن", "display-order": 60, "frequency": "daily" }
-                }
+                ["TEA", "Prepare and serve tea", "تهیه و سرو چای", 10, "daily"],
+                ["DISHES", "Wash and sanitize dishes", "شستشو و ضدعفونی ظروف", 20, "daily"],
+                ["FRIDGE", "Clean the refrigerator", "نظافت یخچال", 30, "weekly"],
+                ["COUNTER", "Clean counters and sink", "نظافت کابینت و سینک", 40, "daily"],
+                ["SUPPLIES", "Check supplies stock", "کنترل موجودی ملزومات", 50, "weekly"],
+                ["WATER", "Check drinking water and dispenser", "کنترل آب آشامیدنی و آب‌سردکن", 60, "daily"]
               ]
             },
             {
@@ -507,10 +469,11 @@
               "list": "services-person-group",
               "recordType": "services.person-group",
               "owner": "platform",
+              "columns": ["key", "title", "title-fa", "display-order"],
               "rows": [
-                { "key": "ROTATING", "values": { "title": "Rotating shift", "title-fa": "نوبت‌کاری چرخشی", "display-order": 10 } },
-                { "key": "DAY_LOCAL", "values": { "title": "Day work, local", "title-fa": "روزکار بومی", "display-order": 20 } },
-                { "key": "DAY_NONLOCAL", "values": { "title": "Day work, non-local", "title-fa": "روزکار غیربومی", "display-order": 30 } }
+                ["ROTATING", "Rotating shift", "نوبت‌کاری چرخشی", 10],
+                ["DAY_LOCAL", "Day work, local", "روزکار بومی", 20],
+                ["DAY_NONLOCAL", "Day work, non-local", "روزکار غیربومی", 30]
               ]
             },
             {
@@ -518,12 +481,13 @@
               "list": "services-staff-criterion",
               "recordType": "services.staff-criterion",
               "owner": "platform",
+              "columns": ["key", "title", "title-fa", "display-order", "max-score"],
               "rows": [
-                { "key": "DISCIPLINE", "values": { "title": "Discipline and attendance", "title-fa": "انضباط و حضور", "display-order": 10, "max-score": 20 } },
-                { "key": "CHECKLIST", "values": { "title": "Checklist work", "title-fa": "انجام کار طبق چک‌لیست", "display-order": 20, "max-score": 40 } },
-                { "key": "QUALITY", "values": { "title": "Quality and hygiene", "title-fa": "کیفیت و بهداشت", "display-order": 30, "max-score": 20 } },
-                { "key": "BEHAVIOUR", "values": { "title": "Behaviour and dress", "title-fa": "رفتار و پوشش", "display-order": 40, "max-score": 10 } },
-                { "key": "COOPERATION", "values": { "title": "Cooperation", "title-fa": "همکاری", "display-order": 50, "max-score": 10 } }
+                ["DISCIPLINE", "Discipline and attendance", "انضباط و حضور", 10, 20],
+                ["CHECKLIST", "Checklist work", "انجام کار طبق چک‌لیست", 20, 40],
+                ["QUALITY", "Quality and hygiene", "کیفیت و بهداشت", 30, 20],
+                ["BEHAVIOUR", "Behaviour and dress", "رفتار و پوشش", 40, 10],
+                ["COOPERATION", "Cooperation", "همکاری", 50, 10]
               ]
             },
             {
@@ -552,10 +516,11 @@
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
+              "columns": ["key", "inspection", "item", "result", "note"],
               "rows": [
-                { "key": "DEMO-AIL-001", "values": { "inspection": "DEMO-AI-001", "item": "ROOM_CLEAN", "result": "conform" } },
-                { "key": "DEMO-AIL-002", "values": { "inspection": "DEMO-AI-001", "item": "HVAC", "result": "nonconform", "note": "HVAC-01" } },
-                { "key": "DEMO-AIL-003", "values": { "inspection": "DEMO-AI-001", "item": "FIRE_SAFETY", "result": "conform" } }
+                ["DEMO-AIL-001", "DEMO-AI-001", "ROOM_CLEAN", "conform", null],
+                ["DEMO-AIL-002", "DEMO-AI-001", "HVAC", "nonconform", "HVAC-01"],
+                ["DEMO-AIL-003", "DEMO-AI-001", "FIRE_SAFETY", "conform", null]
               ]
             },
             {
@@ -700,10 +665,11 @@
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
+              "columns": ["key", "inspection", "item", "result", "note"],
               "rows": [
-                { "key": "DEMO-KIL-001", "values": { "inspection": "DEMO-KI-001", "item": "STAFF_HYGIENE", "result": "conform" } },
-                { "key": "DEMO-KIL-002", "values": { "inspection": "DEMO-KI-001", "item": "SERVING_TEMP", "result": "nonconform", "note": "T-LOW" } },
-                { "key": "DEMO-KIL-003", "values": { "inspection": "DEMO-KI-001", "item": "WASTE", "result": "conform" } }
+                ["DEMO-KIL-001", "DEMO-KI-001", "STAFF_HYGIENE", "conform", null],
+                ["DEMO-KIL-002", "DEMO-KI-001", "SERVING_TEMP", "nonconform", "T-LOW"],
+                ["DEMO-KIL-003", "DEMO-KI-001", "WASTE", "conform", null]
               ]
             },
             {
@@ -722,52 +688,11 @@
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
+              "columns": ["key", "count", "unit", "headcount", "site-breakfast", "site-lunch", "site-dinner", "site-night", "acc-breakfast", "acc-lunch", "acc-dinner"],
               "rows": [
-                {
-                  "key": "DEMO-MCL-001",
-                  "values": {
-                    "count": "2030-01-05",
-                    "unit": "U-01",
-                    "headcount": 40,
-                    "site-breakfast": 12,
-                    "site-lunch": 35,
-                    "site-dinner": 8,
-                    "site-night": 4,
-                    "acc-breakfast": 10,
-                    "acc-lunch": 0,
-                    "acc-dinner": 9
-                  }
-                },
-                {
-                  "key": "DEMO-MCL-002",
-                  "values": {
-                    "count": "2030-01-05",
-                    "unit": "U-02",
-                    "headcount": 25,
-                    "site-breakfast": 6,
-                    "site-lunch": 22,
-                    "site-dinner": 3,
-                    "site-night": 2,
-                    "acc-breakfast": 5,
-                    "acc-lunch": 0,
-                    "acc-dinner": 5
-                  }
-                },
-                {
-                  "key": "DEMO-MCL-003",
-                  "values": {
-                    "count": "2030-01-05",
-                    "unit": "U-03",
-                    "headcount": 15,
-                    "site-breakfast": 4,
-                    "site-lunch": 13,
-                    "site-dinner": 2,
-                    "site-night": 0,
-                    "acc-breakfast": 2,
-                    "acc-lunch": 0,
-                    "acc-dinner": 2
-                  }
-                }
+                ["DEMO-MCL-001", "2030-01-05", "U-01", 40, 12, 35, 8, 4, 10, 0, 9],
+                ["DEMO-MCL-002", "2030-01-05", "U-02", 25, 6, 22, 3, 2, 5, 0, 5],
+                ["DEMO-MCL-003", "2030-01-05", "U-03", 15, 4, 13, 2, 0, 2, 0, 2]
               ]
             },
             {
@@ -827,10 +752,11 @@
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
+              "columns": ["key", "delivery", "item", "quantity", "confirmed"],
               "rows": [
-                { "key": "DEMO-QDL-001", "values": { "delivery": "DEMO-QD-001", "item": "shampoo", "quantity": 2, "confirmed": true } },
-                { "key": "DEMO-QDL-002", "values": { "delivery": "DEMO-QD-001", "item": "tissue", "quantity": 4, "confirmed": true } },
-                { "key": "DEMO-QDL-003", "values": { "delivery": "DEMO-QD-001", "item": "tea", "quantity": 1, "confirmed": false } }
+                ["DEMO-QDL-001", "DEMO-QD-001", "shampoo", 2, true],
+                ["DEMO-QDL-002", "DEMO-QD-001", "tissue", 4, true],
+                ["DEMO-QDL-003", "DEMO-QD-001", "tea", 1, false]
               ]
             },
             {
@@ -955,12 +881,13 @@
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
+              "columns": ["key", "evaluation", "criterion", "score"],
               "rows": [
-                { "key": "DEMO-SEL-001", "values": { "evaluation": "DEMO-SE-001", "criterion": "DISCIPLINE", "score": 18 } },
-                { "key": "DEMO-SEL-002", "values": { "evaluation": "DEMO-SE-001", "criterion": "CHECKLIST", "score": 34 } },
-                { "key": "DEMO-SEL-003", "values": { "evaluation": "DEMO-SE-001", "criterion": "QUALITY", "score": 17 } },
-                { "key": "DEMO-SEL-004", "values": { "evaluation": "DEMO-SE-001", "criterion": "BEHAVIOUR", "score": 9 } },
-                { "key": "DEMO-SEL-005", "values": { "evaluation": "DEMO-SE-001", "criterion": "COOPERATION", "score": 8 } }
+                ["DEMO-SEL-001", "DEMO-SE-001", "DISCIPLINE", 18],
+                ["DEMO-SEL-002", "DEMO-SE-001", "CHECKLIST", 34],
+                ["DEMO-SEL-003", "DEMO-SE-001", "QUALITY", 17],
+                ["DEMO-SEL-004", "DEMO-SE-001", "BEHAVIOUR", 9],
+                ["DEMO-SEL-005", "DEMO-SE-001", "COOPERATION", 8]
               ]
             },
             {
@@ -1098,7 +1025,6 @@
         }
       },
       "services-help": {
-        "version": 1,
         "title": { "fa": "راهنمای خدمات و پشتیبانی", "en": "Help articles: Services and support" },
         "payload": {
           "list": "services-help",
@@ -1114,135 +1040,189 @@
               "values": { "name": "Services and support", "name-fa": "خدمات و پشتیبانی", "icon": "bi-briefcase", "display-order": 900 }
             }
           ],
-          "legacy": {
-            "list": "help-article",
-            "names": {
-              "category": "category",
-              "article-type": "type",
-              "help-key": "helpKey",
-              "display-order": "order",
-              "relevant-roles": "roles",
-              "title": "title.en",
-              "title-fa": "title.fa",
-              "summary": "summary.en",
-              "summary-fa": "summary.fa",
-              "content": "body.en",
-              "content-fa": "body.fa",
-              "keywords": "keywords.en",
-              "keywords-fa": "keywords.fa"
-            },
-            "keys": ["category"]
-          },
+          "columns": [
+            "key",
+            "category",
+            "article-type",
+            "display-order",
+            "relevant-roles",
+            "title",
+            "title-fa",
+            "summary",
+            "summary-fa",
+            "content",
+            "content-fa",
+            "keywords",
+            "keywords-fa",
+            "links.related"
+          ],
           "rows": [
-            {
-              "key": "SS-PROC-02",
-              "values": {
-                "category": "services",
-                "article-type": "Workflow",
-                "display-order": 2,
-                "relevant-roles": "Services.Manager,Services.VehicleOfficer,Services.TravelOfficer",
-                "title": "Travel and vehicle procedure",
-                "title-fa": "روش اجرایی سفر و نقلیه",
-                "summary": "Vehicle, taxi, shuttle and flight requests: who does what, steps and records.",
-                "summary-fa": "درخواست خودرو، آژانس، سرویس و پرواز: نقش‌ها، گام‌ها و سوابق.",
-                "content": "<h2>Purpose</h2><p>Serve staff and units with vehicles, taxi rides, shuttles and business-travel flights within the travel quota.</p><h2>Roles</h2><ul><li>Services manager: approves requests and out-of-quota cases.</li><li>Vehicle officer: allocates vehicle and driver, records handover, return and shuttle runs.</li><li>Travel officer: checks flight requests against the quota and records the result.</li><li>Requester: files the request.</li></ul><h2>Steps</h2><ol><li>The requester files a vehicle or taxi request.</li><li>The services head approves or rejects it.</li><li>The vehicle officer records the answer, the plate and the driver, or answers not feasible.</li><li>Handover and return are recorded with the odometer.</li><li>The travel officer registers each flight request with its result and quota period.</li><li>The shuttle runs by plan; each run is logged with passengers and delay.</li><li>The monthly report shows requests by vehicle type, the positive-answer rate, approved flights and shuttle delays.</li></ol><h2>Records</h2><p>Vehicle request, vehicle handover, taxi request, flight register, shuttle log.</p>",
-                "content-fa": "<h2>هدف</h2><p>تأمین خودرو، آژانس، سرویس رفت‌وآمد و پرواز مأموریت در سقف سهمیه برای کارکنان و واحدها.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: تأیید درخواست‌ها و موارد خارج از سهمیه.</li><li>مسئول نقلیه: تخصیص خودرو و راننده، ثبت تحویل، عودت و سرویس‌ها.</li><li>مسئول سفر: بررسی درخواست پرواز با سهمیه و ثبت نتیجه.</li><li>درخواست‌کننده: ثبت درخواست.</li></ul><h2>گام‌ها</h2><ol><li>درخواست‌کننده درخواست خودرو یا آژانس را ثبت می‌کند.</li><li>رئیس خدمات آن را تأیید یا رد می‌کند.</li><li>مسئول نقلیه پاسخ، پلاک و راننده را ثبت می‌کند یا «امکان‌پذیر نیست» اعلام می‌کند.</li><li>تحویل و عودت با کیلومتر ثبت می‌شود.</li><li>مسئول سفر هر درخواست پرواز را با نتیجه و دوره‌ی سهمیه ثبت می‌کند.</li><li>سرویس طبق برنامه اجرا و هر حرکت با تعداد مسافر و تأخیر ثبت می‌شود.</li><li>گزارش ماهانه درخواست‌ها به تفکیک نوع خودرو، درصد پاسخ مثبت، پروازهای تأییدشده و تأخیر سرویس را نشان می‌دهد.</li></ol><h2>سوابق</h2><p>درخواست خودرو، تحویل خودرو، درخواست آژانس، ثبت پرواز، گزارش سرویس.</p>",
-                "keywords": "vehicle, taxi, shuttle, flight, quota, travel",
-                "keywords-fa": "خودرو، آژانس، سرویس، پرواز، سهمیه، سفر"
-              }
-            },
-            {
-              "key": "SS-PROC-03",
-              "values": {
-                "category": "services",
-                "article-type": "Workflow",
-                "display-order": 3,
-                "relevant-roles": "Services.Manager,Services.CateringSupervisor,Services.NutritionOfficer",
-                "title": "Catering procedure",
-                "title-fa": "روش اجرایی تغذیه",
-                "summary": "Menu plan, daily meal count and kitchen inspection: who does what, steps and records.",
-                "summary-fa": "برنامه‌ی غذایی، آمار روزانه‌ی غذا و بازرسی آشپزخانه: نقش‌ها، گام‌ها و سوابق.",
-                "content": "<h2>Purpose</h2><p>Plan, count, supervise and evaluate catering so staff on site and in accommodation receive healthy, varied meals.</p><h2>Roles</h2><ul><li>Services manager: approves the menu and decides on caterer nonconformities.</li><li>Nutrition and hygiene officer: prepares the menu and inspects.</li><li>Catering supervisor: records the daily meal count and supervises the dining hall.</li></ul><h2>Steps</h2><ol><li>Enter the menu rows by date and meal; the services manager approves each row or asks for a change.</li><li>Open the day's meal count and add one row per unit with its meals on site and in accommodation; totals are worked out.</li><li>Inspect the kitchen and dining hall at each meal: add one row per checklist item with conform or nonconform.</li><li>A caterer nonconformity is followed up through the supplier inspection of the procurement process.</li><li>The monthly report shows meals per day, meals by unit and inspection conformity.</li></ol>",
-                "content-fa": "<h2>هدف</h2><p>برنامه‌ریزی، آمار، نظارت و ارزیابی تغذیه تا کارکنان سایت و اسکان غذای سالم و متنوع دریافت کنند.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: تأیید منو و تصمیم درباره‌ی عدم انطباق پیمانکار.</li><li>کارشناس تغذیه و بهداشت: تهیه‌ی منو و بازرسی.</li><li>ناظر رستوران: ثبت آمار روزانه‌ی غذا و نظارت بر سالن.</li></ul><h2>گام‌ها</h2><ol><li>ردیف‌های منو را بر اساس تاریخ و وعده ثبت کنید؛ مدیر خدمات هر ردیف را تأیید می‌کند یا اصلاح می‌خواهد.</li><li>آمار روز را باز کنید و برای هر واحد یک ردیف با وعده‌های سایت و اسکان اضافه کنید؛ جمع‌ها محاسبه می‌شوند.</li><li>آشپزخانه و سالن را در هر وعده بازرسی کنید: برای هر مورد چک‌لیست یک ردیف با منطبق یا نامنطبق اضافه کنید.</li><li>عدم انطباق پیمانکار از مسیر بازرسی تأمین‌کننده در فرآیند تأمین پیگیری می‌شود.</li><li>گزارش ماهانه میانگین وعده در روز، وعده‌ها به تفکیک واحد و درصد انطباق بازرسی را نشان می‌دهد.</li></ol>",
-                "keywords": "catering, meal, menu, kitchen, inspection",
-                "keywords-fa": "تغذیه، غذا، منو، آشپزخانه، بازرسی"
-              },
-              "links": { "related": ["SS-PROC-02"] }
-            },
-            {
-              "key": "SS-PROC-04",
-              "values": {
-                "category": "services",
-                "article-type": "Workflow",
-                "display-order": 4,
-                "relevant-roles": "Services.Manager,Services.AccommodationOfficer",
-                "title": "Accommodation and quota procedure",
-                "title-fa": "روش اجرایی اسکان و سهمیه",
-                "summary": "Monthly quota delivery with receiver confirmation and weekly accommodation inspection: who does what, steps and records.",
-                "summary-fa": "تحویل سهمیه‌ی ماهانه با تأیید تحویل‌گیرنده و بازرسی هفتگی اسکان: نقش‌ها، گام‌ها و سوابق.",
-                "content": "<h2>Purpose</h2><p>Deliver the monthly consumable quota to accommodation residents with a confirmed receipt, and keep the accommodation clean, safe and in good repair.</p><h2>Roles</h2><ul><li>Accommodation officer: prepares and delivers the quota and inspects the blocks each week.</li><li>Receiver: checks the items and confirms each row.</li><li>Services manager: reviews the monthly report and decides on corrective work.</li></ul><h2>Steps</h2><ol><li>Open a quota delivery for the month, location and receiver; add one row per item with its quantity.</li><li>Deliver the items and press Delivered.</li><li>The receiver ticks each row as confirmed; the officer then records the receipt. A shortage sends the delivery back.</li><li>Each week, open an accommodation inspection for each block and add one row per checklist item with conform or nonconform.</li><li>A nonconformity that needs repair is raised as a facilities work request.</li><li>The report shows quota delivered by item and inspection conformity.</li></ol>",
-                "content-fa": "<h2>هدف</h2><p>تحویل سهمیه‌ی ماهانه‌ی اقلام مصرفی به ساکنان اسکان با تأیید دریافت، و نگهداری اسکان پاکیزه، ایمن و سالم.</p><h2>نقش‌ها</h2><ul><li>مسئول اسکان: آماده‌سازی و تحویل سهمیه و بازرسی هفتگی بلوک‌ها.</li><li>تحویل‌گیرنده: بررسی اقلام و تأیید هر ردیف.</li><li>مدیر خدمات: بررسی گزارش ماهانه و تصمیم درباره‌ی اقدام اصلاحی.</li></ul><h2>گام‌ها</h2><ol><li>برای ماه، محل و تحویل‌گیرنده یک تحویل سهمیه باز کنید و برای هر قلم یک ردیف با تعداد آن اضافه کنید.</li><li>اقلام را تحویل دهید و «تحویل شد» را بزنید.</li><li>تحویل‌گیرنده هر ردیف را تأیید می‌کند؛ سپس مسئول اسکان دریافت را ثبت می‌کند. کسری، تحویل را برمی‌گرداند.</li><li>هر هفته برای هر بلوک یک بازرسی اسکان باز کنید و برای هر مورد چک‌لیست یک ردیف با منطبق یا نامنطبق اضافه کنید.</li><li>عدم انطباقی که تعمیر لازم دارد به‌صورت درخواست کار تأسیسات ثبت می‌شود.</li><li>گزارش، سهمیه‌ی تحویلی به تفکیک قلم و درصد انطباق بازرسی را نشان می‌دهد.</li></ol>",
-                "keywords": "accommodation, quota, delivery, inspection",
-                "keywords-fa": "اسکان، سهمیه، تحویل، بازرسی"
-              },
-              "links": { "related": ["SS-PROC-03"] }
-            },
-            {
-              "key": "SS-PROC-05",
-              "values": {
-                "category": "services",
-                "article-type": "Workflow",
-                "display-order": 5,
-                "relevant-roles": "Services.Manager,Services.GeneralServicesOfficer,Services.Security",
-                "title": "General services procedure",
-                "title-fa": "روش اجرایی خدمات عمومی",
-                "summary": "Cleaning and pantry checklists, day-labour request and monthly staff evaluation: who does what, steps and records.",
-                "summary-fa": "چک‌لیست نظافت و آبدارخانه، درخواست روزمزد و ارزیابی ماهانه‌ی نیروها: نقش‌ها، گام‌ها و سوابق.",
-                "content": "<h2>Purpose</h2><p>Keep the workplace clean and orderly: cleaning, pantries, day labour and evaluation of the service staff.</p><h2>Roles</h2><ul><li>Services manager: approves evaluations and day-labour requests.</li><li>General services officer: checks the work daily, scores the staff monthly and confirms day-labour attendance.</li><li>Cleaning and pantry staff: fill their checklists.</li><li>Requesting units: ask for day labour.</li><li>Security: approves entry of day labourers.</li></ul><h2>Steps</h2><ol><li>Each week, open a cleaning checklist per person and area; tick each item per weekday.</li><li>Each month, open a pantry checklist per person and pantry; rate each item from 1 to 4.</li><li>Stationery is issued only against an approved store requisition.</li><li>Day labour: the unit submits the request; services approves; security approves the entry; the officer adds the workers, days and the approved rate, confirms attendance and closes it.</li><li>Each month, open a staff evaluation and add one score per criterion; the total is out of 100. The services manager approves it.</li><li>The service-staff satisfaction survey runs twice a year (survey engine).</li><li>The general services dashboard shows cleaning days done, pantry average, evaluations and day labour.</li></ol>",
-                "content-fa": "<h2>هدف</h2><p>نظافت و نظم محیط کار: نظافت، آبدارخانه، نیروی روزمزد و ارزیابی نیروهای خدماتی.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: تأیید ارزیابی‌ها و درخواست‌های روزمزد.</li><li>مسئول خدمات عمومی: کنترل روزانه، امتیازدهی ماهانه به نیروها و تأیید حضور نیروی روزمزد.</li><li>نیروی نظافت و آبدارخانه: تکمیل چک‌لیست‌ها.</li><li>واحدهای متقاضی: درخواست نیروی روزمزد.</li><li>حراست: تأیید ورود نیروی روزمزد.</li></ul><h2>گام‌ها</h2><ol><li>هر هفته برای هر نفر و محدوده یک چک‌لیست نظافت باز کنید و هر مورد را برای هر روز هفته علامت بزنید.</li><li>هر ماه برای هر نفر و آبدارخانه یک چک‌لیست آبدارخانه باز کنید و به هر مورد از ۱ تا ۴ امتیاز دهید.</li><li>نوشت‌افزار فقط با درخواست کالای تأییدشده از انبار تحویل می‌شود.</li><li>نیروی روزمزد: واحد درخواست می‌دهد؛ خدمات تأیید می‌کند؛ حراست ورود را تأیید می‌کند؛ مسئول، کارگران، روزها و نرخ مصوب را ثبت، حضور را تأیید و درخواست را می‌بندد.</li><li>هر ماه یک ارزیابی باز کنید و برای هر معیار یک امتیاز ثبت کنید؛ جمع از ۱۰۰ است و مدیر خدمات تأیید می‌کند.</li><li>نظرسنجی رضایت از نیروهای خدماتی سالی دو بار اجرا می‌شود (موتور نظرسنجی).</li><li>داشبورد خدمات عمومی روزهای انجام نظافت، میانگین آبدارخانه، ارزیابی‌ها و روزمزد را نشان می‌دهد.</li></ol>",
-                "keywords": "cleaning, pantry, day labour, evaluation",
-                "keywords-fa": "نظافت، آبدارخانه، روزمزد، ارزیابی"
-              },
-              "links": { "related": ["SS-PROC-04", "SS-PROC-06"] }
-            },
-            {
-              "key": "SS-PROC-06",
-              "values": {
-                "category": "services",
-                "article-type": "Workflow",
-                "display-order": 6,
-                "relevant-roles": "Services.Manager,Services.GroundsOfficer",
-                "title": "Grounds and facilities procedure",
-                "title-fa": "روش اجرایی فضای سبز و تأسیسات",
-                "summary": "Grounds daily log, and building breakdowns and periodic service through the existing work requests and maintenance plans.",
-                "summary-fa": "گزارش روزانه‌ی فضای سبز، و خرابی و سرویس دوره‌ای تأسیسات از مسیر درخواست کار و برنامه‌ی نگهداری موجود.",
-                "content": "<h2>Purpose</h2><p>Keep the grounds in good condition, service building equipment periodically and fix reported breakdowns on time.</p><h2>Roles</h2><ul><li>Services manager: oversight and periodic inspection of the grounds.</li><li>Grounds officer: daily plan, supervises workers, daily log.</li><li>Facilities officer: service plan, takes breakdown requests, assigns technicians.</li><li>Requesting units: describe the breakdown and its place precisely.</li></ul><h2>Steps</h2><ol><li>Log each day's grounds work: area, activity, quantity, workers and the supervisor's check.</li><li>A unit reports a building breakdown as a work request on the equipment's functional location.</li><li>The facilities officer assigns a technician through the work order and closes it when fixed; parts come from stock or a purchase request.</li><li>Periodic service runs from the maintenance plan with its checklist; a nonconformity becomes a new work request.</li><li>The dashboard shows grounds work by activity; maintenance reports show breakdowns fixed and periodic service conformity.</li></ol>",
-                "content-fa": "<h2>هدف</h2><p>نگهداری محوطه و فضای سبز، سرویس دوره‌ای تأسیسات ساختمان و رفع به‌موقع خرابی‌های اعلام‌شده.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: نظارت و بازدید دوره‌ای محوطه.</li><li>مسئول فضای سبز: برنامه‌ی روزانه، نظارت بر کارگران و گزارش روزانه.</li><li>مسئول تأسیسات: برنامه‌ی سرویس، دریافت درخواست خرابی و تخصیص تکنسین.</li><li>واحدهای متقاضی: شرح دقیق خرابی و محل آن.</li></ul><h2>گام‌ها</h2><ol><li>کار روزانه‌ی فضای سبز را ثبت کنید: محدوده، فعالیت، مقدار، کارگران و کنترل ناظر.</li><li>واحد، خرابی ساختمان را به‌صورت درخواست کار روی محل استقرار تجهیز اعلام می‌کند.</li><li>مسئول تأسیسات از طریق دستور کار تکنسین تعیین و پس از رفع آن را می‌بندد؛ قطعه از انبار یا با درخواست خرید تأمین می‌شود.</li><li>سرویس دوره‌ای از برنامه‌ی نگهداری با چک‌لیست آن انجام می‌شود؛ عدم انطباق به درخواست کار جدید تبدیل می‌شود.</li><li>داشبورد، کار فضای سبز به تفکیک فعالیت را نشان می‌دهد؛ گزارش‌های نگهداری، درصد رفع خرابی و انطباق سرویس دوره‌ای را.</li></ol>",
-                "keywords": "grounds, green area, facilities, breakdown, periodic service",
-                "keywords-fa": "فضای سبز، محوطه، تأسیسات، خرابی، سرویس دوره‌ای"
-              },
-              "links": { "related": ["SS-PROC-05"] }
-            },
-            {
-              "key": "SS-PROC-07",
-              "values": {
-                "category": "services",
-                "article-type": "Workflow",
-                "display-order": 7,
-                "relevant-roles": "Services.Manager,Services.SportOfficer",
-                "title": "Sport and welfare procedure",
-                "title-fa": "روش اجرایی ورزش و رفاه",
-                "summary": "Activity plan and log, registration for contests and classes, participants and welfare cost.",
-                "summary-fa": "برنامه و گزارش فعالیت، ثبت‌نام مسابقات و کلاس‌ها، شرکت‌کنندگان و هزینه‌ی رفاهی.",
-                "content": "<h2>Purpose</h2><p>Plan and run sport and welfare activities for staff and their families.</p><h2>Roles</h2><ul><li>Services manager: approves each activity plan and its budget.</li><li>Sport officer: plans activities, arranges venues through procurement, accepts registrations, records participants and cost.</li><li>Staff: register for contests and classes.</li></ul><h2>Steps</h2><ol><li>The sport officer enters the activity plan (date, activity, discipline, venue, planned participants and cost); the services manager approves it.</li><li>Venue contracts go through the procurement process.</li><li>Staff open the activity's registrations and register, with family companions if allowed; the sport officer accepts each registration.</li><li>After the activity, the officer records the actual participants and cost and closes it as done (or cancelled).</li><li>The sport and welfare dashboard shows activities, participants, welfare cost and registrations.</li></ol>",
-                "content-fa": "<h2>هدف</h2><p>برنامه‌ریزی و اجرای فعالیت‌های ورزشی و رفاهی برای کارکنان و خانواده‌ها.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: تأیید هر برنامه‌ی فعالیت و بودجه‌ی آن.</li><li>مسئول ورزش: برنامه‌ریزی فعالیت‌ها، تأمین اماکن از مسیر تأمین، پذیرش ثبت‌نام‌ها، ثبت شرکت‌کننده و هزینه.</li><li>کارکنان: ثبت‌نام در مسابقات و کلاس‌ها.</li></ul><h2>گام‌ها</h2><ol><li>مسئول ورزش برنامه‌ی فعالیت (تاریخ، فعالیت، رشته، مکان، شرکت‌کننده و هزینه‌ی پیش‌بینی‌شده) را ثبت و مدیر خدمات آن را تأیید می‌کند.</li><li>قرارداد اماکن از مسیر فرآیند تأمین انجام می‌شود.</li><li>کارکنان ثبت‌نام‌های فعالیت را باز و ثبت‌نام می‌کنند، در صورت امکان با همراهان خانواده؛ مسئول ورزش هر ثبت‌نام را می‌پذیرد.</li><li>پس از اجرا، مسئول ورزش شرکت‌کننده و هزینه‌ی واقعی را ثبت و فعالیت را «انجام شد» (یا لغو) می‌بندد.</li><li>داشبورد ورزش و رفاه، فعالیت‌ها، شرکت‌کنندگان، هزینه‌ی رفاهی و ثبت‌نام‌ها را نشان می‌دهد.</li></ol>",
-                "keywords": "sport, welfare, contest, class, registration",
-                "keywords-fa": "ورزش، رفاه، مسابقه، کلاس، ثبت‌نام"
-              },
-              "links": { "related": ["SS-PROC-05"] }
-            }
+            [
+              "SS-PROC-02",
+              "services",
+              "Workflow",
+              2,
+              "Services.Manager,Services.VehicleOfficer,Services.TravelOfficer",
+              "Travel and vehicle procedure",
+              "روش اجرایی سفر و نقلیه",
+              "Vehicle, taxi, shuttle and flight requests: who does what, steps and records.",
+              "درخواست خودرو، آژانس، سرویس و پرواز: نقش‌ها، گام‌ها و سوابق.",
+              "<h2>Purpose</h2><p>Serve staff and units with vehicles, taxi rides, shuttles and business-travel flights within the travel quota.</p><h2>Roles</h2><ul><li>Services manager: approves requests and out-of-quota cases.</li><li>Vehicle officer: allocates vehicle and driver, records handover, return and shuttle runs.</li><li>Travel officer: checks flight requests against the quota and records the result.</li><li>Requester: files the request.</li></ul><h2>Steps</h2><ol><li>The requester files a vehicle or taxi request.</li><li>The services head approves or rejects it.</li><li>The vehicle officer records the answer, the plate and the driver, or answers not feasible.</li><li>Handover and return are recorded with the odometer.</li><li>The travel officer registers each flight request with its result and quota period.</li><li>The shuttle runs by plan; each run is logged with passengers and delay.</li><li>The monthly report shows requests by vehicle type, the positive-answer rate, approved flights and shuttle delays.</li></ol><h2>Records</h2><p>Vehicle request, vehicle handover, taxi request, flight register, shuttle log.</p>",
+              "<h2>هدف</h2><p>تأمین خودرو، آژانس، سرویس رفت‌وآمد و پرواز مأموریت در سقف سهمیه برای کارکنان و واحدها.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: تأیید درخواست‌ها و موارد خارج از سهمیه.</li><li>مسئول نقلیه: تخصیص خودرو و راننده، ثبت تحویل، عودت و سرویس‌ها.</li><li>مسئول سفر: بررسی درخواست پرواز با سهمیه و ثبت نتیجه.</li><li>درخواست‌کننده: ثبت درخواست.</li></ul><h2>گام‌ها</h2><ol><li>درخواست‌کننده درخواست خودرو یا آژانس را ثبت می‌کند.</li><li>رئیس خدمات آن را تأیید یا رد می‌کند.</li><li>مسئول نقلیه پاسخ، پلاک و راننده را ثبت می‌کند یا «امکان‌پذیر نیست» اعلام می‌کند.</li><li>تحویل و عودت با کیلومتر ثبت می‌شود.</li><li>مسئول سفر هر درخواست پرواز را با نتیجه و دوره‌ی سهمیه ثبت می‌کند.</li><li>سرویس طبق برنامه اجرا و هر حرکت با تعداد مسافر و تأخیر ثبت می‌شود.</li><li>گزارش ماهانه درخواست‌ها به تفکیک نوع خودرو، درصد پاسخ مثبت، پروازهای تأییدشده و تأخیر سرویس را نشان می‌دهد.</li></ol><h2>سوابق</h2><p>درخواست خودرو، تحویل خودرو، درخواست آژانس، ثبت پرواز، گزارش سرویس.</p>",
+              "vehicle, taxi, shuttle, flight, quota, travel",
+              "خودرو، آژانس، سرویس، پرواز، سهمیه، سفر",
+              null
+            ],
+            [
+              "SS-PROC-03",
+              "services",
+              "Workflow",
+              3,
+              "Services.Manager,Services.CateringSupervisor,Services.NutritionOfficer",
+              "Catering procedure",
+              "روش اجرایی تغذیه",
+              "Menu plan, daily meal count and kitchen inspection: who does what, steps and records.",
+              "برنامه‌ی غذایی، آمار روزانه‌ی غذا و بازرسی آشپزخانه: نقش‌ها، گام‌ها و سوابق.",
+              "<h2>Purpose</h2><p>Plan, count, supervise and evaluate catering so staff on site and in accommodation receive healthy, varied meals.</p><h2>Roles</h2><ul><li>Services manager: approves the menu and decides on caterer nonconformities.</li><li>Nutrition and hygiene officer: prepares the menu and inspects.</li><li>Catering supervisor: records the daily meal count and supervises the dining hall.</li></ul><h2>Steps</h2><ol><li>Enter the menu rows by date and meal; the services manager approves each row or asks for a change.</li><li>Open the day's meal count and add one row per unit with its meals on site and in accommodation; totals are worked out.</li><li>Inspect the kitchen and dining hall at each meal: add one row per checklist item with conform or nonconform.</li><li>A caterer nonconformity is followed up through the supplier inspection of the procurement process.</li><li>The monthly report shows meals per day, meals by unit and inspection conformity.</li></ol>",
+              "<h2>هدف</h2><p>برنامه‌ریزی، آمار، نظارت و ارزیابی تغذیه تا کارکنان سایت و اسکان غذای سالم و متنوع دریافت کنند.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: تأیید منو و تصمیم درباره‌ی عدم انطباق پیمانکار.</li><li>کارشناس تغذیه و بهداشت: تهیه‌ی منو و بازرسی.</li><li>ناظر رستوران: ثبت آمار روزانه‌ی غذا و نظارت بر سالن.</li></ul><h2>گام‌ها</h2><ol><li>ردیف‌های منو را بر اساس تاریخ و وعده ثبت کنید؛ مدیر خدمات هر ردیف را تأیید می‌کند یا اصلاح می‌خواهد.</li><li>آمار روز را باز کنید و برای هر واحد یک ردیف با وعده‌های سایت و اسکان اضافه کنید؛ جمع‌ها محاسبه می‌شوند.</li><li>آشپزخانه و سالن را در هر وعده بازرسی کنید: برای هر مورد چک‌لیست یک ردیف با منطبق یا نامنطبق اضافه کنید.</li><li>عدم انطباق پیمانکار از مسیر بازرسی تأمین‌کننده در فرآیند تأمین پیگیری می‌شود.</li><li>گزارش ماهانه میانگین وعده در روز، وعده‌ها به تفکیک واحد و درصد انطباق بازرسی را نشان می‌دهد.</li></ol>",
+              "catering, meal, menu, kitchen, inspection",
+              "تغذیه، غذا، منو، آشپزخانه، بازرسی",
+              ["SS-PROC-02"]
+            ],
+            [
+              "SS-PROC-04",
+              "services",
+              "Workflow",
+              4,
+              "Services.Manager,Services.AccommodationOfficer",
+              "Accommodation and quota procedure",
+              "روش اجرایی اسکان و سهمیه",
+              "Monthly quota delivery with receiver confirmation and weekly accommodation inspection: who does what, steps and records.",
+              "تحویل سهمیه‌ی ماهانه با تأیید تحویل‌گیرنده و بازرسی هفتگی اسکان: نقش‌ها، گام‌ها و سوابق.",
+              "<h2>Purpose</h2><p>Deliver the monthly consumable quota to accommodation residents with a confirmed receipt, and keep the accommodation clean, safe and in good repair.</p><h2>Roles</h2><ul><li>Accommodation officer: prepares and delivers the quota and inspects the blocks each week.</li><li>Receiver: checks the items and confirms each row.</li><li>Services manager: reviews the monthly report and decides on corrective work.</li></ul><h2>Steps</h2><ol><li>Open a quota delivery for the month, location and receiver; add one row per item with its quantity.</li><li>Deliver the items and press Delivered.</li><li>The receiver ticks each row as confirmed; the officer then records the receipt. A shortage sends the delivery back.</li><li>Each week, open an accommodation inspection for each block and add one row per checklist item with conform or nonconform.</li><li>A nonconformity that needs repair is raised as a facilities work request.</li><li>The report shows quota delivered by item and inspection conformity.</li></ol>",
+              "<h2>هدف</h2><p>تحویل سهمیه‌ی ماهانه‌ی اقلام مصرفی به ساکنان اسکان با تأیید دریافت، و نگهداری اسکان پاکیزه، ایمن و سالم.</p><h2>نقش‌ها</h2><ul><li>مسئول اسکان: آماده‌سازی و تحویل سهمیه و بازرسی هفتگی بلوک‌ها.</li><li>تحویل‌گیرنده: بررسی اقلام و تأیید هر ردیف.</li><li>مدیر خدمات: بررسی گزارش ماهانه و تصمیم درباره‌ی اقدام اصلاحی.</li></ul><h2>گام‌ها</h2><ol><li>برای ماه، محل و تحویل‌گیرنده یک تحویل سهمیه باز کنید و برای هر قلم یک ردیف با تعداد آن اضافه کنید.</li><li>اقلام را تحویل دهید و «تحویل شد» را بزنید.</li><li>تحویل‌گیرنده هر ردیف را تأیید می‌کند؛ سپس مسئول اسکان دریافت را ثبت می‌کند. کسری، تحویل را برمی‌گرداند.</li><li>هر هفته برای هر بلوک یک بازرسی اسکان باز کنید و برای هر مورد چک‌لیست یک ردیف با منطبق یا نامنطبق اضافه کنید.</li><li>عدم انطباقی که تعمیر لازم دارد به‌صورت درخواست کار تأسیسات ثبت می‌شود.</li><li>گزارش، سهمیه‌ی تحویلی به تفکیک قلم و درصد انطباق بازرسی را نشان می‌دهد.</li></ol>",
+              "accommodation, quota, delivery, inspection",
+              "اسکان، سهمیه، تحویل، بازرسی",
+              ["SS-PROC-03"]
+            ],
+            [
+              "SS-PROC-05",
+              "services",
+              "Workflow",
+              5,
+              "Services.Manager,Services.GeneralServicesOfficer,Services.Security",
+              "General services procedure",
+              "روش اجرایی خدمات عمومی",
+              "Cleaning and pantry checklists, day-labour request and monthly staff evaluation: who does what, steps and records.",
+              "چک‌لیست نظافت و آبدارخانه، درخواست روزمزد و ارزیابی ماهانه‌ی نیروها: نقش‌ها، گام‌ها و سوابق.",
+              "<h2>Purpose</h2><p>Keep the workplace clean and orderly: cleaning, pantries, day labour and evaluation of the service staff.</p><h2>Roles</h2><ul><li>Services manager: approves evaluations and day-labour requests.</li><li>General services officer: checks the work daily, scores the staff monthly and confirms day-labour attendance.</li><li>Cleaning and pantry staff: fill their checklists.</li><li>Requesting units: ask for day labour.</li><li>Security: approves entry of day labourers.</li></ul><h2>Steps</h2><ol><li>Each week, open a cleaning checklist per person and area; tick each item per weekday.</li><li>Each month, open a pantry checklist per person and pantry; rate each item from 1 to 4.</li><li>Stationery is issued only against an approved store requisition.</li><li>Day labour: the unit submits the request; services approves; security approves the entry; the officer adds the workers, days and the approved rate, confirms attendance and closes it.</li><li>Each month, open a staff evaluation and add one score per criterion; the total is out of 100. The services manager approves it.</li><li>The service-staff satisfaction survey runs twice a year (survey engine).</li><li>The general services dashboard shows cleaning days done, pantry average, evaluations and day labour.</li></ol>",
+              "<h2>هدف</h2><p>نظافت و نظم محیط کار: نظافت، آبدارخانه، نیروی روزمزد و ارزیابی نیروهای خدماتی.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: تأیید ارزیابی‌ها و درخواست‌های روزمزد.</li><li>مسئول خدمات عمومی: کنترل روزانه، امتیازدهی ماهانه به نیروها و تأیید حضور نیروی روزمزد.</li><li>نیروی نظافت و آبدارخانه: تکمیل چک‌لیست‌ها.</li><li>واحدهای متقاضی: درخواست نیروی روزمزد.</li><li>حراست: تأیید ورود نیروی روزمزد.</li></ul><h2>گام‌ها</h2><ol><li>هر هفته برای هر نفر و محدوده یک چک‌لیست نظافت باز کنید و هر مورد را برای هر روز هفته علامت بزنید.</li><li>هر ماه برای هر نفر و آبدارخانه یک چک‌لیست آبدارخانه باز کنید و به هر مورد از ۱ تا ۴ امتیاز دهید.</li><li>نوشت‌افزار فقط با درخواست کالای تأییدشده از انبار تحویل می‌شود.</li><li>نیروی روزمزد: واحد درخواست می‌دهد؛ خدمات تأیید می‌کند؛ حراست ورود را تأیید می‌کند؛ مسئول، کارگران، روزها و نرخ مصوب را ثبت، حضور را تأیید و درخواست را می‌بندد.</li><li>هر ماه یک ارزیابی باز کنید و برای هر معیار یک امتیاز ثبت کنید؛ جمع از ۱۰۰ است و مدیر خدمات تأیید می‌کند.</li><li>نظرسنجی رضایت از نیروهای خدماتی سالی دو بار اجرا می‌شود (موتور نظرسنجی).</li><li>داشبورد خدمات عمومی روزهای انجام نظافت، میانگین آبدارخانه، ارزیابی‌ها و روزمزد را نشان می‌دهد.</li></ol>",
+              "cleaning, pantry, day labour, evaluation",
+              "نظافت، آبدارخانه، روزمزد، ارزیابی",
+              ["SS-PROC-04", "SS-PROC-06"]
+            ],
+            [
+              "SS-PROC-06",
+              "services",
+              "Workflow",
+              6,
+              "Services.Manager,Services.GroundsOfficer",
+              "Grounds and facilities procedure",
+              "روش اجرایی فضای سبز و تأسیسات",
+              "Grounds daily log, and building breakdowns and periodic service through the existing work requests and maintenance plans.",
+              "گزارش روزانه‌ی فضای سبز، و خرابی و سرویس دوره‌ای تأسیسات از مسیر درخواست کار و برنامه‌ی نگهداری موجود.",
+              "<h2>Purpose</h2><p>Keep the grounds in good condition, service building equipment periodically and fix reported breakdowns on time.</p><h2>Roles</h2><ul><li>Services manager: oversight and periodic inspection of the grounds.</li><li>Grounds officer: daily plan, supervises workers, daily log.</li><li>Facilities officer: service plan, takes breakdown requests, assigns technicians.</li><li>Requesting units: describe the breakdown and its place precisely.</li></ul><h2>Steps</h2><ol><li>Log each day's grounds work: area, activity, quantity, workers and the supervisor's check.</li><li>A unit reports a building breakdown as a work request on the equipment's functional location.</li><li>The facilities officer assigns a technician through the work order and closes it when fixed; parts come from stock or a purchase request.</li><li>Periodic service runs from the maintenance plan with its checklist; a nonconformity becomes a new work request.</li><li>The dashboard shows grounds work by activity; maintenance reports show breakdowns fixed and periodic service conformity.</li></ol>",
+              "<h2>هدف</h2><p>نگهداری محوطه و فضای سبز، سرویس دوره‌ای تأسیسات ساختمان و رفع به‌موقع خرابی‌های اعلام‌شده.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: نظارت و بازدید دوره‌ای محوطه.</li><li>مسئول فضای سبز: برنامه‌ی روزانه، نظارت بر کارگران و گزارش روزانه.</li><li>مسئول تأسیسات: برنامه‌ی سرویس، دریافت درخواست خرابی و تخصیص تکنسین.</li><li>واحدهای متقاضی: شرح دقیق خرابی و محل آن.</li></ul><h2>گام‌ها</h2><ol><li>کار روزانه‌ی فضای سبز را ثبت کنید: محدوده، فعالیت، مقدار، کارگران و کنترل ناظر.</li><li>واحد، خرابی ساختمان را به‌صورت درخواست کار روی محل استقرار تجهیز اعلام می‌کند.</li><li>مسئول تأسیسات از طریق دستور کار تکنسین تعیین و پس از رفع آن را می‌بندد؛ قطعه از انبار یا با درخواست خرید تأمین می‌شود.</li><li>سرویس دوره‌ای از برنامه‌ی نگهداری با چک‌لیست آن انجام می‌شود؛ عدم انطباق به درخواست کار جدید تبدیل می‌شود.</li><li>داشبورد، کار فضای سبز به تفکیک فعالیت را نشان می‌دهد؛ گزارش‌های نگهداری، درصد رفع خرابی و انطباق سرویس دوره‌ای را.</li></ol>",
+              "grounds, green area, facilities, breakdown, periodic service",
+              "فضای سبز، محوطه، تأسیسات، خرابی، سرویس دوره‌ای",
+              ["SS-PROC-05"]
+            ],
+            [
+              "SS-PROC-07",
+              "services",
+              "Workflow",
+              7,
+              "Services.Manager,Services.SportOfficer",
+              "Sport and welfare procedure",
+              "روش اجرایی ورزش و رفاه",
+              "Activity plan and log, registration for contests and classes, participants and welfare cost.",
+              "برنامه و گزارش فعالیت، ثبت‌نام مسابقات و کلاس‌ها، شرکت‌کنندگان و هزینه‌ی رفاهی.",
+              "<h2>Purpose</h2><p>Plan and run sport and welfare activities for staff and their families.</p><h2>Roles</h2><ul><li>Services manager: approves each activity plan and its budget.</li><li>Sport officer: plans activities, arranges venues through procurement, accepts registrations, records participants and cost.</li><li>Staff: register for contests and classes.</li></ul><h2>Steps</h2><ol><li>The sport officer enters the activity plan (date, activity, discipline, venue, planned participants and cost); the services manager approves it.</li><li>Venue contracts go through the procurement process.</li><li>Staff open the activity's registrations and register, with family companions if allowed; the sport officer accepts each registration.</li><li>After the activity, the officer records the actual participants and cost and closes it as done (or cancelled).</li><li>The sport and welfare dashboard shows activities, participants, welfare cost and registrations.</li></ol>",
+              "<h2>هدف</h2><p>برنامه‌ریزی و اجرای فعالیت‌های ورزشی و رفاهی برای کارکنان و خانواده‌ها.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: تأیید هر برنامه‌ی فعالیت و بودجه‌ی آن.</li><li>مسئول ورزش: برنامه‌ریزی فعالیت‌ها، تأمین اماکن از مسیر تأمین، پذیرش ثبت‌نام‌ها، ثبت شرکت‌کننده و هزینه.</li><li>کارکنان: ثبت‌نام در مسابقات و کلاس‌ها.</li></ul><h2>گام‌ها</h2><ol><li>مسئول ورزش برنامه‌ی فعالیت (تاریخ، فعالیت، رشته، مکان، شرکت‌کننده و هزینه‌ی پیش‌بینی‌شده) را ثبت و مدیر خدمات آن را تأیید می‌کند.</li><li>قرارداد اماکن از مسیر فرآیند تأمین انجام می‌شود.</li><li>کارکنان ثبت‌نام‌های فعالیت را باز و ثبت‌نام می‌کنند، در صورت امکان با همراهان خانواده؛ مسئول ورزش هر ثبت‌نام را می‌پذیرد.</li><li>پس از اجرا، مسئول ورزش شرکت‌کننده و هزینه‌ی واقعی را ثبت و فعالیت را «انجام شد» (یا لغو) می‌بندد.</li><li>داشبورد ورزش و رفاه، فعالیت‌ها، شرکت‌کنندگان، هزینه‌ی رفاهی و ثبت‌نام‌ها را نشان می‌دهد.</li></ol>",
+              "sport, welfare, contest, class, registration",
+              "ورزش، رفاه، مسابقه، کلاس، ثبت‌نام",
+              ["SS-PROC-05"]
+            ]
           ]
         }
+      }
+    },
+    "actions": {
+      "services.accommodation-inspection-line.delete": {
+        "title": { "fa": "حذف ردیف: مورد بازرسی اسکان", "en": "Delete a row: Accommodation inspection item" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.cleaning-checklist-line.delete": {
+        "title": { "fa": "حذف ردیف: مورد نظافت هفته", "en": "Delete a row: Cleaning item of the week" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.day-labour-worker.delete": {
+        "title": { "fa": "حذف ردیف: کارگر روزمزد", "en": "Delete a row: Day labourer" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.kitchen-inspection-line.delete": {
+        "title": { "fa": "حذف ردیف: مورد بازرسی", "en": "Delete a row: Inspection item" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.meal-count-line.delete": {
+        "title": { "fa": "حذف ردیف: آمار غذای واحد", "en": "Delete a row: Meal count of a unit" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.pantry-checklist-line.delete": {
+        "title": { "fa": "حذف ردیف: مورد چک‌لیست آبدارخانه", "en": "Delete a row: Pantry checklist item" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.quota-delivery-line.delete": {
+        "title": { "fa": "حذف ردیف: قلم سهمیه‌ی تحویلی", "en": "Delete a row: Quota item delivered" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.sport-registration.delete": {
+        "title": { "fa": "حذف ردیف: ثبت‌نام مسابقات و کلاس‌ها", "en": "Delete a row: Contest and class registration" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.staff-evaluation-line.delete": {
+        "title": { "fa": "حذف ردیف: امتیاز معیار ارزیابی", "en": "Delete a row: Evaluation criterion score" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.taxi-leg.delete": {
+        "title": { "fa": "حذف مسیر", "en": "Delete a route leg" },
+        "description": null,
+        "confirm": { "fa": "این مسیر حذف شود؟", "en": "Delete this leg?" },
+        "redirectBack": true
+      },
+      "services.travel-cost-line.delete": {
+        "title": { "fa": "حذف ردیف هزینه", "en": "Delete a travel cost row" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
       }
     }
   }

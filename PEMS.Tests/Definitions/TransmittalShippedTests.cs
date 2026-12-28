@@ -49,13 +49,13 @@ public sealed class TransmittalShippedTests
         var outcome = await Run(db);
         Assert.True(outcome.Ok, outcome.FormError?.ToString());
 
-        var made = await db.Transmittals.AsNoTracking().Include(t => t.Items).Include(t => t.Recipients).SingleAsync();
+        var made = await db.Transmittals.AsNoTracking().Include(t => t.Items).SingleAsync();
         Assert.Equal(("TR-1", 5, "Eng", "Ann; Bob", "IFA", "Draft", false), (made.TransmittalNo, made.ProjectId, made.From, made.To, made.Purpose, made.Status, made.ResponseRequired));
         Assert.Equal(DateTime.Today, made.TransmittalDate.Date);
         Assert.Equal([(1, "01", (int?)11, (int?)23, "f23.pdf", "h23", (long?)123), (2, "00", null, null, null, null, null)],
             made.Items.OrderBy(i => i.DocumentId).Select(i => (i.DocumentId, i.RevisionNo, i.DocumentRevisionId, i.DocumentAttachmentId, i.SnapshotFileName, i.SnapshotFileHash, i.SnapshotFileSize)));
         Assert.Equal([("Ann", "Client", "ACME", true), ("Bob", "External", null, false)],   // a line without a name is left out; an unknown type is External
-            made.Recipients.OrderBy(r => r.Name).Select(r => (r.Name, r.RecipientType, r.Organization, r.ResponseRequired)));
+            (await db.Set<TransmittalRecipient>().AsNoTracking().OrderBy(r => r.Name).ToListAsync()).Select(r => (r.Name, r.RecipientType, r.Organization, r.ResponseRequired)));
     }
 
     [Fact]

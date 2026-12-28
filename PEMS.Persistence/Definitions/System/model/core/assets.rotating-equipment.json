@@ -13,7 +13,7 @@
     "storage": {
       "adopt": {
         "entity": "RotatingEquipment",
-        "same": ["mechanical-equipment", "equipment-type", "flow-rate", "head", "driver-type", "bearing-type", "lubrication-type", "description"],
+        "table": { "name": "RotatingEquipments", "key": "RotatingEquipmentId" },
         "columns": { "speed-rpm": "SpeedRPM", "power-kw": "PowerKW" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
@@ -70,45 +70,16 @@
         "args": { "id": "rotating" },
         "rows": {
           "title": { "en": "Mechanical equipment rotating", "fa": "تجهیز مکانیکی Rotating" },
-          "fields": ["id", "equipment-type", "flow-rate", "head", "speed-rpm", "power-kw", "driver-type", "bearing-type", "lubrication-type", "description"],
+          "fields": ["id", "equipmentType", "flowRate", "head", "speed-rpm", "power-kw", "driverType", "bearingType", "lubricationType", "description"],
           "where": { "mechanical-equipment": "param:id", "is-active": true },
-          "as": {
-            "equipmentType": "equipment-type",
-            "flowRate": "flow-rate",
-            "speedRPM": "speed-rpm",
-            "powerKW": "power-kw",
-            "driverType": "driver-type",
-            "bearingType": "bearing-type",
-            "lubricationType": "lubrication-type"
-          }
+          "as": { "speedRPM": "speed-rpm", "powerKW": "power-kw" }
         }
       }
     },
     "form": {
       "mechanical-equipment-classify-rotating": {
-        "title": { "en": "Classify as rotating equipment", "fa": "ثبت زیررده Rotating" },
-        "openIn": "dialog",
-        "warnOnLeave": true,
-        "save": {
-          "title": { "en": "Classify as rotating", "fa": "ثبت زیررده Rotating" },
-          "success": { "en": "Rotating sub-class recorded.", "fa": "زیررده‌ی Rotating Equipment ثبت شد." },
-          "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}",
-          "handler": "record.save",
-          "key": ["mechanical-equipment"],
-          "onExisting": "update",
-          "map": {
-            "mechanicalEquipmentId": "mechanical-equipment",
-            "equipmentType": "equipment-type",
-            "flowRate": "flow-rate",
-            "head": "head",
-            "speedRPM": "speed-rpm",
-            "powerKW": "power-kw",
-            "driverType": "driver-type",
-            "bearingType": "bearing-type",
-            "lubricationType": "lubrication-type",
-            "description": "description"
-          }
-        },
+        "use": "assets.classify",
+        "with": { "kind": "rotating", "Kind": "Rotating" },
         "fields": [
           { "name": "mechanicalEquipmentId", "kind": "number", "label": { "en": "Mechanical equipment id", "fa": "شناسه تجهیز مکانیکی" } },
           { "field": "equipment-type" },

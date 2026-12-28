@@ -10,10 +10,36 @@
   },
   "payload": {
     "model": { "module": "help", "slug": "visual", "titleField": "caption" },
+    "shared": {
+      "visual-checks": [
+        {
+          "when": "values.visualType != 'WorkflowDiagram' and values.visualType != 'ProcessFlowchart' and values.visualType != 'LifecycleDiagram' and values.visualType != 'DecisionTree' and values.visualType != 'StepGuide' and values.visualType != 'EntityRelationship'",
+          "message": { "fa": "نوع محتوای بصری نامعتبر است.", "en": "Invalid visual type." }
+        },
+        {
+          "when": "isEmpty(values.captionEn) or isEmpty(values.captionFa)",
+          "message": { "fa": "عنوان کوتاه (Caption) به هر دو زبان الزامی است.", "en": "The caption is required in both languages." }
+        },
+        {
+          "when": "isEmpty(values.accessibilityDescriptionEn) or isEmpty(values.accessibilityDescriptionFa)",
+          "message": {
+            "fa": "توضیح دسترس‌پذیری (Accessibility Description) به هر دو زبان الزامی است - این تنها راه فهمیدن نمودار برای صفحه‌خوان‌هاست.",
+            "en": "The accessibility description is required in both languages - it is the only way a screen reader can convey the diagram."
+          }
+        },
+        {
+          "when": "values.visualType == 'WorkflowDiagram' and (isEmpty(values.sourceWorkflowModule) or isEmpty(before(values.sourceWorkflowModule, '|')) or isEmpty(after(values.sourceWorkflowModule, '|')))",
+          "message": { "fa": "برای Workflow Diagram، انتخاب Module/Category واقعی الزامی است.", "en": "A workflow diagram needs a real Module/Category." }
+        },
+        {
+          "when": "values.visualType != 'WorkflowDiagram' and isEmpty(values.manualDefinitionText)",
+          "message": { "fa": "برای این نوع محتوای بصری، تعریف Node/Edge الزامی است.", "en": "This visual type needs Node/Edge definitions." }
+        }
+      ]
+    },
     "storage": {
       "adopt": {
         "table": { "name": "HelpVisuals", "key": "HelpVisualId" },
-        "same": ["visual-type", "display-order", "is-published", "caption-fa", "legend-fa", "related-help-key"],
         "columns": {
           "article": "HelpArticleId",
           "source-category": "SourceWorkflowCategory",
@@ -30,7 +56,19 @@
     },
     "fields": [
       { "slug": "article", "type": "lookup", "title": { "fa": "مقاله", "en": "Article" }, "target": "help.article" },
-      { "slug": "visual-type", "title": { "fa": "نوع تصویر", "en": "Visual type" }, "maxLength": 30 },
+      {
+        "slug": "visual-type",
+        "title": { "fa": "نوع تصویر", "en": "Visual type" },
+        "maxLength": 30,
+        "choices": [
+          { "slug": "workflow-diagram", "value": "WorkflowDiagram" },
+          { "slug": "process-flowchart", "value": "ProcessFlowchart" },
+          { "slug": "lifecycle-diagram", "value": "LifecycleDiagram" },
+          { "slug": "decision-tree", "value": "DecisionTree" },
+          { "slug": "step-guide", "value": "StepGuide" },
+          { "slug": "entity-relationship", "value": "EntityRelationship" }
+        ]
+      },
       { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب", "en": "Display order" }, "default": 0 },
       { "slug": "is-published", "type": "bool", "title": { "fa": "منتشرشده", "en": "Published" } },
       {
@@ -189,31 +227,7 @@
               "relatedHelpKey": "related-help-key",
               "id": "article"
             },
-            "deny": [
-              {
-                "when": "values.visualType != 'WorkflowDiagram' and values.visualType != 'ProcessFlowchart' and values.visualType != 'LifecycleDiagram' and values.visualType != 'DecisionTree' and values.visualType != 'StepGuide' and values.visualType != 'EntityRelationship'",
-                "message": { "fa": "نوع محتوای بصری نامعتبر است.", "en": "Invalid visual type." }
-              },
-              {
-                "when": "isEmpty(values.captionEn) or isEmpty(values.captionFa)",
-                "message": { "fa": "عنوان کوتاه (Caption) به هر دو زبان الزامی است.", "en": "The caption is required in both languages." }
-              },
-              {
-                "when": "isEmpty(values.accessibilityDescriptionEn) or isEmpty(values.accessibilityDescriptionFa)",
-                "message": {
-                  "fa": "توضیح دسترس‌پذیری (Accessibility Description) به هر دو زبان الزامی است - این تنها راه فهمیدن نمودار برای صفحه‌خوان‌هاست.",
-                  "en": "The accessibility description is required in both languages - it is the only way a screen reader can convey the diagram."
-                }
-              },
-              {
-                "when": "values.visualType == 'WorkflowDiagram' and (isEmpty(values.sourceWorkflowModule) or isEmpty(before(values.sourceWorkflowModule, '|')) or isEmpty(after(values.sourceWorkflowModule, '|')))",
-                "message": { "fa": "برای Workflow Diagram، انتخاب Module/Category واقعی الزامی است.", "en": "A workflow diagram needs a real Module/Category." }
-              },
-              {
-                "when": "values.visualType != 'WorkflowDiagram' and isEmpty(values.manualDefinitionText)",
-                "message": { "fa": "برای این نوع محتوای بصری، تعریف Node/Edge الزامی است.", "en": "This visual type needs Node/Edge definitions." }
-              }
-            ]
+            "deny": { "use": "visual-checks" }
           }
         },
         "edit": {
@@ -237,51 +251,14 @@
               "accessibilityDescriptionFa": "accessibility-fa",
               "relatedHelpKey": "related-help-key"
             },
-            "deny": [
-              {
-                "when": "values.visualType != 'WorkflowDiagram' and values.visualType != 'ProcessFlowchart' and values.visualType != 'LifecycleDiagram' and values.visualType != 'DecisionTree' and values.visualType != 'StepGuide' and values.visualType != 'EntityRelationship'",
-                "message": { "fa": "نوع محتوای بصری نامعتبر است.", "en": "Invalid visual type." }
-              },
-              {
-                "when": "isEmpty(values.captionEn) or isEmpty(values.captionFa)",
-                "message": { "fa": "عنوان کوتاه (Caption) به هر دو زبان الزامی است.", "en": "The caption is required in both languages." }
-              },
-              {
-                "when": "isEmpty(values.accessibilityDescriptionEn) or isEmpty(values.accessibilityDescriptionFa)",
-                "message": {
-                  "fa": "توضیح دسترس‌پذیری (Accessibility Description) به هر دو زبان الزامی است - این تنها راه فهمیدن نمودار برای صفحه‌خوان‌هاست.",
-                  "en": "The accessibility description is required in both languages - it is the only way a screen reader can convey the diagram."
-                }
-              },
-              {
-                "when": "values.visualType == 'WorkflowDiagram' and (isEmpty(values.sourceWorkflowModule) or isEmpty(before(values.sourceWorkflowModule, '|')) or isEmpty(after(values.sourceWorkflowModule, '|')))",
-                "message": { "fa": "برای Workflow Diagram، انتخاب Module/Category واقعی الزامی است.", "en": "A workflow diagram needs a real Module/Category." }
-              },
-              {
-                "when": "values.visualType != 'WorkflowDiagram' and isEmpty(values.manualDefinitionText)",
-                "message": { "fa": "برای این نوع محتوای بصری، تعریف Node/Edge الزامی است.", "en": "This visual type needs Node/Edge definitions." }
-              }
-            ]
+            "deny": { "use": "visual-checks" }
           }
         },
         "reads": {
           "help-workflow-sources": { "title": { "en": "Workflow sources", "fa": "Workflow sources" }, "permission": "help.visual.write", "kind": "provider", "provider": "flow-options" }
         },
         "fields": [
-          {
-            "field": "visual-type",
-            "kind": "select",
-            "required": true,
-            "options": [
-              { "value": "WorkflowDiagram" },
-              { "value": "ProcessFlowchart" },
-              { "value": "LifecycleDiagram" },
-              { "value": "DecisionTree" },
-              { "value": "StepGuide" },
-              { "value": "EntityRelationship" }
-            ],
-            "maxLength": null
-          },
+          { "field": "visual-type", "required": true, "maxLength": null },
           { "field": "display-order", "min": 0 },
           { "field": "is-published", "kind": "switch" },
           {

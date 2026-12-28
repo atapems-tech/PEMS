@@ -26,21 +26,13 @@ public class PMTemplate : BaseEntity
     public int? MaintenanceTypeId { get; set; }
     public MaintenanceType? MaintenanceType { get; set; }
 
-    // طبق بند ۲۵: قالب می‌تواند به یک Job Plan موجود (روال اجرای واقعی) اشاره کند - اختیاری،
-    // چون قالب می‌تواند به‌عنوان یک توصیه‌ی زمان‌بندی/کاربردپذیری قبل از نگارش روال کامل هم وجود
-    // داشته باشد (طبق بند ۳۱: «Do NOT generate fake PM plans simply to increase record counts»).
     public int? JobPlanId { get; set; }
-    public JobPlan? JobPlan { get; set; }
 
-    // ==================== Frequency (دقیقاً هم‌شکل MaintenancePlan) ====================
-    // Calendar, Meter, Both
     public string TriggerType { get; set; } = "Calendar";
     public int? IntervalDays { get; set; }
     public string? MeterType { get; set; }
     public decimal? MeterInterval { get; set; }
 
-    // طبق بند ۲۶: به‌جای اختراع Entity جدید، از همون رشته‌ی CriticalityClass موجود در
-    // EquipmentCriticality استفاده می‌شود (A/B/C) - لیست جدا با کاما (مثلاً "A,B")
     public string? ApplicableCriticalityClasses { get; set; }
 
     public int? StandardReferenceId { get; set; }

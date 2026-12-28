@@ -4,7 +4,6 @@
       "key": "cmms-ops-pm",
       "kind": "data-source",
       "parameters": {
-        "entity": "WorkOrder",
         "maxRows": 200000,
         "measures": [
           {
@@ -15,8 +14,8 @@
             "fn": "count",
             "name": "compliantCount",
             "where": {
-              "$expr": "CompletionDate <= DueDate",
-              "Status": {
+              "$expr": "row['completion-date'] <= row['due-date']",
+              "status": {
                 "in": [
                   "Completed",
                   "Closed"
@@ -28,8 +27,8 @@
             "fn": "count",
             "name": "completedLateCount",
             "where": {
-              "$expr": "CompletionDate > DueDate",
-              "Status": {
+              "$expr": "row['completion-date'] > row['due-date']",
+              "status": {
                 "in": [
                   "Completed",
                   "Closed"
@@ -41,8 +40,8 @@
             "fn": "count",
             "name": "overdueCount",
             "where": {
-              "$expr": "DueDate < today()",
-              "Status": {
+              "$expr": "row['due-date'] < today()",
+              "status": {
                 "notIn": [
                   "Cancelled",
                   "Rejected",
@@ -56,8 +55,8 @@
             "fn": "count",
             "name": "notYetDueCount",
             "where": {
-              "$expr": "DueDate >= today()",
-              "Status": {
+              "$expr": "row['due-date'] >= today()",
+              "status": {
                 "notIn": [
                   "Cancelled",
                   "Rejected",
@@ -78,7 +77,7 @@
             "name": "percent"
           },
           {
-            "expr": "measures.total == 0 ? 'NOT_READY' : (measures.determined == 0 ? 'INSUFFICIENT_DATA' : (measures.determined < 5 ? 'PARTIAL' : 'READY'))",
+            "expr": "measures.total == 0 ? 'NOT_READY' : (measures.determined == 0 ? 'INSUFFICIENT_DATA' : (measures.determined < settings['maintenance.settings']['ready-from-plans'] ? 'PARTIAL' : 'READY'))",
             "fn": "expr",
             "name": "dataStatus"
           },
@@ -88,13 +87,14 @@
             "name": "compliancePercent"
           }
         ],
+        "recordType": "work.work-order",
         "where": {
-          "MaintenancePlanId": {
+          "maintenance-plan": {
             "null": false
           }
         }
       },
-      "provider": "entity-aggregate",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -102,7 +102,6 @@
       "key": "cmms-ops-type-summary",
       "kind": "data-source",
       "parameters": {
-        "entity": "WorkOrder",
         "maxRows": 200000,
         "measures": [
           {
@@ -113,7 +112,7 @@
             "fn": "count",
             "name": "emergency",
             "where": {
-              "WorkOrderType": "Emergency"
+              "work-order-type": "Emergency"
             }
           },
           {
@@ -131,9 +130,10 @@
             "fn": "expr",
             "name": "emergencyWorkRatio"
           }
-        ]
+        ],
+        "recordType": "work.work-order"
       },
-      "provider": "entity-aggregate",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -141,7 +141,6 @@
       "key": "cmms-ops-types",
       "kind": "data-source",
       "parameters": {
-        "entity": "WorkOrder",
         "maxRows": 200000,
         "measureRows": {
           "label": "name",
@@ -155,7 +154,7 @@
             "label": "Preventive",
             "name": "preventive",
             "where": {
-              "WorkOrderType": "Preventive"
+              "work-order-type": "Preventive"
             }
           },
           {
@@ -163,7 +162,7 @@
             "label": "Corrective",
             "name": "corrective",
             "where": {
-              "WorkOrderType": "Corrective"
+              "work-order-type": "Corrective"
             }
           },
           {
@@ -171,7 +170,7 @@
             "label": "Emergency",
             "name": "emergency",
             "where": {
-              "WorkOrderType": "Emergency"
+              "work-order-type": "Emergency"
             }
           },
           {
@@ -179,7 +178,7 @@
             "label": "Predictive",
             "name": "predictive",
             "where": {
-              "WorkOrderType": "Predictive"
+              "work-order-type": "Predictive"
             }
           },
           {
@@ -187,7 +186,7 @@
             "label": "Inspection",
             "name": "inspection",
             "where": {
-              "WorkOrderType": "Inspection"
+              "work-order-type": "Inspection"
             }
           },
           {
@@ -195,7 +194,7 @@
             "label": "Other",
             "name": "other",
             "where": {
-              "WorkOrderType": {
+              "work-order-type": {
                 "notIn": [
                   "Preventive",
                   "Corrective",
@@ -206,9 +205,10 @@
               }
             }
           }
-        ]
+        ],
+        "recordType": "work.work-order"
       },
-      "provider": "entity-aggregate",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -216,7 +216,6 @@
       "key": "cmms-ops-wo-status",
       "kind": "data-source",
       "parameters": {
-        "entity": "WorkOrder",
         "maxRows": 200000,
         "measureRows": {
           "label": "name",
@@ -231,7 +230,7 @@
             },
             "name": "open",
             "where": {
-              "Status": "Open"
+              "status": "Open"
             }
           },
           {
@@ -242,7 +241,7 @@
             },
             "name": "assigned",
             "where": {
-              "Status": "Assigned"
+              "status": "Assigned"
             }
           },
           {
@@ -253,7 +252,7 @@
             },
             "name": "inProgress",
             "where": {
-              "Status": "InProgress"
+              "status": "InProgress"
             }
           },
           {
@@ -264,7 +263,7 @@
             },
             "name": "onHold",
             "where": {
-              "Status": "OnHold"
+              "status": "OnHold"
             }
           },
           {
@@ -275,7 +274,7 @@
             },
             "name": "completed",
             "where": {
-              "Status": "Completed"
+              "status": "Completed"
             }
           },
           {
@@ -286,7 +285,7 @@
             },
             "name": "closed",
             "where": {
-              "Status": "Closed"
+              "status": "Closed"
             }
           },
           {
@@ -297,7 +296,7 @@
             },
             "name": "cancelled",
             "where": {
-              "Status": "Cancelled"
+              "status": "Cancelled"
             }
           },
           {
@@ -308,7 +307,7 @@
             },
             "name": "rejected",
             "where": {
-              "Status": "Rejected"
+              "status": "Rejected"
             }
           },
           {
@@ -316,8 +315,8 @@
             "label": "Critical & Open",
             "name": "criticalOpen",
             "where": {
-              "Priority": "Critical",
-              "Status": {
+              "priority": "Critical",
+              "status": {
                 "in": [
                   "Open",
                   "Assigned",
@@ -328,11 +327,12 @@
             }
           }
         ],
+        "recordType": "work.work-order",
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity-aggregate",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -340,7 +340,6 @@
       "key": "cmms-ops-wo-totals",
       "kind": "data-source",
       "parameters": {
-        "entity": "WorkOrder",
         "maxRows": 200000,
         "measures": [
           {
@@ -351,10 +350,10 @@
             "fn": "count",
             "name": "workOrderOverdue",
             "where": {
-              "DueDate": {
+              "due-date": {
                 "lt": "$now"
               },
-              "Status": {
+              "status": {
                 "in": [
                   "Open",
                   "Assigned",
@@ -365,11 +364,12 @@
             }
           }
         ],
+        "recordType": "work.work-order",
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity-aggregate",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -377,7 +377,6 @@
       "key": "cmms-ops-wr-status",
       "kind": "data-source",
       "parameters": {
-        "entity": "WorkRequest",
         "maxRows": 200000,
         "measureRows": {
           "label": "name",
@@ -392,7 +391,7 @@
             },
             "name": "draft",
             "where": {
-              "Status": "Draft"
+              "status": "draft"
             }
           },
           {
@@ -403,7 +402,7 @@
             },
             "name": "submitted",
             "where": {
-              "Status": "Submitted"
+              "status": "submitted"
             }
           },
           {
@@ -414,7 +413,7 @@
             },
             "name": "underReview",
             "where": {
-              "Status": "UnderReview"
+              "status": "under-review"
             }
           },
           {
@@ -425,7 +424,7 @@
             },
             "name": "approved",
             "where": {
-              "Status": "Approved"
+              "status": "approved"
             }
           },
           {
@@ -436,7 +435,7 @@
             },
             "name": "planned",
             "where": {
-              "Status": "Planned"
+              "status": "planned"
             }
           },
           {
@@ -447,7 +446,7 @@
             },
             "name": "converted",
             "where": {
-              "Status": "Converted"
+              "status": "converted"
             }
           },
           {
@@ -458,7 +457,7 @@
             },
             "name": "rejected",
             "where": {
-              "Status": "Rejected"
+              "status": "rejected"
             }
           },
           {
@@ -469,15 +468,17 @@
             },
             "name": "cancelled",
             "where": {
-              "Status": "Cancelled"
+              "status": "cancelled"
             }
           }
         ],
+        "permission": "WorkOrder.View",
+        "recordType": "work.work-request",
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity-aggregate",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -485,7 +486,6 @@
       "key": "cmms-ops-wr-totals",
       "kind": "data-source",
       "parameters": {
-        "entity": "WorkRequest",
         "maxRows": 200000,
         "measures": [
           {
@@ -496,21 +496,23 @@
             "fn": "count",
             "name": "workRequestPendingAction",
             "where": {
-              "Status": {
+              "status": {
                 "in": [
-                  "Submitted",
-                  "UnderReview",
-                  "Approved"
+                  "submitted",
+                  "under-review",
+                  "approved"
                 ]
               }
             }
           }
         ],
+        "permission": "WorkOrder.View",
+        "recordType": "work.work-request",
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity-aggregate",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -544,8 +546,56 @@
             "compute": {
               "basis": "if(row.pmTemplates > 0 or row.failureModes > 0, 1, 0)",
               "equipmentClassId": "row.id",
+              "noBasis": "if(row.basis == 0, 'yes', '')",
+              "noCriticality": "if(row.criticalityReadyCount == 0, 'yes', '')",
+              "noJobPlan": "if(row.jobPlans == 0, 'yes', '')",
+              "noStrategy": "if(row.strategyReadyCount == 0 and row.basis == 1, 'yes', '')"
+            }
+          },
+          {
+            "texts": {
+              "noBasis": {
+                "of": "noBasis",
+                "texts": {
+                  "yes": {
+                    "en": "No defensible basis yet (no PM Template or Failure Mode defined for this class)",
+                    "fa": "هنوز مبنای قابل دفاعی نیست (الگوی PM یا حالت خرابی برای این کلاس تعریف نشده است)"
+                  }
+                }
+              },
+              "noCriticality": {
+                "of": "noCriticality",
+                "texts": {
+                  "yes": {
+                    "en": "CRITICALITY ASSESSMENT REQUIRED",
+                    "fa": "نیازمند ارزیابی بحرانیت"
+                  }
+                }
+              },
+              "noJobPlan": {
+                "of": "noJobPlan",
+                "texts": {
+                  "yes": {
+                    "en": "JOB_PLAN_REQUIRED",
+                    "fa": "نیازمند دستور کار استاندارد"
+                  }
+                }
+              },
+              "noStrategy": {
+                "of": "noStrategy",
+                "texts": {
+                  "yes": {
+                    "en": "STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet",
+                    "fa": "نیازمند استراتژی - مبنای قابل دفاع هست ولی هنوز استراتژی نگهداری ساخته نشده است"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "compute": {
               "missing": "if(len(row.missingList) > 2, left(row.missingList, len(row.missingList) - 2), '')",
-              "missingList": "if(row.criticalityReadyCount == 0, 'CRITICALITY ASSESSMENT REQUIRED; ', '') + if(row.basis == 0, 'No defensible basis yet (no PM Template or Failure Mode defined for this class); ', '') + if(row.strategyReadyCount == 0 and row.basis == 1, 'STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet; ', '') + if(row.jobPlans == 0, 'JOB_PLAN_REQUIRED; ', '')"
+              "missingList": "(if(row.noCriticality == '', '', row.noCriticality + '; ') + if(row.noBasis == '', '', row.noBasis + '; ')) + (if(row.noStrategy == '', '', row.noStrategy + '; ') + if(row.noJobPlan == '', '', row.noJobPlan + '; '))"
             }
           },
           {
@@ -693,13 +743,16 @@
         "wo-overdue",
         "wr-title",
         "wr-status",
+        "wr-status.table",
         "wo-title",
         "wo-status",
+        "wo-status.table",
         "pm-title",
         "pm",
         "types-title",
         "type-summary",
-        "types"
+        "types",
+        "types.table"
       ],
       "parts": {
         "links": {
@@ -797,6 +850,12 @@
           }
         },
         "types": {
+          "component": "def:cmms-ops-types"
+        },
+        "types-title": {
+          "component": "content-blocks"
+        },
+        "types.table": {
           "columnOrder": [
             "name",
             "count"
@@ -842,9 +901,6 @@
             "url": "/d/cmms-ops-types"
           }
         },
-        "types-title": {
-          "component": "content-blocks"
-        },
         "wo-overdue": {
           "component": "kpi-tile",
           "label": {
@@ -853,6 +909,9 @@
           }
         },
         "wo-status": {
+          "component": "def:cmms-ops-wo-status"
+        },
+        "wo-status.table": {
           "columnOrder": [
             "name",
             "count"
@@ -916,6 +975,9 @@
           }
         },
         "wr-status": {
+          "component": "def:cmms-ops-wr-status"
+        },
+        "wr-status.table": {
           "columnOrder": [
             "name",
             "count"
@@ -981,7 +1043,6 @@
         "Instance \"wr-pending\": the record cannot be read here.": true,
         "Instance \"wr-total\": the record cannot be read here.": true
       },
-      "route": "cmms-operations",
       "title": {
         "en": "CMMS operations dashboard",
         "fa": "داشبورد عملیات CMMS"
@@ -1194,8 +1255,8 @@
         "links": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/EquipmentClassification/Coverage",
-            "blocks[1].href": "/Reliability/Intelligence",
+            "blocks[0].href": "/p/classification-coverage",
+            "blocks[1].href": "/p/reliability-intelligence",
             "blocks[2].href": "/p/cmms-readiness-equipment"
           }
         },
@@ -1247,7 +1308,6 @@
         "Instance \"total\": the record cannot be read here.": true,
         "Instance \"unclassified\": the record cannot be read here.": true
       },
-      "route": "cmms-readiness",
       "title": {
         "en": "CMMS operational readiness",
         "fa": "آمادگی عملیاتی CMMS"
@@ -1435,44 +1495,20 @@
         }
       },
       "permission": "MaintenanceMasterData.View",
-      "route": "cmms-readiness-equipment",
       "template": "entity-list",
       "title": {
         "en": "Equipment readiness",
         "fa": "آمادگی تجهیزات"
       }
-    },
-    "redirect /CmmsReadiness/ClassDetail/{*rest}": {
-      "declared": "/p/cmms-readiness-equipment",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/cmms-readiness-equipment",
-      "kind": "redirect",
-      "sample": "/CmmsReadiness/ClassDetail"
-    },
-    "redirect /cmms-operations": {
-      "declared": "/p/cmms-operations",
-      "definition": "cmms-operations",
-      "goesTo": "/p/cmms-operations",
-      "kind": "redirect",
-      "sample": "/cmms-operations"
-    },
-    "redirect /cmms-readiness": {
-      "declared": "/p/cmms-readiness",
-      "definition": "cmms-readiness",
-      "goesTo": "/p/cmms-readiness",
-      "kind": "redirect",
-      "sample": "/cmms-readiness"
-    },
-    "redirect /cmms-readiness-equipment": {
-      "declared": "/p/cmms-readiness-equipment",
-      "definition": "cmms-readiness-equipment",
-      "goesTo": "/p/cmms-readiness-equipment",
-      "kind": "redirect",
-      "sample": "/cmms-readiness-equipment"
     }
   },
   "appliers": {},
   "definitions": {
+    "component": [
+      "cmms-ops-types",
+      "cmms-ops-wo-status",
+      "cmms-ops-wr-status"
+    ],
     "data-source": [
       "cmms-ops-pm",
       "cmms-ops-type-summary",
@@ -1534,6 +1570,149 @@
     }
   },
   "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
     "DisciplineEngineer": {
       "may": {
         "/d/cmms-ops-pm": true,
@@ -1557,12 +1736,15 @@
           "type-summary": true,
           "types": true,
           "types-title": true,
+          "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
+          "wo-status.table": true,
           "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
+          "wr-status.table": true,
           "wr-title": true,
           "wr-total": true
         }
@@ -1572,7 +1754,9 @@
       "may": {
         "/d/cmms-ops-pm": true,
         "/d/cmms-ops-type-summary": true,
-        "/d/cmms-ops-types": true
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
       },
       "menu": {},
       "shows": {}
@@ -1586,7 +1770,6 @@
         "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
         "/d/cmms-ops-wr-totals": true,
-        "/d/cmms-readiness-classes": true,
         "/d/cmms-readiness-equipment-grid": true,
         "/d/cmms-readiness-totals": true,
         "/p/cmms-operations": true,
@@ -1606,12 +1789,15 @@
           "type-summary": true,
           "types": true,
           "types-title": true,
+          "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
+          "wo-status.table": true,
           "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
+          "wr-status.table": true,
           "wr-title": true,
           "wr-total": true
         },
@@ -1643,7 +1829,6 @@
         "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
         "/d/cmms-ops-wr-totals": true,
-        "/d/cmms-readiness-classes": true,
         "/d/cmms-readiness-equipment-grid": true,
         "/d/cmms-readiness-totals": true,
         "/p/cmms-operations": true,
@@ -1663,12 +1848,15 @@
           "type-summary": true,
           "types": true,
           "types-title": true,
+          "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
+          "wo-status.table": true,
           "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
+          "wr-status.table": true,
           "wr-title": true,
           "wr-total": true
         },
@@ -1690,6 +1878,215 @@
           "grid": true
         }
       }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
     },
     "MNT.DisciplineHead": {
       "may": {
@@ -1714,12 +2111,15 @@
           "type-summary": true,
           "types": true,
           "types-title": true,
+          "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
+          "wo-status.table": true,
           "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
+          "wr-status.table": true,
           "wr-title": true,
           "wr-total": true
         }
@@ -1748,12 +2148,15 @@
           "type-summary": true,
           "types": true,
           "types-title": true,
+          "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
+          "wo-status.table": true,
           "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
+          "wr-status.table": true,
           "wr-title": true,
           "wr-total": true
         }
@@ -1782,12 +2185,15 @@
           "type-summary": true,
           "types": true,
           "types-title": true,
+          "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
+          "wo-status.table": true,
           "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
+          "wr-status.table": true,
           "wr-title": true,
           "wr-total": true
         }
@@ -1816,12 +2222,15 @@
           "type-summary": true,
           "types": true,
           "types-title": true,
+          "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
+          "wo-status.table": true,
           "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
+          "wr-status.table": true,
           "wr-title": true,
           "wr-total": true
         }
@@ -1850,12 +2259,15 @@
           "type-summary": true,
           "types": true,
           "types-title": true,
+          "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
+          "wo-status.table": true,
           "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
+          "wr-status.table": true,
           "wr-title": true,
           "wr-total": true
         }
@@ -1884,12 +2296,15 @@
           "type-summary": true,
           "types": true,
           "types-title": true,
+          "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
+          "wo-status.table": true,
           "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
+          "wr-status.table": true,
           "wr-title": true,
           "wr-total": true
         }
@@ -1904,7 +2319,6 @@
         "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
         "/d/cmms-ops-wr-totals": true,
-        "/d/cmms-readiness-classes": true,
         "/d/cmms-readiness-equipment-grid": true,
         "/d/cmms-readiness-totals": true,
         "/p/cmms-operations": true,
@@ -1924,12 +2338,15 @@
           "type-summary": true,
           "types": true,
           "types-title": true,
+          "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
+          "wo-status.table": true,
           "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
+          "wr-status.table": true,
           "wr-title": true,
           "wr-total": true
         },
@@ -1951,6 +2368,28 @@
           "grid": true
         }
       }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
     },
     "OPS.IssueAuthority": {
       "may": {
@@ -1975,16 +2414,382 @@
           "type-summary": true,
           "types": true,
           "types-title": true,
+          "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
+          "wo-status.table": true,
           "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
+          "wr-status.table": true,
           "wr-title": true,
           "wr-total": true
         }
       }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
     },
     "SystemAdmin": {
       "may": {
@@ -1995,7 +2800,6 @@
         "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
         "/d/cmms-ops-wr-totals": true,
-        "/d/cmms-readiness-classes": true,
         "/d/cmms-readiness-equipment-grid": true,
         "/d/cmms-readiness-totals": true,
         "/p/cmms-operations": true,
@@ -2015,12 +2819,15 @@
           "type-summary": true,
           "types": true,
           "types-title": true,
+          "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
+          "wo-status.table": true,
           "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
+          "wr-status.table": true,
           "wr-title": true,
           "wr-total": true
         },
@@ -2052,7 +2859,6 @@
         "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
         "/d/cmms-ops-wr-totals": true,
-        "/d/cmms-readiness-classes": true,
         "/d/cmms-readiness-equipment-grid": true,
         "/d/cmms-readiness-totals": true,
         "/p/cmms-operations": true,
@@ -2072,12 +2878,15 @@
           "type-summary": true,
           "types": true,
           "types-title": true,
+          "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
+          "wo-status.table": true,
           "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
+          "wr-status.table": true,
           "wr-title": true,
           "wr-total": true
         },
@@ -2099,6 +2908,28 @@
           "grid": true
         }
       }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true
+      },
+      "menu": {},
+      "shows": {}
     }
   },
   "workflows": {}

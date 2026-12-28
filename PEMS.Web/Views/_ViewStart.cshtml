@@ -1,3 +1,7 @@
-﻿@{
-    Layout = "_Layout";
+@{
+    // A page in a dialog or a pane of the page around it comes without the shell, and nothing is read for it. Browsers say it over https and on localhost;
+    // elsewhere the dialog marks the page (pems-dialog.js). A cache may not give the framed page to a window, or the other way round.
+    var framed = string.Equals(Context.Request.Headers["Sec-Fetch-Dest"], "iframe", StringComparison.OrdinalIgnoreCase);
+    if (!Context.Response.HasStarted) Context.Response.Headers.Append("Vary", "Sec-Fetch-Dest");
+    Layout = framed ? "_Layout" : "_Shell";
 }

@@ -38,11 +38,4 @@ public sealed class ModelSingletonTests
         Assert.Null(RecordRules.Broken(type.Rules!, values, none, new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>> { [rule] = new Dictionary<string, object?> { ["active"] = 0d } }, DateTime.Today));
         Assert.Empty(new ModelDefinitionKind().Validate(Settings, new DefinitionLimits()));
     }
-
-    [Fact]
-    public void A_singleton_with_a_workflow_is_refused()
-    {
-        var withFlow = Settings.Replace("\"singleton\": true,", "\"singleton\": true, \"workflow\": \"approval\",", StringComparison.Ordinal);
-        Assert.Contains(new ModelDefinitionKind().Validate(withFlow, new DefinitionLimits()), e => e.Pointer == "/singleton" && e.Code == "overlap");
-    }
 }

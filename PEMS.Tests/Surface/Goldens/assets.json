@@ -1,5 +1,69 @@
 {
   "addresses": {
+    "/a/assets.settings.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "assets.settings.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "assets.settings"
+      },
+      "permission": "assets.settings.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/assets.settings.export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "assets.settings.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "calibration-soon-days",
+            "header": {
+              "en": "Calibration: due soon within (days)",
+              "fa": "کالیبراسیون: «به‌زودی» از چند روز مانده"
+            }
+          },
+          {
+            "field": "inspection-soon-days",
+            "header": {
+              "en": "Inspection: due soon within (days)",
+              "fa": "بازرسی: «به‌زودی» از چند روز مانده"
+            }
+          }
+        ],
+        "dataSource": "assets.settings",
+        "fileName": "assets-settings",
+        "format": "xlsx",
+        "title": {
+          "en": "Asset settings",
+          "fa": "تنظیمات دارایی‌ها"
+        }
+      },
+      "permission": "assets.settings.read"
+    },
+    "/a/assets.settings.save": {
+      "handler": "record.save",
+      "key": "assets.settings.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "calibration-soon-days": "calibration-soon-days",
+          "inspection-soon-days": "inspection-soon-days"
+        },
+        "recordType": "assets.settings"
+      },
+      "permission": "assets.settings.write",
+      "redirect": "/assets/settings/{id}",
+      "success": {
+        "en": "Asset settings saved.",
+        "fa": "تنظیمات دارایی‌ها ذخیره شد."
+      }
+    },
     "/assets/alarm": {
       "kind": "slug",
       "target": "/p/assets.alarm"
@@ -256,6 +320,22 @@
       "kind": "slug",
       "target": "/f/assets.rotating-equipment/{id}"
     },
+    "/assets/settings": {
+      "kind": "slug",
+      "target": "/p/assets.settings"
+    },
+    "/assets/settings/new": {
+      "kind": "slug",
+      "target": "/f/assets.settings"
+    },
+    "/assets/settings/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.settings._detail?id={id}"
+    },
+    "/assets/settings/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.settings/{id}"
+    },
     "/assets/static-equipment": {
       "kind": "slug",
       "target": "/p/assets.static-equipment"
@@ -283,6 +363,7 @@
           "description",
           "parent",
           "display-order",
+          "is-system-default",
           "is-active",
           "created-at"
         ],
@@ -364,7 +445,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment_label"
           }
         ],
@@ -391,6 +472,38 @@
       "parameters": {
         "label": "criticality-class",
         "recordType": "assets.equipment-criticality"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/assets.settings": {
+      "key": "assets.settings",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "calibration-soon-days",
+          "inspection-soon-days",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "assets.settings",
+        "search": [],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "assets.settings.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/assets.settings.options": {
+      "key": "assets.settings.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "assets.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -524,6 +637,148 @@
       "found": false,
       "kind": "form"
     },
+    "/f/assets.settings": {
+      "fieldOrder": [
+        "calibration-soon-days",
+        "inspection-soon-days"
+      ],
+      "fields": {
+        "calibration-soon-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "30",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Calibration: due soon within (days)",
+            "fa": "کالیبراسیون: «به‌زودی» از چند روز مانده"
+          },
+          "labelHidden": false,
+          "max": 366,
+          "min": 0,
+          "multiple": false,
+          "name": "calibration-soon-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "inspection-soon-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "30",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Inspection: due soon within (days)",
+            "fa": "بازرسی: «به‌زودی» از چند روز مانده"
+          },
+          "labelHidden": false,
+          "max": 366,
+          "min": 0,
+          "multiple": false,
+          "name": "inspection-soon-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "assets.settings",
+      "kind": "form",
+      "mode": "create",
+      "permission": "assets.settings.write",
+      "submits": "/a/assets.settings.save",
+      "title": {
+        "en": "New Asset settings",
+        "fa": "ثبت تنظیمات دارایی‌ها"
+      }
+    },
+    "/f/assets.settings/{id}": {
+      "fieldOrder": [
+        "calibration-soon-days",
+        "inspection-soon-days"
+      ],
+      "fields": {
+        "calibration-soon-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "30",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Calibration: due soon within (days)",
+            "fa": "کالیبراسیون: «به‌زودی» از چند روز مانده"
+          },
+          "labelHidden": false,
+          "max": 366,
+          "min": 0,
+          "multiple": false,
+          "name": "calibration-soon-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "inspection-soon-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "30",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Inspection: due soon within (days)",
+            "fa": "بازرسی: «به‌زودی» از چند روز مانده"
+          },
+          "labelHidden": false,
+          "max": 366,
+          "min": 0,
+          "multiple": false,
+          "name": "inspection-soon-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "assets.settings",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "assets.settings.write",
+      "submits": "/a/assets.settings.save",
+      "title": {
+        "en": "Edit Asset settings",
+        "fa": "ویرایش تنظیمات دارایی‌ها"
+      }
+    },
     "/f/assets.static-equipment": {
       "found": false,
       "kind": "form"
@@ -558,6 +813,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "details",
                   "label": {
                     "en": "Details",
@@ -569,6 +825,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -584,6 +841,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -780,7 +1038,6 @@
           }
         }
       },
-      "route": "assets",
       "template": "entity-list",
       "title": {
         "en": "Assets",
@@ -854,12 +1111,14 @@
             "name-fa",
             "parent_label",
             "display-order",
+            "is-system-default",
             "_actions"
           ],
           "columns": {
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -918,6 +1177,23 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
+              "width": 140
+            },
+            "is-system-default": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Shipped",
+                "fa": "همراه سامانه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "is-system-default",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
               "width": 140
             },
             "name": {
@@ -1011,7 +1287,8 @@
             "name-fa",
             "description",
             "parent_label",
-            "display-order"
+            "display-order",
+            "is-system-default"
           ],
           "fields": {
             "code": {
@@ -1038,6 +1315,14 @@
                 "fa": "ترتیب"
               },
               "type": "number"
+            },
+            "is-system-default": {
+              "key": "is-system-default",
+              "label": {
+                "en": "Shipped",
+                "fa": "همراه سامانه"
+              },
+              "type": "bool"
             },
             "name": {
               "key": "name",
@@ -1094,6 +1379,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -1347,6 +1633,210 @@
       "found": false,
       "kind": "page"
     },
+    "/p/assets.settings": {
+      "key": "assets.settings",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "calibration-soon-days",
+            "inspection-soon-days",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "assets.settings.read",
+                  "tone": "secondary",
+                  "url": "/assets/settings/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "assets.settings.write",
+                  "tone": "secondary",
+                  "url": "/assets/settings/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Asset settings row?",
+                    "fa": "این ردیف «تنظیمات دارایی‌ها» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "assets.settings.delete",
+                  "tone": "danger",
+                  "url": "/a/assets.settings.delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "calibration-soon-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Calibration: due soon within (days)",
+                "fa": "کالیبراسیون: «به‌زودی» از چند روز مانده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "calibration-soon-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "inspection-soon-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Inspection: due soon within (days)",
+                "fa": "بازرسی: «به‌زودی» از چند روز مانده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inspection-soon-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/assets/settings/export",
+            "url": "/d/assets.settings"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/assets/settings/new"
+          },
+          "permission": "assets.settings.write"
+        }
+      },
+      "permission": "assets.settings.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Asset settings",
+        "fa": "تنظیمات دارایی‌ها"
+      }
+    },
+    "/p/assets.settings._detail": {
+      "key": "assets.settings._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/assets/settings"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/assets/settings/{{params.id|url}}/edit"
+          },
+          "permission": "assets.settings.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "calibration-soon-days",
+            "inspection-soon-days"
+          ],
+          "fields": {
+            "calibration-soon-days": {
+              "key": "calibration-soon-days",
+              "label": {
+                "en": "Calibration: due soon within (days)",
+                "fa": "کالیبراسیون: «به‌زودی» از چند روز مانده"
+              },
+              "type": "number"
+            },
+            "inspection-soon-days": {
+              "key": "inspection-soon-days",
+              "label": {
+                "en": "Inspection: due soon within (days)",
+                "fa": "بازرسی: «به‌زودی» از چند روز مانده"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "assets.settings.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Asset settings",
+        "fa": "تنظیمات دارایی‌ها"
+      }
+    },
     "/p/assets.static-equipment": {
       "found": false,
       "kind": "page"
@@ -1354,6 +1844,10 @@
     "/p/assets.static-equipment._detail": {
       "found": false,
       "kind": "page"
+    },
+    "DELETE /api/assets/settings/{id}": {
+      "kind": "api",
+      "runs": "/a/assets.settings.delete"
     },
     "GET /api/assets/equipment-class": {
       "kind": "api",
@@ -1371,16 +1865,38 @@
       "kind": "api",
       "runs": "/d/assets.equipment-criticality"
     },
-    "redirect /assets": {
-      "declared": "/p/assets",
-      "definition": "assets",
-      "goesTo": "/p/assets",
-      "kind": "redirect",
-      "sample": "/assets"
+    "GET /api/assets/settings": {
+      "kind": "api",
+      "runs": "/d/assets.settings"
+    },
+    "GET /api/assets/settings/export": {
+      "kind": "api",
+      "runs": "/a/assets.settings.export"
+    },
+    "GET /api/assets/settings/{id}": {
+      "kind": "api",
+      "runs": "/d/assets.settings"
+    },
+    "POST /api/assets/settings": {
+      "kind": "api",
+      "runs": "/a/assets.settings.save"
+    },
+    "PUT /api/assets/settings/{id}": {
+      "kind": "api",
+      "runs": "/a/assets.settings.save"
     }
   },
   "appliers": {},
   "definitions": {
+    "menu": [
+      "assets.asset-model-menu",
+      "assets.equipment-criticality-model-menu",
+      "assets.equipment-model-menu",
+      "assets.functional-location-model-menu",
+      "assets.inspection-model-menu",
+      "assets.instrument-model-menu",
+      "assets.settings-model-menu"
+    ],
     "model": [
       "assets.alarm",
       "assets.asset",
@@ -1398,6 +1914,7 @@
       "assets.io-point",
       "assets.mechanical-equipment",
       "assets.rotating-equipment",
+      "assets.settings",
       "assets.static-equipment"
     ],
     "module": [
@@ -1418,10 +1935,24 @@
         "fields": {
           "action": {},
           "alarm-tag": {},
-          "alarm-type": {},
+          "alarm-type": {
+            "choices": [
+              "high",
+              "high-high",
+              "low",
+              "low-low"
+            ]
+          },
           "description": {},
           "instrument": {},
-          "priority": {},
+          "priority": {
+            "choices": [
+              "critical",
+              "high",
+              "low",
+              "medium"
+            ]
+          },
           "set-point": {},
           "unit": {}
         },
@@ -1439,13 +1970,45 @@
           "functional-location": {},
           "location-text": {},
           "maintenance-class": {},
-          "status": {}
+          "status": {
+            "choices": [
+              "active",
+              "retired",
+              "standby"
+            ],
+            "default": "active"
+          }
         },
         "read": {},
+        "unique": [
+          {
+            "fields": [
+              "asset-number"
+            ],
+            "message": {
+              "en": "This asset number is already used.",
+              "fa": "این شماره Asset قبلاً استفاده شده است."
+            },
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "fields": [
+              "equipment"
+            ],
+            "message": {
+              "en": "This equipment already has an asset.",
+              "fa": "این تجهیز از قبل یک Asset دارد."
+            },
+            "whenChanged": true,
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
         "write": {
-          "create": "assets.asset.write",
-          "delete": "assets.asset.delete",
-          "edit": "assets.asset.write"
+          "delete": "assets.asset.delete"
         }
       },
       "assets.calibration": {
@@ -1453,13 +2016,24 @@
           "as-found": {},
           "as-left": {},
           "calibration-date": {},
-          "calibration-type": {},
+          "calibration-type": {
+            "choices": [
+              "post-repair",
+              "pre-commissioning",
+              "routine"
+            ]
+          },
           "certificate-no": {},
           "instrument": {},
           "next-due": {},
-          "range-unit": {},
           "remarks": {},
-          "result": {},
+          "result": {
+            "choices": [
+              "adjusted",
+              "fail",
+              "pass"
+            ]
+          },
           "standard-reference": {},
           "technician-employee": {}
         },
@@ -1470,7 +2044,15 @@
       },
       "assets.cause-effect": {
         "fields": {
-          "action-type": {},
+          "action-type": {
+            "choices": [
+              "alarm",
+              "shutdown",
+              "start",
+              "stop",
+              "trip"
+            ]
+          },
           "alarm": {},
           "cause": {},
           "description": {},
@@ -1490,8 +2072,19 @@
           "review-comment": {},
           "reviewed-at": {},
           "reviewed-by": {},
-          "source": {},
-          "status": {},
+          "source": {
+            "choices": [
+              "ai",
+              "rule"
+            ]
+          },
+          "status": {
+            "choices": [
+              "accepted",
+              "pending",
+              "rejected"
+            ]
+          },
           "suggested-class": {}
         },
         "read": {},
@@ -1544,7 +2137,16 @@
         "fields": {
           "area": {},
           "classification-confidence": {},
-          "classification-source": {},
+          "classification-source": {
+            "choices": [
+              "ai",
+              "import",
+              "legacy",
+              "manual",
+              "oem",
+              "rule"
+            ]
+          },
           "description": {},
           "discipline": {},
           "equipment-class": {},
@@ -1561,7 +2163,14 @@
           "project": {},
           "related-mr": {},
           "serial-number": {},
-          "status": {},
+          "status": {
+            "choices": [
+              "active",
+              "decommissioned",
+              "inactive",
+              "under-maintenance"
+            ]
+          },
           "tag-number": {}
         },
         "read": {},
@@ -1578,7 +2187,7 @@
           "subLabel": "name",
           "subLabels": [
             "name",
-            "discipline.Name"
+            "discipline.name"
           ],
           "title": {
             "en": "Equipment",
@@ -1594,10 +2203,10 @@
             "pick": true,
             "type": "Equipment",
             "urls": [
-              "/Equipment/Details/{id}"
+              "/p/equipment-passport?id={id}"
             ]
           },
-          "url": "/Equipment/Details/{id}",
+          "url": "/p/equipment-passport?id={id}",
           "weights": [
             1,
             0.8,
@@ -1613,7 +2222,12 @@
         "fields": {
           "code": {},
           "description": {},
-          "display-order": {},
+          "display-order": {
+            "default": 0
+          },
+          "is-system-default": {
+            "default": false
+          },
           "name": {},
           "name-fa": {},
           "parent": {}
@@ -1625,20 +2239,41 @@
             "roles": []
           }
         ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "An equipment class with the same code already exists.",
+              "fa": "کلاس تجهیزی با همین کد از قبل وجود دارد."
+            }
+          }
+        ],
         "write": {
-          "create": "assets.equipment-class.write",
-          "delete": "assets.equipment-class.delete",
-          "edit": "assets.equipment-class.write"
+          "delete": "assets.equipment-class.delete"
         }
       },
       "assets.equipment-criticality": {
         "fields": {
-          "criticality-class": {},
+          "criticality-class": {
+            "choices": [
+              "a",
+              "b",
+              "c"
+            ]
+          },
           "description": {},
           "environment-impact": {},
           "equipment": {},
           "production-impact": {},
-          "risk-level": {},
+          "risk-level": {
+            "choices": [
+              "high",
+              "low",
+              "medium"
+            ]
+          },
           "safety-impact": {}
         },
         "read": {},
@@ -1682,7 +2317,7 @@
           "subLabels": [
             "tag-type",
             "service",
-            "equipment.TagNumber"
+            "equipment.tag-number"
           ],
           "title": {
             "en": "Equipment tags",
@@ -1696,10 +2331,10 @@
             "pick": false,
             "type": "EquipmentTag",
             "urls": [
-              "/Equipment/Details/{equipment}"
+              "/p/equipment-passport?id={equipment}"
             ]
           },
-          "url": "/Equipment/Details/{equipment}",
+          "url": "/p/equipment-passport?id={equipment}",
           "weights": [
             1,
             0.8,
@@ -1788,6 +2423,10 @@
           "next-inspection-date": {},
           "recommendation": {},
           "result": {
+            "choices": [
+              "acceptable",
+              "warning"
+            ],
             "formula": "((not isEmpty(values['measurement-value'])) and (((not isEmpty(values['lower-limit'])) and values['measurement-value'] < values['lower-limit']) or ((not isEmpty(values['upper-limit'])) and values['measurement-value'] > values['upper-limit']))) ? 'Warning' : 'Acceptable'"
           },
           "upper-limit": {}
@@ -1805,7 +2444,15 @@
           "cable-number": {},
           "calibration-interval": {},
           "communication": {},
-          "current-status": {},
+          "current-status": {
+            "choices": [
+              "decommissioned",
+              "in-service",
+              "out-of-service",
+              "under-calibration",
+              "under-maintenance"
+            ]
+          },
           "electrical-connection": {},
           "equipment": {},
           "ex-protection": {},
@@ -1817,11 +2464,9 @@
           "ip-rating": {},
           "junction-box": {},
           "last-calibration-date": {},
-          "last-maintenance-date": {},
           "loop-number": {},
           "marshalling-cabinet": {},
           "next-calibration-due": {},
-          "next-maintenance-due": {},
           "output-signal": {},
           "power-supply": {},
           "process-connection": {},
@@ -1839,6 +2484,18 @@
           "zone": {}
         },
         "read": {},
+        "unique": [
+          {
+            "fields": [
+              "equipment"
+            ],
+            "message": {
+              "en": "This equipment already has an instrument profile.",
+              "fa": "این تجهیز از قبل پروفایل ابزار دارد."
+            },
+            "whenChanged": true
+          }
+        ],
         "write": {
           "delete": "assets.instrument.delete"
         }
@@ -1850,6 +2507,10 @@
           "description": {},
           "instrument": {},
           "io-type": {},
+          "plc-name": {},
+          "rack": {},
+          "signal-type": {},
+          "slot": {},
           "tag-number": {}
         },
         "read": {},
@@ -1873,6 +2534,19 @@
           "tag-number": {}
         },
         "read": {},
+        "unique": [
+          {
+            "fields": [
+              "equipment"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This equipment already has a mechanical equipment profile.",
+              "fa": "این تجهیز از قبل یک پروفایل Mechanical Equipment دارد."
+            },
+            "whenChanged": true
+          }
+        ],
         "write": {
           "delete": "assets.mechanical-equipment.delete"
         }
@@ -1916,6 +2590,47 @@
         ],
         "write": {
           "delete": "assets.rotating-equipment.delete"
+        }
+      },
+      "assets.settings": {
+        "afterSave": "detail",
+        "fields": {
+          "calibration-soon-days": {
+            "default": 30
+          },
+          "inspection-soon-days": {
+            "default": 30
+          }
+        },
+        "read": {
+          "permission": "assets.settings.read"
+        },
+        "rules": [
+          {
+            "counts": [
+              {
+                "name": "active",
+                "recordType": "assets.settings",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "These settings have one active row; edit it instead of adding another.",
+              "fa": "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.active > 0"
+          }
+        ],
+        "write": {
+          "create": "assets.settings.write",
+          "delete": "assets.settings.delete",
+          "edit": "assets.settings.write"
         }
       },
       "assets.static-equipment": {
@@ -1962,6 +2677,18 @@
   },
   "group": "assets",
   "menus": {
+    "assets.settings": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "admin.sub.settings",
+      "rule": "Always",
+      "title": {
+        "en": "Asset settings",
+        "fa": "تنظیمات دارایی‌ها"
+      },
+      "titleKey": "Asset settings",
+      "url": "/assets/settings"
+    },
     "cmms.asset": {
       "kind": "Link",
       "order": 30,
@@ -6013,26 +6740,46 @@
     },
     "SystemAdmin": {
       "may": {
+        "/a/assets.settings.delete": true,
+        "/a/assets.settings.export": true,
+        "/a/assets.settings.save": true,
         "/assets/equipment-class": true,
         "/assets/equipment-class/{id}": true,
         "/assets/equipment-criticality": true,
         "/assets/equipment-criticality/{id}": true,
+        "/assets/settings": true,
+        "/assets/settings/new": true,
+        "/assets/settings/{id}": true,
+        "/assets/settings/{id}/edit": true,
         "/d/assets.equipment-class": true,
         "/d/assets.equipment-class.options": true,
         "/d/assets.equipment-class.tree-nodes": true,
         "/d/assets.equipment-criticality": true,
         "/d/assets.equipment-criticality.options": true,
+        "/d/assets.settings": true,
+        "/d/assets.settings.options": true,
+        "/f/assets.settings": true,
+        "/f/assets.settings/{id}": true,
         "/p/assets": true,
         "/p/assets.equipment-class": true,
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
+        "/p/assets.settings": true,
+        "/p/assets.settings._detail": true,
+        "DELETE /api/assets/settings/{id}": true,
         "GET /api/assets/equipment-class": true,
         "GET /api/assets/equipment-class/{id}": true,
         "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/assets/equipment-criticality/{id}": true,
+        "GET /api/assets/settings": true,
+        "GET /api/assets/settings/export": true,
+        "GET /api/assets/settings/{id}": true,
+        "POST /api/assets/settings": true,
+        "PUT /api/assets/settings/{id}": true
       },
       "menu": {
+        "assets.settings": true,
         "cmms.asset": true
       },
       "shows": {
@@ -6060,6 +6807,19 @@
         },
         "/p/assets.equipment-criticality._detail": {
           "back": true,
+          "record": true
+        },
+        "/p/assets.settings": {
+          "grid": {
+            "delete": true,
+            "edit": true,
+            "open": true
+          },
+          "new": true
+        },
+        "/p/assets.settings._detail": {
+          "back": true,
+          "edit-at": true,
           "record": true
         }
       }

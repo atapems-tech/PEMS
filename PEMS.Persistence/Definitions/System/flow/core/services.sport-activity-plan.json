@@ -30,8 +30,7 @@
     ],
     "legacy": {
       "workflow": "services-sport-activity-flow",
-      "recordType": "services-sport-activity-plan",
-      "stages": { "plan-approval": "plan-approval", "planned": "planned" },
+      "stages": ["plan-approval", "planned"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "plan-approval",

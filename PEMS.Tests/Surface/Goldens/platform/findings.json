@@ -32,29 +32,6 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز"
-                  },
-                  "value": "Open"
-                },
-                {
-                  "label": {
-                    "en": "Linked",
-                    "fa": "متصل"
-                  },
-                  "value": "Linked"
-                },
-                {
-                  "label": {
-                    "en": "Closed",
-                    "fa": "بسته"
-                  },
-                  "value": "Closed"
-                }
-              ],
               "value": "{{params.status}}"
             }
           },
@@ -69,7 +46,7 @@
             "condition",
             "description",
             "recommendedAction",
-            "status",
+            "statusText",
             "failureMode",
             "failureCause",
             "source",
@@ -80,6 +57,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "wr",
                   "label": {
                     "en": "Raise work request",
@@ -91,6 +69,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "close",
                   "label": {
                     "en": "Close",
@@ -102,6 +81,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Work request",
@@ -109,7 +89,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/WorkRequest/Details/{raw.workRequestId}",
+                  "url": "/p/work-request-details?id={raw.workRequestId}",
                   "values": {}
                 }
               ],
@@ -264,7 +244,7 @@
               "type": "text",
               "width": 130
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -274,7 +254,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -306,18 +286,13 @@
         }
       },
       "permission": "CMFinding.View",
-      "route": "findings",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
       "title": {
         "en": "Findings",
         "fa": "یافته‌ها"
       }
-    },
-    "redirect /findings": {
-      "declared": "/p/findings",
-      "definition": "findings",
-      "goesTo": "/p/findings",
-      "kind": "redirect",
-      "sample": "/findings"
     }
   },
   "appliers": {},

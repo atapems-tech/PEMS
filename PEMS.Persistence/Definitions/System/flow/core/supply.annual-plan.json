@@ -14,7 +14,7 @@
     ],
     "transitions": [
       { "slug": "approve-draft", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["draft"], "to": "approval", "action": "Approve", "roles": ["Supply.Manager"] },
-      { "slug": "reject-draft", "title": { "fa": "رد", "en": "Reject" }, "from": ["draft"], "to": "rejected", "action": "Reject", "roles": ["Supply.Manager"] },
+      { "use": "supply.reject-draft", "with": { "from": "draft" }, "roles": ["Supply.Manager"] },
       {
         "slug": "approve-approval",
         "title": { "fa": "تأیید", "en": "Approve" },
@@ -23,14 +23,13 @@
         "action": "Approve",
         "roles": ["Supply.ProcessOwner"]
       },
-      { "slug": "reject-approval", "title": { "fa": "رد", "en": "Reject" }, "from": ["approval"], "to": "rejected", "action": "Reject", "roles": ["Supply.ProcessOwner"] }
+      { "use": "supply.reject-draft", "with": { "from": "approval" }, "roles": ["Supply.ProcessOwner"] }
     ],
     "legacy": {
       "workflow": "supply-plan-approval",
       "module": "Supply",
       "context": "AnnualPlan",
-      "recordType": "supply-annual-plan",
-      "stages": { "draft": "draft", "approval": "approval" },
+      "stages": ["draft", "approval"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "draft",

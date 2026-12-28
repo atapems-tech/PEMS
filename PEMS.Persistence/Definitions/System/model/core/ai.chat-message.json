@@ -10,6 +10,7 @@
   },
   "payload": {
     "model": { "module": "ai", "slug": "chat-message" },
+    "shared": { "linked-records": { "row": "{label} [{subLabel}]", "separator": " | ", "where": "row.list == '{list}'", "limit": 200, "more": " | and {more} more" } },
     "menu": {
       "in": "sec.ai",
       "order": 40,
@@ -19,13 +20,7 @@
       "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"]
     },
     "storage": {
-      "adopt": {
-        "table": { "name": "ChatMessages", "key": "ChatMessageId" },
-        "same": ["role", "content"],
-        "columns": { "owner": "UserId" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
+      "adopt": { "table": { "name": "ChatMessages", "key": "ChatMessageId" }, "columns": { "owner": "UserId" }, "system": { "use": "ai.system-columns" }, "write": true }
     },
     "fields": [
       { "slug": "owner", "type": "number", "title": { "en": "User", "fa": "کاربر" }, "required": true },
@@ -54,11 +49,7 @@
               "compute": { "q": "trim(values.message)" },
               "values": { "message": "field:message" }
             },
-            {
-              "handler": "record.create",
-              "parameters": { "defaults": { "owner": "$userId", "role": "User" }, "map": { "content": "content" } },
-              "values": { "content": "step:c.q" }
-            },
+            { "handler": "record.create", "defaults": { "owner": "$userId", "role": "User" }, "values": { "content": "step:c.q" }, "map": ["content"] },
             {
               "as": "foc",
               "handler": "rows.read",
@@ -68,15 +59,15 @@
               "optional": true,
               "first": { "rootType": "rootType", "rootId": "rootId", "root": "label" },
               "texts": {
-                "documents": { "row": "{label} [{subLabel}]", "separator": " | ", "where": "row.list == 'documents'", "limit": 200, "more": " | and {more} more" },
-                "vendorDocuments": { "row": "{label} [{subLabel}]", "separator": " | ", "where": "row.list == 'vendorDocuments'", "limit": 200, "more": " | and {more} more" },
-                "equipment": { "row": "{label} ({subLabel})", "separator": " | ", "where": "row.list == 'equipment'", "limit": 200, "more": " | and {more} more" },
-                "vendors": { "row": "{label} (risk: {subLabel})", "separator": " | ", "where": "row.list == 'vendors'", "limit": 200, "more": " | and {more} more" },
-                "contracts": { "row": "{label} [{subLabel}]", "separator": " | ", "where": "row.list == 'contracts'", "limit": 200, "more": " | and {more} more" },
-                "orders": { "row": "{label} [{subLabel}]", "separator": " | ", "where": "row.list == 'orders'", "limit": 200, "more": " | and {more} more" },
-                "requisitions": { "row": "{label} [{subLabel}]", "separator": " | ", "where": "row.list == 'requisitions'", "limit": 200, "more": " | and {more} more" },
-                "quotations": { "row": "{label} [{subLabel}]", "separator": " | ", "where": "row.list == 'quotations'", "limit": 200, "more": " | and {more} more" },
-                "workOrders": { "row": "{label} [{subLabel}]", "separator": " | ", "where": "row.list == 'workOrders'", "limit": 200, "more": " | and {more} more" }
+                "documents": { "use": "linked-records", "with": { "list": "documents" } },
+                "vendorDocuments": { "use": "linked-records", "with": { "list": "vendorDocuments" } },
+                "equipment": { "use": "linked-records", "with": { "list": "equipment" }, "row": "{label} ({subLabel})" },
+                "vendors": { "use": "linked-records", "with": { "list": "vendors" }, "row": "{label} (risk: {subLabel})" },
+                "contracts": { "use": "linked-records", "with": { "list": "contracts" } },
+                "orders": { "use": "linked-records", "with": { "list": "orders" } },
+                "requisitions": { "use": "linked-records", "with": { "list": "requisitions" } },
+                "quotations": { "use": "linked-records", "with": { "list": "quotations" } },
+                "workOrders": { "use": "linked-records", "with": { "list": "workOrders" } }
               },
               "values": { "q": "step:c.q" }
             },
@@ -134,15 +125,15 @@
               "when": "steps.foc.count != '0'",
               "compute": {
                 "data": "'Focused on: ' + values.rootType + ' \"' + values.root + '\" (id ' + values.rootId + ')'",
-                "documentsTitle": "'\nEngineering Documents: ' + (isEmpty(values.documents) ? 'none' : '')",
-                "vendorDocumentsTitle": "'\nVendor Documents (VDR): ' + (isEmpty(values.vendorDocuments) ? 'none' : '')",
-                "equipmentTitle": "'\nRelated Equipment: ' + (isEmpty(values.equipment) ? 'none' : '')",
-                "vendorsTitle": "'\nVendors: ' + (isEmpty(values.vendors) ? 'none' : '')",
-                "contractsTitle": "'\nContracts: ' + (isEmpty(values.contracts) ? 'none' : '')",
-                "ordersTitle": "'\nPurchase Orders: ' + (isEmpty(values.orders) ? 'none' : '')",
-                "requisitionsTitle": "'\nMaterial Requisitions: ' + (isEmpty(values.requisitions) ? 'none' : '')",
-                "quotationsTitle": "'\nQuotations (MRQ): ' + (isEmpty(values.quotations) ? 'none' : '')",
-                "workOrdersTitle": "'\nMaintenance / Work Orders: ' + (isEmpty(values.workOrders) ? 'none' : '')"
+                "documentsTitle": "'\nEngineering Documents: ' + if(isEmpty(values.documents), 'none', '')",
+                "vendorDocumentsTitle": "'\nVendor Documents (VDR): ' + if(isEmpty(values.vendorDocuments), 'none', '')",
+                "equipmentTitle": "'\nRelated Equipment: ' + if(isEmpty(values.equipment), 'none', '')",
+                "vendorsTitle": "'\nVendors: ' + if(isEmpty(values.vendors), 'none', '')",
+                "contractsTitle": "'\nContracts: ' + if(isEmpty(values.contracts), 'none', '')",
+                "ordersTitle": "'\nPurchase Orders: ' + if(isEmpty(values.orders), 'none', '')",
+                "requisitionsTitle": "'\nMaterial Requisitions: ' + if(isEmpty(values.requisitions), 'none', '')",
+                "quotationsTitle": "'\nQuotations (MRQ): ' + if(isEmpty(values.quotations), 'none', '')",
+                "workOrdersTitle": "'\nMaintenance / Work Orders: ' + if(isEmpty(values.workOrders), 'none', '')"
               },
               "values": {
                 "rootType": "step:foc.rootType",
@@ -164,7 +155,13 @@
               "handler": "values.compute",
               "when": "steps.foc.count == '0' and steps.near.count == '0'",
               "compute": {
-                "data": "'Documents by status: ' + coalesce(values.states, '') + '\nActive projects: ' + (isEmpty(values.projects) ? 'none' : values.projects) + '\nOpen Material Requisitions (MR): ' + values.mrs + '\nOpen Work Orders (CMMS): ' + values.orders + '\nFiles pending in AI Intake Queue: ' + values.files + '\nMost recent documents: ' + (isEmpty(values.newest) ? 'none' : values.newest)"
+                "let": {
+                  "documents": "'Documents by status: ' + coalesce(values.states, '')",
+                  "projects": "'\nActive projects: ' + given(values.projects, 'none')",
+                  "open": "'\nOpen Material Requisitions (MR): ' + values.mrs + '\nOpen Work Orders (CMMS): ' + values.orders + '\nFiles pending in AI Intake Queue: ' + values.files",
+                  "newest": "'\nMost recent documents: ' + given(values.newest, 'none')"
+                },
+                "data": "let.documents + let.projects + let.open + let.newest"
               },
               "values": {
                 "states": "step:states.line",
@@ -178,7 +175,7 @@
             {
               "as": "d",
               "handler": "values.compute",
-              "compute": { "data": "isEmpty(values.focused) ? (isEmpty(values.general) ? 'Semantically relevant records:\n' : values.general) : values.focused" },
+              "compute": { "data": "given(values.focused, values.general, 'Semantically relevant records:\n')" },
               "values": { "focused": "step:focused.data", "general": "step:general.data" }
             },
             {
@@ -218,11 +215,7 @@
                 "workOrders": "step:foc.workOrders"
               }
             },
-            {
-              "handler": "record.create",
-              "parameters": { "defaults": { "owner": "$userId", "role": "Assistant" }, "map": { "content": "content" } },
-              "values": { "content": "step:ai.text" }
-            }
+            { "handler": "record.create", "defaults": { "owner": "$userId", "role": "Assistant" }, "values": { "content": "step:ai.text" }, "map": ["content"] }
           ],
           "transaction": false
         },
@@ -268,7 +261,7 @@
       "chat-assistant": {
         "title": { "en": "Engineering Chat Assistant", "fa": "دستیار گفتگوی مهندسی" },
         "layout": "detail-page",
-        "description": { "en": "Ask about the real data of the system (page definition)", "fa": "پرسش درباره داده‌های واقعی سیستم (تعریف صفحه)" },
+        "description": { "en": "Ask about the real data of the system", "fa": "پرسش درباره داده‌های واقعی سیستم" },
         "parts": {
           "content": [
             {
@@ -320,84 +313,44 @@
           "fa": "نقطه‌ی شروعی که یک متن نامش را می‌برد و آنچه به آن پیوند دارد، برای پاسخی درباره‌ی آن"
         },
         "permission": "Relationship.View",
-        "parameters": {
-          "source": "relationship-head",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
-          "stages": [
-            {
+        "opensRows": true,
+        "source": "relationship-head",
+        "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
+        "maxRows": 50000,
+        "stages": [
+          {
+            "each": [
+              { "list": "documents", "column": "documents" },
+              { "list": "vendor-documents", "column": "vendorDocuments" },
+              { "list": "equipment", "column": "equipment" },
+              { "list": "vendors", "column": "vendors" },
+              { "list": "contracts", "column": "contracts" },
+              { "list": "purchase-orders", "column": "orders" },
+              { "list": "mrs", "column": "requisitions" },
+              { "list": "quotations", "column": "quotations" },
+              { "list": "work-orders", "column": "workOrders" }
+            ],
+            "part": {
               "union": {
-                "source": "relationship-documents",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "documents": "label", "subLabel": "subLabel" }
+                "source": "relationship-linked",
+                "args": { "list": "literal:{list}", "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
+                "columns": { "{column}": "label", "subLabel": "subLabel" }
               }
-            },
-            {
-              "union": {
-                "source": "relationship-vendor-documents",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "vendorDocuments": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-equipment",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "equipment": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-vendors",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "vendors": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-contracts",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "contracts": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-purchase-orders",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "orders": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-mrs",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "requisitions": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-quotations",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "quotations": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-work-orders",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "workOrders": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "compute": {
-                "list": "if(not isEmpty(row.documents), 'documents', if(not isEmpty(row.vendorDocuments), 'vendorDocuments', if(not isEmpty(row.equipment), 'equipment', if(not isEmpty(row.vendors), 'vendors', if(not isEmpty(row.contracts), 'contracts', if(not isEmpty(row.orders), 'orders', if(not isEmpty(row.requisitions), 'requisitions', if(not isEmpty(row.quotations), 'quotations', if(not isEmpty(row.workOrders), 'workOrders', null)))))))))",
-                "label": "coalesce(row.documents, row.vendorDocuments, row.equipment, row.vendors, row.contracts, row.orders, row.requisitions, row.quotations, row.workOrders, row.rootLabel)"
-              }
-            },
-            { "select": { "list": "list", "label": "label", "subLabel": "subLabel", "rootType": "rootType", "rootId": "rootId" } }
-          ],
-          "permission": "Relationship.View"
-        }
+            }
+          },
+          {
+            "compute": {
+              "let": {
+                "engineering": "if(not isEmpty(row.documents), 'documents', not isEmpty(row.vendorDocuments), 'vendorDocuments', not isEmpty(row.equipment), 'equipment')",
+                "purchase": "if(not isEmpty(row.vendors), 'vendors', not isEmpty(row.contracts), 'contracts', not isEmpty(row.orders), 'orders', not isEmpty(row.requisitions), 'requisitions')",
+                "work": "if(not isEmpty(row.quotations), 'quotations', not isEmpty(row.workOrders), 'workOrders')"
+              },
+              "list": "coalesce(let.engineering, let.purchase, let.work)",
+              "label": "coalesce(row.documents, row.vendorDocuments, row.equipment, row.vendors, row.contracts, row.orders, row.requisitions, row.quotations, row.workOrders, row.rootLabel)"
+            }
+          },
+          { "select": { "list": "list", "label": "label", "subLabel": "subLabel", "rootType": "rootType", "rootId": "rootId" } }
+        ]
       }
     }
   }

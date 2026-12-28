@@ -19,10 +19,7 @@ public enum VendorTokenStatus
 /// <summary>محتوای توکن بازیابی فروشنده. jti شناسه‌ی یکتا برای جلوگیری از استفاده‌ی دوباره است.</summary>
 public sealed record VendorTokenPayload(int V, string Jti, string Fp, long Iat, long Exp);
 
-/// <summary>
-/// توکن بازیابی امضاشده‌ی فروشنده (SCRUM-356، اختیاری، پیش‌فرض خاموش). قالب: base64url(JSON payload) "." base64url(امضای ECDSA P-256/SHA-256
-/// روی بایت‌های همان payload، قالب IEEE P1363). فقط با کلید عمومی فروشنده بررسی می‌شود؛ کلید خصوصی هرگز در محصول نیست.
-/// </summary>
+/// <summary>توکن بازیابی امضاشده‌ی فروشنده (اختیاری، پیش‌فرض خاموش).</summary>
 public static class VendorRecoveryTokenRules
 {
     public const int MaxLifetimeHours = 24;
@@ -76,7 +73,6 @@ public static class VendorRecoveryTokenRules
         return VendorTokenStatus.Valid;
     }
 
-    /// <summary>نام فایل نشانگر مصرف یک توکن (هش jti تا هیچ مقدار ورودی خامی نام فایل نشود).</summary>
     public static string UsedMarkerFileName(string jti) =>
         BreakGlassRules.UsedVendorTokenPrefix + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(jti))).ToLowerInvariant();
 

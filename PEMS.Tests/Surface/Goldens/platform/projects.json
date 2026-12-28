@@ -1,34 +1,30 @@
 {
   "addresses": {
     "/a/projects-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "projects-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "Project",
         "map": {
-          "clientName": "ClientName",
-          "endDate": "EndDate",
-          "location": "Location",
-          "projectCode": "ProjectCode",
-          "projectName": "ProjectName",
-          "startDate": "StartDate",
-          "status": "Status"
+          "clientName": "client-name",
+          "endDate": "end-date",
+          "location": "location",
+          "projectCode": "project-code",
+          "projectName": "project-name",
+          "startDate": "start-date",
+          "status": "status"
         },
+        "recordType": "core.project",
         "required": [
-          "ProjectCode",
-          "ProjectName",
-          "Status"
+          "project-code",
+          "project-name",
+          "status"
         ],
         "unique": [
           {
             "fields": [
-              "ProjectCode"
+              "project-code"
             ],
             "message": {
               "en": "A project with this code already exists.",
@@ -44,33 +40,33 @@
       }
     },
     "/a/projects-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "projects-edit",
       "kind": "action",
       "parameters": {
-        "entity": "Project",
         "map": {
-          "clientName": "ClientName",
-          "endDate": "EndDate",
-          "jobNumber": "JobNumber",
-          "location": "Location",
-          "plantCode": "PlantCode",
-          "projectCode": "ProjectCode",
-          "projectName": "ProjectName",
-          "startDate": "StartDate",
-          "status": "Status",
-          "unitCode": "UnitCode"
+          "clientName": "client-name",
+          "endDate": "end-date",
+          "jobNumber": "job-number",
+          "location": "location",
+          "plantCode": "plant-code",
+          "projectCode": "project-code",
+          "projectName": "project-name",
+          "startDate": "start-date",
+          "status": "status",
+          "unitCode": "unit-code"
         },
+        "recordType": "core.project",
         "required": [
-          "ProjectCode",
-          "ProjectName",
-          "Status"
+          "project-code",
+          "project-name",
+          "status"
         ],
         "unique": [
           {
             "fields": [
-              "ProjectCode"
+              "project-code"
             ],
             "message": {
               "en": "A project with this code already exists.",
@@ -86,13 +82,12 @@
       }
     },
     "/a/projects-toggle": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "projects-toggle",
       "kind": "action",
       "parameters": {
-        "entity": "Project",
-        "property": "IsActive"
+        "recordType": "core.project"
       },
       "redirect": "/p/projects",
       "success": {
@@ -104,32 +99,42 @@
       "key": "projects-grid",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "clientName": "client-name",
+          "endDate": "end-date",
+          "isActive": "is-active",
+          "projectCode": "project-code",
+          "projectId": "id",
+          "projectName": "project-name",
+          "startDate": "start-date"
+        },
         "counts": [
           {
-            "entity": "EngineeringDocument",
-            "foreignKey": "ProjectId",
-            "name": "documentsCount"
+            "name": "documentsCount",
+            "on": "id",
+            "parent": "project",
+            "recordType": "documents.item"
           }
         ],
-        "entity": "Project",
         "fields": [
-          "ProjectCode",
-          "ProjectName",
-          "ClientName",
-          "Location",
-          "StartDate",
-          "EndDate",
-          "Status",
-          "IsActive"
+          "project-code",
+          "project-name",
+          "client-name",
+          "location",
+          "start-date",
+          "end-date",
+          "status",
+          "is-active"
         ],
+        "recordType": "core.project",
         "search": [
-          "ProjectCode",
-          "ProjectName",
-          "ClientName",
-          "Location"
+          "project-code",
+          "project-name",
+          "client-name",
+          "location"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -158,7 +163,6 @@
           "multiple": false,
           "name": "clientName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -183,7 +187,6 @@
           "multiple": false,
           "name": "endDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -209,7 +212,6 @@
           "multiple": false,
           "name": "location",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -241,7 +243,6 @@
           "multiple": false,
           "name": "projectCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -273,7 +274,6 @@
           "multiple": false,
           "name": "projectName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -298,7 +298,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -328,38 +327,8 @@
           },
           "multiple": false,
           "name": "status",
-          "options": [
-            {
-              "label": {
-                "en": "Planning",
-                "fa": "برنامه‌ریزی"
-              },
-              "value": "Planning"
-            },
-            {
-              "label": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "value": "Active"
-            },
-            {
-              "label": {
-                "en": "Completed",
-                "fa": "تکمیل‌شده"
-              },
-              "value": "Completed"
-            },
-            {
-              "label": {
-                "en": "Cancelled",
-                "fa": "لغوشده"
-              },
-              "value": "Cancelled"
-            }
-          ],
+          "optionsFrom": "core.project.status.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -409,7 +378,6 @@
           "multiple": false,
           "name": "clientName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -434,7 +402,6 @@
           "multiple": false,
           "name": "endDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -464,7 +431,6 @@
           "multiple": false,
           "name": "jobNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -490,7 +456,6 @@
           "multiple": false,
           "name": "location",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -520,7 +485,6 @@
           "multiple": false,
           "name": "plantCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -552,7 +516,6 @@
           "multiple": false,
           "name": "projectCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -584,7 +547,6 @@
           "multiple": false,
           "name": "projectName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -609,7 +571,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -639,38 +600,8 @@
           },
           "multiple": false,
           "name": "status",
-          "options": [
-            {
-              "label": {
-                "en": "Planning",
-                "fa": "برنامه‌ریزی"
-              },
-              "value": "Planning"
-            },
-            {
-              "label": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "value": "Active"
-            },
-            {
-              "label": {
-                "en": "Completed",
-                "fa": "تکمیل‌شده"
-              },
-              "value": "Completed"
-            },
-            {
-              "label": {
-                "en": "Cancelled",
-                "fa": "لغوشده"
-              },
-              "value": "Cancelled"
-            }
-          ],
+          "optionsFrom": "core.project.status.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -700,7 +631,6 @@
           "multiple": false,
           "name": "unitCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -748,6 +678,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -763,6 +694,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -959,7 +891,6 @@
           }
         }
       },
-      "route": "projects",
       "template": "entity-list",
       "title": {
         "en": "Projects",
@@ -1079,20 +1010,6 @@
         "en": "Projects details",
         "fa": "جزئیات پروژه‌ها"
       }
-    },
-    "redirect /Projects/{*rest}": {
-      "declared": "/p/projects",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/projects",
-      "kind": "redirect",
-      "sample": "/Projects"
-    },
-    "redirect /projects": {
-      "declared": "/p/projects",
-      "definition": "projects",
-      "goesTo": "/p/projects",
-      "kind": "redirect",
-      "sample": "/projects"
     }
   },
   "appliers": {},
@@ -1109,7 +1026,8 @@
       "projects"
     ],
     "page": [
-      "projects"
+      "projects",
+      "projects-details"
     ]
   },
   "facts": {

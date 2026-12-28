@@ -3,10 +3,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// SCRUM-1082: <c>"rootsOnly": { "parent": "parent-letter", "param": "view", "equals": "thread" }</c> on a record grid: while the request asks for it, a row whose parent is in the list too is left
-/// out, so a conversation shows one line. "In the list" is what the fixed where and the row access keep: a row whose parent the reader cannot see stays.
-/// </summary>
+/// <summary><c>"rootsOnly": { "parent": "parent-letter", "param": "view", "equals": "thread" }</c> on a record grid: while the request asks for it, a row whose
+/// parent is in the list too is left out, so a conversation shows one line.</summary>
 public static class RecordRootsOnly
 {
     public const string Parameter = "rootsOnly";
@@ -31,6 +29,6 @@ public static class RecordRootsOnly
         if (!string.Equals(parameter(param)?.Trim(), Str(roots["equals"]) ?? "true", StringComparison.OrdinalIgnoreCase)) return;
         if (Str(roots["parent"]) is not { } parent || RecordFields.Of(type, parent) is null) { filter.Add("1 = 0"); return; }
         var column = RecordSql.Column(type, parent);
-        filter.Add($"({column} IS NULL OR {column} NOT IN (SELECT {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)}{filter.Sql}))");
+        filter.Add($"({column} IS NULL OR {column} NOT IN (SELECT {RecordSql.Column(type, "id")} FROM {RecordSql.Quoted(type.Key)}{filter.Sql}))");
     }
 }

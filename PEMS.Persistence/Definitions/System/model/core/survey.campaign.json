@@ -4,18 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "دوره‌های نظرسنجی", "en": "Survey campaigns" },
-  "description": { "en": "Survey campaigns.", "fa": "دوره‌های نظرسنجی." },
   "payload": {
-    "model": {
-      "module": "survey",
-      "slug": "campaign",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "survey-campaign",
-        "columns": { "questionnaireId": "questionnaire", "titleFa": "title-fa", "openDate": "open-date", "closeDate": "close-date" },
-        "views": [{ "key": "survey-campaign", "columns": { "questionnaireName": "questionnaire" } }]
-      }
-    },
+    "model": { "module": "survey", "slug": "campaign", "titleField": "title" },
     "menu": { "in": "survey", "order": 20, "key": "survey-campaign", "icon": "bi-calendar-range" },
     "fields": [
       { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "required": true, "target": "survey.questionnaire" },
@@ -66,42 +56,14 @@
             "success": { "fa": "ثبت شد. پرسش‌های پرسشنامه در دوره کپی شد.", "en": "Saved. The questions of the questionnaire were copied to the campaign." },
             "redirect": "/survey/campaign",
             "steps": [
+              { "as": "head", "handler": "record.create" },
               {
-                "as": "head",
-                "handler": "record.create",
-                "parameters": {
-                  "map": {
-                    "questionnaire": "questionnaire",
-                    "title": "title",
-                    "title-fa": "title-fa",
-                    "period": "period",
-                    "audience": "audience",
-                    "open-date": "open-date",
-                    "close-date": "close-date",
-                    "note": "note"
-                  },
-                  "required": ["questionnaire", "title", "period", "open-date", "close-date"]
-                }
-              },
-              {
-                "handler": "record.createFrom",
                 "as": "questions",
-                "parameters": {
-                  "recordType": "survey.campaign-question",
-                  "source": { "recordType": "survey.question", "match": { "questionnaire": "questionnaire" }, "order": "item-order" },
-                  "map": {
-                    "questionnaire": "questionnaire",
-                    "text": "text",
-                    "text-fa": "text-fa",
-                    "item-order": "item-order",
-                    "group-name": "group-name",
-                    "group-name-fa": "group-name-fa",
-                    "kind": "kind",
-                    "scale-max": "scale-max",
-                    "weight": "weight"
-                  },
-                  "parent": "campaign"
-                },
+                "handler": "record.createFrom",
+                "recordType": "survey.campaign-question",
+                "source": { "recordType": "survey.question", "match": { "questionnaire": "questionnaire" }, "order": "item-order" },
+                "map": ["questionnaire", "text", "text-fa", "item-order", "group-name", "group-name-fa", "kind", "scale-max", "weight"],
+                "parent": "campaign",
                 "values": { "parentId": "step:head.id" }
               }
             ]

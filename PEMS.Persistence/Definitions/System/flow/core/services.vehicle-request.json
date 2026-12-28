@@ -40,8 +40,7 @@
     ],
     "legacy": {
       "workflow": "services-vehicle-request-approval",
-      "recordType": "services-vehicle-request",
-      "stages": { "manager-approval": "manager-approval", "head-approval": "head-approval", "allocation": "allocation", "in-use": "in-use" },
+      "stages": ["manager-approval", "head-approval", "allocation", "in-use"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "manager-approval",

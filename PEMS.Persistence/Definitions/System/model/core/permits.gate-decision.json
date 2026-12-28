@@ -11,7 +11,6 @@
       "adopt": {
         "entity": "ExecutionGateDecision",
         "table": { "name": "ExecutionGateDecisions", "key": "ExecutionGateDecisionId" },
-        "same": ["permit", "from-status", "to-status", "result", "decision-date"],
         "columns": { "actor": "ActorEmployeeId", "reasons": "BlockingReasonsSummary", "is-override": "IsEmergencyOverride", "override-reason": "EmergencyReason" },
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
@@ -19,18 +18,17 @@
     },
     "fields": [
       { "slug": "permit", "type": "lookup", "title": { "fa": "مجوز کار", "en": "Permit" }, "target": "permits.permit", "required": true },
-      {
-        "slug": "actor",
-        "type": "lookup",
-        "title": { "fa": "اقدام‌کننده", "en": "Actor" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model",
-        "default": "$employee"
-      },
+      { "slug": "actor", "type": "lookup", "title": { "fa": "اقدام‌کننده", "en": "Actor" }, "use": "tasks.person", "default": "$employee" },
       { "slug": "from-status" },
       { "slug": "to-status" },
-      { "slug": "result", "required": true },
+      {
+        "slug": "result",
+        "required": true,
+        "choices": [
+          { "slug": "eligible", "value": "Eligible", "title": { "fa": "مجاز", "en": "Eligible" } },
+          { "slug": "blocked", "value": "Blocked", "title": { "fa": "مسدود", "en": "Blocked" } }
+        ]
+      },
       { "slug": "reasons", "title": { "fa": "دلیل‌ها", "en": "Reasons" }, "multiline": true },
       { "slug": "is-override", "type": "bool", "title": { "fa": "عبور اضطراری", "en": "Emergency override" } },
       { "slug": "override-reason", "title": { "fa": "دلیل عبور اضطراری", "en": "Override reason" }, "multiline": true },
@@ -51,7 +49,7 @@
           { "key": "toStatusText", "header": { "en": "To", "fa": "به" }, "sortable": false, "filterable": false },
           { "key": "resultText", "header": { "en": "Result", "fa": "نتیجه" }, "sortable": false, "filterable": false },
           { "key": "actor", "header": { "en": "By", "fa": "توسط" }, "width": 160, "sortable": false, "filterable": false },
-          { "key": "decisionDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 170, "sortable": false, "filterable": false, "type": "datetime" },
+          { "key": "decisionDate", "width": 170, "sortable": false, "filterable": false, "type": "datetime" },
           {
             "key": "isEmergencyOverride",
             "header": { "en": "Emergency override", "fa": "عبور اضطراری" },
@@ -64,6 +62,33 @@
         ],
         "width": 110,
         "args": { "id": "gate-decisions" }
+      }
+    },
+    "sources": {
+      "permit-gate-decisions": {
+        "title": { "fa": "تصمیم‌های دروازه‌ی اجرا", "en": "Decisions of the execution gate" },
+        "permission": "Permit.View",
+        "fields": [
+          "id",
+          "fromStatus",
+          "toStatus",
+          "result",
+          "decisionDate",
+          "is-override",
+          { "name": "actor", "hidden": true },
+          { "name": "reasons", "hidden": true },
+          { "name": "override-reason", "hidden": true }
+        ],
+        "where": { "permit": "param:id" },
+        "sort": ["-decision-date", "-id"],
+        "lookups": [{ "name": "actorName", "field": "actor", "label": "{first-name} {last-name}", "labelAccess": "grid" }],
+        "computed": [
+          { "name": "reasonText", "expression": "coalesce(if(row['is-override'] == true, row['override-reason'], row.reasons), '')" },
+          { "name": "fromStatusText", "expression": "row['from-status']", "texts": "permits.permit.state" },
+          { "name": "toStatusText", "expression": "row['to-status']", "texts": "permits.permit.state" },
+          { "name": "resultText", "expression": "row.result", "texts": "permits.gate-decision.result" }
+        ],
+        "as": { "actor": "actorName", "isEmergencyOverride": "is-override", "reason": "reasonText" }
       }
     }
   }

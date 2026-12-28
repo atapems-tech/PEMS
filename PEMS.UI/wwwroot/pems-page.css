@@ -1,0 +1,24 @@
+/* A page of a definition with the class vs-page: its spacing, and what Bootstrap parts and tiles look like on it. Loaded first, so that a theme wins. */
+.vs-page > .pems-btn, .vs-page > a.btn, .vs-page > button.btn, .vs-page > form:has(> .pems-btn), .vs-page > form:has(> .btn) { display: inline-flex;
+    margin-inline-end: .45rem; margin-block-end: .65rem; vertical-align: middle; }
+/* full-height flex chain for detail, list, and mailbox pages so the last data-grid fills remaining vertical space cleanly */
+.vs-page { min-block-size: calc(100dvh - var(--pems-topbar-h, 58px) - 2rem); display: flex; flex-direction: column;
+    font-size: 13.5px; }
+.vs-page > .row { flex: 1 1 auto; min-block-size: 0; }
+.vs-page > .row > main { display: flex; flex-direction: column; min-block-size: 0; }
+.vs-page .pems-tabs { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
+.vs-page .pems-tabs__panel:not([hidden]) { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; padding-block: .5rem 0; }
+/* Kept fixes, every look: full-width details when the aside is empty, the bidi isolation of record values, copy-on-click, and the live counter badge
+   of a tab that asks for it. */
+.vs-page .row:has(> aside.col-lg-4:empty) > main.col-lg-8 { flex: 0 0 100%; max-inline-size: 100%; inline-size: 100%; }
+.vs-page .row > aside.col-lg-4:empty { display: none; }
+.vs-page a:focus-visible, .vs-page button:focus-visible { outline: 2px solid var(--vs-accent); outline-offset: 2px; }
+.vs-page .table-scroll-area thead th { position: sticky; top: 0; z-index: 2; }
+/* a grid that is the last part of a full-height tab or list panel fills the space that is left */
+.vs-page .pems-tabs__panel > .pems-grid:last-child { flex: 1 1 auto; min-block-size: 14rem; }
+.vs-page .pems-tabs__panel > .pems-grid.pems-grid--auto-height:last-child .pems-grid__scroller { flex: 1 1 auto; block-size: auto !important;
+    min-block-size: 12rem; }
+.vs-page:has(.pems-grid[data-pems-variant="floating-dock"]) { padding-block-end: 4.5rem; }
+/* Full-width detail page when the optional side/history aside region is empty */
+.vs-page > .row > aside:empty { display: none; }
+.vs-page > .row:has(> aside:empty) > main { flex: 0 0 100%; max-width: 100%; }

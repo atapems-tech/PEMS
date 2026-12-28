@@ -131,7 +131,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "name"
           }
         ],
@@ -261,12 +261,11 @@
       "key": "report-correspondence-chart-by-discipline-counts",
       "kind": "data-source",
       "parameters": {
-        "allRows": true,
         "groupBy": "discipline",
         "lookups": [
           {
             "field": "discipline",
-            "label": "{Name}",
+            "label": "{name}",
             "name": "disciplineName"
           }
         ],
@@ -276,6 +275,7 @@
             "name": "count"
           }
         ],
+        "permission": "Correspondence.View",
         "recordType": "correspondence.letter",
         "where": {
           "$all": [
@@ -331,7 +331,6 @@
       "key": "report-correspondence-chart-by-status-counts",
       "kind": "data-source",
       "parameters": {
-        "allRows": true,
         "groupBy": "status",
         "measures": [
           {
@@ -339,6 +338,7 @@
             "name": "count"
           }
         ],
+        "permission": "Correspondence.View",
         "recordType": "correspondence.letter",
         "where": {
           "discipline": "param:disciplineId?",
@@ -421,7 +421,7 @@
           },
           {
             "compute": {
-              "AvgReferralCompletionDays": "if(row.average == null, null, if(contains(text(round(row.average, 1)), '.'), text(round(row.average, 1)), text(round(row.average, 1)) + '.0'))"
+              "AvgReferralCompletionDays": "if(row.average == null, null, contains(text(round(row.average, 1)), '.'), text(round(row.average, 1)), text(round(row.average, 1)) + '.0')"
             }
           },
           {
@@ -455,7 +455,6 @@
       "key": "report-correspondence-letters",
       "kind": "data-source",
       "parameters": {
-        "allRows": true,
         "measures": [
           {
             "fn": "count",
@@ -483,6 +482,7 @@
             }
           }
         ],
+        "permission": "Correspondence.View",
         "recordType": "correspondence.letter",
         "where": {
           "discipline": "param:disciplineId?",
@@ -513,7 +513,6 @@
       "key": "report-correspondence-referrals",
       "kind": "data-source",
       "parameters": {
-        "allRows": true,
         "measures": [
           {
             "fn": "count",
@@ -542,6 +541,7 @@
             }
           }
         ],
+        "permission": "Correspondence.View",
         "recordType": "correspondence.letter-referral",
         "where": {
           "letter.discipline": "param:disciplineId?",
@@ -593,7 +593,6 @@
       "key": "report-correspondence-top-senders-counts",
       "kind": "data-source",
       "parameters": {
-        "allRows": true,
         "groupBy": "sender",
         "measures": [
           {
@@ -601,6 +600,7 @@
             "name": "count"
           }
         ],
+        "permission": "Correspondence.View",
         "recordType": "correspondence.letter",
         "where": {
           "discipline": "param:disciplineId?",
@@ -658,7 +658,6 @@
       "key": "report-correspondence-top-tags-counts",
       "kind": "data-source",
       "parameters": {
-        "allRows": true,
         "groupBy": "tag",
         "lookups": [
           {
@@ -673,6 +672,7 @@
             "name": "count"
           }
         ],
+        "permission": "Correspondence.View",
         "recordType": "correspondence.letter-tag",
         "where": {
           "letter.discipline": "param:disciplineId?",
@@ -692,7 +692,6 @@
       "key": "report-correspondence-volume",
       "kind": "data-source",
       "parameters": {
-        "allRows": true,
         "bucket": "month",
         "groupBy": "letter-date",
         "measures": [
@@ -711,6 +710,7 @@
             }
           }
         ],
+        "permission": "Correspondence.View",
         "recordType": "correspondence.letter",
         "where": {
           "discipline": "param:disciplineId?",
@@ -730,14 +730,12 @@
       "key": "report-disciplines",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Discipline",
         "field": "discipline",
-        "label": "Name",
+        "label": "name",
         "model": "documents.item",
-        "value": "DisciplineId"
+        "recordType": "organization.discipline"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -749,7 +747,7 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "name"
           }
         ],
@@ -785,29 +783,26 @@
       "key": "report-engineering-chart-by-status",
       "kind": "data-source",
       "parameters": {
-        "groupBy": "status",
-        "measures": [
+        "args": {
+          "disciplineId": "param:disciplineId?",
+          "fromDate": "param:fromDate?",
+          "projectId": "param:projectId?",
+          "toDate": "param:toDate?"
+        },
+        "source": "report-engineering-status-counts",
+        "stages": [
           {
-            "fn": "count",
-            "name": "number"
+            "texts": {
+              "status": {
+                "of": "status",
+                "texts": "documents.item.state"
+              }
+            }
           }
-        ],
-        "recordType": "documents.item",
-        "sort": [
-          "-number"
-        ],
-        "where": {
-          "created-at": {
-            "gte": "param:fromDate?",
-            "lte": "param:toDate?"
-          },
-          "discipline": "param:disciplineId?",
-          "is-active": true,
-          "project": "param:projectId?"
-        }
+        ]
       },
       "permission": "EngineeringDocuments.View",
-      "provider": "record-aggregate",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -906,6 +901,36 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/report-engineering-status-counts": {
+      "key": "report-engineering-status-counts",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "status",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "recordType": "documents.item",
+        "sort": [
+          "-number"
+        ],
+        "where": {
+          "created-at": {
+            "gte": "param:fromDate?",
+            "lte": "param:toDate?"
+          },
+          "discipline": "param:disciplineId?",
+          "is-active": true,
+          "project": "param:projectId?"
+        }
+      },
+      "permission": "EngineeringDocuments.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/report-engineering-top-projects": {
       "key": "report-engineering-top-projects",
       "kind": "data-source",
@@ -915,7 +940,7 @@
         "lookups": [
           {
             "field": "project",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "name"
           }
         ],
@@ -1025,14 +1050,12 @@
       "key": "report-material-items",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "MaterialItem",
         "field": "material",
-        "label": "MaterialCode",
+        "label": "material-code",
         "model": "production.output",
-        "value": "MaterialItemId"
+        "recordType": "warehouse.material-item"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1320,15 +1343,15 @@
           }
         ],
         "permission": "ProcurementPackage.View",
-        "recordType": "core.bid",
+        "recordType": "supply.bid",
         "where": {
           "tender": {
             "inRows": {
-              "model": "core.tender",
+              "model": "supply.tender",
               "where": {
                 "package": {
                   "inRows": {
-                    "model": "core.procurement-package",
+                    "model": "supply.procurement-package",
                     "where": {
                       "created-at": {
                         "gte": "param:fromDate?",
@@ -1358,7 +1381,7 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "name"
           }
         ],
@@ -1368,7 +1391,7 @@
             "name": "number"
           }
         ],
-        "recordType": "core.procurement-package",
+        "recordType": "supply.procurement-package",
         "sort": [
           "-number"
         ],
@@ -1401,7 +1424,7 @@
             "name": "number"
           }
         ],
-        "recordType": "core.procurement-package",
+        "recordType": "supply.procurement-package",
         "sort": [
           "-number"
         ],
@@ -1441,7 +1464,7 @@
           "$expr": "!isEmpty(row['vendor-name'])",
           "package": {
             "inRows": {
-              "model": "core.procurement-package",
+              "model": "supply.procurement-package",
               "where": {
                 "created-at": {
                   "gte": "param:fromDate?",
@@ -1473,7 +1496,7 @@
           }
         ],
         "months": 12,
-        "recordType": "core.procurement-package",
+        "recordType": "supply.procurement-package",
         "where": {
           "created-at": {
             "gte": "param:fromDate?",
@@ -1504,12 +1527,12 @@
         "where": {
           "id": {
             "inRows": {
-              "model": "core.tender",
+              "model": "supply.tender",
               "take": "contract",
               "where": {
                 "package": {
                   "inRows": {
-                    "model": "core.procurement-package",
+                    "model": "supply.procurement-package",
                     "where": {
                       "created-at": {
                         "gte": "param:fromDate?",
@@ -1546,12 +1569,12 @@
         "where": {
           "contract": {
             "inRows": {
-              "model": "core.tender",
+              "model": "supply.tender",
               "take": "contract",
               "where": {
                 "package": {
                   "inRows": {
-                    "model": "core.procurement-package",
+                    "model": "supply.procurement-package",
                     "where": {
                       "created-at": {
                         "gte": "param:fromDate?",
@@ -1584,16 +1607,16 @@
           }
         ],
         "permission": "ProcurementPackage.View",
-        "recordType": "core.purchase-order",
+        "recordType": "supply.purchase-order",
         "where": {
           "contract-id": {
             "inRows": {
-              "model": "core.tender",
+              "model": "supply.tender",
               "take": "contract",
               "where": {
                 "package": {
                   "inRows": {
-                    "model": "core.procurement-package",
+                    "model": "supply.procurement-package",
                     "where": {
                       "created-at": {
                         "gte": "param:fromDate?",
@@ -1627,44 +1650,7 @@
           {
             "expression": "row.contractState",
             "name": "contractStatus",
-            "texts": {
-              "active": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "approved": {
-                "en": "Approved",
-                "fa": "تأییدشده"
-              },
-              "completed": {
-                "en": "Completed",
-                "fa": "تکمیل‌شده"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "effective": {
-                "en": "Effective",
-                "fa": "اثربخش"
-              },
-              "rejected": {
-                "en": "Rejected",
-                "fa": "ردشده"
-              },
-              "signed": {
-                "en": "Signed",
-                "fa": "امضاشده"
-              },
-              "terminated": {
-                "en": "Terminated",
-                "fa": "فسخ‌شده"
-              },
-              "under-review": {
-                "en": "Under review",
-                "fa": "در حال بازبینی"
-              }
-            }
+            "texts": "supply.contract.state"
           },
           {
             "expression": "coalesce(row.currentValue, row.signedValue)",
@@ -1680,7 +1666,7 @@
             "on": "awarded-bid",
             "parent": "bid",
             "permission": "ProcurementPackage.View",
-            "recordType": "core.bid-evaluation",
+            "recordType": "supply.bid-evaluation",
             "where": {
               "evaluation-type": "Technical"
             }
@@ -1693,7 +1679,7 @@
             "on": "awarded-bid",
             "parent": "bid",
             "permission": "ProcurementPackage.View",
-            "recordType": "core.bid-evaluation",
+            "recordType": "supply.bid-evaluation",
             "where": {
               "evaluation-type": "Commercial"
             }
@@ -1746,7 +1732,7 @@
             "on": "contract",
             "parent": "contract-id",
             "permission": "ProcurementPackage.View",
-            "recordType": "core.purchase-order"
+            "recordType": "supply.purchase-order"
           },
           {
             "everyRow": true,
@@ -1800,24 +1786,24 @@
           },
           {
             "columns": {
-              "bidStatus": "Status",
-              "bidVendor": "VendorId"
+              "bidStatus": "bid-status",
+              "bidVendor": "vendor"
             },
             "field": "awarded-bid",
-            "label": "BidNumber",
+            "label": "bid-number",
             "labelAccess": "grid",
             "name": "bidNumber"
           },
           {
             "from": "bidVendor",
-            "label": "Name",
+            "label": "name",
             "labelAccess": "grid",
             "name": "winnerVendor",
-            "target": "entity:Vendor"
+            "target": "supply.vendor"
           }
         ],
         "permission": "ProcurementPackage.View",
-        "recordType": "core.tender",
+        "recordType": "supply.tender",
         "sort": [
           "-id"
         ],
@@ -1858,7 +1844,7 @@
         "where": {
           "package": {
             "inRows": {
-              "model": "core.procurement-package",
+              "model": "supply.procurement-package",
               "where": {
                 "created-at": {
                   "gte": "param:fromDate?",
@@ -1892,7 +1878,7 @@
         "where": {
           "package": {
             "inRows": {
-              "model": "core.procurement-package",
+              "model": "supply.procurement-package",
               "where": {
                 "created-at": {
                   "gte": "param:fromDate?",
@@ -1922,11 +1908,11 @@
           }
         ],
         "permission": "ProcurementPackage.View",
-        "recordType": "core.tender",
+        "recordType": "supply.tender",
         "where": {
           "package": {
             "inRows": {
-              "model": "core.procurement-package",
+              "model": "supply.procurement-package",
               "where": {
                 "created-at": {
                   "gte": "param:fromDate?",
@@ -1971,7 +1957,7 @@
             }
           }
         ],
-        "recordType": "core.procurement-package",
+        "recordType": "supply.procurement-package",
         "where": {
           "created-at": {
             "gte": "param:fromDate?",
@@ -1991,12 +1977,10 @@
       "key": "report-projects",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Project",
-        "label": "ProjectName",
-        "value": "ProjectId"
+        "label": "project-name",
+        "recordType": "core.project"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2016,7 +2000,7 @@
           "-number"
         ],
         "where": {
-          "$expr": "!isEmpty(row['review-category'])",
+          "$expr": "not isEmpty(row['review-category'])",
           "vdr-item.created-at": {
             "gte": "param:fromDate?",
             "lte": "param:toDate?"
@@ -2125,7 +2109,7 @@
         "lookups": [
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "name"
           }
         ],
@@ -2188,7 +2172,7 @@
             "fn": "count",
             "name": "OverdueCount",
             "where": {
-              "$expr": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row['planned-first-issue-date'] < now()",
+              "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < now()",
               "notExists": {
                 "match": {
                   "vdr-item": "id"
@@ -2218,17 +2202,13 @@
       "key": "report-work-centers",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "ProductionWorkCenter",
         "field": "work-center",
-        "label": "{Code} {Name}",
+        "label": "{code} {name}",
         "model": "production.target",
-        "orderBy": [
-          "Code"
-        ],
-        "value": "ProductionWorkCenterId"
+        "order": "code",
+        "recordType": "production.work-center"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2251,7 +2231,8 @@
         "chart-by-priority.chart",
         "chart-by-type",
         "chart-by-type.chart",
-        "list-top-equipment"
+        "list-top-equipment",
+        "list-top-equipment.table"
       ],
       "parts": {
         "chart-by-priority": {
@@ -2306,36 +2287,6 @@
                 "fa": "اولویت"
               },
               "name": "priority",
-              "options": [
-                {
-                  "label": {
-                    "en": "Low",
-                    "fa": "Low"
-                  },
-                  "value": "Low"
-                },
-                {
-                  "label": {
-                    "en": "Normal",
-                    "fa": "Normal"
-                  },
-                  "value": "Normal"
-                },
-                {
-                  "label": {
-                    "en": "High",
-                    "fa": "High"
-                  },
-                  "value": "High"
-                },
-                {
-                  "label": {
-                    "en": "Critical",
-                    "fa": "Critical"
-                  },
-                  "value": "Critical"
-                }
-              ],
               "value": "{{params.priority}}"
             },
             "status": {
@@ -2345,64 +2296,6 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Open",
-                    "fa": "Open"
-                  },
-                  "value": "Open"
-                },
-                {
-                  "label": {
-                    "en": "Assigned",
-                    "fa": "Assigned"
-                  },
-                  "value": "Assigned"
-                },
-                {
-                  "label": {
-                    "en": "InProgress",
-                    "fa": "InProgress"
-                  },
-                  "value": "InProgress"
-                },
-                {
-                  "label": {
-                    "en": "OnHold",
-                    "fa": "OnHold"
-                  },
-                  "value": "OnHold"
-                },
-                {
-                  "label": {
-                    "en": "Completed",
-                    "fa": "Completed"
-                  },
-                  "value": "Completed"
-                },
-                {
-                  "label": {
-                    "en": "Closed",
-                    "fa": "Closed"
-                  },
-                  "value": "Closed"
-                },
-                {
-                  "label": {
-                    "en": "Cancelled",
-                    "fa": "Cancelled"
-                  },
-                  "value": "Cancelled"
-                },
-                {
-                  "label": {
-                    "en": "Rejected",
-                    "fa": "Rejected"
-                  },
-                  "value": "Rejected"
-                }
-              ],
               "value": "{{params.status}}"
             },
             "toDate": {
@@ -2462,6 +2355,9 @@
           }
         },
         "list-top-equipment": {
+          "component": "def:report-cmms-top-equipment"
+        },
+        "list-top-equipment.table": {
           "columnOrder": [
             "name",
             "number"
@@ -2524,6 +2420,7 @@
         "Instance \"chart-by-priority.chart\": the chart cannot be read here.": true,
         "Instance \"chart-by-type.chart\": the chart cannot be read here.": true,
         "Instance \"chart-volume-by-month.chart\": the chart cannot be read here.": true,
+        "Instance \"filters\": the filter choices cannot be read here.": true,
         "Instance \"kpi-AvgCompletionDays\": the record cannot be read here.": true,
         "Instance \"kpi-CompletedCount\": the record cannot be read here.": true,
         "Instance \"kpi-InProgressCount\": the record cannot be read here.": true,
@@ -2531,7 +2428,6 @@
         "Instance \"kpi-TotalSpareCost\": the record cannot be read here.": true,
         "Instance \"kpi-TotalWorkOrders\": the record cannot be read here.": true
       },
-      "route": "report-cmms",
       "title": {
         "en": "CMMS / work order report",
         "fa": "گزارش CMMS و دستورکار"
@@ -2796,7 +2692,6 @@
         "Instance \"kpi-TotalLetters\": the record cannot be read here.": true,
         "Instance \"kpi-TotalOutgoing\": the record cannot be read here.": true
       },
-      "route": "report-correspondence",
       "title": {
         "en": "Correspondence reports",
         "fa": "گزارش‌های مکاتبات"
@@ -3014,7 +2909,6 @@
         "Instance \"kpi-RejectedCount\": the record cannot be read here.": true,
         "Instance \"kpi-TotalDocuments\": the record cannot be read here.": true
       },
-      "route": "report-engineering",
       "title": {
         "en": "Engineering documents report",
         "fa": "گزارش مدارک مهندسی"
@@ -3224,7 +3118,6 @@
         "Instance \"ta-TotalTargetQuantity\": the record cannot be read here.": true,
         "Instance \"ta-VarianceQuantity\": the record cannot be read here.": true
       },
-      "route": "report-operations",
       "title": {
         "en": "Operations report",
         "fa": "گزارش عملیات"
@@ -3254,8 +3147,10 @@
         "chart-by-discipline",
         "chart-by-discipline.chart",
         "list-top-vendors",
+        "list-top-vendors.table",
         "pipeline-title",
-        "report-procurement-pipeline"
+        "report-procurement-pipeline",
+        "report-procurement-pipeline.table"
       ],
       "parts": {
         "chart-by-discipline": {
@@ -3406,6 +3301,9 @@
           }
         },
         "list-top-vendors": {
+          "component": "def:report-procurement-chart-by-vendor"
+        },
+        "list-top-vendors.table": {
           "columnOrder": [
             "vendor-name",
             "number"
@@ -3433,7 +3331,7 @@
               "filterable": true,
               "header": {
                 "en": "Vendor",
-                "fa": "فروشنده"
+                "fa": "تأمین‌کننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -3467,6 +3365,9 @@
           }
         },
         "report-procurement-pipeline": {
+          "component": "def:report-procurement-pipeline-grid"
+        },
+        "report-procurement-pipeline.table": {
           "columnOrder": [
             "packageNumber",
             "tenderNumber",
@@ -3728,7 +3629,6 @@
         "Instance \"kpi-TotalPurchaseOrders\": the record cannot be read here.": true,
         "Instance \"kpi-TotalTenders\": the record cannot be read here.": true
       },
-      "route": "report-procurement",
       "title": {
         "en": "Procurement report",
         "fa": "گزارش تدارکات"
@@ -3946,99 +3846,19 @@
         "Instance \"kpi-TotalSubmissions\": the record cannot be read here.": true,
         "Instance \"kpi-UnderReviewCount\": the record cannot be read here.": true
       },
-      "route": "report-vdr",
       "title": {
         "en": "VDR report",
         "fa": "گزارش VDR"
       }
-    },
-    "redirect /Report": {
-      "declared": "/p/report-correspondence",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/report-correspondence",
-      "kind": "redirect",
-      "sample": "/Report"
-    },
-    "redirect /Report/Cmms": {
-      "declared": "/p/report-cmms",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/report-cmms",
-      "kind": "redirect",
-      "sample": "/Report/Cmms"
-    },
-    "redirect /Report/Engineering": {
-      "declared": "/p/report-engineering",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/report-engineering",
-      "kind": "redirect",
-      "sample": "/Report/Engineering"
-    },
-    "redirect /Report/Operations": {
-      "declared": "/p/report-operations",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/report-operations",
-      "kind": "redirect",
-      "sample": "/Report/Operations"
-    },
-    "redirect /Report/Procurement": {
-      "declared": "/p/report-procurement",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/report-procurement",
-      "kind": "redirect",
-      "sample": "/Report/Procurement"
-    },
-    "redirect /Report/Vdr": {
-      "declared": "/p/report-vdr",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/report-vdr",
-      "kind": "redirect",
-      "sample": "/Report/Vdr"
-    },
-    "redirect /report-cmms": {
-      "declared": "/p/report-cmms",
-      "definition": "report-cmms",
-      "goesTo": "/p/report-cmms",
-      "kind": "redirect",
-      "sample": "/report-cmms"
-    },
-    "redirect /report-correspondence": {
-      "declared": "/p/report-correspondence",
-      "definition": "report-correspondence",
-      "goesTo": "/p/report-correspondence",
-      "kind": "redirect",
-      "sample": "/report-correspondence"
-    },
-    "redirect /report-engineering": {
-      "declared": "/p/report-engineering",
-      "definition": "report-engineering",
-      "goesTo": "/p/report-engineering",
-      "kind": "redirect",
-      "sample": "/report-engineering"
-    },
-    "redirect /report-operations": {
-      "declared": "/p/report-operations",
-      "definition": "report-operations",
-      "goesTo": "/p/report-operations",
-      "kind": "redirect",
-      "sample": "/report-operations"
-    },
-    "redirect /report-procurement": {
-      "declared": "/p/report-procurement",
-      "definition": "report-procurement",
-      "goesTo": "/p/report-procurement",
-      "kind": "redirect",
-      "sample": "/report-procurement"
-    },
-    "redirect /report-vdr": {
-      "declared": "/p/report-vdr",
-      "definition": "report-vdr",
-      "goesTo": "/p/report-vdr",
-      "kind": "redirect",
-      "sample": "/report-vdr"
     }
   },
   "appliers": {},
   "definitions": {
+    "component": [
+      "report-cmms-top-equipment",
+      "report-procurement-chart-by-vendor",
+      "report-procurement-pipeline-grid"
+    ],
     "data-source": [
       "report-cmms-chart-by-priority",
       "report-cmms-chart-by-type",
@@ -4066,6 +3886,7 @@
       "report-engineering-chart-volume-by-month",
       "report-engineering-created-by-month",
       "report-engineering-issued-by-month",
+      "report-engineering-status-counts",
       "report-engineering-top-projects",
       "report-engineering-totals",
       "report-material-items",
@@ -4127,24 +3948,12 @@
   "roles": {
     "(nothing)": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -4168,6 +3977,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -4242,24 +4052,12 @@
     },
     "Admin": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -4283,6 +4081,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -4357,24 +4156,12 @@
     },
     "Avl.Manager": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -4398,6 +4185,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -4472,24 +4260,12 @@
     },
     "Avl.Specialist": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -4513,6 +4289,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -4587,24 +4364,12 @@
     },
     "Avl.Viewer": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -4628,6 +4393,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -4733,6 +4499,7 @@
         "/d/report-procurement-tenders": true,
         "/d/report-procurement-totals": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -4759,6 +4526,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -4831,9 +4599,11 @@
           "kpi-TotalPurchaseOrders": true,
           "kpi-TotalTenders": true,
           "list-top-vendors": true,
+          "list-top-vendors.table": true,
           "pipeline-title": true,
           "report-nav": true,
-          "report-procurement-pipeline": true
+          "report-procurement-pipeline": true,
+          "report-procurement-pipeline.table": true
         },
         "/p/report-vdr": {
           "chart-by-review-category": true,
@@ -4856,24 +4626,12 @@
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -4897,6 +4655,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -4971,24 +4730,12 @@
     },
     "CorpStrategy.Council": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -5012,6 +4759,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -5086,24 +4834,12 @@
     },
     "CorpStrategy.Office": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -5127,6 +4863,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -5201,24 +4938,12 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -5242,6 +4967,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -5316,24 +5042,12 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -5357,6 +5071,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -5431,24 +5146,12 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -5472,6 +5175,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -5546,24 +5250,12 @@
     },
     "Definitions.Editor": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -5587,6 +5279,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -5687,6 +5380,7 @@
         "/d/report-engineering-chart-volume-by-month": true,
         "/d/report-engineering-created-by-month": true,
         "/d/report-engineering-issued-by-month": true,
+        "/d/report-engineering-status-counts": true,
         "/d/report-engineering-top-projects": true,
         "/d/report-engineering-totals": true,
         "/d/report-material-items": true,
@@ -5711,6 +5405,7 @@
         "/d/report-vdr-submission-totals": true,
         "/d/report-vdr-top-vendors": true,
         "/d/report-vdr-totals": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -5735,6 +5430,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -5807,9 +5503,11 @@
           "kpi-TotalPurchaseOrders": true,
           "kpi-TotalTenders": true,
           "list-top-vendors": true,
+          "list-top-vendors.table": true,
           "pipeline-title": true,
           "report-nav": true,
-          "report-procurement-pipeline": true
+          "report-procurement-pipeline": true,
+          "report-procurement-pipeline.table": true
         },
         "/p/report-vdr": {
           "chart-by-review-category": true,
@@ -5852,6 +5550,7 @@
         "/d/report-engineering-chart-volume-by-month": true,
         "/d/report-engineering-created-by-month": true,
         "/d/report-engineering-issued-by-month": true,
+        "/d/report-engineering-status-counts": true,
         "/d/report-engineering-top-projects": true,
         "/d/report-engineering-totals": true,
         "/d/report-material-items": true,
@@ -5863,6 +5562,7 @@
         "/d/report-vdr-submission-totals": true,
         "/d/report-vdr-top-vendors": true,
         "/d/report-vdr-totals": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -5886,6 +5586,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -5986,6 +5687,7 @@
         "/d/report-engineering-chart-volume-by-month": true,
         "/d/report-engineering-created-by-month": true,
         "/d/report-engineering-issued-by-month": true,
+        "/d/report-engineering-status-counts": true,
         "/d/report-engineering-top-projects": true,
         "/d/report-engineering-totals": true,
         "/d/report-material-items": true,
@@ -6041,6 +5743,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -6113,9 +5816,11 @@
           "kpi-TotalPurchaseOrders": true,
           "kpi-TotalTenders": true,
           "list-top-vendors": true,
+          "list-top-vendors.table": true,
           "pipeline-title": true,
           "report-nav": true,
-          "report-procurement-pipeline": true
+          "report-procurement-pipeline": true,
+          "report-procurement-pipeline.table": true
         },
         "/p/report-vdr": {
           "chart-by-review-category": true,
@@ -6164,6 +5869,7 @@
         "/d/report-engineering-chart-volume-by-month": true,
         "/d/report-engineering-created-by-month": true,
         "/d/report-engineering-issued-by-month": true,
+        "/d/report-engineering-status-counts": true,
         "/d/report-engineering-top-projects": true,
         "/d/report-engineering-totals": true,
         "/d/report-material-items": true,
@@ -6175,6 +5881,7 @@
         "/d/report-vdr-submission-totals": true,
         "/d/report-vdr-top-vendors": true,
         "/d/report-vdr-totals": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -6198,6 +5905,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -6272,24 +5980,12 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -6313,6 +6009,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -6387,24 +6084,12 @@
     },
     "Erm.Committee": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -6428,6 +6113,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -6502,24 +6188,12 @@
     },
     "Erm.RiskExpert": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -6543,6 +6217,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -6617,24 +6292,12 @@
     },
     "Erm.RiskManager": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -6658,6 +6321,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -6732,24 +6396,12 @@
     },
     "Erm.RiskOwner": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -6773,6 +6425,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -6847,24 +6500,12 @@
     },
     "Finance": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -6888,6 +6529,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -6962,24 +6604,12 @@
     },
     "HSE": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -7003,6 +6633,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -7077,24 +6708,12 @@
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -7118,6 +6737,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -7192,24 +6812,12 @@
     },
     "Indicators.Owner": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -7233,6 +6841,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -7307,24 +6916,12 @@
     },
     "Knowledge.Committee": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -7348,6 +6945,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -7422,24 +7020,12 @@
     },
     "Knowledge.Contributor": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -7463,6 +7049,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -7537,24 +7124,12 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -7578,6 +7153,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -7652,24 +7228,12 @@
     },
     "Knowledge.Hr": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -7693,6 +7257,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -7767,24 +7332,12 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -7808,6 +7361,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -7882,24 +7436,12 @@
     },
     "Knowledge.Specialist": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -7923,6 +7465,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -7997,24 +7540,12 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -8038,6 +7569,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -8112,24 +7644,12 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -8153,6 +7673,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -8227,24 +7748,12 @@
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -8268,6 +7777,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -8342,24 +7852,12 @@
     },
     "Legal": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -8383,6 +7881,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -8463,24 +7962,12 @@
         "/d/report-cmms-spare-cost": true,
         "/d/report-cmms-top-equipment": true,
         "/d/report-cmms-totals": true,
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -8504,6 +7991,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -8584,24 +8072,12 @@
         "/d/report-cmms-spare-cost": true,
         "/d/report-cmms-top-equipment": true,
         "/d/report-cmms-totals": true,
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -8625,6 +8101,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -8705,24 +8182,12 @@
         "/d/report-cmms-spare-cost": true,
         "/d/report-cmms-top-equipment": true,
         "/d/report-cmms-totals": true,
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -8746,6 +8211,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -8826,24 +8292,12 @@
         "/d/report-cmms-spare-cost": true,
         "/d/report-cmms-top-equipment": true,
         "/d/report-cmms-totals": true,
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -8867,6 +8321,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -8947,24 +8402,12 @@
         "/d/report-cmms-spare-cost": true,
         "/d/report-cmms-top-equipment": true,
         "/d/report-cmms-totals": true,
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -8988,6 +8431,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -9068,24 +8512,12 @@
         "/d/report-cmms-spare-cost": true,
         "/d/report-cmms-top-equipment": true,
         "/d/report-cmms-totals": true,
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -9109,6 +8541,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -9189,20 +8622,7 @@
         "/d/report-cmms-spare-cost": true,
         "/d/report-cmms-top-equipment": true,
         "/d/report-cmms-totals": true,
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-loss": true,
@@ -9235,6 +8655,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -9309,24 +8730,12 @@
     },
     "Maturity.Assessor": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -9350,6 +8759,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -9424,24 +8834,12 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -9465,6 +8863,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -9545,24 +8944,12 @@
         "/d/report-cmms-spare-cost": true,
         "/d/report-cmms-top-equipment": true,
         "/d/report-cmms-totals": true,
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -9586,6 +8973,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -9660,20 +9048,7 @@
     },
     "PRC.Buyer": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
@@ -9691,6 +9066,7 @@
         "/d/report-procurement-tenders": true,
         "/d/report-procurement-totals": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -9715,6 +9091,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -9787,9 +9164,11 @@
           "kpi-TotalPurchaseOrders": true,
           "kpi-TotalTenders": true,
           "list-top-vendors": true,
+          "list-top-vendors.table": true,
           "pipeline-title": true,
           "report-nav": true,
-          "report-procurement-pipeline": true
+          "report-procurement-pipeline": true,
+          "report-procurement-pipeline.table": true
         },
         "/p/report-vdr": {
           "chart-by-review-category": true,
@@ -9812,20 +9191,7 @@
     },
     "PRC.Manager": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
@@ -9843,6 +9209,7 @@
         "/d/report-procurement-tenders": true,
         "/d/report-procurement-totals": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -9867,6 +9234,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -9939,9 +9307,11 @@
           "kpi-TotalPurchaseOrders": true,
           "kpi-TotalTenders": true,
           "list-top-vendors": true,
+          "list-top-vendors.table": true,
           "pipeline-title": true,
           "report-nav": true,
-          "report-procurement-pipeline": true
+          "report-procurement-pipeline": true,
+          "report-procurement-pipeline.table": true
         },
         "/p/report-vdr": {
           "chart-by-review-category": true,
@@ -9964,24 +9334,12 @@
     },
     "Productivity.Assessor": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -10005,6 +9363,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -10079,24 +9438,12 @@
     },
     "Productivity.Committee": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -10120,6 +9467,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -10194,24 +9542,12 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -10235,6 +9571,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -10309,24 +9646,12 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -10350,6 +9675,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -10424,24 +9750,12 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -10465,6 +9779,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -10539,24 +9854,12 @@
     },
     "Productivity.Specialist": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -10580,6 +9883,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -10654,24 +9958,12 @@
     },
     "Productivity.UnitManager": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -10695,6 +9987,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -10769,20 +10062,7 @@
     },
     "QAManager": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-loss": true,
@@ -10815,6 +10095,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -10889,24 +10170,12 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -10930,6 +10199,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -11004,24 +10274,12 @@
     },
     "Services.Analyst": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -11045,6 +10303,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -11119,24 +10378,12 @@
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -11160,6 +10407,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -11234,24 +10482,12 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -11275,6 +10511,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -11349,24 +10586,12 @@
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -11390,6 +10615,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -11464,24 +10690,12 @@
     },
     "Services.Manager": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -11505,6 +10719,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -11579,24 +10794,12 @@
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -11620,6 +10823,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -11694,24 +10898,12 @@
     },
     "Services.Requester": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -11735,6 +10927,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -11809,24 +11002,12 @@
     },
     "Services.Security": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -11850,6 +11031,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -11924,24 +11106,12 @@
     },
     "Services.SportOfficer": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -11965,6 +11135,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -12039,24 +11210,12 @@
     },
     "Services.TravelOfficer": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -12080,6 +11239,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -12154,24 +11314,12 @@
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -12195,6 +11343,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -12269,24 +11418,12 @@
     },
     "Supply.Buyer": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -12310,6 +11447,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -12384,24 +11522,12 @@
     },
     "Supply.Committee": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -12425,6 +11551,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -12499,24 +11626,12 @@
     },
     "Supply.Evaluator": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -12540,6 +11655,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -12614,24 +11730,12 @@
     },
     "Supply.Expeditor": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -12655,6 +11759,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -12729,24 +11834,12 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -12770,6 +11863,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -12844,24 +11938,12 @@
     },
     "Supply.Manager": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -12885,6 +11967,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -12959,24 +12042,12 @@
     },
     "Supply.Planner": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -13000,6 +12071,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -13074,24 +12146,12 @@
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -13115,6 +12175,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -13189,24 +12250,12 @@
     },
     "Survey.Analyst": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -13230,6 +12279,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -13304,24 +12354,12 @@
     },
     "Survey.Manager": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -13345,6 +12383,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -13419,24 +12458,12 @@
     },
     "Survey.Respondent": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -13460,6 +12487,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -13560,6 +12588,7 @@
         "/d/report-engineering-chart-volume-by-month": true,
         "/d/report-engineering-created-by-month": true,
         "/d/report-engineering-issued-by-month": true,
+        "/d/report-engineering-status-counts": true,
         "/d/report-engineering-top-projects": true,
         "/d/report-engineering-totals": true,
         "/d/report-material-items": true,
@@ -13615,6 +12644,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -13687,9 +12717,11 @@
           "kpi-TotalPurchaseOrders": true,
           "kpi-TotalTenders": true,
           "list-top-vendors": true,
+          "list-top-vendors.table": true,
           "pipeline-title": true,
           "report-nav": true,
-          "report-procurement-pipeline": true
+          "report-procurement-pipeline": true,
+          "report-procurement-pipeline.table": true
         },
         "/p/report-vdr": {
           "chart-by-review-category": true,
@@ -13718,26 +12750,14 @@
         "/d/report-cmms-spare-cost": true,
         "/d/report-cmms-top-equipment": true,
         "/d/report-cmms-totals": true,
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-engineering-chart-by-discipline": true,
         "/d/report-engineering-chart-by-status": true,
         "/d/report-engineering-chart-volume-by-month": true,
         "/d/report-engineering-created-by-month": true,
         "/d/report-engineering-issued-by-month": true,
+        "/d/report-engineering-status-counts": true,
         "/d/report-engineering-top-projects": true,
         "/d/report-engineering-totals": true,
         "/d/report-material-items": true,
@@ -13791,6 +12811,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -13863,9 +12884,11 @@
           "kpi-TotalPurchaseOrders": true,
           "kpi-TotalTenders": true,
           "list-top-vendors": true,
+          "list-top-vendors.table": true,
           "pipeline-title": true,
           "report-nav": true,
-          "report-procurement-pipeline": true
+          "report-procurement-pipeline": true,
+          "report-procurement-pipeline.table": true
         },
         "/p/report-vdr": {
           "chart-by-review-category": true,
@@ -13888,24 +12911,12 @@
     },
     "WH.Manager": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -13929,6 +12940,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {
@@ -14003,24 +13015,12 @@
     },
     "WH.Storekeeper": {
       "may": {
-        "/d/report-correspondence-chart-by-discipline": true,
-        "/d/report-correspondence-chart-by-discipline-counts": true,
-        "/d/report-correspondence-chart-by-status": true,
-        "/d/report-correspondence-chart-by-status-counts": true,
-        "/d/report-correspondence-chart-volume-by-month": true,
-        "/d/report-correspondence-grid": true,
-        "/d/report-correspondence-letters": true,
         "/d/report-correspondence-months": true,
-        "/d/report-correspondence-referrals": true,
-        "/d/report-correspondence-top-senders": true,
-        "/d/report-correspondence-top-senders-counts": true,
-        "/d/report-correspondence-top-tags": true,
-        "/d/report-correspondence-top-tags-counts": true,
-        "/d/report-correspondence-volume": true,
         "/d/report-disciplines": true,
         "/d/report-material-items": true,
         "/d/report-operations-period": true,
         "/d/report-projects": true,
+        "/d/report-work-centers": true,
         "/p/report-cmms": true,
         "/p/report-correspondence": true,
         "/p/report-engineering": true,
@@ -14044,6 +13044,7 @@
           "kpi-TotalSpareCost": true,
           "kpi-TotalWorkOrders": true,
           "list-top-equipment": true,
+          "list-top-equipment.table": true,
           "report-nav": true
         },
         "/p/report-correspondence": {

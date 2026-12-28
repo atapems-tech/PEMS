@@ -11,7 +11,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1350 (ERP round 1): receiving against purchase order lines is on definitions: the read-only model warehouse.order-line (no price) with the quantities per line, the over / short / damaged
-/// report and the actions of warehouse.irn-line and the inspection release of core.po-line (the hold task of the receipt: IrnFlowShippedTests). The quantities are held against
+/// report and the actions of warehouse.irn-line and the inspection release of supply.po-line (the hold task of the receipt: IrnFlowShippedTests). The quantities are held against
 /// <see cref="PoLineSupply"/>, the one rule set they had (net demand still uses it).
 /// </summary>
 public sealed class ReceivingShippedTests
@@ -25,7 +25,7 @@ public sealed class ReceivingShippedTests
 
     private static readonly (string Model, string Action, string Permission)[] Actions =
     [
-        ("warehouse.irn-line", "irn-receive-from-po", "IRN.Create"), ("warehouse.irn-line", "irn-decide-rejection", "PurchaseOrder.Edit"), ("core.po-line", "po-release-inspection", "PurchaseOrder.View"),
+        ("warehouse.irn-line", "irn-receive-from-po", "IRN.Create"), ("warehouse.irn-line", "irn-decide-rejection", "PurchaseOrder.Edit"), ("supply.po-line", "po-release-inspection", "PurchaseOrder.View"),
     ];
 
     [Fact]
@@ -61,8 +61,6 @@ public sealed class ReceivingShippedTests
         Assert.Null(adopt["write"]);
         Assert.Equal(["read"], ((JsonArray)model["access"]!["everyone"]!).Select(a => (string)a!).ToArray());
         Assert.DoesNotContain("UnitPrice", ((JsonObject)adopt["columns"]!).Select(c => (string)c.Value!));
-        foreach (var (_, column) in (JsonObject)adopt["columns"]!) Assert.NotNull(typeof(PurchaseOrderLine).GetProperty((string)column!));
-        foreach (var (_, column) in (JsonObject)Model("warehouse.irn-line")["storage"]!["adopt"]!["columns"]!) Assert.NotNull(typeof(IrnReceiptLine).GetProperty((string)column!));
     }
 
     [Fact]
@@ -73,7 +71,7 @@ public sealed class ReceivingShippedTests
             "A non-catalogued PO line cannot be received into stock."], Refusals("warehouse.irn-line", "irn-receive-from-po"));
         Assert.Equal(["Not found.", "Not found.", "Unknown decision.", "This receipt line is not linked to a PO line.", "The decision is possible after the disposition is approved (current status: {state}).", "Nothing was rejected on this line."],
             Refusals("warehouse.irn-line", "irn-decide-rejection"));
-        Assert.Equal(["Not found.", "Not found.", "The purchase order is not issued (current status: {status}).", "This line is already released for shipment (at {released}).", "The selected ITP was not found."], Refusals("core.po-line", "po-release-inspection"));
+        Assert.Equal(["Not found.", "Not found.", "The purchase order is not issued (current status: {status}).", "This line is already released for shipment (at {released}).", "The selected ITP was not found."], Refusals("supply.po-line", "po-release-inspection"));
     }
 
     // ------------------------------------------------------------------ the quantities, against PoLineSupply

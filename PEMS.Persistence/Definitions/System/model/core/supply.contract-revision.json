@@ -14,20 +14,6 @@
       "adopt": {
         "entity": "ContractRevision",
         "table": { "name": "ContractRevisions", "key": "ContractRevisionId" },
-        "same": [
-          "contract",
-          "revision-no",
-          "change-type",
-          "previous-value",
-          "new-value",
-          "reason",
-          "change-description",
-          "requested-by",
-          "requested-date",
-          "approved-by",
-          "approved-date",
-          "status"
-        ],
         "write": true,
         "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": null }
       }
@@ -40,20 +26,29 @@
       { "slug": "new-value", "type": "decimal", "title": { "en": "New value", "fa": "ارزش جدید" } },
       { "slug": "reason", "multiline": true },
       { "slug": "change-description", "title": { "en": "Change description", "fa": "شرح تغییر" }, "multiline": true },
-      { "slug": "requested-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "requested-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       { "slug": "requested-date", "type": "datetime", "title": { "en": "Requested", "fa": "تاریخ درخواست" } },
-      { "slug": "approved-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "approved-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "en": "Approved", "fa": "تاریخ تأیید" } },
-      { "slug": "status", "maxLength": 30, "default": "Pending" }
+      {
+        "slug": "status",
+        "maxLength": 30,
+        "default": "Pending",
+        "choices": [
+          { "slug": "pending", "value": "Pending", "title": { "en": "Pending", "fa": "در انتظار" } },
+          { "slug": "approved", "value": "Approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
+          { "slug": "rejected", "value": "Rejected", "title": { "en": "Rejected", "fa": "ردشده" } }
+        ]
+      }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Contracts.View" }] },
       "gates": {
         "request": { "permission": "Contracts.Edit", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } },
         "approve": { "permission": "Contracts.Approve", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } }
-      }
+      },
+      "derived": "read"
     },
     "list": {
       "contract-revisions": {
@@ -77,28 +72,20 @@
           "title": { "en": "Contract: Revisions", "fa": "قرارداد: بازنگری‌ها" },
           "permission": "Contracts.View",
           "fields": [
-            "revision-no",
-            "change-type",
-            "previous-value",
-            "new-value",
+            "revisionNo",
+            "changeType",
+            "previousValue",
+            "newValue",
             "reason",
-            "requested-date",
-            "approved-date",
+            "requestedDate",
+            "approvedDate",
             "status",
             { "name": "requested-by", "hidden": true },
             { "name": "approved-by", "hidden": true }
           ],
           "where": { "contract": "param:id" },
           "sort": ["-revision-no"],
-          "lookups": { "requestedByName": "requested-by.{FirstName} {LastName}", "approvedByName": "approved-by.{FirstName} {LastName}" },
-          "as": {
-            "revisionNo": "revision-no",
-            "changeType": "change-type",
-            "previousValue": "previous-value",
-            "newValue": "new-value",
-            "requestedDate": "requested-date",
-            "approvedDate": "approved-date"
-          }
+          "lookups": { "requestedByName": "requested-by.{first-name} {last-name}", "approvedByName": "approved-by.{first-name} {last-name}" }
         }
       }
     },
@@ -112,7 +99,7 @@
           "success": { "en": "The value change request was recorded (awaiting approval).", "fa": "درخواست تغییر ارزش ثبت شد (در انتظار تأیید)." },
           "redirect": "/p/contract-details?id={contractId}",
           "steps": [
-            { "as": "c", "handler": "record.read", "recordType": "supply.contract", "match": { "id": "contractId" }, "values": { "contractId": "field:contractId" } },
+            { "as": "c", "handler": "record.read", "recordType": "supply.contract", "match": { "id": "contractId" } },
             {
               "as": "state",
               "handler": "values.compute",
@@ -133,12 +120,9 @@
             {
               "as": "revision",
               "handler": "record.create",
-              "writes": ["change-type", "new-value", "reason", "change-description", "contract"],
-              "parameters": {
-                "gate": "request",
-                "defaults": { "requested-date": "$now", "status": "Pending" },
-                "map": { "previousValue": "previous-value", "requestedById": "requested-by" }
-              },
+              "gate": "request",
+              "defaults": { "requested-date": "$now", "status": "Pending" },
+              "map": ["*", "previousValue", "requestedById"],
               "values": { "previousValue": "step:c.current-value", "requestedById": "context:employeeId" }
             },
             {
@@ -152,9 +136,9 @@
           ]
         },
         "fields": [
-          { "field": "contract", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "optionsFrom": null },
+          { "field": "contract", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number" },
           { "field": "change-type", "required": true },
-          { "field": "new-value", "label": { "en": "New value", "fa": "مبلغ جدید" } },
+          { "field": "new-value", "label": { "en": "New value", "fa": "ارزش جدید" } },
           { "field": "reason", "kind": "text", "required": true, "maxLength": 2000, "span": null },
           { "field": "change-description", "kind": "text", "maxLength": 4000, "span": null }
         ]
