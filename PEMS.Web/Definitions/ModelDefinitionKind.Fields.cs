@@ -126,10 +126,17 @@ public sealed partial class ModelDefinitionKind
         // a choice field may take its choices from a value list whose rows an administrator edits
         errors.Expect(f["list"], list => type == "choice" && f["choices"] is null && Str(list) is { Length: > 0 and <= 80 }, at + "/list",
             EngineBoth("model.listKeyValueListChoice"));
+        errors.Expect(f["newValues"], open => IsYesNo(open) && (!On(open) || type is null or "text" && f["choices"] is not null), at + "/newValues",
+            EngineBoth("model.newValuesTextWithChoices"));
         if (f["choices"] is not { } node) return;
         // The choices of a text field are offered, not enforced and those of a number (a level from 1 to 5), each with the number the row holds as its value
         if (type is not (null or "choice" or "text" or "number" or "decimal"))
             errors.WrongType(at + "/choices", EngineBoth("model.choicesChoiceTextOrNumber"));
+        if (Str(node) == BorrowedModelParts.Used)   // the words the rows hold today
+        {
+            if (type is not (null or "text")) errors.WrongType(at + "/choices", EngineBoth("model.newValuesTextWithChoices"));
+            return;
+        }
         // the choices of another field (BorrowedModelParts)
         if (Str(node) is { } named && RecordSql.IsModel(named[..Math.Max(named.LastIndexOf('.'), 0)])) return;
         if (node is not JsonArray choices) { errors.WrongType(at + "/choices", "choices is a list."); return; }

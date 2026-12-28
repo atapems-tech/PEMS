@@ -71,6 +71,9 @@ public static class FieldValidator
 {
     private static readonly TimeSpan PatternTimeout = TimeSpan.FromMilliseconds(250);
 
+    /// <summary>The character as a text is compared: a digit in Latin, the Arabic yeh and kaf as the Persian ones.</summary>
+    public static char Compared(char c) => c switch { 'ي' => 'ی', 'ك' => 'ک', _ => Digit(c) };
+
     /// <summary>The ASCII digit of a Persian or Arabic-Indic one; any other character as it is.</summary>
     public static char Digit(char c) => c is >= '۰' and <= '۹' ? (char)('0' + (c - '۰')) : c is >= '٠' and <= '٩' ? (char)('0' + (c - '٠')) : c;
 

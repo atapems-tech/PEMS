@@ -21,6 +21,10 @@ public static class JsonText
     /// <summary>The whole number a node holds; null for a missing node or another kind of value.</summary>
     public static int? WholeNumber(JsonNode? node) => node is JsonValue v && v.TryGetValue<int>(out var number) ? number : null;
 
+    /// <summary>The value of a node as an expression reads it: yes/no, a number or a text; null for a missing node, a list or an object.</summary>
+    public static object? Plain(JsonNode? node) => node is not JsonValue v ? null : v.TryGetValue<bool>(out var on) ? on
+        : v.TryGetValue<decimal>(out var number) ? number : Str(v);
+
     /// <summary>The value as it is written: the text itself, a number or another kind as JSON; null for a missing node.</summary>
     [return: NotNullIfNotNull(nameof(node))]
     public static string? AsText(JsonNode? node) => Str(node) ?? node?.ToJsonString();

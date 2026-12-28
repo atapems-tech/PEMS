@@ -73,7 +73,22 @@ public sealed class ProcurementPackageShippedTests
             Assert.Empty(providers[provider].ValidateParameters(payload["parameters"]!.AsObject()));
         }
         Assert.Equal("record-options", ShippedDefinitions.Payload("data-source", "procurement-package-unlinked-mrs")["provider"]!.GetValue<string>());
-        Assert.Equal("record-steps", ShippedDefinitions.Payload("data-source", "procurement-package-stages")["provider"]!.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData("MR", "Open", "current upcoming upcoming upcoming upcoming upcoming upcoming")]
+    [InlineData("MRQ", "InProgress", "done done done current upcoming upcoming upcoming")]
+    [InlineData("Closeout", "Open", "done done done done done done current")]
+    [InlineData("MR", "Closed", "done done done done done done done")]
+    [InlineData("Other", "Open", "upcoming upcoming upcoming upcoming upcoming upcoming upcoming")]
+    [InlineData(null, "Open", "upcoming upcoming upcoming upcoming upcoming upcoming upcoming")]
+    public void The_stages_before_the_one_of_the_package_are_done_and_a_closed_package_has_done_them_all(string? stage, string status, string states)
+    {
+        var rows = new ShippedRows(new DateTime(2026, 5, 1), new() { ["supply.procurement-package"] =
+            [ShippedRows.Row(("id", 7), ("stage", stage), ("package-status", status))] }).Read("procurement-package-stages", ("id", "7"));
+
+        Assert.Equal(["MR", "VendorInquiry", "TechnicalClarification", "MRQ", "Response", "Approval", "Closeout"], rows.Select(r => (string?)r["label"]));
+        Assert.Equal(states.Split(' '), rows.Select(r => (string?)r["state"]));
     }
 
     [Fact]

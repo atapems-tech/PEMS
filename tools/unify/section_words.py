@@ -111,7 +111,7 @@ def line(written, default_of, name: str) -> dict:
 def own_choices(line: dict, written: dict) -> dict:
     """A line that says where its choices come from, or that offers none, leaves out the list its field gives; a multiSelect that searches keeps it."""
     kind = str(line.get("kind")).lower()
-    own = (written.get("options") or written.get("optionsSource") or kind not in ("select", "radio", "multiselect")
+    own = (written.get("options") or written.get("optionsSource") or written.get("kind") and kind not in ("select", "radio", "multiselect")
            or written.get("searchSource") and kind != "multiselect")
     return {k: v for k, v in line.items() if k != "optionsFrom"} if own and "optionsFrom" not in written else line
 

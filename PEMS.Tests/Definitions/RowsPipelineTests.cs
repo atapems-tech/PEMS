@@ -130,6 +130,7 @@ public sealed class RowsPipelineTests
 
         Assert.Null(RowsPipelineProvider.Filters(args, new Dictionary<string, string?>()));
         Assert.Equal([new("f.id", "4"), new("f.state", "Open")], RowsPipelineProvider.Filters(args, new Dictionary<string, string?> { ["classId"] = "4" })!);
+        Assert.Equal("m.x", RowsPipelineProvider.Sources(new Dictionary<string, string?> { ["read"] = """{ "recordType": "m.x" }""" })[0].Name);
         Assert.Equal(["a", "b"], RowsPipelineProvider.Sources(new Dictionary<string, string?> { ["source"] = "a", ["stages"] = """[ { "join": { "source": "b", "columns": { "x": "y" } } }, { "limit": 1 } ]""" }).Select(s => s.Key));
     }
 
@@ -148,6 +149,8 @@ public sealed class RowsPipelineTests
     [InlineData("""{ "source": "a", "stages": [ { "limit": 5 } ] }""", null)]
     [InlineData("""{ "source": "a", "stages": [ { "join": { "source": "b", "args": { "id": "row:orderId" }, "columns": { "x": "y" } } }, { "union": { "source": "b", "args": { "id": "row:orderId" }, "columns": { "x": "y" } } } ] }""", null)]
     [InlineData("""{ "source": "a", "args": { "id": "row:orderId" }, "stages": [ { "limit": 5 } ] }""", "/args")]
+    [InlineData("""{ "read": { "recordType": "m.x", "fields": ["name"], "where": { "id": "row:order" } }, "stages": [ { "limit": 5 } ] }""", "/read")]
+    [InlineData("""{ "source": "a", "read": { "recordType": "m.x", "fields": ["name"] }, "stages": [ { "limit": 5 } ] }""", "/read")]
     [InlineData("""{ "source": "a", "stages": [ { "join": { "source": "b", "args": { "id": "row:" }, "columns": { "x": "y" } } } ] }""", "/stages/0/join/args")]
     [InlineData("""{ "stages": [ { "limit": 5 } ] }""", "/source")]
     [InlineData("""{ "source": "a" }""", "/stages")]

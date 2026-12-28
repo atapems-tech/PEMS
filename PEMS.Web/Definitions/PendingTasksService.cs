@@ -1,4 +1,3 @@
-using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 
@@ -6,7 +5,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>The steps waiting for a user, of every flow (a part of the engine; the data source <c>flow-tasks</c> and the badges of the menu read it).</summary>
 
-/// <param name="sources">where pending work comes from (the flows); their items join before the filters, summary, sort and paging.</param>
+/// <param name="sources">where pending work comes from (the flows); their items join before the summary and the sort.</param>
 public class MyWorkService(IEnumerable<IMyWorkSource> sources) : IMyWorkService
 {
     private async Task<List<MyApprovalItemDto>> AllAsync(int employeeId, IReadOnlyList<string> roles)
@@ -25,41 +24,11 @@ public class MyWorkService(IEnumerable<IMyWorkSource> sources) : IMyWorkService
         ByModule = items.GroupBy(x => x.Module).OrderBy(g => g.Key).ToDictionary(g => g.Key, g => g.Count())
     };
 
-    public async Task<MyApprovalsSummaryDto> GetSummaryAsync(int employeeId, IReadOnlyList<string> roles)
-    {
-        return Summarize(await AllAsync(employeeId, roles));
-    }
+    public async Task<MyApprovalsSummaryDto> GetSummaryAsync(int employeeId, IReadOnlyList<string> roles) => Summarize(await AllAsync(employeeId, roles));
 
-    public async Task<MyApprovalsPageDto> GetApprovalsAsync(int employeeId, IReadOnlyList<string> roles, string? module, bool overdueOnly, bool personalOnly,
-        int page, int pageSize)
-    {
-        // the same rule the engine asks when somebody acts: role, candidates of the step, separation of duties
-        var all = await AllAsync(employeeId, roles);
-        var summary = Summarize(all);   // the counters show the whole inbox, not the filtered page
-
-        IEnumerable<MyApprovalItemDto> q = all;
-        if (!string.IsNullOrWhiteSpace(module)) q = q.Where(x => string.Equals(x.Module, module, StringComparison.OrdinalIgnoreCase));
-        if (overdueOnly) q = q.Where(x => x.IsOverdue);
-        if (personalOnly) q = q.Where(x => x.IsPersonal);
-
-        var ordered = q.OrderByDescending(x => x.IsOverdue)
-            .ThenByDescending(x => x.IsPersonal)          // a personal task stands before the queue of a role
-            .ThenBy(x => x.DueDate ?? DateTime.MaxValue)
-            .ThenBy(x => x.AssignedDate)
-            .ThenBy(x => x.WorkflowInstanceStageId)
-            .ToList();
-
-        page = page < 1 ? 1 : page;
-        pageSize = DataGridPageSize.Normalize(pageSize);
-        var items = ordered.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-
-        return new MyApprovalsPageDto
-        {
-            Page = new PagedResult<MyApprovalItemDto> { Items = items, Page = page, PageSize = pageSize, TotalCount = ordered.Count },
-            Summary = summary,
-            Module = string.IsNullOrWhiteSpace(module) ? null : module,
-            OverdueOnly = overdueOnly,
-            PersonalOnly = personalOnly
-        };
-    }
+    /// <summary>Every step waiting for the user: overdue first, a personal one before the queue of a role, then by due date and age.</summary>
+    public async Task<IReadOnlyList<MyApprovalItemDto>> OpenAsync(int employeeId, IReadOnlyList<string> roles)
+        => (await AllAsync(employeeId, roles))
+            .OrderByDescending(x => x.IsOverdue).ThenByDescending(x => x.IsPersonal).ThenBy(x => x.DueDate ?? DateTime.MaxValue)
+            .ThenBy(x => x.AssignedDate).ThenBy(x => x.WorkflowInstanceStageId).ToList();
 }

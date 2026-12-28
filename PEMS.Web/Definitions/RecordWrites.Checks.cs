@@ -73,7 +73,7 @@ public static partial class RecordWrites
     /// Pure.</summary>
     public static bool Holds(IReadOnlyDictionary<string, object?>? row, JsonObject mustExist)
         => row is not null && (mustExist["where"] as JsonObject ?? [])
-            .All(w => w.Value is JsonValue value && row.TryGetValue(w.Key, out var stored) && RecordWriteAction.Same(stored, ModelFlowRouting.Plain(value)));
+            .All(w => w.Value is JsonValue value && row.TryGetValue(w.Key, out var stored) && RecordWriteAction.Same(stored, Plain(value)));
 
     /// <summary>The required fields (of the model and of the action) that have no value; refused on the form field that carries it, else for the
     /// form.</summary>

@@ -60,7 +60,7 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
             return new ActionResult(ActionStatus.Forbidden, await ForbiddenAsync(key, root, invocation.Roles, ct), null, null);
         if (root["stepUp"] is JsonObject confirmation && await UnconfirmedAsync(confirmation, invocation, ct) is { } unconfirmed) return unconfirmed;
 
-        var parameters = settings is null ? root["parameters"] : await settings.FilledAsync(root["parameters"], ct);
+        var parameters = settings is null ? root["parameters"] : await settings.FilledAsync(root["parameters"], ct, invocation.Culture);
         // a write that lost to a unique index is a refusal, not an error page
         var outcome = await WriteConflicts.GuardAsync(() => handler.ExecuteAsync(invocation with { Parameters = parameters as JsonObject }, ct));
         var address = Str(root["redirect"]);
@@ -166,7 +166,8 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         GridRequest grid;
         try { grid = GridRequest.FromQuery(asked); }
         catch (GridQueryException ex) { return new DataResult(DataStatus.Invalid, Error: ex.Message); }
-        var parameters = ParametersOf(settings is null ? root["parameters"] : await settings.FilledAsync(root["parameters"], ct), provider, under);
+        var parameters = ParametersOf(settings is null ? root["parameters"] : await settings.FilledAsync(root["parameters"], ct, culture),
+            provider, under);
         try
         {
             var values = asked.GroupBy(q => q.Key, StringComparer.OrdinalIgnoreCase)

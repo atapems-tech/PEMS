@@ -12,9 +12,33 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class AssetsClassificationShippedTests
 {
-    private const string Equipment = "assets.equipment", Class = "assets.equipment-class", Suggestion = "assets.classification-suggestion";
+    private const string Equipment = "assets.equipment", Class = "assets.equipment-class", Suggestion = "assets.classification-suggestion", Rule = "assets.classification-rule";
     private static JsonObject Parameters => (JsonObject)ShippedDefinitions.Payload("action", "equipment-classify")["parameters"]!;
-    private static RuleTable Table => RuleTable.Of(Parameters)!;
+    private static readonly RuleTable Table = RuleTable.ReadAsync(ShippedRules(), Parameters, default).GetAwaiter().GetResult()!;
+
+    // the rules as a new installation writes them
+    private static FakeRecordRows ShippedRules()
+    {
+        var (rows, id) = (new FakeRecordRows(), 1);
+        var list = ShippedDefinitions.Payload("reference-data", "assets-classification-rules");
+        var names = list["columns"]!.AsArray().Select(c => (string)c!).ToList();
+        foreach (var row in list["rows"]!.AsArray())
+            rows.Add(Rule, id++, [.. names.Select((n, i) => (n, n == "display-order" ? (int)row![i]! : (object?)(string?)row![i])), ("is-active", true)]);
+        return rows;
+    }
+
+    [Fact]
+    public async Task An_inactive_rule_and_one_without_a_text_do_not_count()
+    {
+        var rows = ShippedRules();
+        foreach (var row in rows.Rows[Rule].Where(r => (string?)r["class-code"] == "PUMP")) row["is-active"] = false;
+        rows.Add(Rule, 900, ("tier", "name-start"), ("equipment-type", "DEVICE"), ("name-text", null), ("class-code", "PUMP"), ("display-order", 1), ("is-active", true));
+
+        var table = (await RuleTable.ReadAsync(rows, Parameters, default))!;
+
+        Assert.Null(table.Find(Texts("pump", null)));
+        Assert.Null(table.Find(Texts("DEVICE", "Anything")));
+    }
 
     private static Dictionary<string, object?> Texts(string? type, string? name) => new() { ["equipment-type"] = type, ["name"] = name };
 

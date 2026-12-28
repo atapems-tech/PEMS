@@ -66,7 +66,8 @@ public static partial class ModelFlows
                 return await NotifyAsync(on, transition, effect, ct);
             default:
                 // allocate, consume, release and settle (RecordAllocations)
-                return effect.Raw is { } raw ? await RecordAllocations.RunAsync(services, db, type, id, row, statusField, raw, invocation, ct) : NotSetUp();
+                return effect.Raw is { } raw ? await RecordAllocations.RunAsync(services, db, type, id, row, statusField, raw, Step(), invocation, ct)
+                    : NotSetUp();
         }
     }
 

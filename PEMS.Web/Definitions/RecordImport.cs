@@ -16,6 +16,9 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
     public const int DefaultMaxRows = 5000, ShownErrors = 5;
     public static readonly IReadOnlyCollection<string> Roots = ["row"];
 
+    /// <summary>The name of a column of the sheet that is not read.</summary>
+    private const string Unread = "-";
+
     protected override string? PermissionOf(RecordType t) => t.CreatePermission;
     protected override bool NeedsMap => false;
 
@@ -25,27 +28,16 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         if (parameters is null) return;
         var columns = EntityJson.Names(parameters["columns"]);
         if (columns.Count is 0 or > 50) errors.Required("/columns", "columns lists the field of each column of the sheet, in order.");
-        RecordFields.CheckNames(columns.Where(c => c != RecordImportLookups.Unread), "/columns", errors);
-        RecordImportLookups.Check(parameters, columns, errors);
-        if (Str(parameters["key"]) is not { } key || key == RecordImportLookups.Unread || !columns.Contains(key))
+        RecordFields.CheckNames(columns.Where(c => c != Unread), "/columns", errors);
+        foreach (var (field, _) in parameters["lookups"] as JsonObject ?? [])
+            if (!columns.Contains(field)) errors.UnknownField("/lookups/" + field, $"'{field}' is not a column of the sheet.");
+        if (Str(parameters["key"]) is not { } key || key == Unread || !columns.Contains(key))
             errors.Required("/key", "key names the column that identifies a row.");
         if (EntityJson.Names(parameters["required"]).Any(r => !columns.Contains(r))) errors.UnknownField("/required", "required names columns of the sheet.");
-        foreach (var name in new[] { "restore", "settle" })
-            if (parameters[name] is { } node)
-            {
-                if (node is not JsonObject fixedValues) errors.WrongType("/" + name, $"{name} is an object: field to value.");
-                else RecordFields.CheckNames(fixedValues.Select(f => f.Key), "/" + name, errors);
-            }
-        if (parameters["values"] is { } valuesNode)
-        {
-            if (valuesNode is not JsonObject values) errors.WrongType("/values", "values is an object: field to an expression over row.");
-            else
-            {
-                RecordFields.CheckNames(values.Select(v => v.Key), "/values", errors);
-                foreach (var (field, node) in values)
-                    errors.ExpectExpression(node, Roots, "/values/" + field, "An expression over row is expected.", int.MaxValue);
-            }
-        }
+        foreach (var name in new[] { "restore", "settle", "values" })
+            RecordFields.CheckNames((parameters[name] as JsonObject ?? []).Select(f => f.Key), "/" + name, errors);
+        foreach (var (field, node) in parameters["values"] as JsonObject ?? [])
+            errors.ExpectExpression(node, Roots, "/values/" + field, "An expression over row is expected.", int.MaxValue);
         if (parameters["header"] is { } header
             && (header is not JsonArray { Count: >= 1 and <= 20 } words || words.Any(w => string.IsNullOrWhiteSpace(Str(w)))))
             errors.WrongType("/header", "header lists the words a heading row starts with.");
@@ -72,9 +64,10 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         var columns = EntityJson.Names(p["columns"]).ToList();
         var (lines, unread) = await SheetAsync(p, posted, columns.Count, invocation, ct);
         if (unread is not null) return unread;
-        var (lists, unreadable) = await RecordImportLookups.ReadAsync(services, db, type, p, invocation.Roles, ct);
+        var (lists, unreadable) = await StagedImportStageAction.LookupsAsync(services, db, services.GetRequiredService<RecordTypeRegistry>(), type,
+            new Dictionary<string, RecordType>(), p, new Dictionary<string, object?>(), invocation.Roles, ct);
         if (unreadable is not null) return ActionOutcome.Refused(posted, unreadable);
-        var import = new Import(services, db, type, p, invocation, columns, lists);
+        var import = new Import(services, db, type, p, invocation, columns, lists ?? new(StringComparer.Ordinal));
         await ReadHeldAsync(import, ct);
 
         var counts = Enum.GetValues<LineEnd>().ToDictionary(e => e, _ => 0);
@@ -100,7 +93,6 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         IReadOnlyDictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>> Lists)
     {
         public string Key { get; } = Str(P["key"])!;
-        public int KeyAt { get; } = Columns.IndexOf(Str(P["key"])!);
         public bool KeyOptional { get; } = On(P["keyOptional"]);
         public IReadOnlyList<string> Required { get; } = EntityJson.Names(P["required"]);
         public string? Existing { get; } = Str(P["existing"]);
@@ -123,7 +115,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
     private static async Task ReadHeldAsync(Import import, CancellationToken ct)
     {
         var type = import.Type;
-        var read = import.Columns.Where(c => c != RecordImportLookups.Unread).Concat(import.Worked.Keys).Concat(import.Restore.Keys).Concat(import.Settle.Keys)
+        var read = import.Columns.Where(c => c != Unread).Concat(import.Worked.Keys).Concat(import.Restore.Keys).Concat(import.Settle.Keys)
             .Append("id").Distinct(StringComparer.Ordinal).ToList();
         var columns = string.Join(", ", read.Select(n => RecordSql.Column(type, n)));
         var sql = $"SELECT {columns} FROM {RecordSql.Quoted(type.Key)} ORDER BY {RecordSql.Column(type, "id")};";
@@ -133,15 +125,15 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
 
     private static async Task<(LineEnd End, string? Error)> WriteLineAsync(Import import, string[] written, CancellationToken ct)
     {
-        var (columns, keyAt, invocation) = (import.Columns, import.KeyAt, import.Invocation);
-        var (cells, unknown) = RecordImportLookups.Resolve(columns, written, import.Lists);
-        if (unknown is not null) return (LineEnd.Skipped, Said(unknown));
-        var keyless = cells[keyAt].Length == 0;
-        if (import.Required.Any(r => cells[columns.IndexOf(r)].Length == 0) || (keyless ? !import.KeyOptional : !import.Seen.Add(cells[keyAt])))
-            return (LineEnd.Skipped, null);
-        var (values, wrong) = ValuesOf(import.Type, columns, written, cells, import.Worked, invocation.UserName);
-        if (wrong is not null) return (LineEnd.Skipped, wrong);
-        if (!keyless && import.Held.TryGetValue(cells[keyAt], out var row)) return await WriteHeldAsync(import, row, values, ct);
+        var invocation = import.Invocation;
+        var texts = import.Columns.Zip(written).Where(x => x.First != Unread).ToDictionary(x => x.First, x => x.Second, StringComparer.Ordinal);
+        var (values, problems) = StagedImportClassifier.ValuesOf(import.Type, texts, import.Lists, invocation.UserName);
+        if (Unnamed(problems, texts) is { } unnamed) return (LineEnd.Skipped, Said(unnamed));
+        // a row that names another one is known by the id of that row
+        var key = import.Lists.ContainsKey(import.Key) ? EntityJson.Show(values[import.Key]) : texts[import.Key];
+        if (import.Required.Any(r => texts[r].Length == 0) || (key.Length == 0 ? !import.KeyOptional : !import.Seen.Add(key))) return (LineEnd.Skipped, null);
+        if ((problems.FirstOrDefault()?.Field ?? WorkOut(import, texts, values)) is { } wrong) return (LineEnd.Skipped, wrong);
+        if (key.Length > 0 && import.Held.TryGetValue(key, out var row)) return await WriteHeldAsync(import, row, values, ct);
         var refused = await RecordWrites.CreateAsync(import.Services, import.Db, import.Type, values, invocation.UserName, invocation.Roles, null, ct);
         return refused is null ? (LineEnd.Added, null) : (LineEnd.Skipped, Said(refused.Reason ?? refused.Message));
     }
@@ -150,8 +142,9 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         Dictionary<string, object?> values, CancellationToken ct)
     {
         if (import.Existing == "keep") return (LineEnd.Unchanged, null);
-        var wanted = (import.Existing == "fill" ? RecordImportLookups.Missing(row, values) : values).Where(v => v.Key != import.Key).Concat(import.Restore)
-            .ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
+        var wanted = values.Where(v => v.Key != import.Key
+                && (import.Existing != "fill" || StagedImportClassifier.FillsBlank(row.GetValueOrDefault(v.Key), v.Value)))
+            .Concat(import.Restore).ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
         var changes = ChangedValues(row, wanted, import.Settle);
         if (changes.Count == 0) return (LineEnd.Unchanged, null);
         var id = RecordLookups.Id(row["id"])!.Value;
@@ -187,26 +180,32 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         }
     }
 
-    private static (Dictionary<string, object?> Values, string? Wrong) ValuesOf(RecordType type, List<string> columns, string[] written, string[] cells,
-        Dictionary<string, CompiledExpression> worked, string? user)
+    /// <summary>What is wrong with the first cell that does not name exactly one active row of its list; null when every one does.</summary>
+    public static TranslatableText? Unnamed(IReadOnlyList<StagedImportClassifier.Message> problems, IReadOnlyDictionary<string, string> texts)
+        => problems.FirstOrDefault(m => m.Code != "invalid") is not { Field: { } field, Code: var code } ? null
+            : code == "ambiguous" ? EngineText("record.fitsSeveralRows", texts[field]) : EngineText("record.notFoundOrInactive", texts[field]);
+
+    /// <summary>Adds the worked out values of a line; the name of the one that does not fit, else null.</summary>
+    private static string? WorkOut(Import import, IReadOnlyDictionary<string, string> texts, Dictionary<string, object?> values)
     {
-        var values = new Dictionary<string, object?>(StringComparer.Ordinal);
-        var texts = columns.Select((c, i) => (c, written[i])).Where(x => x.c != RecordImportLookups.Unread)
-            .ToDictionary(x => x.c, x => (object?)x.Item2, StringComparer.Ordinal);
-        string? wrong = null;
-        void Put(string name, string? text)
-        {
-            var value = RecordValues.Convert(RecordFields.Of(type, name)!, string.IsNullOrEmpty(text) ? null : text, user);
-            if (value is EntityJson.NotConvertible) wrong ??= name; else values[name] = value;
-        }
-        for (var i = 0; i < columns.Count; i++) if (columns[i] != RecordImportLookups.Unread) Put(columns[i], cells[i]);
         try
         {
-            var context = new ExpressionContext(new Dictionary<string, object?> { ["row"] = texts }, Clock.Now);
-            foreach (var (name, expression) in worked) Put(name, EntityJson.Show(expression.Evaluate(context)));
+            var row = texts.ToDictionary(x => x.Key, x => (object?)x.Value, StringComparer.Ordinal);
+            var context = new ExpressionContext(new Dictionary<string, object?> { ["row"] = row }, Clock.Now);
+            foreach (var (name, expression) in import.Worked)
+            {
+                var text = EntityJson.Show(expression.Evaluate(context));
+                var value = RecordValues.Convert(RecordFields.Of(import.Type, name)!, text.Length == 0 ? null : text, import.Invocation.UserName);
+                if (value is EntityJson.NotConvertible) return name;
+                values[name] = value;
+            }
+            return null;
         }
-        catch (ExpressionException broken) { BrokenConditions.Told(broken); wrong ??= "values"; }
-        return (values, wrong);
+        catch (ExpressionException broken)
+        {
+            BrokenConditions.Told(broken);
+            return "values";
+        }
     }
 
     private static ActionOutcome Summary(string posted, int added, int updated, int unchanged, int skipped, List<string> errors)

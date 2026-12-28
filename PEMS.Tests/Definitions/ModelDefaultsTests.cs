@@ -45,10 +45,28 @@ public sealed class ModelDefaultsTests
         var info = ModelInfo.From(new("model", "survey.state", "core", 1, State, "h", """{ "fa": "وضعیت", "en": "State" }"""))!;
         Assert.Equal("""{"recordType":"survey.state","label":"title","value":"code","order":"-rank"}""", ModelDefaults.Options(info)["parameters"]!.ToJsonString());
         var form = (JsonArray)ModelDefaults.Form(info)["fields"]!;
-        Assert.Equal(["survey.group.options", "survey-old-options"], form.Select(f => (string?)f!["optionsFrom"]).OfType<string>());
+        Assert.Equal(["survey.group.options", "survey-old.options"], form.Select(f => (string?)f!["optionsFrom"]).OfType<string>());
         Assert.Contains(new ModelDefinitionKind().References(State), r => r is { ToKind: "model", ToKey: "survey.group" });
         Assert.Contains(new ModelDefinitionKind().Validate(State.Replace("\"value\": \"code\"", "\"value\": \"none\"", StringComparison.Ordinal), new DefinitionLimits()),
             e => e.Pointer == "/options/value");
+    }
+
+    [Fact]
+    public void A_written_form_lists_the_choices_of_the_model_where_its_input_offers_them()   // SCRUM-1499
+    {
+        const string Item = """
+            { "fields": [
+                { "slug": "origin", "type": "text", "choices": [ { "slug": "own", "title": { "fa": "خودی", "en": "Own" } } ] },
+                { "slug": "unit", "type": "text", "newValues": true, "choices": [ { "slug": "kg", "title": { "fa": "کیلو", "en": "Kilo" } } ] },
+                { "slug": "word", "type": "text", "choices": "used" }, { "slug": "who", "type": "user" } ] }
+            """;
+        var payload = JsonNode.Parse(Item)!.AsObject();
+        payload["model"] = new JsonObject { ["module"] = "shop", ["slug"] = "item" };
+        var lines = new ModelFieldLines(payload);
+        var form = new JsonObject { ["fields"] = new JsonArray(new[] { "origin", "unit", "word", "who" }.Select(n => (JsonNode?)ModelFieldLines.Over(lines.FormField(n, ofModel: true), [])).ToArray()) };
+        ModelDefaults.FillChoices(ModelInfo.From(new("model", "shop.item", "core", 1, Item, "h", """{ "fa": "قلم", "en": "Item" }"""))!, form);
+        Assert.Equal([("select", "own", null), ("text", "kg", null), ("text", null, "shop.item.word.options"), ("text", null, null)],
+            form["fields"]!.AsArray().Select(f => ((string?)f!["kind"], (string?)f["options"]?[0]!["value"], (string?)f["optionsFrom"])));
     }
 
     [Fact]
@@ -98,7 +116,8 @@ public sealed class ModelDefaultsTests
         Assert.Equal(("survey.question.save", "survey.question.write"), ((string?)form["actionKey"], (string?)form["permission"]));
         var fields = form["fields"]!.AsArray().Select(f => f!.AsObject()).ToDictionary(f => (string)f["name"]!);
         Assert.Equal(("text", 120, true), ((string?)fields["title"]["kind"], (int?)fields["title"]["maxLength"], (bool?)fields["title"]["required"]));
-        Assert.Equal("textArea", (string?)fields["note"]["kind"]);
+        Assert.Equal("textarea", (string?)fields["note"]["kind"]);
+        Assert.Null(fields["note"]["span"]);
         Assert.Equal("0.01", (string?)fields["score"]["step"]);
         Assert.Equal("open", (string?)fields["kind"]["options"]![0]!["value"]);
         Assert.Equal("survey.project.options", (string?)fields["project"]["optionsFrom"]);

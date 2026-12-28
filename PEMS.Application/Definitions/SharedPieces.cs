@@ -22,8 +22,19 @@ public static partial class SharedPieces
         if (!payload.ContainsKey(Section) && !Holds(payload)) return payload;
         if (payload[Section] is not (null or JsonObject)) problems.Add(Wrong("/" + Section, "shared gives each piece a name: { name: piece }."));
         var reader = new Reader(payload[Section] as JsonObject ?? [], modules, problems);
-        return new JsonObject(payload.Where(p => p.Key != Section).Select(p => KeyValuePair.Create(p.Key, reader.Read(p.Value, "/" + p.Key))));
+        var whole = new JsonObject(payload.Where(p => p.Key != Section).Select(p => KeyValuePair.Create(p.Key, reader.Read(p.Value, "/" + p.Key))));
+        foreach (var (at, name) in Unnamed(whole, ""))
+            problems.Add(Wrong(at, $"{Let}.{name} is read here, and no {Let} around it says what it is."));
+        return whole;
     }
+
+    // the names of a let that are still there once everything is written out
+    private static IEnumerable<(string At, string Name)> Unnamed(JsonNode? node, string at) => node switch
+    {
+        JsonObject o => o.SelectMany(p => Unnamed(p.Value, $"{at}/{DefinitionSections.Escape(p.Key)}")),
+        JsonArray list => list.SelectMany((n, i) => Unnamed(n, $"{at}/{i}")),
+        _ => LetName().Matches(Str(node) ?? "").Select(m => (at, m.Groups[1].Value)),
+    };
 
     /// <summary>The names of the pieces <paramref name="node"/> uses, each as often as it stands there.</summary>
     public static IEnumerable<string> Used(JsonNode? node) => node switch
@@ -147,7 +158,7 @@ public static partial class SharedPieces
         {
             if (let is not JsonObject { Count: > 0 } names) return read;
             foreach (var (name, _) in names.Where(n => Str(n.Value) is null)) problems.Add(Wrong($"{at}/{Let}/{name}", "let names an expression: a text."));
-            var open = new HashSet<string>(StringComparer.Ordinal);   // the names being written out: one that means itself stays as it stands
+            var open = new HashSet<string>(StringComparer.Ordinal);   // the names being written out: one that means itself stays, and is told at the end
             string In(string text) => LetName().Replace(text, Meant);
             string Meant(Match said)
             {

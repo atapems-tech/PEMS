@@ -516,10 +516,18 @@
           "procurement-package-stages": {
             "title": { "fa": "پکیج تدارکات: مراحل", "en": "Procurement package: stages" },
             "permission": "ProcurementPackage.View",
-            "provider": "record-steps",
-            "field": "stage",
-            "steps": ["MR", "VendorInquiry", "TechnicalClarification", "MRQ", "Response", "Approval", "Closeout"],
-            "allDone": { "field": "package-status", "value": "Closed" }
+            "read": { "recordType": "supply.procurement-package", "fields": ["stage", "package-status"], "where": { "id": "param:id" } },
+            "stages": [
+              { "compute": { "steps": "',MR,VendorInquiry,TechnicalClarification,MRQ,Response,Approval,Closeout,'" } },
+              { "split": { "column": "steps", "as": "label" } },
+              {
+                "compute": {
+                  "own": "len(before(row.steps, ',' + row.label + ','))",
+                  "held": "len(before(row.steps, ',' + coalesce(row.stage, '') + ','))",
+                  "state": "if(row['package-status'] == 'Closed', 'done', row.own == row.held, 'current', row.own < row.held and row.held < len(row.steps), 'done', 'upcoming')"
+                }
+              }
+            ]
           },
           "procurement-package-mrs": {
             "title": { "fa": "MRهای بسته", "en": "Package MRs" },

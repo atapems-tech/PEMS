@@ -324,6 +324,14 @@
     "basics.persons": { "en": "Responsible persons", "fa": "اشخاص مسئول" },
     "basics.index": { "en": "Knowledge index", "fa": "نمایه دانش" },
     "basics.reminders": { "en": "Reminders", "fa": "یادآوری‌ها" },
+    "designer.valuesNotCounted": {
+      "en": "The stored values could not be read, so the new type was not checked. The administrator finds the reason in the log.",
+      "fa": "مقدارهای ذخیره‌شده خوانده نشد و نوع تازه بررسی نشد. مدیر سامانه علت را در گزارش سامانه می‌بیند."
+    },
+    "designer.draftNotShown": {
+      "en": "The draft is not complete yet, so it cannot be shown. Check it to see which part is missing or wrong.",
+      "fa": "پیش‌نویس هنوز کامل نیست و نمایش داده نمی‌شود. آن را بررسی کنید تا بخش ناقص یا نادرست را ببینید."
+    },
     "designer.confirmType": {
       "en": "The field '{0}' is published as {1} and may have values. Confirm what becomes of them: convert (what fits the new type is taken over) or empty (the field starts empty); the old values are kept.",
       "fa": "فیلد «{0}» با نوع {1} منتشر شده و شاید مقدار دارد. تأیید کنید با آن‌ها چه شود: convert (آنچه در نوع تازه جا شود منتقل می‌شود) یا empty (فیلد خالی شروع می‌کند)؛ مقدارهای پیشین نگه داشته می‌شوند."
@@ -424,8 +432,8 @@
       "fa": "access.of کلید مدل دیگری از همین ماژول است که دسترسی‌اش را خودش می‌گوید."
     },
     "borrowed.notFieldModuleChoicesIts": {
-      "en": "'{0}' is not a field of the module with choices of its own (module.model.field).",
-      "fa": "«{0}» فیلدی از همین ماژول با گزینه‌های خودش نیست (module.model.field)."
+      "en": "'{0}' is not a field of the module with choices of its own or with a flow (module.model.field).",
+      "fa": "«{0}» فیلدی از همین ماژول با گزینه‌های خودش یا با گردش کار نیست (module.model.field)."
     },
     "borrowed.takesPartModel": { "en": "{0} takes a part of this model: {1}", "fa": "{0} بخشی از این مدل را می‌گیرد: {1}" },
     "broken.conditionOrValueStepCould": {
@@ -614,6 +622,10 @@
       "fa": "کاتالوگ {0} را می‌نویسد؛ پذیرش آن فقط‌خواندنی است."
     },
     "model.choiceNumberFieldNumberAs": { "en": "A choice of a number field has the number as its value.", "fa": "گزینهٔ یک فیلد عددی، عدد را در value دارد." },
+    "model.newValuesTextWithChoices": {
+      "en": "newValues, and choices \"used\", are for a text field; newValues stands beside its choices.",
+      "fa": "newValues و choices با مقدار «used» برای فیلد متنی هستند؛ newValues کنار گزینه‌های آن نوشته می‌شود."
+    },
     "model.choicesChoiceTextOrNumber": { "en": "choices is for a choice, a text or a number field.", "fa": "choices برای فیلد انتخابی، متنی یا عددی است." },
     "model.columnTextPropertyHoldsField": {
       "en": "column is a text property of {0} that holds the field '{1}'.",

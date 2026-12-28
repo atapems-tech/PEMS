@@ -160,6 +160,22 @@ public sealed partial class ParameterTextsTests
         Assert.Equal("Else", Read("coalesce(step.texts.kind[record.kind], step.texts.gone[record.kind], 'Else')", "Other"));
     }
 
+    [Fact]
+    public void An_expression_reads_the_texts_that_stand_beside_it()   // SCRUM-1499
+    {
+        var given = JsonNode.Parse("""
+            { "texts": { "why": { "fa": "درخواست {{number}}", "en": "Ali's request {{number}}" }, "spare": { "fa": "دیگر", "en": "Other" } },
+              "legs": [ { "reason": "fillTokens(step.texts.why, 'number', row.number)" },
+                { "texts": { "why": { "fa": "نزدیک", "en": "Near" } }, "reason": "step.texts.why" } ] }
+            """)!;
+        var filled = ParameterSettings.WithOwnTexts(given, "en")!;
+        Assert.Equal("""fillTokens('Ali\'s request {{number}}', 'number', row.number)""", (string?)filled["legs"]![0]!["reason"]);
+        Assert.Equal("""{"reason":"'Near'"}""", filled["legs"]![1]!.ToJsonString(PEMS.UI.Abstractions.PemsJson.Options));
+        Assert.Equal(["spare"], filled["texts"]!.AsObject().Select(t => t.Key));   // one that nothing reads is told by the check of the handler
+        Assert.Equal("fillTokens('درخواست {{number}}', 'number', row.number)", (string?)ParameterSettings.WithOwnTexts(given, "fa-IR")!["legs"]![0]!["reason"]);
+        Assert.Same(filled, ParameterSettings.WithOwnTexts(filled, "en"));
+    }
+
     [Theory]
     [InlineData("""{ "note": { "fa": "یادداشت", "en": "Note" } }""", 0)]
     [InlineData("""{ "kind": { "texts": "shop.order.kind" } }""", 0)]

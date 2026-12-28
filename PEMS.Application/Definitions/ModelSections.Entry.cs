@@ -6,11 +6,14 @@ namespace PEMS.Application.Definitions;
 /// <summary>One entry of a section and the documents it gives.</summary>
 public static partial class ModelSections
 {
-    // one entry being read
-    private sealed class Entry(Lines fields, JsonObject payload, string key, string at)
+    // one entry being read; the screens at the slug address of the model (ModelArrangements) read their lists and forms with it too
+    internal sealed class Entry(Lines fields, JsonObject payload, string key, string at, ModelPlaces? atModel = null)
     {
+        private readonly ModelPlaces _places = atModel ?? ModelPlaces.OfPage(key);
         private readonly List<SectionedDefinition> _given = [];
-        private readonly string _own = OwnOf(key);
+        // the list a page of details belongs to, and the record its address names
+        private readonly ModelPlaces _list = ModelPlaces.OfPage(OwnOf(key));
+        private const string ShownRecord = "{{params.id}}";
         // the fields of the model the form asks
         private readonly List<AskedField> _asked = [];
         private IReadOnlyDictionary<string, string> _names = new Dictionary<string, string>();
@@ -32,8 +35,21 @@ public static partial class ModelSections
             foreach (var (action, written, differs) in saves) Add("action", action, written, Action(written, AskedField.In(_asked, differs)), title);
             if (entry["rows"] is JsonObject rows) Add("data-source", RowsKey(key, entry), rows, Source(rows), title);
             foreach (var (name, read) in Entries(entry["reads"])) Add("data-source", name, read, Source(read), title);
+            return ActionsOf(entry, title);
+        }
+
+        /// <summary>The actions written in the entry, after what it has given.</summary>
+        public List<SectionedDefinition> ActionsOf(JsonObject entry, JsonNode? title)
+        {
             foreach (var (name, action) in Entries(entry["actions"])) Add("action", name, action, Action(action), title);
             return _given;
+        }
+
+        /// <summary>What the list of the model is given at its slug address.</summary>
+        public JsonObject ListOf(JsonObject entry)
+        {
+            _names = fields.LabelNames;
+            return ListArgs(entry, entry["columns"], null);
         }
 
         // A definition the entry gives, with the title of the entry unless it has its own; without a description it is described by its title, null leaves it
@@ -169,17 +185,16 @@ public static partial class ModelSections
             return written is null ? null : Source(written)["parameters"] as JsonObject;
         }
 
-        private JsonObject ListArgs(JsonObject entry, JsonNode written, JsonObject? place)
+        private JsonObject ListArgs(JsonObject entry, JsonNode? written, JsonObject? place)
         {
             var columns = Lines.Lines(written, n => fields.ListColumn(n, _names, entry["width"]), "key");
             if (entry["buttons"] is { } buttons)
-                columns.Add((JsonNode)Lines.ButtonsColumn(entry["buttonsWidth"] ?? 260, Lines.Lines(buttons, n => Lines.Button(n, key), "key")));
-            var args = new JsonObject { ["url"] = "/d/" + (Word((entry["rows"] as JsonObject)?["key"]) ?? key + (IsTable(entry) ? "" : "-grid")),
-                ["columns"] = columns };
+                columns.Add((JsonNode)Lines.ButtonsColumn(entry["buttonsWidth"] ?? _places.ButtonsWidth, Lines.Lines(buttons, _places.Written, "key")));
+            var args = _places.ListOf(columns, entry["new"]);
+            if ((Word((entry["rows"] as JsonObject)?["key"]) ?? (IsTable(entry) ? key : null)) is { } rows) args["url"] = "/d/" + rows;
             if (place?["id"] is { } id) args["id"] = id.DeepClone();
             if (Word(place?[List]) == Titled) args["title"] = entry["title"]?.DeepClone();
-            if (place is null || Word(place[List]) == ListPage) args["viewsKey"] = key;
-            if (entry["new"] is { } label) (args["newUrl"], args["newLabel"]) = ("/f/" + key, label.DeepClone());
+            if (place is not null && Word(place[List]) != ListPage) args.Remove("viewsKey");
             return Lines.Over(args, entry["args"] as JsonObject ?? new JsonObject());
         }
 
@@ -189,16 +204,14 @@ public static partial class ModelSections
             ["content"] = new JsonArray(
                 new JsonObject
                 {
-                    ["id"] = "record", ["component"] = "record-view", ["inputs"] = new JsonObject { ["id"] = _own + "-record", ["fields"] = shown },
-                    ["bindings"] = new JsonObject { ["record"] = new JsonObject { ["source"] = $"/d/{_own}-grid", ["idField"] = "id",
-                        ["id"] = "{{params.id}}" } },
+                    ["id"] = "record", ["component"] = "record-view", ["inputs"] = new JsonObject { ["id"] = _list.Key + "-record", ["fields"] = shown },
+                    ["bindings"] = new JsonObject { ["record"] = new JsonObject { ["source"] = _list.Rows, ["idField"] = "id", ["id"] = ShownRecord } },
                 },
                 new JsonObject
                 {
                     ["id"] = "actions", ["component"] = "content-blocks",
                     ["inputs"] = new JsonObject { ["id"] = "actions",
-                        ["blocks"] = new JsonArray(Link($"/f/{_own}/{{{{params.id}}}}", Shipped("page.edit")),
-                        Link("/p/" + _own, Shipped("page.backToList"))) },
+                        ["blocks"] = new JsonArray(Link(_list.EditOf(ShownRecord), Shipped("page.edit")), Link(_list.List, Shipped("page.backToList"))) },
                 }),
         };
 
@@ -208,13 +221,16 @@ public static partial class ModelSections
         private string? RecordPage => Entries(payload["detail"])
             .FirstOrDefault(e => !IsTable(e.Value) && !e.Key.StartsWith(fields.Model + ".", StringComparison.Ordinal)).Key;
 
+        // at the slug address of the model a form opens in a dialog, and a way without a save of its own has the save of the model
         private JsonObject FormOf(JsonObject said, List<(string Key, JsonObject Written, JsonObject? Differs)> saves)
         {
             var entry = FormSteps.Whole(said, fields, RecordPage);
-            var form = Lines.Over(new() { ["id"] = key, ["columns"] = 2 }, entry.Where(p => !FormOwn.Contains(p.Key)));
+            var form = Lines.Over(_places.OfModel ? new() { ["openIn"] = "dialog", ["columns"] = 2 } : new() { ["id"] = key, ["columns"] = 2 },
+                entry.Where(p => !FormOwn.Contains(p.Key)));
             JsonObject Save(IEnumerable<KeyValuePair<string, JsonNode?>> written, string action, JsonNode? save, JsonNode? differs = null)
             {
-                var block = Lines.Over(new() { ["actionKey"] = action }, written.Where(p => p.Key != "save"));
+                var usual = _places.OfModel && save is null ? _places.Named + "save" : action;
+                var block = Lines.Over(new() { ["actionKey"] = usual }, written.Where(p => p.Key != "save"));
                 if (save is JsonObject own) saves.Add((Word(block["actionKey"]) ?? action, own, differs as JsonObject));
                 return block;
             }
@@ -223,14 +239,14 @@ public static partial class ModelSections
                 var modes = new JsonObject();
                 foreach (var mode in Modes.Where(entry.ContainsKey))
                     modes[mode] = entry[mode] is JsonObject written
-                        ? Save(written, $"{key}-{mode}", written["save"], written["fields"]) : entry[mode]?.DeepClone();
+                        ? Save(written, _places.Named + mode, written["save"], written["fields"]) : entry[mode]?.DeepClone();
                 form["modes"] = modes;
             }
             else if (Save(entry.Where(p => p.Key == "actionKey"), key, entry["save"])["actionKey"] is { } action) form["actionKey"] = action.DeepClone();
             var carried = FormSteps.Carried(said, fields);
             if ((entry["fields"] ?? (carried.Count == 0 ? null : new JsonArray())) is not JsonArray lines)
                 throw new FormatException("The fields of a form are a list of names or objects with 'name' or 'field'.");
-            var shown = lines.Select(l => fields.FormLine(l, entry["requiredText"] as JsonObject)).ToList();
+            var shown = lines.Select(l => fields.FormLine(l, entry["requiredText"] as JsonObject, _places.OfModel)).ToList();
             foreach (var (line, given) in lines.Zip(shown))
                 if (Word(given["name"]) is { } name && fields.FieldOf(line) is { } slug) _asked.Add(new(name, slug, On(given["readOnly"])));
             var left = carried.Where(record => shown.All(line => Word(line["name"]) != record.Name)).ToList();
@@ -241,7 +257,7 @@ public static partial class ModelSections
 
         // the names a page may show besides the fields: those its own rows give, else the rows of its list
         private IReadOnlyDictionary<string, string> Names(JsonObject entry)
-            => (entry["rows"] ?? ((payload[List] as JsonObject)?[_own] as JsonObject)?["rows"]) is JsonObject rows
+            => (entry["rows"] ?? ((payload[List] as JsonObject)?[_list.Key] as JsonObject)?["rows"]) is JsonObject rows
                 && Source(rows)["parameters"] is JsonObject asked ? Lines.NamesOf(asked)
                 : new Dictionary<string, string>();
 
@@ -252,16 +268,17 @@ public static partial class ModelSections
             if (On(written["opensRows"]))
                 parameters["permission"] = written["permission"]?.DeepClone() ?? throw new FormatException("opensRows stands beside permission.");
             if (parameters["lookups"] is JsonObject texts)
-                parameters["lookups"] = new JsonArray(texts.Select(t => (JsonNode?)Lookup(t.Key, Word(t.Value))).ToArray());
+                parameters["lookups"] = new JsonArray(texts.Select(t => (JsonNode?)Lookup(t.Key, t.Value)).ToArray());
             parameters = Lines.Over(fields.Asked(Word(source["provider"])), parameters);
             fields.WriteNames(parameters, Word(source["provider"]));
             if (parameters.Count > 0) source["parameters"] = parameters;
             return source;
         }
 
-        // "unitName": "unitId.title": the text of a lookup, by the field that points and the field it shows
-        private static JsonObject Lookup(string name, string? path)
-            => path?.IndexOf('.', StringComparison.Ordinal) is { } dot and > 0
+        // "unitName": "unitId.title": the text of a lookup, by the field that points and the field it shows; an object says more
+        private static JsonObject Lookup(string name, JsonNode? said)
+            => said is JsonObject more ? Lines.Over(new() { ["name"] = name }, more)
+                : Word(said) is { } path && path.IndexOf('.', StringComparison.Ordinal) is { } dot and > 0
                 ? new() { ["name"] = name, ["field"] = path[..dot], ["label"] = path[(dot + 1)..] }
                 : throw new FormatException($"The lookup '{name}' is \"field.label\".");
 

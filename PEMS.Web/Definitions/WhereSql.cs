@@ -24,23 +24,23 @@ public static class WhereSql
     /// do.</summary>
     public static string Operators(string column, JsonObject operators, Func<object?, string> param)
     {
-        object? Plain(JsonNode? node) => node is not JsonValue v ? null : v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d
-            : Str(v) switch { "$now" => Clock.Now, var text => RecordWhere.DayOf(text) ?? (object?)text };
-        string List(JsonNode? node) => string.Join(", ", ((JsonArray)node!).Select(v => param(Plain(v))));
+        static object? Value(JsonNode? node)
+            => Str(node) switch { null => Plain(node), "$now" => Clock.Now, var text => RecordWhere.DayOf(text) ?? (object)text };
+        string List(JsonNode? node) => string.Join(", ", ((JsonArray)node!).Select(v => param(Value(v))));
         return string.Join(" AND ", operators.Select(p => p.Key switch
         {
-            "eq" => p.Value is null ? $"{column} IS NULL" : $"{column} = {param(Plain(p.Value))}",
-            "ne" => p.Value is null ? $"{column} IS NOT NULL" : $"({column} IS NULL OR {column} <> {param(Plain(p.Value))})",
+            "eq" => p.Value is null ? $"{column} IS NULL" : $"{column} = {param(Value(p.Value))}",
+            "ne" => p.Value is null ? $"{column} IS NOT NULL" : $"({column} IS NULL OR {column} <> {param(Value(p.Value))})",
             "in" => $"{column} IN ({List(p.Value)})",
             "notIn" => $"({column} IS NULL OR {column} NOT IN ({List(p.Value)}))",
-            WhereWords.IsNull => p.Value!.GetValue<bool>() ? $"{column} IS NULL" : $"{column} IS NOT NULL",
-            _ => $"{column} {Compare[p.Key]} {param(Plain(p.Value))}",
+            WhereWords.IsNull => On(p.Value) ? $"{column} IS NULL" : $"{column} IS NOT NULL",
+            _ => $"{column} {Compare[p.Key]} {param(Value(p.Value))}",
         }));
     }
 
     /// <summary>The condition of a plain value (null: the column is empty) or of the operators on <paramref name="column"/>.</summary>
     public static string Value(string column, JsonNode? value, Func<object?, string> param)
-        => value is JsonObject operators ? Operators(column, operators, param) : ModelFlowRouting.Plain(value) is { } plain ? $"{column} = {param(plain)}"
+        => value is JsonObject operators ? Operators(column, operators, param) : Plain(value) is { } plain ? $"{column} = {param(plain)}"
             : $"{column} IS NULL";
 
     /// <summary>One of the words that stand for the reader: $userEmployee, $userId, $userDepartment, $userDisciplines.</summary>

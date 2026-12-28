@@ -98,7 +98,8 @@ public sealed partial class StepsAction
         var values = new Dictionary<string, string?>(invocation.Values, StringComparer.Ordinal);
         foreach (var (target, source) in node["values"] as JsonObject ?? [])
         {
-            var text = Str(source) ?? "";
+            // a line in both languages is stored in the language of the user who takes the step
+            var text = IsInBoth(source) ? StepTexts.Prefix + ValuesComputeStep.TextIn(source, invocation.Culture) : Str(source) ?? "";
             values[target] = text.StartsWith("literal:", StringComparison.Ordinal) ? text[8..]
                 : StepTexts.Is(text) ? StepTexts.Compose(text, invocation.Values, returned)
                 : text.StartsWith("step:", StringComparison.Ordinal) ? returned.GetValueOrDefault(text[5..])

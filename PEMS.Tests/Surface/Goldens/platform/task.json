@@ -474,27 +474,82 @@
       "key": "task-admin-transitions",
       "kind": "data-source",
       "parameters": {
-        "id": "id",
-        "label": "name",
-        "pair": {
-          "from": "from-status",
-          "recordType": "tasks.transition",
-          "to": "to-status",
+        "read": {
+          "fields": [
+            "name"
+          ],
+          "recordType": "tasks.status",
+          "sort": [
+            "sort-order"
+          ],
           "where": {
+            "is-active": true,
             "work-space": "param:id"
           }
         },
-        "recordType": "tasks.status",
-        "sort": [
-          "sort-order"
-        ],
-        "where": {
-          "is-active": true,
-          "work-space": "param:id"
-        }
+        "stages": [
+          {
+            "select": {
+              "from": "id",
+              "fromLabel": "name"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "to": "id",
+                "toLabel": "name"
+              },
+              "many": true,
+              "read": {
+                "fields": [
+                  "name"
+                ],
+                "recordType": "tasks.status",
+                "sort": [
+                  "sort-order"
+                ],
+                "where": {
+                  "is-active": true,
+                  "work-space": "param:id"
+                }
+              }
+            }
+          },
+          {
+            "where": "row.from != row.to"
+          },
+          {
+            "join": {
+              "columns": {
+                "transition": "id"
+              },
+              "match": {
+                "from": "from-status",
+                "to": "to-status"
+              },
+              "read": {
+                "fields": [
+                  "from-status",
+                  "to-status"
+                ],
+                "recordType": "tasks.transition",
+                "where": {
+                  "work-space": "param:id"
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "allowed": "if(isEmpty(row.transition), 'false', 'true')",
+              "id": "param.id"
+            }
+          }
+        ]
       },
       "permission": "tasks.work-space.write",
-      "provider": "record-pairs",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },

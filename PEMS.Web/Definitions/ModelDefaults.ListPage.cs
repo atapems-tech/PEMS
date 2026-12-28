@@ -20,22 +20,11 @@ public static partial class ModelDefaults
         var columns = ListColumns(model, arrangement);
         var rowActions = RowButtons(model, arrangement, form, open);
         if (rowActions.Count > 0) columns.Add(Lines.Over(Lines.ButtonsColumn(null, rowActions), []));
-        var args = new JsonObject
-        {
-            ["id"] = model.Key,
-            ["url"] = "/d/" + model.Key,
-            ["idField"] = "id",
-            ["viewsKey"] = model.Key,
-            ["variant"] = "default",
-            ["density"] = "comfortable",
-            ["columns"] = columns,
-        };
-        if (arrangement.Offers("new") && form.Create)
-        {
-            args["newUrl"] = model.Address + "/new";
-            args["newLabel"] = arrangement.NewLabel?.DeepClone() ?? DefaultTexts.Json(DefaultTexts.Text("new"));   // the screen's label of the new button
-            args["newPermission"] = model.CreatePermission;   // shown only to who may add
-        }
+        var adds = arrangement.Offers("new") && form.Create;
+        // the screen's label of the new button, else the standard one
+        var args = model.Places.ListOf(columns, !adds ? null : arrangement.NewLabel ?? DefaultTexts.Json(DefaultTexts.Text("new")));
+        (args["id"], args["idField"], args["variant"], args["density"]) = (model.Key, "id", "default", "comfortable");
+        if (adds) args["newPermission"] = model.CreatePermission;   // shown only to who may add
         if (arrangement.Offers("export")) args["exportUrl"] = "/api" + model.Address + "/export";   // the export needs m.x.read, as the page itself
         return new JsonObject
         {
@@ -53,7 +42,7 @@ public static partial class ModelDefaults
         {
             var column = new JsonObject
             {
-                ["key"] = HasLabel(f) ? LabelColumn(f.Slug) : f.Slug, ["header"] = (f.ShortLabel ?? f.Label).DeepClone(), ["type"] = ColumnType(f.Type),
+                ["key"] = ShownName(f), ["header"] = (f.ShortLabel ?? f.Label).DeepClone(), ["type"] = ColumnType(f.Type),
             };
             if (HasLabel(f)) { column["sortable"] = false; column["filterable"] = false; }
             columns.Add(column);
@@ -64,28 +53,20 @@ public static partial class ModelDefaults
     private static JsonArray RowButtons(ModelInfo model, ScreenArrangement arrangement, FormOffer form, string? open)
     {
         var rowActions = new JsonArray();
-        void Link(string key, string address, string? permission, JsonObject? label = null)
+        // the button of every list, with what the derived one asks and says
+        void Offer(string name, bool given, string? permission, string? said = null, JsonObject? text = null)
         {
-            var link = new JsonObject { ["key"] = key, ["url"] = model.Address + address, ["method"] = "get" };
-            if (label is not null) link["label"] = label.DeepClone();
-            link["permission"] = permission;
-            rowActions.Add(link);
+            if (!given || !arrangement.Offers(name)) return;
+            var button = model.Places.Button(name);
+            if (said is not null && text is not null) button[said] = text.DeepClone();
+            button["permission"] = permission;
+            rowActions.Add((JsonNode)button);
         }
-        if (arrangement.Offers("open")) Link("open", "/{id}", open, arrangement.OpenLabel);
-        if (arrangement.Offers("edit") && form.Edit) Link("edit", "/{id}/edit", model.EditPermission);
-        if (arrangement.Offers(ToggleSuffix) && !model.System)   // the active switch of a row, when the list screen names it
-            rowActions.Add(new JsonObject
-            {
-                ["key"] = ToggleSuffix, ["url"] = "/a/" + model.Key + "." + ToggleSuffix, ["method"] = "post",
-                ["confirm"] = Shipped("page.toggleQuestion"), ["permission"] = model.EditPermission,
-            });
-        if (arrangement.Offers("delete") && !model.System)   // a system model is read-only
-            rowActions.Add(new JsonObject
-            {
-                ["key"] = "delete", ["url"] = "/a/" + model.Key + ".delete", ["method"] = "post", ["tone"] = "danger",
-                ["confirm"] = EngineJson("model.deleteRow", Msg(Lang(model.Title, "en"), Lang(model.Title, "fa"))),
-                ["permission"] = model.DeletePermission,
-            });
+        Offer("open", true, open, "label", arrangement.OpenLabel);
+        Offer("edit", form.Edit, model.EditPermission);
+        Offer(ToggleSuffix, !model.System, model.EditPermission);   // the active switch of a row, when the list screen names it
+        Offer("delete", !model.System, model.DeletePermission,   // a system model is read-only
+            "confirm", EngineJson("model.deleteRow", Msg(Lang(model.Title, "en"), Lang(model.Title, "fa"))));
         return rowActions;
     }
 }

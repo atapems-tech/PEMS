@@ -36,8 +36,8 @@ public static class RecordDateRange
         {
             if (value is not JsonObject { Count: 1 } entry || entry[Key] is not JsonObject range || !IsShape(range))
                 { resolved[name] = value?.DeepClone(); continue; }
-            var (from, to) = Period(parameter?.Invoke(Param(range["from"])!), parameter?.Invoke(Param(range["to"])!), range["days"]?.GetValue<int>()
-                ?? DefaultDays, range["max"]?.GetValue<int>(), today);
+            var (from, to) = Period(parameter?.Invoke(Param(range["from"])!), parameter?.Invoke(Param(range["to"])!), WholeNumber(range["days"])
+                ?? DefaultDays, WholeNumber(range["max"]), today);
             static string Text(DateTime day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             resolved[name] = new JsonObject { ["gte"] = Text(from), ["lt"] = Text(to.AddDays(1)) };
         }

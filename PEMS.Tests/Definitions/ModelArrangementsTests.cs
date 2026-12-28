@@ -101,13 +101,26 @@ public sealed class ModelArrangementsTests
     }
 
     [Fact]
+    public void An_entry_without_a_title_has_that_of_the_model()   // SCRUM-1499
+    {
+        var payload = Model();
+        var list = payload["list"]!["shop.order.list"]!.AsObject();
+        list.Remove("title");
+        list.Remove("description");
+        var screen = Of(payload, "screen", "shop.order.list");
+        Assert.Equal(("model", "model"), screen.TextsIn("model", "about"));
+        list["title"] = "Orders";
+        Assert.Equal("/list/shop.order.list", Assert.Single(DefinitionSections.Expand(Kind, Key, payload).Problems).Pointer);
+    }
+
+    [Fact]
     public void A_menu_place_still_opens_the_model_and_a_wrong_entry_is_told_at_its_place()
     {
         Assert.Equal(Key, (string?)JsonNode.Parse(Of(Model(), "menu", "shop.order-model-menu").PayloadJson)!["items"]![0]!["model"]);
 
         var wrong = Model();
         wrong["list"]!["shop.order.list"]!["columns"] = "code";
-        ((JsonObject)wrong["detail"]!["shop.order.detail"]!).Remove("title");
+        wrong["detail"]!["shop.order.detail"]!["title"] = "Order";
         Assert.Equal(new[] { "/detail/shop.order.detail", "/list/shop.order.list" }, DefinitionSections.Expand(Kind, Key, wrong).Problems.Select(p => p.Pointer).Order(StringComparer.Ordinal));
     }
 

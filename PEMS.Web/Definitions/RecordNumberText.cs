@@ -26,7 +26,7 @@ public static class RecordNumberText
     {
         foreach (var (input, decimals) in binding[Key] as JsonObject ?? [])
             if (Str((binding["map"] as JsonObject)?[input]) is { } column && row.ContainsKey(column))
-                row[column] = Text(Str(row[column]), decimals!.GetValue<int>());
+                row[column] = Text(Str(row[column]), WholeNumber(decimals)!.Value);
         return row;
     }
 

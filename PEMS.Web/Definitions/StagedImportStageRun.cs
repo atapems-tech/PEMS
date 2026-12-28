@@ -9,8 +9,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>One stage of a file: its rows are read, classified and checked, then the file is stored and the batch and its rows are written; with
-/// <c>commit.auto</c> they are committed at once.</summary>
+/// <summary>One stage of a file: its rows are read, classified and checked, then the file is stored and the batch and its rows are
+/// written.</summary>
 internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvocation invocation, JsonObject p, string fileField, RecordType target,
     IReadOnlyDictionary<string, RecordType> groupTypes,
     StagedImportReader.Options reading, StagedImportTextRows.Spec? textRows, CancellationToken ct)

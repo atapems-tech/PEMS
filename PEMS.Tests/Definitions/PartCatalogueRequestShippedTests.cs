@@ -67,7 +67,7 @@ public sealed partial class PartCatalogueRequestShippedTests
         Assert.Equal("required", Raw("return")["comment"]!.GetValue<string>());
         Assert.True(ModelFlowRouting.ByGate(Raw("cancel")));   // the requester withdraws it at any step
         Assert.Equal("cancel", Raw("cancel")["gate"]!.GetValue<string>());
-        Assert.True(flow.Facts.Single(f => f.Name == "SectionNeedsSpareReview") is { Lookup: "section" } spare && Equals(ModelFlowRouting.Plain(spare.None), true));   // no section: the review runs
+        Assert.True(flow.Facts.Single(f => f.Name == "SectionNeedsSpareReview") is { Lookup: "section" } spare && Equals(PEMS.Application.Definitions.JsonText.Plain(spare.None), true));   // no section: the review runs
     }
 
     // ---- the checks of a request

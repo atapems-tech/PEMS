@@ -4,36 +4,11 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1250 (wave 2, Tasks): the small read inputs the task manager needed: the cells of a matrix of pairs (<c>record-pairs</c>), one row about the reader (<c>user-row</c>),
+/// <summary>SCRUM-1250 (wave 2, Tasks): the small read inputs the task manager needed: one row about the reader (<c>user-row</c>),
 /// a count of every child row (<c>everyRow</c>), the text of a computed value (<c>texts</c>), and the grid's <c>asStored</c> and second names of added columns.</summary>
-public sealed class RecordPairsProviderTests
+public sealed class UserRowProviderTests
 {
     private static JsonObject Json(string text) => JsonNode.Parse(text)!.AsObject();
-
-    [Fact]
-    public void The_parameters_of_a_matrix_of_pairs_are_checked()
-    {
-        var provider = new RecordPairsProvider(null!);
-        Assert.Equal("record-pairs", provider.Key);
-        const string pair = """ "pair": { "recordType": "wq.step", "from": "from-status", "to": "to-status", "where": { "space": "param:id" } } """;
-        Assert.Empty(provider.ValidateParameters(Json($$"""{ "recordType": "wq.status", "where": { "space": "param:id" }, "sort": ["sort-order", "-name"], "label": "name", {{pair}}, "id": "id" }"""))); Assert.Contains(provider.ValidateParameters(Json($$"""{ "label": "name", {{pair}} }""")), e => e.Pointer == "/recordType");
-        Assert.Contains(provider.ValidateParameters(Json($$"""{ "recordType": "wq.status", {{pair}} }""")), e => e.Pointer == "/label"); Assert.Contains(provider.ValidateParameters(Json("""{ "recordType": "wq.status", "label": "name" }""")), e => e.Pointer == "/pair");
-        Assert.Contains(provider.ValidateParameters(Json("""{ "recordType": "wq.status", "label": "name", "pair": { "recordType": "wq.step", "from": "from-status" } }""")), e => e.Pointer == "/pair"); Assert.Contains(provider.ValidateParameters(Json($$"""{ "recordType": "wq.status", "label": "name", {{pair}}, "sort": [] }""")), e => e.Pointer == "/sort");
-        Assert.Contains(provider.ValidateParameters(Json($$"""{ "recordType": "wq.status", "label": "name", {{pair}}, "id": "not a name" }""")), e => e.Pointer == "/id"); Assert.Contains(provider.ValidateParameters(Json($$"""{ "recordType": "wq.status", "label": "name", {{pair}}, "other": 1 }""")), e => e.Pointer == "/other");
-    }
-
-    [Fact]
-    public void The_cells_are_every_ordered_pair_of_two_different_rows_with_whether_a_pair_row_joins_them()
-    {
-        var cells = RecordPairsProvider.Cells([(1, "To do"), (2, "Doing"), (3, "Done")], new HashSet<(int, int)> { (1, 2), (2, 3) }, 7);
-        Assert.Equal(6, cells.Count);
-        Assert.Equal(new[] { "1>2", "1>3", "2>1", "2>3", "3>1", "3>2" }, cells.Select(c => $"{c["from"]}>{c["to"]}"));
-        Assert.Equal(new[] { "true", "false", "false", "true", "false", "false" }, cells.Select(c => c["allowed"]));
-        Assert.Equal("To do", cells[0]["fromLabel"]);
-        Assert.Equal("Doing", cells[0]["toLabel"]);
-        Assert.All(cells, c => Assert.Equal(7, c["id"]));
-        Assert.Empty(RecordPairsProvider.Cells([(1, "Only")], new HashSet<(int, int)>(), null));
-    }
 
     [Fact]
     public void The_row_about_the_reader_has_checked_columns()

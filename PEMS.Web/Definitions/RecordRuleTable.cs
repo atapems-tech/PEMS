@@ -15,12 +15,18 @@ namespace PEMS.Web.Definitions;
 public sealed record RuleTableRule(IReadOnlyList<string> When, string Result, string? Reason);
 
 /// <summary>One tier of a rule table.</summary>
-public sealed record RuleTableTier(string Name, string Label, bool Fill, IReadOnlyList<(string Field, bool Starts)> Match, IReadOnlyList<RuleTableRule> Rules);
+public sealed record RuleTableTier(string Name, string Label, bool Fill, IReadOnlyList<(string Field, bool Starts)> Match, IReadOnlyList<RuleTableRule> Rules)
+{
+    /// <summary>The model whose rows are the rules (<c>"rules": { model, where, when, result, reason, sort }</c>); null when they stand in the
+    /// definition.</summary>
+    public JsonObject? From { get; init; }
+}
 
 /// <summary>A rule table read from the parameters of its action (see the head of the file).</summary>
 public sealed record RuleTable(string RecordType, JsonObject Where, string ResultType, string ResultCode, IReadOnlyList<RuleTableTier> Tiers, JsonObject Fill,
     JsonObject? Suggest)
 {
+    public const int MaxRules = 2000;
     public static readonly IReadOnlyCollection<string> Values = ["record", "result", "tier", "reason", "code"];
 
     public IReadOnlyList<string> Inputs => Tiers.SelectMany(t => t.Match).Select(m => m.Field).Distinct(StringComparer.Ordinal).ToList();
@@ -34,6 +40,28 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
             ?? "", tiers.OfType<JsonObject>().Select(Tier).ToList(), fill, p["suggest"] as JsonObject);
     }
 
+    /// <summary>The table with the rules people keep as rows of a model: the active ones, in their order, read as the engine reads them.</summary>
+    public static async Task<RuleTable?> ReadAsync(IRecordRows rows, JsonObject? p, CancellationToken ct)
+    {
+        if (Of(p) is not { } table) return null;
+        var tiers = new List<RuleTableTier>();
+        foreach (var tier in table.Tiers) tiers.Add(tier.From is { } from ? tier with { Rules = await RulesAsync(rows, from, ct) } : tier);
+        return table with { Tiers = tiers };
+    }
+
+    // a rule without one of its texts would fit every record, so it does not count
+    private static async Task<IReadOnlyList<RuleTableRule>> RulesAsync(IRecordRows rows, JsonObject from, CancellationToken ct)
+    {
+        var (when, result, reason) = (EntityJson.Names(from["when"]), Str(from["result"])!, Str(from["reason"]));
+        var where = from["where"]?.DeepClone() as JsonObject ?? [];
+        where["is-active"] = true;
+        var read = await rows.RowsAsync(Str(from["model"])!, when.Append(result).Concat(reason is null ? [] : [reason]).Distinct().ToList(), where,
+            Str(from["sort"]), MaxRules, null, ct);
+        string Held(Dictionary<string, object?> row, string name) => (row.GetValueOrDefault(name)?.ToString() ?? "").Trim();
+        return read.Select(r => new RuleTableRule(when.Select(w => Held(r, w)).ToList(), Held(r, result), reason is null ? null : Held(r, reason)))
+            .Where(r => r.Result.Length > 0 && r.When.All(w => w.Length > 0)).ToList();
+    }
+
     private static RuleTableTier Tier(JsonObject t)
     {
         var name = Str(t["name"]) ?? "";
@@ -41,7 +69,7 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
             (t["match"] as JsonObject ?? []).Select(m => (m.Key, Str(m.Value) == "starts")).ToList(),
             (t["rules"] as JsonArray ?? []).OfType<JsonObject>()
                 .Select(r => new RuleTableRule((r["when"] as JsonArray ?? []).Select(w => Str(w) ?? "").ToList(), Str(r["result"]) ?? "", Str(r["reason"])))
-                .ToList());
+                .ToList()) { From = t["rules"] as JsonObject };
     }
 
     /// <summary>The first rule that fits the texts of a row, in the order of the tiers; with <paramref name="known"/> only rules whose code is one of them.
@@ -143,9 +171,10 @@ public static class RuleTableRun
         {
             if (JsonNode.Parse(action.PayloadJson) is not JsonObject root || Str(root["handler"]) != ApplyRulesAction.HandlerKey
                 || root["parameters"] is not JsonObject p) continue;
-            if (!On(p["start"]) || RuleTable.Of(p) is not { } table) continue;
+            if (!On(p["start"])) continue;
             try
             {
+                if (await RuleTable.ReadAsync(services.GetRequiredService<IRecordRows>(), p, ct) is not { } table) continue;
                 var (filled, suggested, problems) = await RunAsync(services, table, "system:rules", ct);
                 changed += filled + suggested;
                 if (filled + suggested > 0)
@@ -208,12 +237,24 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
         var fields = tier["match"] as JsonObject;
         if (fields is not { Count: > 0 and <= 5 } || fields.Any(m => !RecordSql.IsName(m.Key) || Str(m.Value) is not ("equals" or "starts")))
             { errors.WrongType(at + "/match", "match is an object of 1 to 5 fields to equals or starts."); return; }
-        if (tier["rules"] is not JsonArray { Count: > 0 and <= 2000 } rules)
-            { errors.Required(at + "/rules", "rules is a list of 1 to 2000 rules."); return; }
+        if (tier["rules"] is JsonObject from) { CheckRows(from, fields.Count, at + "/rules", errors); return; }
+        if (tier["rules"] is not JsonArray { Count: > 0 and <= RuleTable.MaxRules } rules)
+            { errors.Required(at + "/rules", $"rules is a list of 1 to {RuleTable.MaxRules} rules, or the model that holds them."); return; }
         for (var r = 0; r < rules.Count; r++)
             if (rules[r] is not JsonObject rule || rule["when"] is not JsonArray when || when.Count != fields.Count
                 || when.Any(w => string.IsNullOrWhiteSpace(Str(w))) || string.IsNullOrWhiteSpace(Str(rule["result"])))
                 errors.WrongType($"{at}/rules/{r}", "A rule is { when, result, reason }: when has one text for each field of match.");
+    }
+
+    private static void CheckRows(JsonObject from, int texts, string at, List<DefinitionFieldError> errors)
+    {
+        errors.ExpectOnly(from, CatalogInputs.Of("action:record.apply-rules.rows"), at, "an input here");
+        errors.ExpectWhere(from["where"], at + "/where");
+        if (!RecordSql.IsTypeKey(Str(from["model"])) || !RecordSql.IsName(Str(from["result"])) || EntityJson.Names(from["when"]) is not { } when
+            || when.Count != texts || when.Any(w => !RecordSql.IsName(w)))
+            errors.WrongType(at, "The rows of a model are { model, where, when, result, reason, sort }: when has one field for each field of match.");
+        foreach (var name in new[] { "reason", "sort" })
+            errors.Expect(from[name], v => RecordSql.IsName(Str(v)?.TrimStart('-')), $"{at}/{name}", $"{name} is a field of the model.");
     }
 
     /// <summary>Whether the caller may change the records the rules fill.</summary>
@@ -230,10 +271,10 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        if (RuleTable.Of(invocation.Parameters) is not { } table
+        if (!await MayAsync(invocation, ct)) return ActionOutcome.NotPermitted;
+        if (await RuleTable.ReadAsync(services.GetRequiredService<IRecordRows>(), invocation.Parameters, ct) is not { } table
             || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(table.RecordType, ct) is null)
             return ActionOutcome.NotSetUp;
-        if (!await MayAsync(invocation, ct)) return ActionOutcome.NotPermitted;
         var (filled, suggested, problems) = await RuleTableRun.RunAsync(services, table, invocation.UserName ?? "system:rules", ct);
         if (problems.Count > 0)
             return ActionOutcome.Refused(EngineText("record.recordsWereFilledSuggestionsMade", filled, suggested, problems[0]));
@@ -259,7 +300,8 @@ public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : DefinitionH
     {
         var action = await services.GetRequiredService<IDefinitionStore>()
             .GetPublishedAsync("action", parameters.GetValueOrDefault("action") ?? "", "core", ct);
-        var table = action is null ? null : RuleTable.Of((JsonNode.Parse(action.PayloadJson) as JsonObject)?["parameters"] as JsonObject);
+        var table = action is null ? null : await RuleTable.ReadAsync(services.GetRequiredService<IRecordRows>(),
+            (JsonNode.Parse(action.PayloadJson) as JsonObject)?["parameters"] as JsonObject, ct);
         return (table, table is null ? null : await services.GetRequiredService<RecordTypeRegistry>().GetAsync(table.RecordType, ct));
     }
 

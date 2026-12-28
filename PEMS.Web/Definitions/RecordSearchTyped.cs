@@ -27,9 +27,9 @@ public sealed record RecordSearchTyped(string Type)
 
     public static RecordSearchTyped? Parse(JsonObject? search) => Str(search?["type"]) is not { } type ? null : new(type)
     {
-        Pick = On(search!["pick"], false),
-        Palette = On(search["palette"], true),
-        Near = On(search["near"], false),
+        Pick = On(search!["pick"]),
+        Palette = !Off(search["palette"]),
+        Near = On(search["near"]),
         Meaning = Str(search["meaning"]),
         Codes = Names(search["codes"]),
         Order = Names(search["order"]),
@@ -38,7 +38,6 @@ public sealed record RecordSearchTyped(string Type)
         Mark = search["mark"] is JsonObject mark && Str(mark["when"]) is { } when && mark["text"] is { } text ? (when, text.DeepClone()) : null,
     };
 
-    private static bool On(JsonNode? node, bool otherwise) => node is JsonValue v && v.TryGetValue<bool>(out var on) ? on : otherwise;
     private static List<string> Names(JsonNode? node) => (node as JsonArray ?? []).Select(Str).OfType<string>().ToList();
 
     /// <summary>The fields a label template names (<c>"{first-name} {last-name}"</c>, also <c>{lookup.property}</c>); null for a label that is one
@@ -84,7 +83,7 @@ public sealed record RecordSearchTyped(string Type)
     /// (each checked here).</summary>
     internal static bool OwnAddress(JsonObject search, RecordType type)
         => Str(search["type"]) is not null
-            && (search["url"] is null ? !On(search["palette"], true)
+            && (search["url"] is null ? Off(search["palette"])
                 : search["url"] is JsonArray || Str(search["url"]) is { } one && WholeField(one) is { } field
                     && RecordFields.Of(type, field) is { IsText: true });
 

@@ -1,14 +1,12 @@
-using Microsoft.AspNetCore.Mvc;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
-using PEMS.Web.Controllers;
 using PEMS.Web.Definitions;
 using PEMS.Web.Helpers;
 
 namespace PEMS.Tests.MyWork;
 
 /// <summary>
-/// «کارهای من»: سرویس MyWorkService + لینک رکورد + کنترلر. چه کاری برای چه کسی باز است در ModelInboxTests آزموده می‌شود؛ اینجا ترتیب، فیلتر، شمارنده‌ها و صفحه‌بندی،
+/// «کارهای من»: سرویس MyWorkService + لینک رکورد. چه کاری برای چه کسی باز است در ModelInboxTests آزموده می‌شود؛ اینجا ترتیب، فیلتر، شمارنده‌ها و صفحه‌بندی،
 /// و اینکه هویت فقط از Principal سمت سرور بیاید.
 /// </summary>
 public class MyWorkInboxTests
@@ -19,52 +17,12 @@ public class MyWorkInboxTests
     // ---------------------------------------------------------------- MyWorkService
 
     [Fact]
-    public async Task Service_SortsOverdueFirst_FiltersByModule_AndSummaryCountsWholeInbox()
+    public async Task Open_work_is_overdue_first_then_personal_then_by_due_date()
     {
-        var svc = new MyWorkService([new ModelSource(ModelItem(1, "SlaNone", Now), ModelItem(2, "SlaOk", Now, Now.AddHours(48)), ModelItem(3, "SlaLate", Now.AddHours(-10), Now.AddHours(-6), overdue: true))]);
+        var svc = new MyWorkService([new ModelSource(ModelItem(1, "Queue", Now.AddDays(-30)), ModelItem(2, "Due", Now, Now.AddHours(48)), ModelItem(4, "Seat", Now, personal: true),
+            ModelItem(3, "Late", Now.AddHours(-10), Now.AddHours(-6), overdue: true))]);
 
-        var all = await svc.GetApprovalsAsync(5, Approver, null, false, false, 1, 50);
-        Assert.Equal(["SlaLate", "SlaOk", "SlaNone"], all.Page.Items.Select(i => i.Module));   // عقب‌افتاده اول، بعد مهلت‌دار
-        Assert.Equal((3, 1), (all.Summary.Total, all.Summary.Overdue));
-
-        var one = await svc.GetApprovalsAsync(5, Approver, "slaok", false, false, 1, 50);   // فیلتر بی‌تفاوت به حروف
-        Assert.Single(one.Page.Items);
-        Assert.Equal((3, 3), (one.Summary.Total, one.Summary.ByModule.Count));   // شمارنده‌ها به فیلتر وابسته نیستند
-
-        var overdue = await svc.GetApprovalsAsync(5, Approver, null, true, false, 1, 50);
-        Assert.True(Assert.Single(overdue.Page.Items).IsOverdue);
-    }
-
-    [Fact]
-    public async Task Service_IsPaged_AndPageSizeIsNormalized()
-    {
-        var svc = new MyWorkService([new ModelSource(Enumerable.Range(1, 23).Select(i => ModelItem(i, "Bulk" + i, Now)).ToArray())]);
-
-        var p1 = await svc.GetApprovalsAsync(5, Approver, null, false, false, 1, 20);
-        var p2 = await svc.GetApprovalsAsync(5, Approver, null, false, false, 2, 20);
-        var weird = await svc.GetApprovalsAsync(5, Approver, null, false, false, -4, 7);   // اندازه‌ی غیرمجاز → پیش‌فرض، صفحه‌ی نامعتبر → ۱
-
-        Assert.Equal(20, p1.Page.Items.Count);
-        Assert.Equal(3, p2.Page.Items.Count);
-        Assert.Equal(23, p1.Page.TotalCount);
-        Assert.Equal(1, weird.Page.Page);
-        Assert.Equal(PEMS.Application.Common.DataGridPageSize.Default, weird.Page.PageSize);
-        Assert.Empty(p1.Page.Items.Select(x => x.WorkflowInstanceStageId).Intersect(p2.Page.Items.Select(x => x.WorkflowInstanceStageId)));
-    }
-
-    [Fact]
-    public async Task PersonalAssignment_IsSortedBeforeRoleQueue_AndFilterable()
-    {
-        var svc = new MyWorkService([new ModelSource(ModelItem(1, "QueueMod", Now.AddDays(-30)), ModelItem(2, "SeatMod", Now, personal: true))]);
-
-        var all = await svc.GetApprovalsAsync(10, Approver, null, false, false, 1, 50);
-        Assert.Equal((2, 1), (all.Summary.Total, all.Summary.Personal));
-        Assert.Equal(["SeatMod", "QueueMod"], all.Page.Items.Select(i => i.Module));   // شخصی اول، با اینکه جدیدتر است
-
-        var mine = await svc.GetApprovalsAsync(10, Approver, null, false, true, 1, 50);
-        Assert.Single(mine.Page.Items);
-        Assert.True(mine.PersonalOnly);
-        Assert.Equal(2, mine.Summary.Total);   // شمارنده‌ها همچنان کل کارتابل
+        Assert.Equal(["Late", "Seat", "Due", "Queue"], (await svc.OpenAsync(5, Approver)).Select(i => i.Module));   // a personal one first, although it is newer
     }
 
     /// <summary>IsOverdue is only meaningful when a time limit is configured, so the summary says how many tasks have one.</summary>
@@ -93,8 +51,6 @@ public class MyWorkInboxTests
         Assert.True(mine - dash <= 2, "My Work link must sit directly under the dashboards");
     }
 
-    // ---------------------------------------------------------------- SCRUM-1303 (C3): other sources (model flows) join before the filters, summary, sort and paging
-
     private sealed class ModelSource(params MyApprovalItemDto[] items) : IMyWorkSource
     {
         public Task<IReadOnlyList<MyApprovalItemDto>> PendingAsync(int employeeId, IReadOnlyList<string> roles, CancellationToken ct) => Task.FromResult<IReadOnlyList<MyApprovalItemDto>>(items);
@@ -107,34 +63,17 @@ public class MyWorkInboxTests
     };
 
     [Fact]
-    public async Task Items_of_every_source_are_merged_then_filtered_sorted_and_paged_as_before()
+    public async Task Items_of_every_source_are_merged_and_none_is_left_out()
     {
-        var source = new ModelSource(Enumerable.Range(1, 22).Select(i => ModelItem(i, "desk", DateTime.Now.AddHours(-i)))
-            .Append(ModelItem(99, "desk", DateTime.Now.AddHours(-10), DateTime.Now.AddHours(-6), overdue: true)).ToArray());
-        var svc = new MyWorkService([new ModelSource(ModelItem(50, "SlaOk", DateTime.Now, DateTime.Now.AddHours(48))), source]);
+        var source = new ModelSource(Enumerable.Range(1, 1200).Select(i => ModelItem(i, "desk", DateTime.Now.AddHours(-i)))
+            .Append(ModelItem(9999, "desk", DateTime.Now.AddHours(-10), DateTime.Now.AddHours(-6), overdue: true)).ToArray());
+        var svc = new MyWorkService([new ModelSource(ModelItem(5000, "SlaOk", DateTime.Now, DateTime.Now.AddHours(48))), source]);
 
-        var p1 = await svc.GetApprovalsAsync(5, Approver, null, false, false, 1, 20);
-        var p2 = await svc.GetApprovalsAsync(5, Approver, null, false, false, 2, 20);
+        var open = await svc.OpenAsync(5, Approver);
 
-        Assert.Equal(24, p1.Page.TotalCount);
-        Assert.Equal(-99, p1.Page.Items[0].WorkflowInstanceStageId);   // overdue first, whichever source it comes from
-        Assert.Equal("SlaOk", p1.Page.Items[1].Module);                // then by due date: the task with an SLA before the items without one
-        Assert.Equal(20, p1.Page.Items.Count);
-        Assert.Equal(4, p2.Page.Items.Count);
-        Assert.Empty(p1.Page.Items.Select(x => x.WorkflowInstanceStageId).Intersect(p2.Page.Items.Select(x => x.WorkflowInstanceStageId)));
-    }
-
-    [Fact]
-    public async Task The_overdue_and_module_filters_apply_to_model_items()
-    {
-        var svc = new MyWorkService([new ModelSource(ModelItem(3, "SlaNone", Now)), new ModelSource(ModelItem(1, "desk", DateTime.Now.AddHours(-10), DateTime.Now.AddHours(-6), overdue: true), ModelItem(2, "shop", DateTime.Now))]);
-
-        var overdue = await svc.GetApprovalsAsync(5, Approver, null, true, false, 1, 50);
-        Assert.Equal(-1, Assert.Single(overdue.Page.Items).WorkflowInstanceStageId);
-
-        var shop = await svc.GetApprovalsAsync(5, Approver, "SHOP", false, false, 1, 50);
-        Assert.Equal(-2, Assert.Single(shop.Page.Items).WorkflowInstanceStageId);
-        Assert.Equal(3, shop.Summary.Total);
+        Assert.Equal(1202, open.Count);
+        Assert.Equal(-9999, open[0].WorkflowInstanceStageId);   // overdue first, whichever source it comes from
+        Assert.Equal("SlaOk", open[1].Module);                  // then by due date: the task with a time limit before the items without one
     }
 
     [Fact]
@@ -176,33 +115,4 @@ public class MyWorkInboxTests
     [InlineData("permits.permit/../Admin", null, 5)]
     public void Links_UnknownOrUnsafeInput_YieldsNoLink(string? type, string? flow, int id)
         => Assert.Null(WorkflowTaskLinks.TryGetPath(type, id, ShippedTargets(), flow));
-
-    // ---------------------------------------------------------------- controller: identity comes from the server principal
-
-    private sealed class SpyMyWork : IMyWorkService
-    {
-        public (int Emp, string[] Roles, string? Module, bool Overdue, bool Personal, int Page, int Size)? Last;
-        public Task<MyApprovalsSummaryDto> GetSummaryAsync(int employeeId, IReadOnlyList<string> roles) => Task.FromResult(new MyApprovalsSummaryDto());
-        public Task<MyApprovalsPageDto> GetApprovalsAsync(int employeeId, IReadOnlyList<string> roles, string? module, bool overdueOnly, bool personalOnly, int page, int pageSize)
-        {
-            Last = (employeeId, roles.ToArray(), module, overdueOnly, personalOnly, page, pageSize);
-            return Task.FromResult(new MyApprovalsPageDto());
-        }
-    }
-
-    private sealed class FakeNotifications : INotificationService
-    {
-        public int? UnreadAskedFor;
-        public Task<int> GetUnreadCountAsync(int userId) { UnreadAskedFor = userId; return Task.FromResult(4); }
-        public Task CreateAsync(int userId, string title, string message, string? linkUrl = null, string? relatedType = null, int? relatedId = null) => throw new NotSupportedException();
-        public Task<PagedResult<NotificationDto>> GetInboxAsync(int userId, string? filter, int page, int pageSize) => throw new NotSupportedException();
-        public Task<bool> MarkAsReadAsync(int userId, int notificationId) => throw new NotSupportedException();
-        public Task MarkAllAsReadAsync(int userId) => throw new NotSupportedException();
-        public Task<string?> OpenAsync(int userId, int notificationId) => throw new NotSupportedException();
-        public Task<bool> DismissAsync(int userId, int notificationId) => throw new NotSupportedException();
-        public Task DismissAllAsync(int userId) => throw new NotSupportedException();
-        public Task MarkRelatedReadAsync(int userId, string relatedType, int relatedId) => throw new NotSupportedException();
-        public Task ResolveRelatedAsync(int? userId, string relatedType, int relatedId) => throw new NotSupportedException();
-    }
-
 }

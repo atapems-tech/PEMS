@@ -42,12 +42,3 @@ public class MyApprovalsSummaryDto
 
     public Dictionary<string, int> ByModule { get; set; } = new();
 }
-
-public class MyApprovalsPageDto
-{
-    public PagedResult<MyApprovalItemDto> Page { get; set; } = new();
-    public MyApprovalsSummaryDto Summary { get; set; } = new();
-    public string? Module { get; set; }
-    public bool OverdueOnly { get; set; }
-    public bool PersonalOnly { get; set; }
-}

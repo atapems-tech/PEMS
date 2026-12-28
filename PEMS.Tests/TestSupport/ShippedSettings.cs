@@ -17,7 +17,7 @@ public static class ShippedSettings
 
     /// <summary>The payload of a source or an action as it runs: its settings and named texts filled in.</summary>
     public static JsonObject Filled(JsonObject payload)
-        => (JsonObject)ParameterSettings.WithTexts(ParameterSettings.Filled(WithStages(payload), (model, field) => Of(model).GetValueOrDefault(model)?.GetValueOrDefault(field)), TextsOf);
+        => (JsonObject)ParameterSettings.WithTexts(ParameterSettings.Filled(ParameterSettings.WithOwnTexts(WithStages(payload), "en")!, (model, field) => Of(model).GetValueOrDefault(model)?.GetValueOrDefault(field)), TextsOf);
 
     /// <summary>SCRUM-1427: the payload with the stages it takes from other shipped sources.</summary>
     private static JsonObject WithStages(JsonObject payload)

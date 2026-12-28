@@ -149,7 +149,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
 
     private void Source(JsonObject node, string at, bool stage)
     {
-        if (stage && node[GridSource.ReadProperty] is { } read) Read(read, node, at);
+        if (node[GridSource.ReadProperty] is { } read) Read(read, node, at, stage);
         else if (!IsSlug(node["source"])) errors.Required(at + "/source", "source is the key of a grid data source.");
         var ofAllRows = node["columns"] is not null && node["match"] is not null;
         bool Handed(JsonNode? value) => Str(value) is { } text
@@ -164,10 +164,10 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
     }
 
     // the parameters of the provider record in place of a source; it reads under the permission of the pipeline, so it names none
-    private void Read(JsonNode node, JsonObject stage, string at)
+    private void Read(JsonNode node, JsonObject stage, string at, bool overRows)
     {
         var place = $"{at}/{GridSource.ReadProperty}";
-        if (stage["source"] is not null) errors.Overlap(place, "A stage reads a source or a model (read), not both.");
+        if (stage["source"] is not null) errors.Overlap(place, "A source or a model (read) is read, not both.");
         if (node is not JsonObject written)
         {
             errors.WrongType(place, "read is what a source of the provider record reads: { recordType, fields, where }.");
@@ -175,8 +175,9 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
         }
         if (written[RecordAccess.Permission] is not null) errors.Overlap($"{place}/{RecordAccess.Permission}", "A read takes the permission of its pipeline.");
         var (source, args) = GridSource.Of(stage);
-        if (args!.Any(a => Str(a.Value) is { } text && RowsPipelineEach.IsRow(text) && !Column.IsMatch(text[RowsPipelineEach.Prefix.Length..])))
-            errors.WrongType(place, "row: is followed by the name of a column of the rows at this stage.");
+        if (args!.Any(a => Str(a.Value) is { } text && RowsPipelineEach.IsRow(text)
+            && !(overRows && Column.IsMatch(text[RowsPipelineEach.Prefix.Length..]))))
+            errors.WrongType(place, "row: is followed by the name of a column of the rows at this stage; the first read has no rows yet.");
         errors.AddRange(new RecordGridProvider(null!).ValidateParameters(source.Read).Select(e => e with { Pointer = place + e.Pointer }));
     }
 

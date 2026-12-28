@@ -28,7 +28,7 @@ public sealed class PageHostController(DefinitionPipeline pipeline, PageRenderer
         var request = new PipelineRequest("page", key, "core", culture.TwoLetterISOLanguageName, roles, currentUser.UserName, parameters);
 
         var result = await pipeline.RunAsync(request, ct);
-        if (!signedIn && (result.Resolved is null || result.Resolved.Payload["public"]?.GetValueKind() != System.Text.Json.JsonValueKind.True))
+        if (!signedIn && (result.Resolved is null || !On(result.Resolved.Payload["public"])))
             return Challenge();
         if (result.Status == PipelineStatus.NotFound) return NotFound();
         if (result.Status == PipelineStatus.Forbidden) return Forbid();

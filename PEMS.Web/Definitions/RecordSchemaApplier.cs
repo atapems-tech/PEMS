@@ -117,8 +117,11 @@ public static class RecordSchemaApplier
             if (Str(root["kind"]) == ActionConventions.Kind)
             {
                 if (!ActionConventions.TryParse(d.Key, out var entry, out var verb))
-                    { problems.Add($"action {d.Key}: an action of kind convention has a key {{form or list of a model}}-{{create|edit|update|toggle|delete}} or "
-                        + $"{{module}}.{{model}}.{{create|edit|update|toggle|delete}}."); continue; }
+                {
+                    problems.Add($"action {d.Key}: an action of kind convention has a key {{form or list of a model}}-{{create|edit|update|toggle|delete}} "
+                        + "or {module}.{model}.{create|edit|update|toggle|delete}.");
+                    continue;
+                }
                 var overrides = (root["parameters"] as JsonObject)?.DeepClone() as JsonObject ?? [];
                 overrides["recordType"] = (await ActionConventions.ModelOfAsync(store, entry, "core", ct))?.Key ?? entry;
                 root = new JsonObject { ["handler"] = ActionConventions.HandlerOf(verb), ["parameters"] = overrides };

@@ -24,6 +24,16 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
     private static JsonArray Stages(IReadOnlyDictionary<string, string?> parameters)
         => JsonNode.Parse(parameters.GetValueOrDefault("stages") ?? "[]") as JsonArray ?? [];
 
+    // the source the first stage works on, or the model read in its place, and what is handed to it
+    private static (GridSource? Source, JsonObject? Args) First(IReadOnlyDictionary<string, string?> parameters)
+    {
+        JsonObject? Written(string name) => JsonNode.Parse(parameters.GetValueOrDefault(name) ?? "null") as JsonObject;
+        var asked = new JsonObject { ["source"] = parameters.GetValueOrDefault("source"), ["args"] = Written("args") };
+        if (Written(GridSource.ReadProperty) is { } read) asked[GridSource.ReadProperty] = read;
+        else if (asked["source"] is null) return (null, null);
+        return GridSource.Of(asked);
+    }
+
     private static JsonObject? Reads(JsonNode? stage) => (stage?["join"] ?? stage?["union"]) as JsonObject;
 
     /// <summary>The sources a request reads: its own, the ones of its join and union stages, and a shared list of stages that could not be put in, so that one
@@ -32,8 +42,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
         => Stages(parameters).OfType<JsonObject>()
             .Where(s => given is null || Reads(s) is not { } other || RowsPipelineEach.Asked(other, RowsPipelineEach.Param(given), Clock.Now))
             .Select(s => Reads(s) is { } other ? GridSource.Of(other).Source : Str(s["stages"]) is { } shared ? new GridSource(shared) : null)
-            .Prepend(parameters.GetValueOrDefault("source") is { } own ? new GridSource(own) : null)
-            .OfType<GridSource>().DistinctBy(s => s.Key, StringComparer.Ordinal).ToList();
+            .Prepend(First(parameters).Source).OfType<GridSource>().DistinctBy(s => s.Key, StringComparer.Ordinal).ToList();
 
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -130,7 +139,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
             var given = Given(request);
             if (!Given(request.Parameters.GetValueOrDefault("needs"), given)) return ([], 0);
             var stages = Stages(request.Parameters);
-            var args = JsonNode.Parse(request.Parameters.GetValueOrDefault("args") ?? "{}") as JsonObject;
+            var (source, args) = First(request.Parameters);
             var pass = EntityJson.Names(JsonNode.Parse(request.Parameters.GetValueOrDefault("pass") ?? "[]"));
             if (Filters(args, given) is not { } filters) return ([], 0);
             filters.AddRange(pass.SelectMany(name => new[] { name, "f." + name }).Where(key => request.Query?.GetValueOrDefault(key) is { Length: > 0 })
@@ -138,7 +147,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
             var taken = Taken(args, stages, pass);
             var searched = pass.Contains("q");
             var run = Run.Value ??= new(StringComparer.Ordinal);
-            var latest = "finished\n" + request.Parameters.GetValueOrDefault("source") + "\n";
+            var latest = "finished\n" + source!.Key + "\n";
             var key = latest + string.Join('\n', request.Parameters.OrderBy(p => p.Key, StringComparer.Ordinal).Concat(filters).Concat(given)
                 .Select(f => f.Key + "=" + f.Value));
             if (run.GetValueOrDefault(key) is not { } finished)
@@ -146,7 +155,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
                 // a row for each row of the source, and nothing asked of the finished rows: the page is the same page of the source
                 var page = request.Grid.Sort.Count == 0 && (string.IsNullOrWhiteSpace(request.Grid.Search) || searched)
                     && request.Grid.Filters.All(f => taken.Contains(f.Field)) && RowsPipelineBatches.RowForRow(stages) ? request.Grid : null;
-                var (rows, total) = await WorkedAsync(request, stages, filters, given, page, ct);
+                var (rows, total) = await WorkedAsync(request, source, stages, filters, given, page, ct);
                 if (page is not null) return (rows.Cast<object>().ToList(), total);
                 Keep(run, latest, key, finished = rows, filters);
             }
@@ -157,7 +166,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
 
     /// <summary>The rows after the last stage, over the one <paramref name="only"/> page of the source or over all of its pages, and how many rows the source
     /// has (for one page).</summary>
-    private async Task<(List<Dictionary<string, object?>> Rows, int Total)> WorkedAsync(GridDataRequest request, JsonArray stages,
+    private async Task<(List<Dictionary<string, object?>> Rows, int Total)> WorkedAsync(GridDataRequest request, GridSource source, JsonArray stages,
         List<KeyValuePair<string, string?>> filters, Dictionary<string, string?> given, GridRequest? only, CancellationToken ct)
     {
         var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), NumberStyles.None, CultureInfo.InvariantCulture, out var most)
@@ -167,11 +176,10 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
         var under = request.Parameters.GetValueOrDefault(RecordAccess.Permission);
         var now = Clock.Now;
         Task<(List<Dictionary<string, object?>> Rows, int Total)> Base(int page, int size)
-            => PageAsync(executor, request.Parameters.GetValueOrDefault("source")!, filters, page, size, request.Culture, request.Roles, request.UserName, ct,
-                under);
+            => PageAsync(executor, source, filters, page, size, request.Culture, request.Roles, request.UserName, ct, under);
         Task<List<Dictionary<string, object?>>> Through(JsonArray some, List<Dictionary<string, object?>> over)
-            => RowsPipelineEach.RunAsync(some, over, given, now, maxRows, (source, narrowed)
-                => ReadAsync(executor, source, narrowed, maxRows, request.Culture, request.Roles, request.UserName, ct, under, own: false), request.Culture);
+            => RowsPipelineEach.RunAsync(some, over, given, now, maxRows, (other, narrowed)
+                => ReadAsync(executor, other, narrowed, maxRows, request.Culture, request.Roles, request.UserName, ct, under, own: false), request.Culture);
         if (only is not null)
         {
             var (rows, total) = await Base(only.Page, only.PageSize);

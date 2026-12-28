@@ -52,7 +52,7 @@ public static class RecordWhereWhen
     }
 
     private static bool Asked(JsonObject entry, string? asked)
-        => entry["given"] is JsonValue given ? given.GetValue<bool>() != string.IsNullOrEmpty(asked)
+        => entry["given"] is { } given ? On(given) != string.IsNullOrEmpty(asked)
             : entry["not"] is JsonArray not ? !not.Any(v => string.Equals(asked, Str(v), StringComparison.OrdinalIgnoreCase))
             : string.Equals(asked, Str(entry["equals"]) ?? DefaultValue, StringComparison.OrdinalIgnoreCase);
 

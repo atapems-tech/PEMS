@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>What a grid read asks: a data source by its key, or (<paramref name="Read"/>) the rows of a model by the parameters of the provider record, as a
-/// join or union of a rows-pipeline writes them in place of a source. Only a published definition gives a read, never the text of a request.</summary>
+/// rows-pipeline, or a join or union of it, writes them in place of a source. Only a published definition gives a read, never the text of a request.</summary>
 public sealed record GridSource(string Key, JsonObject? Read = null)
 {
     public const string ReadProperty = "read";
@@ -23,9 +23,9 @@ public sealed record GridSource(string Key, JsonObject? Read = null)
     /// <summary>The names of the request parameters <paramref name="json"/> asks (param:name, param.name).</summary>
     internal static IEnumerable<string> ParamsIn(string json) => Param.Matches(json).Select(m => m.Groups[1].Value);
 
-    /// <summary>What a join or union reads, and the filters handed to it: its own <c>args</c>, and for a <c>read</c> also each parameter and each value of the
-    /// row it names. Pure.</summary>
-    internal static (GridSource Source, JsonObject? Args) Of(JsonObject stage)
+    /// <summary>What a rows-pipeline, or a join or union of it, reads, and the filters handed to it: its own
+    /// <c>args</c>, and for a <c>read</c> also each parameter and each value of the row it names. Pure.</summary>
+    public static (GridSource Source, JsonObject? Args) Of(JsonObject stage)
     {
         var args = stage["args"] as JsonObject;
         if (stage[ReadProperty] is not JsonObject written) return (Str(stage["source"])!, args);

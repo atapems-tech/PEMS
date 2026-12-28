@@ -68,18 +68,9 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHa
         RecordUpserts.Check(parameters, errors);   // key, onExisting, remove
         foreach (var mode in Modes)
         {
-            switch (parameters[mode])
-            {
-                case null:
-                case JsonValue v when v.TryGetValue<bool>(out _):
-                    break;
-                case JsonObject own when own.All(p => p.Key == "map") && own["map"] is JsonObject map:
-                    RecordFields.CheckNames(map.Select(x => Str(x.Value) ?? ""), $"/{mode}/map", errors);
-                    break;
-                default:
-                    errors.WrongType($"/{mode}", mode + " is true, false (no form offers it) or { map } (the fields it writes).");
-                    break;
-            }
+            if (parameters[mode] is JsonObject own && own.All(p => p.Key == "map") && own["map"] is JsonObject map)
+                RecordFields.CheckNames(map.Select(x => Str(x.Value) ?? ""), $"/{mode}/map", errors);
+            else errors.Expect(parameters[mode], IsYesNo, $"/{mode}", mode + " is true, false (no form offers it) or { map } (the fields it writes).");
         }
     }
 

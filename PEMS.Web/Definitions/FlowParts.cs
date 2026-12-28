@@ -63,7 +63,8 @@ public sealed record FlowVoteEach(string Field, string Entity, string Match, str
     public const string Prefix = "each:";
 }
 
-/// <summary>A timer of a flow: the rows of <see cref="Where"/> take <see cref="Transition"/> (<c>param:cutoff</c>: the day of <see cref="AgeSetting"/>).</summary>
+/// <summary>A timer of a flow: the rows of <see cref="Where"/> take <see cref="Transition"/> (<c>param:cutoff</c>: the day of
+/// <see cref="AgeSetting"/>).</summary>
 public sealed record FlowTimer(JsonObject Where, string Transition)
 {
     /// <summary>The app setting with the age, a whole number of <see cref="AgeUnit"/>; missing or 0 turns the timer off.</summary>

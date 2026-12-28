@@ -34,7 +34,8 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
     public static async Task<RecordType?> ModelOfAsync(IDefinitionStore store, string named, string appKey, CancellationToken ct)
     {
         if (!RecordSql.IsModelKey(named, out _, out _))
-            named = (await store.GetPublishedAsync("form", named, appKey, ct))?.Model ?? (await store.GetPublishedAsync("page", named, appKey, ct))?.Model ?? "";
+            named = (await store.GetPublishedAsync("form", named, appKey, ct))?.Model
+                ?? (await store.GetPublishedAsync("page", named, appKey, ct))?.Model ?? "";
         return await new RecordTypeRegistry(store).GetAsync(named, ct);
     }
 
