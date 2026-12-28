@@ -33,7 +33,8 @@ else
 
     private RenderFragment Labelled(string label, string iconCss = "me-1") => b =>
     {
-        if (PemsContentBlocks.SafeIcon(Options.Icon) is { } icon) b.AddMarkupContent(0, "<i class=\"bi " + icon + " " + iconCss + "\" aria-hidden=\"true\"></i> ");
+        if (PemsContentBlocks.SafeIcon(Options.Icon) is { } icon)
+            b.AddMarkupContent(0, "<i class=\"bi " + icon + " " + iconCss + "\" aria-hidden=\"true\"></i> ");
         b.AddContent(1, label);
     };
 }

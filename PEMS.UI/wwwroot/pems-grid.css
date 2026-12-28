@@ -202,8 +202,8 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
 .pems-grid[data-pems-variant="cards"] .pems-grid__head, .pems-grid[data-pems-variant="cards"] .pems-grid__filters { display: none; }
 .pems-grid[data-pems-variant="cards"] .pems-grid__scroller { block-size: auto !important; max-block-size: none !important; overflow: visible; }
 .pems-grid[data-pems-variant="cards"] .pems-grid__rows { position: static; display: flex; flex-direction: column; gap: 1.25rem; }
-/* a strip of counts in the foot of a list: its values in one line, without the box, head and padding of a list (last, and named with the list around it, so it
-   wins over the look of that list; forced only against the sizes the script writes) */
+/* a strip of counts in the foot of a list: its values in one line, without the box, head and padding of a list
+   (last, and named with the list around it, so it wins over the look of that list; forced only against the sizes the script writes) */
 .pems-grid .pems-grid.pems-grid__summary-dock .pems-grid__shell { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
 .pems-grid .pems-grid.pems-grid__summary-dock .pems-grid__head { display: none; }
 .pems-grid .pems-grid.pems-grid__summary-dock :is(.pems-grid__spacer, .pems-grid__rows) { inline-size: 100% !important; min-inline-size: 0 !important;
