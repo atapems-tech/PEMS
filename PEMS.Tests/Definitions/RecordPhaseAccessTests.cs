@@ -23,7 +23,7 @@ public sealed class RecordPhaseAccessTests
     private const string Model = "desk.ticket";
 
     private const string Ticket = """
-        { "adopt": { "entity": "Project", "columns": { "title": "ProjectName", "status": "Status" }, "system": { "is-active": "IsActive", "created-at": "CreatedDate" }, "write": false },
+        { "adopt": { "entity": "Project", "table": { "name": "Projects", "key": "ProjectId" }, "columns": { "title": "ProjectName", "status": "Status" }, "system": { "is-active": "IsActive", "created-at": "CreatedDate" }, "write": false },
           "titleField": "title",
           "fields": [
             { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
@@ -55,8 +55,6 @@ public sealed class RecordPhaseAccessTests
               "Reason": "reason", "BeforeValue": "before", "AfterValue": "after", "IsSecurityEvent": "security", "IpAddress": "ip" } },
             "denial": { "resource": "Ticket", "action": "Change:{part}.{action}", "reason": "A {phase} ticket ({code})." } } }
         """;
-
-    private static readonly EntityCatalog Catalog = new EntityCatalog([EntityRegistration.Of(typeof(Project))!]);
 
     private static JsonObject Payload(Action<JsonObject>? change = null)
     {
@@ -108,7 +106,7 @@ public sealed class RecordPhaseAccessTests
 
     // ---- the definition
 
-    private static IReadOnlyList<DefinitionFieldError> Check(JsonObject payload) => new ModelDefinitionKind(Catalog).Validate(payload.ToJsonString(), new DefinitionLimits());
+    private static IReadOnlyList<DefinitionFieldError> Check(JsonObject payload) => new ModelDefinitionKind().Validate(payload.ToJsonString(), new DefinitionLimits());
 
     [Fact]
     public void A_model_with_phase_access_is_valid_and_is_read_as_it_is_written()

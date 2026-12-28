@@ -8,7 +8,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class RecordAuditProviderTests
 {
     private const string Article = """
-        { "adopt": { "entity": "HelpArticle", "columns": { "code": "Code" }, "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null } },
+        { "adopt": { "entity": "HelpArticle", "table": { "name": "HelpArticles", "key": "HelpArticleId" }, "columns": { "code": "Code" }, "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null } },
           "fields": [ { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" } } ] }
         """;
 

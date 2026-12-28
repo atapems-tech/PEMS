@@ -14,7 +14,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class WritableAdoptionAndLifecycleTests
 {
     private const string Kpi = """
-        { "adopt": { "entity": "KpiTarget", "columns": { "key": "KpiKey", "target": "TargetValue" },
+        { "adopt": { "entity": "KpiTarget", "table": { "name": "KpiTargets", "key": "KpiTargetId" }, "columns": { "key": "KpiKey", "target": "TargetValue" },
                      "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" }, "write": true },
           "titleField": "key",
           "fields": [
@@ -23,7 +23,7 @@ public sealed class WritableAdoptionAndLifecycleTests
         """;
 
     private static IReadOnlyList<DefinitionFieldError> Check(string payload)
-        => new ModelDefinitionKind(new EntityCatalog([EntityRegistration.Of(typeof(KpiTarget))!]))
+        => new ModelDefinitionKind()
             .Validate(payload, new DefinitionLimits());
 
     [Fact]

@@ -27,7 +27,7 @@ public static class SystemDefinitionSeeder
         var log = services.GetService<ILoggerFactory>()?.CreateLogger("SystemDefinitionSeeder");
         var db = services.GetService<PEMS.Persistence.Context.PEMSDbContext>();
         // what a database of an earlier version holds is converted once, before anything of this version reads it
-        ConversionStep[] steps = [new FourKindsStep(), .. MovedKeysStep.All(), .. MovedWordsStep.All(package)];
+        ConversionStep[] steps = [new FourKindsStep(), .. MovedKeysStep.All(), .. MovedWordsStep.All(package), new ModelTablesStep()];
         if (db is not null && await ConversionStep.RunAsync(db, steps, log, ct)) await shipper.ReadReferencesAsync(ct);
         var result = await shipper.ShipAsync(package, "system", ct);
         log?.LogInformation("System definitions: {Created} created, {Upgraded} upgraded, {Unchanged} unchanged, {Kept} kept as customized, "

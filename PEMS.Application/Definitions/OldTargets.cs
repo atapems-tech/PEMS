@@ -108,8 +108,6 @@ public static partial class OldTargets
             }
             if (node is not JsonObject o || name == "import") return;   // an import maps columns by their names
             if (Str(o["target"]) is { } target && target.StartsWith(Old, StringComparison.Ordinal)) Pointing(o, target[Old.Length..]);
-            if (o["targets"] is JsonArray targets) for (var i = 0; i < targets.Count; i++) targets[i] = Model(Str(targets[i]));
-            if (o["targets"] is JsonArray) o.Remove("targetLabel");   // a row of many models is labelled by its model
             if (name == "linkTexts" && Str(o["entity"]) is { } linked && Model(Old + linked) is { } model && model.Contains('.', StringComparison.Ordinal))
             {
                 Rename(o, "entity", "model");

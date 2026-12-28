@@ -47,7 +47,6 @@ public sealed partial class ModelDefinitionKind
         // (after the loop)
         errors.AddRange(RecordFiles.Check(f, at));
         ModelLabelWith.Validate(f, at, errors);
-        ModelReferences.Validate(f, at, errors);   // a reference's targets
         errors.Expect(f["format"], format => type == "text" && RecordHtml.IsHtml(Str(format)), at + "/format",
             EngineBoth("model.formatHtmlOnTextField"));
         errors.Expect(f["rank"], _ => type == "decimal", at + "/rank",

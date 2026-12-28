@@ -615,14 +615,6 @@
       "en": "The automatic stage-skip loop exceeded its limit.",
       "fa": "حلقه‌ی Skip خودکار مراحل گردش‌کار از حد مجاز گذشت."
     },
-    "model.baseCatalogEntityInheritsFrom": {
-      "en": "base is the catalog entity {0} inherits from (its base table).",
-      "fa": "base موجودیتِ کاتالوگ است که {0} از آن ارث می‌برد (جدولِ پایه‌ی آن)."
-    },
-    "model.catalogWritesAdoptionReadOnly": {
-      "en": "The catalog writes {0}; an adoption of it is read only (one writer per table).",
-      "fa": "کاتالوگ {0} را می‌نویسد؛ پذیرش آن فقط‌خواندنی است."
-    },
     "model.choiceNumberFieldNumberAs": { "en": "A choice of a number field has the number as its value.", "fa": "گزینهٔ یک فیلد عددی، عدد را در value دارد." },
     "model.newValuesTextWithChoices": {
       "en": "newValues, and choices \"used\", are for a text field; newValues stands beside its choices.",
@@ -672,10 +664,6 @@
     "model.filterNamesFieldSlugTarget": { "en": "A filter names a field slug of the target model.", "fa": "filter نام فیلدی از مدل مقصد را می‌آورد." },
     "model.formatHtmlOnTextField": { "en": "format is html, on a text field.", "fa": "format مقدار html است، روی فیلد متنی." },
     "model.givenOnSave": { "en": "Given on save", "fa": "هنگام ذخیره داده می‌شود" },
-    "model.idWholeNumberPropertyKey": {
-      "en": "id is a whole-number property of {0}, the key of the row the reference points to.",
-      "fa": "id ویژگیِ عددیِ {0} است، کلیدِ ردیفی که ارجاع به آن اشاره می‌کند."
-    },
     "model.linkListFieldLinksMapped": {
       "en": "A link-list field is { links (a mapped entity), key (its property with the record's id), value (its property with the linked id), exceptSelf, set }.",
       "fa": "فیلدِ فهرستِ پیوند به شکل { links, key, value, exceptSelf, set } است."
@@ -720,7 +708,6 @@
     "model.notFieldModel": { "en": "'{0}' is not a field of the model.", "fa": "«{0}» فیلدِ مدل نیست." },
     "model.notFieldModel2": { "en": "'{0}' is not a field of the model.", "fa": "«{0}» فیلدی از این مدل نیست." },
     "model.notMappedProperty": { "en": "'{0}' is not a mapped property of {1}.", "fa": "«{0}» ویژگیِ نگاشت‌شده‌ی {1} نیست." },
-    "model.notTargetField": { "en": "'{0}' is not a target of the field.", "fa": "«{0}» مقصدِ این فیلد نیست." },
     "model.permissionRequired": { "en": "Permission \"{0}\" is required.", "fa": "مجوز «{0}» لازم است." },
     "model.permissionsNamesPermissionModuleAction": {
       "en": "permissions names a permission Module.Action for each of read, create, edit and delete, and stands without rights.",
@@ -728,14 +715,6 @@
     },
     "model.rankBelongsDecimalField": { "en": "rank belongs to a decimal field.", "fa": "rank متعلق به فیلد اعشاری است." },
     "model.recordNoStartOrEnd": { "en": "The record has no start or end to move.", "fa": "رکورد شروع یا پایانی برای جابه‌جایی ندارد." },
-    "model.referenceMoreThanOneTarget": {
-      "en": "A reference with more than one target maps the type (or module) column too.",
-      "fa": "ارجاعِ چندمقصدی ستونِ نوع (یا ماژول) را هم نگاشت می‌کند."
-    },
-    "model.referenceNamesTargetsModuleModel": {
-      "en": "A reference names 1 to {0} targets (module.model).",
-      "fa": "فیلد ارجاع چندگانه 1 تا {0} مقصد نام می‌برد."
-    },
     "model.requireactiveTrueOrFalseOn": {
       "en": "requireActive is true or false, on a lookup to a model.",
       "fa": "requireActive مقدار true یا false است، روی فیلد ارجاعی به یک مدل."
@@ -778,11 +757,6 @@
       "en": "table is { name, key, schema (optional), base (optional: { name, key, schema, columns }) } with plain identifiers.",
       "fa": "table به شکل { name, key, schema, base } با شناسه‌های ساده است."
     },
-    "model.tableOnlyAdoptionNamesIts": {
-      "en": "A table-only adoption names its base table inside table.base.",
-      "fa": "پذیرشِ فقط‌جدول جدولِ پایه را در table.base می‌آورد."
-    },
-    "model.targetItsOwnValueType": { "en": "The target '{0}' has its own value of the type column.", "fa": "مقصدِ «{0}» مقدارِ خودش را در ستونِ نوع دارد." },
     "model.targetlabelFieldModelLookupPoints": {
       "en": "targetLabel is a field of the model a lookup points to, or a template of its fields such as \"{first-name} {last-name}\".",
       "fa": "targetLabel فیلدی از مدل مقصد است، یا الگویی مانند \"{first-name} {last-name}\"."
@@ -812,10 +786,6 @@
       "fa": "twin نامک فیلد متنی دیگری از همین مدل است (بدون twin خودش): خواننده فارسی آن را می‌بیند اگر خالی نباشد."
     },
     "model.twoChoicesHold": { "en": "Two choices hold '{0}'.", "fa": "دو گزینه مقدار '{0}' دارند." },
-    "model.typeTextPropertyTypeOr": {
-      "en": "type is a text property of {0}, the type or module of the row.",
-      "fa": "type ویژگیِ متنیِ {0} است، نوع یا ماژولِ ردیف."
-    },
     "model.valueTextTableKeepsAt": {
       "en": "value is the text the table keeps, at most 100 characters, on a field without a map of values.",
       "fa": "value متنی است که جدول نگه می‌دارد، حداکثر ۱۰۰ نویسه، روی فیلدی بدون نگاشت values."
@@ -967,7 +937,6 @@
     "record.valueStepCouldNotWorked": { "en": "A value of this step could not be worked out.", "fa": "یک مقدار این گام قابل محاسبه نبود." },
     "record.whenchangedTrueOrFalse": { "en": "whenChanged is true or false.", "fa": "whenChanged درست یا نادرست است." },
     "record.whereObjectFieldValue": { "en": "where is an object: field to value.", "fa": "where یک شیء است: فیلد به مقدار." },
-    "record.youMayNotAttachRecord": { "en": "You may not attach this to that record.", "fa": "اجازه‌ی پیوست کردن به آن رکورد را ندارید." },
     "record.youMayNotChangeField": { "en": "You may not change this field.", "fa": "اجازه‌ی تغییر این فیلد را ندارید." },
     "record.youMayNotReadTemplate": { "en": "You may not read the template list.", "fa": "اجازه‌ی خواندن فهرست الگو را ندارید." },
     "record.youNotAllowedDo": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." },
@@ -1424,8 +1393,6 @@
     "notification.record": { "en": "{0} record {1}: {2}", "fa": "رکورد {1} از {0}: {2}" },
     "flow.noRuleFits": { "en": "No approval rule fits this record; the step is blocked until one is set up.", "fa": "هیچ قاعده‌ی تأییدی با این رکورد جور نیست؛ تا تنظیم آن این گام بسته است." },
     "flow.needsRole": { "en": "This step needs the role {0}.", "fa": "این گام به نقش «{0}» نیاز دارد." },
-    "model.entityOfCatalog": { "en": "entity is one of the catalog: {0}.", "fa": "entity یکی از موجودیت‌های کاتالوگ است: {0}." },
-    "model.fieldDoesNotFit": { "en": "The field '{0}' ({1}) does not fit {2} ({3}).", "fa": "فیلد «{0}» ({1}) با نوعِ {2} ({3}) جور نیست." },
     "model.systemColumnsOfEntity": {
       "en": "system maps {0} (and {1}, a byte[] row version) to properties of {2}.",
       "fa": "system ستون‌های سیستمی ({0} و {1}، نسخه‌ی ردیف از نوع byte[]) را به ویژگی‌های {2} نگاشت می‌کند."
@@ -1437,8 +1404,6 @@
     },
     "model.word": { "en": "model", "fa": "مدل" },
     "record.notOfChosen": { "en": "This {0} does not belong to the chosen {1}.", "fa": "این {0} به {1} انتخاب‌شده تعلق ندارد." },
-    "model.targetsOfReference": { "en": "targets belongs to a reference field.", "fa": "targets متعلق به فیلد ارجاع چندگانه است." },
-    "model.targetIsModelOnce": { "en": "A target is a model (module.model), named once.", "fa": "مقصد یک مدل است و یک بار نام برده می‌شود." },
     "model.columnTypeKept": {
       "en": "{0}: the column '{1}' is {2}, the model says {3}; narrowing or changing a type waits until storage.changed says what becomes of the values, the column is kept.",
       "fa": "{0}: ستون «{1}» {2} است و مدل {3} می‌گوید؛ تا storage.changed نگوید می‌ماند."

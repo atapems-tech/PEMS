@@ -105,7 +105,7 @@ public class BorrowedModelPartsTests
     [Fact]
     public async Task A_change_that_breaks_the_models_that_take_the_part_is_refused()
     {
-        var check = new BorrowedPartsCheck(Store(Line), EntityCatalog.Default());
+        var check = new BorrowedPartsCheck(Store(Line));
         Assert.Empty(await check.CheckAsync("core", "shop.order", Order));
         var error = Assert.Single(await check.CheckAsync("core", "shop.order", """{ "fields": [] }"""));
         Assert.Contains("shop.line", error.Message);

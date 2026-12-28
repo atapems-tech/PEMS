@@ -153,7 +153,6 @@ public static class ModelRecords
             ClampToRange = number && On(f["clampInsteadOfRefuse"]),
             DefaultForInvalid = On(f["defaultInsteadOfRefuse"]),
             NextScope = number ? FieldNormalize.NextScope(f["default"]) : null,
-            Targets = ModelReferences.TargetsOf(f),
         };
         return text ? Numbered(field, f) : lookup ? LookedUp(field, f) : field;
     }

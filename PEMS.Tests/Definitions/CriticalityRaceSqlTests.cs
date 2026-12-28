@@ -83,7 +83,7 @@ public sealed class CriticalityRaceSqlTests
             .BuildServiceProvider();
         await using (var db = sql.NewContext())
             foreach (var key in new[] { Model, Asked })
-                Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse("assets", key["assets.".Length..], ShippedDefinitions.Payload("model", key)), catalog, db.Model));
+                Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse("assets", key["assets.".Length..], ShippedDefinitions.Payload("model", key)), db.Model));
 
         var scopes = services.GetRequiredService<IServiceScopeFactory>();
         var steps = new ServiceCollection();

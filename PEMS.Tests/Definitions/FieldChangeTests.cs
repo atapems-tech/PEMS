@@ -58,7 +58,7 @@ public sealed class FieldChangeTests
 
     private static List<string> Steps(IReadOnlyList<SchemaChange> changes) => changes.Select(c => c.Change).ToList();
 
-    private static IReadOnlyList<DefinitionFieldError> Check(JsonObject payload) => new ModelDefinitionKind(new EntityCatalog()).Validate(payload.ToJsonString(), new DefinitionLimits());
+    private static IReadOnlyList<DefinitionFieldError> Check(JsonObject payload) => new ModelDefinitionKind().Validate(payload.ToJsonString(), new DefinitionLimits());
 
     // ---- a field of its own in an adopted table
 
@@ -80,14 +80,14 @@ public sealed class FieldChangeTests
         var place = With(Visit, root => ((JsonArray)root["fields"]!).Add(Json("""{ "slug": "place", "type": "number", "title": { "fa": "مکان", "en": "Place" } }""")));
         var type = ModelRecords.Parse("fieldchangeqa", "visit", place);
         var model = new Microsoft.EntityFrameworkCore.ModelBuilder().FinalizeModel();
-        Assert.Empty(ModelAdoptions.Register(type, new EntityCatalog(), model, new HashSet<string>()));
+        Assert.Empty(ModelAdoptions.Register(type, model, new HashSet<string>()));
         Assert.True(ModelAdoptions.Waits(type, "place"));
         Assert.Contains("NULL", RecordSql.Column(type, "place"), StringComparison.Ordinal);
         Assert.Empty(ModelAdoptions.WriteColumns(type, "place", 3));
         Assert.Null(RecordWrites.CheckRequired(type, null, new Dictionary<string, object?> { ["title"] = "A" }, false));
         Assert.False(RecordWrites.CheckRequired(type, null, new Dictionary<string, object?> { ["title"] = "A", ["place"] = 3 }, false)!.Ok);   // refused, not lost
 
-        Assert.Empty(ModelAdoptions.Register(type, new EntityCatalog(), model, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "[dbo].[Visits].[x-place]" }));
+        Assert.Empty(ModelAdoptions.Register(type, model, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "[dbo].[Visits].[x-place]" }));
         Assert.False(ModelAdoptions.Waits(type, "place"));
         Assert.Equal("[x-place]", RecordSql.Column(type, "place"));
         Assert.Equal(new (string, object?)[] { ("[x-place]", 3) }, ModelAdoptions.WriteColumns(type, "place", 3).ToArray());
@@ -171,7 +171,7 @@ public sealed class FieldChangeTests
     public void Another_kind_of_value_never_becomes_a_person_or_a_file()
     {
         ModelField Of(string type) => new("a", type, null, false, 18, 2);
-        foreach (var type in new[] { "user", "file", "status", "reference" })
+        foreach (var type in new[] { "user", "file", "status" })
         {
             Assert.StartsWith("CAST(NULL", FieldConversion.To(Of(type), "v.[v0]", "text", null), StringComparison.Ordinal);
             Assert.StartsWith("CAST(NULL", FieldConversion.To(Of(type), "v.[v0]", null, null), StringComparison.Ordinal);
@@ -275,7 +275,7 @@ public sealed class FieldChangeTests
         using var db = PemsDbContextFactory.CreateInMemory("field-change-" + Guid.NewGuid());
         RecordWhere.UseModel(db.Model);
         string With(string type) => FieldChangeTests.With(Visit, root => ((JsonArray)root["fields"]!).Add(Json($$"""{ "slug": "place", "type": "{{type}}", "title": { "fa": "مکان", "en": "Place" } }"""))).ToJsonString();
-        var check = new OwnColumnCheck(new EntityCatalog(), new StubDefinitionStore(new PublishedDefinition("model", "qa.visit", "core", 1, With("text"), "h")));
+        var check = new OwnColumnCheck(new StubDefinitionStore(new PublishedDefinition("model", "qa.visit", "core", 1, With("text"), "h")));
         Assert.Empty(await check.CheckAsync("core", "qa.trip", With("text")));
         Assert.Empty(await check.CheckAsync("core", "qa.visit", With("number")));   // its own change
         var error = Assert.Single(await check.CheckAsync("core", "qa.trip", With("number")));

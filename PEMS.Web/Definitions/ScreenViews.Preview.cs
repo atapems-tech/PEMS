@@ -221,7 +221,7 @@ public static partial class ScreenViews
         },
     };
 
-    public static string OwnerOf(string modelKey, int id) => new ReferenceValue(modelKey, id).ToString();
+    public static string OwnerOf(string modelKey, int id) => $"{modelKey}/{id.ToString(CultureInfo.InvariantCulture)}";
 
     /// <summary>The files of a record as the list shows them: newest first (upload time, then id), each with <c>name</c> (the <c>name</c> field, else the
     /// stored file's name) and <c>preview</c>, the <c>/a/</c> address of its file field (<see cref="RecordFiles.PreviewSrc"/>).</summary>

@@ -786,12 +786,11 @@
       "required": { "type": "boolean", "description": { "en": "Whether a value is required, or the list of required names.", "fa": "اینکه مقدار الزامی است، یا فهرست نام‌های الزامی." } }
     } },
     "model.adopt": { "type": "object", "description": { "en": "The inputs of model.adopt.", "fa": "ورودی‌های model.adopt." }, "properties": {
-      "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
+      "entity": { "type": "string", "description": { "en": "The name of a row of the table in the change log.", "fa": "نام ردیف‌های این جدول در گزارش تغییرات." } },
       "columns": { "type": "object", "description": { "en": "The column of each field whose column has not the name of the field. The others are found by name: OrderDate of order-date, SupplierId of the lookup supplier.", "fa": "ستون هر فیلدی که ستونش نام خود فیلد را ندارد. بقیه با نام پیدا می‌شوند: OrderDate برای order-date و SupplierId برای ارجاع supplier." } },
       "own": { "type": "array", "items": { "type": "string" }, "description": { "en": "The fields that were added later and have a column of their own.", "fa": "فیلدهایی که بعداً افزوده شده‌اند و ستون خودشان را دارند." } },
       "system": { "type": "object", "description": { "en": "A platform part, or the system columns of an adopted table.", "fa": "بخش سکویی، یا ستون‌های سیستمی جدول پذیرفته‌شده." } },
       "write": { "type": "boolean", "description": { "en": "Whether, or who, may write.", "fa": "اینکه نوشتن مجاز است یا چه کسی می‌تواند بنویسد." } },
-      "base": { "type": "string", "description": { "en": "The entity the adopted table inherits from.", "fa": "موجودیتی که جدول پذیرفته‌شده از آن ارث می‌برد." } },
       "table": { "type": "object", "description": { "en": "The table: its name, key and schema.", "fa": "جدول: نام، کلید و شِمای آن." } }
     } },
     "model.adopt.sideRow": { "type": "object", "description": { "en": "The inputs of model.adopt.sideRow.", "fa": "ورودی‌های model.adopt.sideRow." }, "properties": {
@@ -819,11 +818,6 @@
         "separator": {"type": "string", "description": {"en": "What stands between the name and the text of a line.", "fa": "آنچه میان نام و متنِ هر خط می‌آید."}},
         "always": {"type": "object", "description": {"en": "The line a list always has, and the text it takes when blank: { name, text }.", "fa": "خطی که فهرست همیشه دارد و متنی که در حالت خالی می‌گیرد: { name, text }."}}
       } },
-    "model.adopt.reference": { "type": "object", "description": { "en": "The inputs of model.adopt.reference.", "fa": "ورودی‌های model.adopt.reference." }, "properties": {
-      "id": { "type": "string", "description": { "en": "The id of the row or of the instance; often a value such as {{params.id}}.", "fa": "شناسه ردیف یا نمونه؛ اغلب مقداری مانند {{params.id}}." } },
-      "type": { "type": "string", "description": { "en": "The type of the value or of the part.", "fa": "نوع مقدار یا نوع این بخش." } },
-      "types": { "type": "object", "description": { "en": "The types this part covers.", "fa": "نوع‌هایی که این بخش پوشش می‌دهد." } }
-    } },
     "model.adopt.storedValues": { "type": "object", "description": { "en": "The inputs of model.adopt.storedValues.", "fa": "ورودی‌های model.adopt.storedValues." }, "properties": {
       "column": { "type": "string", "description": { "en": "The column that holds the value.", "fa": "ستونی که مقدار را نگه می‌دارد." } },
       "values": { "type": "object", "description": { "en": "The value the column stores for each slug; statuses of a flow may share one (the open task says which).", "fa": "مقدارها بر پایه نام: فیلد یا نام به مقدار، متن یا عبارت." } },
@@ -1090,7 +1084,6 @@
       "maxFileMb": { "type": "integer", "description": { "en": "The largest file, in megabytes.", "fa": "بیشترین اندازه فایل به مگابایت." } },
       "format": { "type": "string", "description": { "en": "The format: of a file (csv, xlsx, pdf) or of a field's text.", "fa": "قالب: قالب فایل (csv، xlsx، pdf) یا قالب متن فیلد." } },
       "rank": { "type": "object", "description": { "en": "The order of a row among its peers: scope, active, gate, scopeTargets.", "fa": "ترتیب ردیف میان هم‌ردیف‌ها: scope، active، gate، scopeTargets." } },
-      "targets": { "type": "array", "description": { "en": "The models or entities a reference field may point to.", "fa": "مدل‌ها یا موجودیت‌هایی که فیلد ارجاع می‌تواند به آن‌ها اشاره کند." } },
       "tree": { "type": "boolean", "description": { "en": "The parent lookup that makes the rows a tree.", "fa": "جست‌وجوی والد که ردیف‌ها را درخت می‌کند." } },
       "maxDepth": { "type": "integer", "description": { "en": "The deepest level of the tree.", "fa": "بیشترین عمق درخت." } },
       "twin": { "type": "string", "description": { "en": "The field that holds the same text in the other language.", "fa": "فیلدی که همین متن را به زبان دیگر نگه می‌دارد." } },

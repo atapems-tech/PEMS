@@ -234,14 +234,6 @@ public static partial class RecordLookups
             foreach (var row in rows) row[column] = Labelled(row.GetValueOrDefault(source.Name), texts);
             return;
         }
-        if (source is { Type: ModelReferences.Type })
-        {
-            var texts = await ReferenceTextsAsync(services, db, source, rows, roles, userName, culture, ct);
-            foreach (var row in rows)
-                row[column] = row.GetValueOrDefault(source.Name) is string value
-                    ? texts.GetValueOrDefault(ModelReferences.Parse(value)?.ToString() ?? value) : null;
-            return;
-        }
         // the names of the ids of a link list that names its target
         if (source is not null && RecordLinkTargets.Of(type, source.Name) is { } linkList)
         {

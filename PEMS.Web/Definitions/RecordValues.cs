@@ -29,8 +29,6 @@ public static class RecordValues
         value = FieldNormalize.Clamp(field, value);
         if (value is string s)
         {
-            // target/id of a listed target
-            if (field.Type == ModelReferences.Type) return ModelReferences.Fit(field, s) ?? (object)new EntityJson.NotConvertible();
             var max = field.Type switch { "text" => field.MaxLength ?? (field.Multiline ? int.MaxValue : 200), "user" => 256, "file" => 400, _ => 100 };
             if (s.Length > max) return new EntityJson.NotConvertible();
             // a model's choice field takes the value of one of its choices only

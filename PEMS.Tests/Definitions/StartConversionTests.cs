@@ -184,6 +184,61 @@ public class StartConversionTests
         Assert.NotNull(Served(await RowAsync("model", "desk.untouched"))["list"]!["users"]!["rows"]!["provider"]);
     }
 
+    private static JsonObject Tabled(string payload, List<string> told)
+    {
+        using var db = new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer("Server=none;Database=none").Options);
+        var read = O(payload);
+        ModelTablesStep.Read(read, db.Model, told);
+        return read;
+    }
+
+    [Fact]
+    public void A_model_that_adopts_by_its_class_names_the_table_and_its_columns()
+    {
+        var told = new List<string>();
+        var adopt = Tabled("""
+            { "storage": { "adopt": { "entity": "Project", "own": ["mine"], "columns": { "title": "ProjectName",
+                "state": { "column": "Status", "values": { "open": "Open" } } }, "system": { "created-at": "CreatedDate", "updated-at": null } } },
+              "fields": [ { "slug": "title", "type": "text" }, { "slug": "state", "type": "choice" }, { "slug": "start-date", "type": "date" },
+                { "slug": "mine", "type": "text" } ] }
+            """, told)["storage"]!["adopt"]!;
+        Assert.Equal("""{"name":"Projects","key":"ProjectId"}""", adopt["table"]!.ToJsonString());
+        Assert.Equal("""{"title":"ProjectName","state":{"column":"Status","values":{"open":"Open"}}}""", adopt["columns"]!.ToJsonString());   // start-date by its name
+        Assert.Equal("""{"created-at":"CreatedDate","updated-at":null}""", adopt["system"]!.ToJsonString());
+        Assert.Equal("Project", (string?)adopt["entity"]);   // the name in the change log
+        Assert.Single(told);
+    }
+
+    [Theory]
+    [InlineData("""{ "storage": { "adopt": { "entity": "NoSuchClass", "columns": { "title": "Name" } } }, "fields": [ { "slug": "title", "type": "text" } ] }""")]
+    [InlineData("""{ "storage": { "adopt": { "entity": "Project", "columns": { "title": "NoSuchColumn" } } }, "fields": [ { "slug": "title", "type": "text" } ] }""")]
+    public void An_adoption_that_cannot_be_read_whole_is_told_and_stays_as_it_is(string payload)
+    {
+        var told = new List<string>();
+        Assert.True(JsonNode.DeepEquals(O(payload), Tabled(payload, told)));
+        Assert.Single(told);
+    }
+
+    [Fact]
+    public async Task A_reference_is_a_plain_field_on_its_column_and_only_an_administrator_writes_it()
+    {
+        await PutAsync("model", "desk.paper", """
+            { "storage": { "adopt": { "entity": "Paper", "table": { "name": "Papers", "key": "Id" },
+                "columns": { "about": { "id": "RelatedId", "type": "RelatedType", "types": { "desk.ticket": "Ticket" } } } } },
+              "fields": [ { "slug": "about", "type": "reference", "targets": ["desk.ticket"], "required": true } ] }
+            """, origin: DefinitionOrigin.Customer);
+        await PutAsync("model", "desk.file", """{ "fields": [ { "slug": "owner", "type": "reference", "targets": ["desk.ticket"] } ] }""", origin: DefinitionOrigin.Customer);
+
+        await RunAsync(new ModelTablesStep());
+
+        var paper = Served(await RowAsync("model", "desk.paper"));
+        Assert.Equal("RelatedId", (string?)paper["storage"]!["adopt"]!["columns"]!["about"]);
+        Assert.True(JsonNode.DeepEquals(O("""{ "slug": "about", "type": "number", "write": ["SystemAdmin"] }"""), paper["fields"]![0]));
+        // the column of its own holds target/id, which is a text
+        Assert.True(JsonNode.DeepEquals(O("""{ "slug": "owner", "type": "text", "maxLength": 160, "write": ["SystemAdmin"] }"""),
+            Served(await RowAsync("model", "desk.file"))["fields"]![0]));
+    }
+
     [Fact]
     public void Every_word_that_moved_reads_what_has_no_old_word_as_it_is()
         => Assert.Equal("""{"a":{"component":"tabs"}}""",

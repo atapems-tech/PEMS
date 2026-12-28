@@ -155,7 +155,7 @@ public sealed partial class DefinitionDesigner
         var entry = new JsonObject { ["from"] = type };
         if (Mapping(published, slug) is { } column) entry = new JsonObject { ["from"] = column.DeepClone(), ["type"] = type };
         else if ((published["changed"] as JsonObject)?[slug] is JsonObject earlier
-            && !(Str(earlier["from"]) is { } word && (Slug.FieldTypes.Contains(word) || word == "reference"))) entry = (JsonObject)earlier.DeepClone();
+            && !(Str(earlier["from"]) is { } word && Slug.FieldTypes.Contains(word))) entry = (JsonObject)earlier.DeepClone();
         entry["values"] = values;
         ((root["adopt"] as JsonObject)?["columns"] as JsonObject)?.Remove(slug);
         if (root["changed"] is not JsonObject changed) root["changed"] = changed = [];

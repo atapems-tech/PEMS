@@ -126,12 +126,12 @@ public sealed class FlowStepRulesTests
     [Fact]
     public void Statuses_of_a_flow_may_share_one_stored_value_and_the_open_task_tells_them_apart()
     {
-        var kind = new ModelDefinitionKind(new EntityCatalog());
+        var kind = new ModelDefinitionKind();
         Assert.Empty(kind.Validate(Job.Replace("TYPE", "status"), new DefinitionLimits()));
         Assert.Contains(kind.Validate(Job.Replace("\"type\": \"TYPE\"", "\"type\": \"text\", \"maxLength\": 40"), new DefinitionLimits()), e => e.Pointer.EndsWith("/values/released", StringComparison.Ordinal));
 
         var type = ModelRecords.Parse("tabqa", "job", Job.Replace("TYPE", "status"));
-        Assert.Empty(ModelAdoptions.Register(type, new EntityCatalog(), new ModelBuilder().FinalizeModel()));
+        Assert.Empty(ModelAdoptions.Register(type, new ModelBuilder().FinalizeModel()));
         var read = RecordSql.Column(type, "stage");
         Assert.Contains("WHEN N'Open' THEN N'planning' WHEN N'Assigned' THEN COALESCE((SELECT TOP (1) t.[s] FROM (SELECT ", read, StringComparison.Ordinal);
         Assert.Contains("[module] = N'tabqa' AND [model] = N'job' AND [closed-at] IS NULL AND [status] IN (N'ready', N'released')) t WHERE t.[r] = [JobId] ORDER BY t.[i] DESC), N'ready')", read, StringComparison.Ordinal);

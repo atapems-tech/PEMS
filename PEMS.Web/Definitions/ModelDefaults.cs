@@ -32,7 +32,7 @@ public static partial class ModelDefaults
     /// field).</summary>
     public static string LabelColumn(string slug) => Lines.LabelColumn(slug);
 
-    private static bool HasLabel(ModelFieldInfo f) => f.Type is "lookup" or "choice" or "status" or ModelReferences.Type;
+    private static bool HasLabel(ModelFieldInfo f) => f.Type is "lookup" or "choice" or "status";
 
     // the column of the grid rows that shows a field
     private static string ShownName(ModelFieldInfo f) => HasLabel(f) ? LabelColumn(f.Slug) : f.Slug;

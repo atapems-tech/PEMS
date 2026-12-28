@@ -135,7 +135,7 @@ public sealed class BorrowedPartsStore(IDefinitionStore inner) : IDefinitionStor
 
 /// <summary>The check of a model that takes parts from another, and of a model others take parts from: each of them is checked as it will be read, so a rule
 /// that names a field the model does not have is refused before it is published.</summary>
-public sealed class BorrowedPartsCheck(IDefinitionStore store, EntityCatalog catalog) : IDefinitionKeyedCheck
+public sealed class BorrowedPartsCheck(IDefinitionStore store) : IDefinitionKeyedCheck
 {
     public string Kind => SlugKinds.Model;
 
@@ -156,7 +156,7 @@ public sealed class BorrowedPartsCheck(IDefinitionStore store, EntityCatalog cat
     }
 
     private IEnumerable<DefinitionFieldError> Checked(JsonObject payload, Func<string, JsonObject?> models)
-        => new ModelDefinitionKind(catalog)
+        => new ModelDefinitionKind()
             .Validate(BorrowedModelParts.Whole(payload, models).ToJsonString(PemsJson.Options), new DefinitionLimits());
 
     private async Task<Dictionary<string, JsonObject>> PayloadsAsync(string kind, string appKey, CancellationToken ct)

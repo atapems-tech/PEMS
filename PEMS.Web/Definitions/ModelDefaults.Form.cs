@@ -34,8 +34,6 @@ public static partial class ModelDefaults
         {
             // the file is stored by the save (file.upload with the field's profile and limit) and the field takes its key; an edit without a file keeps it
             case RecordFiles.FileType: field["kind"] = "file"; break;
-            // the owner comes with the address (?owner=m.x/5 fills the field of the same name) or the loaded row; the save checks that the user may edit it
-            case ModelReferences.Type: (field["hidden"], field["maxLength"]) = (true, ModelReferences.MaxLength); break;
             case "text" when html: field["kind"] = "richText"; break;
             case "decimal": field["step"] = f.Scale <= 0 ? "1" : "0." + new string('0', Math.Min(f.Scale, 10) - 1) + "1"; break;
             case "bool": field["kind"] = "switch"; break;
