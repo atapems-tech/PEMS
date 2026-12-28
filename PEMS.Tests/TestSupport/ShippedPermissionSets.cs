@@ -38,7 +38,7 @@ public static class ShippedPermissionSets
         string[] full = ["WorkOrder.View", "WorkOrder.Create", "WorkOrder.Edit", "WorkOrder.Approve"];
         await StoredRights.SetAsync(db, "MaintenanceEngineer", held: true, full);
         await StoredRights.SetAsync(db, "EngineeringSupervisor", held: true, full);
-        await StoredRights.SetAsync(db, "EngineeringManager", held: true, [.. full, "WorkOrder.Delete"]);
+        await StoredRights.SetAsync(db, "EngineeringManager", held: true, full);
         await StoredRights.SetAsync(db, "Viewer", held: true, "WorkOrder.View");
     }
 

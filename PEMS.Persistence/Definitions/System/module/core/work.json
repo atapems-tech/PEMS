@@ -116,7 +116,6 @@
             { "name": "WorkOrder.Create", "title": { "en": "Create work orders", "fa": "ایجاد دستور کار" } },
             { "name": "WorkOrder.Edit", "title": { "en": "Edit work orders", "fa": "ویرایش دستور کار" } },
             { "name": "WorkOrder.Approve", "title": { "en": "Approve work orders (before the workflow)", "fa": "تأیید دستور کار (پیش از گردش‌کار)" } },
-            { "name": "WorkOrder.Delete", "title": { "en": "Delete work orders", "fa": "حذف دستور کار" } },
             { "name": "WorkOrder.Plan", "title": { "en": "Plan work orders", "fa": "برنامه‌ریزی دستور کار" } },
             { "name": "WorkOrder.Prepare", "title": { "en": "Prepare work orders", "fa": "آماده‌سازی دستور کار" } },
             { "name": "WorkOrder.Assign", "title": { "en": "Assign and schedule", "fa": "تخصیص و زمان‌بندی" } },
