@@ -144,7 +144,7 @@ public sealed class EveryModelEditedTests
         /// <summary>A plain field that nothing else in the model needs in its type.</summary>
         private static bool IsFree(JsonObject model, JsonObject field)
         {
-            var rules = string.Concat(Rules.Select(part => model[part]?.ToJsonString()));
+            var rules = string.Concat(Rules.Select(part => (model[part] ?? model["storage"]?[part])?.ToJsonString()));
             return field.All(p => p.Key is "slug" or "type" or "title" or "help" or "required" or "precision" or "scale") && !rules.Contains((string)field["slug"]!, StringComparison.Ordinal);
         }
 
