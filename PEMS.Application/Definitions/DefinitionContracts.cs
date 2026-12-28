@@ -164,6 +164,9 @@ public sealed record PublishedDefinition(string Kind, string Key, string AppKey,
     /// <summary>The module the definition belongs to (<see cref="ModuleContents"/>); null when no container holds it.</summary>
     public string? Module { get; init; }
 
+    /// <summary>The key of the model the part stands in; null when a module, flow or screen holds it.</summary>
+    public string? Model { get; init; }
+
     /// <summary>The payload as it is stored, where <see cref="PayloadJson"/> has the parts written out that it takes from other definitions; null when it takes
     /// none.</summary>
     public string? StoredJson { get; init; }

@@ -69,7 +69,8 @@ public sealed class DefinitionSectionIndex
                 if (held.ContainsKey(id)) continue;
                 var (title, description) = d.TextsIn(row.TitleJson, row.DescriptionJson);
                 var published = new PublishedDefinition(d.Kind, d.Key, appKey, d.Version
-                    ?? row.Version, d.PayloadJson, Hash(d.PayloadJson), title) { Module = modules.ModuleOf(row.Kind, row.Key) };
+                    ?? row.Version, d.PayloadJson, Hash(d.PayloadJson), title) { Module = modules.ModuleOf(row.Kind, row.Key),
+                    Model = row.Kind == DefinitionSections.Model ? row.Key : null };
                 held[id] = new HeldDefinition(published, row.Kind, row.Key, row.AppKey, description);
             }
         }

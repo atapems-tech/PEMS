@@ -174,7 +174,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
             foreach (var e in handler.Validate(held.PayloadJson, _limits)) bad("/payload" + held.At(e.Pointer), $"{held.Kind} '{held.Key}': {e.Message}");
             var (title, about) = held.TextsIn(file.TitleJson, description);
             given.Add((new PublishedDefinition(held.Kind, held.Key, held.AppKey ?? file.AppKey, held.Version ?? file.VersionNumber, held.PayloadJson,
-                Hash(held.PayloadJson), title), about));
+                Hash(held.PayloadJson), title) { Model = file.Kind == DefinitionSections.Model ? file.Key : null }, about));
         }
         return given;
     }

@@ -113,12 +113,11 @@ public static class RecordSchemaApplier
             // an override of a conventional action is checked against the model its key names
             if (Str(root["kind"]) == ActionConventions.Kind)
             {
-                if (!ActionConventions.TryParse(d.Key, out var typeKey, out var verb))
-                    { problems.Add($"action {d.Key}: an action of kind convention has a key {{recordType}}-{{create|edit|update|toggle|delete}} or "
+                if (!ActionConventions.TryParse(d.Key, out var entry, out var verb))
+                    { problems.Add($"action {d.Key}: an action of kind convention has a key {{form or list of a model}}-{{create|edit|update|toggle|delete}} or "
                         + $"{{module}}.{{model}}.{{create|edit|update|toggle|delete}}."); continue; }
                 var overrides = (root["parameters"] as JsonObject)?.DeepClone() as JsonObject ?? [];
-                var named = byKey.ContainsKey(typeKey) ? typeKey : (await new RecordTypeRegistry(store).GetAsync(typeKey, ct))?.Key ?? typeKey;
-                overrides["recordType"] = named;
+                overrides["recordType"] = (await ActionConventions.ModelOfAsync(store, entry, "core", ct))?.Key ?? entry;
                 root = new JsonObject { ["handler"] = ActionConventions.HandlerOf(verb), ["parameters"] = overrides };
             }
             root = ParameterSettings.Checked(root);
