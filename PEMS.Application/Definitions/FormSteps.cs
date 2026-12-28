@@ -63,7 +63,7 @@ public static class FormSteps
         if (Word(said[Comment]) is { } reason) values[Comment] = Posted(reason);
         foreach (var field in fields.Where(f => f != Word(said[Id]) && f != Word(said[Comment]) && !values.ContainsKey(f))) values[field] = Posted(field);
         var move = Lines.Over(new() { ["as"] = "move", ["handler"] = "workflow.transition" }, said.Where(p => p.Key is not (Take or Id or Comment)));
-        move[Values] = Lines.Over(values, said[Values] as JsonObject ?? []);
+        move[Values] = Lines.Over(values, StepShapes.WholeValues(said[Values] as JsonObject ?? []));
         StepShapes.WriteOut(move, model.Model);
         return move;
     }

@@ -118,6 +118,10 @@ public sealed class ModelFieldLines
         => string.Concat(slug.Split('-').Select((word, at) => at == 0 ? word : Capital(word)))
             + (Word(_fields.GetValueOrDefault(slug)?["type"]) == "lookup" ? "Id" : "");
 
+    /// <summary>The field of the model a line of a form fills; null when it fills none.</summary>
+    public string? FieldOf(JsonNode? line)
+        => Word((line as JsonObject)?[Fills]) ?? ((Word(line) ?? Word((line as JsonObject)?["name"])) is { } name && _fields.ContainsKey(name) ? name : null);
+
     private string SlugOf(string name, string? record)
     {
         var own = record == _record;
@@ -129,7 +133,7 @@ public sealed class ModelFieldLines
 
     public void WriteMap(JsonObject? write)
     {
-        if (write?["map"] is JsonArray names && NameList(names, n => SlugOf(n, Word(write["recordType"]) ?? _record)) is { } map) write["map"] = map;
+        if (write?["map"] is JsonArray names && names.All(n => Word(n) != AskedField.All) && NameList(names, n => SlugOf(n, Word(write["recordType"]) ?? _record)) is { } map) write["map"] = map;
     }
 
     /// <summary>The same for every write of an entry as it is stored, for the designer that adds a field to it or takes one away.</summary>

@@ -191,6 +191,11 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **A short member.** An entry of `pages`, `forms`, `sources` or `actions` of any container without a `payload` is written like an entry of the model: its properties stand beside `title`; `version` is 1 and the description is the title when they say nothing else. A page names its `layout` itself. One with a `payload`, or with an `appKey`, stays the whole document, and both kinds may stand beside each other.
 - **`{ "field": "issue-date" }`** in a form fills that field of the model under a name of its own: `issueDate`, or `employeeId` for the lookup `employee`. Label, kind, size and `required` come from the field.
 - **`requiredText`** is the message of every required field that has none of its own.
+- **A write of a form says no `map`** (`AskedField.cs`): `"save": { "handler": "record.create" }`, or a step of it on the rows of the model, saves every field of the model the form asks. An update leaves out a line that
+  is `readOnly`, a mode what it takes away. `"map": ["*", "isActive", { "note": null }]` is those, one more, and one less.
+- **The values of a step from one source are a list** (`StepShapes.cs`): `"values": { "field": ["reason"], "step:v": ["note"] }` is `"reason": "field:reason", "note": "step:v.note"`.
+- **`"opensRows": true`** beside the `permission` of a source: the same permission opens the rows it reads.
+- **A field of a `record`** has the title and the type of the field of the model its rows give under that name (`startDate` of `start-date`).
 - **`writes`** in a step lists the fields the step writes from the form fields that fill them; `map` and `values` say only what differs. A step on the rows of the own model (`record.create`, `record.read`, `record.update`, `record.delete`) does not name the model.
 - **A part without `component`** is texts and links (`{ "id": "back", "blocks": [...] }`) or a row of figures of one source (`{ "source": "/d/team?f.id={{params.id}}", "tiles": [{ "id": "code", "value": "code", "label": {...} }] }`).
 - **`storage.adopt.same`** lists the fields whose column has their own name (`OrderDate` of `order-date`, `SupplierId` of the lookup `supplier`); `columns` names only the others.

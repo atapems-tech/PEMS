@@ -98,7 +98,8 @@ def short_labels(m: ms.Model, e: dict, names: dict) -> dict:
         return {**p, "inputs": given} if isinstance(given, dict) else p
     if isinstance(e.get("parts"), dict):
         parts = {name: [part(p) for p in some] if isinstance(some, list) else some for name, some in e["parts"].items()}
-        e = {**e, "parts": ms.shown_parts(parts, lines(lambda n: m.detail_field(n, names)))}
+        e = {**e, "parts": ms.shown_parts(parts, lambda fields, source: lines(
+            lambda n: m.detail_field(n, m.names_shown(source, names)))(fields))}
     if "record" in e:
         e = {**e, "record": lines(lambda n: m.detail_field(n, names))(e["record"])}
     if "columns" not in e and isinstance((e.get("args") or {}).get("fields"), list):
@@ -124,36 +125,62 @@ def short_line(m: ms.Model, full: dict, required) -> object:
     return min(found, key=lambda x: (lines(x), isinstance(x, dict) and "field" not in x, size(x))) if found else None
 
 
-def short_step(m: ms.Model, written, filled: dict):
-    """The shortest way to write a step: no model when it works on the rows of its own, and `writes` for the fields it takes from form fields."""
-    full = ms.step(m, written, filled)
+def short_map(m: ms.Model, handler: str, names: dict, own: dict) -> list | None:
+    """The `map` of a write as it differs from what the form asks (`own`); None when it takes nothing of it."""
+    if not any(names.get(n) == slug for n, slug in own.items()):
+        return None
+    rest = {n: slug for n, slug in names.items() if own.get(n) != slug}
+    others = {n: slug for n, slug in rest.items() if m.slug_of(n, m.record) != slug} | {n: None for n in own if n not in names}
+    said = [n for n in rest if n not in others] + ([others] if others else [])
+    return [ms.ALL, *said] if said else []
+
+
+def short_step(m: ms.Model, written, asked: list):
+    """The shortest way to write a step: no model when it works on the rows of its own, `writes` for the fields it takes from form fields, and nothing for
+    those the form asks."""
+    full = ms.step(m, written, asked)
     if not isinstance(full, dict):
         return written
     p, values = dict(full.get("parameters") or {}), dict(full.get("values") or {})
     out = {k: v for k, v in full.items() if k not in ("parameters", "values")}
     if m.record and full.get("handler") in ms.ON_ROWS and p.get("recordType") == m.record:
         p.pop("recordType")
-    names, fields = p.get("map") if isinstance(p.get("map"), dict) else {}, []
+    names, fields, posted = p.get("map") if isinstance(p.get("map"), dict) else {}, [], {a.slug: a.name for a in asked}
     for name, slug in names.items():
-        if isinstance(slug, str) and values.get(name) == "field:" + name and name == (filled.get(slug) or m.filled(slug)):
+        if isinstance(slug, str) and values.get(name) == "field:" + name and name == (posted.get(slug) or m.filled(slug)):
             fields.append(slug)
-    found = []
+    found, own = [], ms.own_names(full.get("handler"), asked)
+    said = short_map(m, full.get("handler"), names, own) if (full.get("parameters") or {}).get("recordType") == m.record else None
+    if said is not None:
+        q = {k: v for k, v in p.items() if k != "map"} | ({"map": said} if said else {})
+        left = {k: v for k, v in values.items() if own.get(k) != names.get(k) or v != "field:" + k}
+        s = {**out, **({"parameters": q} if q else {}), **({"values": left} if left else {})}
+        if ms.same(ms.step(m, s, asked), full):
+            found.append(s)
     for writes in ([fields] if fields else []) + [[]]:
         gone = {n for n, slug in names.items() if slug in writes}
         rest, left = {k: v for k, v in names.items() if k not in gone}, {k: v for k, v in values.items() if k not in gone}
         q = {k: v for k, v in p.items() if k != "map"} | ({"map": rest} if rest or ("map" in p and not writes) else {})
         s = {**out, **({"writes": writes} if writes else {}), **({"parameters": q} if q or "parameters" in full and not writes and not m.record else {}),
             **({"values": left} if left or ("values" in full and not writes) else {})}
-        if ms.same(ms.step(m, s, filled), full):
+        if ms.same(ms.step(m, s, asked), full):
             found.append(s)
     return shorter(written, found)
 
 
-def short_steps(m: ms.Model, entry: dict, filled: dict) -> dict:
+def short_steps(m: ms.Model, entry: dict, asked: list) -> dict:
+    """A save or an action with its steps, or its own map, written short."""
     at = entry["parameters"] if isinstance(entry.get("parameters"), dict) else entry
+    handler = entry.get("handler")
+    if isinstance(at.get("map"), (dict, list)) and at.get("recordType", m.record) == m.record and ms.ALL not in at["map"]:
+        names = m.with_map(at)["map"]
+        said = short_map(m, handler, names, ms.own_names(handler, asked)) if isinstance(names, dict) else None
+        new = {**{k: v for k, v in at.items() if k != "map"}, **({"map": said} if said else {})} if said is not None else at
+        new = {**entry, "parameters": new} if at is not entry else new
+        return new if said is not None and ms.same(ms.action(m, new, None, asked), ms.action(m, entry, None, asked)) else entry
     if not isinstance(at.get("steps"), list):
         return entry
-    at = {**at, "steps": [short_step(m, s, filled) for s in at["steps"]]}
+    at = {**at, "steps": [short_step(m, s, asked) for s in at["steps"]]}
     return {**entry, "parameters": at} if isinstance(entry.get("parameters"), dict) else at
 
 
@@ -167,10 +194,12 @@ def short_form(m: ms.Model, e: dict) -> dict:
             | ({"requiredText": required} if required else {}) | {"fields": fields})
 
     def saves(entry):
-        filled = {f["field"]: m.form_line(f)["name"] for f in entry["fields"] if isinstance(f, dict) and "field" in f}
-        def save(block):
-            return {**block, "save": short_steps(m, block["save"], filled)} if isinstance(block, dict) and isinstance(block.get("save"), dict) else block
-        return save({k: save(v) if k in ms.MODES else v for k, v in entry.items()})
+        lines = [(m.form_line(f), m.field_of(f)) for f in entry["fields"]]
+        asked = [ms.Asked(d["name"], slug, bool(d.get("readOnly"))) for d, slug in lines if slug]
+
+        def save(block, differs=None):
+            return {**block, "save": short_steps(m, block["save"], ms.asked_in(asked, differs or {}))} if isinstance(block, dict) and isinstance(block.get("save"), dict) else block
+        return save({k: save(v, v.get("fields") if isinstance(v, dict) else None) if k in ms.MODES else v for k, v in entry.items()})
     return shorter(e, [saves(x) for x in (with_text(None), with_text(TEXT)) if x])
 
 
@@ -266,7 +295,7 @@ def shorten(doc: dict, used: dict) -> dict:
             taken: set = set()
             entry = short_member(m, section, key, old, {k: e for k, e in own.items() if k not in gone and ("forms", key) in used[("actions", k)]}, taken)
             for e in ([entry,
-                    *([short_form(m, entry)] if section == "forms" else [short_steps(m, entry, {})] if section == "actions" else [short_page(m, key, entry)]
+                    *([short_form(m, entry)] if section == "forms" else [short_steps(m, entry, [])] if section == "actions" else [short_page(m, key, entry)]
                     if section == "pages" else [])][::-1] if entry and entry.get("payload", 1) else []):
                 want = {(section, key): old, **{("actions", a): own[a] for a in taken}}
                 got = {(s, k): d for s, k, d, _ in ms.held(m, {"payload": {section: {key: e}}})}
@@ -286,7 +315,7 @@ def shorten(doc: dict, used: dict) -> dict:
                 if isinstance(e, dict) and not ms.gives_screen(payload, section, key):   # an entry that gives a screen is short as it is (arrangements.py)
                     new = short_form(m, e) if section == ms.FORM else short_page(m, key, e)
                     if e.get("actions"):
-                        new = {**new, "actions": {k: short_steps(m, a, {}) for k, a in e["actions"].items()}}
+                        new = {**new, "actions": {k: short_steps(m, a, []) for k, a in e["actions"].items()}}
                     payload[section] = {**payload[section], key: new}
     if isinstance(payload.get("fields"), list):
         payload["fields"] = [bare_field(f) for f in payload["fields"]]

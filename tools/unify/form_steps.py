@@ -76,7 +76,7 @@ def move_of(written, fields: list) -> dict:
         values[COMMENT] = posted(said[COMMENT])
     values = {f: posted(f) for f in fields if f not in (said.get(ID), said.get(COMMENT))} | values
     move = ms.over(MOVE, {k: v for k, v in said.items() if k not in (TAKE, ID, COMMENT)})
-    return {**move, "values": ms.over(values, said.get("values") or {})}
+    return {**move, "values": ms.over(values, step_shapes.whole_values(said.get("values") or {}))}
 
 
 def step_named(take) -> str:

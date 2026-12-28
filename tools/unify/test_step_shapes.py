@@ -33,8 +33,6 @@ class StepShapes(unittest.TestCase):
     def test_a_step_is_written_short_and_gives_itself_back(self):
         full = {"as": "x", "handler": "record.update", "parameters": {"recordType": OWN, "map": {"a": "b"}}, "values": {"id": "field:id", "a": "literal:1"}}
         self.assertEqual({"as": "x", "handler": "record.update", "map": {"a": "b"}, "values": {"a": "literal:1"}}, ss.short_step(full, OWN))
-        self.assertEqual({"as": "x", "handler": "record.update", "parameters": {"map": {"a": "b"}}, "values": {"a": "literal:1"}},
-            ss.short_step(full, OWN, flat=False))
         self.assertEqual({"handler": "values.compute", "parameters": {"other": 1}},
             ss.short_step({"handler": "values.compute", "parameters": {"other": 1}}, OWN))
 
@@ -44,12 +42,12 @@ class StepShapes(unittest.TestCase):
         self.assertEqual({"handler": "values.compute", "compute": {"id": "1", "made": "2"}},
             ss.short_step({"handler": "values.compute", "parameters": {"values": {"id": "1", "made": "2"}}}, OWN))
 
-    def test_the_steps_of_a_form_keep_what_the_designer_reads(self):
+    def test_the_steps_of_a_form_are_short_too(self):
         save = {"steps": [{"handler": "record.create", "parameters": {"recordType": OWN, "map": {"a": "a"}}},
             {"handler": "workflow.cancel", "parameters": {"recordType": OWN, "flow": "shop.pay"}}]}
         doc = {"kind": "model", "key": OWN, "payload": {"model": {"module": "shop", "slug": "order"}, "fields": [], "form": {"order-new": {"save": save}}}}
         short = ss.short(doc)
-        self.assertEqual([{"handler": "record.create", "parameters": {"map": {"a": "a"}}}, {"handler": "workflow.cancel", "flow": "shop.pay"}],
+        self.assertEqual([{"handler": "record.create", "map": {"a": "a"}}, {"handler": "workflow.cancel", "flow": "shop.pay"}],
             short["payload"]["form"]["order-new"]["save"]["steps"])
         self.assertEqual(short, ss.short(short))
 

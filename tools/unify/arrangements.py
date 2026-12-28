@@ -83,7 +83,7 @@ def screen_of(x: Lines, key: str, section: str, e: dict) -> tuple[dict, dict]:
             return arrange(e, "columns", "key", screen), actions
         page = {"layout": section + "-page"}
         if "parts" in e:
-            page["regions"] = ms.shown_parts(part_shapes.whole_regions(e["parts"]), lambda fields: [ms.line(f, x.detail, "key") for f in fields])
+            page["regions"] = ms.shown_parts(part_shapes.whole_regions(e["parts"]), lambda fields, _: [ms.line(f, x.detail, "key") for f in fields])
         else:
             page |= {"template": "entity-list", "args": list_of(x, e)}
         screen["page"] = ms.over(page, e.get("page") or {})
@@ -213,7 +213,7 @@ def fold_list(x: Lines, page: dict) -> dict:
 
 
 def fold_parts(x: Lines, section: str, page: dict) -> dict:
-    parts = ms.shown_parts(page.pop("regions"), lambda fields: [readable.fold_line(f, x.detail, "key") for f in fields])
+    parts = ms.shown_parts(page.pop("regions"), lambda fields, _: [readable.fold_line(f, x.detail, "key") for f in fields])
     more = readable.without({"layout": section + "-page"}, page)
     return ({"page": more} if more else {}) | {"parts": parts}
 
