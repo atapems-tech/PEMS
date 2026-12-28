@@ -191,8 +191,7 @@ public sealed partial class DefinitionDesigner
         => Str(field?["choices"])?.Split('.') is [var module, var model, var named] ? (module, model, named) : ("", "", "");
 
     private static string ChoicesElsewhere(string field) => field == "used"
-        ? T("گزینه‌ها همان واژه‌هایی است که در ردیف‌ها آمده است؛ با ثبت ردیف‌ها تغییر می‌کند.",
-            "The choices are the words the rows hold; they change with the rows.")
+        ? T("گزینه‌ها همان واژه‌های امروز ردیف‌هاست.", "The choices are the words the rows hold today.")
         : T($"گزینه‌ها از فیلد «{field}» می‌آید؛ همان‌جا تغییرشان دهید.", $"The choices come from the field '{field}': change them there.");
 
     /// <summary>Why the type of a field cannot be changed; null when it can.</summary>
