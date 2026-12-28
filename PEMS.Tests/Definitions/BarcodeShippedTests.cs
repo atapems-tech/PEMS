@@ -117,8 +117,8 @@ public sealed class BarcodeShippedTests
 
     private static PEMSDbContext Database(string status = "Active")
     {
-        var db = new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseInMemoryDatabase("barcodes-" + Guid.NewGuid().ToString("N")).Options);
-        db.BarcodeIdentities.Add(new BarcodeIdentity { BarcodeIdentityId = 1, Code = "PEMS-BR-1", TargetType = "Equipment", TargetId = 5, Status = status });
+        var db = new TestTables(new DbContextOptionsBuilder<PEMSDbContext>().UseInMemoryDatabase("barcodes-" + Guid.NewGuid().ToString("N")).Options);
+        db.Set<BarcodeIdentity>().Add(new BarcodeIdentity { BarcodeIdentityId = 1, Code = "PEMS-BR-1", TargetType = "Equipment", TargetId = 5, Status = status });
         db.SaveChanges();
         return db;
     }
@@ -144,13 +144,13 @@ public sealed class BarcodeShippedTests
     {
         using var db = Database();
         Assert.True((await Run(db, "barcode-print", ("id", 1))).Ok);
-        var barcode = db.BarcodeIdentities.Single();
+        var barcode = db.Set<BarcodeIdentity>().Single();
         Assert.Equal(1, barcode.PrintCount);
         Assert.NotNull(barcode.LastPrintedDate);
         Assert.True((await Run(db, "barcode-disable", ("id", 1), ("reason", "lost"))).Ok);
         Assert.Equal(("Disabled", "lost"), (barcode.Status, barcode.DisableReason));
         Assert.True((await Run(db, "barcode-revoke", ("id", 1), ("reason", "copied"))).Ok);
-        Assert.Equal(("Revoked", "copied"), (db.BarcodeIdentities.Single().Status, barcode.RevokeReason));
+        Assert.Equal(("Revoked", "copied"), (db.Set<BarcodeIdentity>().Single().Status, barcode.RevokeReason));
         Assert.False((await Run(db, "barcode-print", ("id", 99))).Ok);
     }
 
@@ -159,8 +159,8 @@ public sealed class BarcodeShippedTests
     {
         using var db = Database();
         Assert.True((await Run(db, "barcode-replace", ("id", 1), ("symbology", "QR"))).Ok);
-        var old = db.BarcodeIdentities.Single(b => b.BarcodeIdentityId == 1);
-        var made = db.BarcodeIdentities.Single(b => b.BarcodeIdentityId != 1);
+        var old = db.Set<BarcodeIdentity>().Single(b => b.BarcodeIdentityId == 1);
+        var made = db.Set<BarcodeIdentity>().Single(b => b.BarcodeIdentityId != 1);
         Assert.Equal(("Replaced", made.BarcodeIdentityId), (old.Status, old.ReplacedByBarcodeIdentityId!.Value));
         Assert.Equal(("Active", "QR", "Equipment", 5, 1), (made.Status, made.Symbology, made.TargetType, made.TargetId, made.ReplacesBarcodeIdentityId!.Value));
         Assert.NotEqual(old.Code, made.Code);

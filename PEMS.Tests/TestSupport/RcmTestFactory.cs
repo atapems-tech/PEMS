@@ -76,7 +76,8 @@ public sealed class RcmEnv
     public async Task<List<MaintenanceStrategyHistory>> HistoryAsync(int strategyId)
     {
         var family = await Ctx.MaintenanceStrategies.AsNoTracking().Where(s => s.MaintenanceStrategyId == strategyId).Select(s => s.FamilyId).SingleAsync();
-        return await Ctx.MaintenanceStrategyHistories.AsNoTracking().Where(h => h.MaintenanceStrategy!.FamilyId == family)
+        var versions = Ctx.MaintenanceStrategies.Where(s => s.FamilyId == family).Select(s => s.MaintenanceStrategyId);
+        return await Ctx.Set<MaintenanceStrategyHistory>().AsNoTracking().Where(h => versions.Contains(h.MaintenanceStrategyId))
             .OrderByDescending(h => h.Timestamp).ThenByDescending(h => h.MaintenanceStrategyHistoryId).ToListAsync();
     }
     /// <summary>A calendar maintenance plan of an assignment, as the create action of the model work.pm-plan writes it (the tag and the strategy come from the assignment).</summary>

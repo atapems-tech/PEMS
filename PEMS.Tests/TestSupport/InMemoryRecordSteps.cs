@@ -49,7 +49,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
             var adopt = (JsonObject)payload["adopt"]!;
             var table = (string?)adopt["table"]?["name"];
             _held = table is not null
-                ? typeof(PEMSDbContext).GetProperty(table)?.PropertyType.GetGenericArguments()[0]
+                ? db.GetType().GetProperty(table)?.PropertyType.GetGenericArguments()[0]
                 : db.Model.GetEntityTypes().Single(t => t.ClrType.Name == (string)adopt["entity"]!).ClrType;
             _id = _held is null ? "" : db.Model.FindEntityType(_held)!.FindPrimaryKey()!.Properties.Single().Name;
             _columns = (JsonObject)adopt["columns"]!.DeepClone();

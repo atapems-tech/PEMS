@@ -78,7 +78,7 @@ public sealed class AiReviewShippedTests
         await using var db = Db();
         db.Equipments.Add(new Equipment { EquipmentId = 7, TagNumber = "80-ZSX-1", Name = "Switch", IsActive = true });
         db.Instruments.Add(new Instrument { InstrumentId = 5, EquipmentId = 7, InstrumentType = "Switch", JunctionBox = "JB-OLD", IsActive = true });
-        db.TableExtractionRows.Add(new TableExtractionRow { TableExtractionRowId = 2, TableExtractionBatchId = 1, TagNumber = "80_ZSX_1", JunctionBox = "JB-1", CableNo = "C-9", IoChannel = "3", SignalClass = null, MatchStatus = "MatchedHasInstrument", MatchedEquipmentId = 7 });
+        db.Set<TableExtractionRow>().Add(new TableExtractionRow { TableExtractionRowId = 2, TableExtractionBatchId = 1, TagNumber = "80_ZSX_1", JunctionBox = "JB-1", CableNo = "C-9", IoChannel = "3", SignalClass = null, MatchStatus = "MatchedHasInstrument", MatchedEquipmentId = 7 });
         await db.SaveChangesAsync();
 
         var outcome = await Run(db, "table-extraction-confirm-row", ("rowId", 2), ("equipmentId", 7), ("batchId", 1));
@@ -88,7 +88,7 @@ public sealed class AiReviewShippedTests
         Assert.Equal(("JB-OLD", "C-9"), (instrument.JunctionBox, instrument.CableNumber));
         var point = await db.IOPoints.AsNoTracking().SingleAsync();
         Assert.Equal((5, "80_ZSX_1", "3"), (point.InstrumentId, point.TagNumber, point.Channel));
-        var row = await db.TableExtractionRows.AsNoTracking().SingleAsync();
+        var row = await db.Set<TableExtractionRow>().AsNoTracking().SingleAsync();
         Assert.Equal(("Confirmed", (int?)5), (row.MatchStatus, row.ResultInstrumentId));
 
         Assert.False((await Run(db, "table-extraction-confirm-row", ("rowId", 2), ("equipmentId", 7), ("batchId", 1))).Ok);
@@ -100,12 +100,12 @@ public sealed class AiReviewShippedTests
     {
         await using var db = Db();
         db.DocumentAttachments.AddRange(new DocumentAttachment { AttachmentId = 1, FileName = "a.pdf", IntakeStage = "PendingManualClassification" }, new DocumentAttachment { AttachmentId = 2, FileName = "letter.pdf" });
-        db.AIDocumentClassifications.AddRange(new AIDocumentClassification { AIDocumentClassificationId = 1, AttachmentId = 1 }, new AIDocumentClassification { AIDocumentClassificationId = 2, AttachmentId = 1 });
+        db.Set<AIDocumentClassification>().AddRange(new AIDocumentClassification { AIDocumentClassificationId = 1, AttachmentId = 1 }, new AIDocumentClassification { AIDocumentClassificationId = 2, AttachmentId = 1 });
         await db.SaveChangesAsync();
 
         Assert.True((await Run(db, "intake-reject", ("attachmentId", 1))).Ok);
         Assert.Equal("Rejected", (await db.DocumentAttachments.AsNoTracking().SingleAsync(a => a.AttachmentId == 1)).IntakeStage);
-        Assert.Equal(new[] { "Draft", "Rejected" }, await db.AIDocumentClassifications.AsNoTracking().OrderBy(c => c.AIDocumentClassificationId).Select(c => c.ReviewStatus).ToArrayAsync());
+        Assert.Equal(new[] { "Draft", "Rejected" }, await db.Set<AIDocumentClassification>().AsNoTracking().OrderBy(c => c.AIDocumentClassificationId).Select(c => c.ReviewStatus).ToArrayAsync());
 
         Assert.False((await Run(db, "intake-reject", ("attachmentId", 2))).Ok);   // a file that is not in the queue
     }

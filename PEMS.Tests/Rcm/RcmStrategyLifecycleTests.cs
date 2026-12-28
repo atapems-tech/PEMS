@@ -378,9 +378,9 @@ public class RcmStrategyLifecycleTests
         var activated = await env.ActivateAsync(v2, move: true, RcmTestFactory.Actor(2));
 
         Assert.Null(activated);
-        var moved = env.Ctx.MaintenanceStrategyHistories.AsNoTracking().Single(h => h.MaintenanceStrategyId == v2 && h.Action == "Assigned");
+        var moved = env.Ctx.Set<MaintenanceStrategyHistory>().AsNoTracking().Single(h => h.MaintenanceStrategyId == v2 && h.Action == "Assigned");
         Assert.Equal(("P-1 (moved from v1)", (int?)assignmentId, 2), (moved.Comment, moved.MaintenanceStrategyAssignmentId, moved.VersionNumber));
-        Assert.Equal("-> v2", env.Ctx.MaintenanceStrategyHistories.AsNoTracking().Single(h => h.MaintenanceStrategyId == v1 && h.Action == "Superseded").Comment);
+        Assert.Equal("-> v2", env.Ctx.Set<MaintenanceStrategyHistory>().AsNoTracking().Single(h => h.MaintenanceStrategyId == v1 && h.Action == "Superseded").Comment);
         Assert.Equal("Superseded", env.Ctx.MaintenanceStrategies.AsNoTracking().Single(x => x.MaintenanceStrategyId == v1).Status);
         Assert.Equal(v2, env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single().MaintenanceStrategyId);
 

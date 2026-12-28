@@ -18,7 +18,7 @@ public class WorkOrderMaterialIntegrationTests : WorkOrderGovernanceTestBase
     {
         var id = await CreateAsync("Corrective"); await RunToInProgressAsync(id);
         var emp = Executor.EmployeeId!.Value;
-        Ctx.EmployeeLaborRates.Add(new EmployeeLaborRate { EmployeeId = emp, RateType = "Normal", Rate = 100, EffectiveFrom = DateTime.Today.AddYears(-1), IsActive = true });
+        Ctx.Set<EmployeeLaborRate>().Add(new EmployeeLaborRate { EmployeeId = emp, RateType = "Normal", Rate = 100, EffectiveFrom = DateTime.Today.AddYears(-1), IsActive = true });
         var item = new MaterialItem { MaterialCode = "SEAL-1", Description = "Mechanical seal", IsStockItem = true, IsActive = true };
         var wh = new Warehouse { Code = "WH-1", Name = "Main", IsActive = true };
         Ctx.AddRange(item, wh);
@@ -63,7 +63,7 @@ public class WorkOrderMaterialIntegrationTests : WorkOrderGovernanceTestBase
         await Do(id, "record-completion", Executor, null, Data()); await Do(id, "send-verification", Executor);
         await Do(id, "verify", Verifier); await Do(id, "close", Approver);
         Assert.Equal("Closed", (await Wo(id)).Status);
-        var history = await Ctx.MaintenanceHistories.AsNoTracking().SingleAsync(m => m.WorkOrderId == id);
+        var history = await Ctx.Set<MaintenanceHistory>().AsNoTracking().SingleAsync(m => m.WorkOrderId == id);
         Assert.Equal(200 + 150, history.Cost);
     }
 }
