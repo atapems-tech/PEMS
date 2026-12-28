@@ -3674,6 +3674,11 @@
             "name": "project_label"
           },
           {
+            "field": "raised-by-employee",
+            "label": "id",
+            "name": "raised-by-employee_label"
+          },
+          {
             "field": "material-item",
             "label": "material-code",
             "name": "material-item_label"
@@ -3692,6 +3697,11 @@
             "field": "work-order",
             "label": "work-order-number",
             "name": "work-order_label"
+          },
+          {
+            "field": "decided-by-employee",
+            "label": "id",
+            "name": "decided-by-employee_label"
           }
         ],
         "recordType": "supply.demand",
@@ -4000,6 +4010,11 @@
           {
             "field": "state",
             "name": "state_label"
+          },
+          {
+            "field": "package",
+            "label": "package-number",
+            "name": "package_label"
           }
         ],
         "recordType": "supply.material-requisition",
@@ -4122,6 +4137,11 @@
             "field": "requisition",
             "label": "mr-number",
             "name": "requisition_label"
+          },
+          {
+            "field": "package",
+            "label": "package-number",
+            "name": "package_label"
           }
         ],
         "recordType": "supply.mr-quotation",
@@ -27071,7 +27091,7 @@
             "project_label",
             "status",
             "raised-at",
-            "raised-by-employee",
+            "raised-by-employee_label",
             "raised-by-user",
             "material-item_label",
             "uom-id_label",
@@ -27079,7 +27099,7 @@
             "work-order_label",
             "decision-reason",
             "decided-at",
-            "decided-by-employee",
+            "decided-by-employee_label",
             "decided-by-user",
             "_actions"
           ],
@@ -27131,9 +27151,9 @@
               "type": "datetime",
               "width": 140
             },
-            "decided-by-employee": {
+            "decided-by-employee_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Decided by (employee)",
                 "fa": "تصمیم‌گیرنده (کارمند)"
@@ -27141,11 +27161,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "decided-by-employee",
+              "key": "decided-by-employee_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "decided-by-user": {
@@ -27267,9 +27287,9 @@
               "type": "datetime",
               "width": 140
             },
-            "raised-by-employee": {
+            "raised-by-employee_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Raised by (employee)",
                 "fa": "ثبت‌کننده (کارمند)"
@@ -27277,11 +27297,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "raised-by-employee",
+              "key": "raised-by-employee_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "raised-by-user": {
@@ -27819,7 +27839,7 @@
             "project_label",
             "status",
             "raised-at",
-            "raised-by-employee",
+            "raised-by-employee_label",
             "raised-by-user",
             "material-item_label",
             "uom-id_label",
@@ -27827,7 +27847,7 @@
             "work-order_label",
             "decision-reason",
             "decided-at",
-            "decided-by-employee",
+            "decided-by-employee_label",
             "decided-by-user"
           ],
           "fields": {
@@ -27839,13 +27859,13 @@
               },
               "type": "datetime"
             },
-            "decided-by-employee": {
-              "key": "decided-by-employee",
+            "decided-by-employee_label": {
+              "key": "decided-by-employee_label",
               "label": {
                 "en": "Decided by (employee)",
                 "fa": "تصمیم‌گیرنده (کارمند)"
               },
-              "type": "number"
+              "type": "text"
             },
             "decided-by-user": {
               "key": "decided-by-user",
@@ -27903,13 +27923,13 @@
               },
               "type": "datetime"
             },
-            "raised-by-employee": {
-              "key": "raised-by-employee",
+            "raised-by-employee_label": {
+              "key": "raised-by-employee_label",
               "label": {
                 "en": "Raised by (employee)",
                 "fa": "ثبت‌کننده (کارمند)"
               },
-              "type": "number"
+              "type": "text"
             },
             "raised-by-user": {
               "key": "raised-by-user",
@@ -29178,7 +29198,7 @@
             "required-date",
             "engineer-id_label",
             "state_label",
-            "package",
+            "package_label",
             "_actions"
           ],
           "columns": {
@@ -29280,9 +29300,9 @@
               "type": "text",
               "width": 140
             },
-            "package": {
+            "package_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Procurement package",
                 "fa": "بسته‌ی تدارکاتی"
@@ -29290,11 +29310,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "package",
+              "key": "package_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "project-id_label": {
@@ -29394,7 +29414,7 @@
             "required-date",
             "engineer-id_label",
             "state_label",
-            "package"
+            "package_label"
           ],
           "fields": {
             "description": {
@@ -29438,13 +29458,13 @@
               },
               "type": "text"
             },
-            "package": {
-              "key": "package",
+            "package_label": {
+              "key": "package_label",
               "label": {
                 "en": "Procurement package",
                 "fa": "بسته‌ی تدارکاتی"
               },
-              "type": "number"
+              "type": "text"
             },
             "project-id_label": {
               "key": "project-id_label",
@@ -29847,7 +29867,7 @@
           "columnOrder": [
             "mrq-number",
             "requisition_label",
-            "package",
+            "package_label",
             "vendor-name",
             "inquiry-date",
             "quoted-amount",
@@ -29992,9 +30012,9 @@
               "type": "text",
               "width": 140
             },
-            "package": {
+            "package_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Procurement package",
                 "fa": "بسته‌ی تدارکاتی"
@@ -30002,11 +30022,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "package",
+              "key": "package_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "quotation-status": {
@@ -30131,7 +30151,7 @@
           "fieldOrder": [
             "mrq-number",
             "requisition_label",
-            "package",
+            "package_label",
             "vendor-name",
             "inquiry-date",
             "quoted-amount",
@@ -30191,13 +30211,13 @@
               },
               "type": "text"
             },
-            "package": {
-              "key": "package",
+            "package_label": {
+              "key": "package_label",
               "label": {
                 "en": "Procurement package",
                 "fa": "بسته‌ی تدارکاتی"
               },
-              "type": "number"
+              "type": "text"
             },
             "quotation-status": {
               "key": "quotation-status",
@@ -36679,7 +36699,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Issued",
+                "en": "Issue date",
                 "fa": "تاریخ انتشار"
               },
               "hidden": false,
@@ -37507,7 +37527,7 @@
             "issue-date": {
               "key": "issue-date",
               "label": {
-                "en": "Issued",
+                "en": "Issue date",
                 "fa": "تاریخ انتشار"
               },
               "type": "datetime"

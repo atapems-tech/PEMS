@@ -52,8 +52,15 @@
           {
             "field": "reason",
             "header": {
-              "en": "Reason",
-              "fa": "دلیل"
+              "en": "Reason (English)",
+              "fa": "دلیل (انگلیسی)"
+            }
+          },
+          {
+            "field": "reason-fa",
+            "header": {
+              "en": "Reason (Persian)",
+              "fa": "دلیل (فارسی)"
             }
           },
           {
@@ -85,6 +92,7 @@
           "equipment-type": "equipment-type",
           "name-text": "name-text",
           "reason": "reason",
+          "reason-fa": "reason-fa",
           "tier": "tier"
         },
         "recordType": "assets.classification-rule"
@@ -474,6 +482,7 @@
           "name-text",
           "class-code",
           "reason",
+          "reason-fa",
           "display-order",
           "is-active",
           "created-at"
@@ -485,7 +494,8 @@
           "equipment-type",
           "name-text",
           "class-code",
-          "reason"
+          "reason",
+          "reason-fa"
         ],
         "sort": [
           "-created-at"
@@ -733,6 +743,7 @@
         "name-text",
         "class-code",
         "reason",
+        "reason-fa",
         "display-order"
       ],
       "fields": {
@@ -844,8 +855,8 @@
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "Reason",
-            "fa": "دلیل"
+            "en": "Reason (English)",
+            "fa": "دلیل (انگلیسی)"
           },
           "labelHidden": false,
           "maxLength": 1000,
@@ -855,6 +866,31 @@
           "readOnly": false,
           "reload": false,
           "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "reason-fa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason (Persian)",
+            "fa": "دلیل (فارسی)"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason-fa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -935,6 +971,7 @@
         "name-text",
         "class-code",
         "reason",
+        "reason-fa",
         "display-order"
       ],
       "fields": {
@@ -1046,8 +1083,8 @@
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "Reason",
-            "fa": "دلیل"
+            "en": "Reason (English)",
+            "fa": "دلیل (انگلیسی)"
           },
           "labelHidden": false,
           "maxLength": 1000,
@@ -1057,6 +1094,31 @@
           "readOnly": false,
           "reload": false,
           "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "reason-fa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason (Persian)",
+            "fa": "دلیل (فارسی)"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason-fa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -1681,6 +1743,7 @@
             "name-text",
             "class-code",
             "reason",
+            "reason-fa",
             "display-order",
             "_actions"
           ],
@@ -1818,13 +1881,30 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Reason",
-                "fa": "دلیل"
+                "en": "Reason (English)",
+                "fa": "دلیل (انگلیسی)"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
               "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "reason-fa": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reason (Persian)",
+                "fa": "دلیل (فارسی)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason-fa",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1913,6 +1993,7 @@
             "name-text",
             "class-code",
             "reason",
+            "reason-fa",
             "display-order"
           ],
           "fields": {
@@ -1951,8 +2032,16 @@
             "reason": {
               "key": "reason",
               "label": {
-                "en": "Reason",
-                "fa": "دلیل"
+                "en": "Reason (English)",
+                "fa": "دلیل (انگلیسی)"
+              },
+              "type": "text"
+            },
+            "reason-fa": {
+              "key": "reason-fa",
+              "label": {
+                "en": "Reason (Persian)",
+                "fa": "دلیل (فارسی)"
               },
               "type": "text"
             },
@@ -3004,6 +3093,7 @@
           "equipment-type": {},
           "name-text": {},
           "reason": {},
+          "reason-fa": {},
           "tier": {
             "choices": [
               "name-start",
@@ -3068,6 +3158,7 @@
           "confidence": {},
           "equipment": {},
           "reason": {},
+          "reason-fa": {},
           "review-comment": {},
           "reviewed-at": {},
           "reviewed-by": {},

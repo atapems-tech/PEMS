@@ -1410,7 +1410,10 @@
               "texts": {
                 "line": {
                   "limit": 1,
-                  "row": "{groupName} ({count} مورد، میانگین {avgDelayDays} روز)"
+                  "row": {
+                    "en": "{groupName} ({count} items, {avgDelayDays} days on average)",
+                    "fa": "{groupName} ({count} مورد، میانگین {avgDelayDays} روز)"
+                  }
                 }
               }
             }
@@ -1423,7 +1426,10 @@
               "texts": {
                 "line": {
                   "limit": 1,
-                  "row": "{groupName} ({count} مورد)"
+                  "row": {
+                    "en": "{groupName} ({count} items)",
+                    "fa": "{groupName} ({count} مورد)"
+                  }
                 }
               }
             }
@@ -1436,7 +1442,10 @@
               "texts": {
                 "line": {
                   "limit": 1,
-                  "row": "{groupName} ({count} مورد)"
+                  "row": {
+                    "en": "{groupName} ({count} items)",
+                    "fa": "{groupName} ({count} مورد)"
+                  }
                 }
               }
             }
@@ -1447,12 +1456,16 @@
             "parameters": {
               "optional": true,
               "part": "grounded-answer",
-              "prompt": "طبق داده‌ی واقعی سیستم PEMS، تحلیل کوتاه (حداکثر ۴ جمله، فارسی) از الگوی تاخیر مدارک بنویس. فقط از همین ارقام استفاده کن، هیچ عدد جدیدی نساز:\n- تعداد کل مدارک با تاخیر: {total}\n- میانگین تاخیر: {average} روز\n- بیشترین تاخیر به تفکیک دیسیپلین: {discipline}\n- بیشترین تاخیر به تفکیک وضعیت: {stage}\n- بیشترین تاخیر به تفکیک وندور: {vendor}",
+              "prompt": "طبق داده‌ی واقعی سیستم PEMS، تحلیل کوتاه (حداکثر ۴ جمله، به زبان {language}) از الگوی تاخیر مدارک بنویس. فقط از همین ارقام استفاده کن، هیچ عدد جدیدی نساز:\n- تعداد کل مدارک با تاخیر: {total}\n- میانگین تاخیر: {average} روز\n- بیشترین تاخیر به تفکیک دیسیپلین: {discipline}\n- بیشترین تاخیر به تفکیک وضعیت: {stage}\n- بیشترین تاخیر به تفکیک وندور: {vendor}",
               "temperature": 0.1
             },
             "values": {
               "average": "step:t.average",
               "discipline": "step:d.line",
+              "language": {
+                "en": "English",
+                "fa": "فارسی"
+              },
               "stage": "step:g.line",
               "total": "step:t.total",
               "vendor": "step:v.line"
@@ -2573,19 +2586,13 @@
         "attachmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "File id",
-            "fa": "شناسه فایل"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "The file is required.",
-              "fa": "فایل الزامی است."
-            }
-          },
           "multiple": false,
           "name": "attachmentId",
           "ordered": false,
@@ -2635,19 +2642,13 @@
         "extractedTagId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Extracted tag id",
-            "fa": "شناسه تگ استخراج‌شده"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "The tag is required.",
-              "fa": "تگ الزامی است."
-            }
-          },
           "multiple": false,
           "name": "extractedTagId",
           "ordered": false,
@@ -2682,19 +2683,13 @@
         "attachmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "File id",
-            "fa": "شناسه فایل"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "The file is required.",
-              "fa": "فایل الزامی است."
-            }
-          },
           "multiple": false,
           "name": "attachmentId",
           "ordered": false,
@@ -2744,19 +2739,13 @@
         "extractedTagId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Extracted tag id",
-            "fa": "شناسه تگ استخراج‌شده"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "The tag is required.",
-              "fa": "تگ الزامی است."
-            }
-          },
           "multiple": false,
           "name": "extractedTagId",
           "ordered": false,

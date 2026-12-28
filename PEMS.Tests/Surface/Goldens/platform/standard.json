@@ -23,6 +23,9 @@
   "definitions": {
     "data-source": [
       "standard-names"
+    ],
+    "reference-data": [
+      "standard-reference"
     ]
   },
   "facts": {

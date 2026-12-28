@@ -26,6 +26,30 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/condition-point-choices": {
+      "key": "condition-point-choices",
+      "kind": "data-source",
+      "parameters": {
+        "label": "{equipment.tag-number} - {tag} #{id}",
+        "order": "tag",
+        "recordType": "reliability.condition-point",
+        "where": {
+          "$when": [
+            {
+              "given": true,
+              "param": "equipmentId",
+              "where": {
+                "equipment": "param:equipmentId"
+              }
+            }
+          ]
+        }
+      },
+      "permission": "Reliability.Edit",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/condition-point-equipment-options": {
       "key": "condition-point-equipment-options",
       "kind": "data-source",
@@ -37,6 +61,44 @@
         "recordType": "assets.equipment"
       },
       "permission": "Reliability.View",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/condition-point-instruments": {
+      "key": "condition-point-instruments",
+      "kind": "data-source",
+      "parameters": {
+        "label": "{equipment.tag-number} - {instrument-type} #{id}",
+        "order": "instrument-type",
+        "recordType": "assets.instrument",
+        "where": {
+          "$when": [
+            {
+              "given": true,
+              "param": "equipmentId",
+              "where": {
+                "equipment": "param:equipmentId"
+              }
+            }
+          ]
+        }
+      },
+      "permission": "Reliability.Edit",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/condition-point-profiles": {
+      "key": "condition-point-profiles",
+      "kind": "data-source",
+      "parameters": {
+        "field": "evaluation-profile",
+        "label": "code",
+        "model": "reliability.condition-point",
+        "recordType": "maintenance.evaluation-profile"
+      },
+      "permission": "Reliability.Edit",
       "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
@@ -281,6 +343,20 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/condition-reading-choices": {
+      "key": "condition-reading-choices",
+      "kind": "data-source",
+      "parameters": {
+        "activeOnly": false,
+        "label": "{point.tag} - {reading-date} - {value} #{id}",
+        "order": "-reading-date",
+        "recordType": "reliability.condition-reading"
+      },
+      "permission": "Reliability.Edit",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/condition-reading-rows": {
       "key": "condition-reading-rows",
       "kind": "data-source",
@@ -404,10 +480,14 @@
   "definitions": {
     "data-source": [
       "condition-equipment-readings",
+      "condition-point-choices",
       "condition-point-equipment-options",
+      "condition-point-instruments",
+      "condition-point-profiles",
       "condition-point-row",
       "condition-point-rows",
       "condition-point-total",
+      "condition-reading-choices",
       "condition-reading-rows",
       "condition-reading-total",
       "condition-trend-range",
@@ -424,10 +504,14 @@
     "EngineeringManager": {
       "may": {
         "/d/condition-equipment-readings": true,
+        "/d/condition-point-choices": true,
         "/d/condition-point-equipment-options": true,
+        "/d/condition-point-instruments": true,
+        "/d/condition-point-profiles": true,
         "/d/condition-point-row": true,
         "/d/condition-point-rows": true,
         "/d/condition-point-total": true,
+        "/d/condition-reading-choices": true,
         "/d/condition-reading-rows": true,
         "/d/condition-reading-total": true,
         "/d/condition-trend-range": true,
@@ -439,10 +523,14 @@
     "EngineeringSupervisor": {
       "may": {
         "/d/condition-equipment-readings": true,
+        "/d/condition-point-choices": true,
         "/d/condition-point-equipment-options": true,
+        "/d/condition-point-instruments": true,
+        "/d/condition-point-profiles": true,
         "/d/condition-point-row": true,
         "/d/condition-point-rows": true,
         "/d/condition-point-total": true,
+        "/d/condition-reading-choices": true,
         "/d/condition-reading-rows": true,
         "/d/condition-reading-total": true,
         "/d/condition-trend-range": true,
@@ -454,10 +542,14 @@
     "MaintenanceEngineer": {
       "may": {
         "/d/condition-equipment-readings": true,
+        "/d/condition-point-choices": true,
         "/d/condition-point-equipment-options": true,
+        "/d/condition-point-instruments": true,
+        "/d/condition-point-profiles": true,
         "/d/condition-point-row": true,
         "/d/condition-point-rows": true,
         "/d/condition-point-total": true,
+        "/d/condition-reading-choices": true,
         "/d/condition-reading-rows": true,
         "/d/condition-reading-total": true,
         "/d/condition-trend-range": true,
@@ -469,10 +561,14 @@
     "SystemAdmin": {
       "may": {
         "/d/condition-equipment-readings": true,
+        "/d/condition-point-choices": true,
         "/d/condition-point-equipment-options": true,
+        "/d/condition-point-instruments": true,
+        "/d/condition-point-profiles": true,
         "/d/condition-point-row": true,
         "/d/condition-point-rows": true,
         "/d/condition-point-total": true,
+        "/d/condition-reading-choices": true,
         "/d/condition-reading-rows": true,
         "/d/condition-reading-total": true,
         "/d/condition-trend-range": true,

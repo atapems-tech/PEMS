@@ -112,7 +112,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Issued",
+                "en": "Issue date",
                 "fa": "تاریخ انتشار"
               },
               "hidden": false,
@@ -305,7 +305,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Issued",
+                "en": "Issue date",
                 "fa": "تاریخ انتشار"
               },
               "hidden": false,

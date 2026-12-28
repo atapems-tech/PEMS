@@ -793,7 +793,6 @@
       "key": "vdr-import-commit",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "vdr-import-stage",
         "recordType": "vdr.item",
         "redirect": "/p/staged-import-review?batchId={id}&import=vdr-import"
@@ -805,7 +804,6 @@
       "key": "vdr-import-discard",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "vdr-import-stage",
         "recordType": "vdr.item",
         "redirect": "/p/vdr-import"
@@ -817,7 +815,6 @@
       "key": "vdr-import-errors",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "get": true,
         "profile": "vdr-import-stage",
         "recordType": "vdr.item"
@@ -829,7 +826,6 @@
       "key": "vdr-import-reject",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "vdr-import-stage",
         "recordType": "vdr.item",
         "redirect": "/p/vdr-import"
@@ -7048,65 +7044,17 @@
           "slugFrozen": false
         },
         "reviewCategory": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
           "kind": "select",
           "label": {
             "en": "Review category",
             "fa": "دسته بازبینی"
           },
-          "labelHidden": false,
-          "multiple": false,
           "name": "reviewCategory",
-          "options": [
-            {
-              "label": {
-                "en": "AP",
-                "fa": "AP"
-              },
-              "value": "ap"
-            },
-            {
-              "label": {
-                "en": "NC",
-                "fa": "NC"
-              },
-              "value": "nc"
-            },
-            {
-              "label": {
-                "en": "AC",
-                "fa": "AC"
-              },
-              "value": "ac"
-            },
-            {
-              "label": {
-                "en": "CO",
-                "fa": "CO"
-              },
-              "value": "co"
-            },
-            {
-              "label": {
-                "en": "RE",
-                "fa": "RE"
-              },
-              "value": "re"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "by": "slug",
+            "of": "vdr.submission.review-category"
+          },
+          "required": true
         },
         "vdrItemId": {
           "autoFocus": false,
@@ -7199,65 +7147,17 @@
           "slugFrozen": false
         },
         "reviewCategory": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
           "kind": "select",
           "label": {
             "en": "Review category",
             "fa": "دسته بازبینی"
           },
-          "labelHidden": false,
-          "multiple": false,
           "name": "reviewCategory",
-          "options": [
-            {
-              "label": {
-                "en": "AP",
-                "fa": "AP"
-              },
-              "value": "ap"
-            },
-            {
-              "label": {
-                "en": "NC",
-                "fa": "NC"
-              },
-              "value": "nc"
-            },
-            {
-              "label": {
-                "en": "AC",
-                "fa": "AC"
-              },
-              "value": "ac"
-            },
-            {
-              "label": {
-                "en": "CO",
-                "fa": "CO"
-              },
-              "value": "co"
-            },
-            {
-              "label": {
-                "en": "RE",
-                "fa": "RE"
-              },
-              "value": "re"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "by": "slug",
+            "of": "vdr.submission.review-category"
+          },
+          "required": true
         },
         "vdrItemId": {
           "autoFocus": false,

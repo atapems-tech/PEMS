@@ -148,17 +148,46 @@
       }
     },
     "/a/store-requisition-create": {
-      "handler": "record.create",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "store-requisition-create",
       "kind": "action",
       "parameters": {
-        "map": {
-          "purpose": "purpose",
-          "warehouseId": "warehouse",
-          "workOrderId": "work-order"
-        },
-        "recordType": "warehouse.store-requisition"
+        "steps": [
+          {
+            "as": "order",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "work-order-number": "number"
+              },
+              "missing": {
+                "en": "There is no work order with this number.",
+                "fa": "دستور کاری با این شماره پیدا نشد."
+              },
+              "permission": "StoreRequisition.Create",
+              "recordType": "work.work-order"
+            },
+            "values": {
+              "number": "field:workOrderNumber"
+            },
+            "when": "not isEmpty(values.workOrderNumber)"
+          },
+          {
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "order": "work-order",
+                "purpose": "purpose",
+                "warehouseId": "warehouse"
+              },
+              "recordType": "warehouse.store-requisition"
+            },
+            "values": {
+              "order": "step:order.id"
+            }
+          }
+        ]
       },
       "permission": "StoreRequisition.Create",
       "redirect": "/p/store-requisitions",
@@ -680,11 +709,11 @@
         "storeRequisitionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -770,11 +799,11 @@
         "storeRequisitionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1194,7 +1223,7 @@
     "/f/store-requisition-create": {
       "fieldOrder": [
         "warehouseId",
-        "workOrderId",
+        "workOrderNumber",
         "purpose"
       ],
       "fields": {
@@ -1249,18 +1278,19 @@
           "secret": false,
           "slugFrozen": false
         },
-        "workOrderId": {
+        "workOrderNumber": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "text",
           "label": {
-            "en": "Work order id (optional)",
-            "fa": "شناسه‌ی دستور کار (اختیاری)"
+            "en": "Work order number (optional)",
+            "fa": "شماره‌ی دستور کار (اختیاری)"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
-          "name": "workOrderId",
+          "name": "workOrderNumber",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1286,7 +1316,7 @@
     "/f/store-requisition-create/{id}": {
       "fieldOrder": [
         "warehouseId",
-        "workOrderId",
+        "workOrderNumber",
         "purpose"
       ],
       "fields": {
@@ -1341,18 +1371,19 @@
           "secret": false,
           "slugFrozen": false
         },
-        "workOrderId": {
+        "workOrderNumber": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "text",
           "label": {
-            "en": "Work order id (optional)",
-            "fa": "شناسه‌ی دستور کار (اختیاری)"
+            "en": "Work order number (optional)",
+            "fa": "شماره‌ی دستور کار (اختیاری)"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
-          "name": "workOrderId",
+          "name": "workOrderNumber",
           "ordered": false,
           "readOnly": false,
           "reload": false,

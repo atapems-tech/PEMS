@@ -4,9 +4,6 @@
   "definitions": {
     "permission-set": [
       "platform-roles"
-    ],
-    "reference-data": [
-      "platform-reference-data"
     ]
   },
   "facts": {

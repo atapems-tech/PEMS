@@ -2220,11 +2220,11 @@
         "bidId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Bid id",
-            "fa": "شناسه‌ی پیشنهاد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2284,11 +2284,11 @@
         "bidId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Bid id",
-            "fa": "شناسه‌ی پیشنهاد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3144,11 +3144,11 @@
         "tenderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Tender id",
-            "fa": "شناسه‌ی مناقصه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3209,11 +3209,11 @@
         "tenderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Tender id",
-            "fa": "شناسه‌ی مناقصه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3740,11 +3740,11 @@
         "tenderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Tender id",
-            "fa": "شناسه‌ی مناقصه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3882,11 +3882,11 @@
         "tenderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Tender id",
-            "fa": "شناسه‌ی مناقصه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3997,11 +3997,11 @@
         "tenderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Tender id",
-            "fa": "شناسه‌ی مناقصه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4112,11 +4112,11 @@
         "tenderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Tender id",
-            "fa": "شناسه‌ی مناقصه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4332,11 +4332,11 @@
         "bidId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Bid id",
-            "fa": "شناسه‌ی پیشنهاد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4396,11 +4396,11 @@
         "bidId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Bid id",
-            "fa": "شناسه‌ی پیشنهاد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4485,14 +4485,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Vendor id (blank = every vendor not yet invited)",
-            "fa": "شناسه‌ی فروشنده (خالی = همه‌ی دعوت‌نشده‌ها)"
+            "en": "Vendor (blank = every vendor not yet invited)",
+            "fa": "فروشنده (خالی = همه‌ی دعوت‌نشده‌ها)"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "vendorIds",
+          "optionsFrom": "tender-invited-vendor-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -4549,14 +4550,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Vendor id (blank = every vendor not yet invited)",
-            "fa": "شناسه‌ی فروشنده (خالی = همه‌ی دعوت‌نشده‌ها)"
+            "en": "Vendor (blank = every vendor not yet invited)",
+            "fa": "فروشنده (خالی = همه‌ی دعوت‌نشده‌ها)"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "vendorIds",
+          "optionsFrom": "tender-invited-vendor-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -4691,11 +4693,11 @@
         "tenderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Tender id",
-            "fa": "شناسه‌ی مناقصه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4859,11 +4861,11 @@
         "tenderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Tender id",
-            "fa": "شناسه‌ی مناقصه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,

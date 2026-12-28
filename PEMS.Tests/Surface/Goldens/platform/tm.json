@@ -834,7 +834,8 @@
               "recordType": "tasks.item"
             },
             "values": {
-              "id": "literal:"
+              "id": "literal:",
+              "workSpaceId": "field:workSpaceId"
             }
           },
           {
@@ -1087,6 +1088,16 @@
       "parameters": {
         "steps": [
           {
+            "as": "parent",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "tasks.item"
+            },
+            "values": {
+              "id": "field:parentId"
+            }
+          },
+          {
             "as": "item",
             "handler": "record.create",
             "parameters": {
@@ -1133,7 +1144,8 @@
               "recordType": "tasks.item"
             },
             "values": {
-              "id": "literal:"
+              "id": "literal:",
+              "workSpaceId": "step:parent.work-space"
             }
           },
           {
@@ -1148,7 +1160,7 @@
             "values": {
               "id": "step:item.id"
             },
-            "when": "not isEmpty(values.workSpaceId)"
+            "when": "not isEmpty(steps.parent['work-space'])"
           },
           {
             "handler": "record.save",
@@ -2000,6 +2012,64 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/tm-link-targets": {
+      "key": "tm-link-targets",
+      "kind": "data-source",
+      "parameters": {
+        "label": "{item-key} - {title}",
+        "order": "item-key",
+        "recordType": "tasks.item",
+        "value": "item-key",
+        "where": {
+          "id": {
+            "ne": "param:id"
+          },
+          "item-key": {
+            "null": false
+          }
+        }
+      },
+      "permission": "Task.View",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/tm-parent-options": {
+      "key": "tm-parent-options",
+      "kind": "data-source",
+      "parameters": {
+        "keepCurrent": {
+          "field": "parent",
+          "id": "param:id",
+          "model": "tasks.item",
+          "suffix": {
+            "en": "current",
+            "fa": "کنونی"
+          }
+        },
+        "label": "{item-key} - {title}",
+        "order": "item-key",
+        "recordType": "tasks.item",
+        "where": {
+          "exists": {
+            "match": {
+              "work-space": "work-space"
+            },
+            "model": "tasks.item",
+            "where": {
+              "id": "param:id"
+            }
+          },
+          "id": {
+            "ne": "param:id"
+          }
+        }
+      },
+      "permission": "Task.View",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/tm-space-options": {
       "key": "tm-space-options",
       "kind": "data-source",
@@ -2047,6 +2117,51 @@
         }
       },
       "permission": "Task.View",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/tm-sprint-options-of-a-task": {
+      "key": "tm-sprint-options-of-a-task",
+      "kind": "data-source",
+      "parameters": {
+        "first": [
+          {
+            "label": {
+              "en": "Backlog",
+              "fa": "بک‌لاگ"
+            },
+            "value": ""
+          }
+        ],
+        "keepCurrent": {
+          "field": "sprint",
+          "id": "param:id",
+          "model": "tasks.item",
+          "suffix": {
+            "en": "closed",
+            "fa": "بسته"
+          }
+        },
+        "label": "{name}",
+        "order": "start-date",
+        "recordType": "tasks.sprint",
+        "where": {
+          "exists": {
+            "match": {
+              "work-space": "work-space"
+            },
+            "model": "tasks.item",
+            "where": {
+              "id": "param:id"
+            }
+          },
+          "status": {
+            "ne": "closed"
+          }
+        }
+      },
+      "permission": "Task.Create",
       "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
@@ -2158,15 +2273,18 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Target (key or #id)",
-            "fa": "مقصد (کلید یا #شناسه)"
+            "en": "Target task",
+            "fa": "وظیفه‌ی مقصد"
           },
           "labelHidden": false,
-          "maxLength": 30,
           "multiple": false,
           "name": "target",
+          "optionsArgs": {
+            "id": "id"
+          },
+          "optionsFrom": "tm-link-targets",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2175,7 +2293,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         }
@@ -2249,15 +2367,18 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Target (key or #id)",
-            "fa": "مقصد (کلید یا #شناسه)"
+            "en": "Target task",
+            "fa": "وظیفه‌ی مقصد"
           },
           "labelHidden": false,
-          "maxLength": 30,
           "multiple": false,
           "name": "target",
+          "optionsArgs": {
+            "id": "id"
+          },
+          "optionsFrom": "tm-link-targets",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2266,7 +2387,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         }
@@ -6567,7 +6688,6 @@
     "/f/tm-create-subtask": {
       "fieldOrder": [
         "parentId",
-        "workSpaceId",
         "typeId",
         "sprintId",
         "title"
@@ -6601,14 +6721,18 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Sprint id",
-            "fa": "شناسه اسپرینت"
+            "en": "Sprint",
+            "fa": "اسپرینت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "sprintId",
+          "optionsArgs": {
+            "id": "parentId"
+          },
+          "optionsFrom": "tm-sprint-options-of-a-task",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6651,38 +6775,18 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Type id",
-            "fa": "شناسه نوع"
+            "en": "Type",
+            "fa": "نوع"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "typeId",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "workSpaceId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+          "optionsArgs": {
+            "id": "parentId"
           },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "workSpaceId",
+          "optionsFrom": "tm-item-type-options-opts",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6708,7 +6812,6 @@
     "/f/tm-create-subtask/{id}": {
       "fieldOrder": [
         "parentId",
-        "workSpaceId",
         "typeId",
         "sprintId",
         "title"
@@ -6742,14 +6845,18 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Sprint id",
-            "fa": "شناسه اسپرینت"
+            "en": "Sprint",
+            "fa": "اسپرینت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "sprintId",
+          "optionsArgs": {
+            "id": "parentId"
+          },
+          "optionsFrom": "tm-sprint-options-of-a-task",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6792,38 +6899,18 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Type id",
-            "fa": "شناسه نوع"
+            "en": "Type",
+            "fa": "نوع"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "typeId",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "workSpaceId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+          "optionsArgs": {
+            "id": "parentId"
           },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "workSpaceId",
+          "optionsFrom": "tm-item-type-options-opts",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -8816,14 +8903,18 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Parent id",
-            "fa": "شناسه والد"
+            "en": "Parent task",
+            "fa": "وظیفه‌ی والد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "parentId",
+          "optionsArgs": {
+            "id": "id"
+          },
+          "optionsFrom": "tm-parent-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -8832,7 +8923,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -9093,14 +9184,18 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Parent id",
-            "fa": "شناسه والد"
+            "en": "Parent task",
+            "fa": "وظیفه‌ی والد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "parentId",
+          "optionsArgs": {
+            "id": "id"
+          },
+          "optionsFrom": "tm-parent-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -9109,7 +9204,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -10231,8 +10326,11 @@
       "tm-assignee-options-opts",
       "tm-item-assignee-options-opts",
       "tm-item-type-options-opts",
+      "tm-link-targets",
+      "tm-parent-options",
       "tm-space-options",
       "tm-sprint-key-options-opts",
+      "tm-sprint-options-of-a-task",
       "tm-sprint-options-opts",
       "tm-status-options-opts"
     ],
@@ -10772,8 +10870,11 @@
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-type-options-opts": true,
+        "/d/tm-link-targets": true,
+        "/d/tm-parent-options": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
+        "/d/tm-sprint-options-of-a-task": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
         "/f/tm-add-link": true,
@@ -11521,8 +11622,11 @@
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-type-options-opts": true,
+        "/d/tm-link-targets": true,
+        "/d/tm-parent-options": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
+        "/d/tm-sprint-options-of-a-task": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
         "/f/tm-add-link": true,
@@ -11633,8 +11737,11 @@
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-type-options-opts": true,
+        "/d/tm-link-targets": true,
+        "/d/tm-parent-options": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
+        "/d/tm-sprint-options-of-a-task": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
         "/f/tm-add-link": true,
@@ -11745,8 +11852,11 @@
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-type-options-opts": true,
+        "/d/tm-link-targets": true,
+        "/d/tm-parent-options": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
+        "/d/tm-sprint-options-of-a-task": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
         "/f/tm-add-link": true,
@@ -11857,8 +11967,11 @@
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-type-options-opts": true,
+        "/d/tm-link-targets": true,
+        "/d/tm-parent-options": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
+        "/d/tm-sprint-options-of-a-task": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
         "/f/tm-add-link": true,
@@ -14244,8 +14357,11 @@
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-type-options-opts": true,
+        "/d/tm-link-targets": true,
+        "/d/tm-parent-options": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
+        "/d/tm-sprint-options-of-a-task": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
         "/f/tm-add-link": true,
@@ -15448,8 +15564,11 @@
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-type-options-opts": true,
+        "/d/tm-link-targets": true,
+        "/d/tm-parent-options": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
+        "/d/tm-sprint-options-of-a-task": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
         "/f/tm-add-link": true,
@@ -17660,8 +17779,11 @@
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-type-options-opts": true,
+        "/d/tm-link-targets": true,
+        "/d/tm-parent-options": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
+        "/d/tm-sprint-options-of-a-task": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
         "/f/tm-add-link": true,
@@ -17772,8 +17894,11 @@
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-type-options-opts": true,
+        "/d/tm-link-targets": true,
+        "/d/tm-parent-options": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
+        "/d/tm-sprint-options-of-a-task": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
         "/f/tm-add-link": true,

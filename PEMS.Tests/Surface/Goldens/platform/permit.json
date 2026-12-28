@@ -3078,6 +3078,19 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/permit-work-orders": {
+      "key": "permit-work-orders",
+      "kind": "data-source",
+      "parameters": {
+        "label": "work-order-number",
+        "order": "-created-at",
+        "recordType": "work.work-order"
+      },
+      "permission": "Permit.Create",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/f/permit-cancel": {
       "fieldOrder": [
         "id",
@@ -3381,14 +3394,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Equipment id",
-            "fa": "شناسه‌ی تجهیز"
+            "en": "Equipment",
+            "fa": "تجهیز"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentId",
+          "optionsFrom": "equipment-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3397,7 +3411,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -3600,14 +3614,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه‌ی دستورکار"
+            "en": "Work order",
+            "fa": "دستور کار"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "workOrderId",
+          "optionsFrom": "permit-work-orders",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3616,7 +3631,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         }
@@ -3673,14 +3688,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Equipment id",
-            "fa": "شناسه‌ی تجهیز"
+            "en": "Equipment",
+            "fa": "تجهیز"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentId",
+          "optionsFrom": "equipment-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3689,7 +3705,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -3892,14 +3908,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه‌ی دستورکار"
+            "en": "Work order",
+            "fa": "دستور کار"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "workOrderId",
+          "optionsFrom": "permit-work-orders",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3908,7 +3925,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         }
@@ -6594,7 +6611,8 @@
       "permit-status-history",
       "permit-tasks",
       "permit-waiting",
-      "permit-waiting-rows"
+      "permit-waiting-rows",
+      "permit-work-orders"
     ],
     "form": [
       "permit-cancel",
@@ -7829,6 +7847,7 @@
         "/d/permit-tasks": true,
         "/d/permit-waiting": true,
         "/d/permit-waiting-rows": true,
+        "/d/permit-work-orders": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -7938,6 +7957,7 @@
         "/d/permit-tasks": true,
         "/d/permit-waiting": true,
         "/d/permit-waiting-rows": true,
+        "/d/permit-work-orders": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -9997,6 +10017,7 @@
         "/d/permit-tasks": true,
         "/d/permit-waiting": true,
         "/d/permit-waiting-rows": true,
+        "/d/permit-work-orders": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -12943,6 +12964,7 @@
         "/d/permit-tasks": true,
         "/d/permit-waiting": true,
         "/d/permit-waiting-rows": true,
+        "/d/permit-work-orders": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,

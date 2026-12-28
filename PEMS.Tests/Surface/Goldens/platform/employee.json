@@ -211,7 +211,10 @@
             },
             "values": {
               "assignedEmployee": "step:person.id",
-              "assignmentNote": "literal:Position assignment",
+              "assignmentNote": {
+                "en": "Position assignment",
+                "fa": "انتصاب به جایگاه"
+              },
               "id": "literal:",
               "personActive": "literal:true",
               "positionActive": "step:post.is-active",
@@ -627,7 +630,10 @@
             },
             "values": {
               "assignedEmployee": "field:employeeId",
-              "assignmentNote": "literal:Position assignment",
+              "assignmentNote": {
+                "en": "Position assignment",
+                "fa": "انتصاب به جایگاه"
+              },
               "id": "literal:",
               "personActive": "step:person.is-active",
               "positionActive": "step:post.is-active",
@@ -2028,19 +2034,13 @@
         "employeeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه کارمند"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Employee id is required.",
-              "fa": "شناسه کارمند الزامی است."
-            }
-          },
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
@@ -2213,19 +2213,13 @@
         "employeeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه کارمند"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Employee id is required.",
-              "fa": "شناسه کارمند الزامی است."
-            }
-          },
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
@@ -2480,19 +2474,13 @@
         "employeeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه کارمند"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Employee id is required.",
-              "fa": "شناسه کارمند الزامی است."
-            }
-          },
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
@@ -2645,19 +2633,13 @@
         "employeeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه کارمند"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Employee id is required.",
-              "fa": "شناسه کارمند الزامی است."
-            }
-          },
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
@@ -2879,19 +2861,13 @@
         "employeeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه کارمند"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Employee id is required.",
-              "fa": "شناسه کارمند الزامی است."
-            }
-          },
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
@@ -3038,19 +3014,13 @@
         "employeeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه کارمند"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Employee id is required.",
-              "fa": "شناسه کارمند الزامی است."
-            }
-          },
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
@@ -3220,19 +3190,13 @@
         "employeeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه کارمند"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Employee id is required.",
-              "fa": "شناسه کارمند الزامی است."
-            }
-          },
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
@@ -3348,19 +3312,13 @@
         "employeeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه کارمند"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Employee id is required.",
-              "fa": "شناسه کارمند الزامی است."
-            }
-          },
           "multiple": false,
           "name": "employeeId",
           "ordered": false,

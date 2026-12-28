@@ -449,7 +449,10 @@
                 {
                   "map": {
                     "description": {
-                      "text": "{work-order-number} — {work-order-type} — Status: {status}"
+                      "text": {
+                        "en": "{work-order-number} — {work-order-type} — Status: {status}",
+                        "fa": "{work-order-number} — {work-order-type} — وضعیت: {status}"
+                      }
                     },
                     "handover": {
                       "input": "id"
@@ -478,7 +481,10 @@
                 {
                   "map": {
                     "description": {
-                      "text": "{permit.permit-number} / {energy-type} — {location} — Status: {state.stored}"
+                      "text": {
+                        "en": "{permit.permit-number} / {energy-type} — {location} — Status: {state.stored}",
+                        "fa": "{permit.permit-number} / {energy-type} — {location} — وضعیت: {state.stored}"
+                      }
                     },
                     "handover": {
                       "input": "id"
@@ -507,7 +513,10 @@
                 {
                   "map": {
                     "description": {
-                      "text": "{permit.permit-number} — {location} — Valid Until {valid-until:yyyy-MM-dd HH:mm}"
+                      "text": {
+                        "en": "{permit.permit-number} — {location} — Valid Until {valid-until:yyyy-MM-dd HH:mm}",
+                        "fa": "{permit.permit-number} — {location} — معتبر تا {valid-until:yyyy-MM-dd HH:mm}"
+                      }
                     },
                     "handover": {
                       "input": "id"
@@ -534,7 +543,10 @@
                 {
                   "map": {
                     "description": {
-                      "text": "{permit-number} — در انتظار تایید"
+                      "text": {
+                        "en": "{permit-number} — Waiting for approval",
+                        "fa": "{permit-number} — در انتظار تایید"
+                      }
                     },
                     "handover": {
                       "input": "id"
@@ -558,7 +570,10 @@
                 {
                   "map": {
                     "description": {
-                      "text": "{permit-a.permit-number} vs {permit-b.permit-number} — Severity {severity} — {state.stored}"
+                      "text": {
+                        "en": "{permit-a.permit-number} vs {permit-b.permit-number} — Severity {severity} — {state.stored}",
+                        "fa": "{permit-a.permit-number} در برابر {permit-b.permit-number} — شدت {severity} — {state.stored}"
+                      }
                     },
                     "handover": {
                       "input": "id"

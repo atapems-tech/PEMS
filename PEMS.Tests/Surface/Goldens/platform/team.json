@@ -2236,19 +2236,13 @@
         "teamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Team id",
-            "fa": "شناسه تیم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Team id is required.",
-              "fa": "شناسه تیم الزامی است."
-            }
-          },
           "multiple": false,
           "name": "teamId",
           "ordered": false,
@@ -2345,19 +2339,13 @@
         "teamId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Team id",
-            "fa": "شناسه تیم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Team id is required.",
-              "fa": "شناسه تیم الزامی است."
-            }
-          },
           "multiple": false,
           "name": "teamId",
           "ordered": false,
@@ -2393,19 +2381,13 @@
         "employeeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه کارمند"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Employee id is required.",
-              "fa": "شناسه کارمند الزامی است."
-            }
-          },
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
@@ -2527,19 +2509,13 @@
         "employeeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه کارمند"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Employee id is required.",
-              "fa": "شناسه کارمند الزامی است."
-            }
-          },
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
@@ -2900,19 +2876,13 @@
         "positionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Position id",
-            "fa": "شناسه سمت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Position id is required.",
-              "fa": "شناسه سمت الزامی است."
-            }
-          },
           "multiple": false,
           "name": "positionId",
           "ordered": false,
@@ -3029,19 +2999,13 @@
         "positionId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Position id",
-            "fa": "شناسه سمت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Position id is required.",
-              "fa": "شناسه سمت الزامی است."
-            }
-          },
           "multiple": false,
           "name": "positionId",
           "ordered": false,

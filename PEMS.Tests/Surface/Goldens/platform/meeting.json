@@ -308,14 +308,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه‌ی کارمند"
+            "en": "Employee",
+            "fa": "کارمند"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "assignedToEmployeeId",
+          "optionsFrom": "task-assignee-options-opts",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -324,7 +325,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -423,14 +424,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه‌ی کارمند"
+            "en": "Employee",
+            "fa": "کارمند"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "assignedToEmployeeId",
+          "optionsFrom": "task-assignee-options-opts",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -439,7 +441,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -537,14 +539,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه‌ی کارمند"
+            "en": "Employee",
+            "fa": "کارمند"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "employee",
+          "optionsFrom": "task-assignee-options-opts",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -553,7 +556,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -585,11 +588,11 @@
         "meeting": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Meeting id",
-            "fa": "شناسه‌ی جلسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -627,14 +630,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه‌ی کارمند"
+            "en": "Employee",
+            "fa": "کارمند"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "employee",
+          "optionsFrom": "task-assignee-options-opts",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -643,7 +647,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -675,11 +679,11 @@
         "meeting": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Meeting id",
-            "fa": "شناسه‌ی جلسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -830,14 +834,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Project id",
-            "fa": "شناسه‌ی پروژه"
+            "en": "Project",
+            "fa": "پروژه"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "projectId",
+          "optionsFrom": "report-projects",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1009,14 +1014,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Project id",
-            "fa": "شناسه‌ی پروژه"
+            "en": "Project",
+            "fa": "پروژه"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "projectId",
+          "optionsFrom": "report-projects",
           "ordered": false,
           "readOnly": false,
           "reload": false,

@@ -217,7 +217,6 @@
       "key": "organization-import-commit",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "organization-import-stage",
         "recordType": "organization.position",
         "redirect": "/p/organization-import-review?batchId={id}"
@@ -229,7 +228,6 @@
       "key": "organization-import-discard",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "organization-import-stage",
         "recordType": "organization.position",
         "redirect": "/p/organization-import"
@@ -241,7 +239,6 @@
       "key": "organization-import-errors",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "get": true,
         "profile": "organization-import-stage",
         "recordType": "organization.position"
@@ -253,7 +250,6 @@
       "key": "organization-import-reject",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "organization-import-stage",
         "recordType": "organization.position",
         "redirect": "/p/organization-import"

@@ -734,13 +734,11 @@
               "values": {
                 "from": "addHours(if(isEmpty(values.due), now(), values.due), 0)",
                 "interval": "if(values.ostatus == 'Approved' and number(text(values.ointerval)) > 0, values.ointerval, values.interval)",
-                "key": "replace(replace(replace(replace(lower(collapse(text(values.consequence))), ' ', ''), '-', ''), '_', ''), '‌', '')",
                 "note": "if(values.ostatus == 'Approved', text(values.onote), '')",
                 "now": "now()"
               }
             },
             "values": {
-              "consequence": "step:strategy.consequence-category",
               "domain": "step:creator.domain",
               "due": "step:plan.next-due-date",
               "interval": "step:plan.interval-days",
@@ -756,16 +754,16 @@
             "parameters": {
               "values": {
                 "first": "if((values.mode != 'Floating' and number(text(values.interval)) > 0), addHours(values.from, 24 * number(values.interval)), '')",
-                "level": "min(4, max((if(values.key in ['safety', 'ایمنی', 'environmental', 'environment', 'زیستمحیطی', 'محیطزیست', 'hidden', 'پنهان'], 3, if(values.key in ['economic', 'nonoperational', 'اقتصادی', 'غیرعملیاتی'], 1, 2))), (if(values.hidden == 'true', 3, 1))) + if(values.class == 'A', 1, 0))",
+                "level": "min(4, max((if(values.consequence in ['Safety', 'Environmental', 'Hidden'], 3, if(values.consequence == 'NonOperational', 1, 2))), (if(values.hidden == 'true', 3, 1))) + if(values.class == 'A', 1, 0))",
                 "moves": "(values.mode != 'Floating' and number(text(values.interval)) > 0)"
               }
             },
             "values": {
               "class": "step:criticality.criticality-class",
+              "consequence": "step:strategy.consequence-category",
               "from": "step:base.from",
               "hidden": "step:strategy.is-hidden-failure",
               "interval": "step:base.interval",
-              "key": "step:base.key",
               "mode": "step:plan.schedule-mode"
             }
           },
@@ -939,7 +937,10 @@
             "values": {
               "from": "literal:",
               "order": "step:order.id",
-              "reason": "literal:Governed after generation",
+              "reason": {
+                "en": "Governed after generation",
+                "fa": "پس از ساخت از برنامه، وارد گردش کار شد"
+              },
               "to": "literal:Open"
             }
           },
@@ -1518,9 +1519,9 @@
         "fields": [
           "code",
           "name",
-          "description",
+          "discipline",
           "is-active",
-          "discipline"
+          "description"
         ],
         "lookups": [
           {
@@ -3088,7 +3089,7 @@
           "hidden": false,
           "kind": "date",
           "label": {
-            "en": "Next due date",
+            "en": "Next due",
             "fa": "سررسید بعدی"
           },
           "labelHidden": false,
@@ -3479,7 +3480,7 @@
           "hidden": false,
           "kind": "date",
           "label": {
-            "en": "Next due date",
+            "en": "Next due",
             "fa": "سررسید بعدی"
           },
           "labelHidden": false,
@@ -12746,7 +12747,8 @@
       "maintenance-qualifications",
       "maintenance-roles",
       "maintenance-skills",
-      "maintenance-strategy-types"
+      "maintenance-strategy-types",
+      "maintenance-type"
     ],
     "workflow": [
       "maintenance.strategy-approval"

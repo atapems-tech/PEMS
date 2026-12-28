@@ -591,6 +591,22 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/qc-itp-line-options": {
+      "key": "qc-itp-line-options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "{itp.itp-number} - {sequence-no} {activity}",
+        "order": [
+          "itp",
+          "sequence-no"
+        ],
+        "recordType": "quality.itp-line"
+      },
+      "permission": "Inspection.Create",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/qc-itp-list": {
       "key": "qc-itp-list",
       "kind": "data-source",
@@ -639,6 +655,19 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/d/qc-itp-options": {
+      "key": "qc-itp-options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "{itp-number} - {title}",
+        "order": "itp-number",
+        "recordType": "quality.itp"
+      },
+      "permission": "IRN.Approve",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
     },
     "/d/qc-kpi": {
       "key": "qc-kpi",
@@ -1183,11 +1212,11 @@
         "itpId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "ITP id",
-            "fa": "شناسه ITP"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1379,11 +1408,11 @@
         "itpId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "ITP id",
-            "fa": "شناسه ITP"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2659,14 +2688,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "ITP line item id (optional)",
-            "fa": "شناسه ردیف ITP (اختیاری)"
+            "en": "ITP line item",
+            "fa": "ردیف ITP"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "itpLineItemId",
+          "optionsFrom": "qc-itp-line-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2675,7 +2705,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -2855,14 +2885,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "ITP line item id (optional)",
-            "fa": "شناسه ردیف ITP (اختیاری)"
+            "en": "ITP line item",
+            "fa": "ردیف ITP"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "itpLineItemId",
+          "optionsFrom": "qc-itp-line-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2871,7 +2902,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -5152,7 +5183,9 @@
       "qc-equipment-options",
       "qc-itp-head",
       "qc-itp-line-items",
+      "qc-itp-line-options",
       "qc-itp-list",
+      "qc-itp-options",
       "qc-kpi",
       "qc-kpi-by-discipline",
       "qc-kpi-by-month",
@@ -5182,6 +5215,9 @@
       "qc-kpi",
       "qc-ncr-details",
       "qc-ncrs"
+    ],
+    "reference-data": [
+      "qc-discipline"
     ]
   },
   "facts": {
@@ -5221,6 +5257,7 @@
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
+        "/d/qc-itp-line-options": true,
         "/d/qc-itp-list": true,
         "/d/qc-kpi": true,
         "/d/qc-kpi-by-discipline": true,
@@ -5335,6 +5372,7 @@
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
+        "/d/qc-itp-line-options": true,
         "/d/qc-itp-list": true,
         "/d/qc-kpi": true,
         "/d/qc-kpi-by-discipline": true,
@@ -5449,6 +5487,7 @@
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
+        "/d/qc-itp-line-options": true,
         "/d/qc-itp-list": true,
         "/d/qc-kpi": true,
         "/d/qc-kpi-by-discipline": true,
@@ -5563,7 +5602,9 @@
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
+        "/d/qc-itp-line-options": true,
         "/d/qc-itp-list": true,
+        "/d/qc-itp-options": true,
         "/d/qc-kpi": true,
         "/d/qc-kpi-by-discipline": true,
         "/d/qc-kpi-by-month": true,
@@ -5677,7 +5718,9 @@
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
+        "/d/qc-itp-line-options": true,
         "/d/qc-itp-list": true,
+        "/d/qc-itp-options": true,
         "/d/qc-kpi": true,
         "/d/qc-kpi-by-discipline": true,
         "/d/qc-kpi-by-month": true,

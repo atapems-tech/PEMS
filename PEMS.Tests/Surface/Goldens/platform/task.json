@@ -4097,43 +4097,22 @@
                 "fa": "وضعیت"
               },
               "name": "statusCategory",
-              "options": [
-                {
-                  "label": {
-                    "en": "Any",
-                    "fa": "همه"
-                  },
-                  "value": ""
+              "options": {
+                "also": [
+                  {
+                    "label": {
+                      "en": "Not done",
+                      "fa": "انجام‌نشده"
+                    },
+                    "value": "NotDone"
+                  }
+                ],
+                "any": {
+                  "en": "Any",
+                  "fa": "همه"
                 },
-                {
-                  "label": {
-                    "en": "Not done",
-                    "fa": "انجام‌نشده"
-                  },
-                  "value": "NotDone"
-                },
-                {
-                  "label": {
-                    "en": "To do",
-                    "fa": "برای انجام"
-                  },
-                  "value": "ToDo"
-                },
-                {
-                  "label": {
-                    "en": "In progress",
-                    "fa": "در حال انجام"
-                  },
-                  "value": "InProgress"
-                },
-                {
-                  "label": {
-                    "en": "Done",
-                    "fa": "انجام‌شده"
-                  },
-                  "value": "Done"
-                }
-              ],
+                "of": "tasks.status.category"
+              },
               "value": "{{params.statusCategory}}"
             },
             "text": {
@@ -6742,7 +6721,7 @@
                   "method": "get",
                   "showWhen": "row.canCreateSubtask == true",
                   "tone": "secondary",
-                  "url": "/f/tm-create-subtask?parentId={id}&workSpaceId={raw.workSpaceId}&typeId={raw.subtaskTypeId}&sprintId={raw.sprintId}",
+                  "url": "/f/tm-create-subtask?parentId={id}&typeId={raw.subtaskTypeId}&sprintId={raw.sprintId}",
                   "values": {}
                 },
                 {

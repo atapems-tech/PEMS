@@ -6,7 +6,6 @@
       "key": "efla-commit",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "efla-stage",
         "recordType": "assets.equipment",
         "redirect": "/p/staged-import-review?batchId={id}&import=efla"
@@ -18,7 +17,6 @@
       "key": "efla-discard",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "efla-stage",
         "recordType": "assets.equipment",
         "redirect": "/p/efla"
@@ -30,7 +28,6 @@
       "key": "efla-errors",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "get": true,
         "profile": "efla-stage",
         "recordType": "assets.equipment"
@@ -42,7 +39,6 @@
       "key": "efla-reject",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "efla-stage",
         "recordType": "assets.equipment",
         "redirect": "/p/efla"
@@ -491,15 +487,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Row ids to reject (separated by commas)",
-            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
+            "en": "Rows to reject",
+            "fa": "ردیف‌های ردشونده"
           },
           "labelHidden": false,
-          "maxLength": 4000,
           "multiple": false,
           "name": "rows",
+          "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -508,7 +504,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -582,15 +578,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Row ids to reject (separated by commas)",
-            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
+            "en": "Rows to reject",
+            "fa": "ردیف‌های ردشونده"
           },
           "labelHidden": false,
-          "maxLength": 4000,
           "multiple": false,
           "name": "rows",
+          "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -599,7 +595,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },

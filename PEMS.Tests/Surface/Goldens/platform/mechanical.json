@@ -725,11 +725,11 @@
         "mechanicalEquipmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Mechanical equipment id",
-            "fa": "شناسه تجهیز مکانیکی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -737,7 +737,7 @@
           "ordered": false,
           "readOnly": false,
           "reload": false,
-          "required": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -998,11 +998,11 @@
         "mechanicalEquipmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Mechanical equipment id",
-            "fa": "شناسه تجهیز مکانیکی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1010,7 +1010,7 @@
           "ordered": false,
           "readOnly": false,
           "reload": false,
-          "required": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -1242,11 +1242,11 @@
         "mechanicalEquipmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Mechanical equipment id",
-            "fa": "شناسه تجهیز مکانیکی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1254,7 +1254,7 @@
           "ordered": false,
           "readOnly": false,
           "reload": false,
-          "required": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -1487,11 +1487,11 @@
         "mechanicalEquipmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Mechanical equipment id",
-            "fa": "شناسه تجهیز مکانیکی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1499,7 +1499,7 @@
           "ordered": false,
           "readOnly": false,
           "reload": false,
-          "required": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,

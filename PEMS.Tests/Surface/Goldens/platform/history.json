@@ -6,7 +6,6 @@
       "key": "history-import-commit",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "history-import-stage",
         "recordType": "work.maintenance-history",
         "redirect": "/p/staged-import-review?batchId={id}&import=history-import"
@@ -18,7 +17,6 @@
       "key": "history-import-discard",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "history-import-stage",
         "recordType": "work.maintenance-history",
         "redirect": "/p/history-import"
@@ -30,7 +28,6 @@
       "key": "history-import-errors",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "get": true,
         "profile": "history-import-stage",
         "recordType": "work.maintenance-history"
@@ -42,7 +39,6 @@
       "key": "history-import-reject",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "history-import-stage",
         "recordType": "work.maintenance-history",
         "redirect": "/p/history-import"

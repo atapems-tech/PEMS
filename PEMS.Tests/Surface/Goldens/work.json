@@ -8,15 +8,32 @@
       "parameters": {
         "steps": [
           {
-            "handler": "phase.check",
+            "as": "phase",
+            "handler": "record.read",
             "parameters": {
-              "action": "Add",
-              "part": "Labor",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "actuals",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "reason": "field:correctionReason",
-              "recordId": "field:workOrderId"
+              "action": "literal:Add",
+              "id": "field:workOrderId",
+              "part": "literal:Labor",
+              "reason": "field:correctionReason"
             }
           },
           {
@@ -329,16 +346,33 @@
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Add",
-              "audit": "EmployeeId={employeeId}; TeamId={teamId}; WorkDate={workDate}; RegularHours={regularHours}; OvertimeHours={overtimeHours}",
-              "part": "Labor",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
+              "action": "literal:Add",
+              "after": "text:EmployeeId={employeeId}; TeamId={teamId}; WorkDate={workDate}; RegularHours={regularHours}; OvertimeHours={overtimeHours}",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:Labor",
               "reason": "field:correctionReason",
-              "recordId": "field:workOrderId"
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
             }
           }
         ]
@@ -358,15 +392,32 @@
       "parameters": {
         "steps": [
           {
-            "handler": "phase.check",
+            "as": "phase",
+            "handler": "record.read",
             "parameters": {
-              "action": "Add",
-              "part": "RequiredMaterials",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "requirements",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "field:materialItemId"
+              "action": "literal:Add",
+              "id": "field:workOrderId",
+              "part": "literal:RequiredMaterials",
+              "row": "field:materialItemId"
             }
           },
           {
@@ -407,16 +458,33 @@
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Add",
-              "audit": "MaterialItemId={materialItemId}; RequiredQuantity={requiredQuantity}",
-              "part": "RequiredMaterials",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "field:materialItemId"
+              "action": "literal:Add",
+              "after": "text:MaterialItemId={materialItemId}; RequiredQuantity={requiredQuantity}",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:RequiredMaterials",
+              "row": "field:materialItemId",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
             }
           }
         ],
@@ -437,15 +505,32 @@
       "parameters": {
         "steps": [
           {
-            "handler": "phase.check",
+            "as": "phase",
+            "handler": "record.read",
             "parameters": {
-              "action": "Add",
-              "part": "RequiredSkills",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "requirements",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "field:skillId"
+              "action": "literal:Add",
+              "id": "field:workOrderId",
+              "part": "literal:RequiredSkills",
+              "row": "field:skillId"
             }
           },
           {
@@ -469,16 +554,33 @@
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Add",
-              "audit": "SkillId={skillId}; Level={minimumProficiencyLevel}; PlannedHours={plannedHours}",
-              "part": "RequiredSkills",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "field:skillId"
+              "action": "literal:Add",
+              "after": "text:SkillId={skillId}; Level={minimumProficiencyLevel}; PlannedHours={plannedHours}",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:RequiredSkills",
+              "row": "field:skillId",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
             }
           }
         ],
@@ -499,16 +601,33 @@
       "parameters": {
         "steps": [
           {
-            "handler": "phase.check",
+            "as": "phase",
+            "handler": "record.read",
             "parameters": {
-              "action": "Add",
-              "part": "SpareParts",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "actuals",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
+              "action": "literal:Add",
+              "id": "field:workOrderId",
+              "part": "literal:SpareParts",
               "reason": "field:correctionReason",
-              "recordId": "field:workOrderId",
-              "recordRef": "field:materialItemId"
+              "row": "field:materialItemId"
             }
           },
           {
@@ -656,17 +775,34 @@
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Add",
-              "audit": "MaterialItemId={materialItemId}; Quantity={quantity}; UnitCost={unitCost}",
-              "part": "SpareParts",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
+              "action": "literal:Add",
+              "after": "text:MaterialItemId={materialItemId}; Quantity={quantity}; UnitCost={unitCost}",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:SpareParts",
               "reason": "field:correctionReason",
-              "recordId": "field:workOrderId",
-              "recordRef": "field:materialItemId"
+              "row": "field:materialItemId",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
             }
           }
         ]
@@ -687,14 +823,30 @@
         "steps": [
           {
             "as": "phase",
-            "handler": "phase.check",
+            "handler": "record.read",
             "parameters": {
-              "action": "Edit",
-              "part": "ExecutorAssignment",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "assignment",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "field:id"
+              "action": "literal:Edit",
+              "id": "field:id",
+              "part": "literal:ExecutorAssignment"
             }
           },
           {
@@ -827,22 +979,39 @@
               "executorDiscipline": "step:executor.discipline",
               "executorDomain": "step:executor.domain",
               "id": "field:id",
-              "stage": "step:phase.stage",
+              "stage": "step:phase.running-step",
               "team": "step:pick.team",
               "teamDiscipline": "step:group.discipline",
               "teamId": "field:teamId"
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Edit",
-              "audit": "TeamId={teamId}; EmployeeId={employeeId}",
-              "part": "ExecutorAssignment",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "recordId": "field:id"
+              "action": "literal:Edit",
+              "after": "text:TeamId={teamId}; EmployeeId={employeeId}",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:ExecutorAssignment",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
             }
           }
         ]
@@ -1305,15 +1474,32 @@
       "parameters": {
         "steps": [
           {
-            "handler": "phase.check",
+            "as": "phase",
+            "handler": "record.read",
             "parameters": {
-              "action": "Edit",
-              "part": "JobPlanTasks",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "checklist",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "field:workOrderTaskId"
+              "action": "literal:Edit",
+              "id": "field:workOrderId",
+              "part": "literal:JobPlanTasks",
+              "row": "field:workOrderTaskId"
             }
           },
           {
@@ -1346,15 +1532,32 @@
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Edit",
-              "part": "JobPlanTasks",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "field:workOrderTaskId"
+              "action": "literal:Edit",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:JobPlanTasks",
+              "row": "field:workOrderTaskId",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
             }
           }
         ],
@@ -1487,15 +1690,32 @@
       "parameters": {
         "steps": [
           {
-            "handler": "phase.check",
+            "as": "phase",
+            "handler": "record.read",
             "parameters": {
-              "action": "Add",
-              "part": "Crew",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "requirements",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "field:code"
+              "action": "literal:Add",
+              "id": "field:workOrderId",
+              "part": "literal:Crew",
+              "row": "field:code"
             }
           },
           {
@@ -1525,16 +1745,33 @@
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Add",
-              "audit": "Code={code}; Name={name}",
-              "part": "Crew",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "step:crew.id"
+              "action": "literal:Add",
+              "after": "text:Code={code}; Name={name}",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:Crew",
+              "row": "step:crew.id",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
             }
           }
         ],
@@ -1556,14 +1793,30 @@
         "steps": [
           {
             "as": "phase",
-            "handler": "phase.check",
+            "handler": "record.read",
             "parameters": {
-              "action": "Edit",
-              "part": "Schedule",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "assignment",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "field:id"
+              "action": "literal:Edit",
+              "id": "field:id",
+              "part": "literal:Schedule"
             }
           },
           {
@@ -1608,19 +1861,36 @@
             "values": {
               "date": "field:date",
               "id": "field:id",
-              "stage": "step:phase.stage"
+              "stage": "step:phase.running-step"
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Edit",
-              "audit": "Date={date}",
-              "part": "Schedule",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "recordId": "field:id"
+              "action": "literal:Edit",
+              "after": "text:Date={date}",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:Schedule",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
             }
           }
         ]
@@ -1908,15 +2178,32 @@
       "parameters": {
         "steps": [
           {
-            "handler": "phase.check",
+            "as": "phase",
+            "handler": "record.read",
             "parameters": {
-              "action": "Remove",
-              "part": "RequiredMaterials",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "requirements",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "field:workOrderMaterialId"
+              "action": "literal:Remove",
+              "id": "field:workOrderId",
+              "part": "literal:RequiredMaterials",
+              "row": "field:workOrderMaterialId"
             }
           },
           {
@@ -1984,18 +2271,33 @@
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Remove",
-              "before": "MaterialItemId={material}; RequiredQuantity={quantity}",
-              "part": "RequiredMaterials",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "material": "step:was.material-item",
-              "quantity": "step:was.required-quantity",
-              "recordId": "field:workOrderId",
-              "recordRef": "field:workOrderMaterialId"
+              "action": "literal:Remove",
+              "before": "text:MaterialItemId={was.material-item}; RequiredQuantity={was.required-quantity}",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:RequiredMaterials",
+              "row": "field:workOrderMaterialId",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
             }
           }
         ],
@@ -2016,15 +2318,32 @@
       "parameters": {
         "steps": [
           {
-            "handler": "phase.check",
+            "as": "phase",
+            "handler": "record.read",
             "parameters": {
-              "action": "Remove",
-              "part": "RequiredSkills",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "requirements",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "field:requiredSkillId"
+              "action": "literal:Remove",
+              "id": "field:workOrderId",
+              "part": "literal:RequiredSkills",
+              "row": "field:requiredSkillId"
             }
           },
           {
@@ -2059,19 +2378,33 @@
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Remove",
-              "before": "SkillId={skill}; Level={level}; PlannedHours={hours}",
-              "part": "RequiredSkills",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "hours": "step:was.planned-hours",
-              "level": "step:was.minimum-level",
-              "recordId": "field:workOrderId",
-              "recordRef": "field:requiredSkillId",
-              "skill": "step:was.skill"
+              "action": "literal:Remove",
+              "before": "text:SkillId={was.skill}; Level={was.minimum-level}; PlannedHours={was.planned-hours}",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:RequiredSkills",
+              "row": "field:requiredSkillId",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
             }
           }
         ],
@@ -2093,16 +2426,31 @@
         "steps": [
           {
             "as": "phase",
-            "handler": "phase.check",
+            "handler": "record.read",
             "parameters": {
-              "action": "Edit",
-              "logAs": "Reopen",
-              "part": "WorkOrder",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "reopening",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "reason": "field:comment",
-              "recordId": "field:id"
+              "action": "literal:Reopen",
+              "id": "field:id",
+              "part": "literal:WorkOrder",
+              "reason": "field:comment"
             }
           },
           {
@@ -2137,20 +2485,46 @@
             }
           },
           {
-            "handler": "phase.record",
+            "as": "now",
+            "handler": "record.read",
             "parameters": {
-              "action": "Edit",
-              "audit": "{to}",
-              "before": "Closed",
-              "logAs": "Reopen",
-              "part": "WorkOrder",
+              "flowStep": true,
+              "permission": "WorkOrder.View",
               "recordType": "work.work-order"
             },
             "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
+            },
+            "values": {
+              "action": "literal:Reopen",
+              "after": "step:target.to",
+              "before": "literal:Closed",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:WorkOrder",
               "reason": "field:comment",
-              "recordId": "field:id",
+              "stage": "step:now.flow-step",
               "status": "literal:Closed",
-              "to": "step:target.to"
+              "user": "context:userId"
             }
           }
         ]
@@ -2170,15 +2544,32 @@
       "parameters": {
         "steps": [
           {
-            "handler": "phase.check",
+            "as": "phase",
+            "handler": "record.read",
             "parameters": {
-              "action": "Edit",
-              "part": "JobPlanTasks",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "checklist",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "field:workOrderTaskId"
+              "action": "literal:Edit",
+              "id": "field:workOrderId",
+              "part": "literal:JobPlanTasks",
+              "row": "field:workOrderTaskId"
             }
           },
           {
@@ -2211,15 +2602,32 @@
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Edit",
-              "part": "JobPlanTasks",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "field:workOrderTaskId"
+              "action": "literal:Edit",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:JobPlanTasks",
+              "row": "field:workOrderTaskId",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
             }
           }
         ],
@@ -2382,14 +2790,31 @@
       "parameters": {
         "steps": [
           {
-            "handler": "phase.check",
+            "as": "phase",
+            "handler": "record.read",
             "parameters": {
-              "action": "Add",
-              "part": "DisciplineReview",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "review",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "field:workOrderId"
+              "action": "literal:Add",
+              "id": "field:workOrderId",
+              "part": "literal:DisciplineReview"
             }
           },
           {
@@ -2506,15 +2931,32 @@
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Add",
-              "audit": "DisciplineIds={disciplineIds}",
-              "part": "DisciplineReview",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "recordId": "field:workOrderId"
+              "action": "literal:Add",
+              "after": "text:DisciplineIds={disciplineIds}",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:DisciplineReview",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
             }
           }
         ]
@@ -2663,15 +3105,32 @@
       "parameters": {
         "steps": [
           {
-            "handler": "phase.check",
+            "as": "phase",
+            "handler": "record.read",
             "parameters": {
-              "action": "Edit",
-              "part": "SpareParts",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "actuals",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "field:maintenanceSpareUsageId"
+              "action": "literal:Edit",
+              "id": "field:workOrderId",
+              "part": "literal:SpareParts",
+              "row": "field:maintenanceSpareUsageId"
             }
           },
           {
@@ -2810,16 +3269,33 @@
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Edit",
-              "audit": "ReturnQuantity={returnQuantity}",
-              "part": "SpareParts",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "field:maintenanceSpareUsageId"
+              "action": "literal:Edit",
+              "after": "text:ReturnQuantity={returnQuantity}",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:SpareParts",
+              "row": "field:maintenanceSpareUsageId",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
             }
           }
         ]
@@ -2840,14 +3316,30 @@
         "steps": [
           {
             "as": "phase",
-            "handler": "phase.check",
+            "handler": "record.read",
             "parameters": {
-              "action": "Edit",
-              "part": "ResponsibleDiscipline",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "discipline",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "field:id"
+              "action": "literal:Edit",
+              "id": "field:id",
+              "part": "literal:ResponsibleDiscipline"
             }
           },
           {
@@ -2908,19 +3400,36 @@
               "discipline": "step:discipline.id",
               "id": "field:id",
               "organization": "literal:Maintenance",
-              "stage": "step:phase.stage"
+              "stage": "step:phase.running-step"
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Edit",
-              "audit": "ResponsibleDisciplineId={responsibleDisciplineId}",
-              "part": "ResponsibleDiscipline",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "recordId": "field:id"
+              "action": "literal:Edit",
+              "after": "text:ResponsibleDisciplineId={responsibleDisciplineId}",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:ResponsibleDiscipline",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
             }
           }
         ]
@@ -2941,14 +3450,30 @@
         "steps": [
           {
             "as": "phase",
-            "handler": "phase.check",
+            "handler": "record.read",
             "parameters": {
-              "action": "Edit",
-              "part": "Schedule",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "assignment",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "field:id"
+              "action": "literal:Edit",
+              "id": "field:id",
+              "part": "literal:Schedule"
             }
           },
           {
@@ -2993,20 +3518,37 @@
             "values": {
               "end": "field:plannedFinish",
               "id": "field:id",
-              "stage": "step:phase.stage",
+              "stage": "step:phase.running-step",
               "start": "field:plannedStart"
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Edit",
-              "audit": "PlannedStart={plannedStart}; PlannedFinish={plannedFinish}",
-              "part": "Schedule",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "recordId": "field:id"
+              "action": "literal:Edit",
+              "after": "text:PlannedStart={plannedStart}; PlannedFinish={plannedFinish}",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:Schedule",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
             }
           }
         ]
@@ -3026,15 +3568,32 @@
       "parameters": {
         "steps": [
           {
-            "handler": "phase.check",
+            "as": "phase",
+            "handler": "record.read",
             "parameters": {
-              "action": "Edit",
-              "part": "RequiredMaterials",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "requirements",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "field:workOrderMaterialId"
+              "action": "literal:Edit",
+              "id": "field:workOrderId",
+              "part": "literal:RequiredMaterials",
+              "row": "field:workOrderMaterialId"
             }
           },
           {
@@ -3073,18 +3632,34 @@
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Edit",
-              "audit": "SupplyCode={supplyCode}",
-              "before": "SupplyCode={was}",
-              "part": "RequiredMaterials",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "field:workOrderMaterialId",
-              "was": "step:was.supply-code"
+              "action": "literal:Edit",
+              "after": "text:SupplyCode={supplyCode}",
+              "before": "text:SupplyCode={was.supply-code}",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:RequiredMaterials",
+              "row": "field:workOrderMaterialId",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
             }
           }
         ],
@@ -4296,6 +4871,46 @@
         },
         "computed": [
           {
+            "gate": "discipline",
+            "name": "ctlResponsibleDiscipline"
+          },
+          {
+            "gate": "assignment",
+            "name": "ctlExecutor"
+          },
+          {
+            "gate": "assignment",
+            "name": "ctlSchedule"
+          },
+          {
+            "gate": "requirements",
+            "name": "ctlSkills"
+          },
+          {
+            "gate": "requirements",
+            "name": "ctlMaterials"
+          },
+          {
+            "gate": "requirements",
+            "name": "ctlCrew"
+          },
+          {
+            "gate": "actuals",
+            "name": "ctlLabor"
+          },
+          {
+            "gate": "actuals",
+            "name": "ctlSpares"
+          },
+          {
+            "gate": "review",
+            "name": "ctlReview"
+          },
+          {
+            "gate": "checklist",
+            "name": "ctlTasks"
+          },
+          {
             "expression": "row['status']",
             "name": "statusText",
             "texts": "work.work-order.status"
@@ -4567,22 +5182,6 @@
             "name": "responsibleName"
           }
         ],
-        "phase": {
-          "columns": {
-            "ctlCrew": "controls:Crew",
-            "ctlExecutor": "controls:ExecutorAssignment",
-            "ctlLabor": "controls:Labor",
-            "ctlMaterials": "controls:RequiredMaterials",
-            "ctlResponsibleDiscipline": "controls:ResponsibleDiscipline",
-            "ctlReview": "controls:DisciplineReview",
-            "ctlSchedule": "controls:Schedule",
-            "ctlSkills": "controls:RequiredSkills",
-            "ctlSpares": "controls:SpareParts",
-            "ctlTasks": "controls:JobPlanTasks"
-          },
-          "record": "id",
-          "recordType": "work.work-order"
-        },
         "recordType": "work.work-order"
       },
       "permission": "WorkOrder.View",
@@ -5062,6 +5661,12 @@
       "key": "work-order-material-rows",
       "kind": "data-source",
       "parameters": {
+        "computed": [
+          {
+            "gate": "requirements",
+            "name": "canRemove"
+          }
+        ],
         "fields": [
           "work-order",
           "material-item",
@@ -5076,13 +5681,6 @@
             "name": "material"
           }
         ],
-        "phase": {
-          "columns": {
-            "canRemove": "controls:RequiredMaterials"
-          },
-          "record": "work-order",
-          "recordType": "work.work-order"
-        },
         "recordType": "work.work-order-material",
         "where": {
           "work-order": "param:id"
@@ -5375,6 +5973,12 @@
           "skillId": "skill",
           "workOrderId": "work-order"
         },
+        "computed": [
+          {
+            "gate": "requirements",
+            "name": "canRemove"
+          }
+        ],
         "fields": [
           "work-order",
           "skill",
@@ -5390,13 +5994,6 @@
           }
         ],
         "permission": "WorkOrder.View",
-        "phase": {
-          "columns": {
-            "canRemove": "controls:RequiredSkills"
-          },
-          "record": "work-order",
-          "recordType": "work.work-order"
-        },
         "recordType": "work.order-skill",
         "where": {
           "work-order": "param:workOrderId"
@@ -5422,6 +6019,10 @@
         },
         "computed": [
           {
+            "gate": "actuals",
+            "name": "canIssue"
+          },
+          {
             "expression": "coalesce(row['returned-quantity'], 0)",
             "name": "returned"
           },
@@ -5446,13 +6047,6 @@
             "name": "material"
           }
         ],
-        "phase": {
-          "columns": {
-            "canIssue": "controls:SpareParts"
-          },
-          "record": "work-order",
-          "recordType": "work.work-order"
-        },
         "recordType": "work.spare-usage",
         "where": {
           "is-active": true,
@@ -5534,6 +6128,10 @@
         },
         "computed": [
           {
+            "gate": "checklist",
+            "name": "canCheck"
+          },
+          {
             "expression": "row.canCheck and not row['is-completed']",
             "name": "canComplete"
           },
@@ -5552,13 +6150,6 @@
           "completed-at"
         ],
         "permission": "WorkOrder.View",
-        "phase": {
-          "columns": {
-            "canCheck": "controls:JobPlanTasks"
-          },
-          "record": "work-order",
-          "recordType": "work.work-order"
-        },
         "recordType": "work.order-task",
         "sort": [
           "task-number"
@@ -5696,6 +6287,20 @@
       "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/d/work-request-assets": {
+      "key": "work-request-assets",
+      "kind": "data-source",
+      "parameters": {
+        "activeOnly": false,
+        "label": "asset-number",
+        "order": "asset-number",
+        "recordType": "assets.asset"
+      },
+      "permission": "WorkRequest.Create",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
     },
     "/d/work-request-disciplines": {
       "key": "work-request-disciplines",
@@ -7854,11 +8459,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8082,11 +8687,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8176,11 +8781,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8270,11 +8875,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8391,11 +8996,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8512,11 +9117,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8658,11 +9263,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8804,11 +9409,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9375,11 +9980,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9399,11 +10004,11 @@
         "workOrderTaskId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9439,11 +10044,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9463,11 +10068,11 @@
         "workOrderTaskId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10688,11 +11293,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10752,11 +11357,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10840,11 +11445,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10904,11 +11509,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11035,11 +11640,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11059,11 +11664,11 @@
         "workOrderTaskId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11099,11 +11704,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11123,11 +11728,11 @@
         "workOrderTaskId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11574,11 +12179,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11718,11 +12323,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11834,11 +12439,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11950,11 +12555,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12330,11 +12935,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12420,11 +13025,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12980,14 +13585,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Equipment id (needed when the request has no equipment)",
-            "fa": "شناسه‌ی تجهیز (اگر درخواست تجهیز ندارد)"
+            "en": "Equipment (needed when the request has none)",
+            "fa": "تجهیز (اگر درخواست تجهیز ندارد)"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentId",
+          "optionsFrom": "equipment-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -12996,7 +13602,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -13070,14 +13676,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Equipment id (needed when the request has no equipment)",
-            "fa": "شناسه‌ی تجهیز (اگر درخواست تجهیز ندارد)"
+            "en": "Equipment (needed when the request has none)",
+            "fa": "تجهیز (اگر درخواست تجهیز ندارد)"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentId",
+          "optionsFrom": "equipment-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -13086,7 +13693,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -13172,14 +13779,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Asset id",
-            "fa": "شناسه‌ی دارایی"
+            "en": "Asset",
+            "fa": "دارایی"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "assetId",
+          "optionsFrom": "work-request-assets",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -13188,7 +13796,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -13221,14 +13829,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Equipment id",
-            "fa": "شناسه‌ی تجهیز"
+            "en": "Equipment",
+            "fa": "تجهیز"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentId",
+          "optionsFrom": "equipment-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -13237,7 +13846,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -13569,14 +14178,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Asset id",
-            "fa": "شناسه‌ی دارایی"
+            "en": "Asset",
+            "fa": "دارایی"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "assetId",
+          "optionsFrom": "work-request-assets",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -13585,7 +14195,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -13618,14 +14228,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Equipment id",
-            "fa": "شناسه‌ی تجهیز"
+            "en": "Equipment",
+            "fa": "تجهیز"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentId",
+          "optionsFrom": "equipment-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -13634,7 +14245,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -14308,6 +14919,14 @@
       "kind": "form"
     },
     "/f/work.maintenance-history/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/work.order-change": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/work.order-change/{id}": {
       "found": false,
       "kind": "form"
     },
@@ -15594,7 +16213,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Responded Date",
+                "en": "Responded on",
                 "fa": "تاریخ پاسخ"
               },
               "hidden": false,
@@ -15730,7 +16349,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Responded Date",
+                "en": "Responded on",
                 "fa": "تاریخ پاسخ"
               },
               "hidden": false,
@@ -22352,6 +22971,14 @@
         "fa": "سابقه‌ی نگهداری"
       }
     },
+    "/p/work.order-change": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/work.order-change._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/work.order-failure": {
       "key": "work.order-failure",
       "kind": "page",
@@ -28379,6 +29006,22 @@
       "kind": "slug",
       "target": "/f/work.maintenance-history/{id}"
     },
+    "/work/order-change": {
+      "kind": "slug",
+      "target": "/p/work.order-change"
+    },
+    "/work/order-change/new": {
+      "kind": "slug",
+      "target": "/f/work.order-change"
+    },
+    "/work/order-change/{id}": {
+      "kind": "slug",
+      "target": "/p/work.order-change._detail?id={id}"
+    },
+    "/work/order-change/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/work.order-change/{id}"
+    },
     "/work/order-failure": {
       "kind": "slug",
       "target": "/p/work.order-failure"
@@ -28932,6 +29575,7 @@
       "work-orders-by-type",
       "work-orders-mine-account",
       "work-orders-typed",
+      "work-request-assets",
       "work-request-disciplines",
       "work-request-failure-modes",
       "work-request-head",
@@ -28989,6 +29633,7 @@
       "work.job-plan-skill",
       "work.job-plan-task",
       "work.maintenance-history",
+      "work.order-change",
       "work.order-failure",
       "work.order-skill",
       "work.order-task",
@@ -29743,6 +30388,51 @@
           "delete": "work.maintenance-history.delete"
         }
       },
+      "work.order-change": {
+        "fields": {
+          "action": {},
+          "after-value": {},
+          "before-value": {},
+          "changed-by": {
+            "default": "$employee"
+          },
+          "changed-by-user-id": {},
+          "changed-by-user-name": {
+            "default": "$user"
+          },
+          "changed-date": {
+            "default": "$now"
+          },
+          "code": {
+            "default": "Allowed"
+          },
+          "ip-address": {},
+          "is-security-event": {},
+          "outcome": {
+            "default": "Allowed"
+          },
+          "reason": {},
+          "record-ref": {},
+          "section": {},
+          "work-order": {},
+          "work-order-status": {},
+          "workflow-stage": {}
+        },
+        "read": {
+          "permission": "work.order-change.read"
+        },
+        "rowAccess": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          }
+        ],
+        "write": {
+          "delete": "work.order-change.delete",
+          "edit": "work.order-change.write"
+        }
+      },
       "work.order-failure": {
         "fields": {
           "corrective-action": {},
@@ -30492,7 +31182,7 @@
             "formula": "isEmpty(values.id) ? (values['is-emergency'] == true ? 'Critical' : ((max(((lower(trim(coalesce(values['requested-priority'], '')))) == 'critical' ? 3 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'high' ? 2 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0))) >= 3 ? 'Critical' : ((max(((lower(trim(coalesce(values['requested-priority'], '')))) == 'critical' ? 3 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'high' ? 2 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0))) >= 2 ? 'High' : ((max(((lower(trim(coalesce(values['requested-priority'], '')))) == 'critical' ? 3 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'high' ? 2 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0))) >= 1 ? 'Medium' : 'Low')))) : values.priority"
           },
           "priority-rationale": {
-            "formula": "isEmpty(values.id) ? ('requested=' + (pick(lower(trim(coalesce(values['requested-priority'], ''))), 'critical', 'Critical', 'high', 'High', 'low', 'Low', 'Medium')) + (isEmpty(values['risk-score']) ? '' : '; risk ' + text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score']) + ' → ' + values['risk-level']) + (values['is-hse-related'] == true ? '; HSE → min High' : '') + (values['is-emergency'] == true ? '; Emergency → Critical' : '') + '; final=' + values.priority) : values['priority-rationale']"
+            "formula": "isEmpty(values.id) ? (step.texts.asked + (step.texts[pick(lower(trim(coalesce(values['requested-priority'], ''))), 'critical', 'Critical', 'high', 'High', 'low', 'Low', 'Medium')]) + (isEmpty(values['risk-score']) ? '' : step.texts.risk + (text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score'])) + ' → ' + coalesce(step.texts[values['risk-level']], values['risk-level'])) + (values['is-hse-related'] == true ? step.texts.hse : '') + (values['is-emergency'] == true ? step.texts.emergency : '') + step.texts.final + step.texts[values.priority]) : values['priority-rationale']"
           },
           "rejection-reason": {},
           "reported-condition": {},
@@ -37471,6 +38161,7 @@
         "/d/work-order-tasks": true,
         "/d/work-order-team-options-opts": true,
         "/d/work-orders-mine-account": true,
+        "/d/work-request-assets": true,
         "/d/work-request-disciplines": true,
         "/d/work-request-failure-modes": true,
         "/d/work-request-head": true,
@@ -38695,6 +39386,7 @@
         "/d/work-orders-by-type": true,
         "/d/work-orders-mine-account": true,
         "/d/work-orders-typed": true,
+        "/d/work-request-assets": true,
         "/d/work-request-disciplines": true,
         "/d/work-request-failure-modes": true,
         "/d/work-request-head": true,
@@ -39401,6 +40093,7 @@
         "/d/work-orders-by-type": true,
         "/d/work-orders-mine-account": true,
         "/d/work-orders-typed": true,
+        "/d/work-request-assets": true,
         "/d/work-request-disciplines": true,
         "/d/work-request-failure-modes": true,
         "/d/work-request-head": true,
@@ -54101,6 +54794,7 @@
         "/d/work-orders-by-type": true,
         "/d/work-orders-mine-account": true,
         "/d/work-orders-typed": true,
+        "/d/work-request-assets": true,
         "/d/work-request-disciplines": true,
         "/d/work-request-failure-modes": true,
         "/d/work-request-head": true,
@@ -73642,6 +74336,7 @@
         "/d/work-orders-by-type": true,
         "/d/work-orders-mine-account": true,
         "/d/work-orders-typed": true,
+        "/d/work-request-assets": true,
         "/d/work-request-disciplines": true,
         "/d/work-request-failure-modes": true,
         "/d/work-request-head": true,

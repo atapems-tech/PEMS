@@ -1168,7 +1168,10 @@
               "transition": "cancel"
             },
             "values": {
-              "reason": "literal:Re-routed: the routed role is no longer a valid approver",
+              "reason": {
+                "en": "Re-routed: the routed role is no longer a valid approver",
+                "fa": "ارجاع دوباره: نقش پیشین دیگر تأییدکننده‌ی معتبر نیست"
+              },
               "recordId": "field:id"
             },
             "when": "steps.c.routed == 'true'"
@@ -1639,6 +1642,32 @@
         "value": "id"
       },
       "permission": "PurchaseOrder.Create",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/po-line-commodity-groups": {
+      "key": "po-line-commodity-groups",
+      "kind": "data-source",
+      "parameters": {
+        "label": "{code} - {description}",
+        "order": "code",
+        "recordType": "part-catalogue.commodity-group"
+      },
+      "permission": "PurchaseOrder.Edit",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/po-line-warehouses": {
+      "key": "po-line-warehouses",
+      "kind": "data-source",
+      "parameters": {
+        "label": "{code} - {name}",
+        "order": "code",
+        "recordType": "warehouse.warehouse"
+      },
+      "permission": "PurchaseOrder.Edit",
       "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
@@ -3225,14 +3254,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Inspection test plan id",
-            "fa": "شناسه‌ی ITP"
+            "en": "Inspection test plan",
+            "fa": "طرح بازرسی"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "inspectionTestPlanId",
+          "optionsFrom": "qc-itp-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3241,7 +3271,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -3314,14 +3344,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Inspection test plan id",
-            "fa": "شناسه‌ی ITP"
+            "en": "Inspection test plan",
+            "fa": "طرح بازرسی"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "inspectionTestPlanId",
+          "optionsFrom": "qc-itp-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3330,7 +3361,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -3669,14 +3700,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Commodity group id",
-            "fa": "شناسه‌ی گروه کالا"
+            "en": "Commodity group",
+            "fa": "گروه کالا"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "commodityGroupId",
+          "optionsFrom": "po-line-commodity-groups",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3685,7 +3717,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -3862,14 +3894,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Delivery warehouse id",
-            "fa": "شناسه‌ی انبار تحویل"
+            "en": "Delivery warehouse",
+            "fa": "انبار تحویل"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "warehouseId",
+          "optionsFrom": "po-line-warehouses",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3909,14 +3942,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Commodity group id",
-            "fa": "شناسه‌ی گروه کالا"
+            "en": "Commodity group",
+            "fa": "گروه کالا"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "commodityGroupId",
+          "optionsFrom": "po-line-commodity-groups",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3925,7 +3959,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -4102,14 +4136,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Delivery warehouse id",
-            "fa": "شناسه‌ی انبار تحویل"
+            "en": "Delivery warehouse",
+            "fa": "انبار تحویل"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "warehouseId",
+          "optionsFrom": "po-line-warehouses",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -4364,6 +4399,8 @@
       "po-authority-approver-role-options",
       "po-authority-grid",
       "po-contracts",
+      "po-line-commodity-groups",
+      "po-line-warehouses",
       "po-projects",
       "po-requisitions",
       "po-stock-material",
@@ -4614,6 +4651,8 @@
         "/a/po-submit": true,
         "/a/po-update-line": true,
         "/d/po-contracts": true,
+        "/d/po-line-commodity-groups": true,
+        "/d/po-line-warehouses": true,
         "/d/po-projects": true,
         "/d/po-requisitions": true,
         "/d/po-stock-material": true,
@@ -6227,6 +6266,8 @@
         "/a/po-submit": true,
         "/a/po-update-line": true,
         "/d/po-contracts": true,
+        "/d/po-line-commodity-groups": true,
+        "/d/po-line-warehouses": true,
         "/d/po-projects": true,
         "/d/po-requisitions": true,
         "/d/po-stock-material": true,
@@ -7539,6 +7580,8 @@
         "/d/po-authority-approver-role-options": true,
         "/d/po-authority-grid": true,
         "/d/po-contracts": true,
+        "/d/po-line-commodity-groups": true,
+        "/d/po-line-warehouses": true,
         "/d/po-projects": true,
         "/d/po-requisitions": true,
         "/d/po-stock-material": true,

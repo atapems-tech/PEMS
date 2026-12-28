@@ -456,7 +456,6 @@
       "key": "strategy-assignment-import-commit",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "strategy-assignment-import-stage",
         "recordType": "maintenance.strategy-assignment",
         "redirect": "/p/staged-import-review?batchId={id}&import=strategy-assignment-import"
@@ -468,7 +467,6 @@
       "key": "strategy-assignment-import-discard",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "strategy-assignment-import-stage",
         "recordType": "maintenance.strategy-assignment",
         "redirect": "/p/strategy-import"
@@ -480,7 +478,6 @@
       "key": "strategy-assignment-import-errors",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "get": true,
         "profile": "strategy-assignment-import-stage",
         "recordType": "maintenance.strategy-assignment"
@@ -492,7 +489,6 @@
       "key": "strategy-assignment-import-reject",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "strategy-assignment-import-stage",
         "recordType": "maintenance.strategy-assignment",
         "redirect": "/p/strategy-import"
@@ -908,7 +904,6 @@
       "key": "strategy-import-commit",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "strategy-import-stage",
         "recordType": "maintenance.strategy",
         "redirect": "/p/staged-import-review?batchId={id}&import=strategy-import"
@@ -920,7 +915,6 @@
       "key": "strategy-import-discard",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "strategy-import-stage",
         "recordType": "maintenance.strategy",
         "redirect": "/p/strategy-import"
@@ -932,7 +926,6 @@
       "key": "strategy-import-errors",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "get": true,
         "profile": "strategy-import-stage",
         "recordType": "maintenance.strategy"
@@ -944,7 +937,6 @@
       "key": "strategy-import-reject",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "strategy-import-stage",
         "recordType": "maintenance.strategy",
         "redirect": "/p/strategy-import"
@@ -7024,11 +7016,11 @@
         "assignmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Assignment id",
-            "fa": "شناسه تخصیص"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7072,11 +7064,11 @@
         "strategyId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Strategy id",
-            "fa": "شناسه استراتژی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7113,11 +7105,11 @@
         "assignmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Assignment id",
-            "fa": "شناسه تخصیص"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7161,11 +7153,11 @@
         "strategyId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Strategy id",
-            "fa": "شناسه استراتژی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7202,11 +7194,11 @@
         "assignmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Assignment id",
-            "fa": "شناسه تخصیص"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7250,11 +7242,11 @@
         "strategyId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Strategy id",
-            "fa": "شناسه استراتژی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7291,11 +7283,11 @@
         "assignmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Assignment id",
-            "fa": "شناسه تخصیص"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7339,11 +7331,11 @@
         "strategyId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Strategy id",
-            "fa": "شناسه استراتژی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7484,11 +7476,11 @@
         "strategyId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Strategy id",
-            "fa": "شناسه استراتژی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7629,11 +7621,11 @@
         "strategyId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Strategy id",
-            "fa": "شناسه استراتژی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8054,11 +8046,11 @@
         "assignmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Assignment id",
-            "fa": "شناسه تخصیص"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8102,11 +8094,11 @@
         "strategyId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Strategy id",
-            "fa": "شناسه استراتژی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8143,11 +8135,11 @@
         "assignmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Assignment id",
-            "fa": "شناسه تخصیص"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8191,11 +8183,11 @@
         "strategyId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Strategy id",
-            "fa": "شناسه استراتژی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12960,7 +12952,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Next Due Date",
+                "en": "Next due",
                 "fa": "سررسید بعدی"
               },
               "hidden": false,
@@ -13042,7 +13034,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Next Due Date",
+                "en": "Next due",
                 "fa": "سررسید بعدی"
               },
               "hidden": false,

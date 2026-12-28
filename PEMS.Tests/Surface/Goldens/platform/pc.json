@@ -1819,32 +1819,14 @@
       "key": "pc-admin-group-choices",
       "kind": "data-source",
       "parameters": {
-        "as": {
-          "commodityGroupId": "id"
-        },
-        "fields": [
-          "code",
-          "description",
-          "id"
-        ],
-        "labels": [
-          {
-            "name": "label",
-            "template": "{code} - {description}"
-          }
-        ],
-        "recordType": "part-catalogue.commodity-group",
-        "sort": [
-          "code"
-        ],
-        "where": {
-          "is-active": true
-        }
+        "label": "{code} - {description}",
+        "order": "code",
+        "recordType": "part-catalogue.commodity-group"
       },
       "permission": "PartCatalogue.Admin",
-      "provider": "record",
+      "provider": "record-options",
       "providerGate": true,
-      "serves": "grid"
+      "serves": "provider"
     },
     "/d/pc-admin-group2-maps": {
       "key": "pc-admin-group2-maps",
@@ -1888,6 +1870,19 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/pc-admin-position-choices": {
+      "key": "pc-admin-position-choices",
+      "kind": "data-source",
+      "parameters": {
+        "label": "{position-no} - {title}",
+        "order": "title",
+        "recordType": "part-catalogue.position"
+      },
+      "permission": "PartCatalogue.Admin",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/pc-admin-preview-lines": {
       "key": "pc-admin-preview-lines",
       "kind": "data-source",
@@ -1920,7 +1915,7 @@
         "counts": [
           {
             "measure": "list",
-            "name": "positions",
+            "name": "positionNames",
             "order": "priority",
             "parent": "responsibility",
             "recordType": "part-catalogue.responsibility-position",
@@ -1939,7 +1934,11 @@
           "scope-value",
           "manager-level",
           "selection-strategy",
-          "is-active"
+          "is-active",
+          {
+            "hidden": true,
+            "name": "positions"
+          }
         ],
         "recordType": "part-catalogue.responsibility",
         "sort": [
@@ -1950,6 +1949,20 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/d/pc-admin-responsibility-choices": {
+      "key": "pc-admin-responsibility-choices",
+      "kind": "data-source",
+      "parameters": {
+        "activeOnly": false,
+        "label": "{responsibility-key} - {display-name}",
+        "order": "responsibility-key",
+        "recordType": "part-catalogue.responsibility"
+      },
+      "permission": "PartCatalogue.Admin",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
     },
     "/d/pc-admin-section-groups": {
       "key": "pc-admin-section-groups",
@@ -6855,14 +6868,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه‌ی کارمند"
+            "en": "Employee",
+            "fa": "کارمند"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "approverEmployeeId",
+          "optionsFrom": "pc-admin-employee-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6871,7 +6885,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -6920,14 +6934,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه‌ی کارمند"
+            "en": "Employee",
+            "fa": "کارمند"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "approverEmployeeId",
+          "optionsFrom": "pc-admin-employee-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6936,7 +6951,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -6988,14 +7003,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Commodity group id",
-            "fa": "شناسه‌ی گروه کالا"
+            "en": "Commodity group",
+            "fa": "گروه کالا"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "commodityGroupId",
+          "optionsFrom": "pc-admin-group-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7004,7 +7020,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -7012,14 +7028,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Position id",
-            "fa": "شناسه‌ی پست"
+            "en": "Position",
+            "fa": "سمت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "positionId",
+          "optionsFrom": "pc-admin-position-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7028,7 +7045,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -7085,14 +7102,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه‌ی کارمند"
+            "en": "Employee",
+            "fa": "کارمند"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "responsibleEmployeeId",
+          "optionsFrom": "pc-admin-employee-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7101,7 +7119,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         }
@@ -7128,14 +7146,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Commodity group id",
-            "fa": "شناسه‌ی گروه کالا"
+            "en": "Commodity group",
+            "fa": "گروه کالا"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "commodityGroupId",
+          "optionsFrom": "pc-admin-group-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7144,7 +7163,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -7152,14 +7171,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Position id",
-            "fa": "شناسه‌ی پست"
+            "en": "Position",
+            "fa": "سمت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "positionId",
+          "optionsFrom": "pc-admin-position-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7168,7 +7188,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -7225,14 +7245,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه‌ی کارمند"
+            "en": "Employee",
+            "fa": "کارمند"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "responsibleEmployeeId",
+          "optionsFrom": "pc-admin-employee-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7241,7 +7262,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         }
@@ -7265,14 +7286,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Group 2 id",
-            "fa": "شناسه‌ی گروه ۲"
+            "en": "Group 2",
+            "fa": "گروه ۲"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "childGroupId",
+          "optionsFrom": "pc-admin-group-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7281,7 +7303,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -7289,14 +7311,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Group 1 id",
-            "fa": "شناسه‌ی گروه ۱"
+            "en": "Group 1",
+            "fa": "گروه ۱"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "parentGroupId",
+          "optionsFrom": "pc-admin-group-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7305,7 +7328,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         }
@@ -7329,14 +7352,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Group 2 id",
-            "fa": "شناسه‌ی گروه ۲"
+            "en": "Group 2",
+            "fa": "گروه ۲"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "childGroupId",
+          "optionsFrom": "pc-admin-group-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7345,7 +7369,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -7353,14 +7377,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Group 1 id",
-            "fa": "شناسه‌ی گروه ۱"
+            "en": "Group 1",
+            "fa": "گروه ۱"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "parentGroupId",
+          "optionsFrom": "pc-admin-group-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7369,7 +7394,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         }
@@ -7393,14 +7418,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Commodity group id",
-            "fa": "شناسه‌ی گروه کالا"
+            "en": "Commodity group",
+            "fa": "گروه کالا"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "commodityGroupId",
+          "optionsFrom": "pc-admin-group-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7409,7 +7435,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -7417,7 +7443,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
             "en": "Section",
             "fa": "بخش"
@@ -7425,6 +7451,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "sectionId",
+          "optionsFrom": "pc-form-sections-opts",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7457,14 +7484,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Commodity group id",
-            "fa": "شناسه‌ی گروه کالا"
+            "en": "Commodity group",
+            "fa": "گروه کالا"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "commodityGroupId",
+          "optionsFrom": "pc-admin-group-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7473,7 +7501,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -7481,7 +7509,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
             "en": "Section",
             "fa": "بخش"
@@ -7489,6 +7517,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "sectionId",
+          "optionsFrom": "pc-form-sections-opts",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -8051,18 +8080,19 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Id (0 for new)",
-            "fa": "شناسه (۰ برای جدید)"
+            "en": "Responsibility",
+            "fa": "مسئولیت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
+          "optionsFrom": "pc-admin-responsibility-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
-          "required": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -8149,16 +8179,16 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Position ids (comma separated, first = highest priority)",
-            "fa": "شناسه‌ی پست‌ها (با کاما؛ اولی بالاترین اولویت)"
+            "en": "Positions (first = highest priority)",
+            "fa": "پست‌ها (اولی بالاترین اولویت)"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "positionIds",
-          "ordered": false,
+          "optionsFrom": "pc-admin-position-choices",
+          "ordered": true,
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -8329,18 +8359,19 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Id (0 for new)",
-            "fa": "شناسه (۰ برای جدید)"
+            "en": "Responsibility",
+            "fa": "مسئولیت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
+          "optionsFrom": "pc-admin-responsibility-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
-          "required": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -8427,16 +8458,16 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Position ids (comma separated, first = highest priority)",
-            "fa": "شناسه‌ی پست‌ها (با کاما؛ اولی بالاترین اولویت)"
+            "en": "Positions (first = highest priority)",
+            "fa": "پست‌ها (اولی بالاترین اولویت)"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "positionIds",
-          "ordered": false,
+          "optionsFrom": "pc-admin-position-choices",
+          "ordered": true,
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -13274,7 +13305,7 @@
             "scopeValue",
             "managerLevel",
             "strategy",
-            "positions",
+            "positionNames",
             "isActive",
             "_actions"
           ],
@@ -13290,7 +13321,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/pc-admin-save-responsibility?id={id}&kind={raw.kind}&requiredAction={raw.requiredAction}&roleName={raw.role}&scopeType={raw.scopeType}&scopeValue={raw.scopeValue}&selectionStrategy={raw.strategy}&isActive={raw.isActive}",
+                  "url": "/f/pc-admin-save-responsibility?id={id}&kind={raw.kind}&requiredAction={raw.requiredAction}&roleName={raw.role}&scopeType={raw.scopeType}&scopeValue={raw.scopeValue}&selectionStrategy={raw.strategy}&isActive={raw.isActive}&positionIds={raw.positions}",
                   "values": {}
                 },
                 {
@@ -13406,7 +13437,7 @@
               "type": "text",
               "width": 200
             },
-            "positions": {
+            "positionNames": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -13416,7 +13447,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "positions",
+              "key": "positionNames",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -17267,8 +17298,10 @@
       "pc-admin-findings",
       "pc-admin-group-choices",
       "pc-admin-group2-maps",
+      "pc-admin-position-choices",
       "pc-admin-preview-lines",
       "pc-admin-responsibilities",
+      "pc-admin-responsibility-choices",
       "pc-admin-section-groups",
       "pc-admin-sections",
       "pc-admin-settings",
@@ -32923,8 +32956,10 @@
         "/d/pc-admin-findings": true,
         "/d/pc-admin-group-choices": true,
         "/d/pc-admin-group2-maps": true,
+        "/d/pc-admin-position-choices": true,
         "/d/pc-admin-preview-lines": true,
         "/d/pc-admin-responsibilities": true,
+        "/d/pc-admin-responsibility-choices": true,
         "/d/pc-admin-section-groups": true,
         "/d/pc-admin-sections": true,
         "/d/pc-admin-settings": true,
@@ -33503,8 +33538,10 @@
         "/d/pc-admin-findings": true,
         "/d/pc-admin-group-choices": true,
         "/d/pc-admin-group2-maps": true,
+        "/d/pc-admin-position-choices": true,
         "/d/pc-admin-preview-lines": true,
         "/d/pc-admin-responsibilities": true,
+        "/d/pc-admin-responsibility-choices": true,
         "/d/pc-admin-section-groups": true,
         "/d/pc-admin-sections": true,
         "/d/pc-admin-settings": true,

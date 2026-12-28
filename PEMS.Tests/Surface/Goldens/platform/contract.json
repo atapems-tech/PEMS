@@ -1461,11 +1461,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1605,11 +1605,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2888,11 +2888,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2978,11 +2978,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3194,44 +3194,20 @@
           "slugFrozen": false
         },
         "decision": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
           "kind": "select",
           "label": {
             "en": "Decision",
             "fa": "تصمیم"
           },
-          "labelHidden": false,
-          "multiple": false,
           "name": "decision",
-          "options": [
-            {
-              "label": {
-                "en": "Approved",
-                "fa": "تأیید"
-              },
-              "value": "Approved"
-            },
-            {
-              "label": {
-                "en": "Rejected",
-                "fa": "رد"
-              },
-              "value": "Rejected"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "supply.contract-review.decision",
+            "only": [
+              "approved",
+              "rejected"
+            ]
+          },
+          "required": true
         },
         "disciplineRole": {
           "autoFocus": false,
@@ -3326,44 +3302,20 @@
           "slugFrozen": false
         },
         "decision": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
           "kind": "select",
           "label": {
             "en": "Decision",
             "fa": "تصمیم"
           },
-          "labelHidden": false,
-          "multiple": false,
           "name": "decision",
-          "options": [
-            {
-              "label": {
-                "en": "Approved",
-                "fa": "تأیید"
-              },
-              "value": "Approved"
-            },
-            {
-              "label": {
-                "en": "Rejected",
-                "fa": "رد"
-              },
-              "value": "Rejected"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "supply.contract-review.decision",
+            "only": [
+              "approved",
+              "rejected"
+            ]
+          },
+          "required": true
         },
         "disciplineRole": {
           "autoFocus": false,
@@ -3593,11 +3545,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3736,11 +3688,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,

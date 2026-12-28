@@ -4907,7 +4907,7 @@
               "actions": [],
               "filterable": false,
               "header": {
-                "en": "Unit",
+                "en": "Unit of measure",
                 "fa": "واحد"
               },
               "hidden": false,
@@ -5114,7 +5114,7 @@
             "uom_label": {
               "key": "uom_label",
               "label": {
-                "en": "Unit",
+                "en": "Unit of measure",
                 "fa": "واحد"
               },
               "type": "text"

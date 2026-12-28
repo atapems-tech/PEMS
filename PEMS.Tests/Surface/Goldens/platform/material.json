@@ -1399,7 +1399,7 @@
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "Material grade",
+            "en": "Grade",
             "fa": "گرید"
           },
           "labelHidden": false,
@@ -1831,7 +1831,7 @@
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "Material grade",
+            "en": "Grade",
             "fa": "گرید"
           },
           "labelHidden": false,
@@ -2023,11 +2023,11 @@
         "materialItemId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Material id",
-            "fa": "شناسه‌ی ماده"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2139,11 +2139,11 @@
         "materialItemId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Material id",
-            "fa": "شناسه‌ی ماده"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2255,11 +2255,11 @@
         "materialItemId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Material id",
-            "fa": "شناسه‌ی ماده"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2371,11 +2371,11 @@
         "materialItemId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Material id",
-            "fa": "شناسه‌ی ماده"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2513,11 +2513,11 @@
         "materialItemId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Material id",
-            "fa": "شناسه‌ی ماده"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2655,11 +2655,11 @@
         "materialItemId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Material id",
-            "fa": "شناسه‌ی ماده"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4344,7 +4344,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Unit",
+                "en": "Unit of measure",
                 "fa": "واحد"
               },
               "hidden": false,
@@ -4857,6 +4857,9 @@
       "material-item-details",
       "material-items",
       "material-requisitions"
+    ],
+    "reference-data": [
+      "material-uom"
     ]
   },
   "facts": {
