@@ -375,7 +375,7 @@
       "dw-equipment": {
         "title": { "en": "Discipline workspace equipment", "fa": "تجهیزات فضای کاری دیسیپلین" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
+        "settings": { "variant": "minimal", "pageSize": 25 },
         "columns": [{ "key": "tagNumber", "width": 180, "href": "/p/equipment-passport?id={id}", "header": null }, { "key": "name", "width": 320 }],
         "buttons": [{ "key": "open", "url": "/p/equipment-passport?id={id}" }],
         "buttonsWidth": 110,

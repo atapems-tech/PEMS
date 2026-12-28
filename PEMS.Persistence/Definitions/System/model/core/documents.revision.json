@@ -124,7 +124,7 @@
               "inputId": "document-revisions-filters",
               "resetUrl": "/p/document-revisions"
             },
-            { "id": "revisions", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 25, "height": 520 } }
+            { "id": "revisions", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {

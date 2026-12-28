@@ -283,7 +283,7 @@
         "buttons": [{ "key": "review", "url": "/p/ai-extraction-review?id={id}", "method": null }],
         "buttonsWidth": 110,
         "args": { "id": "ai-files", "idField": "attachmentId" },
-        "parts": { "content": [{ "id": "files", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 25, "height": 560 } }] },
+        "parts": { "content": [{ "id": "files", "list": "data-grid", "settings": { "pageSize": 25, "height": 560 } }] },
         "rows": {
           "key": "ai-extraction-files",
           "title": { "en": "AI analysed files", "fa": "فایل‌های تحلیل‌شده با هوش مصنوعی" },
@@ -340,7 +340,7 @@
               "inputId": "intake-filters",
               "resetUrl": "/p/intake"
             },
-            { "id": "queue", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 25, "height": 560 } }
+            { "id": "queue", "list": "data-grid", "settings": { "pageSize": 25, "height": 560 } }
           ]
         },
         "rows": {
@@ -427,7 +427,7 @@
               "inputId": "ocr-filters",
               "resetUrl": "/p/ocr-processing"
             },
-            { "id": "attachments", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 25, "height": 520 } }
+            { "id": "attachments", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {

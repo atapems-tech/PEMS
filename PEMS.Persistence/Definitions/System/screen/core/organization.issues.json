@@ -87,8 +87,7 @@
                 "id": "organization-issues",
                 "url": "/d/organization-issues-rows",
                 "idField": "code",
-                "columns": [{ "field": "severity", "width": 90 }, { "key": "code", "width": 240 }, { "field": "subject", "width": 240 }, { "field": "message", "width": 480 }],
-                "fit": "viewport"
+                "columns": [{ "field": "severity", "width": 90 }, { "key": "code", "width": 240 }, { "field": "subject", "width": 240 }, { "field": "message", "width": 480 }]
               }
             },
             {

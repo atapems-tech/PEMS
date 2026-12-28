@@ -139,7 +139,7 @@
               ],
               "filtered": true
             },
-            { "id": "queries", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 25, "height": 520 } }
+            { "id": "queries", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {

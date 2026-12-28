@@ -125,7 +125,7 @@
           ],
           "content": [
             { "id": "new", "blocks": [{ "href": "/f/cartable-group-create", "text": { "en": "New group", "fa": "گروه جدید" } }] },
-            { "id": "groups", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "fit": "viewport", "height": 520 } }
+            { "id": "groups", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "height": 520 } }
           ]
         },
         "rows": {

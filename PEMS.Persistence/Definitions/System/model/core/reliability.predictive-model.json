@@ -43,7 +43,7 @@
         "parts": {
           "content": [
             { "use": "reliability.pages" },
-            { "id": "readiness", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 5, "height": 130 } },
+            { "id": "readiness", "list": "data-grid", "settings": { "pageSize": 5, "height": 130 } },
             { "id": "models", "component": "def:rel-predictive-models" }
           ]
         },

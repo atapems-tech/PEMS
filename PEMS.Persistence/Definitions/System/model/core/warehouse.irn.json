@@ -158,7 +158,7 @@
                 { "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
               ]
             },
-            { "id": "receipts", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded" } }
+            { "id": "receipts", "list": "data-grid", "settings": { "pageSize": 25, "height": 560 } }
           ]
         },
         "rows": {

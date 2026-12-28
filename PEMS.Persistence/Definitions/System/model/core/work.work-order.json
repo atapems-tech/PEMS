@@ -543,7 +543,7 @@
               "resetUrl": "/p/calendar-my-work"
             },
             { "id": "calendar", "blocks": [{ "use": "calendar-link" }] },
-            { "id": "my-work", "list": "data-grid", "settings": { "pageSize": 25, "height": 480, "variant": "embedded" } }
+            { "id": "my-work", "list": "data-grid", "settings": { "pageSize": 25, "height": 480 } }
           ]
         },
         "rows": {
@@ -690,7 +690,7 @@
               "inputs": { "id": "maintenance-calendar-timeline", "groups": [], "moveUrl": "/a/work-order-set-schedule" }
             },
             { "id": "h-unscheduled", "blocks": [{ "level": 6, "text": { "en": "Unscheduled work", "fa": "کارهای زمان‌بندی‌نشده" } }] },
-            { "id": "unscheduled", "list": "data-grid", "settings": { "variant": "embedded" } }
+            { "id": "unscheduled", "list": "data-grid" }
           ]
         },
         "rows": {

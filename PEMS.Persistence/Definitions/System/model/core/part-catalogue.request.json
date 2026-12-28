@@ -511,7 +511,7 @@
                 }
               ]
             },
-            { "id": "requests", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded" } }
+            { "id": "requests", "list": "data-grid", "settings": { "pageSize": 25, "height": 560 } }
           ]
         },
         "rows": {

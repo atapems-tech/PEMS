@@ -185,7 +185,7 @@
           ],
           "content": [
             { "id": "new", "blocks": [{ "href": "/f/cartable-rule-edit", "text": { "en": "New rule", "fa": "قانون جدید" } }] },
-            { "id": "rules", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "fit": "viewport", "height": 520 } }
+            { "id": "rules", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "height": 520 } }
           ]
         },
         "rows": {

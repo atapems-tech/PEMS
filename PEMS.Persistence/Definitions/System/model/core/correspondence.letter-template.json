@@ -137,7 +137,7 @@
                 { "href": "/p/letters", "text": { "en": "Correspondence", "fa": "مکاتبات" } }
               ]
             },
-            { "id": "templates", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "fit": "viewport", "pageSize": 25, "height": 520 } }
+            { "id": "templates", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {

@@ -72,7 +72,7 @@
         "parts": {
           "content": [
             { "id": "new", "blocks": [{ "href": "/f/job-plan", "text": { "en": "New job plan", "fa": "طرح کار جدید" } }] },
-            { "id": "plans", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded" } }
+            { "id": "plans", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {

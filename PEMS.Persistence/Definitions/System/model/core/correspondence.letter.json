@@ -5182,7 +5182,6 @@
         "permission": "Correspondence.View",
         "args": {
           "url": "/d/letter-report",
-          "idField": "id",
           "rowId": "1",
           "tiles": [
             { "key": "received", "label": { "en": "Received", "fa": "دریافت‌شده" }, "icon": "bi-inbox" },

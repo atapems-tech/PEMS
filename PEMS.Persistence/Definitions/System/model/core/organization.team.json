@@ -120,7 +120,7 @@
           "content": [
             { "id": "add", "blocks": [{ "href": "/f/team-create", "text": { "en": "Create a team", "fa": "ساخت تیم" } }] },
             { "use": "chart" },
-            { "id": "teams", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded" } }
+            { "id": "teams", "list": "data-grid", "settings": { "pageSize": 25, "height": 560 } }
           ]
         },
         "rows": {

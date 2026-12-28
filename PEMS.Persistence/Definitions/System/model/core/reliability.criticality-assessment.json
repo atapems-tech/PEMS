@@ -140,7 +140,7 @@
                 { "href": "/p/criticality-assessment-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
               ]
             },
-            { "id": "queue", "list": "data-grid", "settings": { "variant": "minimal", "pageSize": 50, "height": 560, "fit": "viewport" } }
+            { "id": "queue", "list": "data-grid", "settings": { "variant": "minimal", "pageSize": 50, "height": 560 } }
           ]
         },
         "rows": {
