@@ -130,6 +130,11 @@ public sealed class DefinitionSectionsTests : IDisposable
     }
 
     [Fact]
+    public void A_flow_of_its_own_on_a_model_needs_no_origin()
+        => Same("""{ "slug": "approval", "of": "shop.order", "statuses": [ { "slug": "draft", "initial": true } ] }""", DefinitionSections.Head("flow", "shop.approval",
+            O("""{ "flow": { "slug": "approval", "of": "shop.order" }, "statuses": [ { "slug": "draft", "initial": true } ] }"""))!.PayloadJson);
+
+    [Fact]
     public void A_model_flow_answers_under_its_key_with_its_statuses_and_legacy()
     {
         var payload = O("""

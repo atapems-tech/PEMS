@@ -22,20 +22,17 @@ public sealed record AskedField(string Name, string Slug, bool ReadOnly)
         => handler is Create or "record.update" or "record.save" && writes is null && (parameters[Map] is JsonArray names ? names.Any(n => Word(n) == All)
             : new[] { parameters, parameters["create"], parameters["update"] }.All(p => (p as JsonObject)?[Map] is null));
 
-    /// <summary>Writes the map of a write out; answers the names it took from the form. A line that is only shown is saved in a new record alone.</summary>
-    public static IReadOnlyList<string> WriteMap(JsonObject parameters, string? handler, IReadOnlyList<AskedField> asked, Lines model)
+    /// <summary>Writes the map of a write out. A line that is only shown is saved in a new record alone.</summary>
+    public static void WriteMap(JsonObject parameters, string? handler, IReadOnlyList<AskedField> asked, Lines model)
     {
         var own = asked.Where(a => !a.ReadOnly || handler == Create).Select(a => KeyValuePair.Create(a.Name, (JsonNode?)a.Slug)).ToList();
         if (own.Count == 0 || Word(parameters["recordType"]) != model.Model || !SavedBy(handler, parameters))
         {
             model.WriteMap(parameters);
-            return [];
+            return;
         }
         parameters[Map] = new JsonArray((parameters[Map] as JsonArray ?? []).Where(n => Word(n) != All).Select(n => n?.DeepClone()).ToArray());
         model.WriteMap(parameters);
-        if (parameters[Map] is not JsonObject said) return [];
-        var map = Lines.Over(new JsonObject(own), said);
-        parameters[Map] = map;
-        return own.Select(o => o.Key).Where(map.ContainsKey).ToList();
+        if (parameters[Map] is JsonObject said) parameters[Map] = Lines.Over(new JsonObject(own), said);
     }
 }

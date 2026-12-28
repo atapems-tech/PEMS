@@ -10,6 +10,7 @@ step is given;
 - a step on the rows of the model it stands in names no `recordType`;
 - the `map` of a write may be a list of names: a name in camel case stands for the field of that name;
 - in `values`, `"field": ["reason"]` is `"reason": "field:reason"` and `"step:v": ["note"]` is `"note": "step:v.note"`;
+- `"first": ["code", { "text": "name" }]` of rows.read takes the column `code` under its own name;
 - the row sets a step or a source reads are short too (set_shapes.py);
 - `id` is the value `id`; a step that works on one record and says none takes the posted one.
 
@@ -25,9 +26,11 @@ import sys
 import model_sections as ms
 import set_shapes
 from model_sections import size
+from name_lists import like_text, short_names
+from section_sources import name_list
 
 STEP = {"as", "handler", "when", "writes", "parameters", "values", "afterRefusal"}   # what a step says itself, whatever its handler reads
-ID, COMPUTE, POSTED, READ = "id", "compute", "field:id", "record.read"
+ID, COMPUTE, POSTED, READ, FIRST = "id", "compute", "field:id", "record.read", "first"
 # the handlers that work on rows of one model: without a recordType, the model the step stands in
 ON_MODEL = {"record.create", "record.create-rows", "record.createFrom", "record.delete", "record.merge", "record.number", "record.read", "record.save",
     "record.toggle", "record.update",
@@ -58,6 +61,8 @@ def whole_step(step: dict, record: str | None) -> dict:
             into = parameters if parameter in declared else values
             both = isinstance(into.get(parameter), dict) and isinstance(value, dict)
             into[parameter] = {**into[parameter], **value} if both else value
+    if isinstance(parameters.get(FIRST), list):
+        parameters[FIRST] = name_list(parameters[FIRST], str)
     if record and handler in ON_MODEL:
         parameters.setdefault("recordType", record)
     if handler in ON_ONE and not (handler == READ and "match" in parameters):
@@ -124,6 +129,8 @@ def short_step(step: dict, record: str | None) -> dict:
         parameters.pop("recordType")
     if handler in ON_ONE and values.get(ID) == POSTED and not (handler == READ and "match" in parameters):
         values.pop(ID)
+    if isinstance(parameters.get(FIRST), dict):
+        parameters[FIRST] = short_names(parameters[FIRST], str)
     if ID in values and ID not in declared:
         out[ID] = values.pop(ID)
     if not like_text(parameters.get("values")) and all(name in declared and (name == "values" or name not in STEP) for name in parameters):
@@ -135,11 +142,6 @@ def short_step(step: dict, record: str | None) -> dict:
     last = {name: i for i, name in enumerate(["as", "handler", "when", "recordType", ID, "writes"])}
     out = {k: out[k] for k in sorted(out, key=lambda k: last.get(k, 50 if k != "values" else 99))}
     return out if ms.same(whole_step(out, record), full) and size(out) < size(step) else step
-
-
-def like_text(node) -> bool:
-    """True for names that read as languages (`id`, `ok`): the checks of the stored files take such a part for a text, unless it is called `values`."""
-    return isinstance(node, dict) and all(re.fullmatch("[a-z]{2}(-[A-Za-z]{2})?", name) for name in node)
 
 
 def short(doc: dict) -> dict:

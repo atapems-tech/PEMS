@@ -185,17 +185,23 @@ public static partial class ExpressionCompiler
             // the permission is a fixed name, so the caller can resolve every asked one before the expression runs
             if (name.Text == "hasPermission" && args[0] is not Literal { Value: string { Length: > 0 } })
                 throw new ExpressionException("syntax", "hasPermission takes one permission name as a text ('Module.Permission').", name.Pos);
-            return name.Text == "pick" ? Picked(args) : Count(new Call(name.Text, args));
+            return name.Text switch
+            {
+                "if" => Chosen(args, a => a),
+                "pick" => Chosen(args[1..], word => Count(new Binary("==", args[0], word))),
+                "given" => args[..^1].AsEnumerable().Reverse().Aggregate(args[^1],
+                    (other, a) => Count(new Call("if", [Count(new Call("isEmpty", [a])), other, a]))),
+                _ => Count(new Call(name.Text, args)),
+            };
         }
 
-        /// <summary><c>pick(value, 'a', x, 'b', y, other)</c>: what stands after the word the value is, else the last one, or null when none is left
-        /// over.</summary>
-        private Node Picked(List<Node> args)
+        /// <summary>Pairs of a condition and its value, one <c>if</c> in the other: the value of the first condition that is true, else the last part, or null
+        /// when none is left over.</summary>
+        private Node Chosen(List<Node> parts, Func<Node, Node> condition)
         {
-            var picked = args.Count % 2 == 0 ? args[^1] : Count(new Literal(null));
-            for (var i = (args.Count - 1) / 2 * 2 - 1; i > 0; i -= 2)
-                picked = Count(new Call("if", [Count(new Binary("==", args[0], args[i])), args[i + 1], picked]));
-            return picked;
+            var chosen = parts.Count % 2 == 1 ? parts[^1] : Count(new Literal(null));
+            for (var i = parts.Count / 2 * 2 - 2; i >= 0; i -= 2) chosen = Count(new Call("if", [condition(parts[i]), parts[i + 1], chosen]));
+            return chosen;
         }
 
         private List<Node> Items(string end)

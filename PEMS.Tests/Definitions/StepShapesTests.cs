@@ -56,6 +56,8 @@ public class StepShapesTests
     [InlineData("""{ "handler": "record.read", "recordType": "shop.line", "id": "step:made.id" }""",
         """{ "handler": "record.read", "parameters": { "recordType": "shop.line" }, "values": { "id": "step:made.id" } }""")]
     [InlineData("""{ "handler": "record.attach", "id": "made" }""", """{ "handler": "record.attach", "parameters": { "id": "made" } }""")]
+    [InlineData("""{ "handler": "rows.read", "source": "lines", "first": [ "code", { "text": "name" } ] }""",
+        """{ "handler": "rows.read", "parameters": { "source": "lines", "first": { "code": "code", "text": "name" } } }""")]
     // what the designer writes under "parameters" is joined with what stands on the step
     [InlineData("""{ "handler": "record.create", "gate": "create", "map": { "a": "a" }, "parameters": { "recordType": "shop.order", "map": { "b": "b" } } }""",
         """{ "handler": "record.create", "parameters": { "recordType": "shop.order", "map": { "b": "b", "a": "a" }, "gate": "create" } }""")]

@@ -115,7 +115,7 @@ def origin_of(container: dict) -> dict:
         props = [name for name in head if name not in HEAD_OWN]
     for prop, (section, sub) in (HEAD_MAP[old] or {}).items():
         held = payload.get(section) if sub is None else (payload.get(section) or {}).get(sub)
-        if held is not None and (section, sub) not in taken and not (prop == "stages" and "model" in head):
+        if held is not None and (section, sub) not in taken and not (prop == "stages" and ("model" in head or "of" in head)):
             taken.add((section, sub))
             props.append(prop)
     return {"kind": old, "key": container["key"], "props": props} if props else {}
