@@ -29,6 +29,18 @@ public sealed class PageRendererTests : IDisposable
 
     public void Dispose() => _files.Dispose();
 
+    [Fact]
+    public void A_figure_takes_the_value_of_its_row_without_a_map()
+    {
+        var catalog = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider
+            .GetRequiredService<ComponentManifestCatalog>();
+        var options = new JsonObject { ["label"] = "Cost" };
+
+        PageRenderer.ApplyRecord(options, new JsonObject { ["source"] = "/d/totals" }, new JsonObject { ["field"] = "cost", ["value"] = "12" }, catalog.Get("kpi-tile"), En);
+
+        Assert.Equal("""{"label":"Cost","value":"12"}""", options.ToJsonString());
+    }
+
     private static readonly CultureInfo Fa = new("fa");
     private static readonly CultureInfo En = new("en");
 

@@ -56,10 +56,9 @@
       },
       "first-status": {
         "handler": "record.create",
-        "parameters": { "recordType": "work.work-order-status", "map": { "order": "work-order", "from": "from-status", "to": "to-status", "reason": "reason" }, "defaults": {} },
+        "parameters": { "recordType": "work.work-order-status", "map": ["reason", { "order": "work-order", "from": "from-status", "to": "to-status" }], "defaults": {} },
         "values": { "order": "step:order.id", "from": "literal:", "to": "literal:Open" }
       },
-      "job-plan-entity": { "permissions": { "read": "JobPlan.View", "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "delete": "JobPlan.Edit" }, "fields": { "JobPlanId": "read-write" } },
       "part-check": {
         "as": "phase",
         "handler": "record.read",

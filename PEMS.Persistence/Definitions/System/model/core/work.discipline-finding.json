@@ -85,7 +85,7 @@
           { "key": "findings", "width": 320 },
           "failureModeCode",
           "failureCauseCode",
-          { "key": "respondedDate", "width": 150, "header": { "en": "Responded Date", "fa": "تاریخ پاسخ" } }
+          { "key": "respondedDate", "width": 150 }
         ],
         "args": { "id": "findings", "title": null },
         "rows": {

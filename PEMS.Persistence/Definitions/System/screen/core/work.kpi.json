@@ -21,7 +21,7 @@
       },
       "kpi-figure": { "source": "kpi-work-totals", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
       "history-of-the-period": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
-      "figure": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "{field}", "map": { "value": "value" } } }
+      "figure": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "{field}" } }
     },
     "menu": { "in": "sec.cmms", "order": 210, "key": "cmms.kpi", "title": { "en": "KPI Dashboard", "fa": "داشبورد شاخص‌ها" }, "icon": "bi-speedometer2" },
     "pages": {
