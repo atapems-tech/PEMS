@@ -65,7 +65,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "جزء اقدام جدید", "en": "New action component" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: جزء اقدام", "en": "Edit: Action component" }, "actionKey": "corp-strategy-action-component-update", "warnOnLeave": true },
-        "fields": ["action", { "name": "component-type", "optionsFrom": "corp-strategy.component-type.options" }, "description", "description-fa", "detail", "detail-fa"]
+        "fields": ["action", "component-type", "description", "description-fa", "detail", "detail-fa"]
       }
     },
     "detail": {

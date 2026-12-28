@@ -47,7 +47,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "پاسخ نظرسنجی SWOT جدید", "en": "New swot survey answer" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: پاسخ نظرسنجی SWOT", "en": "Edit: SWOT survey answer" }, "actionKey": "corp-strategy-survey-response-update", "warnOnLeave": true },
-        "fields": ["factor", { "name": "respondent-group", "optionsFrom": "corp-strategy.respondent-group.options" }, "respondent", "agree", "rating"]
+        "fields": ["factor", "respondent-group", "respondent", "agree", "rating"]
       }
     },
     "detail": {

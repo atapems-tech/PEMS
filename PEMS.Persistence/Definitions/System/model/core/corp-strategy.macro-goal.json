@@ -36,7 +36,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "هدف کلان جدید", "en": "New macro goal" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: هدف کلان", "en": "Edit: Macro goal" }, "actionKey": "corp-strategy-macro-goal-update", "warnOnLeave": true },
-        "fields": ["code", { "name": "perspective", "optionsFrom": "corp-strategy.perspective.options" }, "title", "title-fa", "start-year", "end-year"]
+        "fields": ["code", "perspective", "title", "title-fa", "start-year", "end-year"]
       }
     },
     "detail": {

@@ -41,7 +41,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "هزینه‌ی اقدام جدید", "en": "New action cost line" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: هزینه‌ی اقدام", "en": "Edit: Action cost line" }, "actionKey": "corp-strategy-action-cost-update", "warnOnLeave": true },
-        "fields": ["action", { "name": "cost-type", "optionsFrom": "corp-strategy.cost-type.options" }, "amount", "note", "note-fa"]
+        "fields": ["action", "cost-type", "amount", "note", "note-fa"]
       }
     },
     "detail": {

@@ -89,17 +89,7 @@
           "save": { "title": { "fa": "ثبت استراتژی کلان", "en": "Add macro strategy" }, "redirect": "/p/corp-strategy-macro-strategy" }
         },
         "edit": { "title": { "fa": "ویرایش: استراتژی کلان", "en": "Edit: Macro strategy" }, "actionKey": "corp-strategy-macro-strategy-update", "warnOnLeave": true },
-        "fields": [
-          "code",
-          { "name": "strategy-type", "optionsFrom": "corp-strategy.strategy-type.options" },
-          { "name": "perspective", "optionsFrom": "corp-strategy.perspective.options" },
-          "internal-factor",
-          "external-factor",
-          "macro-goal",
-          { "name": "change-status", "optionsFrom": "corp-strategy.change-status.options" },
-          "title",
-          "title-fa"
-        ]
+        "fields": ["code", "strategy-type", "perspective", "internal-factor", "external-factor", "macro-goal", "change-status", "title", "title-fa"]
       }
     },
     "detail": {

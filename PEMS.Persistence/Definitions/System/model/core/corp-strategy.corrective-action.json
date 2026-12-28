@@ -120,7 +120,7 @@
         "edit": { "title": { "fa": "ویرایش: اقدام اصلاحی", "en": "Edit: Corrective action" }, "actionKey": "corp-strategy-corrective-action-update", "warnOnLeave": true },
         "fields": [
           "code",
-          { "name": "level", "optionsFrom": "corp-strategy.ca-level.options" },
+          "level",
           "objective",
           "micro-objective",
           "measurement",

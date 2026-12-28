@@ -60,7 +60,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "ذی‌نفع جدید", "en": "New stakeholder" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: ذی‌نفع", "en": "Edit: Stakeholder" }, "actionKey": "corp-strategy-stakeholder-update", "warnOnLeave": true },
-        "fields": [{ "name": "stakeholder-group", "optionsFrom": "corp-strategy.stakeholder-group.options" }, "title", "title-fa", "is-key", "priority"]
+        "fields": ["stakeholder-group", "title", "title-fa", "is-key", "priority"]
       }
     },
     "detail": {

@@ -70,17 +70,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "پایش ذی‌نفع جدید", "en": "New stakeholder review" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: پایش ذی‌نفع", "en": "Edit: Stakeholder review" }, "actionKey": "corp-strategy-stakeholder-review-update", "warnOnLeave": true },
-        "fields": [
-          "stakeholder",
-          "review-year",
-          "half",
-          "satisfaction",
-          { "name": "trend", "optionsFrom": "corp-strategy.trend.options" },
-          "finding",
-          "finding-fa",
-          "follow-up",
-          "follow-up-fa"
-        ]
+        "fields": ["stakeholder", "review-year", "half", "satisfaction", "trend", "finding", "finding-fa", "follow-up", "follow-up-fa"]
       }
     },
     "detail": {

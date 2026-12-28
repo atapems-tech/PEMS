@@ -56,20 +56,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "هدف خرد جدید", "en": "New micro objective" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: هدف خرد", "en": "Edit: Micro objective" }, "actionKey": "corp-strategy-micro-objective-update", "warnOnLeave": true },
-        "fields": [
-          "code",
-          "unit-strategy",
-          "title",
-          "title-fa",
-          "indicator-code",
-          "indicator",
-          { "name": "period", "optionsFrom": "corp-strategy.period.options" },
-          { "name": "direction", "optionsFrom": "corp-strategy.direction.options" },
-          "baseline",
-          "target",
-          "unit-of-measure",
-          "weight"
-        ]
+        "fields": ["code", "unit-strategy", "title", "title-fa", "indicator-code", "indicator", "period", "direction", "baseline", "target", "unit-of-measure", "weight"]
       }
     },
     "detail": {

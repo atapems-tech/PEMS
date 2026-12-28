@@ -98,13 +98,13 @@
           "code",
           "unit-code",
           { "name": "unit", "optionsFrom": "corp-strategy-department-options" },
-          { "name": "strategy-type", "optionsFrom": "corp-strategy.strategy-type.options" },
+          "strategy-type",
           "internal-factor",
           "external-factor",
           "macro-strategy",
-          { "name": "change-status", "optionsFrom": "corp-strategy.change-status.options" },
-          { "name": "horizon", "optionsFrom": "corp-strategy.horizon.options" },
-          { "name": "perspective", "optionsFrom": "corp-strategy.perspective.options" },
+          "change-status",
+          "horizon",
+          "perspective",
           "title",
           "title-fa"
         ]

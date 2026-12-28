@@ -225,10 +225,10 @@
         "edit": { "title": { "fa": "ویرایش: عامل SWOT", "en": "Edit: SWOT factor" }, "actionKey": "corp-strategy-factor-update", "warnOnLeave": true },
         "fields": [
           "code",
-          { "name": "swot-type", "optionsFrom": "corp-strategy.swot-type.options" },
-          { "name": "side", "optionsFrom": "corp-strategy.factor-side.options" },
+          "swot-type",
+          "side",
           "cycle",
-          { "name": "perspective", "optionsFrom": "corp-strategy.perspective.options" },
+          "perspective",
           "factor-group",
           "factor-group-fa",
           "title",
