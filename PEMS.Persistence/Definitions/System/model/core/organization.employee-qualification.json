@@ -34,9 +34,8 @@
     ],
     "list": {
       "employee-qualifications": {
-        "title": { "en": "Employee qualifications", "fa": "صلاحیت‌های کارمند" },
-        "table": "data-grid",
-        "settings": { "pageSize": 10, "height": 260 },
+        "use": "organization.certificate-list",
+        "with": { "kind": "qualification", "en": "Qualification", "fa": "صلاحیت" },
         "columns": [
           { "key": "qualification", "width": 240 },
           { "key": "issuer", "width": 180 },
@@ -44,37 +43,14 @@
           { "key": "expiryDate", "header": { "en": "Expires", "fa": "انقضا" } },
           { "use": "organization.expiry-column" }
         ],
-        "width": 120,
-        "buttons": [{ "key": "remove", "url": "/a/employee-qualification-remove", "method": "post", "confirm": { "en": "Remove this item?", "fa": "این مورد حذف شود؟" } }],
-        "buttonsWidth": 110,
-        "args": { "id": "qualifications" },
-        "rows": {
-          "fields": ["qualification", "issuer", "issue-date", "expiry-date"],
-          "where": { "employee": "param:id", "is-active": true },
-          "sort": ["-issue-date"],
-          "lookups": { "qualificationName": "qualification.name" },
-          "computed": { "use": "organization.expiry-values" },
-          "as": { "qualification": "qualificationName" }
-        },
-        "actions": {
-          "employee-qualification-remove": {
-            "title": { "en": "Remove a qualification", "fa": "حذف صلاحیت" },
-            "success": { "fa": "صلاحیت حذف شد.", "en": "Qualification removed." },
-            "steps": { "use": "organization.remove-from-employee" }
-          }
-        }
+        "rows": { "fields": ["qualification", "issuer", "issue-date", "expiry-date"] }
       }
     },
     "form": {
       "employee-qualification-add": {
-        "title": { "en": "Qualification", "fa": "صلاحیت" },
-        "name": { "en": "Add a qualification", "fa": "افزودن صلاحیت" },
-        "description": { "en": "Add a qualification to an employee", "fa": "افزودن صلاحیت به کارمند" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "use": "organization.certificate-form",
+        "with": { "kind": "qualification", "en": "Qualification", "fa": "صلاحیت" },
         "save": {
-          "success": { "fa": "صلاحیت ثبت شد.", "en": "Qualification added." },
-          "redirect": "/p/employee-details?id={employeeId}",
           "steps": [
             {
               "as": "qualification",
@@ -84,23 +60,13 @@
             }
           ]
         },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
           { "field": "employee", "label": { "en": "Employee id", "fa": "شناسه کارمند" }, "kind": "number" },
           { "field": "qualification", "optionsFrom": "employee-qualification-choices" },
           { "field": "issuer", "maxLength": 200 },
           { "field": "issue-date" },
           { "field": "expiry-date" }
-        ],
-        "reads": {
-          "employee-qualification-choices": {
-            "title": { "en": "Qualifications", "fa": "صلاحیت‌ها" },
-            "kind": "provider",
-            "provider": "record-options",
-            "recordType": "maintenance.qualification",
-            "label": "name"
-          }
-        }
+        ]
       }
     }
   }

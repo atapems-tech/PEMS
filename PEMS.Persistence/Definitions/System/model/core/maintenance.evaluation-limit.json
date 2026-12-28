@@ -35,9 +35,9 @@
     ],
     "list": {
       "mmd-evaluation-limits": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "evaluation-limit", "tab": "evaluation-limits", "id": "evaluationLimitId" },
         "title": { "en": "Evaluation limits", "fa": "حدود ارزیابی" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": [
           "evaluationProfile",
           { "key": "status" },
@@ -48,17 +48,6 @@
           { "key": "isActive", "width": 80 }
         ],
         "width": 130,
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-evaluation-limit-active?id={evaluationLimitId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-evaluation-limits", "idField": "evaluationLimitId" },
         "rows": {
           "as": ["evaluationProfileId", "lowValue", "highValue", "lowInclusive", "highInclusive", "isActive", { "evaluationLimitId": "id" }],
           "search": ["status"],

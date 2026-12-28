@@ -17,22 +17,11 @@
     "list": {
       "page": "/p/supply-codes",
       "supply-codes": {
+        "use": "supply.code-list",
+        "with": { "page": "supply-code", "en": "Procurement code", "fa": "کد تأمین" },
         "title": { "fa": "کدهای تأمین", "en": "Procurement codes" },
-        "description": null,
-        "permission": "Supply.View",
         "columns": ["listKey", { "key": "code" }, { "key": "title" }, "titleFa", { "key": "sortOrder", "width": 160 }, { "key": "isActive", "width": 90 }],
-        "width": 200,
-        "buttons": [{ "key": "edit", "url": "/f/supply-code/{id}" }, { "key": "toggle", "url": "/a/supply-code-toggle" }],
-        "buttonsWidth": 240,
-        "args": { "newUrl": "/f/supply-code", "newLabel": { "fa": "جدید", "en": "New" } },
-        "rows": {
-          "key": "supply-code-grid",
-          "title": { "fa": "فهرست کد تأمین", "en": "Procurement code list" },
-          "description": null,
-          "search": ["list-key", "code", "title"],
-          "sort": ["-code"],
-          "as": ["listKey", "titleFa", "sortOrder", "isActive"]
-        }
+        "rows": { "search": ["list-key", "code", "title"], "as": ["listKey", "titleFa", "sortOrder", "isActive"] }
       }
     },
     "form": {

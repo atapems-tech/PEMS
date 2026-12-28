@@ -57,6 +57,41 @@
         "labelWith": "model",
         "required": true,
         "mustExist": { "message": { "en": "Employee not found.", "fa": "کارمند یافت نشد." } }
+      },
+      "certificate-list": {
+        "title": { "en": "Employee {kind}s", "fa": "{fa}‌های کارمند" },
+        "table": "data-grid",
+        "settings": { "pageSize": 10, "height": 260 },
+        "width": 120,
+        "buttons": [{ "key": "remove", "url": "/a/employee-{kind}-remove", "method": "post", "confirm": { "en": "Remove this item?", "fa": "این مورد حذف شود؟" } }],
+        "buttonsWidth": 110,
+        "args": { "id": "{kind}s" },
+        "rows": {
+          "where": { "employee": "param:id", "is-active": true },
+          "sort": ["-issue-date"],
+          "lookups": { "{kind}Name": "{kind}.name" },
+          "computed": { "use": "organization.expiry-values" },
+          "as": { "{kind}": "{kind}Name" }
+        },
+        "actions": {
+          "employee-{kind}-remove": {
+            "title": { "en": "Remove a {kind}", "fa": "حذف {fa}" },
+            "success": { "fa": "{fa} حذف شد.", "en": "{en} removed." },
+            "steps": { "use": "organization.remove-from-employee" }
+          }
+        }
+      },
+      "certificate-form": {
+        "title": { "en": "{en}", "fa": "{fa}" },
+        "name": { "en": "Add a {kind}", "fa": "افزودن {fa}" },
+        "description": { "en": "Add a {kind} to an employee", "fa": "افزودن {fa} به کارمند" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "save": { "success": { "fa": "{fa} ثبت شد.", "en": "{en} added." }, "redirect": "/p/employee-details?id={employeeId}" },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "reads": {
+          "employee-{kind}-choices": { "title": { "en": "{en}s", "fa": "{fa}‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "maintenance.{kind}", "label": "name" }
+        }
       }
     },
     "contents": {

@@ -107,6 +107,15 @@
         "handler": "record.update",
         "parameters": { "map": { "stage": "stage", "status": "package-status" } },
         "values": { "stage": "literal:TechnicalClarification", "status": "literal:InProgress" }
+      },
+      "code-list": {
+        "description": null,
+        "permission": "Supply.View",
+        "width": 200,
+        "buttons": [{ "key": "edit", "url": "/f/{page}/{id}" }, { "key": "toggle", "url": "/a/{page}-toggle" }],
+        "buttonsWidth": 240,
+        "args": { "newUrl": "/f/{page}", "newLabel": { "fa": "جدید", "en": "New" } },
+        "rows": { "key": "{page}-grid", "title": { "fa": "فهرست {fa}", "en": "{en} list" }, "description": null, "sort": ["-code"] }
       }
     },
     "contents": {

@@ -34,22 +34,11 @@
     },
     "list": {
       "mmd-condition-priorities": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "condition-priority-mapping", "tab": "condition-priorities", "id": "conditionPriorityMappingId" },
         "title": { "en": "Condition to priority mappings", "fa": "نگاشت وضعیت به اولویت" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": ["condition", { "key": "priority" }, { "key": "isActive", "width": 80 }],
         "width": 200,
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-condition-priority-mapping-active?id={conditionPriorityMappingId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-condition-priorities", "idField": "conditionPriorityMappingId" },
         "rows": { "fields": ["condition", "priority", "isActive"], "search": ["condition", "priority"], "sort": ["condition"], "as": { "conditionPriorityMappingId": "id" } }
       }
     },

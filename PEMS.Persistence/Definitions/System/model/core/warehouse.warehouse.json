@@ -45,27 +45,19 @@
     },
     "form": {
       "warehouses": {
+        "use": "warehouse.master-form",
+        "with": { "page": "warehouses" },
         "name": { "en": "Create warehouse", "fa": "ایجاد انبار" },
-        "warnOnLeave": true,
         "create": {
-          "openIn": "dialog",
           "title": { "en": "New warehouse", "fa": "انبار جدید" },
-          "submitLabel": { "en": "Create", "fa": "ایجاد" },
           "pageTitle": { "en": "Create warehouse", "fa": "ایجاد انبار" },
-          "save": { "success": { "en": "Warehouse created.", "fa": "انبار ایجاد شد." }, "redirect": "/p/warehouses", "handler": "record.create", "gate": "create" }
+          "save": { "success": { "en": "Warehouse created.", "fa": "انبار ایجاد شد." } }
         },
         "edit": {
           "title": { "en": "Edit warehouse", "fa": "ویرایش انبار" },
           "fields": { "code": { "readOnly": true } },
-          "save": {
-            "title": { "en": "Edit warehouse", "fa": "ویرایش انبار" },
-            "success": { "en": "Warehouse saved.", "fa": "انبار ذخیره شد." },
-            "redirect": "/p/warehouses",
-            "handler": "record.update",
-            "parameters": { "permission": "InventoryMasterData.Edit", "required": ["name"] }
-          }
+          "save": { "title": { "en": "Edit warehouse", "fa": "ویرایش انبار" }, "success": { "en": "Warehouse saved.", "fa": "انبار ذخیره شد." } }
         },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": ["code", { "field": "name", "maxLength": 100 }, { "field": "description", "kind": "textArea", "maxLength": 500 }]
       }
     }

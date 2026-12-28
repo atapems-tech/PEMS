@@ -72,21 +72,10 @@
     },
     "list": {
       "mmd-equipment-classes": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "equipment-class", "tab": "equipment-classes", "id": "equipmentClassId" },
         "title": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": [{ "key": "code", "width": 130 }, { "key": "name", "width": 260 }, { "key": "nameFa", "width": 300 }, { "key": "isActive", "width": 80 }],
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-equipment-class-active?id={equipmentClassId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-equipment-classes", "idField": "equipmentClassId" },
         "rows": {
           "fields": ["code", "name", "nameFa", "isActive", "displayOrder"],
           "search": ["code", "name", "name-fa"],

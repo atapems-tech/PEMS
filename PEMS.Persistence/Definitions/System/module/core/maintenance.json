@@ -86,7 +86,87 @@
           { "field": "description", "kind": "text", "maxLength": 500, "span": null }
         ]
       },
-      "master-entity": { "permissions": { "read": "MaintenanceMasterData.View", "create": "MaintenanceMasterData.Create", "edit": "MaintenanceMasterData.Edit" } }
+      "master-entity": { "permissions": { "read": "MaintenanceMasterData.View", "create": "MaintenanceMasterData.Create", "edit": "MaintenanceMasterData.Edit" } },
+      "tab-list": {
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 360 },
+        "buttons": [
+          {
+            "key": "toggle",
+            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
+            "url": "/f/mmd-toggle-{toggle}-active?id={{id}}",
+            "method": "get",
+            "confirm": null
+          }
+        ],
+        "buttonsWidth": 160,
+        "args": { "id": "g-{tab}", "idField": "{id}" }
+      },
+      "names-list": {
+        "title": { "en": "{en}s", "fa": "{fa}‌ها" },
+        "columns": [
+          { "key": "name", "width": 260 },
+          { "key": "discipline", "width": 180 },
+          { "key": "description", "width": 320, "header": null },
+          { "key": "isActive", "width": 100 }
+        ],
+        "buttons": ["edit", "toggle"],
+        "buttonsWidth": 280,
+        "new": { "en": "New {one}", "fa": "{fa} جدید" },
+        "args": { "idField": "{id}" },
+        "rows": {
+          "title": { "en": "{en}s rows", "fa": "ردیف‌های {fa}‌ها" },
+          "fields": ["name", "description", "isActive", "disciplineId"],
+          "search": ["name", "description"],
+          "lookups": { "disciplineText": "discipline.name" },
+          "as": { "discipline": "disciplineText", "{id}": "id" }
+        },
+        "actions": {
+          "{page}-toggle": {
+            "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+            "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+            "redirect": "/p/{page}",
+            "handler": "record.toggle",
+            "parameters": { "permission": "MaintenanceMasterData.Edit" }
+          }
+        }
+      },
+      "names-form": {
+        "name": { "en": "Create {one}", "fa": "ایجاد {fa}" },
+        "warnOnLeave": true,
+        "create": {
+          "title": { "en": "New {one}", "fa": "{fa} جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "pageTitle": { "en": "Create {one}", "fa": "ایجاد {fa}" },
+          "save": { "success": { "en": "{en} created.", "fa": "{fa} ایجاد شد." }, "redirect": "/p/{page}", "handler": "record.create", "gate": "create" }
+        },
+        "edit": {
+          "title": { "en": "Edit {one}", "fa": "ویرایش {fa}" },
+          "save": {
+            "title": { "en": "Edit {one}", "fa": "ویرایش {fa}" },
+            "success": { "en": "{en} saved.", "fa": "{fa} ذخیره شد." },
+            "redirect": "/p/{page}",
+            "handler": "record.update",
+            "parameters": { "permission": "MaintenanceMasterData.Edit", "required": ["name"] }
+          }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [{ "use": "maintenance.name-and-discipline-form" }]
+      },
+      "names-tab": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "{toggle}", "tab": "{tab}", "id": "{id}" },
+        "title": { "en": "{en}", "fa": "{fa}" },
+        "columns": [{ "key": "name", "width": 260 }, { "key": "detail", "header": { "en": "Details", "fa": "جزئیات" }, "width": 300 }, { "key": "isActive", "width": 80 }],
+        "rows": {
+          "fields": ["name", "disciplineId", "isActive"],
+          "search": ["name"],
+          "sort": ["name"],
+          "where": { "is-active": true },
+          "lookups": { "detail": "discipline.name" },
+          "as": { "{id}": "id" }
+        }
+      }
     },
     "permissions": {
       "maintenance-defaults": {

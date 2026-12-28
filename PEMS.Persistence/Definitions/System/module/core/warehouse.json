@@ -120,6 +120,12 @@
       "master-entity": {
         "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
         "fields": { "Code": "read-write", "Name": "read-write", "IsActive": "read-write", "CreatedDate": "read-write" }
+      },
+      "master-form": {
+        "warnOnLeave": true,
+        "create": { "openIn": "dialog", "submitLabel": { "en": "Create", "fa": "ایجاد" }, "save": { "redirect": "/p/{page}", "handler": "record.create", "gate": "create" } },
+        "edit": { "save": { "redirect": "/p/{page}", "handler": "record.update", "parameters": { "permission": "InventoryMasterData.Edit", "required": ["name"] } } },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." }
       }
     },
     "contents": {

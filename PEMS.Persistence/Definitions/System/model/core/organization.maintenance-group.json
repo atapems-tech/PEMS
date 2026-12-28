@@ -105,26 +105,15 @@
         }
       },
       "mmd-groups": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "group", "tab": "groups", "id": "maintenanceGroupId" },
         "title": { "en": "Maintenance groups", "fa": "گروه‌های تعمیراتی" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": [
           { "key": "code", "width": 130 },
           { "key": "name", "width": 260 },
           { "key": "detail", "header": { "en": "Details", "fa": "جزئیات" }, "width": 300 },
           { "key": "isActive", "width": 80 }
         ],
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-group-active?id={maintenanceGroupId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-groups", "idField": "maintenanceGroupId" },
         "rows": {
           "parameters": {
             "fields": ["code", "name", "disciplineId", "isActive"],

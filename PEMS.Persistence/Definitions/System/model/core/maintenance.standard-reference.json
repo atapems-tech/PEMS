@@ -82,22 +82,11 @@
     },
     "list": {
       "mmd-standards": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "standard-reference", "tab": "standards", "id": "standardReferenceId" },
         "title": { "en": "Standard references", "fa": "استانداردهای مرجع" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": [{ "key": "code", "width": 130 }, { "key": "title", "width": 260 }, "organization", "standardNumber", { "key": "isActive", "width": 80 }],
         "width": 150,
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-standard-reference-active?id={standardReferenceId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-standards", "idField": "standardReferenceId" },
         "rows": {
           "fields": ["code", "title", "organization", "standardNumber", "isActive"],
           "search": ["code", "title", "organization", "standard-number"],

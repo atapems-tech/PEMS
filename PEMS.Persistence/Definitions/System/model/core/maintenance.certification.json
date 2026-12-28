@@ -23,21 +23,10 @@
     "rules": { "unique": [{ "fields": ["name"], "message": { "en": "A certification with the same name already exists.", "fa": "گواهینامه‌ای با همین نام از قبل وجود دارد." } }] },
     "list": {
       "mmd-certifications": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "certification", "tab": "certifications", "id": "certificationId" },
         "title": { "en": "Certifications", "fa": "گواهینامه‌ها" },
-        "table": "data-grid",
-        "settings": { "pageSize": 15, "height": 360 },
         "columns": [{ "key": "name", "width": 260 }, { "key": "detail", "header": { "en": "Details", "fa": "جزئیات" }, "width": 300 }, { "key": "isActive", "width": 80 }],
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-certification-active?id={certificationId}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
-        "buttonsWidth": 160,
-        "args": { "id": "g-certifications", "idField": "certificationId" },
         "rows": {
           "fields": ["name", "disciplineId", "isActive"],
           "search": ["name"],
