@@ -216,6 +216,22 @@ pre.pems-secret-reveal__value { flex-basis: 100%; margin: 0; }
     .pems-icon-notes { flex-direction: column; align-items: flex-start; }
     .pems-icon-notes__item + .pems-icon-notes__item::before { display: none; }
 }
+/* the look "cards": each note a card, --notes-columns in a row; a page may give the colours */
+.pems-icon-notes[data-pems-variant="cards"] { display: grid; grid-template-columns: repeat(var(--notes-columns, 5), minmax(0, 1fr)); align-items: stretch;
+    padding: 0; border: 0; }
+.pems-icon-notes[data-pems-variant="cards"] .pems-icon-notes__item { flex-direction: column; gap: 6px; min-inline-size: 0; padding: 14px 10px;
+    text-align: center; cursor: default; border: 1px solid var(--notes-line, var(--pems-surface-border)); border-radius: 14px;
+    background: var(--notes-bg, var(--pems-surface)); box-shadow: var(--notes-shadow, none); -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px); transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.pems-icon-notes[data-pems-variant="cards"] .pems-icon-notes__item::before { content: none; }
+.pems-icon-notes[data-pems-variant="cards"] .pems-icon-notes__item:hover { transform: translateY(-4px);
+    border-color: var(--notes-accent, var(--pems-primary)); box-shadow: var(--notes-shadow-hover, none); }
+.pems-icon-notes[data-pems-variant="cards"] .pems-icon-notes__icon { margin-block-end: 2px; font-size: 26px; color: var(--notes-accent, var(--pems-primary));
+    filter: drop-shadow(0 0 10px var(--notes-glow, transparent)); }
+.pems-icon-notes[data-pems-variant="cards"] .pems-icon-notes__texts { gap: 6px; }
+.pems-icon-notes[data-pems-variant="cards"] .pems-icon-notes__title { font-size: 13px; line-height: 1.35; color: var(--notes-title, inherit); }
+.pems-icon-notes[data-pems-variant="cards"] .pems-icon-notes__text { font-size: 11px; font-weight: 500; line-height: 1.5; letter-spacing: .3px;
+    color: var(--notes-text, var(--pems-text-muted)); }
 @keyframes pems-grid-shimmer {from { background-position: 200% 0; } to { background-position: -200% 0; } }
 /* less motion for a user who asked for it: every sheet relies on this one */
 @media (prefers-reduced-motion: reduce) {

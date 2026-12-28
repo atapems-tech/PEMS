@@ -1,6 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("record-view", Category = "display", Icon = "bi-card-text")]
 @inject IPemsLocale Locale
+@inject IServiceProvider Services
 @if (Options.Values is null)
 {
     <p class="pems-state pems-state--empty" role="status" id="@Options.Id">@Locale.Text(Options.Texts.NotFound)</p>

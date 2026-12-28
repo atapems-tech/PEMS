@@ -198,9 +198,7 @@ public static class ComponentSamples
         ["bullet"] = """{"css":"small"}""",
         ["divider"] = """{"css":"my-3"}""",
         ["nav-link"] = """{"active":true,"sub":false,"css":"py-1"}""",
-        ["tabs"] = """
-            {"id":"record","items":[{"key":"info","label":{"en":"Overview","fa":"نمای کلی"}},{"key":"files","label":{"en":"Files","fa":"فایل‌ها"}}]}
-            """,
+        ["tabs"] = """{"id":"t","items":[{"key":"a","label":{"en":"Overview","fa":"نمای کلی"}},{"key":"b","label":{"en":"Files","fa":"فایل‌ها"}}]}""",
         ["flex"] = """{"justify":"between","align":"center","wrap":true,"gap":"2","css":"mb-3"}""",
         ["form"] = """{"definition":{"id":"item","title":{"en":"Item","fa":"مورد"},"action":"/items","fields":[{"name":"tag","label":{"en":"Tag","fa":"تگ"}}]"""
             + ""","submitLabel":{"en":"Save","fa":"ذخیره"}}}"""
