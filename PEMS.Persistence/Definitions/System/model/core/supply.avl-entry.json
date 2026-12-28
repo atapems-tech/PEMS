@@ -90,8 +90,8 @@
           { "key": "listVersionIdName", "header": { "fa": "نسخه", "en": "Edition" }, "width": 130 },
           { "key": "discipline", "width": 160 },
           { "key": "equipmentGroupCode", "header": { "fa": "کد گروه", "en": "Group code" } },
-          { "key": "equipmentGroupName", "header": { "fa": "گروه تجهیز / کالا", "en": "Equipment / Material group" }, "width": 230 },
-          { "key": "companyName", "header": { "fa": "شرکت / سازنده", "en": "Company / Manufacturer" }, "width": 230 },
+          { "key": "equipmentGroupName", "width": 230 },
+          { "key": "companyName", "width": 230 },
           { "key": "origin", "header": { "fa": "کشور مبدأ", "en": "Origin" }, "width": 120 },
           { "key": "brandModel", "width": 140 },
           { "key": "approvalStatus", "header": { "fa": "وضعیت", "en": "Status" } },
@@ -124,7 +124,12 @@
                 { "name": "listVersionId", "kind": "select", "source": "/d/avl-versions-grid", "valueField": "id", "labelField": "edition" },
                 { "name": "discipline", "kind": "select", "source": "/d/supply.avl-entry.discipline.options" },
                 { "name": "approvalStatus", "kind": "select", "source": "/d/supply.avl-entry.approval-status.options" },
-                { "name": "matchStatus", "label": { "fa": "تطبیق فروشنده", "en": "Vendor match" }, "kind": "select", "source": "/d/supply.avl-entry.match-status.options" }
+                {
+                  "name": "matchStatus",
+                  "label": { "fa": "تطبیق فروشنده", "en": "Vendor match" },
+                  "kind": "select",
+                  "source": "/d/supply.avl-entry.match-status.options"
+                }
               ],
               "inputId": "avl-filters",
               "settings": { "variant": "minimal" },
@@ -187,7 +192,7 @@
           { "name": "source-page", "label": { "fa": "صفحه‌ی منبع PDF", "en": "Source PDF page" } },
           "source-row",
           { "name": "vendor-id", "label": null },
-          { "name": "match-status", "label": { "fa": "وضعیت تطبیق", "en": "Vendor match status" } },
+          { "name": "match-status" },
           "notes"
         ]
       },

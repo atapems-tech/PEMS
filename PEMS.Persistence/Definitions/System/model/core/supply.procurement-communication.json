@@ -73,7 +73,7 @@
           { "key": "body", "width": 300 },
           { "key": "vendorName", "width": 160 },
           "raisedBy",
-          { "key": "raisedDate", "header": { "en": "Raised", "fa": "تاریخ" }, "width": 130, "type": "date" },
+          { "key": "raisedDate", "width": 130, "type": "date" },
           { "key": "actionStatus", "width": 110 },
           { "key": "response", "width": 260 }
         ],

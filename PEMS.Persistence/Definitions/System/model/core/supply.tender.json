@@ -182,7 +182,7 @@
             "type": "badge",
             "tones": { "Awarded": "success", "Open": "info", "Closed": "warning", "Cancelled": "danger", "Draft": "neutral" }
           },
-          { "key": "issueDate", "header": { "en": "Issued", "fa": "انتشار" }, "width": 120, "type": "date" },
+          { "key": "issueDate", "width": 120, "type": "date" },
           { "key": "responseDeadline", "header": { "en": "Deadline", "fa": "مهلت" }, "width": 120, "type": "date" },
           { "key": "bidCount", "header": { "en": "Bids", "fa": "پیشنهادها" }, "width": 80, "type": "number" },
           { "key": "contractId", "width": 90 }
@@ -226,7 +226,7 @@
           { "key": "title", "width": 260 },
           { "key": "status", "width": 120 },
           { "key": "awardedBid", "width": 180 },
-          { "key": "awardedDate", "header": { "en": "Awarded", "fa": "تاریخ" }, "width": 130, "type": "date" },
+          { "key": "awardedDate", "width": 130, "type": "date" },
           { "key": "contractId", "header": { "en": "Contract id", "fa": "قرارداد" }, "width": 110, "type": "number" }
         ],
         "args": { "id": "pkgTenders", "idField": "tenderId" }
@@ -371,7 +371,7 @@
           { "field": "response-deadline", "kind": "date" },
           { "field": "requires-vendor-qualification" },
           { "field": "technical-requirements", "kind": "text", "maxLength": 4000, "span": null },
-          { "field": "commercial-requirements", "label": { "en": "Commercial requirements", "fa": "الزامات بازرگانی" }, "kind": "text", "maxLength": 4000, "span": null },
+          { "field": "commercial-requirements", "kind": "text", "maxLength": 4000, "span": null },
           { "field": "inspection-requirements", "kind": "text", "maxLength": 4000, "span": null },
           { "field": "contractual-requirements", "kind": "text", "maxLength": 4000, "span": null }
         ]

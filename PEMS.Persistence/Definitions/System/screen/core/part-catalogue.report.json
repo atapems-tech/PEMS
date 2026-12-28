@@ -276,7 +276,7 @@
                 { "key": "date", "type": "date" },
                 { "key": "employeeName", "header": { "en": "Person", "fa": "فرد" }, "width": 180 },
                 { "field": "action", "width": 120 },
-                { "key": "stepKey", "header": { "en": "Step", "fa": "مرحله" }, "width": 120 },
+                { "key": "stepKey", "header": { "en": "Step", "fa": "گام" }, "width": 120 },
                 { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 130 },
                 { "key": "requestType", "header": { "en": "Type", "fa": "نوع" }, "width": 90 },
                 { "key": "manufacturerPartNumber", "header": { "en": "Manufacturer part no", "fa": "شماره قطعه‌ی سازنده" }, "width": 160 },

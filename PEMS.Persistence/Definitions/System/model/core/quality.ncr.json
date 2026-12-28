@@ -36,8 +36,8 @@
         { "key": "severity", "width": 100 },
         { "key": "status" },
         { "key": "disposition" },
-        { "key": "raisedDate", "header": { "en": "Raised", "fa": "ثبت" }, "width": 120, "type": "date" },
-        { "key": "closedDate", "header": { "en": "Closed", "fa": "بسته‌شدن" }, "width": 120, "type": "date" }
+        { "key": "raisedDate", "width": 120, "type": "date" },
+        { "key": "closedDate", "width": 120, "type": "date" }
       ]
     },
     "storage": {
@@ -379,9 +379,9 @@
                 "discipline",
                 "equipment",
                 { "key": "lineItem", "label": { "en": "ITP line item", "fa": "ردیف ITP" } },
-                { "key": "raisedDate", "label": { "en": "Raised", "fa": "ثبت" }, "type": "date" },
-                { "key": "dispositionedDate", "label": { "en": "Dispositioned", "fa": "تعیین تکلیف" }, "type": "date" },
-                { "key": "closedDate", "label": { "en": "Closed", "fa": "بسته‌شدن" }, "type": "date" },
+                { "key": "raisedDate", "type": "date" },
+                { "key": "dispositionedDate", "type": "date" },
+                { "key": "closedDate", "type": "date" },
                 { "key": "description" },
                 "disposition",
                 { "key": "rootCause" },

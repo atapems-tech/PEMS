@@ -153,7 +153,7 @@
         "description": { "en": "Contracts with their status and value", "fa": "قراردادها با وضعیت و مبلغ" },
         "permission": "Contracts.View",
         "columns": [
-          { "key": "contractNo", "header": { "en": "Contract no", "fa": "شماره قرارداد" }, "width": 140 },
+          { "key": "contractNo", "width": 140 },
           { "key": "project", "width": 180 },
           { "key": "vendor", "width": 200 },
           { "key": "contractValue", "header": { "en": "Value", "fa": "مبلغ" } },
@@ -714,7 +714,7 @@
                 { "key": "endDate", "type": "date" },
                 "requiresInspection",
                 { "key": "purchaseOrdersCount", "label": { "en": "Purchase orders", "fa": "سفارش‌های خرید" }, "type": "number" },
-                { "key": "scopeOfWork", "label": { "en": "Scope of work", "fa": "محدوده" } },
+                { "key": "scopeOfWork" },
                 {
                   "key": "packageNumber",
                   "label": { "en": "Package", "fa": "پکیج" },

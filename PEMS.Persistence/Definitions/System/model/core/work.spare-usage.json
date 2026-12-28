@@ -40,8 +40,8 @@
         "columns": [
           { "key": "material", "width": 280, "header": { "en": "Material", "fa": "ماده" } },
           "quantity",
-          { "key": "unitCost", "header": { "en": "Unit Cost", "fa": "هزینه‌ی واحد" } },
-          { "key": "totalCost", "width": 110, "header": { "en": "Total Cost", "fa": "هزینه‌ی کل" } },
+          { "key": "unitCost" },
+          { "key": "totalCost", "width": 110 },
           { "key": "returned", "width": 120, "type": "number", "header": { "en": "Returned Quantity", "fa": "مقدار برگشتی" } },
           { "key": "usageDate", "width": 120, "type": "date" }
         ],

@@ -167,7 +167,7 @@
                 "estimatedDurationHours",
                 { "key": "safetyRequirements" },
                 "equipmentClass",
-                { "key": "permitRequired", "label": { "en": "Permit required", "fa": "نیازمند مجوز" } },
+                { "key": "permitRequired" },
                 "lOTORequired",
                 { "key": "isActive", "type": null }
               ]

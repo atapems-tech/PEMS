@@ -98,7 +98,7 @@
         "title": { "en": "Outputs", "fa": "خروجی‌ها" },
         "table": "def:related-table",
         "columns": [
-          { "key": "material", "header": { "en": "Material", "fa": "ماده" } },
+          { "key": "material" },
           "batchNumber",
           { "key": "quantity", "width": 100 },
           { "key": "uom", "width": 70 },

@@ -358,7 +358,7 @@
                 { "key": "contactPhone", "label": { "en": "Phone", "fa": "تلفن" }, "wide": null },
                 "riskLevel",
                 "riskScore",
-                { "key": "riskAssessedDate", "label": { "en": "Risk assessed", "fa": "ارزیابی ریسک" }, "type": "date" },
+                { "key": "riskAssessedDate", "type": "date" },
                 "isActive",
                 {
                   "key": "qualificationStatus",

@@ -55,7 +55,7 @@
         "columns": [
           { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 300 },
           { "key": "kind", "width": 120 },
-          { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100 },
+          { "key": "fileSize", "width": 100 },
           { "key": "uploadedBy", "header": { "en": "By", "fa": "توسط" }, "width": 160 },
           { "key": "uploadedDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "type": "date" }
         ],

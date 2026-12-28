@@ -42,7 +42,7 @@
       "name-and-discipline-form": [
         { "field": "name", "maxLength": 100 },
         { "field": "discipline", "optionsFrom": "skills-discipline-id-options" },
-        { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 500 }
+        { "field": "description", "kind": "textArea", "maxLength": 500 }
       ],
       "fields-of-a-type": {
         "Code": "read-write",

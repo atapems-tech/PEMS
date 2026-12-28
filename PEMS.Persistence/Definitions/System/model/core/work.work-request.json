@@ -461,7 +461,7 @@
           { "field": "risk-severity", "min": null, "max": null },
           { "field": "failure-mode", "optionsFrom": "work-request-failure-modes", "searched": true },
           { "field": "failure-effect", "maxLength": 2000 },
-          { "field": "reported-downtime-hours", "label": { "en": "Reported downtime hours", "fa": "ساعت توقف" }, "min": null }
+          { "field": "reported-downtime-hours", "min": null }
         ]
       },
       "work-request-cancel": {
@@ -691,7 +691,7 @@
                 { "key": "priorityRationale", "wide": true },
                 { "key": "rejectionReason" },
                 { "key": "convertedTo", "label": { "en": "Converted to work order", "fa": "تبدیل‌شده به دستورکار" } },
-                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" } }
+                { "key": "description" }
               ]
             },
             { "use": "work.workflow-part", "grid": "/d/work.work-request.workflow?f.id={{params.id|url}}&f.part=instance" },

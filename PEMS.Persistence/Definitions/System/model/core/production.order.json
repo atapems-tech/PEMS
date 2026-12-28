@@ -370,7 +370,7 @@
             "optionsFrom": "production-materials",
             "searched": true
           },
-          { "field": "planned-quantity", "label": { "en": "Planned quantity", "fa": "مقدار برنامه‌ریزی‌شده" } },
+          { "field": "planned-quantity", "label": { "en": "Planned quantity", "fa": "مقدار برنامه" } },
           { "field": "uom", "optionsFrom": "production-uoms" },
           { "field": "work-center", "name": "productionWorkCenterId", "optionsFrom": "production-work-centers" },
           { "name": "plannedStartDate", "kind": "date", "label": { "en": "Planned start", "fa": "شروع برنامه‌ریزی‌شده" } },
@@ -478,7 +478,7 @@
               "fields": [
                 { "key": "orderNumber", "label": { "en": "Order", "fa": "سفارش" } },
                 "status",
-                { "key": "material", "label": { "en": "Material", "fa": "ماده" } },
+                { "key": "material" },
                 { "key": "catalogProduct", "label": { "en": "Product (Operations catalog)", "fa": "محصول تولیدی (بهره‌برداری)" } },
                 "plannedQuantity",
                 "uom",

@@ -42,7 +42,7 @@
         "columns": [
           { "key": "severityIdName", "header": { "fa": "شدت", "en": "Severity" } },
           { "key": "actionOwner" },
-          { "key": "dueDate", "header": { "fa": "مهلت", "en": "Due date" }, "type": "date" },
+          { "key": "dueDate", "header": { "en": "Due date", "fa": "مهلت" }, "type": "date" },
           "closed"
         ],
         "width": 160,

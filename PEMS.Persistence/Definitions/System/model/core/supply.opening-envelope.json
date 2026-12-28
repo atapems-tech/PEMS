@@ -50,7 +50,7 @@
         "table": "data-grid",
         "settings": { "pageSize": 25, "height": 360 },
         "columns": [
-          { "key": "vendorId", "header": { "fa": "پیشنهاددهنده", "en": "Bidder" }, "type": "number" },
+          { "key": "vendorId", "header": { "en": "Bidder", "fa": "پیشنهاددهنده" }, "type": "number" },
           { "key": "receivedDate", "type": "date" },
           { "key": "sealIntact", "type": "bool" },
           { "key": "offerAmount", "type": "number" },

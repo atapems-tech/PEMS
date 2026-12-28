@@ -89,9 +89,9 @@
         "settings": { "pageSize": 10, "height": 320 },
         "columns": [
           { "key": "warehouse", "width": 140 },
-          { "key": "onHandQuantity", "header": { "en": "On hand", "fa": "موجودی" } },
+          { "key": "onHandQuantity" },
           { "key": "available", "header": { "en": "Available", "fa": "در دسترس" }, "type": "number" },
-          { "key": "reorderPoint", "header": { "en": "Reorder point", "fa": "نقطه سفارش" }, "width": 140 }
+          { "key": "reorderPoint", "width": 140 }
         ],
         "width": 120,
         "args": { "id": "low-stock", "idField": "materialStockId" },
@@ -116,7 +116,7 @@
           { "key": "available", "header": { "en": "Available", "fa": "در دسترس" }, "type": "number" },
           { "key": "minimum", "width": 100 },
           { "key": "maximum", "width": 100 },
-          { "key": "reorderPoint", "header": { "en": "Reorder point", "fa": "نقطه سفارش" }, "width": 120 },
+          { "key": "reorderPoint", "width": 120 },
           "status"
         ],
         "width": 110,

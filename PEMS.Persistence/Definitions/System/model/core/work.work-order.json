@@ -1893,14 +1893,7 @@
         "fields": [
           { "use": "order" },
           { "use": "action" },
-          {
-            "field": "assigned-team",
-            "label": { "en": "Team", "fa": "گروه کاری" },
-            "optionsFrom": "work-order-team-options-opts",
-            "searched": true,
-            "optionsArgs": { "id": "id" },
-            "required": true
-          },
+          { "field": "assigned-team", "optionsFrom": "work-order-team-options-opts", "searched": true, "optionsArgs": { "id": "id" }, "required": true },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
         ]
       },

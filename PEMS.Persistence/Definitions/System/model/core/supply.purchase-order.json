@@ -781,9 +781,9 @@
                 "approverRole",
                 { "key": "authorityLevel", "label": { "en": "Authority level", "fa": "سطح اختیار" }, "type": "number" },
                 "submittedBy",
-                { "key": "submittedAt", "label": { "en": "Submitted", "fa": "ارسال" }, "type": "date" },
+                { "key": "submittedAt", "type": "date" },
                 "approvedBy",
-                { "key": "approvedAt", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },
+                { "key": "approvedAt", "type": "date" },
                 { "key": "createdBy", "label": { "en": "Created by", "fa": "ایجادکننده" } },
                 { "key": "routeInvalid", "label": { "en": "Route invalid (route again)", "fa": "مسیر نامعتبر (مسیریابی دوباره)" }, "type": "bool" },
                 { "key": "responsibleNotSet", "label": { "en": "Approver not set", "fa": "تأییدکننده تعیین نشده" }, "type": "bool" }

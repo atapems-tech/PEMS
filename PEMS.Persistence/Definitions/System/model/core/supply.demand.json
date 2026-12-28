@@ -181,7 +181,7 @@
           { "key": "source", "width": 190 },
           { "key": "sourceNumber", "header": { "en": "Source no", "fa": "شماره منبع" }, "width": 140 },
           { "key": "item", "header": { "en": "Item", "fa": "قلم" }, "width": 320 },
-          { "key": "quantity", "header": { "en": "Quantity", "fa": "مقدار" }, "width": 100 },
+          { "key": "quantity", "width": 100 },
           { "key": "unit", "width": 80 },
           { "key": "warehouse", "width": 110 },
           { "key": "status", "type": "badge", "tones": { "Open": "info" } },

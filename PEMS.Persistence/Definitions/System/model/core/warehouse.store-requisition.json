@@ -273,7 +273,7 @@
             }
           },
           { "key": "warehouseCode", "width": 110 },
-          { "key": "requestedBy", "header": { "en": "Requested by", "fa": "درخواست‌کننده" }, "width": 200 },
+          { "key": "requestedBy", "width": 200 },
           { "key": "requestedDate", "header": { "en": "Requested", "fa": "تاریخ" }, "width": 150, "type": "date" },
           { "key": "purpose", "width": 300 }
         ],

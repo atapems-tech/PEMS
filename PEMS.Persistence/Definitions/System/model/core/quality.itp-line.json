@@ -80,7 +80,7 @@
           { "key": "acceptanceCriteria", "width": 220 },
           { "key": "responsibleParty", "header": { "en": "Responsible", "fa": "مسئول" } },
           { "key": "status", "width": 100 },
-          { "key": "notifiedDate", "header": { "en": "Notified", "fa": "اعلان" }, "width": 110, "type": "date" }
+          { "key": "notifiedDate", "width": 110, "type": "date" }
         ],
         "buttons": [
           {
@@ -158,7 +158,7 @@
             "required": true,
             "optionsFrom": "qc-discipline-options"
           },
-          { "field": "inspection-category", "label": { "en": "Inspection category", "fa": "دسته بازرسی" } },
+          { "field": "inspection-category", "label": { "en": "Inspection category", "fa": "نوع بازرسی" } },
           { "field": "acceptance-criteria" },
           { "field": "reference-standard", "name": "referenceCodeStandard" },
           { "field": "responsible-party" }

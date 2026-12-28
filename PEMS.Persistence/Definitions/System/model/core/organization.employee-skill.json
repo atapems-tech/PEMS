@@ -101,7 +101,7 @@
             "messages": { "required": { "en": "Employee id is required.", "fa": "شناسه کارمند الزامی است." } }
           },
           { "field": "skill", "optionsFrom": "job-plan-skills", "messages": { "required": { "en": "Skill is required.", "fa": "مهارت الزامی است." } } },
-          { "field": "proficiency-level", "label": { "en": "Proficiency", "fa": "سطح تسلط" } },
+          { "field": "proficiency-level", "label": { "en": "Proficiency", "fa": "سطح" } },
           { "field": "certified-date" }
         ]
       }

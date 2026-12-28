@@ -82,7 +82,7 @@
         },
         "fields": [
           { "field": "equipment", "optionsFrom": "equipment-options", "searched": true },
-          { "field": "criticality-class", "label": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" }, "maxLength": null },
+          { "field": "criticality-class", "maxLength": null },
           { "field": "risk-level", "maxLength": null },
           { "field": "safety-impact", "kind": "text", "maxLength": 500, "span": null },
           { "field": "production-impact", "kind": "text", "maxLength": 500, "span": null },

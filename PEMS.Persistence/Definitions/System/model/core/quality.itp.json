@@ -226,7 +226,7 @@
                 { "key": "package", "hrefTemplate": "/p/procurement-package-details?id={{packageId}}" },
                 { "key": "contract", "hrefTemplate": "/p/contract-details?id={{contractId}}" },
                 "referenceCodeStandard",
-                { "key": "approvedDate", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },
+                { "key": "approvedDate", "type": "date" },
                 { "key": "description" }
               ]
             },
