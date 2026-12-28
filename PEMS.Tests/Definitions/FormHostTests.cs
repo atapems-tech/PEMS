@@ -196,6 +196,8 @@ public sealed class FormHostTests : IDisposable
     {
         var without = await Host(post: new() { ["note"] = "x" }, culture: culture).Submit("department-note", null, CancellationToken.None);
         Assert.Contains(message, System.Net.WebUtility.HtmlDecode(Html(without)));
+        var wrong = await Host(post: new() { ["note"] = "x", ["departmentId"] = "x" }, culture: culture).Submit("department-note", null, CancellationToken.None);
+        Assert.DoesNotContain(message, System.Net.WebUtility.HtmlDecode(Html(wrong)));   // the error of the value itself
         Assert.Null(_handler.Seen);
         Assert.IsNotType<ViewResult>(await Host(post: new() { ["note"] = "x", ["departmentId"] = "7" }, culture: culture).Submit("department-note", null, CancellationToken.None));
         Assert.NotNull(_handler.Seen);

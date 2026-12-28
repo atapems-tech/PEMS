@@ -81,7 +81,7 @@ public sealed partial class DefinitionDesigner
         (field, was, draftType) = (there, BySlug(publishedFields, own), Str(there["type"]));
         // A field that is not published yet takes the slug that followed its English name; the model's own references to it follow
         var publishedSlugs = publishedFields.Select(f => Str(f["slug"])).OfType<string>().ToList();
-        var (old, refused) = Rename(fields, field, SlugKinds.Field, "the fields of the model", asked.Slug, publishedSlugs);
+        var (old, refused) = Rename(fields, field, SlugKinds.Field, asked.Slug, publishedSlugs);
         if (refused is not null) return refused;
         if (old is not null) FollowFieldRename(root, old, Str(field["slug"])!);
         return null;
