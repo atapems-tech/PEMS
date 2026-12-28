@@ -453,17 +453,7 @@
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "documents.revision",
-            "where": {
-              "is-active": true,
-              "document.is-active": true,
-              "document.project": "param:projectId?",
-              "$when": [
-                {
-                  "without": "EngineeringDocuments.ViewAllDisciplines",
-                  "where": { "$or": [{ "document.discipline": "$userDisciplines" }, { "document.discipline": null }] }
-                }
-              ]
-            },
+            "where": { "use": "revisions-of-my-disciplines" },
             "measures": [{ "name": "totalRevisions", "fn": "count" }, { "name": "issuedRevisions", "fn": "count", "where": { "issued-date": { "null": false } } }]
           }
         }
@@ -482,17 +472,7 @@
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "documents.revision",
-            "where": {
-              "is-active": true,
-              "document.is-active": true,
-              "document.project": "param:projectId?",
-              "$when": [
-                {
-                  "without": "EngineeringDocuments.ViewAllDisciplines",
-                  "where": { "$or": [{ "document.discipline": "$userDisciplines" }, { "document.discipline": null }] }
-                }
-              ]
-            },
+            "where": { "use": "revisions-of-my-disciplines" },
             "groupBy": "document",
             "lookups": [
               { "name": "number-text", "field": "document", "label": "document-no" },
