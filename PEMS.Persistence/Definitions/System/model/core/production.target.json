@@ -33,7 +33,7 @@
         "mustExist": { "message": { "fa": "شیفت انتخاب‌شده معتبر نیست.", "en": "The selected shift is not valid." }, "where": { "is-active": true } }
       },
       { "slug": "target-quantity", "type": "decimal", "title": { "fa": "مقدار هدف", "en": "Target quantity" }, "required": true },
-      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" }
+      { "slug": "uom", "use": "production.unit" }
     ],
     "rules": {
       "validation": [

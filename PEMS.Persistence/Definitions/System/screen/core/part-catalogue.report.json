@@ -1069,81 +1069,27 @@
             "datasets": {
               "summary": {
                 "source": "pc-report-overview",
-                "args": {
-                  "period": "param:period?",
-                  "from": "param:from?",
-                  "to": "param:to?",
-                  "sectionId": "param:sectionId?",
-                  "requestType": "param:requestType?",
-                  "status": "param:status?",
-                  "employeeId": "param:employeeId?",
-                  "equipmentId": "param:equipmentId?"
-                }
+                "args": { "use": "part-catalogue.period" }
               },
               "people": {
                 "source": "pc-report-people",
-                "args": {
-                  "period": "param:period?",
-                  "from": "param:from?",
-                  "to": "param:to?",
-                  "sectionId": "param:sectionId?",
-                  "requestType": "param:requestType?",
-                  "status": "param:status?",
-                  "employeeId": "param:employeeId?",
-                  "equipmentId": "param:equipmentId?"
-                }
+                "args": { "use": "part-catalogue.period" }
               },
               "activity": {
                 "source": "pc-report-activity-rows",
-                "args": {
-                  "period": "param:period?",
-                  "from": "param:from?",
-                  "to": "param:to?",
-                  "sectionId": "param:sectionId?",
-                  "requestType": "param:requestType?",
-                  "status": "param:status?",
-                  "employeeId": "param:employeeId?",
-                  "equipmentId": "param:equipmentId?"
-                }
+                "args": { "use": "part-catalogue.period" }
               },
               "equipment": {
                 "source": "pc-report-equipment",
-                "args": {
-                  "period": "param:period?",
-                  "from": "param:from?",
-                  "to": "param:to?",
-                  "sectionId": "param:sectionId?",
-                  "requestType": "param:requestType?",
-                  "status": "param:status?",
-                  "employeeId": "param:employeeId?",
-                  "equipmentId": "param:equipmentId?"
-                }
+                "args": { "use": "part-catalogue.period" }
               },
               "parts": {
                 "source": "pc-report-part-rows",
-                "args": {
-                  "period": "param:period?",
-                  "from": "param:from?",
-                  "to": "param:to?",
-                  "sectionId": "param:sectionId?",
-                  "requestType": "param:requestType?",
-                  "status": "param:status?",
-                  "employeeId": "param:employeeId?",
-                  "equipmentId": "param:equipmentId?"
-                }
+                "args": { "use": "part-catalogue.period" }
               },
               "stages": {
                 "source": "pc-report-stages",
-                "args": {
-                  "period": "param:period?",
-                  "from": "param:from?",
-                  "to": "param:to?",
-                  "sectionId": "param:sectionId?",
-                  "requestType": "param:requestType?",
-                  "status": "param:status?",
-                  "employeeId": "param:employeeId?",
-                  "equipmentId": "param:equipmentId?"
-                }
+                "args": { "use": "part-catalogue.period" }
               }
             },
             "sheets": [

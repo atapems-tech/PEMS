@@ -21,7 +21,7 @@
     },
     "fields": [
       { "slug": "order", "type": "lookup", "title": { "fa": "سفارش تولید", "en": "Production order" }, "target": "production.order" },
-      { "slug": "run", "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run" },
+      { "slug": "run", "use": "production.of-run" },
       {
         "slug": "event-type",
         "title": { "fa": "نوع رویداد", "en": "Event type" },

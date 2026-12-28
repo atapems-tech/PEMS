@@ -433,7 +433,7 @@
           "content": [
             {
               "id": "filters",
-              "filters": [{ "name": "from", "label": "From (YYYY-MM-DD)", "kind": "text" }, { "name": "to", "label": "To (YYYY-MM-DD)", "kind": "text" }],
+              "filters": { "use": "production.from-to" },
               "inputId": "production-oee-filters",
               "resetUrl": "/p/production-oee"
             },

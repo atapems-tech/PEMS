@@ -20,12 +20,12 @@
       }
     },
     "fields": [
-      { "slug": "run", "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run", "required": true },
+      { "slug": "run", "use": "production.of-run", "required": true },
       { "slug": "material", "use": "production.material" },
       { "slug": "quantity", "type": "decimal", "required": true },
       { "slug": "source-batch", "type": "lookup", "title": { "fa": "بچ مبدأ", "en": "Source batch" }, "target": "production.batch" },
       { "slug": "inventory-transaction", "type": "number", "title": { "fa": "تراکنش موجودی", "en": "Stock transaction" } },
-      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
+      { "slug": "uom", "use": "production.unit" },
       { "slug": "employee", "use": "production.recorded-by" },
       { "slug": "transaction-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" },
       { "slug": "notes", "maxLength": 1000, "multiline": true }
