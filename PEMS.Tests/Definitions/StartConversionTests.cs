@@ -184,6 +184,14 @@ public class StartConversionTests
         Assert.NotNull(Served(await RowAsync("model", "desk.untouched"))["list"]!["users"]!["rows"]!["provider"]);
     }
 
+    [Theory]
+    [InlineData("""{"module":{"slug":"core"},"menu":{"mine":1}}""", """{"module":{"slug":"core"},"menu":{"mine":1},"settings":{"userMenu":["theirs"]}}""")]
+    [InlineData("""{"module":{"slug":"core"},"settings":{"userMenu":["mine"]}}""", """{"module":{"slug":"core"},"settings":{"userMenu":["mine"]}}""")]
+    [InlineData("""{"module":{"slug":"desk"}}""", """{"module":{"slug":"desk"}}""")]
+    public void A_module_that_lacks_the_new_user_menu_gets_it_and_nothing_else(string stored, string read)
+        => Assert.Equal(read, MovedWord.Read(O(stored), MovedWordsStep.Words.Single(w => w.Key == "user-menu-of-the-module").Value,
+            O("""{"module":{"slug":"core"},"menu":{"theirs":1},"settings":{"userMenu":["theirs"]}}"""), []).ToJsonString());
+
     [Fact]
     public void Every_word_that_moved_reads_what_has_no_old_word_as_it_is()
         => Assert.Equal("""{"a":{"component":"tabs"}}""",

@@ -28,5 +28,8 @@
     { "with": { "component": "pems-org-chart" }, "word": "inputs.detailsUrl", "as": "*?teamId={teamId}",
       "now": ["inputs.tree.levels.team.itemUrl", "inputs.tree.levels.position.itemUrl"] },
     { "with": { "component": "^(nav|tab|tab-pane|tab-content)$" } }
+  ],
+  "user-menu-of-the-module": [
+    { "with": { "module": { "slug": "core" } }, "word": "settings.userMenu", "shipped": "missing" }
   ]
 }

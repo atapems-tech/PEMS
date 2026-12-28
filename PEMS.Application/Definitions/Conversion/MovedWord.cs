@@ -12,7 +12,7 @@ namespace PEMS.Application.Definitions;
 /// <param name="As">The new value, where <c>*</c> is the old one; without it the value stays.</param>
 /// <param name="NotIn">The name of an object the word stays in.</param>
 /// <param name="Shipped"><c>true</c>: what is meant becomes what the product ships at the same place of the same definition. An object: what the object lacks
-/// comes from the one of the product that says this.</param>
+/// comes from the one of the product that says this. <c>"missing"</c>: a word the object lacks is added as the product has it.</param>
 public sealed record MovedWord(JsonObject? With, string? Word, IReadOnlyList<string>? Now, string? As, string? NotIn, JsonNode? Shipped)
 {
     private sealed record Reading(JsonObject? Product, ICollection<string> Lost);
@@ -34,6 +34,7 @@ public sealed record MovedWord(JsonObject? With, string? Word, IReadOnlyList<str
         foreach (var (name, value) in o.ToList()) Change(value, name, (product as JsonObject)?[name], reading);
         if (place is not null && place == NotIn || !Fits(o, With)) return;
         if (Shipped is JsonObject like) Fill(o, Find(reading.Product, like));
+        else if (Fits(Shipped, "missing")) Add(o, product as JsonObject);
         else if (Word is null) Replace(o, place, product, reading);
         else if (Holder(o, Word) is { } holder && holder.ContainsKey(Last(Word))) Rename(o, holder, product, reading);
     }
@@ -45,6 +46,12 @@ public sealed record MovedWord(JsonObject? With, string? Word, IReadOnlyList<str
         if (Shipped is not null) { if (product is not null) o.ReplaceWith(product.DeepClone()); }
         else if (o.Parent is JsonArray list) list.Remove(o);
         else if (place is not null) (o.Parent as JsonObject)?.Remove(place);
+    }
+
+    private void Add(JsonObject o, JsonObject? product)
+    {
+        if (Holder(product, Word!)?[Last(Word!)] is { } now && Holder(o, Word!, make: true) is { } into && !into.ContainsKey(Last(Word!)))
+            into[Last(Word!)] = now.DeepClone();
     }
 
     private void Rename(JsonObject o, JsonObject holder, JsonNode? product, Reading reading)
