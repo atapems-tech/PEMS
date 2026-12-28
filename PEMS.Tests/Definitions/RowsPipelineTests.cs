@@ -133,6 +133,17 @@ public sealed class RowsPipelineTests
         Assert.Equal(["a", "b"], RowsPipelineProvider.Sources(new Dictionary<string, string?> { ["source"] = "a", ["stages"] = """[ { "join": { "source": "b", "columns": { "x": "y" } } }, { "limit": 1 } ]""" }));
     }
 
+    [Fact]
+    public void A_list_the_request_does_not_ask_needs_no_right()
+    {
+        var parameters = new Dictionary<string, string?>
+        {
+            ["source"] = "a", ["stages"] = """[ { "union": { "source": "b", "when": "param.list == 'b'" } }, { "union": { "source": "c", "when": "param.list == 'c'" } } ]""",
+        };
+        Assert.Equal(["a", "b", "c"], RowsPipelineProvider.Sources(parameters));
+        Assert.Equal(["a", "c"], RowsPipelineProvider.Sources(parameters, new Dictionary<string, string?> { ["list"] = "c" }));
+    }
+
     [Theory]
     [InlineData("""{ "source": "a", "stages": [ { "limit": 5 } ] }""", null)]
     [InlineData("""{ "source": "a", "stages": [ { "join": { "source": "b", "args": { "id": "row:orderId" }, "columns": { "x": "y" } } }, { "union": { "source": "b", "args": { "id": "row:orderId" }, "columns": { "x": "y" } } } ] }""", null)]
