@@ -270,21 +270,17 @@
           },
           "needs": {
             "model": "work.work-order-material",
-            "fields": { "id": "id", "order": "work-order", "item": "material-item", "uom": "uom", "quantity": "required-quantity" },
+            "fields": ["id", "uom", { "order": "work-order", "item": "material-item", "quantity": "required-quantity" }],
             "where": { "supply-code": "DirectPurchase", "required-quantity": { "gt": 0 } },
-            "by": { "field": "work-order", "set": "orders", "column": "id" },
+            "by": { "work-order": "orders" },
             "sort": ["id"]
           },
-          "materials": {
-            "model": "warehouse.material-item",
-            "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
-            "by": { "field": "id", "set": "needs", "column": "item" }
-          },
+          "materials": { "model": "warehouse.material-item", "fields": ["id", "description", "uom", { "code": "material-code" }], "by": { "id": "needs.item" } },
           "raised": {
             "model": "supply.demand",
             "fields": { "id": "id", "source": "source-row" },
             "where": { "source-type": "WorkOrderDirectPurchase", "status": { "in": ["Open", "Converted", "Accepted"] } },
-            "by": { "field": "source-row", "set": "needs", "column": "id" }
+            "by": { "source-row": "needs" }
           },
           "lines": {
             "from": "needs",

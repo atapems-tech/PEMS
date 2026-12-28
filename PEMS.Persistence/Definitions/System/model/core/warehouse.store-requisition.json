@@ -19,7 +19,7 @@
           "orders": { "where": { "id": "param:workOrderId" } },
           "intake": { "where": { "record": "param:workOrderId" } },
           "lines": { "use": "warehouse.lines-of-intake" },
-          "site": { "model": "warehouse.warehouse", "fields": { "id": "id", "code": "code" }, "where": { "id": "param:warehouseId", "is-active": true } },
+          "site": { "model": "warehouse.warehouse", "fields": ["id", "code"], "where": { "id": "param:warehouseId", "is-active": true } },
           "picked": { "from": "lines", "add": { "pick": "row.unsourced" }, "when": "row.unsourced > 0" },
           "left": {
             "from": "lines",

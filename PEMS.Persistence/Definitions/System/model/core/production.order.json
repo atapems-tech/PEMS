@@ -285,13 +285,13 @@
           "permission": "Production.View",
           "provider": "record-sets",
           "sets": {
-            "order": { "model": "production.order", "fields": { "id": "id", "material": "material", "quantity": "planned-quantity" }, "where": { "id": "param:id" } },
-            "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "order", "column": "material" } },
+            "order": { "model": "production.order", "fields": ["id", "material", { "quantity": "planned-quantity" }], "where": { "id": "param:id" } },
+            "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "id": "order.material" } },
             "recipe": { "use": "production.active-recipe" },
             "items": {
               "model": "production.recipe-item",
               "fields": { "use": "production.recipe-item-fields" },
-              "by": { "field": "production-recipe", "set": "recipe", "column": "id" },
+              "by": { "production-recipe": "recipe" },
               "add": {
                 "net": "sets.recipe.first.base > 0 ? round(row.per * (sets.order.first.quantity / sets.recipe.first.base), 4) : 0",
                 "gross": "round(row.net * (1 + row.scrap / 100), 4)"
@@ -307,7 +307,7 @@
               "model": "warehouse.stock",
               "fields": { "item": "material-item", "hand": "on-hand-quantity", "reserved": "reserved-quantity" },
               "where": { "is-active": true },
-              "by": { "field": "material-item", "set": "materials", "column": "id" },
+              "by": { "material-item": "materials" },
               "join": { "held": { "set": "materials", "on": "row.item" } },
               "add": { "code": "lower(held.code)" },
               "group": { "by": ["code"], "measures": { "free": { "fn": "sum", "expr": "max(0, row.hand - coalesce(row.reserved, 0))" } } }
@@ -626,27 +626,25 @@
                   "starts-earlier": "isEmpty(sets.window.first.toDay) or isEmpty(row.start) or left(row.start, 10) <= sets.window.first.toDay"
                 },
                 "model": "production.order",
-                "fields": {
-                  "id": "id",
-                  "number": "order-number",
-                  "material": "material",
-                  "state": "status",
-                  "quantity": "planned-quantity",
-                  "uom": "uom",
-                  "center": "work-center",
-                  "start": "planned-start",
-                  "finish": "planned-finish"
-                },
+                "fields": [
+                  "id",
+                  "material",
+                  "uom",
+                  {
+                    "number": "order-number",
+                    "state": "status",
+                    "quantity": "planned-quantity",
+                    "center": "work-center",
+                    "start": "planned-start",
+                    "finish": "planned-finish"
+                  }
+                ],
                 "where": { "status": { "in": ["draft", "planned", "released", "in-progress", "on-hold"] }, "work-center": "param:workCenterId?" },
                 "when": "let.ends-later and let.starts-earlier"
               },
-              "materials": {
-                "model": "warehouse.material-item",
-                "fields": { "id": "id", "code": "material-code", "description": "description" },
-                "by": { "field": "id", "set": "orders", "column": "material" }
-              },
-              "units": { "model": "warehouse.unit", "fields": { "id": "id", "code": "code" } },
-              "centers": { "model": "production.work-center", "fields": { "id": "id", "code": "code" } },
+              "materials": { "model": "warehouse.material-item", "fields": ["id", "description", { "code": "material-code" }], "by": { "id": "orders.material" } },
+              "units": { "model": "warehouse.unit", "fields": ["id", "code"] },
+              "centers": { "model": "production.work-center", "fields": ["id", "code"] },
               "rows": {
                 "from": "orders",
                 "join": { "item": { "set": "materials", "on": "row.material" }, "unit": { "set": "units", "on": "row.uom" }, "place": { "set": "centers", "on": "row.center" } },
@@ -708,12 +706,9 @@
                   "hours": "(diffDays(row.lastDay, row.firstDay) + 1) * sets.window.first.hours"
                 },
                 "when": "isEmpty(row.finish) or left(row.finish, 10) >= sets.window.first.startDay",
-                "group": {
-                  "by": ["center"],
-                  "measures": { "orders": { "fn": "count", "expr": "1" }, "quantity": { "fn": "sum", "expr": "row.quantity" }, "hours": { "fn": "sum", "expr": "row.hours" } }
-                }
+                "group": { "by": ["center"], "measures": { "orders": "count", "quantity": "sum", "hours": "sum" } }
               },
-              "centers": { "model": "production.work-center", "fields": { "id": "id", "code": "code", "name": "name" }, "where": { "is-active": true } },
+              "centers": { "model": "production.work-center", "fields": ["id", "code", "name"], "where": { "is-active": true } },
               "rows": {
                 "from": "centers",
                 "join": { "found": { "set": "booked", "on": { "center": "row.id" } } },

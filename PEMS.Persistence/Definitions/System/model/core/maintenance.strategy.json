@@ -649,57 +649,20 @@
         "columns": [
           { "key": "equipmentClass", "width": 170, "header": { "en": "Equipment Class", "fa": "کلاس تجهیز" }, "sortable": false, "filterable": false },
           { "key": "equipmentTag", "width": 140, "header": { "en": "Equipment Tag", "fa": "تگ تجهیز" }, "sortable": false, "filterable": false },
-          {
-            "key": "strategyType",
-            "type": "badge",
-            "labels": {
-              "Preventive": { "fa": "پیشگیرانه (بازسازی/تعویض زمان‌بندی‌شده)", "en": "Preventive (scheduled restoration/discard)" },
-              "Predictive": { "fa": "پیش‌بینانه", "en": "Predictive" },
-              "CBM": { "fa": "مبتنی بر وضعیت", "en": "Condition-based (on-condition)" },
-              "FailureFinding": { "fa": "کشف خرابی پنهان", "en": "Failure-finding" },
-              "Corrective": { "fa": "اصلاحی", "en": "Corrective" },
-              "RunToFailure": { "fa": "اجرا تا خرابی", "en": "Run to failure" },
-              "Redesign": { "fa": "بازطراحی", "en": "Redesign" }
-            }
-          },
+          { "key": "strategyType", "type": "badge", "labels": "maintenance.strategy.strategy-type" },
           { "key": "failureMode", "width": 200, "header": { "en": "Failure Mode", "fa": "حالت خرابی" }, "sortable": false, "filterable": false },
           {
             "key": "consequence",
             "type": "badge",
-            "labels": {
-              "Safety": { "fa": "ایمنی", "en": "Safety" },
-              "Environmental": { "fa": "زیست‌محیطی", "en": "Environmental" },
-              "Hidden": { "fa": "پنهان", "en": "Hidden" },
-              "Operational": { "fa": "عملیاتی", "en": "Operational" },
-              "NonOperational": { "fa": "غیرعملیاتی", "en": "Non-operational" }
-            },
+            "labels": "maintenance.strategy.consequence-category",
             "tones": { "Safety": "danger", "Environmental": "warning", "Operational": "info" }
           },
-          {
-            "key": "frequency",
-            "width": 110,
-            "type": "badge",
-            "labels": {
-              "Daily": { "fa": "روزانه", "en": "Daily" },
-              "Weekly": { "fa": "هفتگی", "en": "Weekly" },
-              "Monthly": { "fa": "ماهانه", "en": "Monthly" },
-              "Quarterly": { "fa": "سه‌ماهه", "en": "Quarterly" },
-              "SemiAnnual": { "fa": "شش‌ماهه", "en": "Semi-annual" },
-              "Yearly": { "fa": "سالانه", "en": "Yearly" }
-            }
-          },
+          { "key": "frequency", "width": 110, "type": "badge", "labels": "maintenance.strategy.frequency" },
           {
             "key": "status",
             "width": 120,
             "type": "badge",
-            "labels": {
-              "Draft": { "fa": "پیش‌نویس", "en": "Draft" },
-              "InReview": { "fa": "در حال بازبینی", "en": "In review" },
-              "Approved": { "fa": "تاییدشده", "en": "Approved" },
-              "Active": { "fa": "فعال", "en": "Active" },
-              "Superseded": { "fa": "جایگزین‌شده", "en": "Superseded" },
-              "Retired": { "fa": "بایگانی‌شده", "en": "Retired" }
-            },
+            "labels": "maintenance.strategy.status",
             "tones": { "Active": "success", "Approved": "info", "InReview": "warning", "Draft": "info" }
           },
           { "key": "version", "width": 80, "header": { "en": "Version", "fa": "نسخه" } },

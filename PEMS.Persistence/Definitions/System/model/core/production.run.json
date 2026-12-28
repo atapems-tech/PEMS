@@ -131,20 +131,11 @@
           "permission": "Production.View",
           "provider": "record-sets",
           "sets": {
-            "run": { "model": "production.run", "fields": { "id": "id", "order": "order" }, "where": { "id": "param:id" } },
-            "order": {
-              "model": "production.order",
-              "fields": { "id": "id", "material": "material", "quantity": "planned-quantity" },
-              "by": { "field": "id", "set": "run", "column": "order" }
-            },
-            "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "order", "column": "material" } },
+            "run": { "model": "production.run", "fields": ["id", "order"], "where": { "id": "param:id" } },
+            "order": { "model": "production.order", "fields": ["id", "material", { "quantity": "planned-quantity" }], "by": { "id": "run.order" } },
+            "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "id": "order.material" } },
             "recipe": { "use": "production.active-recipe" },
-            "made": {
-              "model": "production.output",
-              "fields": { "quantity": "quantity" },
-              "by": { "field": "run", "set": "run", "column": "id" },
-              "group": { "by": [], "measures": { "quantity": { "fn": "sum", "expr": "row.quantity" } } }
-            },
+            "made": { "model": "production.output", "fields": ["quantity"], "by": { "run": "run" }, "group": { "by": [], "measures": { "quantity": "sum" } } },
             "goal": {
               "rows": [{}],
               "add": {
@@ -154,7 +145,7 @@
             "items": {
               "model": "production.recipe-item",
               "fields": { "use": "production.recipe-item-fields" },
-              "by": { "field": "production-recipe", "set": "recipe", "column": "id" },
+              "by": { "production-recipe": "recipe" },
               "add": {
                 "net": "sets.recipe.first.base > 0 ? round(row.per * (sets.goal.first.quantity / sets.recipe.first.base), 4) : 0",
                 "gross": "round(row.net * (1 + row.scrap / 100), 4)",
@@ -167,22 +158,13 @@
               "from": "items",
               "group": {
                 "by": ["materialKey", "unitKey"],
-                "measures": {
-                  "code": { "fn": "first", "expr": "row.material" },
-                  "name": { "fn": "first", "expr": "row.name" },
-                  "unit": { "fn": "first", "expr": "row.unit" },
-                  "planned": { "fn": "sum", "expr": "row.gross" }
-                }
+                "measures": { "code": { "expr": "row.material", "fn": "first" }, "name": "first", "unit": "first", "planned": { "expr": "row.gross", "fn": "sum" } }
               }
             },
-            "named": { "from": "plan", "group": { "by": ["materialKey"], "measures": { "lines": { "fn": "count", "expr": "1" } } } },
-            "inputs": {
-              "model": "production.input",
-              "fields": { "id": "id", "material": "material", "uom": "uom", "quantity": "quantity" },
-              "by": { "field": "run", "set": "run", "column": "id" }
-            },
-            "materials": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "inputs", "column": "material" } },
-            "units": { "model": "warehouse.unit", "fields": { "id": "id", "code": "code" } },
+            "named": { "from": "plan", "group": { "by": ["materialKey"], "measures": { "lines": "count" } } },
+            "inputs": { "model": "production.input", "fields": ["id", "material", "uom", "quantity"], "by": { "run": "run" } },
+            "materials": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "id": "inputs.material" } },
+            "units": { "model": "warehouse.unit", "fields": ["id", "code"] },
             "consumed": {
               "from": "inputs",
               "join": { "item": { "set": "materials", "on": "row.material" }, "measure": { "set": "units", "on": "row.uom" } },
@@ -192,27 +174,18 @@
                 "materialKey": "'#' + upper(trim(coalesce(row.code, '')))",
                 "unitKey": "'#' + upper(trim(coalesce(row.unit, '')))"
               },
-              "group": {
-                "by": ["materialKey", "unitKey"],
-                "measures": { "code": { "fn": "first", "expr": "row.code" }, "unit": { "fn": "first", "expr": "row.unit" }, "quantity": { "fn": "sum", "expr": "row.quantity" } }
-              }
+              "group": { "by": ["materialKey", "unitKey"], "measures": { "code": "first", "unit": "first", "quantity": "sum" } }
             },
             "outside": {
               "from": "consumed",
-              "join": {
-                "line": { "set": "plan", "on": { "materialKey": "row.materialKey", "unitKey": "row.unitKey" } },
-                "known": { "set": "named", "on": { "materialKey": "row.materialKey" } }
-              },
+              "join": { "line": { "set": "plan", "on": ["materialKey", "unitKey"] }, "known": { "set": "named", "on": ["materialKey"] } },
               "when": "isEmpty(line)",
               "add": { "mismatch": "not isEmpty(known)" }
             },
-            "mismatched": { "from": "outside", "when": "row.mismatch", "group": { "by": ["materialKey"], "measures": { "lines": { "fn": "count", "expr": "1" } } } },
+            "mismatched": { "from": "outside", "when": "row.mismatch", "group": { "by": ["materialKey"], "measures": { "lines": "count" } } },
             "compared": {
               "from": "plan",
-              "join": {
-                "found": { "set": "consumed", "on": { "materialKey": "row.materialKey", "unitKey": "row.unitKey" } },
-                "mixed": { "set": "mismatched", "on": { "materialKey": "row.materialKey" } }
-              },
+              "join": { "found": { "set": "consumed", "on": ["materialKey", "unitKey"] }, "mixed": { "set": "mismatched", "on": ["materialKey"] } },
               "add": {
                 "materialCode": "row.code",
                 "materialName": "row.name",
@@ -517,37 +490,33 @@
                   "endDay": "max(row.fromDay, row.toDay)"
                 }
               },
-              "centers": { "model": "production.work-center", "fields": { "id": "id", "code": "code", "name": "name" }, "where": { "is-active": true, "id": "param:workCenterId?" } },
+              "centers": { "model": "production.work-center", "fields": ["id", "code", "name"], "where": { "is-active": true, "id": "param:workCenterId?" } },
               "runs": {
                 "model": "production.run",
-                "fields": { "id": "id", "order": "order", "center": "work-center", "started": "start-date", "ended": "end-date" },
+                "fields": ["id", "order", { "center": "work-center", "started": "start-date", "ended": "end-date" }],
                 "where": { "start-date": { "gte": "expr:sets.window.first.startDay", "lt": "expr:addDays(sets.window.first.endDay, 1)" } }
               },
-              "orders": {
-                "model": "production.order",
-                "fields": { "id": "id", "center": "work-center", "quantity": "planned-quantity" },
-                "by": { "field": "id", "set": "runs", "column": "order" }
-              },
+              "orders": { "model": "production.order", "fields": { "id": "id", "center": "work-center", "quantity": "planned-quantity" }, "by": { "id": "runs.order" } },
               "stops": {
                 "model": "production.downtime",
                 "fields": { "runId": "run", "started": "start-time", "ended": "end-time" },
-                "by": { "field": "run", "set": "runs", "column": "id" },
-                "group": { "by": ["runId"], "measures": { "minutes": { "fn": "sum", "expr": "max(0, diffHours(coalesce(row.ended, now()), row.started) * 60)" } } }
+                "by": { "run": "runs" },
+                "group": { "by": ["runId"], "measures": { "minutes": { "expr": "max(0, diffHours(coalesce(row.ended, now()), row.started) * 60)", "fn": "sum" } } }
               },
               "outputs": {
                 "model": "production.output",
                 "fields": { "runId": "run", "quantity": "quantity", "kind": "classification" },
-                "by": { "field": "run", "set": "runs", "column": "id" },
+                "by": { "run": "runs" },
                 "group": {
                   "by": ["runId"],
-                  "measures": { "good": { "fn": "sum", "expr": "row.quantity" }, "primary": { "fn": "sum", "expr": "row.quantity", "when": "row.kind == 'Primary'" } }
+                  "measures": { "good": { "expr": "row.quantity", "fn": "sum" }, "primary": { "expr": "row.quantity", "fn": "sum", "when": "row.kind == 'Primary'" } }
                 }
               },
               "losses": {
                 "model": "production.loss",
                 "fields": { "runId": "run", "quantity": "quantity" },
-                "by": { "field": "run", "set": "runs", "column": "id" },
-                "group": { "by": ["runId"], "measures": { "quantity": { "fn": "sum", "expr": "row.quantity" } } }
+                "by": { "run": "runs" },
+                "group": { "by": ["runId"], "measures": { "quantity": "sum" } }
               },
               "placed": {
                 "from": "runs",
@@ -567,21 +536,11 @@
                   "loss": "coalesce(lost.quantity, 0)"
                 }
               },
-              "asked": { "from": "placed", "group": { "by": ["place", "order"], "measures": { "ordered": { "fn": "first", "expr": "row.ordered" } } } },
-              "planned": { "from": "asked", "group": { "by": ["place"], "measures": { "ordered": { "fn": "sum", "expr": "row.ordered" } } } },
+              "asked": { "from": "placed", "group": { "by": ["place", "order"], "measures": { "ordered": "first" } } },
+              "planned": { "from": "asked", "group": { "by": ["place"], "measures": { "ordered": "sum" } } },
               "worked": {
                 "from": "placed",
-                "group": {
-                  "by": ["place"],
-                  "measures": {
-                    "runs": { "fn": "count", "expr": "1" },
-                    "minutes": { "fn": "sum", "expr": "row.minutes" },
-                    "stopped": { "fn": "sum", "expr": "row.stopped" },
-                    "good": { "fn": "sum", "expr": "row.good" },
-                    "primary": { "fn": "sum", "expr": "row.primary" },
-                    "loss": { "fn": "sum", "expr": "row.loss" }
-                  }
-                }
+                "group": { "by": ["place"], "measures": { "runs": "count", "minutes": "sum", "stopped": "sum", "good": "sum", "primary": "sum", "loss": "sum" } }
               },
               "rows": {
                 "from": "centers",
