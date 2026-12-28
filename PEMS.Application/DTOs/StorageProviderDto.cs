@@ -83,14 +83,3 @@ public class StorageRouteUpsertRequest
     public bool IsDefault { get; set; }
     public int Priority { get; set; }
 }
-
-/// <summary>خروجی یک عملیات ذخیره‌ی واقعی از طریق IEnterpriseFileStorageService.</summary>
-public class EnterpriseStorageResultDto
-{
-    public int StorageProviderId { get; set; }
-    public string StorageProviderCode { get; set; } = string.Empty;
-    public string RelativePath { get; set; } = string.Empty;
-    public string Sha256 { get; set; } = string.Empty;
-    public long FileSizeBytes { get; set; }
-    public DateTime SavedAt { get; set; }
-}

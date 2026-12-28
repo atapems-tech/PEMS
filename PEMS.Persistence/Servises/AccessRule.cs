@@ -13,7 +13,7 @@ public sealed record HeldRole(int? Id, string Name, string? Scope = null, string
 /// cookie have no scope, those of a known user do.</summary>
 public static class AccessRule
 {
-    private static readonly HashSet<string> IndependentApprovals = ["ProcurementPackage", "Tender", "PurchaseOrder", "Contracts"];
+    private static readonly string[] IndependentApprovals = ["ProcurementPackage", "Tender", "PurchaseOrder", "Contracts"];
 
     /// <summary>The rights even the administrator holds only by a grant of their own: the emergency override, and the approvals another person has to
     /// give. No installation grants them to the administrator.</summary>

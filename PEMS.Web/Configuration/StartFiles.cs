@@ -31,8 +31,6 @@ public static class StartFiles
         services.AddDataProtection();
         services.AddSingleton<ICredentialProtector, CredentialProtector>();
         services.AddScoped<IStorageProviderClientFactory, StorageProviderClientFactory>();
-        services.AddScoped<IStorageRouteResolver, StorageRouteResolver>();
-        services.AddScoped<IEnterpriseFileStorageService, EnterpriseFileStorageService>();
         services.AddScoped<IStorageProviderService, StorageProviderService>();
         services.AddScoped<IStorageRouteService, StorageRouteService>();
         services.AddScoped<IPermissionService, PermissionService>();
