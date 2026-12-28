@@ -21,8 +21,8 @@
     },
     "fields": [
       { "slug": "irn", "type": "lookup", "title": { "fa": "رسید ورودی", "en": "Incoming receipt" }, "target": "warehouse.irn", "required": true },
-      { "slug": "from-status", "maxLength": 30, "required": true },
-      { "slug": "to-status", "maxLength": 30, "required": true },
+      { "slug": "from-status", "maxLength": 30, "required": true, "choices": "warehouse.irn.state" },
+      { "slug": "to-status", "maxLength": 30, "required": true, "choices": "warehouse.irn.state" },
       { "slug": "changed-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       { "slug": "changed-date", "type": "datetime", "title": { "fa": "تاریخ تغییر", "en": "Changed date" }, "required": true },
       { "slug": "reason", "multiline": true }

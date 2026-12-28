@@ -67,6 +67,7 @@
       },
       {
         "slug": "qualification-category",
+        "choices": "used",
         "title": { "fa": "دسته‌ی صلاحیت", "en": "Qualification category" },
         "normalize": ["trim", "emptyNull", { "cut": 100 }],
         "multiline": true
@@ -302,7 +303,7 @@
             "required": true,
             "optionsFrom": "supply.vendor-qualification.new-status.options"
           },
-          { "name": "category", "maxLength": 100 },
+          { "field": "qualification-category", "name": "category", "label": { "en": "Category", "fa": "دسته" }, "maxLength": 100 },
           { "field": "qualification-effective-date", "name": "effectiveDate" },
           { "field": "qualification-expiry-date", "name": "expiryDate" },
           { "field": "qualification-evidence-reference", "name": "evidenceReference", "kind": "text", "maxLength": 300 },

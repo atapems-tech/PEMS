@@ -48,7 +48,7 @@
     },
     "fields": [
       { "slug": "material-code", "title": { "fa": "کد", "en": "Code" }, "maxLength": 100 },
-      { "slug": "material-type", "title": { "fa": "نوع", "en": "Type" }, "multiline": true },
+      { "slug": "material-type", "title": { "fa": "نوع", "en": "Type" }, "multiline": true, "choices": "used" },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "required": true, "multiline": true },
       { "slug": "long-description", "title": { "fa": "شرح کامل", "en": "Long description" }, "multiline": true },
       {
@@ -292,7 +292,7 @@
         },
         "fields": [
           { "field": "material-code", "label": { "en": "Material code", "fa": "کد ماده" }, "required": true },
-          { "field": "material-type", "kind": "text", "label": { "en": "Material type", "fa": "نوع ماده" }, "maxLength": 100, "span": null },
+          { "field": "material-type", "label": { "en": "Material type", "fa": "نوع ماده" }, "maxLength": 100 },
           { "field": "description", "kind": "text", "maxLength": 500 },
           { "field": "long-description", "kind": "textArea", "maxLength": 2000 },
           { "field": "category", "optionsFrom": "material-item-categories" },

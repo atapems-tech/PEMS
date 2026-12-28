@@ -19,7 +19,7 @@
     },
     "fields": [
       { "slug": "condition", "title": { "en": "Condition", "fa": "وضعیت تجهیز" }, "maxLength": 50, "required": true },
-      { "slug": "priority", "maxLength": 20, "default": "Medium" },
+      { "slug": "priority", "maxLength": 20, "default": "Medium", "choices": [{ "use": "work.low-to-critical" }] },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false }
     ],
     "rules": {
@@ -53,7 +53,7 @@
           "gate": "create",
           "required": ["priority"]
         },
-        "fields": [{ "name": "condition", "maxLength": 500 }, { "name": "priority", "required": true, "maxLength": 500 }],
+        "fields": [{ "name": "condition", "maxLength": 500 }, { "name": "priority", "required": true }],
         "columns": 1
       },
       "mmd-update-condition-priority-mapping": {
@@ -67,7 +67,7 @@
         },
         "fields": [
           { "name": "id", "label": { "en": "Condition", "fa": "وضعیت" }, "kind": "select", "optionsFrom": "mmd-conditions-choices", "required": true },
-          { "name": "priority", "required": true, "maxLength": 500 }
+          { "name": "priority", "required": true }
         ],
         "columns": 1,
         "reads": {

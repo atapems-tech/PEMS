@@ -25,12 +25,7 @@
         "slug": "proficiency-level",
         "type": "choice",
         "title": { "fa": "سطح", "en": "Proficiency" },
-        "choices": [
-          { "slug": "basic", "value": "Basic", "title": { "fa": "مقدماتی", "en": "Basic" } },
-          { "slug": "intermediate", "value": "Intermediate", "title": { "fa": "متوسط", "en": "Intermediate" } },
-          { "slug": "advanced", "value": "Advanced", "title": { "fa": "پیشرفته", "en": "Advanced" } },
-          { "slug": "expert", "value": "Expert", "title": { "fa": "خبره", "en": "Expert" } }
-        ],
+        "choices": [{ "use": "organization.proficiency-levels" }],
         "required": true,
         "default": "Basic"
       },

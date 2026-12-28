@@ -107,7 +107,7 @@
     "fields": [
       { "slug": "tag-number", "title": { "en": "Tag number", "fa": "شماره تگ" }, "maxLength": 100, "required": true },
       { "slug": "name", "maxLength": 200, "required": true },
-      { "slug": "equipment-type", "title": { "en": "Equipment type", "fa": "نوع تجهیز" }, "maxLength": 100, "required": true },
+      { "slug": "equipment-type", "title": { "en": "Equipment type", "fa": "نوع تجهیز" }, "maxLength": 100, "required": true, "choices": "used" },
       { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model", "required": true },
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model", "required": true },
       { "slug": "manufacturer", "maxLength": 200 },

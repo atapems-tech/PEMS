@@ -26,7 +26,7 @@
         "required": true,
         "requireActive": true
       },
-      { "slug": "status", "multiline": true, "required": true },
+      { "slug": "status", "multiline": true, "required": true, "choices": "used" },
       { "slug": "low-value", "type": "decimal", "title": { "en": "Low value", "fa": "مقدار پایین" } },
       { "slug": "high-value", "type": "decimal", "title": { "en": "High value", "fa": "مقدار بالا" } },
       { "slug": "low-inclusive", "type": "bool", "title": { "en": "Low value included", "fa": "شامل مقدار پایین" }, "default": false },
@@ -79,7 +79,7 @@
         "columns": 1,
         "fields": [
           { "field": "evaluation-profile", "optionsFrom": "mmd-profiles-choices" },
-          { "field": "status", "kind": "text", "maxLength": 500, "span": null },
+          { "field": "status", "maxLength": 500 },
           { "field": "low-value" },
           { "field": "high-value" },
           { "field": "low-inclusive" },

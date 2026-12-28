@@ -21,7 +21,7 @@
     "fields": [
       { "slug": "contract", "type": "lookup", "target": "supply.contract", "required": true },
       { "slug": "revision-no", "type": "number", "title": { "en": "No", "fa": "شماره" }, "default": { "next": { "scope": ["contract"] } } },
-      { "slug": "change-type", "title": { "en": "Change type", "fa": "نوع تغییر" }, "maxLength": 50, "default": "Variation" },
+      { "slug": "change-type", "title": { "en": "Change type", "fa": "نوع تغییر" }, "maxLength": 50, "default": "Variation", "choices": "used" },
       { "slug": "previous-value", "type": "decimal", "title": { "en": "Previous value", "fa": "ارزش قبلی" } },
       { "slug": "new-value", "type": "decimal", "title": { "en": "New value", "fa": "ارزش جدید" } },
       { "slug": "reason", "multiline": true },

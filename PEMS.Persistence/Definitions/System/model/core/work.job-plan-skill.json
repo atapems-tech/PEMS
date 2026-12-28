@@ -18,7 +18,7 @@
     "fields": [
       { "slug": "job-plan", "type": "lookup", "target": "work.job-plan", "required": true },
       { "slug": "skill", "use": "maintenance.skill" },
-      { "slug": "minimum-level", "title": { "en": "Minimum level", "fa": "حداقل سطح" }, "multiline": true },
+      { "slug": "minimum-level", "title": { "en": "Minimum level", "fa": "حداقل سطح" }, "multiline": true, "choices": [{ "use": "organization.proficiency-levels" }] },
       { "slug": "planned-hours", "type": "decimal", "title": { "en": "Planned hours", "fa": "ساعت برنامه‌ریزی‌شده" } }
     ],
     "rules": { "unique": [{ "fields": ["job-plan", "skill"], "message": { "en": "This skill is already added.", "fa": "این مهارت قبلاً اضافه شده است." } }] },
@@ -78,7 +78,7 @@
         "fields": [
           { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" } },
           { "field": "skill", "optionsFrom": "job-plan-skills" },
-          { "name": "minimumProficiencyLevel", "label": { "en": "Minimum proficiency", "fa": "حداقل تسلط" }, "maxLength": 50 },
+          { "field": "minimum-level", "name": "minimumProficiencyLevel", "label": { "en": "Minimum proficiency", "fa": "حداقل تسلط" } },
           { "field": "planned-hours" }
         ]
       }

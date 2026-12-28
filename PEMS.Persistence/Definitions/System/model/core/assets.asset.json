@@ -60,7 +60,7 @@
       { "slug": "asset-number", "title": { "en": "Asset number", "fa": "شماره دارایی" }, "required": true, "multiline": true },
       { "slug": "location-text", "title": { "en": "Location (text)", "fa": "محل (متن)" }, "multiline": true },
       { "slug": "functional-location", "type": "lookup", "title": { "en": "Functional location", "fa": "محل عملکردی" }, "target": "assets.functional-location" },
-      { "slug": "maintenance-class", "title": { "en": "Maintenance class", "fa": "کلاس نگهداری" }, "multiline": true },
+      { "slug": "maintenance-class", "title": { "en": "Maintenance class", "fa": "کلاس نگهداری" }, "multiline": true, "choices": "used" },
       { "slug": "commissioning-date", "type": "datetime", "title": { "en": "Commissioning date", "fa": "تاریخ راه‌اندازی" } },
       {
         "slug": "status",
@@ -194,7 +194,7 @@
           { "field": "asset-number", "kind": "text", "maxLength": 100, "span": null },
           { "field": "status", "required": true },
           { "field": "functional-location", "optionsFrom": "asset-location-options", "searched": true },
-          { "field": "maintenance-class", "kind": "text", "maxLength": 100, "span": null },
+          { "field": "maintenance-class", "maxLength": 100 },
           { "name": "functionalLocation", "label": { "en": "Functional location (raw text, legacy)", "fa": "محل عملکردی (متن خام)" }, "maxLength": 200 },
           { "field": "commissioning-date", "kind": "date" },
           { "field": "description", "kind": "textArea", "maxLength": 2000, "span": null }

@@ -34,7 +34,7 @@
         ],
         "required": true
       },
-      { "slug": "category", "normalize": ["trim", "emptyNull", { "cut": 100 }] },
+      { "slug": "category", "normalize": ["trim", "emptyNull", { "cut": 100 }], "choices": "used" },
       { "slug": "effective-date", "type": "date", "title": { "fa": "شروع اعتبار", "en": "Effective from" } },
       { "slug": "expiry-date", "type": "date", "title": { "fa": "انقضا", "en": "Expires" } },
       { "slug": "evidence-reference", "title": { "fa": "مرجع مدرک", "en": "Evidence reference" }, "normalize": ["trim", "emptyNull", { "cut": 500 }] },
